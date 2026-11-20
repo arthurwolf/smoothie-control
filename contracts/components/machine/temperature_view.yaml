@@ -1,7 +1,9 @@
 kind: temperature_view
 title: Temperature view
 category: machine
-summary: A read-only temperature readout with a name, the live value, its unit and an optional target.
+summary: >-
+  A read-only temperature readout with a name, the live value, its unit and an
+  optional target.
 description: >-
   A temperature view shows one measured temperature the way a printer panel does: a short name such as Hotend or
   Bed, the live reading in large digits, its unit, and optionally the target the heater is working toward
@@ -17,11 +19,20 @@ props:
   value:
     type: number
     bindable: true
-    doc: Measured temperature in the unit of the machine, normally Celsius. Leave it out to read the standard path of the chosen source (machine.temperatures.T.value for hotend, B for bed, C for chamber). Bind it for a sensor with another name, for example machine.temperatures.hotend1.value.
+    doc: >-
+      Measured temperature in the unit of the machine, normally Celsius. Leave
+      it out to read the standard path of the chosen source
+      (machine.temperatures.T.value for hotend, B for bed, C for chamber). Bind
+      it for a sensor with another name, for example
+      machine.temperatures.hotend1.value.
   target:
     type: number
     bindable: true
-    doc: Temperature the heater aims for, shown after the reading as "/ 210". The machine status has no target field, so bind it to a state value your actions maintain, for example screen.hotend_target. Leave it out to hide the target.
+    doc: >-
+      Temperature the heater aims for, shown after the reading as "/ 210". The
+      machine status has no target field, so bind it to a state value your
+      actions maintain, for example screen.hotend_target. Leave it out to hide
+      the target.
   source:
     type: enum
     default: hotend
@@ -34,15 +45,21 @@ props:
       chamber:
         doc: The heated chamber temperature, machine.temperatures.C.value.
       custom:
-        doc: No standard path. The view reads only the bound value prop and shows dashes while it is unset.
+        doc: >-
+          No standard path. The view reads only the bound value prop and shows
+          dashes while it is unset.
   label:
     type: text
     max_length: 16
-    doc: Short name printed above the reading, for example Hotend. Leave it out when another label already names the reading.
+    doc: >-
+      Short name printed above the reading, for example Hotend. Leave it out
+      when another label already names the reading.
   unit:
     type: enum
     default: celsius
-    doc: Unit symbol printed after the reading. It is only a label; the view never converts the number.
+    doc: >-
+      Unit symbol printed after the reading. It is only a label; the view never
+      converts the number.
     values:
       celsius:
         doc: Degrees Celsius. The default.
@@ -62,7 +79,9 @@ props:
   show_target:
     type: boolean
     default: true
-    doc: Whether the target is printed after the reading when a target is bound. Turn it off to show the reading alone.
+    doc: >-
+      Whether the target is printed after the reading when a target is bound.
+      Turn it off to show the reading alone.
   align:
     type: enum
     default: center
@@ -134,8 +153,12 @@ a11y:
   role: status
   label_required: true
 panels:
-  round: Center it (the default) inside the safe square and use size medium; large digits near the rim are cut by the circle.
-  small: Use size small beside other readouts, or size medium alone; leave the label out when the page already names the heater.
+  round: >-
+    Center it (the default) inside the safe square and use size medium; large
+    digits near the rim are cut by the circle.
+  small: >-
+    Use size small beside other readouts, or size medium alone; leave the label
+    out when the page already names the heater.
 expand:
   kind: container
   part: root
@@ -153,7 +176,12 @@ expand:
           part: value
           text: "--"
           bindings:
-            text: "fmt({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value), {{decimals}}) ?? '--'"
+            text: >-
+              fmt({{value}} ?? ({{source}} == 'hotend' ?
+              machine.temperatures.T.value : {{source}} == 'bed' ?
+              machine.temperatures.B.value : {{source}} == 'chamber' ?
+              machine.temperatures.C.value :
+              machine.temperatures.custom_unbound.value), {{decimals}}) ?? '--'
         - kind: text
           part: unit
           if: "{{unit_suffix}} != ''"
@@ -165,7 +193,9 @@ expand:
           bindings:
             text: "concat('/ ', fmt({{target}}, {{decimals}}) ?? '--')"
 example:
-  caption: The hotend reading with its default path, and a large filled bed reading with a target from state.
+  caption: >-
+    The hotend reading with its default path, and a large filled bed reading
+    with a target from state.
   minimal:
     id: hotend_now
     kind: temperature_view

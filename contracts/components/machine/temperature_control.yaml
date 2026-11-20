@@ -1,7 +1,9 @@
 kind: temperature_control
 title: Temperature control
 category: machine
-summary: A heater panel with the live reading, a target you adjust with minus and plus, optional presets, and Off and Set buttons.
+summary: >-
+  A heater panel with the live reading, a target you adjust with minus and plus,
+  optional presets, and Off and Set buttons.
 description: >-
   A temperature control lets the operator pick a target for one heater and apply it. The top line shows the name and the
   live reading, read from the standard path of the chosen source (machine.temperatures.T.value for the hotend, B for the
@@ -24,7 +26,11 @@ props:
   value:
     type: number
     bindable: true
-    doc: Measured temperature. Leave it out to read the standard path of the chosen source (machine.temperatures.T.value for hotend, B for bed, C for chamber). Bind it for another sensor, for example machine.temperatures.hotend1.value.
+    doc: >-
+      Measured temperature. Leave it out to read the standard path of the chosen
+      source (machine.temperatures.T.value for hotend, B for bed, C for
+      chamber). Bind it for another sensor, for example
+      machine.temperatures.hotend1.value.
   source:
     type: enum
     default: hotend
@@ -42,14 +48,21 @@ props:
     type: string
     default: hotend
     max_length: 32
-    doc: Identifier of the heater output in the output map of the machine profile; Set and Off send their request to it. It is not the sensor letter of the M105 reply, it is the name your profile gives the heater, so check the profile before relying on the default.
+    doc: >-
+      Identifier of the heater output in the output map of the machine profile;
+      Set and Off send their request to it. It is not the sensor letter of the
+      M105 reply, it is the name your profile gives the heater, so check the
+      profile before relying on the default.
   label:
     type: text
     max_length: 16
     doc: Short heater name printed in the top line, for example Hotend.
   target_key:
     type: state_key
-    doc: State key that holds the target number being edited. Name it to read the target from other widgets, for example a temperature_view bound to it; the default key is generated from the id.
+    doc: >-
+      State key that holds the target number being edited. Name it to read the
+      target from other widgets, for example a temperature_view bound to it; the
+      default key is generated from the id.
   initial_target:
     type: number
     default: 0
@@ -71,11 +84,16 @@ props:
     default: 260
     min: 1
     max: 1000
-    doc: Largest target the panel allows. Keep it below what the heater and its thermistor tolerate; the default suits a typical hotend.
+    doc: >-
+      Largest target the panel allows. Keep it below what the heater and its
+      thermistor tolerate; the default suits a typical hotend.
   presets:
     type: list<number>
     max_items: 3
-    doc: Up to three quick targets, for example [200, 230]. A preset button sets the target number and does not send anything. Leave it out for no preset row.
+    doc: >-
+      Up to three quick targets, for example [200, 230]. A preset button sets
+      the target number and does not send anything. Leave it out for no preset
+      row.
   decimals:
     type: integer
     default: 0
@@ -85,7 +103,9 @@ props:
   disabled:
     type: boolean
     default: false
-    doc: Whether Set and the target buttons are inactive. Off stays available so the operator can always cool a heater.
+    doc: >-
+      Whether Set and the target buttons are inactive. Off stays available so
+      the operator can always cool a heater.
   tone:
     type: enum
     default: accent
@@ -117,17 +137,25 @@ sizes:
       value_role: metric
 events:
   change:
-    doc: Raised after minus, plus or a preset changed the target number. Nothing was sent to the machine.
+    doc: >-
+      Raised after minus, plus or a preset changed the target number. Nothing
+      was sent to the machine.
   apply:
-    doc: Raised after the Set button was pressed and the set_output request was sent with the shown target.
+    doc: >-
+      Raised after the Set button was pressed and the set_output request was
+      sent with the shown target.
   off:
-    doc: Raised after the Off button was pressed and the set_output request with 0 was sent.
+    doc: >-
+      Raised after the Off button was pressed and the set_output request with 0
+      was sent.
 state:
   target:
     scope: screen
     default: "{{initial_target}}"
     key: "{{target_key|auto}}"
-    doc: The target in degrees that the panel shows and that Set sends. Write it from your own actions to preset it.
+    doc: >-
+      The target in degrees that the panel shows and that Set sends. Write it
+      from your own actions to preset it.
 parts:
   root:
     doc: The card that holds the whole control.
@@ -177,10 +205,16 @@ parts:
 a11y:
   role: group
   label_required: true
-  keyboard: Tab or the encoder moves between the buttons; Enter or Select presses the focused button.
+  keyboard: >-
+    Tab or the encoder moves between the buttons; Enter or Select presses the
+    focused button.
 panels:
-  round: Place it in the safe square with size medium; the preset row is the widest line, so use at most two presets on a round panel.
-  small: Use size small on a 320x240 panel and leave the presets out so the card fits beside a reading.
+  round: >-
+    Place it in the safe square with size medium; the preset row is the widest
+    line, so use at most two presets on a round panel.
+  small: >-
+    Use size small on a 320x240 panel and leave the presets out so the card fits
+    beside a reading.
 expand:
   kind: container
   part: root
@@ -203,7 +237,13 @@ expand:
               part: value
               text: "--"
               bindings:
-                text: "fmt({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value), {{decimals}}) ?? '--'"
+                text: >-
+                  fmt({{value}} ?? ({{source}} == 'hotend' ?
+                  machine.temperatures.T.value : {{source}} == 'bed' ?
+                  machine.temperatures.B.value : {{source}} == 'chamber' ?
+                  machine.temperatures.C.value :
+                  machine.temperatures.custom_unbound.value), {{decimals}}) ??
+                  '--'
             - kind: text
               part: unit
               text: "°C"
@@ -275,7 +315,9 @@ expand:
               - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: {expr: "{{state.target}}"}, unit: celsius}}
               - {emit: apply}
 example:
-  caption: A hotend control with the defaults, and a bed control with presets, a bound reading and a custom output name.
+  caption: >-
+    A hotend control with the defaults, and a bed control with presets, a bound
+    reading and a custom output name.
   minimal:
     id: hotend_ctl
     kind: temperature_control

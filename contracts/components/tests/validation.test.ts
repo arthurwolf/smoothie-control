@@ -2,6 +2,7 @@ import {describe, expect, test} from "bun:test";
 import {entries_from_document} from "../lib/load.ts";
 import {emit_cpp_include} from "../lib/emit_native.ts";
 import {build_bundle} from "../lib/model.ts";
+import {is_text_output} from "../lib/pipeline.ts";
 import {codes, entry_of, run, run_mutated, seed_entries, SEED_LOAD_ISSUES} from "./helpers.ts";
 import type {Issue, RegistryEntry} from "../lib/types.ts";
 
@@ -182,7 +183,8 @@ describe("native bundle limits", () => {
  });
  test("every chunk of the seed registry is below the limit and ASCII", () => {
   const result = run(seed_entries());
-  const text = result.files.find(file => file.path.endsWith("component_registry.inc"))!.text;
+  const file = result.files.find(item => item.path.endsWith("component_registry.inc"))!;
+  const text = is_text_output(file) ? file.text : "";
   expect(/[^\x00-\x7f]/u.test(text)).toBe(false);
   for (const match of text.matchAll(/R"sc_registry\((.*?)\)sc_registry"/gu)) expect((match[1] ?? "").length).toBeLessThan(60000);
  });

@@ -1,7 +1,9 @@
 kind: bed_view
 title: Bed view
 category: machine
-summary: A plan view of the machine bed with the live head position, the work area, an optional probed mesh and an optional target mark.
+summary: >-
+  A plan view of the machine bed with the live head position, the work area, an
+  optional probed mesh and an optional target mark.
 description: >-
   A bed view is the top-down picture of the machine table that printer and CNC hosts show next to the jog controls: the
   outline of the bed with its origin corner, a light grid, the work area rectangle, a crosshair at the live head
@@ -17,7 +19,9 @@ props:
     type: number
     default: 200
     min: 1
-    doc: Width of the bed along the first axis in the unit of the machine, usually millimetres. The bed is drawn from 0 to this value.
+    doc: >-
+      Width of the bed along the first axis in the unit of the machine, usually
+      millimetres. The bed is drawn from 0 to this value.
   bed_y:
     type: number
     default: 200
@@ -29,7 +33,9 @@ props:
     doc: Corner of the picture where the coordinates are zero, as seen from above.
     values:
       front_left:
-        doc: Origin at the bottom left of the picture, like most printers and routers. The default.
+        doc: >-
+          Origin at the bottom left of the picture, like most printers and
+          routers. The default.
         flip_x: 0
         flip_y: 1
       front_right:
@@ -52,18 +58,27 @@ props:
       work:
         doc: Work coordinates, machine.axes.x.value and machine.axes.y.value. The default.
       machine:
-        doc: Machine coordinates, machine.machine_axes.x.value and machine.machine_axes.y.value.
+        doc: >-
+          Machine coordinates, machine.machine_axes.x.value and
+          machine.machine_axes.y.value.
   head_x:
     type: number
     bindable: true
-    doc: Position of the head along the first axis. Leave it out to read it from the machine status; bind it for a machine with differently named axes.
+    doc: >-
+      Position of the head along the first axis. Leave it out to read it from
+      the machine status; bind it for a machine with differently named axes.
   head_y:
     type: number
     bindable: true
-    doc: Position of the head along the second axis. Leave it out to read it from the machine status.
+    doc: >-
+      Position of the head along the second axis. Leave it out to read it from
+      the machine status.
   area_x:
     type: number
-    doc: Start of the work area along the first axis, for example the position of a workpiece or the printable region. Leave out all four area props for no work area.
+    doc: >-
+      Start of the work area along the first axis, for example the position of a
+      workpiece or the printable region. Leave out all four area props for no
+      work area.
   area_y:
     type: number
     doc: Start of the work area along the second axis.
@@ -77,7 +92,10 @@ props:
     doc: Depth of the work area along the second axis.
   mesh_key:
     type: state_key
-    doc: State key that holds the probed heights as a flat list, row by row starting at the origin row. Your actions or a plugin write it; leave it unused for no mesh dots.
+    doc: >-
+      State key that holds the probed heights as a flat list, row by row
+      starting at the origin row. Your actions or a plugin write it; leave it
+      unused for no mesh dots.
   mesh_columns:
     type: integer
     default: 5
@@ -94,7 +112,10 @@ props:
     type: number
     default: 0.3
     min: 0.001
-    doc: Height deviation that gets the strongest color, in the unit of the machine. A point at plus or minus this value is drawn in the full warning color.
+    doc: >-
+      Height deviation that gets the strongest color, in the unit of the
+      machine. A point at plus or minus this value is drawn in the full warning
+      color.
   show_grid:
     type: boolean
     default: true
@@ -135,7 +156,9 @@ state:
   mesh:
     scope: screen
     key: "{{mesh_key|auto}}"
-    doc: The probed heights, row by row starting at the origin row. Write it from your own actions or a plugin; leave it empty for no mesh dots.
+    doc: >-
+      The probed heights, row by row starting at the origin row. Write it from
+      your own actions or a plugin; leave it empty for no mesh dots.
 parts:
   root:
     doc: The canvas that draws the card, the bed, the mesh and the head.
@@ -176,7 +199,10 @@ a11y:
   role: img
   label_required: true
 panels:
-  round: Use size medium or large; the bed is a square in the middle of the circle, so its corners come close to the rim and the coordinates in the corner may be clipped, turn show_coordinates off then.
+  round: >-
+    Use size medium or large; the bed is a square in the middle of the circle,
+    so its corners come close to the rim and the coordinates in the corner may
+    be clipped, turn show_coordinates off then.
   small: Use size small beside an axis_pad on a 320x240 panel, with show_coordinates off.
 expand:
   kind: canvas
@@ -203,14 +229,36 @@ expand:
         - {kind: circle, if: "=at({{state.mesh}}, i) >= 0", x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - mod(i, {{mesh_columns}}) / ({{mesh_columns}} - 1)) : mod(i, {{mesh_columns}}) / ({{mesh_columns}} - 1))", y: "=8 + 84 * ({{origin_flip_y}} == 1 ? (1 - floor(i / {{mesh_columns}}) / ({{mesh_rows}} - 1)) : floor(i / {{mesh_columns}}) / ({{mesh_rows}} - 1))", radius: 2, color: "part:mesh_high", opacity: "=0.25 + 0.75 * clamp(abs(at({{state.mesh}}, i)) / {{mesh_range}}, 0, 1)"}
     - {kind: polygon, points: [{x: "={{origin_flip_x}} == 1 ? 92 : 8", y: "={{origin_flip_y}} == 1 ? 92 : 8"}, {x: "={{origin_flip_x}} == 1 ? 84 : 16", y: "={{origin_flip_y}} == 1 ? 92 : 8"}, {x: "={{origin_flip_x}} == 1 ? 92 : 8", y: "={{origin_flip_y}} == 1 ? 84 : 16"}], color: "part:origin_mark"}
     - kind: repeat
-      count: "=((({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) ?? -99999) > -99999 && (({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) ?? -99999) > -99999) && !(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) < 0 || ({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) > {{bed_x}} || ({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) < 0 || ({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) > {{bed_y}}) ? 1 : 0"
+      count: >-
+        =((({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value
+        : machine.axes.x.value)) ?? -99999) > -99999 && (({{head_y}} ??
+        ({{space}} == 'machine' ? machine.machine_axes.y.value :
+        machine.axes.y.value)) ?? -99999) > -99999) && !(({{head_x}} ??
+        ({{space}} == 'machine' ? machine.machine_axes.x.value :
+        machine.axes.x.value)) < 0 || ({{head_x}} ?? ({{space}} == 'machine' ?
+        machine.machine_axes.x.value : machine.axes.x.value)) > {{bed_x}} ||
+        ({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value :
+        machine.axes.y.value)) < 0 || ({{head_y}} ?? ({{space}} == 'machine' ?
+        machine.machine_axes.y.value : machine.axes.y.value)) > {{bed_y}}) ? 1 :
+        0
       var: k
       items:
         - {kind: line, points: [{x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1)))", y: 8}, {x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1)))", y: 92}], width: 0.8, color: "part:head"}
         - {kind: line, points: [{x: 8, y: "=8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1)))"}, {x: 92, y: "=8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1)))"}], width: 0.8, color: "part:head"}
         - {kind: circle, x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1)))", y: "=8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1)))", radius: 3, color: "part:head", opacity: 0.35}
     - kind: repeat
-      count: "=((({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) ?? -99999) > -99999 && (({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) ?? -99999) > -99999) && (({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) < 0 || ({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) > {{bed_x}} || ({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) < 0 || ({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) > {{bed_y}}) ? 1 : 0"
+      count: >-
+        =((({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value
+        : machine.axes.x.value)) ?? -99999) > -99999 && (({{head_y}} ??
+        ({{space}} == 'machine' ? machine.machine_axes.y.value :
+        machine.axes.y.value)) ?? -99999) > -99999) && (({{head_x}} ??
+        ({{space}} == 'machine' ? machine.machine_axes.x.value :
+        machine.axes.x.value)) < 0 || ({{head_x}} ?? ({{space}} == 'machine' ?
+        machine.machine_axes.x.value : machine.axes.x.value)) > {{bed_x}} ||
+        ({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value :
+        machine.axes.y.value)) < 0 || ({{head_y}} ?? ({{space}} == 'machine' ?
+        machine.machine_axes.y.value : machine.axes.y.value)) > {{bed_y}}) ? 1 :
+        0
       var: k
       items:
         - {kind: line, points: [{x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1)))", y: 8}, {x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1)))", y: 92}], width: 0.8, color: "part:head_out"}
@@ -218,7 +266,9 @@ expand:
         - {kind: circle, x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1)))", y: "=8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1)))", radius: 3, color: "part:head_out", opacity: 0.35}
     - {kind: text, when: "{{show_coordinates}} == true", if: "=(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) ?? -99999) > -99999 && (({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) ?? -99999) > -99999", x: 50, y: 96, text: "=concat('X ', fmt(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)), 1), '  Y ', fmt(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)), 1))", text_role: micro, anchor: middle, baseline: middle, color: "part:coordinates"}
 example:
-  caption: The default 200 mm square bed with the live head, and a wide bed with a work area, a right-front origin and a 5x5 probed mesh.
+  caption: >-
+    The default 200 mm square bed with the live head, and a wide bed with a work
+    area, a right-front origin and a 5x5 probed mesh.
   minimal:
     id: bed
     kind: bed_view

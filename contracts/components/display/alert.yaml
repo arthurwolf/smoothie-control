@@ -1,7 +1,9 @@
 kind: alert
 title: Alert
 category: display
-summary: An inline message box with a tone, an optional title, an icon, an action and a close control.
+summary: >-
+  An inline message box with a tone, an optional title, an icon, an action and a
+  close control.
 description: >-
   An alert reports a condition that stays on the page next to the content it concerns: "Door open - spindle
   locked", "Low filament", "Firmware update available". It is a tinted box with an icon, an optional bold title,
@@ -27,14 +29,20 @@ props:
   action_text:
     type: text
     max_length: 16
-    doc: Label of the single text action under the message, such as Details. Leave it out for none.
+    doc: >-
+      Label of the single text action under the message, such as Details. Leave
+      it out for none.
   closable:
     type: boolean
     default: false
-    doc: When true the alert shows a close control that hides it and raises the close event.
+    doc: >-
+      When true the alert shows a close control that hides it and raises the
+      close event.
   dismiss_key:
     type: state_key
-    doc: State key that holds the dismissed flag. Give it a name to reset it from another screen or action; the default is generated from the id.
+    doc: >-
+      State key that holds the dismissed flag. Give it a name to reset it from
+      another screen or action; the default is generated from the id.
   tone:
     type: enum
     default: accent
@@ -129,10 +137,16 @@ parts:
       filled: {foreground: on_accent}
 a11y:
   role: alert
-  keyboard: The action and the close control are focusable and activate with Enter or Select; the message itself is skipped by focus.
+  keyboard: >-
+    The action and the close control are focusable and activate with Enter or
+    Select; the message itself is skipped by focus.
 panels:
-  round: Keep the alert inside the safe square and the message under about 40 characters per line; use size small near the top or bottom of the circle.
-  small: Use size small with a title-less message; the action button then sits beside the text instead of under it.
+  round: >-
+    Keep the alert inside the safe square and the message under about 40
+    characters per line; use size small near the top or bottom of the circle.
+  small: >-
+    Use size small with a title-less message; the action button then sits beside
+    the text instead of under it.
 expand:
   kind: container
   part: root
@@ -185,7 +199,9 @@ expand:
           - {kind: set_state, scope: "{{state.dismissed.scope}}", key: "{{state.dismissed.key}}", value: true}
           - {emit: close}
 example:
-  caption: A plain information alert, and a closable warning with a title, an icon and a Details action.
+  caption: >-
+    A plain information alert, and a closable warning with a title, an icon and
+    a Details action.
   minimal:
     id: info_alert
     kind: alert

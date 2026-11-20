@@ -1,7 +1,9 @@
 kind: empty_state
 title: Empty state
 category: display
-summary: A centered message for a screen or list with nothing to show, with an optional icon and one action.
+summary: >-
+  A centered message for a screen or list with nothing to show, with an optional
+  icon and one action.
 description: >-
   An empty state explains why an area has no content and what the operator can do about it: "No jobs on the SD
   card", "No probe points yet", "Connection lost". It stacks an optional icon, a title, a longer explanation and a
@@ -15,19 +17,25 @@ props:
     bindable: true
     required: true
     max_length: 60
-    doc: Short statement of what is missing, such as No jobs found. Bind it to adapt the statement to a filter.
+    doc: >-
+      Short statement of what is missing, such as No jobs found. Bind it to
+      adapt the statement to a filter.
   description:
     type: text
     bindable: true
     max_length: 60
-    doc: One short line that explains the cause or the next step. It wraps over up to four lines; keep it to a sentence on small panels.
+    doc: >-
+      One short line that explains the cause or the next step. It wraps over up
+      to four lines; keep it to a sentence on small panels.
   icon:
     type: icon
     doc: Icon asset drawn above the title, for example icons/file.png.
   action_text:
     type: text
     max_length: 24
-    doc: Label of the single action button, such as Refresh. Leave it out for a state without action.
+    doc: >-
+      Label of the single action button, such as Refresh. Leave it out for a
+      state without action.
   tone:
     type: enum
     default: neutral
@@ -77,8 +85,12 @@ parts:
 a11y:
   role: group
 panels:
-  round: The content is centered inside the safe square; keep the title under about 20 characters and the description to one short line.
-  small: Use size small and leave out the description; the action button keeps a 44 px touch height.
+  round: >-
+    The content is centered inside the safe square; keep the title under about
+    20 characters and the description to one short line.
+  small: >-
+    Use size small and leave out the description; the action button keeps a 44
+    px touch height.
 expand:
   kind: container
   part: root
@@ -113,7 +125,9 @@ expand:
         activate:
           - {emit: action}
 example:
-  caption: A plain empty message, and a full empty state with an icon, an explanation and a retry action.
+  caption: >-
+    A plain empty message, and a full empty state with an icon, an explanation
+    and a retry action.
   minimal:
     id: no_jobs
     kind: empty_state

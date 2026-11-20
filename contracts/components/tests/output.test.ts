@@ -4,16 +4,22 @@ import {emit_yaml, lint_restricted_yaml, parse_yaml} from "../lib/yaml_io.ts";
 import {find_unsupported_keywords, validate_against_ref} from "../lib/json_schema.ts";
 import {build_bundle, canonical_json, sort_keys} from "../lib/model.ts";
 import {navigation_block, update_navigation} from "../lib/emit_docs.ts";
+import {is_text_output, type OutputFile} from "../lib/pipeline.ts";
 import {codes, ENTRY_SCHEMA, NAVIGATION_TEXT, run, seed_entries, SCREEN_SCHEMA} from "./helpers.ts";
 import type {JsonValue, RegistryEntry} from "../lib/types.ts";
 
-const text_of = (result: ReturnType<typeof run>, suffix: string): string => result.files.find(file => file.path.endsWith(suffix))!.text;
+const text_of = (result: ReturnType<typeof run>, suffix: string): string => {
+ const file = result.files.find(item => item.path.endsWith(suffix))!;
+ if (!is_text_output(file)) throw new Error(`${suffix} is a binary output`);
+ return file.text;
+};
 
 describe("determinism", () => {
  test("two builds produce byte-identical files", () => {
   const first = run(seed_entries());
   const second = run(seed_entries());
-  expect(first.files.map(file => [file.path, file.text])).toEqual(second.files.map(file => [file.path, file.text]));
+  const content = (file: OutputFile): string | Uint8Array => is_text_output(file) ? file.text : file.bytes;
+  expect(first.files.map(file => [file.path, content(file)])).toEqual(second.files.map(file => [file.path, content(file)]));
  });
  test("source order and key order do not change the canonical registry or the hash", () => {
   const entries = seed_entries();
@@ -138,9 +144,21 @@ describe("YAML", () => {
   {list: [{a: 1, b: [1, {c: 2}]}, "x", ["nested", "list"], {}], empty_list: [], empty_map: {}},
   {expr: "=-90 + 360 * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1)", cond: "{{a}} != unset && {{b}} == true", unicode: "°C × ·"},
   {long: {items: ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa", "lambda", "mu", "nu"]}},
+  {enabled_when: "machine.connection_state == 'connected' && machine.capabilities.set_output == true && (machine.interface_profile.fan_output ?? '') != ''", list: ["a long sentence that has to be folded because it is longer than eighty characters in total length", "short"], nested: {deeper: {text: "another very long sentence that is also folded and contains unusual characters: # and ' and \" inside the text"}}},
+  {doubled: "spaces  inside a long string stay quoted because folding would collapse the doubled spaces in this text", edge: " leading space on a long string also stays quoted because folding would lose the space in front of it ", tabbed: "tab\tinside a long string that is longer than eighty characters so that folding is considered but refused"},
  ];
  test("emitted YAML parses back to the same value", () => {
   for (const sample of samples) expect(Bun.YAML.parse(emit_yaml(sample))).toEqual(sample as never);
+ });
+ test("long single-line text is written as a folded block that decodes to the same string", () => {
+  const long = "word ".repeat(30).trim();
+  const text = emit_yaml({note: long, items: [long]});
+  expect(text).toContain("note: >-");
+  expect(text).toContain("- >-");
+  expect(Math.max(...text.split("\n").map(row => row.length))).toBeLessThanOrEqual(80);
+  expect(Bun.YAML.parse(text)).toEqual({note: long, items: [long]} as never);
+  expect(emit_yaml({note: "short text"})).toBe("note: short text\n");
+  expect(emit_yaml({doubled: "x  ".repeat(40)})).toContain("doubled: \"");
  });
  test("every seed example and template survives the round trip", () => {
   for (const { entry } of seed_entries()) {

@@ -1,7 +1,9 @@
 kind: coolant_control
 title: Coolant control
 category: machine
-summary: Flood and mist coolant switches with an All off button and the real coolant state shown when the machine reports it.
+summary: >-
+  Flood and mist coolant switches with an All off button and the real coolant
+  state shown when the machine reports it.
 description: >-
   A coolant control switches the coolant of a mill or router: a flood pump, a mist valve, or both. Each switch is a
   large button that shows whether its output is on and turns it on or off with one tap, as on a Candle or UGS panel.
@@ -28,16 +30,23 @@ props:
     type: string
     default: coolant_flood
     max_length: 40
-    doc: Identifier of the flood coolant output in the machine profile. It is a fixed name from the profile, not a live value.
+    doc: >-
+      Identifier of the flood coolant output in the machine profile. It is a
+      fixed name from the profile, not a live value.
   mist_output_id:
     type: string
     max_length: 40
-    doc: Identifier of the mist coolant output in the machine profile. Leave it out when the machine has only flood coolant; the Mist switch is then not shown.
+    doc: >-
+      Identifier of the mist coolant output in the machine profile. Leave it out
+      when the machine has only flood coolant; the Mist switch is then not
+      shown.
   unit:
     type: string
     default: state
     max_length: 8
-    doc: Unit sent with the value, as defined by the outputs in the machine profile; relays usually take a plain on or off state.
+    doc: >-
+      Unit sent with the value, as defined by the outputs in the machine
+      profile; relays usually take a plain on or off state.
   on_value:
     type: number
     default: 1
@@ -47,11 +56,17 @@ props:
   flood_on:
     type: boolean
     bindable: true
-    doc: Whether the flood output is really on. Bind it to a machine value when the machine can report it. While it is not bound, the switch shows what was requested.
+    doc: >-
+      Whether the flood output is really on. Bind it to a machine value when the
+      machine can report it. While it is not bound, the switch shows what was
+      requested.
   mist_on:
     type: boolean
     bindable: true
-    doc: Whether the mist output is really on. Bind it to a machine value when the machine can report it. While it is not bound, the switch shows what was requested.
+    doc: >-
+      Whether the mist output is really on. Bind it to a machine value when the
+      machine can report it. While it is not bound, the switch shows what was
+      requested.
 sizes:
   default: medium
   values:
@@ -74,11 +89,15 @@ state:
   flood:
     scope: screen
     default: false
-    doc: True after the operator asked for flood coolant and until it was switched off. It records the request, not the machine.
+    doc: >-
+      True after the operator asked for flood coolant and until it was switched
+      off. It records the request, not the machine.
   mist:
     scope: screen
     default: false
-    doc: True after the operator asked for mist coolant and until it was switched off. It records the request, not the machine.
+    doc: >-
+      True after the operator asked for mist coolant and until it was switched
+      off. It records the request, not the machine.
 parts:
   root:
     doc: The column that holds the title and the switches.
@@ -109,7 +128,9 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Tab moves between the switches; Enter toggles the focused switch. All off acts at once.
+  keyboard: >-
+    Tab moves between the switches; Enter toggles the focused switch. All off
+    acts at once.
 panels:
   round: Use size small; the two switches and All off fit one row inside the safe square.
   small: Use size small and drop the mist output if the machine has no mist valve.
@@ -200,7 +221,9 @@ expand:
           - {kind: set_state, scope: "{{state.mist.scope}}", key: "{{state.mist.key}}", value: false}
           - {emit: all_off}
 example:
-  caption: A flood-only coolant panel, and a small flood and mist panel whose flood state follows a machine output.
+  caption: >-
+    A flood-only coolant panel, and a small flood and mist panel whose flood
+    state follows a machine output.
   minimal:
     id: coolant
     kind: coolant_control

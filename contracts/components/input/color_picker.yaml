@@ -1,7 +1,9 @@
 kind: color_picker
 title: Color picker
 category: input
-summary: A saturation and brightness field above a hue strip that picks a color by touch or by the rotary encoder.
+summary: >-
+  A saturation and brightness field above a hue strip that picks a color by
+  touch or by the rotary encoder.
 description: >-
   A color picker lets the operator choose a color, for example the glow of an LED strip, the color of a status
   light or a theme accent. The large field sets saturation (left to right) and brightness (bottom to top) for the
@@ -22,31 +24,44 @@ props:
     doc: Accessible name of the picker, for example "LED color". It is never drawn.
   bind:
     type: state_key
-    doc: State key that receives the chosen color as one number (red times 65536 plus green times 256 plus blue) after every change. The hue, saturation and brightness live in this key plus an underscore and h, s or v. The default key is generated from the id.
+    doc: >-
+      State key that receives the chosen color as one number (red times 65536
+      plus green times 256 plus blue) after every change. The hue, saturation
+      and brightness live in this key plus an underscore and h, s or v. The
+      default key is generated from the id.
   initial_hue:
     type: number
     default: 210
     min: 0
     max: 360
-    doc: Hue in degrees (0 red, 120 green, 240 blue) before the operator touches the picker, when hue is not set.
+    doc: >-
+      Hue in degrees (0 red, 120 green, 240 blue) before the operator touches
+      the picker, when hue is not set.
   initial_saturation:
     type: number
     default: 80
     min: 0
     max: 100
-    doc: Saturation in percent (0 grey, 100 vivid) before the operator touches the picker, when saturation is not set.
+    doc: >-
+      Saturation in percent (0 grey, 100 vivid) before the operator touches the
+      picker, when saturation is not set.
   initial_brightness:
     type: number
     default: 90
     min: 0
     max: 100
-    doc: Brightness in percent (0 black, 100 full) before the operator touches the picker, when brightness is not set.
+    doc: >-
+      Brightness in percent (0 black, 100 full) before the operator touches the
+      picker, when brightness is not set.
   hue:
     type: number
     bindable: true
     min: 0
     max: 360
-    doc: Controlled hue in degrees. When it is set or bound the picker shows this hue instead of its own state, and touches raise change without moving it, so update your source from the change event. Use it without a bind key.
+    doc: >-
+      Controlled hue in degrees. When it is set or bound the picker shows this
+      hue instead of its own state, and touches raise change without moving it,
+      so update your source from the change event. Use it without a bind key.
   saturation:
     type: number
     bindable: true
@@ -64,17 +79,24 @@ props:
     default: 5
     min: 1
     max: 90
-    doc: Degrees of hue per encoder detent or arrow key press while the hue is the active quantity.
+    doc: >-
+      Degrees of hue per encoder detent or arrow key press while the hue is the
+      active quantity.
   step:
     type: number
     default: 5
     min: 1
     max: 50
-    doc: Percent of saturation or brightness per encoder detent or arrow key press while one of them is the active quantity.
+    doc: >-
+      Percent of saturation or brightness per encoder detent or arrow key press
+      while one of them is the active quantity.
   show_value:
     type: boolean
     default: true
-    doc: Whether the swatch and the hex code are printed under the hue strip. While the picker has focus the name of the active quantity is printed on the same line.
+    doc: >-
+      Whether the swatch and the hex code are printed under the hue strip. While
+      the picker has focus the name of the active quantity is printed on the
+      same line.
   disabled:
     type: boolean
     bindable: true
@@ -87,7 +109,9 @@ variants:
       doc: The field and the strip are drawn without a frame. The default.
       border: 0
     outlined:
-      doc: The field and the strip get a thin frame in the border color, which helps on dark themes.
+      doc: >-
+        The field and the strip get a thin frame in the border color, which
+        helps on dark themes.
       border: 1
 sizes:
   default: medium
@@ -98,7 +122,9 @@ sizes:
       w: 160
       strip: 18
     medium:
-      doc: A 164 px high picker with a 24 px hue strip, comfortable for a finger. The default.
+      doc: >-
+        A 164 px high picker with a 24 px hue strip, comfortable for a finger.
+        The default.
       px: 164
       w: 200
       strip: 24
@@ -109,15 +135,26 @@ sizes:
       strip: 32
 events:
   change:
-    doc: Raised while the color changes by touching the field or the strip, dragging, turning the encoder or pressing the arrow keys. Read the color from the bind key. It fires repeatedly during a drag.
+    doc: >-
+      Raised while the color changes by touching the field or the strip,
+      dragging, turning the encoder or pressing the arrow keys. Read the color
+      from the bind key. It fires repeatedly during a drag.
   commit:
-    doc: Raised once when the operator lifts the finger after touching the picker, and after each encoder detent. Use it for actions that should not run on every drag step, such as sending a color to a device.
+    doc: >-
+      Raised once when the operator lifts the finger after touching the picker,
+      and after each encoder detent. Use it for actions that should not run on
+      every drag step, such as sending a color to a device.
 state:
   rgb:
     scope: screen
     default: ""
     key: "{{bind|auto}}"
-    doc: The chosen color as one number, red times 65536 plus green times 256 plus blue, each channel from 0 to 255. Split it with trunc(x / 65536), mod(trunc(x / 256), 256) and mod(x, 256). It is empty until the operator changes the color for the first time; before that the picker shows the initial numbers.
+    doc: >-
+      The chosen color as one number, red times 65536 plus green times 256 plus
+      blue, each channel from 0 to 255. Split it with trunc(x / 65536),
+      mod(trunc(x / 256), 256) and mod(x, 256). It is empty until the operator
+      changes the color for the first time; before that the picker shows the
+      initial numbers.
   h:
     scope: screen
     default: "{{initial_hue}}"
@@ -127,20 +164,31 @@ state:
     scope: screen
     default: "{{initial_saturation}}"
     key: "{{bind|auto}}_s"
-    doc: Saturation in percent from 0 to 100. Set it from your own actions to change the color.
+    doc: >-
+      Saturation in percent from 0 to 100. Set it from your own actions to
+      change the color.
   v:
     scope: screen
     default: "{{initial_brightness}}"
     key: "{{bind|auto}}_v"
-    doc: Brightness in percent from 0 to 100. Set it from your own actions to change the color.
+    doc: >-
+      Brightness in percent from 0 to 100. Set it from your own actions to
+      change the color.
   mode:
     scope: screen
     default: 0
-    doc: The quantity the encoder and the arrow keys change, 0 for hue, 1 for saturation and 2 for brightness. A click on the encoder or Enter advances it.
+    doc: >-
+      The quantity the encoder and the arrow keys change, 0 for hue, 1 for
+      saturation and 2 for brightness. A click on the encoder or Enter advances
+      it.
   touch:
     scope: screen
     default: 0
-    doc: Bookkeeping of the current touch, 1 for the field, 2 for the strip and 3 for elsewhere, plus 10 once the finger moved. It lets a drag keep editing the same quantity and keeps a tap from switching the active quantity. Do not set it.
+    doc: >-
+      Bookkeeping of the current touch, 1 for the field, 2 for the strip and 3
+      for elsewhere, plus 10 once the finger moved. It lets a drag keep editing
+      the same quantity and keeps a tap from switching the active quantity. Do
+      not set it.
 parts:
   root:
     doc: The canvas that receives touch and encoder input and holds the drawing.
@@ -148,7 +196,9 @@ parts:
     doc: The thin frame around the field and the strip in the outlined variant.
     defaults: {foreground: border}
   cursor:
-    doc: The inner ring in the field and the thin line in the strip that mark the current color.
+    doc: >-
+      The inner ring in the field and the thin line in the strip that mark the
+      current color.
     defaults: {foreground: "#ffffff"}
   cursor_edge:
     doc: The dark outline around the cursor that keeps it visible on light and dark colors.
@@ -162,10 +212,17 @@ parts:
 a11y:
   role: slider
   label_from: label
-  keyboard: Focusable. Left and Right (or Up and Down) or the rotary encoder change the active quantity by one step; Enter or an encoder click switches between hue, saturation and brightness.
+  keyboard: >-
+    Focusable. Left and Right (or Up and Down) or the rotary encoder change the
+    active quantity by one step; Enter or an encoder click switches between hue,
+    saturation and brightness.
 panels:
-  round: Use size small and keep the picker in the middle band of the safe circle, where the chord is wide enough for its 160 px.
-  small: Use size small; with the hex line the picker is about 120 px high and leaves room for a title above it.
+  round: >-
+    Use size small and keep the picker in the middle band of the safe circle,
+    where the chord is wide enough for its 160 px.
+  small: >-
+    Use size small; with the hex line the picker is about 120 px high and leaves
+    room for a title above it.
 expand:
   kind: canvas
   part: root
@@ -219,7 +276,10 @@ expand:
     - {kind: text, when: "{{show_value}} == true", if: "=component.focused", x: "=w", y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6 + {{size_strip}}) + 11", text: "=({{state.mode}} == 0 ? 'Hue' : ({{state.mode}} == 1 ? 'Saturation' : 'Brightness'))", text_role: label, anchor: end, baseline: middle, color: "part:text"}
     - {kind: rect, if: "=component.focused", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", stroke: "part:focus", stroke_width: 2}
 example:
-  caption: A plain blue picker, and a large outlined picker for an LED color that starts on a warm orange, steps the hue by 10 degrees and stores the color number under its own state key.
+  caption: >-
+    A plain blue picker, and a large outlined picker for an LED color that
+    starts on a warm orange, steps the hue by 10 degrees and stores the color
+    number under its own state key.
   minimal:
     id: led_color
     kind: color_picker

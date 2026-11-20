@@ -1,7 +1,9 @@
 kind: sparkline
 title: Sparkline
 category: display
-summary: A word-sized trend line drawn from a live series of numbers that your actions append to.
+summary: >-
+  A word-sized trend line drawn from a live series of numbers that your actions
+  append to.
 description: >-
   A sparkline shows how a reading changed over the last samples without axes or numbers: the hotend temperature of
   the last minute, the feed rate of the last layers. It draws the series stored under a state key as a line, with an
@@ -13,7 +15,10 @@ keywords: [trend, chart, history, mini chart, plot, graph, time series, line]
 props:
   series_key:
     type: state_key
-    doc: State key that holds the list of numbers to draw, oldest first. Give it a name so that your actions and plugins can write to it; the default is generated from the id.
+    doc: >-
+      State key that holds the list of numbers to draw, oldest first. Give it a
+      name so that your actions and plugins can write to it; the default is
+      generated from the id.
   min:
     type: number
     default: 0
@@ -55,7 +60,9 @@ state:
     scope: screen
     key: "{{series_key|auto}}"
     default: []
-    doc: The list of numbers drawn by the sparkline, oldest first; empty until something writes it. Write it from your own actions or a plugin.
+    doc: >-
+      The list of numbers drawn by the sparkline, oldest first; empty until
+      something writes it. Write it from your own actions or a plugin.
 parts:
   root:
     doc: The canvas that draws the whole sparkline.
@@ -75,8 +82,12 @@ a11y:
   role: img
   label_required: true
 panels:
-  round: Keep the sparkline in the middle of the circle at its widest chord; the line is cut by the rim near the top or bottom.
-  small: Use size small beside a stat; the series should not hold more than about 60 samples.
+  round: >-
+    Keep the sparkline in the middle of the circle at its widest chord; the line
+    is cut by the rim near the top or bottom.
+  small: >-
+    Use size small beside a stat; the series should not hold more than about 60
+    samples.
 expand:
   kind: canvas
   part: root
@@ -109,7 +120,9 @@ expand:
           color: "part:line"
     - {kind: circle, when: "{{dot}} == true", if: "=len({{state.series}}) >= 2", x: "=w - 3", y: "=h - 3 - (h - 6) * clamp((at({{state.series}}, len({{state.series}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)", radius: 3, color: "part:dot"}
 example:
-  caption: A sparkline without samples yet, and a filled large one for a temperature series with its latest sample marked.
+  caption: >-
+    A sparkline without samples yet, and a filled large one for a temperature
+    series with its latest sample marked.
   minimal:
     id: trend
     kind: sparkline

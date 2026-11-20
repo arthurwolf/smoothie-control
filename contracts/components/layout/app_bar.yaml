@@ -1,7 +1,9 @@
 kind: app_bar
 title: App bar
 category: layout
-summary: The top bar of a screen with a back control, a title with a live subtitle, and trailing actions.
+summary: >-
+  The top bar of a screen with a back control, a title with a live subtitle, and
+  trailing actions.
 description: >-
   An app bar names the screen the operator is on and offers the way out of it. It shows an optional back button
   that runs the back action, the title, a subtitle that can follow live data such as a job name, and a slot for
@@ -20,14 +22,18 @@ props:
     type: text
     bindable: true
     max_length: 80
-    doc: Secondary line under the title. Bind it to show a live status such as "Printing 42 %".
+    doc: >-
+      Secondary line under the title. Bind it to show a live status such as
+      "Printing 42 %".
   icon:
     type: icon
     doc: Icon asset shown before the title, for example icons/home.png.
   show_back:
     type: boolean
     default: false
-    doc: When true the bar starts with a back button that runs the back action and raises the back event.
+    doc: >-
+      When true the bar starts with a back button that runs the back action and
+      raises the back event.
   align:
     type: enum
     default: start
@@ -39,7 +45,9 @@ props:
         doc: The title is centered in the bar; use it on round panels.
 slots:
   actions:
-    doc: Up to three action buttons at the end of the bar, for example a settings or a stop button.
+    doc: >-
+      Up to three action buttons at the end of the bar, for example a settings
+      or a stop button.
     max_items: 3
 events:
   back:
@@ -108,7 +116,9 @@ a11y:
   label_required: true
   keyboard: The back button and the actions are focusable and activate with Enter or Select.
 panels:
-  round: Use align center, no icon and at most one action; a bar at the very top of a circle is narrow, so keep the title under about 16 characters.
+  round: >-
+    Use align center, no icon and at most one action; a bar at the very top of a
+    circle is narrow, so keep the title under about 16 characters.
   small: Use size small, leave out the subtitle and keep to one action.
 expand:
   kind: container
@@ -157,7 +167,9 @@ expand:
             "*": {layout: {shrink: 0}}
             icon_button: {variant: text, size: small}
 example:
-  caption: A bar with a back button and a live subtitle, and a minimal centered bar for a round panel.
+  caption: >-
+    A bar with a back button and a live subtitle, and a minimal centered bar for
+    a round panel.
   minimal:
     id: bar
     kind: app_bar

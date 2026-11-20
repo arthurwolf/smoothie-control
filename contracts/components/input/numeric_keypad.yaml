@@ -1,7 +1,9 @@
 kind: numeric_keypad
 title: Numeric keypad
 category: input
-summary: A 3 by 4 digit pad that types a number into a state key, with optional sign and decimal point.
+summary: >-
+  A 3 by 4 digit pad that types a number into a state key, with optional sign
+  and decimal point.
 description: >-
   A numeric keypad lets the operator type an exact number without a host keyboard: a display on top, three rows of
   digit keys, a zero row with optional sign and decimal point, and a bottom row with Clear, Delete and OK. The number is
@@ -19,7 +21,10 @@ props:
     doc: Accessible name of the pad, for example "Feed rate". It is never drawn.
   bind:
     type: state_key
-    doc: State key that stores the entered number. Name it to read the number from other nodes or to set it from actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the entered number. Name it to read the number from
+      other nodes or to set it from actions; the default key is generated from
+      the id.
   initial:
     type: number
     default: 0
@@ -29,19 +34,25 @@ props:
   value:
     type: number
     bindable: true
-    doc: Controlled number. When it is set or bound the pad builds on this number instead of its own state, so update your source from the change event.
+    doc: >-
+      Controlled number. When it is set or bound the pad builds on this number
+      instead of its own state, so update your source from the change event.
   min:
     type: number
     default: 0
     min: -1000000
     max: 1000000
-    doc: Smallest number OK accepts; a smaller entry is raised to this number when OK is tapped.
+    doc: >-
+      Smallest number OK accepts; a smaller entry is raised to this number when
+      OK is tapped.
   max:
     type: number
     default: 100000
     min: -1000000
     max: 1000000
-    doc: Largest number OK accepts; a larger entry is lowered to this number when OK is tapped.
+    doc: >-
+      Largest number OK accepts; a larger entry is lowered to this number when
+      OK is tapped.
   max_digits:
     type: integer
     default: 6
@@ -66,7 +77,9 @@ props:
   show_display:
     type: boolean
     default: true
-    doc: Whether a line with the entered number is drawn above the keys. Turn it off when another node shows the number.
+    doc: >-
+      Whether a line with the entered number is drawn above the keys. Turn it
+      off when another node shows the number.
   ok_label:
     type: string
     default: OK
@@ -76,17 +89,23 @@ props:
     type: list<item>
     max_items: 5
     default: [{key: "7", text: "7", value: 7}, {key: "8", text: "8", value: 8}, {key: "9", text: "9", value: 9}]
-    doc: Digit row 1 from the top. Each item needs key, text (the label) and value (the digit typed). Replace the list to change the layout.
+    doc: >-
+      Digit row 1 from the top. Each item needs key, text (the label) and value
+      (the digit typed). Replace the list to change the layout.
   row2:
     type: list<item>
     max_items: 5
     default: [{key: "4", text: "4", value: 4}, {key: "5", text: "5", value: 5}, {key: "6", text: "6", value: 6}]
-    doc: Digit row 2 from the top. Each item needs key, text (the label) and value (the digit typed). Replace the list to change the layout.
+    doc: >-
+      Digit row 2 from the top. Each item needs key, text (the label) and value
+      (the digit typed). Replace the list to change the layout.
   row3:
     type: list<item>
     max_items: 5
     default: [{key: "1", text: "1", value: 1}, {key: "2", text: "2", value: 2}, {key: "3", text: "3", value: 3}]
-    doc: Digit row 3 from the top. Each item needs key, text (the label) and value (the digit typed). Replace the list to change the layout.
+    doc: >-
+      Digit row 3 from the top. Each item needs key, text (the label) and value
+      (the digit typed). Replace the list to change the layout.
   tone:
     type: enum
     default: accent
@@ -125,11 +144,15 @@ sizes:
   default: small
   values:
     small:
-      doc: 34 px high keys; the whole pad is about 220 px high, so it fits a 240 px panel. The default.
+      doc: >-
+        34 px high keys; the whole pad is about 220 px high, so it fits a 240 px
+        panel. The default.
       px: 34
       role: button
     medium:
-      doc: 44 px high keys, a comfortable touch target; the pad is about 280 px high, so it needs a tall or desktop screen.
+      doc: >-
+        44 px high keys, a comfortable touch target; the pad is about 280 px
+        high, so it needs a tall or desktop screen.
       px: 44
       role: button
     large:
@@ -138,9 +161,13 @@ sizes:
       role: button
 events:
   change:
-    doc: Raised after every key that changed the number or the entry state. Read the number from the bind key.
+    doc: >-
+      Raised after every key that changed the number or the entry state. Read
+      the number from the bind key.
   submit:
-    doc: Raised when the OK key is tapped, after the number was clamped into min and max. Read the finished number from the bind key.
+    doc: >-
+      Raised when the OK key is tapped, after the number was clamped into min
+      and max. Read the finished number from the bind key.
 state:
   v:
     scope: screen
@@ -150,11 +177,16 @@ state:
   dp:
     scope: screen
     default: 0
-    doc: Decimal entry state, 0 before the decimal point, 1 right after it and 1 plus the number of fractional digits typed after that. Do not set it; it is reset by Clear and OK.
+    doc: >-
+      Decimal entry state, 0 before the decimal point, 1 right after it and 1
+      plus the number of fractional digits typed after that. Do not set it; it
+      is reset by Clear and OK.
   neg:
     scope: screen
     default: false
-    doc: True while a minus sign was typed but the number is still zero, so the display can show the pending sign. Do not set it.
+    doc: >-
+      True while a minus sign was typed but the number is still zero, so the
+      display can show the pending sign. Do not set it.
 parts:
   root:
     doc: The column that holds the display and the key rows. It has no look of its own.
@@ -248,10 +280,16 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Every key is focusable in order. Enter, Select or an encoder click taps the focused key.
+  keyboard: >-
+    Every key is focusable in order. Enter, Select or an encoder click taps the
+    focused key.
 panels:
-  round: The pad is about 220 px wide inside the safe square at size small; hide the display when a gauge already shows the number.
-  small: A 320 px wide panel fits the pad at size small; it needs about 220 px of height, so show it in a sheet.
+  round: >-
+    The pad is about 220 px wide inside the safe square at size small; hide the
+    display when a gauge already shows the number.
+  small: >-
+    A 320 px wide panel fits the pad at size small; it needs about 220 px of
+    height, so show it in a sheet.
 expand:
   kind: container
   part: root
@@ -267,7 +305,13 @@ expand:
           part: display_text
           text: ""
           bindings:
-            text: "concat((((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true) ? '-' : ''), ({{state.dp}} == 0 ? fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}})) : ({{state.dp}} == 1 ? concat(fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}})), '.') : fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}}), {{state.dp}} - 1))), {{unit}})"
+            text: >-
+              concat((((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+              {{state.neg}} == true) ? '-' : ''), ({{state.dp}} == 0 ?
+              fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}})) : ({{state.dp}}
+              == 1 ? concat(fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}})),
+              '.') : fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}}),
+              {{state.dp}} - 1))), {{unit}})
           layout: {shrink: 1}
     - kind: container
       part: row1
@@ -403,7 +447,9 @@ expand:
               - {emit: change}
               - {emit: submit}
 example:
-  caption: A plain whole-number pad, and a medium success pad for a feed rate with a decimal point, a sign key, a unit, a range, a state key and a start value.
+  caption: >-
+    A plain whole-number pad, and a medium success pad for a feed rate with a
+    decimal point, a sign key, a unit, a range, a state key and a start value.
   minimal:
     id: tool_number
     kind: numeric_keypad

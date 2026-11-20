@@ -1,7 +1,9 @@
 kind: macro_grid
 title: Macro grid
 category: machine
-summary: A paged grid of user macro buttons; a tap sends the macro's G-code line or starts its plugin, and a macro marked confirm needs a second tap.
+summary: >-
+  A paged grid of user macro buttons; a tap sends the macro's G-code line or
+  starts its plugin, and a macro marked confirm needs a second tap.
 description: >-
   A macro grid is the page of favourite buttons of a machine panel: home all, probe, park, cool down, start a
   plugin. You list the macros as items. Each one has a key, a short text and, optionally, an icon, a color
@@ -36,16 +38,24 @@ props:
   show_title:
     type: boolean
     default: true
-    doc: Whether the title is drawn. Turn it off on small panels where the grid is the whole screen; the accessible name stays.
+    doc: >-
+      Whether the title is drawn. Turn it off on small panels where the grid is
+      the whole screen; the accessible name stays.
   items:
     type: list<macro>
     required: true
     max_items: 48
-    doc: The macros, in reading order, left to right and top to bottom. Each item needs key and text. Keys must be unique. Give value for a G-code line, or plugin for a plugin start, or neither for an author action.
+    doc: >-
+      The macros, in reading order, left to right and top to bottom. Each item
+      needs key and text. Keys must be unique. Give value for a G-code line, or
+      plugin for a plugin start, or neither for an author action.
   columns:
     type: enum
     default: three
-    doc: Number of tiles per row, written as a word. Tiles share the width equally, so six columns on a 320 px panel give tiles of about 50 px; use short texts or icons there.
+    doc: >-
+      Number of tiles per row, written as a word. Tiles share the width equally,
+      so six columns on a 320 px panel give tiles of about 50 px; use short
+      texts or icons there.
     values:
       one: {doc: "One column; every macro is a full-width tile.", n: 1, pct: 100}
       two: {doc: "Two columns.", n: 2, pct: 50}
@@ -56,7 +66,9 @@ props:
   rows:
     type: enum
     default: two
-    doc: Number of tile rows on one page, written as a word. A page holds columns times rows macros; more macros make more pages. Every row is 56 px high.
+    doc: >-
+      Number of tile rows on one page, written as a word. A page holds columns
+      times rows macros; more macros make more pages. Every row is 56 px high.
     values:
       one: {doc: "One row, 56 px high.", n: 1, height: 56}
       two: {doc: "Two rows, 112 px high. The default.", n: 2, height: 112}
@@ -67,10 +79,17 @@ props:
     default: 8000
     min: 0
     max: 600000
-    doc: Milliseconds an armed macro waits for its second tap before the tile disarms itself without running anything. 0 keeps it armed until another tap. The timer runs on the panel clock and uses one timer slot of the screen under the key "<id>.arm".
+    doc: >-
+      Milliseconds an armed macro waits for its second tap before the tile
+      disarms itself without running anything. 0 keeps it armed until another
+      tap. The timer runs on the panel clock and uses one timer slot of the
+      screen under the key "<id>.arm".
   last_key:
     type: state_key
-    doc: State key that receives the key of the macro that was run last. Read it in the actions of the pressed event to tell which macro was pressed. The default key is generated from the id.
+    doc: >-
+      State key that receives the key of the macro that was run last. Read it in
+      the actions of the pressed event to tell which macro was pressed. The
+      default key is generated from the id.
 types:
   macro:
     key:
@@ -82,7 +101,9 @@ types:
       type: text
       required: true
       max_length: 16
-      doc: Label of the tile. Keep it short, because a tile draws its label on one line and neither wraps nor shortens it.
+      doc: >-
+        Label of the tile. Keep it short, because a tile draws its label on one
+        line and neither wraps nor shortens it.
     icon:
       type: icon
       doc: Optional icon asset drawn above the label, for example icons/home.png.
@@ -90,19 +111,30 @@ types:
       type: enum
       default: neutral
       values: [neutral, accent, success, warning, error]
-      doc: Tone of the tile. neutral is the plain raised look, accent is the theme highlight, success is green, warning is amber and error is red. Use warning or error for macros that move or heat the machine.
+      doc: >-
+        Tone of the tile. neutral is the plain raised look, accent is the theme
+        highlight, success is green, warning is amber and error is red. Use
+        warning or error for macros that move or heat the machine.
     confirm:
       type: boolean
       default: false
-      doc: True when the macro must be armed with a first tap and run with a second tap on the same tile. Set it for every macro that moves, heats or discards.
+      doc: >-
+        True when the macro must be armed with a first tap and run with a second
+        tap on the same tile. Set it for every macro that moves, heats or
+        discards.
     value:
       type: string
       max_length: 120
-      doc: The one G-code line sent as a console command when the macro runs, for example G28 or M104 S0. Leave it out for a plugin macro or an author action.
+      doc: >-
+        The one G-code line sent as a console command when the macro runs, for
+        example G28 or M104 S0. Leave it out for a plugin macro or an author
+        action.
     plugin:
       type: string
       max_length: 64
-      doc: Identifier of the plugin to start when the macro runs. Used only when value is not given.
+      doc: >-
+        Identifier of the plugin to start when the macro runs. Used only when
+        value is not given.
     entry:
       type: string
       default: main
@@ -116,9 +148,13 @@ variants:
   default: filled
   values:
     filled:
-      doc: Solid tiles; a colored tile is filled with its tone and has light text. The default.
+      doc: >-
+        Solid tiles; a colored tile is filled with its tone and has light text.
+        The default.
     outlined:
-      doc: Tiles with a 2 px outline in their tone and plain text, for panels where many solid tiles are too heavy.
+      doc: >-
+        Tiles with a 2 px outline in their tone and plain text, for panels where
+        many solid tiles are too heavy.
 sizes:
   default: medium
   values:
@@ -139,9 +175,14 @@ sizes:
       sub: label
 events:
   pressed:
-    doc: Raised after a macro was run, whether it sent a G-code line, started a plugin or has neither. The key of the macro is already in last_key when your actions run.
+    doc: >-
+      Raised after a macro was run, whether it sent a G-code line, started a
+      plugin or has neither. The key of the macro is already in last_key when
+      your actions run.
   armed:
-    doc: Raised when a macro with confirm was armed by its first tap. It does not run anything; use it to play a warning sound.
+    doc: >-
+      Raised when a macro with confirm was armed by its first tap. It does not
+      run anything; use it to play a warning sound.
 state:
   page:
     scope: screen
@@ -150,7 +191,9 @@ state:
   armed:
     scope: screen
     default: ""
-    doc: Key of the macro that waits for its second tap, or an empty text when none is armed.
+    doc: >-
+      Key of the macro that waits for its second tap, or an empty text when none
+      is armed.
   last:
     scope: screen
     default: ""
@@ -172,7 +215,9 @@ parts:
   tile:
     doc: The canvas that draws one tile. It receives no touches.
   tap_arm:
-    doc: The touch layer of a macro with confirm while it is not armed; a tap arms the macro.
+    doc: >-
+      The touch layer of a macro with confirm while it is not armed; a tap arms
+      the macro.
   tap_console:
     doc: The touch layer of a macro that sends a G-code line.
   tap_plugin:
@@ -180,7 +225,9 @@ parts:
   tap_event:
     doc: The touch layer of a macro that only raises the pressed event.
   tone_neutral:
-    doc: The color of a neutral tile; the outline color of a neutral tile in the outlined variant.
+    doc: >-
+      The color of a neutral tile; the outline color of a neutral tile in the
+      outlined variant.
     defaults: {foreground: raised}
     variants:
       outlined: {foreground: border}
@@ -197,13 +244,17 @@ parts:
     doc: The color of an error tile, and the outline of one in the outlined variant.
     defaults: {foreground: error}
   label:
-    doc: The text and icon color on a neutral tile, and on every tile in the outlined variant.
+    doc: >-
+      The text and icon color on a neutral tile, and on every tile in the
+      outlined variant.
     defaults: {foreground: foreground}
   label_on:
     doc: The text color on a colored solid tile and on an armed tile.
     defaults: {foreground: on_accent}
   armed:
-    doc: The amber fill of an armed tile and the corner flag that marks a macro as needing confirmation.
+    doc: >-
+      The amber fill of an armed tile and the corner flag that marks a macro as
+      needing confirmation.
     defaults: {foreground: warning}
   focus:
     doc: The ring that shows while a tile is focused with the encoder or the keyboard.
@@ -215,7 +266,9 @@ parts:
     doc: The veil that greys out a disabled tile.
     defaults: {foreground: surface}
   footer:
-    doc: The row with the Cancel and page buttons; it is empty while there is only one page and nothing is armed.
+    doc: >-
+      The row with the Cancel and page buttons; it is empty while there is only
+      one page and nothing is armed.
     defaults: {background: transparent}
   cancel:
     doc: The button that disarms an armed macro.
@@ -229,10 +282,17 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Tab moves between the tiles; Enter or the encoder press on a tile runs it, or arms it when it needs confirmation, and Enter on the same tile again runs it. Cancel and the page buttons are reached the same way.
+  keyboard: >-
+    Tab moves between the tiles; Enter or the encoder press on a tile runs it,
+    or arms it when it needs confirmation, and Enter on the same tile again runs
+    it. Cancel and the page buttons are reached the same way.
 panels:
-  round: Use columns three, rows two and size small inside the safe square; avoid six columns.
-  small: Use columns three or four with rows one or two; put the macros that matter most on the first page.
+  round: >-
+    Use columns three, rows two and size small inside the safe square; avoid six
+    columns.
+  small: >-
+    Use columns three or four with rows one or two; put the macros that matter
+    most on the first page.
 expand:
   kind: container
   part: root
@@ -387,7 +447,9 @@ expand:
               - {kind: set_state, scope: "{{state.page.scope}}", key: "{{state.page.key}}", value: {expr: "{{state.page}} + 1"}}
               - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
 example:
-  caption: A two-macro grid with the default three columns, and a small four-column grid with colors, an icon, confirmation, a plugin and an author action.
+  caption: >-
+    A two-macro grid with the default three columns, and a small four-column
+    grid with colors, an icon, confirmation, a plugin and an author action.
   minimal:
     id: macros
     kind: macro_grid

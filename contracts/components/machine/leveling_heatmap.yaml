@@ -1,7 +1,9 @@
 kind: leveling_heatmap
 title: Leveling heatmap
 category: machine
-summary: A grid of the probed bed heights colored from low to high, with a legend, a tap-to-select point and the value of the selected point.
+summary: >-
+  A grid of the probed bed heights colored from low to high, with a legend, a
+  tap-to-select point and the value of the selected point.
 description: >-
   A leveling heatmap shows the result of bed probing the way the mesh view of a printer interface does: a grid with one
   square per probe point, colored by how far the measured height deviates from flat, a legend, and a readout of the
@@ -17,10 +19,16 @@ keywords: [mesh, bed leveling, heatmap, probe, bed mesh, height map, ubl, abl, l
 props:
   mesh_key:
     type: state_key
-    doc: State key that holds the probed heights as a flat list of numbers, row by row starting at the origin row. Name it so your actions and plugins can write it; the default key is generated from the id.
+    doc: >-
+      State key that holds the probed heights as a flat list of numbers, row by
+      row starting at the origin row. Name it so your actions and plugins can
+      write it; the default key is generated from the id.
   selected_key:
     type: state_key
-    doc: State key that holds the number of the selected point (row times columns plus column, counted from zero) or -1 for none. Name it to link a detail view; the default key is generated from the id.
+    doc: >-
+      State key that holds the number of the selected point (row times columns
+      plus column, counted from zero) or -1 for none. Name it to link a detail
+      view; the default key is generated from the id.
   columns:
     type: integer
     default: 5
@@ -37,14 +45,19 @@ props:
     type: number
     default: 0.3
     min: 0.001
-    doc: Height deviation that gets the full color, in the unit of the machine. A point at plus or minus this value is drawn in the extreme color and anything beyond it is clamped to it.
+    doc: >-
+      Height deviation that gets the full color, in the unit of the machine. A
+      point at plus or minus this value is drawn in the extreme color and
+      anything beyond it is clamped to it.
   row_order:
     type: enum
     default: bottom_up
     doc: Which side of the picture the first row of the list is drawn on.
     values:
       bottom_up:
-        doc: The first row is the bottom of the picture, as seen from the front of the machine. The default.
+        doc: >-
+          The first row is the bottom of the picture, as seen from the front of
+          the machine. The default.
         flip: 1
       top_down:
         doc: The first row is the top of the picture, like a table that is read from the top.
@@ -52,11 +65,16 @@ props:
   low:
     type: number
     bindable: true
-    doc: Lowest probed height, printed under the grid with high. Leave it out and the widget takes the minimum of the mesh list itself; bind it to show another value.
+    doc: >-
+      Lowest probed height, printed under the grid with high. Leave it out and
+      the widget takes the minimum of the mesh list itself; bind it to show
+      another value.
   high:
     type: number
     bindable: true
-    doc: Highest probed height, printed under the grid with low. Leave it out and the widget takes the maximum of the mesh list itself.
+    doc: >-
+      Highest probed height, printed under the grid with low. Leave it out and
+      the widget takes the maximum of the mesh list itself.
   decimals:
     type: integer
     default: 2
@@ -70,11 +88,15 @@ props:
   show_values:
     type: boolean
     default: false
-    doc: Whether each point prints its height in its square. Use it only for small meshes on large sizes, the digits are tiny.
+    doc: >-
+      Whether each point prints its height in its square. Use it only for small
+      meshes on large sizes, the digits are tiny.
   unit:
     type: enum
     default: mm
-    doc: Unit symbol printed after the heights. It is a label only; the widget never converts numbers.
+    doc: >-
+      Unit symbol printed after the heights. It is a label only; the widget
+      never converts numbers.
     values:
       mm:
         doc: Millimetres. The default.
@@ -117,12 +139,17 @@ sizes:
       width: 312
 events:
   select:
-    doc: Raised when a point is selected by touch or by the encoder. The selected number is already stored under selected_key, so an action can read it, for example to show the point in another widget.
+    doc: >-
+      Raised when a point is selected by touch or by the encoder. The selected
+      number is already stored under selected_key, so an action can read it, for
+      example to show the point in another widget.
 state:
   mesh:
     scope: screen
     key: "{{mesh_key|auto}}"
-    doc: The probed heights as a flat list, row by row. Write it from your own actions or a plugin.
+    doc: >-
+      The probed heights as a flat list, row by row. Write it from your own
+      actions or a plugin.
   sel:
     scope: screen
     default: -1
@@ -158,9 +185,14 @@ parts:
 a11y:
   role: img
   label_required: true
-  keyboard: Tab or the encoder focuses the grid; turning the encoder moves the selected point by one.
+  keyboard: >-
+    Tab or the encoder focuses the grid; turning the encoder moves the selected
+    point by one.
 panels:
-  round: Use size medium; the grid is wider than tall, so its corners are cut by the rim on a round panel. Turn show_legend off and keep the mesh at 5 by 5 or smaller.
+  round: >-
+    Use size medium; the grid is wider than tall, so its corners are cut by the
+    rim on a round panel. Turn show_legend off and keep the mesh at 5 by 5 or
+    smaller.
   small: Use size small beside an axis_pad, with show_legend off, or size medium alone.
 expand:
   kind: canvas
@@ -197,7 +229,9 @@ expand:
     - {kind: text, if: "=len(({{state.mesh}}) ?? '') > 0 || (({{low}}) != null && ({{high}}) != null)", x: 46, y: 97, text: "=concat('min ', fmt(({{low}}) ?? min_of({{state.mesh}}), {{decimals}}), '  max ', fmt(({{high}}) ?? max_of({{state.mesh}}), {{decimals}}))", text_role: micro, anchor: middle, baseline: middle, color: "part:legend_text"}
     - {kind: text, x: 46, y: 93, text: "={{state.sel}} < 0 ? 'Tap a point' : concat('Row ', fmt(floor({{state.sel}} / {{columns}}) + 1, 0), ' column ', fmt(mod({{state.sel}}, {{columns}}) + 1, 0), ': ', (at({{state.mesh}}, {{state.sel}})) > 0 ? '+' : '', fmt(at({{state.mesh}}, {{state.sel}}), {{decimals}}), {{unit_suffix}})", text_role: micro, anchor: middle, baseline: middle, color: "part:readout"}
 example:
-  caption: The default 5 by 5 mesh view, and a 7 by 5 mesh with a named key, a narrow 0.15 range, values in the squares and the first row at the top.
+  caption: >-
+    The default 5 by 5 mesh view, and a 7 by 5 mesh with a named key, a narrow
+    0.15 range, values in the squares and the first row at the top.
   minimal:
     id: mesh
     kind: leveling_heatmap

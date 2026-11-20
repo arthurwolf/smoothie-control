@@ -43,6 +43,7 @@ contracts/components/
   <category>/<kind>.yaml      one entry per file (preferred)
   <category>/<category>.yaml  or a category file: {category: display, components: [entry, ...]}
   registry.json               GENERATED canonical bundle
+  out/component-registry.screg  GENERATED binary registry (SCRG v1)
 ```
 
 * Categories (fixed list, gallery order): `layout display input navigation feedback data machine`.
@@ -358,12 +359,27 @@ Never edit these; the build rewrites them and `--check` reports drift.
 | --- | --- |
 | `contracts/components/registry.json` | Canonical full registry: sorted keys, two-space JSON, trailing newline, `sha256` of the compact canonical JSON of `{components, kinds, schema_version}`. Keeps all prose. |
 | `packages/contracts/src/component_registry.ts` | `COMPONENT_REGISTRY: ComponentRegistry` (type from `components.ts`) and `COMPONENT_REGISTRY_SHA256`. **Runtime projection**: prose (`doc description summary title keywords panels safety example caption keyboard`) is removed. Imports nothing from Bun. |
-| `contracts/native/include/smoothie_control/component_registry.inc` | C++17 header: one raw string literal `R"sc_registry(...)sc_registry"` per kind (ASCII, canonical runtime JSON, each below 60000 bytes), sorted `kIndex[] = {kind, json, offset}` for lazy per-kind parsing, `find_component_json(kind)`, `kRegistrySha256`. The build fails if a chunk is too big or the delimiter occurs. |
+| `contracts/native/include/smoothie_control/component_registry.inc` | C++17 header: one raw string literal `R"sc_registry(...)sc_registry"` per kind (ASCII, canonical runtime JSON, each below 60000 bytes), sorted `kIndex[] = {kind, json, offset}`, `find_component_json(kind)`, `kRegistrySha256`. The build fails if a chunk is too big or the delimiter occurs. No longer compiled into the core: it is the oracle of the binary-registry qualification cases. |
+| `contracts/components/out/component-registry.screg` | The runtime projection as the binary registry SCRG v1 (layout below). |
+| `contracts/native/include/smoothie_control/component_registry.bin.inc` | C++17 header with the same bytes: `alignas(4) kBytes[kByteCount]`, `kComponentCount`, `kRegistrySha256` (canonical JSON digest, as above) and `kBinarySha256` (digest of the `.screg` bytes, the registry digest compiled screen packs record). `native/core/src/generated_registry.cpp` compiles it into the firmware; `BinaryComponentRegistry` decodes one kind on first use and keeps it in a bounded least-recently-used cache. |
 | `contracts/schema/screen.schema.json` | `$defs/library_component` (common fields + `kind` enum + one `if kind then $ref` per kind, `unevaluatedProperties: false`), `$defs/components` (per-kind prop schemas, a container, not a schema), `$defs/library_types` (shared types) and one `{"$ref": "#/$defs/library_component"}` as the last `$defs/node.oneOf` alternative. The twelve primitive variants are untouched. |
 | `docs/ui-manual/assets/schemas/screen.schema.json` | Copy served by the manual (identical). |
 | `docs/ui-manual/pages/components/<kind>.md` | One page per kind: purpose, minimal example, props, value tables, variants/sizes, slots, theme parts and tokens, events, state, accessibility, panel notes, safety, complete example, expansion template with worst-case node count. Liquid-sensitive text is wrapped in `{% raw %}`. |
 | `docs/ui-manual/pages/component-gallery.md`, `pages/components.md` | Gallery (minimal example per kind, by category) and the catalogue (12 primitives + library tables). |
 | `docs/ui-manual/_data/navigation.yml` | A block between `# BEGIN generated` / `# END generated` markers before the *Guides* group: "Component library" (gallery) and one "Library: <category>" group per category. Hand-written groups are never touched. |
+
+### Binary registry layout (SCRG v1)
+
+All integers little endian. Encoder: `lib/registry_binary.ts` (with a reference decoder used by the tests); firmware
+decoder: `native/core/src/registry_binary.cpp`, which checks the whole layout once and rejects the registry on any
+structural error, and bounds-checks each record when the kind is first used.
+
+| Part | Content |
+| --- | --- |
+| Header (32 bytes) | `"SCRG"`, u16 version `1`, u16 flags `0`, then u32 `kind_count`, `string_count`, `string_table_offset` (always 32), `kind_index_offset`, `records_offset`, `total_bytes`. |
+| String table | `u32 end[string_count]` (cumulative byte ends), then the UTF-8 bytes. Every key, kind name and string value once, sorted by byte order. |
+| Kind index | `kind_count` entries of 12 bytes `{u32 name_string, u32 record_offset, u32 record_bytes}`, sorted by name; records are contiguous and fill the file. |
+| Record | One value: tag byte `0` null, `1` false, `2` true, `3` zigzag LEB128 integer (safe integers), `4` f64, `5` string id (LEB128), `6` array (count, items), `7` object (count, then key id and value pairs with increasing key ids). Depth at most 96. |
 
 After `components:build`, run `python3 docs/ui-manual/scripts/generate_reference.py` to refresh the field-reference pages
 (it skips the generated `components` and `library_types` containers).

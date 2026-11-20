@@ -1,7 +1,9 @@
 kind: stepper_input
 title: Stepper input
 category: input
-summary: A number with a minus button and a plus button, for exact values that change in fixed steps.
+summary: >-
+  A number with a minus button and a plus button, for exact values that change
+  in fixed steps.
 description: >-
   A stepper input shows a number between a minus button and a plus button. Each tap changes the value by one step and
   raises the change event, which makes it the precise counterpart of a slider: use it for copies, a layer number, a
@@ -16,17 +18,25 @@ props:
     type: string
     required: true
     max_length: 40
-    doc: Name of the quantity, for example "Copies". It is printed before the stepper when show_label is on and it is also the accessible name.
+    doc: >-
+      Name of the quantity, for example "Copies". It is printed before the
+      stepper when show_label is on and it is also the accessible name.
   value:
     type: number
     bindable: true
-    doc: Controlled value. When it is set or bound the stepper shows this value instead of its own state, and taps raise change without changing what is shown, so update your source from the change event. Leave it out for a self-contained stepper.
+    doc: >-
+      Controlled value. When it is set or bound the stepper shows this value
+      instead of its own state, and taps raise change without changing what is
+      shown, so update your source from the change event. Leave it out for a
+      self-contained stepper.
   initial:
     type: number
     default: 0
     min: -1000000
     max: 1000000
-    doc: Value before the operator taps anything, when value is not set. It is clamped into the range.
+    doc: >-
+      Value before the operator taps anything, when value is not set. It is
+      clamped into the range.
   min:
     type: number
     default: 0
@@ -48,25 +58,37 @@ props:
   wrap:
     type: boolean
     default: false
-    doc: When true the plus button at the maximum jumps to the minimum and the minus button at the minimum jumps to the maximum. Both buttons then stay enabled.
+    doc: >-
+      When true the plus button at the maximum jumps to the minimum and the
+      minus button at the minimum jumps to the maximum. Both buttons then stay
+      enabled.
   bind:
     type: state_key
-    doc: State key that stores the value as a number. Name it to bind other nodes to the value or to set it from actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the value as a number. Name it to bind other nodes
+      to the value or to set it from actions; the default key is generated from
+      the id.
   unit:
     type: string
     default: ""
     max_length: 8
-    doc: Unit text printed after the value, for example " mm". Leave it empty for a plain number.
+    doc: >-
+      Unit text printed after the value, for example " mm". Leave it empty for a
+      plain number.
   decimals:
     type: integer
     default: 0
     min: 0
     max: 6
-    doc: Number of decimals shown in the printed value. It does not change the stored value.
+    doc: >-
+      Number of decimals shown in the printed value. It does not change the
+      stored value.
   show_label:
     type: boolean
     default: true
-    doc: Whether the label is printed before the stepper. Turn it off when a heading already names the value.
+    doc: >-
+      Whether the label is printed before the stepper. Turn it off when a
+      heading already names the value.
   tone:
     type: enum
     default: accent
@@ -90,7 +112,9 @@ props:
   readonly:
     type: boolean
     default: false
-    doc: When true the value is shown without the buttons and the encoder is ignored. Unlike disabled it is not greyed out.
+    doc: >-
+      When true the value is shown without the buttons and the encoder is
+      ignored. Unlike disabled it is not greyed out.
   disabled:
     type: boolean
     bindable: true
@@ -127,7 +151,10 @@ sizes:
       role: title
 events:
   change:
-    doc: Raised after the value changed by a button tap, an encoder detent or an arrow key. Read the new value from the bind key. Not raised when a button at the end of the range is disabled.
+    doc: >-
+      Raised after the value changed by a button tap, an encoder detent or an
+      arrow key. Read the new value from the bind key. Not raised when a button
+      at the end of the range is disabled.
 state:
   v:
     scope: screen
@@ -166,9 +193,13 @@ parts:
 a11y:
   role: spinbutton
   label_from: label
-  keyboard: Each button is focusable. Enter, Select or an encoder click on a button changes the value by one step.
+  keyboard: >-
+    Each button is focusable. Enter, Select or an encoder click on a button
+    changes the value by one step.
 panels:
-  round: Place the stepper in the middle of the circle; hide the label on a narrow chord and name the value with a heading above.
+  round: >-
+    Place the stepper in the middle of the circle; hide the label on a narrow
+    chord and name the value with a heading above.
   small: Use size small; the row needs about 150 px of width without the label.
 expand:
   kind: container
@@ -185,7 +216,9 @@ expand:
       if: "{{readonly}} == false"
       text: "-"
       a11y: {label: "Decrease", role: button}
-      enabled_when: "!({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) > {{min}})"
+      enabled_when: >-
+        !({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ??
+        ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) > {{min}})
       layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
       events:
         activate:
@@ -199,20 +232,26 @@ expand:
           part: value_text
           text: ""
           bindings:
-            text: "concat(fmt(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}), {{decimals}}), {{unit}})"
+            text: >-
+              concat(fmt(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}},
+              {{min}}, {{max}}), {{decimals}}), {{unit}})
     - kind: button
       part: plus
       if: "{{readonly}} == false"
       text: "+"
       a11y: {label: "Increase", role: button}
-      enabled_when: "!({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) < {{max}})"
+      enabled_when: >-
+        !({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ??
+        ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) < {{max}})
       layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
       events:
         activate:
           - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) + {{step}} > {{max}} ? ({{wrap}} == true ? {{min}} : {{max}}) : round((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) + {{step}}) * 1000000) / 1000000)"}}
           - {emit: change}
 example:
-  caption: A plain 0 to 100 stepper, and a large filled success stepper for a jog distance with a step, a unit, a state key and wrap-around.
+  caption: >-
+    A plain 0 to 100 stepper, and a large filled success stepper for a jog
+    distance with a step, a unit, a state key and wrap-around.
   minimal:
     id: copies
     kind: stepper_input

@@ -1,7 +1,9 @@
 kind: pie_chart
 title: Pie chart
 category: data
-summary: A pie of up to eight slices that shows each part of a total, with an optional legend, from a literal list or a live state list.
+summary: >-
+  A pie of up to eight slices that shows each part of a total, with an optional
+  legend, from a literal list or a live state list.
 description: >-
   A pie chart shows how a whole divides into parts: the share of print time per phase, the filament left on each
   spool, the time spent in each state. Give the slice sizes as a literal list in values, or name a series_key and let
@@ -16,27 +18,43 @@ props:
   values:
     type: list<number>
     max_items: 8
-    doc: The size of every slice, in order, clockwise from start_angle. Negative numbers count as zero. They seed the state key once; later changes come from writing the state key (series_key).
+    doc: >-
+      The size of every slice, in order, clockwise from start_angle. Negative
+      numbers count as zero. They seed the state key once; later changes come
+      from writing the state key (series_key).
   series_key:
     type: state_key
-    doc: State key that holds the list of slice sizes. Name it to write the sizes from your own actions or plugins; the screen then owns the first value (put it into state_defaults) and values is ignored. The default key is generated from the id and seeded from values.
+    doc: >-
+      State key that holds the list of slice sizes. Name it to write the sizes
+      from your own actions or plugins; the screen then owns the first value
+      (put it into state_defaults) and values is ignored. The default key is
+      generated from the id and seeded from values.
   labels:
     type: list<string>
     max_items: 8
-    doc: One short name per slice for the legend, in the same order as values. A missing name is shown as its number. The names seed the labels state key once.
+    doc: >-
+      One short name per slice for the legend, in the same order as values. A
+      missing name is shown as its number. The names seed the labels state key
+      once.
   labels_key:
     type: state_key
-    doc: State key that holds the list of slice names, for names that change at run time. Leave it out to use fixed names from labels.
+    doc: >-
+      State key that holds the list of slice names, for names that change at run
+      time. Leave it out to use fixed names from labels.
   legend:
     type: enum
     default: right
     doc: Where the legend with one swatch, name and figure per slice goes.
     values:
       right:
-        doc: The legend sits to the right of the chart and the chart sits at the left edge. Best on wide rectangular panels. The default.
+        doc: >-
+          The legend sits to the right of the chart and the chart sits at the
+          left edge. Best on wide rectangular panels. The default.
         center: 0
       none:
-        doc: No legend; the chart is centered in its area. Best on round panels and for a single hero chart.
+        doc: >-
+          No legend; the chart is centered in its area. Best on round panels and
+          for a single hero chart.
         center: 1
   legend_detail:
     type: enum
@@ -60,12 +78,16 @@ props:
     default: -90
     min: -360
     max: 360
-    doc: Angle in degrees where the first slice starts, measured clockwise from the right-hand side. -90 starts at the top.
+    doc: >-
+      Angle in degrees where the first slice starts, measured clockwise from the
+      right-hand side. -90 starts at the top.
   empty_text:
     type: text
     default: No data
     max_length: 24
-    doc: Text shown in the middle while the slice sizes add up to zero or the list is empty.
+    doc: >-
+      Text shown in the middle while the slice sizes add up to zero or the list
+      is empty.
   separator:
     type: boolean
     default: true
@@ -77,13 +99,17 @@ variants:
       doc: Slices in the full color. The default.
       opacity: 1
     soft:
-      doc: Slices at 60 percent opacity; calmer next to other colored elements and on dark themes.
+      doc: >-
+        Slices at 60 percent opacity; calmer next to other colored elements and
+        on dark themes.
       opacity: 0.6
 sizes:
   default: medium
   values:
     small:
-      doc: 96 px high chart with 14 px legend rows (up to four slices fit comfortably; use legend none beyond that).
+      doc: >-
+        96 px high chart with 14 px legend rows (up to four slices fit
+        comfortably; use legend none beyond that).
       px: 96
       row: 14
     medium:
@@ -99,12 +125,16 @@ state:
     scope: screen
     key: "{{series_key|auto}}"
     default: "{{values}}"
-    doc: The list of slice sizes, in order. Write it from your own actions or a plugin; replace the whole list to update the chart.
+    doc: >-
+      The list of slice sizes, in order. Write it from your own actions or a
+      plugin; replace the whole list to update the chart.
   names:
     scope: screen
     key: "{{labels_key|auto}}"
     default: "{{labels}}"
-    doc: The list of slice names shown in the legend. Write it only when the names change at run time.
+    doc: >-
+      The list of slice names shown in the legend. Write it only when the names
+      change at run time.
 parts:
   root:
     doc: The canvas that draws the pie, the legend and the empty text.
@@ -148,8 +178,12 @@ a11y:
   role: img
   label_required: true
 panels:
-  round: Use legend none with size large centered on the circle; the legend on the right would be cut by the rim.
-  small: Use size small with at most four slices and short names; the legend needs about 140 px beyond the pie.
+  round: >-
+    Use legend none with size large centered on the circle; the legend on the
+    right would be cut by the rim.
+  small: >-
+    Use size small with at most four slices and short names; the legend needs
+    about 140 px beyond the pie.
 expand:
   kind: canvas
   part: root

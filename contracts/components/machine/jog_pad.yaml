@@ -1,7 +1,9 @@
 kind: jog_pad
 title: Jog pad
 category: machine
-summary: A three-axis jog control with the XY ring pad and its Home hub next to a Z column of large and small up and down buttons.
+summary: >-
+  A three-axis jog control with the XY ring pad and its Home hub next to a Z
+  column of large and small up and down buttons.
 description: >-
   A jog pad is the complete motion panel of a printer host: the circular XY pad on the left (see axis_pad, which it
   embeds) and a Z column on the right with two step sizes upward, a Home Z button in the middle and two step sizes
@@ -26,21 +28,29 @@ props:
     type: string
     default: x
     max_length: 8
-    doc: Identifier of the axis moved by the left and right segments, as named in the machine profile. The default Smoothieware profile uses x.
+    doc: >-
+      Identifier of the axis moved by the left and right segments, as named in
+      the machine profile. The default Smoothieware profile uses x.
   axis_y:
     type: string
     default: y
     max_length: 8
-    doc: Identifier of the axis moved by the up and down segments. The default Smoothieware profile uses y.
+    doc: >-
+      Identifier of the axis moved by the up and down segments. The default
+      Smoothieware profile uses y.
   axis_z:
     type: string
     default: z
     max_length: 8
-    doc: Identifier of the axis moved by the Z column. The default Smoothieware profile uses z.
+    doc: >-
+      Identifier of the axis moved by the Z column. The default Smoothieware
+      profile uses z.
   value:
     type: number
     bindable: true
-    doc: Height of the Z axis, used to refuse Down below min_z. Leave it out to read machine.axes.z.value.
+    doc: >-
+      Height of the Z axis, used to refuse Down below min_z. Leave it out to
+      read machine.axes.z.value.
   step_1:
     type: number
     default: 0.1
@@ -55,7 +65,9 @@ props:
     type: number
     default: 10
     min: 0.001
-    doc: Step of the outer XY ring. At the default confirm_above this step already needs two touches.
+    doc: >-
+      Step of the outer XY ring. At the default confirm_above this step already
+      needs two touches.
   z_step_small:
     type: number
     default: 0.1
@@ -70,28 +82,39 @@ props:
     type: number
     default: 10
     min: 0
-    doc: Steps larger than this need two touches of the same segment or button. Set it to the largest step that is safe to run unconfirmed.
+    doc: >-
+      Steps larger than this need two touches of the same segment or button. Set
+      it to the largest step that is safe to run unconfirmed.
   max_step:
     type: number
     default: 100
     min: 0.001
-    doc: Largest step the pad ever sends. Segments and buttons whose step is larger do nothing.
+    doc: >-
+      Largest step the pad ever sends. Segments and buttons whose step is larger
+      do nothing.
   min_z:
     type: number
     default: -1000
-    doc: Lowest height the Z Down buttons may reach. A move that would end below it, and every Down while the height is unknown, is refused. The default means no limit, so set it for your machine.
+    doc: >-
+      Lowest height the Z Down buttons may reach. A move that would end below
+      it, and every Down while the height is unknown, is refused. The default
+      means no limit, so set it for your machine.
   feed_rate:
     type: number
     default: 1000
     min: 1
     max: 100000
-    doc: Feed rate of the XY jogs in millimetres per minute. The machine service also enforces its maximum feed rate.
+    doc: >-
+      Feed rate of the XY jogs in millimetres per minute. The machine service
+      also enforces its maximum feed rate.
   z_feed_rate:
     type: number
     default: 300
     min: 1
     max: 100000
-    doc: Feed rate of the Z jogs in millimetres per minute. Slower than XY because Z moves into material.
+    doc: >-
+      Feed rate of the Z jogs in millimetres per minute. Slower than XY because
+      Z moves into material.
   show_labels:
     type: boolean
     default: true
@@ -134,14 +157,21 @@ sizes:
       role: button
 events:
   press:
-    doc: Raised on every touch of the XY pad and on every press of a Z step button, also on a touch that only arms a large step. Attach your own actions, for example a click sound. It does not mean the machine moved.
+    doc: >-
+      Raised on every touch of the XY pad and on every press of a Z step button,
+      also on a touch that only arms a large step. Attach your own actions, for
+      example a click sound. It does not mean the machine moved.
   home:
-    doc: Raised after the Sure press of the XY hub or of Home Z, once the home request was sent.
+    doc: >-
+      Raised after the Sure press of the XY hub or of Home Z, once the home
+      request was sent.
 state:
   z_armed:
     scope: screen
     default: 0
-    doc: The signed Z step that the next press of the matching button will confirm, or 0 when nothing is armed.
+    doc: >-
+      The signed Z step that the next press of the matching button will confirm,
+      or 0 when nothing is armed.
   z_home_armed:
     scope: screen
     default: false
@@ -163,7 +193,9 @@ parts:
     doc: The Home Z button; the first press arms homing.
     defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
   z_home_confirm:
-    doc: The Sure button that replaces Home Z after the first press; it sends the home request for Z.
+    doc: >-
+      The Sure button that replaces Home Z after the first press; it sends the
+      home request for Z.
     defaults: {background: "{{tone}}", foreground: on_accent, radius: control, text_role: "{{size_role}}"}
   z_down_small:
     doc: The button that lowers Z by the small step.
@@ -174,10 +206,17 @@ parts:
 a11y:
   role: group
   label_required: true
-  keyboard: Tab or the encoder moves between the XY pad and the Z buttons; Enter or Select presses the focused button; turning the encoder on the pad jogs its selected axis.
+  keyboard: >-
+    Tab or the encoder moves between the XY pad and the Z buttons; Enter or
+    Select presses the focused button; turning the encoder on the pad jogs its
+    selected axis.
 panels:
-  round: Use size medium; the row is about 270 px wide, so keep it in the widest chord of the circle and leave the corners empty.
-  small: Use size medium alone on a 320x240 panel, or size small with a step display beside it.
+  round: >-
+    Use size medium; the row is about 270 px wide, so keep it in the widest
+    chord of the circle and leave the corners empty.
+  small: >-
+    Use size medium alone on a 320x240 panel, or size small with a step display
+    beside it.
 expand:
   kind: container
   part: root
@@ -214,9 +253,13 @@ expand:
           text: "Z+"
           a11y: {label: "Raise Z by the large step"}
           layout: {grow: 1, basis: 0}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{z_step_large}} <= {{max_step}}"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle' && {{z_step_large}} <= {{max_step}}
           bindings:
-            text: "{{state.z_armed}} == {{z_step_large}} ? concat('Sure Z+', fmt({{z_step_large}})) : concat('Z+', fmt({{z_step_large}}))"
+            text: >-
+              {{state.z_armed}} == {{z_step_large}} ? concat('Sure Z+',
+              fmt({{z_step_large}})) : concat('Z+', fmt({{z_step_large}}))
           events:
             activate:
               - kind: machine_request
@@ -233,9 +276,13 @@ expand:
           text: "Z+"
           a11y: {label: "Raise Z by the small step"}
           layout: {grow: 1, basis: 0}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{z_step_small}} <= {{max_step}}"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle' && {{z_step_small}} <= {{max_step}}
           bindings:
-            text: "{{state.z_armed}} == {{z_step_small}} ? concat('Sure Z+', fmt({{z_step_small}})) : concat('Z+', fmt({{z_step_small}}))"
+            text: >-
+              {{state.z_armed}} == {{z_step_small}} ? concat('Sure Z+',
+              fmt({{z_step_small}})) : concat('Z+', fmt({{z_step_small}}))
           events:
             activate:
               - kind: machine_request
@@ -252,7 +299,9 @@ expand:
           text: Home Z
           a11y: {label: Home Z}
           layout: {grow: 1, basis: 0}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle'
           bindings:
             visible: "{{state.z_home_armed}} == false"
           events:
@@ -263,7 +312,9 @@ expand:
           text: Sure?
           a11y: {label: Confirm homing Z}
           layout: {grow: 1, basis: 0}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle'
           bindings:
             visible: "{{state.z_home_armed}} == true"
           events:
@@ -276,9 +327,15 @@ expand:
           text: "Z-"
           a11y: {label: "Lower Z by the small step"}
           layout: {grow: 1, basis: 0}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{z_step_small}} <= {{max_step}} && (({{value}} ?? machine.axes.z.value) ?? -99999) - {{z_step_small}} >= {{min_z}}"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle' && {{z_step_small}} <= {{max_step}}
+            && (({{value}} ?? machine.axes.z.value) ?? -99999) -
+            {{z_step_small}} >= {{min_z}}
           bindings:
-            text: "{{state.z_armed}} == -{{z_step_small}} ? concat('Sure Z-', fmt({{z_step_small}})) : concat('Z-', fmt({{z_step_small}}))"
+            text: >-
+              {{state.z_armed}} == -{{z_step_small}} ? concat('Sure Z-',
+              fmt({{z_step_small}})) : concat('Z-', fmt({{z_step_small}}))
           events:
             activate:
               - kind: machine_request
@@ -295,9 +352,15 @@ expand:
           text: "Z-"
           a11y: {label: "Lower Z by the large step"}
           layout: {grow: 1, basis: 0}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{z_step_large}} <= {{max_step}} && (({{value}} ?? machine.axes.z.value) ?? -99999) - {{z_step_large}} >= {{min_z}}"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle' && {{z_step_large}} <= {{max_step}}
+            && (({{value}} ?? machine.axes.z.value) ?? -99999) -
+            {{z_step_large}} >= {{min_z}}
           bindings:
-            text: "{{state.z_armed}} == -{{z_step_large}} ? concat('Sure Z-', fmt({{z_step_large}})) : concat('Z-', fmt({{z_step_large}}))"
+            text: >-
+              {{state.z_armed}} == -{{z_step_large}} ? concat('Sure Z-',
+              fmt({{z_step_large}})) : concat('Z-', fmt({{z_step_large}}))
           events:
             activate:
               - kind: machine_request
@@ -310,7 +373,9 @@ expand:
               - {kind: set_state, scope: "{{state.z_armed.scope}}", key: "{{state.z_armed.key}}", value: {expr: "({{z_step_large}} > {{confirm_above}} && {{state.z_armed}} != -{{z_step_large}}) ? -{{z_step_large}} : 0"}}
               - {emit: press}
 example:
-  caption: The default XYZ jog pad, and a compact pad for a profile with axes a, b and c, a 5 mm confirmation limit, a floor 2 mm below zero and slower feeds.
+  caption: >-
+    The default XYZ jog pad, and a compact pad for a profile with axes a, b and
+    c, a 5 mm confirmation limit, a floor 2 mm below zero and slower feeds.
   minimal:
     id: jog
     kind: jog_pad

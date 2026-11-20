@@ -1,7 +1,9 @@
 kind: range_slider
 title: Range slider
 category: input
-summary: A track with two handles that picks a lower and an upper value, for ranges such as a temperature window.
+summary: >-
+  A track with two handles that picks a lower and an upper value, for ranges
+  such as a temperature window.
 description: >-
   A range slider lets the operator choose an interval, for example the allowed bed temperature from 20 to 60 degrees
   or the part of a file to preview. Touching the track moves the nearest handle to the touch position, and dragging
@@ -16,15 +18,23 @@ props:
     type: string
     required: true
     max_length: 40
-    doc: Name of the quantity, for example "Bed temperature window". It is drawn above the track when show_label is on and it is also the accessible name.
+    doc: >-
+      Name of the quantity, for example "Bed temperature window". It is drawn
+      above the track when show_label is on and it is also the accessible name.
   value_low:
     type: number
     bindable: true
-    doc: Controlled lower value. When it is set or bound the lower handle shows this value instead of its own state, so update your source from the change event. Leave it out for a self-contained range slider.
+    doc: >-
+      Controlled lower value. When it is set or bound the lower handle shows
+      this value instead of its own state, so update your source from the change
+      event. Leave it out for a self-contained range slider.
   value_high:
     type: number
     bindable: true
-    doc: Controlled upper value. When it is set or bound the upper handle shows this value instead of its own state, so update your source from the change event.
+    doc: >-
+      Controlled upper value. When it is set or bound the upper handle shows
+      this value instead of its own state, so update your source from the change
+      event.
   initial_low:
     type: number
     default: 25
@@ -48,36 +58,50 @@ props:
     default: 100
     min: -1000000
     max: 1000000
-    doc: Value at the end of the track (right, or top when vertical). It must be greater than min.
+    doc: >-
+      Value at the end of the track (right, or top when vertical). It must be
+      greater than min.
   step:
     type: number
     default: 1
     min: 0.000001
     max: 1000000
-    doc: Smallest change of a value. Dragging snaps to multiples of step counted from min, and one encoder detent moves the active handle by one step.
+    doc: >-
+      Smallest change of a value. Dragging snaps to multiples of step counted
+      from min, and one encoder detent moves the active handle by one step.
   min_gap:
     type: number
     default: 0
     min: 0
     max: 1000000
-    doc: Smallest allowed distance between the lower and the upper value. 0 lets the handles meet.
+    doc: >-
+      Smallest allowed distance between the lower and the upper value. 0 lets
+      the handles meet.
   bind_low:
     type: state_key
-    doc: State key that stores the lower value as a number. Name it to bind other nodes to it; the default key is generated from the id.
+    doc: >-
+      State key that stores the lower value as a number. Name it to bind other
+      nodes to it; the default key is generated from the id.
   bind_high:
     type: state_key
-    doc: State key that stores the upper value as a number. Name it to bind other nodes to it; the default key is generated from the id.
+    doc: >-
+      State key that stores the upper value as a number. Name it to bind other
+      nodes to it; the default key is generated from the id.
   unit:
     type: string
     default: ""
     max_length: 8
-    doc: Unit text printed after the values, for example " C". Leave it empty for plain numbers.
+    doc: >-
+      Unit text printed after the values, for example " C". Leave it empty for
+      plain numbers.
   decimals:
     type: integer
     default: 0
     min: 0
     max: 6
-    doc: Number of decimals shown in the printed values. It does not change the stored values.
+    doc: >-
+      Number of decimals shown in the printed values. It does not change the
+      stored values.
   show_label:
     type: boolean
     default: true
@@ -85,7 +109,9 @@ props:
   show_value:
     type: boolean
     default: true
-    doc: Whether the current range is printed above the track, or at the top of a vertical track.
+    doc: >-
+      Whether the current range is printed above the track, or at the top of a
+      vertical track.
   ticks:
     type: integer
     default: 0
@@ -102,7 +128,9 @@ props:
         min_w: 120
         min_h: 0
       vertical:
-        doc: The track runs bottom to top and the values follow the y coordinate. It needs a tall area, so give it room.
+        doc: >-
+          The track runs bottom to top and the values follow the y coordinate.
+          It needs a tall area, so give it room.
         min_w: 0
         min_h: 160
   tone:
@@ -136,39 +164,57 @@ sizes:
       grip: 7
       line: 3
     medium:
-      doc: 56 px high track area with 10 px handle radius; comfortable for a finger. The default.
+      doc: >-
+        56 px high track area with 10 px handle radius; comfortable for a
+        finger. The default.
       px: 56
       grip: 10
       line: 4
     large:
-      doc: 72 px high track area with 13 px handle radius; for primary controls on wide or round panels.
+      doc: >-
+        72 px high track area with 13 px handle radius; for primary controls on
+        wide or round panels.
       px: 72
       grip: 13
       line: 6
 events:
   change:
-    doc: Raised while a value changes by touching the track, dragging a handle, turning the encoder or pressing the arrow keys. Read the new values from the bind keys. It fires repeatedly during a drag.
+    doc: >-
+      Raised while a value changes by touching the track, dragging a handle,
+      turning the encoder or pressing the arrow keys. Read the new values from
+      the bind keys. It fires repeatedly during a drag.
   commit:
-    doc: Raised once when the operator lifts the finger after touching the track, and after each encoder detent. Use it for actions that should not run on every drag step.
+    doc: >-
+      Raised once when the operator lifts the finger after touching the track,
+      and after each encoder detent. Use it for actions that should not run on
+      every drag step.
 state:
   lo:
     scope: screen
     default: "{{initial_low}}"
     key: "{{bind_low|auto}}"
-    doc: The lower value as a number. Set it from your own actions to move the lower handle.
+    doc: >-
+      The lower value as a number. Set it from your own actions to move the
+      lower handle.
   hi:
     scope: screen
     default: "{{initial_high}}"
     key: "{{bind_high|auto}}"
-    doc: The upper value as a number. Set it from your own actions to move the upper handle.
+    doc: >-
+      The upper value as a number. Set it from your own actions to move the
+      upper handle.
   active:
     scope: screen
     default: 0
-    doc: Which handle the encoder moves, 0 for the lower and 1 for the upper. A touch selects the nearest handle; Enter switches it.
+    doc: >-
+      Which handle the encoder moves, 0 for the lower and 1 for the upper. A
+      touch selects the nearest handle; Enter switches it.
   tap:
     scope: screen
     default: 0
-    doc: Internal flag that tells the Enter handler apart from the activation that follows a touch tap. Do not set it.
+    doc: >-
+      Internal flag that tells the Enter handler apart from the activation that
+      follows a touch tap. Do not set it.
 parts:
   root:
     doc: The canvas that receives touch and encoder input and holds the drawing.
@@ -182,7 +228,9 @@ parts:
     doc: The round handles. The outlined variant draws them as rings.
     defaults: {foreground: "{{tone}}"}
   focus:
-    doc: The ring around the active handle while the slider is focused with the encoder or the keyboard.
+    doc: >-
+      The ring around the active handle while the slider is focused with the
+      encoder or the keyboard.
     defaults: {foreground: focus}
   tick:
     doc: The small marks along the track drawn when ticks is above 0.
@@ -196,10 +244,16 @@ parts:
 a11y:
   role: slider
   label_from: label
-  keyboard: Focusable. Left and Right (Up and Down when vertical) or the rotary encoder move the active handle by one step; Enter switches to the other handle.
+  keyboard: >-
+    Focusable. Left and Right (Up and Down when vertical) or the rotary encoder
+    move the active handle by one step; Enter switches to the other handle.
 panels:
-  round: Place a horizontal range slider near the middle of the circle where the chord is longest, and keep the label short.
-  small: Use size small and a step that lets the encoder cover the range in about twenty detents.
+  round: >-
+    Place a horizontal range slider near the middle of the circle where the
+    chord is longest, and keep the label short.
+  small: >-
+    Use size small and a step that lets the encoder cover the range in about
+    twenty detents.
 expand:
   kind: canvas
   part: root
@@ -258,7 +312,9 @@ expand:
     - {kind: ring, when: "{{orientation}} == 'vertical' && {{variant}} == 'outlined'", x: "=(w / 2)", y: "=(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))", radius: "{{size_grip}}", thickness: 3, color: "part:thumb"}
     - {kind: ring, when: "{{orientation}} == 'vertical'", if: "=component.focused", x: "=(w / 2)", y: "=({{state.active}}) == 0 ? (h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}})) : (h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))", radius: "={{size_grip}} + 4", thickness: 2, color: "part:focus"}
 example:
-  caption: A plain 25 to 75 range slider, and a large tonal success slider for a temperature window with ticks, a gap and state keys.
+  caption: >-
+    A plain 25 to 75 range slider, and a large tonal success slider for a
+    temperature window with ticks, a gap and state keys.
   minimal:
     id: window
     kind: range_slider

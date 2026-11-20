@@ -1,7 +1,9 @@
 kind: drawer
 title: Drawer
 category: layout
-summary: A panel that slides in from the left or right edge over a dimmed screen, for menus and secondary controls.
+summary: >-
+  A panel that slides in from the left or right edge over a dimmed screen, for
+  menus and secondary controls.
 description: >-
   A drawer holds content that should be one tap away but not always on screen: a menu of screens, a list of
   filters, a set of quick settings. When open it covers one edge of the screen with a panel (a title row with a
@@ -18,10 +20,14 @@ props:
   open:
     type: boolean
     default: false
-    doc: Whether the drawer starts open. Later changes go through open_key; a drawer with no open_key opens only from this prop.
+    doc: >-
+      Whether the drawer starts open. Later changes go through open_key; a
+      drawer with no open_key opens only from this prop.
   open_key:
     type: state_key
-    doc: State key that stores the open flag. Name it so a button elsewhere can set it to true with a set_state action.
+    doc: >-
+      State key that stores the open flag. Name it so a button elsewhere can set
+      it to true with a set_state action.
   side:
     type: enum
     default: left
@@ -36,10 +42,14 @@ props:
   dismiss_on_scrim:
     type: boolean
     default: true
-    doc: Whether a tap on the dimmed area closes the drawer. Turn it off when only the close button may close it.
+    doc: >-
+      Whether a tap on the dimmed area closes the drawer. Turn it off when only
+      the close button may close it.
 slots:
   children:
-    doc: The content of the drawer, placed below the title row. It scrolls when it is taller than the panel.
+    doc: >-
+      The content of the drawer, placed below the title row. It scrolls when it
+      is taller than the panel.
     max_items: 24
 events:
   close:
@@ -73,13 +83,19 @@ state:
     scope: screen
     default: "{{open}}"
     key: "{{open_key|auto}}"
-    doc: True while the drawer is shown. Set it to true to open the drawer and to false to close it.
+    doc: >-
+      True while the drawer is shown. Set it to true to open the drawer and to
+      false to close it.
 parts:
   root:
-    doc: The full-screen overlay that holds the scrim and the panel. It has no look of its own.
+    doc: >-
+      The full-screen overlay that holds the scrim and the panel. It has no look
+      of its own.
     defaults: {background: transparent}
   scrim:
-    doc: The dimmed area (black at 60 percent opacity in every theme) behind the panel; it is a button that closes the drawer when dismiss_on_scrim is on.
+    doc: >-
+      The dimmed area (black at 60 percent opacity in every theme) behind the
+      panel; it is a button that closes the drawer when dismiss_on_scrim is on.
     defaults: {background: "#00000099"}
   panel:
     doc: The sliding surface that holds the header and the content.
@@ -101,10 +117,16 @@ parts:
 a11y:
   role: dialog
   label_from: title
-  keyboard: Back or the close button closes the drawer; focus stays inside it while it is open.
+  keyboard: >-
+    Back or the close button closes the drawer; focus stays inside it while it
+    is open.
 panels:
-  round: Use size small or medium; the panel is limited to the safe square so it never touches the rim, and the title stays short.
-  small: Use size medium with a title and a few buttons; the scrim leaves a strip of the screen visible so the operator keeps their place.
+  round: >-
+    Use size small or medium; the panel is limited to the safe square so it
+    never touches the rim, and the title stays short.
+  small: >-
+    Use size medium with a title and a few buttons; the scrim leaves a strip of
+    the screen visible so the operator keeps their place.
 expand:
   kind: container
   part: root
@@ -159,7 +181,9 @@ expand:
           children:
             - slot: children
 example:
-  caption: A left drawer with a title and two entries, and a right drawer with a named open key that a button elsewhere can set.
+  caption: >-
+    A left drawer with a title and two entries, and a right drawer with a named
+    open key that a button elsewhere can set.
   minimal:
     id: menu
     kind: drawer

@@ -1,7 +1,9 @@
 kind: section
 title: Section
 category: layout
-summary: A titled group of content with a rule under the heading and an optional collapse control.
+summary: >-
+  A titled group of content with a rule under the heading and an optional
+  collapse control.
 description: >-
   A section organizes a long screen into named parts such as "Temperatures", "Motion" and "Advanced". It shows a
   heading row (icon, title, a live subtitle), an optional rule, and the content below. With collapsible on, the
@@ -15,12 +17,16 @@ props:
     type: text
     required: true
     max_length: 60
-    doc: Heading of the section. It is also the accessible name, so it is fixed when the screen is decoded.
+    doc: >-
+      Heading of the section. It is also the accessible name, so it is fixed
+      when the screen is decoded.
   subtitle:
     type: text
     bindable: true
     max_length: 120
-    doc: Secondary line under the title. Bind it to show a live summary such as "3 of 4 axes homed".
+    doc: >-
+      Secondary line under the title. Bind it to show a live summary such as "3
+      of 4 axes homed".
   icon:
     type: icon
     doc: Icon asset shown before the title, for example icons/settings.png.
@@ -31,10 +37,14 @@ props:
   collapsed:
     type: boolean
     default: false
-    doc: Whether the content starts hidden. It only has an effect together with collapsible.
+    doc: >-
+      Whether the content starts hidden. It only has an effect together with
+      collapsible.
   collapse_key:
     type: state_key
-    doc: State key that stores the collapsed flag. Name it to read or change the flag from other nodes; the default is generated from the id.
+    doc: >-
+      State key that stores the collapsed flag. Name it to read or change the
+      flag from other nodes; the default is generated from the id.
   rule:
     type: boolean
     default: true
@@ -55,7 +65,9 @@ props:
         px: 12
 slots:
   children:
-    doc: The content of the section, placed below the heading and hidden while the section is collapsed.
+    doc: >-
+      The content of the section, placed below the heading and hidden while the
+      section is collapsed.
     max_items: 32
 events:
   toggle:
@@ -65,7 +77,11 @@ state:
     scope: screen
     default: "{{collapsed}}"
     key: "{{collapse_key|auto}}"
-    doc: True while the content is hidden. Set it from your own actions to open or close the section. The flag is seeded with the collapsed prop, also when you name collapse_key yourself; a value in your screen's state_defaults wins.
+    doc: >-
+      True while the content is hidden. Set it from your own actions to open or
+      close the section. The flag is seeded with the collapsed prop, also when
+      you name collapse_key yourself; a value in your screen's state_defaults
+      wins.
 parts:
   root:
     doc: The column that holds the heading row, the rule and the content.
@@ -83,7 +99,9 @@ parts:
     doc: The secondary line under the title.
     defaults: {foreground: muted, text_role: caption}
   toggle:
-    doc: The collapse button at the end of the heading row; it shows a down or a right pointing triangle.
+    doc: >-
+      The collapse button at the end of the heading row; it shows a down or a
+      right pointing triangle.
     defaults: {foreground: muted, background: transparent, text_role: label}
   rule:
     doc: The thin line under the heading.
@@ -95,8 +113,12 @@ a11y:
   label_from: title
   keyboard: The toggle button is focusable and activates with Enter or Select.
 panels:
-  round: Keep the title short and let the content column stay inside the safe circle; a collapsed section saves vertical room.
-  small: Use gap small, skip the subtitle, and make long screens of sections collapsible so each fits on one page.
+  round: >-
+    Keep the title short and let the content column stay inside the safe circle;
+    a collapsed section saves vertical room.
+  small: >-
+    Use gap small, skip the subtitle, and make long screens of sections
+    collapsible so each fits on one page.
 expand:
   kind: container
   part: root
@@ -145,7 +167,9 @@ expand:
       children:
         - slot: children
 example:
-  caption: A plain section with a rule, and a collapsible section that starts closed and shows a live subtitle.
+  caption: >-
+    A plain section with a rule, and a collapsible section that starts closed
+    and shows a live subtitle.
   minimal:
     id: temps
     kind: section

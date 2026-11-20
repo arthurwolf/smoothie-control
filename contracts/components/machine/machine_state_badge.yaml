@@ -15,7 +15,10 @@ props:
   machine_state:
     type: string
     bindable: true
-    doc: The state word to show. When it is not bound the badge reads machine.machine_state, and shows Unknown while the machine reports nothing.
+    doc: >-
+      The state word to show. When it is not bound the badge reads
+      machine.machine_state, and shows Unknown while the machine reports
+      nothing.
   label:
     type: text
     default: Machine state
@@ -77,7 +80,14 @@ expand:
       layout: {min_height: "{{size_px}}", shrink: 0}
       bindings:
         text: "concat(' ', ({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'), ' ')"
-        visible: "at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'R' || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'J' || (at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 2) : '') == 'm')"
+        visible: >-
+          at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0)
+          == 'R' || at((({{machine_state}}) ?? (machine.machine_state ??
+          'Unknown')), 0) == 'J' || (at((({{machine_state}}) ??
+          (machine.machine_state ?? 'Unknown')), 0) == 'H' &&
+          (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) >
+          2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')),
+          2) : '') == 'm')
     - kind: text
       part: hold
       text: Hold
@@ -85,7 +95,12 @@ expand:
       layout: {min_height: "{{size_px}}", shrink: 0}
       bindings:
         text: "concat(' ', ({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'), ' ')"
-        visible: "(at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 2) : '') != 'm') || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'D'"
+        visible: >-
+          (at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0)
+          == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ??
+          'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state
+          ?? 'Unknown')), 2) : '') != 'm') || at((({{machine_state}}) ??
+          (machine.machine_state ?? 'Unknown')), 0) == 'D'
     - kind: text
       part: alarm
       text: Alarm
@@ -101,9 +116,25 @@ expand:
       layout: {min_height: "{{size_px}}", shrink: 0}
       bindings:
         text: "concat(' ', ({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'), ' ')"
-        visible: "!(at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'I' || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'R' || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'J' || (at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 2) : '') == 'm') || (at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 2) : '') != 'm') || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'D' || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'A')"
+        visible: >-
+          !(at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0)
+          == 'I' || at((({{machine_state}}) ?? (machine.machine_state ??
+          'Unknown')), 0) == 'R' || at((({{machine_state}}) ??
+          (machine.machine_state ?? 'Unknown')), 0) == 'J' ||
+          (at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0)
+          == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ??
+          'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state
+          ?? 'Unknown')), 2) : '') == 'm') || (at((({{machine_state}}) ??
+          (machine.machine_state ?? 'Unknown')), 0) == 'H' &&
+          (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) >
+          2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')),
+          2) : '') != 'm') || at((({{machine_state}}) ?? (machine.machine_state
+          ?? 'Unknown')), 0) == 'D' || at((({{machine_state}}) ??
+          (machine.machine_state ?? 'Unknown')), 0) == 'A')
 example:
-  caption: A badge that reads the machine state, and a small badge showing a state word from a session value.
+  caption: >-
+    A badge that reads the machine state, and a small badge showing a state word
+    from a session value.
   minimal:
     id: state
     kind: machine_state_badge

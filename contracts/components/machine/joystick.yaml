@@ -1,7 +1,9 @@
 kind: joystick
 title: Joystick
 category: machine
-summary: An analog stick that is dragged from the centre and, on release, sends one bounded jog move whose distance follows the deflection.
+summary: >-
+  An analog stick that is dragged from the centre and, on release, sends one
+  bounded jog move whose distance follows the deflection.
 description: >-
   A joystick is the analog jog control of CNC pendants and gamepad panels. Put a finger on the round field and drag: a
   knob follows the finger, never leaving the circle, and the readout shows the distance that releasing would move on each
@@ -25,24 +27,34 @@ props:
     type: string
     default: x
     max_length: 8
-    doc: Identifier of the axis moved by the horizontal deflection, as named in the machine profile. The default Smoothieware profile uses x.
+    doc: >-
+      Identifier of the axis moved by the horizontal deflection, as named in the
+      machine profile. The default Smoothieware profile uses x.
   axis_y:
     type: string
     default: y
     max_length: 8
-    doc: Identifier of the axis moved by the vertical deflection. Pushing the knob up moves it in the positive direction. The default Smoothieware profile uses y.
+    doc: >-
+      Identifier of the axis moved by the vertical deflection. Pushing the knob
+      up moves it in the positive direction. The default Smoothieware profile
+      uses y.
   range:
     type: number
     default: 5
     min: 0.01
     max: 50
-    doc: Distance of a full deflection along one axis, in the unit of the machine. Keep it small, it is the longest move one gesture can make.
+    doc: >-
+      Distance of a full deflection along one axis, in the unit of the machine.
+      Keep it small, it is the longest move one gesture can make.
   deadzone:
     type: number
     default: 0.15
     min: 0
     max: 0.9
-    doc: Deflection (0 is the centre, 1 the rim) below which releasing sends nothing, so a tap on the centre or a slip of the finger does not move the machine.
+    doc: >-
+      Deflection (0 is the centre, 1 the rim) below which releasing sends
+      nothing, so a tap on the centre or a slip of the finger does not move the
+      machine.
   response:
     type: enum
     default: linear
@@ -51,13 +63,17 @@ props:
       linear:
         doc: Distance proportional to the deflection. The default.
       fine:
-        doc: Distance proportional to the square of the deflection, for more resolution near the centre and the full range at the rim.
+        doc: >-
+          Distance proportional to the square of the deflection, for more
+          resolution near the centre and the full range at the rim.
   feed_rate:
     type: number
     default: 1000
     min: 1
     max: 100000
-    doc: Feed rate of the jog in millimetres per minute. The machine service also enforces its maximum feed rate.
+    doc: >-
+      Feed rate of the jog in millimetres per minute. The machine service also
+      enforces its maximum feed rate.
   decimals:
     type: integer
     default: 1
@@ -100,18 +116,26 @@ sizes:
       px: 220
 events:
   change:
-    doc: Raised while the knob is dragged or nudged by the encoder, after the deflection is updated. Use it for a live display, never to send commands.
+    doc: >-
+      Raised while the knob is dragged or nudged by the encoder, after the
+      deflection is updated. Use it for a live display, never to send commands.
   commit:
-    doc: Raised after the release or the Select key, once the jog requests were sent or skipped and the knob is back at the centre.
+    doc: >-
+      Raised after the release or the Select key, once the jog requests were
+      sent or skipped and the knob is back at the centre.
 state:
   jx:
     scope: screen
     default: 0
-    doc: Horizontal deflection from -1 (left rim) to 1 (right rim), bounded to the unit circle.
+    doc: >-
+      Horizontal deflection from -1 (left rim) to 1 (right rim), bounded to the
+      unit circle.
   jy:
     scope: screen
     default: 0
-    doc: Vertical deflection from -1 (top rim) to 1 (bottom rim) in screen direction; the move uses its negative.
+    doc: >-
+      Vertical deflection from -1 (top rim) to 1 (bottom rim) in screen
+      direction; the move uses its negative.
   axis_sel:
     scope: screen
     default: 0
@@ -151,9 +175,14 @@ parts:
 a11y:
   role: group
   label_required: true
-  keyboard: Tab or the encoder focuses the field; turning the encoder deflects the selected axis, Enter or Select sends the move and centres the stick. The corner buttons choose the axis.
+  keyboard: >-
+    Tab or the encoder focuses the field; turning the encoder deflects the
+    selected axis, Enter or Select sends the move and centres the stick. The
+    corner buttons choose the axis.
 panels:
-  round: Use size medium or large; the field is a circle, so it fits a round panel exactly, and the corner buttons lie outside the circle.
+  round: >-
+    Use size medium or large; the field is a circle, so it fits a round panel
+    exactly, and the corner buttons lie outside the circle.
   small: Use size small beside a temperature readout, or size medium alone.
 expand:
   kind: container
@@ -178,14 +207,28 @@ expand:
           - {emit: change}
         release:
           - kind: machine_request
-            if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100) != 0"
+            if: >-
+              {{disabled}} == false && machine.connection_state == 'connected'
+              && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
+              pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
+              ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
+              pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
+              pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}},
+              2) + pow({{state.jy}}, 2))) * 100) / 100) != 0
             intent:
               kind: jog
               axis: "{{axis_x}}"
               delta: {expr: "round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100"}
               feed_rate: {expr: "{{feed_rate}}"}
           - kind: machine_request
-            if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100) != 0"
+            if: >-
+              {{disabled}} == false && machine.connection_state == 'connected'
+              && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
+              pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
+              ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
+              pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
+              pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}},
+              2) + pow({{state.jy}}, 2))) * 100) / 100) != 0
             intent:
               kind: jog
               axis: "{{axis_y}}"
@@ -196,14 +239,28 @@ expand:
           - {emit: commit}
         activate:
           - kind: machine_request
-            if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100) != 0"
+            if: >-
+              {{disabled}} == false && machine.connection_state == 'connected'
+              && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
+              pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
+              ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
+              pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
+              pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}},
+              2) + pow({{state.jy}}, 2))) * 100) / 100) != 0
             intent:
               kind: jog
               axis: "{{axis_x}}"
               delta: {expr: "round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100"}
               feed_rate: {expr: "{{feed_rate}}"}
           - kind: machine_request
-            if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100) != 0"
+            if: >-
+              {{disabled}} == false && machine.connection_state == 'connected'
+              && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
+              pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
+              ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
+              pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
+              pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}},
+              2) + pow({{state.jy}}, 2))) * 100) / 100) != 0
             intent:
               kind: jog
               axis: "{{axis_y}}"
@@ -252,7 +309,9 @@ expand:
         activate:
           - {kind: set_state, scope: "{{state.axis_sel.scope}}", key: "{{state.axis_sel.key}}", value: 1}
 example:
-  caption: The default joystick with a 5 mm full deflection, and a fine-response stick with a 2 mm range, a large dead zone and a slow feed.
+  caption: >-
+    The default joystick with a 5 mm full deflection, and a fine-response stick
+    with a 2 mm range, a large dead zone and a slow feed.
   minimal:
     id: stick
     kind: joystick

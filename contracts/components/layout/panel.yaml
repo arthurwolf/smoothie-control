@@ -1,7 +1,9 @@
 kind: panel
 title: Panel
 category: layout
-summary: A padded, optionally surfaced region that fills its parent and arranges its children in a row or column.
+summary: >-
+  A padded, optionally surfaced region that fills its parent and arranges its
+  children in a row or column.
 description: >-
   A panel is the building block for the large regions of a screen: the content area under an app bar, the left
   column of a two-column layout, the body of a settings page. It fills the space its parent gives it, adds
@@ -93,13 +95,18 @@ props:
   wrap:
     type: boolean
     default: false
-    doc: When true children that do not fit on one line continue on the next, which builds simple grids.
+    doc: >-
+      When true children that do not fit on one line continue on the next, which
+      builds simple grids.
   grow:
     type: integer
     default: 1
     min: 1
     max: 8
-    doc: Share of the free space of the parent that the panel takes, relative to its siblings; two panels with 1 and 2 split the space one to two. A panel always fills; use a stack for a region that only hugs its content.
+    doc: >-
+      Share of the free space of the parent that the panel takes, relative to
+      its siblings; two panels with 1 and 2 split the space one to two. A panel
+      always fills; use a stack for a region that only hugs its content.
 slots:
   children:
     doc: The content of the panel, placed in order along the direction.
@@ -117,7 +124,9 @@ variants:
       doc: Transparent with a thin border.
 parts:
   content:
-    doc: The inner container that places the children; it keeps its full size when the panel scrolls.
+    doc: >-
+      The inner container that places the children; it keeps its full size when
+      the panel scrolls.
   root:
     doc: The region that holds all children.
     defaults: {background: transparent, border_width: 0, radius: none}
@@ -129,8 +138,12 @@ parts:
 a11y:
   role: group
 panels:
-  round: Keep the padding at medium or large and the content inside the safe circle; a panel does not clip to the circle itself.
-  small: Use padding small and gap small; set wrap to true for a button grid instead of nesting rows.
+  round: >-
+    Keep the padding at medium or large and the content inside the safe circle;
+    a panel does not clip to the circle itself.
+  small: >-
+    Use padding small and gap small; set wrap to true for a button grid instead
+    of nesting rows.
 expand:
   kind: container
   part: root
@@ -159,7 +172,9 @@ expand:
       children:
         - slot: children
 example:
-  caption: A plain column with one label, and a tonal scrolling row-wrapped panel with a large gap and a double share of the free space.
+  caption: >-
+    A plain column with one label, and a tonal scrolling row-wrapped panel with
+    a large gap and a double share of the free space.
   minimal:
     id: body
     kind: panel

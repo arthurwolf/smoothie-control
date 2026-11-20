@@ -1,7 +1,9 @@
 kind: button_group
 title: Button group
 category: input
-summary: A row or column of joined buttons for related actions, with an optional highlighted last choice.
+summary: >-
+  A row or column of joined buttons for related actions, with an optional
+  highlighted last choice.
 description: >-
   A button group joins two to six buttons into one bar so that related actions read as a set, for example the axis
   buttons "X Y Z" or the step sizes "0.1 1 10". Every button writes its key to a state key and raises the select
@@ -15,29 +17,44 @@ props:
     type: string
     required: true
     max_length: 40
-    doc: Accessible name of the whole group, for example "Jog step size". It is read by assistive output and is never drawn.
+    doc: >-
+      Accessible name of the whole group, for example "Jog step size". It is
+      read by assistive output and is never drawn.
   items:
     type: list<item>
     required: true
     max_items: 6
-    doc: The buttons, in order. Each item needs key and text; icon is optional and enabled false greys that button out. Keys must be unique.
+    doc: >-
+      The buttons, in order. Each item needs key and text; icon is optional and
+      enabled false greys that button out. Keys must be unique.
   selectable:
     type: boolean
     default: false
-    doc: When true the button tapped last stays highlighted so the group acts as a picker. When false the buttons are plain actions.
+    doc: >-
+      When true the button tapped last stays highlighted so the group acts as a
+      picker. When false the buttons are plain actions.
   bind:
     type: state_key
-    doc: State key that stores the key of the button tapped last as text. Name it to read the choice from other nodes or to set it from actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the key of the button tapped last as text. Name it
+      to read the choice from other nodes or to set it from actions; the default
+      key is generated from the id.
   initial:
     type: string
     default: ""
     max_length: 40
-    doc: Key of the button that counts as tapped before the operator taps anything. Leave it empty for no highlight. It also covers a shared bind key that has no value yet.
+    doc: >-
+      Key of the button that counts as tapped before the operator taps anything.
+      Leave it empty for no highlight. It also covers a shared bind key that has
+      no value yet.
   value:
     type: string
     bindable: true
     max_length: 40
-    doc: Controlled highlight. When it is set or bound the group highlights this key instead of its own state, and taps raise select without changing what is shown, so update your source from the select event.
+    doc: >-
+      Controlled highlight. When it is set or bound the group highlights this
+      key instead of its own state, and taps raise select without changing what
+      is shown, so update your source from the select event.
   orientation:
     type: enum
     default: horizontal
@@ -104,16 +121,23 @@ sizes:
       px: 56
 events:
   select:
-    doc: Raised after the operator tapped a button and its key was stored in the bind key. Read the key from the bind key. Not raised for a disabled button or while the group is loading.
+    doc: >-
+      Raised after the operator tapped a button and its key was stored in the
+      bind key. Read the key from the bind key. Not raised for a disabled button
+      or while the group is loading.
 state:
   last:
     scope: screen
     default: "{{initial}}"
     key: "{{bind|auto}}"
-    doc: Key of the button tapped last, or an empty text. Set it from your own actions to move the highlight.
+    doc: >-
+      Key of the button tapped last, or an empty text. Set it from your own
+      actions to move the highlight.
 parts:
   root:
-    doc: The frame that joins the buttons. Its background and border change with the variant.
+    doc: >-
+      The frame that joins the buttons. Its background and border change with
+      the variant.
     defaults: {background: transparent, border_color: border, border_width: thin, radius: control}
     variants:
       filled: {background: raised, border_width: 0}
@@ -132,9 +156,13 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Each button is focusable in order. Enter, Select or an encoder click raises select on the focused button.
+  keyboard: >-
+    Each button is focusable in order. Enter, Select or an encoder click raises
+    select on the focused button.
 panels:
-  round: Use at most four short texts in the horizontal orientation, or the vertical orientation inside the safe square.
+  round: >-
+    Use at most four short texts in the horizontal orientation, or the vertical
+    orientation inside the safe square.
   small: Use size small with icon-only items or digits, and keep texts under 6 characters.
 expand:
   kind: container
@@ -164,7 +192,9 @@ expand:
               - {kind: set_state, scope: "{{state.last.scope}}", key: "{{state.last.key}}", value: "{{opt.key}}"}
               - {emit: select}
 example:
-  caption: A plain row of three action buttons, and a large filled success picker for the jog step that keeps the last choice highlighted.
+  caption: >-
+    A plain row of three action buttons, and a large filled success picker for
+    the jog step that keeps the last choice highlighted.
   minimal:
     id: axis_buttons
     kind: button_group

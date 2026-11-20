@@ -1,7 +1,9 @@
 kind: spindle_gauge
 title: Spindle gauge
 category: machine
-summary: A round dial that shows the spindle speed against its maximum, with an optional load arc and the rotation direction.
+summary: >-
+  A round dial that shows the spindle speed against its maximum, with an
+  optional load arc and the rotation direction.
 description: >-
   A spindle gauge is the tachometer of a mill or router panel. The big outer arc fills with the spindle speed from zero
   to max_rpm, the number in the middle reads the speed, and a thinner inner arc shows the spindle load as a percentage
@@ -16,7 +18,9 @@ props:
     type: number
     bindable: true
     default: 0
-    doc: Spindle speed to show. Bind it to a machine value such as machine.outputs.spindle.value, in the same unit as max_rpm.
+    doc: >-
+      Spindle speed to show. Bind it to a machine value such as
+      machine.outputs.spindle.value, in the same unit as max_rpm.
   max_rpm:
     type: number
     default: 24000
@@ -26,24 +30,34 @@ props:
   load:
     type: number
     bindable: true
-    doc: Spindle load in percent from 0 to 100, drawn as the inner arc. Leave it out when the machine reports no load; the inner arc and the load text then do not appear.
+    doc: >-
+      Spindle load in percent from 0 to 100, drawn as the inner arc. Leave it
+      out when the machine reports no load; the inner arc and the load text then
+      do not appear.
   warn_load:
     type: number
     default: 80
     min: 1
     max: 100
-    doc: Load in percent from which the inner arc and the load text use the warning color. 100 percent always uses the error color.
+    doc: >-
+      Load in percent from which the inner arc and the load text use the warning
+      color. 100 percent always uses the error color.
   direction:
     type: string
     bindable: true
     default: ""
     max_length: 8
-    doc: Rotation direction text shown under the speed, for example CW or CCW. Leave it empty to hide it.
+    doc: >-
+      Rotation direction text shown under the speed, for example CW or CCW.
+      Leave it empty to hide it.
   valid:
     type: boolean
     bindable: true
     default: true
-    doc: Whether the speed is a current, known measurement. When it is false the gauge shows dashes and an empty arc, so an unknown or stale reading is never mistaken for zero.
+    doc: >-
+      Whether the speed is a current, known measurement. When it is false the
+      gauge shows dashes and an empty arc, so an unknown or stale reading is
+      never mistaken for zero.
   label:
     type: text
     default: Spindle
@@ -111,7 +125,9 @@ a11y:
   role: meter
   label_from: label
 panels:
-  round: Use size large alone in the center of the circle; the dial's gap at the bottom leaves room for a Start or Stop button below it.
+  round: >-
+    Use size large alone in the center of the circle; the dial's gap at the
+    bottom leaves room for a Start or Stop button below it.
   small: Use size small and drop the load; the speed text stays readable in the label role.
 expand:
   kind: canvas
@@ -133,7 +149,9 @@ expand:
     - {kind: text, if: "={{valid}} && ({{direction}} != '') && (({{load}}) == null)", x: 50, y: 76, text: "={{direction}}", text_role: "{{size_small_role}}", anchor: middle, baseline: middle, color: "part:caption_text"}
     - {kind: text, if: "={{valid}} && (({{load}}) != null)", x: 50, y: 76, text: "=concat(fmt({{load}}, 0), '% load')", text_role: "{{size_small_role}}", anchor: middle, baseline: middle, color: "part:caption_text"}
 example:
-  caption: A spindle gauge that waits at zero, and a large gauge bound to the spindle output with load, direction and validity.
+  caption: >-
+    A spindle gauge that waits at zero, and a large gauge bound to the spindle
+    output with load, direction and validity.
   minimal:
     id: tach
     kind: spindle_gauge

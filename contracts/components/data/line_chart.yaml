@@ -1,7 +1,9 @@
 kind: line_chart
 title: Line chart
 category: data
-summary: A line chart with up to three series, a fixed scale, optional grid, axis numbers, legend and x labels, drawn from literal lists or live state lists.
+summary: >-
+  A line chart with up to three series, a fixed scale, optional grid, axis
+  numbers, legend and x labels, drawn from literal lists or live state lists.
 description: >-
   A line chart shows how readings change over a series of samples: hotend and bed temperature during preheating, spindle
   load per pass, feed rate per layer. Give each series as a literal list (values, values_2, values_3) or name a state
@@ -17,7 +19,9 @@ props:
   values:
     type: list<number>
     max_items: 64
-    doc: Samples of the first series, oldest first. They seed the first series state key once; later changes come from writing that state key.
+    doc: >-
+      Samples of the first series, oldest first. They seed the first series
+      state key once; later changes come from writing that state key.
   values_2:
     type: list<number>
     max_items: 64
@@ -28,7 +32,11 @@ props:
     doc: Samples of the third series, oldest first.
   series_key:
     type: state_key
-    doc: State key of the first series. Name it to write the series from your own actions or plugins; the screen then owns the first value (put it into state_defaults) and values is ignored. The default key is generated from the id.
+    doc: >-
+      State key of the first series. Name it to write the series from your own
+      actions or plugins; the screen then owns the first value (put it into
+      state_defaults) and values is ignored. The default key is generated from
+      the id.
   series_key_2:
     type: state_key
     doc: State key of the second series, used like series_key.
@@ -38,11 +46,15 @@ props:
   labels:
     type: list<string>
     max_items: 8
-    doc: Short texts spread evenly under the plot, such as times or step numbers. They are fixed texts and are not live. Leave it out for no label row.
+    doc: >-
+      Short texts spread evenly under the plot, such as times or step numbers.
+      They are fixed texts and are not live. Leave it out for no label row.
   legend:
     type: list<string>
     max_items: 3
-    doc: Names of the series in order, shown as colored swatches with the name beside them. Leave it out for no legend.
+    doc: >-
+      Names of the series in order, shown as colored swatches with the name
+      beside them. Leave it out for no legend.
   min:
     type: number
     default: 0
@@ -58,7 +70,9 @@ props:
   show_axis:
     type: boolean
     default: false
-    doc: Whether the min and max readings are printed at the left edge of the plot. It reserves 28 px of width.
+    doc: >-
+      Whether the min and max readings are printed at the left edge of the plot.
+      It reserves 28 px of width.
   show_dots:
     type: boolean
     default: true
@@ -82,7 +96,9 @@ variants:
       mid_x: 0.5
       mid_y: 0.5
     step:
-      doc: Stair steps; the line stays flat until the next sample and then jumps. Use it for set points and states.
+      doc: >-
+        Stair steps; the line stays flat until the next sample and then jumps.
+        Use it for set points and states.
       mid_x: 1
       mid_y: 0
     area:
@@ -103,7 +119,9 @@ sizes:
       width: 2
       dot: 3
     large:
-      doc: 160 px high with a 3 px line, for a dedicated chart area on desktop or a round panel.
+      doc: >-
+        160 px high with a 3 px line, for a dedicated chart area on desktop or a
+        round panel.
       px: 160
       width: 3
       dot: 4
@@ -112,7 +130,9 @@ state:
     scope: screen
     key: "{{series_key|auto}}"
     default: "{{values}}"
-    doc: The samples of the first series, oldest first. Write it from your own actions or a plugin; replace the whole list to update the chart.
+    doc: >-
+      The samples of the first series, oldest first. Write it from your own
+      actions or a plugin; replace the whole list to update the chart.
   series_2:
     scope: screen
     key: "{{series_key_2|auto}}"
@@ -185,8 +205,12 @@ a11y:
   role: img
   label_required: true
 panels:
-  round: Keep the chart in the middle band of the circle and skip the legend or put it inside the safe square; the rim cuts the far ends of a wide plot.
-  small: Use size small with one or two series, no axis numbers and at most 30 samples per series.
+  round: >-
+    Keep the chart in the middle band of the circle and skip the legend or put
+    it inside the safe square; the rim cuts the far ends of a wide plot.
+  small: >-
+    Use size small with one or two series, no axis numbers and at most 30
+    samples per series.
 expand:
   kind: container
   part: root
@@ -297,7 +321,9 @@ expand:
               part: legend_label
               text: "{{name}}"
 example:
-  caption: A minimal one-series chart, and a step-less two-series preheat chart with axis numbers, x labels and a legend.
+  caption: >-
+    A minimal one-series chart, and a step-less two-series preheat chart with
+    axis numbers, x labels and a legend.
   minimal:
     id: trend
     kind: line_chart

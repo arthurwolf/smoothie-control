@@ -22,7 +22,7 @@ Snapping rule used everywhere: `snap(x) = floor(x * 64 + 0.5) / 64` (same as lay
 | `RenderNode` | `draw` (evaluated primitives, canvas and svg), `interactive` (true for svg with events), `a11y.role`. |
 | `DrawPrimitive` | `arc` and `ring` angles are in DEGREES (contract change from radians; the browser `canvas_primitives.ts` renderer must convert). New `ring`, `ellipse`, `triangle`, `gradient_rect`, `text.anchor/baseline`, `line/polyline.closed` fields as typed in `content.ts`. |
 | `ThemeTokens` | optional `components`, `ramps`; optional color tokens (section 6). |
-| `RuntimeConfig`, `PackageConfig` | optional `registry: ComponentRegistry`. Absent or `{components:{}}` means no library kinds; the decoder then behaves exactly as before. |
+| `RuntimeConfig` (`PackageConfig` removed with the package coordinator) | optional `registry: ComponentRegistry`. Absent or `{components:{}}` means no library kinds; the decoder then behaves exactly as before. |
 
 ## 2. Expression language
 
@@ -212,7 +212,7 @@ find_component(registry | undefined, kind): ComponentDefinition | undefined   //
 create_expansion_state(registry, limits): ExpansionState                       // one per screen decode
 expand_component(use, pointer, level, state): Result<Obj>                      // author node of a registry kind -> template tree
 decode_screen(bytes, limits, path, {registry}) / decode_screen_value(value, limits, path, {registry})
-RuntimeConfig.registry / PackageConfig.registry                                // injected, validated once at create
+RuntimeConfig.registry                                                         // injected, validated once at create
 ```
 
 Expansion runs inside the screen decoder, before node validation: the generated container tree is decoded like authored

@@ -1,7 +1,9 @@
 kind: emergency_stop
 title: Emergency stop
 category: machine
-summary: A large red latching stop button that sends the stop request at the first touch and stays latched until it is reset.
+summary: >-
+  A large red latching stop button that sends the stop request at the first
+  touch and stays latched until it is reset.
 description: >-
   An emergency stop is the big red button of a machine panel. Touching it, or pressing Enter or the encoder while it is
   focused, sends the machine stop request immediately, without a confirmation step: asking "are you sure" in an
@@ -26,7 +28,9 @@ props:
     type: string
     default: STOP
     max_length: 12
-    doc: Word printed on the idle button. Keep it short and in capitals; the latched button always prints STOPPED.
+    doc: >-
+      Word printed on the idle button. Keep it short and in capitals; the
+      latched button always prints STOPPED.
   reset_label:
     type: string
     default: Reset
@@ -35,14 +39,22 @@ props:
   show_reset:
     type: boolean
     default: true
-    doc: Whether the reset button appears when the button is latched. Turn it off when your own screen offers the reset elsewhere, and clear the latch with the state key.
+    doc: >-
+      Whether the reset button appears when the button is latched. Turn it off
+      when your own screen offers the reset elsewhere, and clear the latch with
+      the state key.
   latched_key:
     type: state_key
-    doc: State key that holds true while the button is latched. Name it to show a banner or lock other controls on the same screen; the default key is generated from the id.
+    doc: >-
+      State key that holds true while the button is latched. Name it to show a
+      banner or lock other controls on the same screen; the default key is
+      generated from the id.
   alarm_aware:
     type: boolean
     default: true
-    doc: Whether the button also takes its alarm look while the machine reports the Alarm state. The look is only visual; it never sends anything.
+    doc: >-
+      Whether the button also takes its alarm look while the machine reports the
+      Alarm state. The look is only visual; it never sends anything.
 variants:
   default: filled
   values:
@@ -50,7 +62,9 @@ variants:
       doc: Solid red disc with light text; the classic mushroom look. The default.
       rim: 3
     outlined:
-      doc: Transparent disc with a thick red rim and red text, for panels where a large solid red disc is too heavy.
+      doc: >-
+        Transparent disc with a thick red rim and red text, for panels where a
+        large solid red disc is too heavy.
       rim: 8
 sizes:
   default: large
@@ -67,21 +81,29 @@ sizes:
       reset: 48
 events:
   triggered:
-    doc: Raised when the stop request was sent because of a touch or a key press. Attach your own actions, for example an alarm sound or showing a banner.
+    doc: >-
+      Raised when the stop request was sent because of a touch or a key press.
+      Attach your own actions, for example an alarm sound or showing a banner.
   reset:
-    doc: Raised when the operator pressed the reset button and the latch was cleared. It does not resume the machine.
+    doc: >-
+      Raised when the operator pressed the reset button and the latch was
+      cleared. It does not resume the machine.
 state:
   latched:
     scope: screen
     default: false
     key: "{{latched_key|auto}}"
-    doc: True from the first touch until reset. Set it from your own actions to latch or unlatch the button.
+    doc: >-
+      True from the first touch until reset. Set it from your own actions to
+      latch or unlatch the button.
 parts:
   root:
     doc: The column that holds the button and the reset button.
     defaults: {background: transparent}
   button:
-    doc: The canvas that receives the touch, the Enter key and the encoder press, and draws the button.
+    doc: >-
+      The canvas that receives the touch, the Enter key and the encoder press,
+      and draws the button.
   body:
     doc: The disc of the idle button.
     defaults: {foreground: error}
@@ -110,10 +132,16 @@ parts:
 a11y:
   role: button
   label_required: true
-  keyboard: Enter or the encoder press sends the stop request. When latched, Tab moves to the Reset button and Enter on it clears the latch.
+  keyboard: >-
+    Enter or the encoder press sends the stop request. When latched, Tab moves
+    to the Reset button and Enter on it clears the latch.
 panels:
-  round: Place the button alone in the middle of the circle with size large; the Reset button sits under it, inside the safe square.
-  small: Use size medium and set show_reset to false if the reset lives on a service screen; the 96 px disc stays touchable.
+  round: >-
+    Place the button alone in the middle of the circle with size large; the
+    Reset button sits under it, inside the safe square.
+  small: >-
+    Use size medium and set show_reset to false if the reset lives on a service
+    screen; the 96 px disc stays touchable.
 expand:
   kind: container
   part: root
@@ -154,7 +182,9 @@ expand:
           - {kind: set_state, scope: "{{state.latched.scope}}", key: "{{state.latched.key}}", value: false}
           - {emit: reset}
 example:
-  caption: The default large stop button, and a medium outlined one with a named latch key whose triggered event records that the stop was asked for.
+  caption: >-
+    The default large stop button, and a medium outlined one with a named latch
+    key whose triggered event records that the stop was asked for.
   minimal:
     id: estop
     kind: emergency_stop

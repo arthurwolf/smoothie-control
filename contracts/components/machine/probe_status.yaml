@@ -1,7 +1,9 @@
 kind: probe_status
 title: Probe status
 category: machine
-summary: A lamp that shows whether the touch probe is in contact, with the last probing result.
+summary: >-
+  A lamp that shows whether the touch probe is in contact, with the last probing
+  result.
 description: >-
   A probe status shows the state of the touch probe or tool setter of a CNC machine: a green lamp while the probe is
   open and ready, an amber lamp while it is triggered (in contact or wired wrong) and a hollow ring when nothing is
@@ -20,11 +22,16 @@ props:
   reading:
     type: string
     bindable: true
-    doc: State of the probe input, one of triggered, open or unknown. While it is not bound the machine's probe state (machine.probe) is used; with neither the lamp is a hollow ring.
+    doc: >-
+      State of the probe input, one of triggered, open or unknown. While it is
+      not bound the machine's probe state (machine.probe) is used; with neither
+      the lamp is a hollow ring.
   result:
     type: number
     bindable: true
-    doc: Last probing result, for example the measured Z height. Leave it out to hide the detail line.
+    doc: >-
+      Last probing result, for example the measured Z height. Leave it out to
+      hide the detail line.
   unit:
     type: string
     default: mm
@@ -59,7 +66,9 @@ parts:
     doc: The filled lamp when something is wrong.
     defaults: {foreground: error}
   lamp_unknown:
-    doc: The hollow ring when the state is not known, so a missing report is never shown as fine.
+    doc: >-
+      The hollow ring when the state is not known, so a missing report is never
+      shown as fine.
     defaults: {foreground: muted}
   title:
     doc: The name of the indicator.
@@ -102,15 +111,24 @@ expand:
           part: status
           text: "--"
           bindings:
-            text: "(((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'Open' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'Triggered' : 'Unknown')"
+            text: >-
+              (((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') ==
+              'open' ? 'Open' : ((((({{reading}}) ?? machine.probe ?? null)) ??
+              'unknown') == 'triggered' ? 'Triggered' : 'Unknown')
     - kind: text
       part: detail
       text: ""
       bindings:
-        text: "(({{result}}) == null) ? '' : concat('Last result ', fmt({{result}}, 3), ' ', {{unit}})"
-        visible: "((({{result}}) == null) ? '' : concat('Last result ', fmt({{result}}, 3), ' ', {{unit}})) != ''"
+        text: >-
+          (({{result}}) == null) ? '' : concat('Last result ', fmt({{result}},
+          3), ' ', {{unit}})
+        visible: >-
+          ((({{result}}) == null) ? '' : concat('Last result ', fmt({{result}},
+          3), ' ', {{unit}})) != ''
 example:
-  caption: A probe indicator with no data, and a small one bound to a session value with the last result.
+  caption: >-
+    A probe indicator with no data, and a small one bound to a session value
+    with the last result.
   minimal:
     id: probe
     kind: probe_status

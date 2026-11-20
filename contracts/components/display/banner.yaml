@@ -1,7 +1,9 @@
 kind: banner
 title: Banner
 category: display
-summary: A full-width strip across the top of a screen for a persistent status, with an optional action.
+summary: >-
+  A full-width strip across the top of a screen for a persistent status, with an
+  optional action.
 description: >-
   A banner announces a state of the whole machine or screen that outlasts any single operation: "Offline mode",
   "Emergency stop active", "Update ready". It is an edge-to-edge strip without rounded corners and without a
@@ -15,21 +17,29 @@ props:
     bindable: true
     required: true
     max_length: 100
-    doc: The message; it wraps over up to three lines and is cut with an ellipsis after that. Bind it to show a live status such as the connection state.
+    doc: >-
+      The message; it wraps over up to three lines and is cut with an ellipsis
+      after that. Bind it to show a live status such as the connection state.
   icon:
     type: icon
     doc: Optional icon asset before the message, for example icons/wifi-off.png.
   action_text:
     type: text
     max_length: 16
-    doc: Label of the single text action at the end of the strip, such as Retry. Leave it out for none.
+    doc: >-
+      Label of the single text action at the end of the strip, such as Retry.
+      Leave it out for none.
   closable:
     type: boolean
     default: false
-    doc: When true the banner shows a close control that hides it and raises the close event.
+    doc: >-
+      When true the banner shows a close control that hides it and raises the
+      close event.
   dismiss_key:
     type: state_key
-    doc: State key that holds the dismissed flag. Give it a name to reset it from another screen or action; the default is generated from the id.
+    doc: >-
+      State key that holds the dismissed flag. Give it a name to reset it from
+      another screen or action; the default is generated from the id.
   tone:
     type: enum
     default: accent
@@ -84,7 +94,9 @@ state:
     scope: screen
     default: false
     key: "{{dismiss_key|auto}}"
-    doc: True after the operator closed the banner. The banner hides itself while it is true.
+    doc: >-
+      True after the operator closed the banner. The banner hides itself while
+      it is true.
 parts:
   root:
     doc: The strip that holds the icon, the message and the controls.
@@ -117,8 +129,12 @@ a11y:
   label_required: true
   keyboard: The action and the close control are focusable and activate with Enter or Select.
 panels:
-  round: A full-width strip is cut by the circle; place it inside a column in the safe square and keep the message under about 22 characters.
-  small: Use size small and drop the icon; the message wraps over up to three lines and is cut with an ellipsis after that, so keep it short.
+  round: >-
+    A full-width strip is cut by the circle; place it inside a column in the
+    safe square and keep the message under about 22 characters.
+  small: >-
+    Use size small and drop the icon; the message wraps over up to three lines
+    and is cut with an ellipsis after that, so keep it short.
 expand:
   kind: container
   part: root
@@ -163,7 +179,9 @@ expand:
           - {emit: close}
           - {kind: set_state, scope: "{{state.dismissed.scope}}", key: "{{state.dismissed.key}}", value: true}
 example:
-  caption: A plain information banner, and a closable error banner with an icon, a Retry action and a live text.
+  caption: >-
+    A plain information banner, and a closable error banner with an icon, a
+    Retry action and a live text.
   minimal:
     id: offline_banner
     kind: banner

@@ -1,7 +1,9 @@
 kind: fab
 title: Floating action button
 category: input
-summary: A round button with an icon, anchored to a corner of its parent, for the one main action of a screen.
+summary: >-
+  A round button with an icon, anchored to a corner of its parent, for the one
+  main action of a screen.
 description: >-
   A floating action button (FAB) marks the single most likely action on a screen, such as "Start the job" or "Add
   a probe point". It floats over the content in a corner of the container it is placed in, so put it last in a
@@ -19,11 +21,15 @@ props:
     type: string
     required: true
     max_length: 20
-    doc: Accessible name of the action, for example "Start job". It is printed next to the icon when extended is on.
+    doc: >-
+      Accessible name of the action, for example "Start job". It is printed next
+      to the icon when extended is on.
   extended:
     type: boolean
     default: false
-    doc: When true the label is printed after the icon and the button becomes a wide pill instead of a circle.
+    doc: >-
+      When true the label is printed after the icon and the button becomes a
+      wide pill instead of a circle.
   corner:
     type: enum
     default: bottom_end
@@ -76,7 +82,9 @@ props:
     type: boolean
     bindable: true
     default: false
-    doc: When true the button is busy, ignores input and shows an ellipsis instead of the label.
+    doc: >-
+      When true the button is busy, ignores input and shows an ellipsis instead
+      of the label.
   disabled:
     type: boolean
     bindable: true
@@ -109,13 +117,20 @@ sizes:
       radius: 36
 events:
   press:
-    doc: Raised when the operator taps the button, presses Enter or Select on it, or clicks the encoder while it is focused. Not raised while the button is loading or disabled.
+    doc: >-
+      Raised when the operator taps the button, presses Enter or Select on it,
+      or clicks the encoder while it is focused. Not raised while the button is
+      loading or disabled.
 parts:
   root:
-    doc: The invisible full-size frame that places the button in its corner. It has no look and does not receive touches.
+    doc: >-
+      The invisible full-size frame that places the button in its corner. It has
+      no look and does not receive touches.
     defaults: {background: transparent}
   pill:
-    doc: The extended floating button that shows the icon and the label. Styled like the round button.
+    doc: >-
+      The extended floating button that shows the icon and the label. Styled
+      like the round button.
     defaults: {background: "{{tone_color}}", foreground: on_accent, radius: "{{size_radius}}", border_width: 0, text_role: button}
     variants:
       filled: {background: "{{tone_color}}", foreground: on_accent}
@@ -131,8 +146,12 @@ a11y:
   label_from: label
   keyboard: Focusable. Enter, Select or an encoder click raises press.
 panels:
-  round: Use corner bottom_center and size medium so the button sits on the lower chord inside the safe square.
-  small: Use size small or leave extended off; an extended FAB on a 320 px panel covers a large share of the width.
+  round: >-
+    Use corner bottom_center and size medium so the button sits on the lower
+    chord inside the safe square.
+  small: >-
+    Use size small or leave extended off; an extended FAB on a 320 px panel
+    covers a large share of the width.
 expand:
   kind: container
   part: root
@@ -174,7 +193,9 @@ expand:
         activate:
           - {emit: press}
 example:
-  caption: A plain download button in the bottom right corner, and an extended success button in the bottom center that follows a connection flag.
+  caption: >-
+    A plain download button in the bottom right corner, and an extended success
+    button in the bottom center that follows a connection flag.
   minimal:
     id: download_file
     kind: fab

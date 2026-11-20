@@ -1,7 +1,9 @@
 kind: accordion
 title: Accordion
 category: navigation
-summary: A stack of section headers of which one or several can be opened to reveal their content.
+summary: >-
+  A stack of section headers of which one or several can be opened to reveal
+  their content.
 description: >-
   An accordion stacks a few sections under tappable headers and shows the content of the open ones only, which keeps a
   long settings or help screen short on a small panel. Each header shows a triangle that points down while its section
@@ -19,14 +21,23 @@ props:
     type: list<item>
     required: true
     max_items: 6
-    doc: The sections, top to bottom. Each item needs text for the header; key is optional and only used as the label for assistive tools, icon is optional and enabled false greys the header out.
+    doc: >-
+      The sections, top to bottom. Each item needs text for the header; key is
+      optional and only used as the label for assistive tools, icon is optional
+      and enabled false greys the header out.
   select_key:
     type: state_key
-    doc: State key that stores the open sections as one number (1 for the first section, 2 for the second, 4 for the third, 8 for the fourth, 16 for the fifth and 32 for the sixth, added together; 0 means all closed). The default is generated from the id.
+    doc: >-
+      State key that stores the open sections as one number (1 for the first
+      section, 2 for the second, 4 for the third, 8 for the fourth, 16 for the
+      fifth and 32 for the sixth, added together; 0 means all closed). The
+      default is generated from the id.
   initial:
     type: enum
     default: first
-    doc: Which sections are open before the operator taps anything. It also covers a named select_key that has no value yet.
+    doc: >-
+      Which sections are open before the operator taps anything. It also covers
+      a named select_key that has no value yet.
     values:
       none:
         doc: All sections are closed.
@@ -40,7 +51,9 @@ props:
   multiple:
     type: boolean
     default: false
-    doc: Whether several sections may be open at the same time. When off, opening a section closes the others and tapping the open section closes it.
+    doc: >-
+      Whether several sections may be open at the same time. When off, opening a
+      section closes the others and tapping the open section closes it.
 variants:
   default: plain
   values:
@@ -49,7 +62,9 @@ variants:
     outlined:
       doc: A thin frame with rounded corners around the whole accordion.
     filled:
-      doc: Headers on a raised band, content on the plain surface; the strongest grouping on small panels.
+      doc: >-
+        Headers on a raised band, content on the plain surface; the strongest
+        grouping on small panels.
 sizes:
   default: medium
   values:
@@ -67,7 +82,9 @@ sizes:
       role: button
 slots:
   panel_1:
-    doc: Content of the first section, shown while that section is open. Fill panel_1 first.
+    doc: >-
+      Content of the first section, shown while that section is open. Fill
+      panel_1 first.
     max_items: 16
   panel_2:
     doc: Content of the second section.
@@ -86,13 +103,19 @@ slots:
     max_items: 16
 events:
   toggle:
-    doc: Raised after a header was tapped and the open sections stored. Read the new state from select_key; use it for work that must happen when a section opens, such as asking the machine for fresh values.
+    doc: >-
+      Raised after a header was tapped and the open sections stored. Read the
+      new state from select_key; use it for work that must happen when a section
+      opens, such as asking the machine for fresh values.
 state:
   open:
     scope: screen
     key: "{{select_key|auto}}"
     default: "{{initial_mask}}"
-    doc: The open sections as one number (the sum of 1, 2, 4, 8, 16, 32 for sections 1 to 6). When you name select_key yourself the screen owns the default value.
+    doc: >-
+      The open sections as one number (the sum of 1, 2, 4, 8, 16, 32 for
+      sections 1 to 6). When you name select_key yourself the screen owns the
+      default value.
 parts:
   root:
     doc: The column that holds all sections.
@@ -105,7 +128,9 @@ parts:
     variants:
       filled: {background: raised}
   marker:
-    doc: The accent bar at the left edge of an open header. It floats over the row and never shifts the button.
+    doc: >-
+      The accent bar at the left edge of an open header. It floats over the row
+      and never shifts the button.
     defaults: {background: accent, radius: none}
   header:
     doc: The button of a section header, with a triangle, the optional icon and the title.
@@ -118,9 +143,13 @@ parts:
 a11y:
   role: group
   label_required: true
-  keyboard: Up and Down move between the headers; Enter or Select opens or closes the focused section.
+  keyboard: >-
+    Up and Down move between the headers; Enter or Select opens or closes the
+    focused section.
 panels:
-  round: Use at most four sections, keep the content inside the safe square and do not let a long open section reach the top or bottom rim.
+  round: >-
+    Use at most four sections, keep the content inside the safe square and do
+    not let a long open section reach the top or bottom rim.
   small: Use size small and keep each section to one or two short lines.
 expand:
   kind: container
@@ -169,7 +198,9 @@ expand:
           part: divider
           layout: {height: 1, shrink: 0}
 example:
-  caption: A minimal two-section accordion, and a three-section settings accordion that lets several sections stay open and starts with all of them closed.
+  caption: >-
+    A minimal two-section accordion, and a three-section settings accordion that
+    lets several sections stay open and starts with all of them closed.
   minimal:
     id: help
     kind: accordion

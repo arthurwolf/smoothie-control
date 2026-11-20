@@ -1,7 +1,9 @@
 kind: meter
 title: Meter
 category: display
-summary: A horizontal or vertical level bar with warning and error zones, optional ticks, a label and a readout.
+summary: >-
+  A horizontal or vertical level bar with warning and error zones, optional
+  ticks, a label and a readout.
 description: >-
   A meter shows a level inside a known range, such as battery charge, tank fill, spindle load or free space on the
   SD card. It is a straight bar that fills from the start, switches to the warning color and then to the error color
@@ -13,7 +15,9 @@ props:
   value:
     type: number
     bindable: true
-    doc: Current reading. Bind it to live data. When it is unknown the bar stays empty and the readout shows two dashes.
+    doc: >-
+      Current reading. Bind it to live data. When it is unknown the bar stays
+      empty and the readout shows two dashes.
   min:
     type: number
     default: 0
@@ -24,18 +28,26 @@ props:
     doc: Reading at which the bar is full. It must differ from min.
   warn_at:
     type: number
-    doc: Reading from which the bar takes the warning color (up to it when invert is on). Leave it out for no warning zone.
+    doc: >-
+      Reading from which the bar takes the warning color (up to it when invert
+      is on). Leave it out for no warning zone.
   error_at:
     type: number
-    doc: Reading from which the bar takes the error color (up to it when invert is on). It wins over warn_at.
+    doc: >-
+      Reading from which the bar takes the error color (up to it when invert is
+      on). It wins over warn_at.
   invert:
     type: boolean
     default: false
-    doc: When true low readings are the bad ones, so the warning and error colors apply at or below the thresholds.
+    doc: >-
+      When true low readings are the bad ones, so the warning and error colors
+      apply at or below the thresholds.
   label:
     type: text
     max_length: 20
-    doc: Name of the quantity, shown before the bar (above a vertical one). Also the accessible name.
+    doc: >-
+      Name of the quantity, shown before the bar (above a vertical one). Also
+      the accessible name.
   show_value:
     type: boolean
     default: false
@@ -125,8 +137,12 @@ a11y:
   role: meter
   label_from: label
 panels:
-  round: Use a horizontal bar of medium thickness in the middle of the circle where the chord is longest; vertical bars belong near the center line.
-  small: Use size small with the readout switched on and the label omitted when the screen already names the quantity.
+  round: >-
+    Use a horizontal bar of medium thickness in the middle of the circle where
+    the chord is longest; vertical bars belong near the center line.
+  small: >-
+    Use size small with the readout switched on and the label omitted when the
+    screen already names the quantity.
 expand:
   kind: container
   part: root
@@ -170,7 +186,9 @@ expand:
       if: "{{show_value}} == true && {{value}} == unset"
       text: "--"
 example:
-  caption: An empty-looking horizontal level with a label, and a battery style bar that turns red when low, with ticks and a live readout.
+  caption: >-
+    An empty-looking horizontal level with a label, and a battery style bar that
+    turns red when low, with ticks and a live readout.
   minimal:
     id: tank
     kind: meter

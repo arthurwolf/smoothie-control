@@ -1,7 +1,9 @@
 kind: hold_button
 title: Hold button
 category: input
-summary: A button that is active only while a finger rests on it, for actions that must stop the moment the operator lets go.
+summary: >-
+  A button that is active only while a finger rests on it, for actions that must
+  stop the moment the operator lets go.
 description: >-
   A hold button is the dead-man control of the panel: its hold_start event fires when the finger goes down and its
   hold_end event fires when the finger lifts, wherever the finger is by then. It is meant for actions that energise
@@ -35,21 +37,32 @@ props:
     type: string
     default: ""
     max_length: 24
-    doc: Text shown on the face while the button is held, for example "Firing". Leave it empty to keep the label.
+    doc: >-
+      Text shown on the face while the button is held, for example "Firing".
+      Leave it empty to keep the label.
   hint:
     type: string
     default: Press and hold
     max_length: 24
-    doc: Text shown after a tap that was too short to count as a hold, until the next touch.
+    doc: >-
+      Text shown after a tap that was too short to count as a hold, until the
+      next touch.
   min_hold_ms:
     type: integer
     default: 0
     min: 0
     max: 60000
-    doc: Shortest hold in milliseconds, measured from the finger going down to the lift on the panel clock, that raises hold_complete. 0 raises it on every lift. A shorter hold shows the hint instead. It never delays hold_start or hold_end.
+    doc: >-
+      Shortest hold in milliseconds, measured from the finger going down to the
+      lift on the panel clock, that raises hold_complete. 0 raises it on every
+      lift. A shorter hold shows the hint instead. It never delays hold_start or
+      hold_end.
   bind:
     type: state_key
-    doc: State key that is true while the button is held and false otherwise. Name it to show the held state elsewhere, for example in a status light; the default key is generated from the id.
+    doc: >-
+      State key that is true while the button is held and false otherwise. Name
+      it to show the held state elsewhere, for example in a status light; the
+      default key is generated from the id.
   tone:
     type: enum
     default: warning
@@ -59,15 +72,22 @@ props:
     type: boolean
     bindable: true
     default: false
-    doc: When true the button is greyed out and ignores touch. Bind it to the conditions that make the action safe, such as the machine being connected and idle.
+    doc: >-
+      When true the button is greyed out and ignores touch. Bind it to the
+      conditions that make the action safe, such as the machine being connected
+      and idle.
 variants:
   default: filled
   values:
     filled:
-      doc: A raised face with tone-colored text that fills with the tone color while held. The default.
+      doc: >-
+        A raised face with tone-colored text that fills with the tone color
+        while held. The default.
       edge: 0
     outlined:
-      doc: A transparent face with a tone-colored outline that fills with the tone color while held.
+      doc: >-
+        A transparent face with a tone-colored outline that fills with the tone
+        color while held.
       edge: 2
 sizes:
   default: medium
@@ -77,7 +97,9 @@ sizes:
       px: 44
       role: button
     medium:
-      doc: 56 px high; a comfortable target that a gloved finger can keep pressed. The default.
+      doc: >-
+        56 px high; a comfortable target that a gloved finger can keep pressed.
+        The default.
       px: 56
       role: button
     large:
@@ -86,17 +108,29 @@ sizes:
       role: title
 events:
   hold_start:
-    doc: Raised when the finger goes down on the button. Start the action here, for example with a machine_request that switches an output on at a low value.
+    doc: >-
+      Raised when the finger goes down on the button. Start the action here, for
+      example with a machine_request that switches an output on at a low value.
   hold_end:
-    doc: Raised when the finger lifts, wherever it is, including after sliding off the button. Stop the action here, for example with a machine_request that sets the output to 0. It also runs after a tap too short to count as a hold.
+    doc: >-
+      Raised when the finger lifts, wherever it is, including after sliding off
+      the button. Stop the action here, for example with a machine_request that
+      sets the output to 0. It also runs after a tap too short to count as a
+      hold.
   hold_complete:
-    doc: Raised right after hold_end when the finger stayed down for at least min_hold_ms (every lift when min_hold_ms is 0). Use it for a result that must follow a deliberate hold, for example a confirmed action. It is not raised when the panel clock is not available and min_hold_ms is above 0.
+    doc: >-
+      Raised right after hold_end when the finger stayed down for at least
+      min_hold_ms (every lift when min_hold_ms is 0). Use it for a result that
+      must follow a deliberate hold, for example a confirmed action. It is not
+      raised when the panel clock is not available and min_hold_ms is above 0.
 state:
   held:
     scope: screen
     default: false
     key: "{{bind|auto}}"
-    doc: True from the finger going down until it lifts. Do not set it from your own actions.
+    doc: >-
+      True from the finger going down until it lifts. Do not set it from your
+      own actions.
   since:
     scope: screen
     default: 0
@@ -104,7 +138,9 @@ state:
   hint:
     scope: screen
     default: false
-    doc: True after a tap that was too short to count as a hold or after a key press, until the next touch. Do not set it.
+    doc: >-
+      True after a tap that was too short to count as a hold or after a key
+      press, until the next touch. Do not set it.
 parts:
   root:
     doc: The canvas that receives touch input and holds the drawing.
@@ -129,10 +165,16 @@ parts:
 a11y:
   role: button
   label_from: label
-  keyboard: Focusable, but a hold cannot be made from the keyboard or the encoder; Enter or an encoder click only shows the hint.
+  keyboard: >-
+    Focusable, but a hold cannot be made from the keyboard or the encoder; Enter
+    or an encoder click only shows the hint.
 panels:
-  round: Place the button in the middle band of the safe circle; it stretches to the available width, so keep the label short.
-  small: Use size medium or larger for anything the operator holds while watching the machine.
+  round: >-
+    Place the button in the middle band of the safe circle; it stretches to the
+    available width, so keep the label short.
+  small: >-
+    Use size medium or larger for anything the operator holds while watching the
+    machine.
 expand:
   kind: canvas
   part: root
@@ -161,7 +203,10 @@ expand:
     - {kind: text, if: "={{state.held}} == true && w < 300", x: "=w / 2", y: "=h / 2", text: "={{state.held}} == true ? ({{held_label}} == '' ? {{label}} : {{held_label}}) : ({{state.hint}} == true ? {{hint}} : {{label}})", text_role: caption, anchor: middle, baseline: middle, color: "part:held_text"}
     - {kind: rect, if: "=component.focused", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", stroke: "part:focus", stroke_width: 2}
 example:
-  caption: A plain hold button, and a large outlined error button that holds a 5 percent laser test fire only while the finger is down and only while the machine is connected.
+  caption: >-
+    A plain hold button, and a large outlined error button that holds a 5
+    percent laser test fire only while the finger is down and only while the
+    machine is connected.
   minimal:
     id: jog_hold
     kind: hold_button

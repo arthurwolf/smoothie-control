@@ -1,7 +1,9 @@
 kind: carousel
 title: Carousel
 category: navigation
-summary: A stage that shows one slide at a time, with previous and next arrows and a row of position dots.
+summary: >-
+  A stage that shows one slide at a time, with previous and next arrows and a
+  row of position dots.
 description: >-
   A carousel shows a handful of equal-weight pages one at a time, such as the photos of a calibration guide, the pages
   of a quick-start card or the machine cameras. Put the content of each slide into the slots slide_1, slide_2 and so
@@ -20,21 +22,31 @@ props:
     doc: Number of slides. It must match the number of slide slots that are filled.
   select_key:
     type: state_key
-    doc: State key that stores the zero-based number of the current slide. Name it to read the position or to jump from other nodes; the default is generated from the id.
+    doc: >-
+      State key that stores the zero-based number of the current slide. Name it
+      to read the position or to jump from other nodes; the default is generated
+      from the id.
   initial:
     type: integer
     default: 0
     min: 0
     max: 5
-    doc: Zero-based number of the slide shown before any arrow is pressed. It also covers a named select_key that has no value yet. It must be less than count; otherwise no slide is shown.
+    doc: >-
+      Zero-based number of the slide shown before any arrow is pressed. It also
+      covers a named select_key that has no value yet. It must be less than
+      count; otherwise no slide is shown.
   loop:
     type: boolean
     default: false
-    doc: Whether the arrows wrap around at the ends. When off, the previous arrow is greyed out on the first slide and the next arrow on the last.
+    doc: >-
+      Whether the arrows wrap around at the ends. When off, the previous arrow
+      is greyed out on the first slide and the next arrow on the last.
   show_arrows:
     type: boolean
     default: true
-    doc: Whether the previous and next arrows are shown. Turn them off when your own buttons or an encoder move the position through select_key.
+    doc: >-
+      Whether the previous and next arrows are shown. Turn them off when your
+      own buttons or an encoder move the position through select_key.
   show_dots:
     type: boolean
     default: true
@@ -102,13 +114,19 @@ slots:
     max_items: 12
 events:
   change:
-    doc: Raised after an arrow moved the carousel to another slide. Read the new position from select_key; use it for work that must happen when a slide appears, such as refreshing a camera image.
+    doc: >-
+      Raised after an arrow moved the carousel to another slide. Read the new
+      position from select_key; use it for work that must happen when a slide
+      appears, such as refreshing a camera image.
 state:
   index:
     scope: screen
     key: "{{select_key|auto}}"
     default: "{{initial}}"
-    doc: Zero-based number of the current slide. The key is seeded with initial, also when you name select_key yourself; a value in your screen's state_defaults wins.
+    doc: >-
+      Zero-based number of the current slide. The key is seeded with initial,
+      also when you name select_key yourself; a value in your screen's
+      state_defaults wins.
 parts:
   root:
     doc: The column that holds the stage and the dots.
@@ -124,7 +142,9 @@ parts:
     doc: The arrow button that goes to the next slide.
     defaults: {foreground: foreground, background: transparent, text_role: "{{size_role}}", radius: control}
   slides:
-    doc: The box that holds all slides on top of each other; its height is fixed by the size.
+    doc: >-
+      The box that holds all slides on top of each other; its height is fixed by
+      the size.
   slide:
     doc: The content of one slide; it is visible only while that slide is current.
   dots:
@@ -138,10 +158,16 @@ parts:
 a11y:
   role: group
   label_required: true
-  keyboard: Left and Right move between the arrows; Enter or Select shows the previous or next slide.
+  keyboard: >-
+    Left and Right move between the arrows; Enter or Select shows the previous
+    or next slide.
 panels:
-  round: Use at most four slides with short content inside the safe square; the arrows then sit about 40 px inside the rim.
-  small: Use size small, one short line of content per slide, and turn the dots off beyond five slides.
+  round: >-
+    Use at most four slides with short content inside the safe square; the
+    arrows then sit about 40 px inside the rim.
+  small: >-
+    Use size small, one short line of content per slide, and turn the dots off
+    beyond five slides.
 expand:
   kind: container
   part: root
@@ -206,7 +232,9 @@ expand:
             - {kind: circle, if: "=i != {{state.index}}", x: "=w / 2 + (i - ({{count}} - 1) / 2) * 16", y: "=h / 2", radius: 3.5, fill: "part:dot", stroke: none}
             - {kind: circle, if: "=i == {{state.index}}", x: "=w / 2 + (i - ({{count}} - 1) / 2) * 16", y: "=h / 2", radius: 4.5, fill: "part:dot_current", stroke: none}
 example:
-  caption: A minimal two-slide carousel, and a looping quick-start card of four slides that starts on the second one.
+  caption: >-
+    A minimal two-slide carousel, and a looping quick-start card of four slides
+    that starts on the second one.
   minimal:
     id: tour
     kind: carousel

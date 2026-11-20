@@ -1,7 +1,9 @@
 kind: definition_list
 title: Definition list
 category: data
-summary: A list of terms with their values, such as firmware details or a job summary, laid out side by side or stacked.
+summary: >-
+  A list of terms with their values, such as firmware details or a job summary,
+  laid out side by side or stacked.
 description: >-
   A definition list shows facts as pairs of a term and its value: Firmware 1.1.4, Uptime 3 h 12 min, Bed 60 °C. Every
   item is one row. The term is muted, the value is the strong part of the pair. In the side orientation the term sits
@@ -17,21 +19,32 @@ props:
     type: list<item>
     required: true
     max_items: 12
-    doc: The pairs, top to bottom. In each item text is the term and value is the written value (a string or a number); key is optional and only used as the label for assistive tools. enabled has no effect here.
+    doc: >-
+      The pairs, top to bottom. In each item text is the term and value is the
+      written value (a string or a number); key is optional and only used as the
+      label for assistive tools. enabled has no effect here.
   live_key:
     type: state_key
-    doc: State key that holds a list of values, one per row in order. Write it from an action or a plugin to update values live; an entry that is missing, or the whole key being unset, shows the written value. The default key is generated from the id.
+    doc: >-
+      State key that holds a list of values, one per row in order. Write it from
+      an action or a plugin to update values live; an entry that is missing, or
+      the whole key being unset, shows the written value. The default key is
+      generated from the id.
   orientation:
     type: enum
     default: side
     doc: How the term and the value share a row.
     values:
       side:
-        doc: Term on the left, value on the right of one row. The default; needs about 200 px of width.
+        doc: >-
+          Term on the left, value on the right of one row. The default; needs
+          about 200 px of width.
         row_direction: row
         item_height: 0
       stacked:
-        doc: The value sits under its term. Use it on round or narrow panels and for long values.
+        doc: >-
+          The value sits under its term. Use it on round or narrow panels and
+          for long values.
         row_direction: column
         item_height: 0
   dividers:
@@ -95,7 +108,9 @@ state:
   live:
     scope: screen
     key: "{{live_key|auto}}"
-    doc: The list of live values, one per row. Unset until something writes it, in which case the written values are shown.
+    doc: >-
+      The list of live values, one per row. Unset until something writes it, in
+      which case the written values are shown.
 parts:
   root:
     doc: The column that holds all rows.
@@ -125,7 +140,9 @@ a11y:
   label_required: true
   keyboard: The list is read-only and takes no focus.
 panels:
-  round: Use the stacked orientation, at most five rows and the safe square; centered values read better than long right-aligned ones near the rim.
+  round: >-
+    Use the stacked orientation, at most five rows and the safe square; centered
+    values read better than long right-aligned ones near the rim.
   small: Use size small; in the side orientation keep terms at 12 characters or fewer.
 expand:
   kind: container
@@ -160,7 +177,9 @@ expand:
       if: "{{items}} == unset"
       text: "{{empty_text}}"
 example:
-  caption: A two-row firmware summary, and a full machine report with live values, a boxed frame and a warning tone.
+  caption: >-
+    A two-row firmware summary, and a full machine report with live values, a
+    boxed frame and a warning tone.
   minimal:
     id: info
     kind: definition_list

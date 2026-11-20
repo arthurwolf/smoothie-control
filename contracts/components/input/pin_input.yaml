@@ -22,10 +22,14 @@ props:
     default: 4
     min: 3
     max: 8
-    doc: Number of digits of the code. The cells show this many places and OK is enabled when all are filled.
+    doc: >-
+      Number of digits of the code. The cells show this many places and OK is
+      enabled when all are filled.
   bind:
     type: state_key
-    doc: State key that stores the typed code as text. Name it to read the code from your actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the typed code as text. Name it to read the code
+      from your actions; the default key is generated from the id.
   initial:
     type: string
     default: ""
@@ -35,7 +39,9 @@ props:
     type: string
     bindable: true
     max_length: 8
-    doc: Controlled code. When it is set or bound the pad builds on this text instead of its own state, so update your source from the change event.
+    doc: >-
+      Controlled code. When it is set or bound the pad builds on this text
+      instead of its own state, so update your source from the change event.
   reveal:
     type: boolean
     default: false
@@ -49,17 +55,23 @@ props:
     type: list<item>
     max_items: 5
     default: [{key: "7", text: "7", value: 7}, {key: "8", text: "8", value: 8}, {key: "9", text: "9", value: 9}]
-    doc: Digit row 1 from the top. Each item needs key, text (the label) and value (the digit typed). Replace the list to change the layout.
+    doc: >-
+      Digit row 1 from the top. Each item needs key, text (the label) and value
+      (the digit typed). Replace the list to change the layout.
   row2:
     type: list<item>
     max_items: 5
     default: [{key: "4", text: "4", value: 4}, {key: "5", text: "5", value: 5}, {key: "6", text: "6", value: 6}]
-    doc: Digit row 2 from the top. Each item needs key, text (the label) and value (the digit typed). Replace the list to change the layout.
+    doc: >-
+      Digit row 2 from the top. Each item needs key, text (the label) and value
+      (the digit typed). Replace the list to change the layout.
   row3:
     type: list<item>
     max_items: 5
     default: [{key: "1", text: "1", value: 1}, {key: "2", text: "2", value: 2}, {key: "3", text: "3", value: 3}]
-    doc: Digit row 3 from the top. Each item needs key, text (the label) and value (the digit typed). Replace the list to change the layout.
+    doc: >-
+      Digit row 3 from the top. Each item needs key, text (the label) and value
+      (the digit typed). Replace the list to change the layout.
   tone:
     type: enum
     default: accent
@@ -98,11 +110,15 @@ sizes:
   default: small
   values:
     small:
-      doc: 34 px high keys; the whole pad is about 220 px high, so it fits a 240 px panel. The default.
+      doc: >-
+        34 px high keys; the whole pad is about 220 px high, so it fits a 240 px
+        panel. The default.
       px: 34
       role: button
     medium:
-      doc: 44 px high keys, a comfortable touch target; the pad is about 280 px high, so it needs a tall or desktop screen.
+      doc: >-
+        44 px high keys, a comfortable touch target; the pad is about 280 px
+        high, so it needs a tall or desktop screen.
       px: 44
       role: button
     large:
@@ -113,13 +129,17 @@ events:
   change:
     doc: Raised after every key that changed the code. Read the code from the bind key.
   submit:
-    doc: Raised when the OK key is tapped; it is only enabled while the code has all its digits. Read the code from the bind key.
+    doc: >-
+      Raised when the OK key is tapped; it is only enabled while the code has
+      all its digits. Read the code from the bind key.
 state:
   pin:
     scope: screen
     default: "{{initial}}"
     key: "{{bind|auto}}"
-    doc: The typed code as text. Set it to an empty text from your own actions after a wrong code to start over.
+    doc: >-
+      The typed code as text. Set it to an empty text from your own actions
+      after a wrong code to start over.
 parts:
   root:
     doc: The column that holds the cells and the key rows. It has no look of its own.
@@ -128,7 +148,9 @@ parts:
     doc: The framed line above the keys that holds the cells.
     defaults: {background: raised, border_width: 0, radius: control}
   cells:
-    doc: The row of places, one per digit, drawn as stars for typed digits and underscores for empty places.
+    doc: >-
+      The row of places, one per digit, drawn as stars for typed digits and
+      underscores for empty places.
     defaults: {foreground: foreground, text_role: metric}
   row1:
     doc: The row container of digit row 1. It has no look of its own.
@@ -190,9 +212,13 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Every key is focusable in order. Enter, Select or an encoder click taps the focused key.
+  keyboard: >-
+    Every key is focusable in order. Enter, Select or an encoder click taps the
+    focused key.
 panels:
-  round: The pad is about 220 px wide inside the safe square at size small, which fits the round panel.
+  round: >-
+    The pad is about 220 px wide inside the safe square at size small, which
+    fits the round panel.
   small: A 320 px wide panel fits the pad at size small; it needs about 220 px of height.
 expand:
   kind: container
@@ -208,7 +234,32 @@ expand:
           part: cells
           text: ""
           bindings:
-            text: "concat(({{length}} > 0 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 0 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 0) : '*') : '_'), ' ') : ''), ({{length}} > 1 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 1 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 1) : '*') : '_'), ' ') : ''), ({{length}} > 2 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 2 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 2) : '*') : '_'), ' ') : ''), ({{length}} > 3 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 3 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 3) : '*') : '_'), ' ') : ''), ({{length}} > 4 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 4 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 4) : '*') : '_'), ' ') : ''), ({{length}} > 5 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 5 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 5) : '*') : '_'), ' ') : ''), ({{length}} > 6 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 6 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 6) : '*') : '_'), ' ') : ''), ({{length}} > 7 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 7 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 7) : '*') : '_'), ' ') : ''))"
+            text: >-
+              concat(({{length}} > 0 ? concat((len((({{value}}) ??
+              ({{state.pin}}) ?? {{initial}})) > 0 ? ({{reveal}} == true ?
+              at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 0) : '*') :
+              '_'), ' ') : ''), ({{length}} > 1 ? concat((len((({{value}}) ??
+              ({{state.pin}}) ?? {{initial}})) > 1 ? ({{reveal}} == true ?
+              at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 1) : '*') :
+              '_'), ' ') : ''), ({{length}} > 2 ? concat((len((({{value}}) ??
+              ({{state.pin}}) ?? {{initial}})) > 2 ? ({{reveal}} == true ?
+              at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 2) : '*') :
+              '_'), ' ') : ''), ({{length}} > 3 ? concat((len((({{value}}) ??
+              ({{state.pin}}) ?? {{initial}})) > 3 ? ({{reveal}} == true ?
+              at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 3) : '*') :
+              '_'), ' ') : ''), ({{length}} > 4 ? concat((len((({{value}}) ??
+              ({{state.pin}}) ?? {{initial}})) > 4 ? ({{reveal}} == true ?
+              at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 4) : '*') :
+              '_'), ' ') : ''), ({{length}} > 5 ? concat((len((({{value}}) ??
+              ({{state.pin}}) ?? {{initial}})) > 5 ? ({{reveal}} == true ?
+              at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 5) : '*') :
+              '_'), ' ') : ''), ({{length}} > 6 ? concat((len((({{value}}) ??
+              ({{state.pin}}) ?? {{initial}})) > 6 ? ({{reveal}} == true ?
+              at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 6) : '*') :
+              '_'), ' ') : ''), ({{length}} > 7 ? concat((len((({{value}}) ??
+              ({{state.pin}}) ?? {{initial}})) > 7 ? ({{reveal}} == true ?
+              at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 7) : '*') :
+              '_'), ' ') : ''))
           layout: {shrink: 1}
     - kind: container
       part: row1
@@ -290,13 +341,17 @@ expand:
       part: ok_key
       text: "{{ok_label}}"
       a11y: {label: "{{ok_label}}", role: button}
-      enabled_when: "(!({{disabled}})) && len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) == {{length}}"
+      enabled_when: >-
+        (!({{disabled}})) && len((({{value}}) ?? ({{state.pin}}) ??
+        {{initial}})) == {{length}}
       layout: {min_height: "{{size_px}}", shrink: 0}
       events:
         activate:
           - {emit: submit}
 example:
-  caption: A plain four-digit lock pad, and a medium success pad for a six-digit code that shows what is typed, starts with two digits and has its own state key.
+  caption: >-
+    A plain four-digit lock pad, and a medium success pad for a six-digit code
+    that shows what is typed, starts with two digits and has its own state key.
   minimal:
     id: unlock
     kind: pin_input

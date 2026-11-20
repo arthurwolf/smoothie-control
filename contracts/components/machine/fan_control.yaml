@@ -1,7 +1,9 @@
 kind: fan_control
 title: Fan control
 category: machine
-summary: A fan speed slider with a live percentage, optional preset buttons and an optional readback of the measured speed.
+summary: >-
+  A fan speed slider with a live percentage, optional preset buttons and an
+  optional readback of the measured speed.
 description: >-
   A fan control sets how hard a fan blows: a part cooling fan on a printer, an enclosure fan, a laser air pump or a
   spindle cooling fan. The operator drags the slider, turns the encoder while it is focused, or taps a preset such as
@@ -27,7 +29,9 @@ props:
     type: string
     default: fan
     max_length: 40
-    doc: Identifier of the fan output in the machine profile. Speed requests are sent to it. It is a fixed name from the profile, not a live value.
+    doc: >-
+      Identifier of the fan output in the machine profile. Speed requests are
+      sent to it. It is a fixed name from the profile, not a live value.
   unit:
     type: string
     default: percent
@@ -38,13 +42,17 @@ props:
     default: 0
     min: 0
     max: 1000
-    doc: Speed shown before the operator touches the slider. Nothing is sent when the panel loads.
+    doc: >-
+      Speed shown before the operator touches the slider. Nothing is sent when
+      the panel loads.
   max_speed:
     type: number
     default: 100
     min: 1
     max: 1000
-    doc: Highest speed the slider can request, in the chosen unit. The slider's right end is this value.
+    doc: >-
+      Highest speed the slider can request, in the chosen unit. The slider's
+      right end is this value.
   step:
     type: number
     default: 5
@@ -55,14 +63,22 @@ props:
     type: list<number>
     default: [0, 50, 100]
     max_items: 4
-    doc: Preset speeds shown as buttons below the slider. Use an empty list to hide the row. A preset of 0 switches the fan off.
+    doc: >-
+      Preset speeds shown as buttons below the slider. Use an empty list to hide
+      the row. A preset of 0 switches the fan off.
   speed_key:
     type: state_key
-    doc: State key that stores the requested speed as a number. Name it so other nodes can show or follow the speed; the default key is generated from the id.
+    doc: >-
+      State key that stores the requested speed as a number. Name it so other
+      nodes can show or follow the speed; the default key is generated from the
+      id.
   actual:
     type: number
     bindable: true
-    doc: Measured speed from the machine, in the same unit. When it is bound, the panel shows it next to the requested speed. Leave it out when the machine cannot read the fan.
+    doc: >-
+      Measured speed from the machine, in the same unit. When it is bound, the
+      panel shows it next to the requested speed. Leave it out when the machine
+      cannot read the fan.
   icon:
     type: icon
     doc: Icon asset shown before the name, for example icons/windmill.png.
@@ -90,13 +106,17 @@ sizes:
       button: 44
 events:
   change:
-    doc: Raised after the requested speed changed (finger lifted, encoder detent or preset tap) and the request was sent. Read the new speed from speed_key.
+    doc: >-
+      Raised after the requested speed changed (finger lifted, encoder detent or
+      preset tap) and the request was sent. Read the new speed from speed_key.
 state:
   speed:
     scope: screen
     default: "{{initial}}"
     key: "{{speed_key|auto}}"
-    doc: The requested speed as a number in the chosen unit. Set it from your own actions to move the slider; setting it does not send a request.
+    doc: >-
+      The requested speed as a number in the chosen unit. Set it from your own
+      actions to move the slider; setting it does not send a request.
 parts:
   root:
     doc: The column that holds the header, the slider and the presets.
@@ -127,7 +147,9 @@ parts:
     doc: The small tick that marks the measured speed on the track while actual is bound.
     defaults: {foreground: muted}
   focus:
-    doc: The ring around the grip while the slider is focused with the encoder or the keyboard.
+    doc: >-
+      The ring around the grip while the slider is focused with the encoder or
+      the keyboard.
     defaults: {foreground: focus}
   presets:
     doc: The row that holds the preset buttons.
@@ -137,10 +159,16 @@ parts:
 a11y:
   role: slider
   label_from: label
-  keyboard: Left, Right, Up and Down or the rotary encoder change the speed by step and send it. Preset buttons are focusable and activate with Enter.
+  keyboard: >-
+    Left, Right, Up and Down or the rotary encoder change the speed by step and
+    send it. Preset buttons are focusable and activate with Enter.
 panels:
-  round: Place the control in the safe square; the slider keeps the full width of its column, so leave the presets out on very small circles.
-  small: Use size small and two presets at most; the readout stays visible next to the name.
+  round: >-
+    Place the control in the safe square; the slider keeps the full width of its
+    column, so leave the presets out on very small circles.
+  small: >-
+    Use size small and two presets at most; the readout stays visible next to
+    the name.
 expand:
   kind: container
   part: root
@@ -163,7 +191,9 @@ expand:
           part: readout
           text: "0"
           bindings:
-            text: "concat(fmt({{state.speed}}, 0), {{unit}} == 'percent' ? '%' : concat(' ', {{unit}}))"
+            text: >-
+              concat(fmt({{state.speed}}, 0), {{unit}} == 'percent' ? '%' :
+              concat(' ', {{unit}}))
     - kind: canvas
       part: slider
       a11y: {label: "{{label}}"}
@@ -205,7 +235,9 @@ expand:
               - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: "{{p}}", unit: "{{unit}}"}}
               - {emit: change}
 example:
-  caption: A plain fan at zero with the default presets, and a small part cooling fan with a named key, an icon, a measured speed and finer steps.
+  caption: >-
+    A plain fan at zero with the default presets, and a small part cooling fan
+    with a named key, an icon, a measured speed and finer steps.
   minimal:
     id: fan
     kind: fan_control

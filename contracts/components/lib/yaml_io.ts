@@ -69,8 +69,30 @@ function scalar_text(value: string | number | boolean | null): string {
 const is_scalar = (value: JsonValue): value is string | number | boolean | null => value === null || typeof value !== "object";
 const key_text = (key: string): string => (/^[A-Za-z_][A-Za-z0-9_]*$/u.test(key) ? key : JSON.stringify(key));
 
+const FOLD_THRESHOLD = 80; // strings longer than this many characters are written as folded blocks
+const FOLD_WIDTH = 80; // wrapped text, including indentation, stays within this many columns
+const MINIMUM_TEXT_WIDTH = 40;
+const NON_PRINTABLE = /[\u0000-\u001f\u007f-\u00a0\u2028\u2029]/u;
+
+/** True when a string is long enough to fold and survives `>-` folding exactly (mirrors `can_fold` in examples/yaml_scalars.py). */
+function can_fold(text: string): boolean {
+ return Array.from(text).length > FOLD_THRESHOLD && text.includes(" ") && text === text.replace(/^ +| +$/gu, "") && !text.includes("  ") && !NON_PRINTABLE.test(text);
+}
+
+/** Greedy word wrap of a foldable string; joining the rows with single spaces restores the original. */
+function fold_rows(text: string, indent: number): string[] {
+ const width = Math.max(MINIMUM_TEXT_WIDTH, FOLD_WIDTH - indent);
+ const rows: string[] = [];
+ let row = "";
+ for (const word of text.split(" ")) {
+  if (row !== "" && Array.from(row).length + 1 + Array.from(word).length > width) { rows.push(row); row = word; } else row = row === "" ? word : `${row} ${word}`;
+ }
+ rows.push(row);
+ return rows;
+}
+
 function flow_text(value: JsonValue): string | undefined {
- if (is_scalar(value)) return typeof value === "string" && value.includes("\n") ? undefined : scalar_text(value);
+ if (is_scalar(value)) return typeof value === "string" && (value.includes("\n") || can_fold(value)) ? undefined : scalar_text(value);
  if (Array.isArray(value)) {
   const items = value.map(item => flow_text(item as JsonValue));
   return items.some(item => item === undefined) ? undefined : `[${items.join(", ")}]`;
@@ -80,7 +102,7 @@ function flow_text(value: JsonValue): string | undefined {
 }
 
 function inline_candidate(value: JsonValue, width: number): string | undefined {
- if (is_scalar(value)) return typeof value === "string" && value.includes("\n") ? undefined : scalar_text(value);
+ if (is_scalar(value)) return typeof value === "string" && (value.includes("\n") || can_fold(value)) ? undefined : scalar_text(value);
  const flat = flow_text(value);
  if (flat === undefined || flat.length > width) return undefined;
  // Flow style only for shallow leaves: scalars, scalar lists and scalar-only mappings.
@@ -112,6 +134,11 @@ function emit_block(value: JsonValue, indent: number, lines: string[]): void {
 }
 
 function emit_text_block(prefix: string, text: string, indent: number, lines: string[]): void {
+ if (can_fold(text)) {
+  lines.push(`${prefix}>-`);
+  for (const row of fold_rows(text, indent)) lines.push(`${" ".repeat(indent)}${row}`);
+  return;
+ }
  const body = text.replace(/\n+$/u, "");
  const chomp = text.endsWith("\n") ? "" : "-";
  lines.push(`${prefix}|${chomp}`);

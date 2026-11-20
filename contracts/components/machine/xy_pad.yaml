@@ -1,7 +1,9 @@
 kind: xy_pad
 title: XY pad
 category: machine
-summary: A plan view of the table where a tap chooses a target point and a Go button moves the head there.
+summary: >-
+  A plan view of the table where a tap chooses a target point and a Go button
+  moves the head there.
 description: >-
   An XY pad is a map of the machine table for moving the head to a place instead of by steps. A tap or a drag on the map
   chooses a target, which is marked with a cross and a line from the current head position; nothing moves yet. The
@@ -26,20 +28,28 @@ props:
     type: string
     default: x
     max_length: 8
-    doc: Identifier of the axis along the horizontal direction of the map, as named in the machine profile. The default Smoothieware profile uses x.
+    doc: >-
+      Identifier of the axis along the horizontal direction of the map, as named
+      in the machine profile. The default Smoothieware profile uses x.
   axis_y:
     type: string
     default: y
     max_length: 8
-    doc: Identifier of the axis along the vertical direction of the map, as named in the machine profile. The default Smoothieware profile uses y.
+    doc: >-
+      Identifier of the axis along the vertical direction of the map, as named
+      in the machine profile. The default Smoothieware profile uses y.
   x_min:
     type: number
     default: 0
-    doc: Position along the first axis at the left edge of the map, in the unit of the machine.
+    doc: >-
+      Position along the first axis at the left edge of the map, in the unit of
+      the machine.
   x_max:
     type: number
     default: 200
-    doc: Position along the first axis at the right edge of the map. It must be larger than x_min.
+    doc: >-
+      Position along the first axis at the right edge of the map. It must be
+      larger than x_min.
   y_min:
     type: number
     default: 0
@@ -47,26 +57,36 @@ props:
   y_max:
     type: number
     default: 200
-    doc: Position along the second axis at the top edge of the map. It must be larger than y_min.
+    doc: >-
+      Position along the second axis at the top edge of the map. It must be
+      larger than y_min.
   head_x:
     type: number
     bindable: true
-    doc: Position of the head along the first axis. Leave it out to read machine.axes.x.value; bind it for a machine with differently named axes.
+    doc: >-
+      Position of the head along the first axis. Leave it out to read
+      machine.axes.x.value; bind it for a machine with differently named axes.
   head_y:
     type: number
     bindable: true
-    doc: Position of the head along the second axis. Leave it out to read machine.axes.y.value.
+    doc: >-
+      Position of the head along the second axis. Leave it out to read
+      machine.axes.y.value.
   feed_rate:
     type: number
     default: 1000
     min: 1
     max: 100000
-    doc: Feed rate of the move in millimetres per minute. The machine service also enforces its maximum feed rate.
+    doc: >-
+      Feed rate of the move in millimetres per minute. The machine service also
+      enforces its maximum feed rate.
   max_move:
     type: number
     default: 150
     min: 0.1
-    doc: Longest straight move Go accepts, in the unit of the machine. A longer distance leaves Go inactive.
+    doc: >-
+      Longest straight move Go accepts, in the unit of the machine. A longer
+      distance leaves Go inactive.
   decimals:
     type: integer
     default: 1
@@ -113,9 +133,13 @@ sizes:
       role: button
 events:
   target:
-    doc: Raised when a tap or drag chose a new target. The target is already stored in state, so an action can read it, for example to preview the move.
+    doc: >-
+      Raised when a tap or drag chose a new target. The target is already stored
+      in state, so an action can read it, for example to preview the move.
   go:
-    doc: Raised after Go, once the jog requests were sent. The target is cleared right after.
+    doc: >-
+      Raised after Go, once the jog requests were sent. The target is cleared
+      right after.
 state:
   tx:
     scope: screen
@@ -169,9 +193,13 @@ parts:
 a11y:
   role: group
   label_required: true
-  keyboard: Tab or the encoder focuses the map, turning the encoder nudges the target along the first axis; Go and Clear are separate focus stops.
+  keyboard: >-
+    Tab or the encoder focuses the map, turning the encoder nudges the target
+    along the first axis; Go and Clear are separate focus stops.
 panels:
-  round: Use size small or medium; the map is square, so its corners come close to the rim, and the buttons sit under it.
+  round: >-
+    Use size small or medium; the map is square, so its corners come close to
+    the rim, and the buttons sit under it.
   small: Use size medium alone, or size small beside a temperature readout.
 expand:
   kind: container
@@ -229,7 +257,14 @@ expand:
           text: Go
           a11y: {label: Move the head to the target}
           layout: {grow: 1, basis: 0, height: "{{size_button}}"}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.has}} == true && (({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999 && sqrt(pow(({{state.tx}} - ({{head_x}} ?? machine.axes.x.value)), 2) + pow(({{state.ty}} - ({{head_y}} ?? machine.axes.y.value)), 2)) <= {{max_move}}"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle' && {{state.has}} == true &&
+            (({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 &&
+            (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999 &&
+            sqrt(pow(({{state.tx}} - ({{head_x}} ?? machine.axes.x.value)), 2) +
+            pow(({{state.ty}} - ({{head_y}} ?? machine.axes.y.value)), 2)) <=
+            {{max_move}}
           events:
             activate:
               - kind: machine_request
@@ -256,7 +291,9 @@ expand:
             activate:
               - {kind: set_state, scope: "{{state.has.scope}}", key: "{{state.has.key}}", value: false}
 example:
-  caption: The default 200 mm square map, and a wide table of 300 by 250 mm starting at 10 mm with a short 100 mm move limit and a slow feed.
+  caption: >-
+    The default 200 mm square map, and a wide table of 300 by 250 mm starting at
+    10 mm with a short 100 mm move limit and a slow feed.
   minimal:
     id: goto
     kind: xy_pad

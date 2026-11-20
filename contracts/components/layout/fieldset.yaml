@@ -1,7 +1,9 @@
 kind: fieldset
 title: Fieldset
 category: layout
-summary: A bordered group of related form controls with a legend, a help line, an error line and a disabled state.
+summary: >-
+  A bordered group of related form controls with a legend, a help line, an error
+  line and a disabled state.
 description: >-
   A fieldset groups the controls that belong to one decision, such as the three numbers of a probe offset or the
   radio buttons of a unit choice. It draws an outlined box with the legend above the controls, an optional help text
@@ -14,7 +16,9 @@ props:
     type: text
     required: true
     max_length: 60
-    doc: Caption of the group. It is also the accessible name, so it is fixed when the screen is decoded.
+    doc: >-
+      Caption of the group. It is also the accessible name, so it is fixed when
+      the screen is decoded.
   help:
     type: text
     bindable: true
@@ -24,12 +28,16 @@ props:
     type: text
     bindable: true
     max_length: 160
-    doc: Validation message under the controls, in the error color. While it is set the border also turns to the error color.
+    doc: >-
+      Validation message under the controls, in the error color. While it is set
+      the border also turns to the error color.
   disabled:
     type: boolean
     bindable: true
     default: false
-    doc: When true the legend is dimmed and the controls inside stop reacting to touch and the encoder.
+    doc: >-
+      When true the legend is dimmed and the controls inside stop reacting to
+      touch and the encoder.
   gap:
     type: enum
     default: medium
@@ -78,8 +86,12 @@ a11y:
   role: group
   label_from: legend
 panels:
-  round: Keep the group narrow enough to sit inside the safe circle and put the help text on a single short line.
-  small: Use gap small and leave out the help text when the legend already explains the group.
+  round: >-
+    Keep the group narrow enough to sit inside the safe circle and put the help
+    text on a single short line.
+  small: >-
+    Use gap small and leave out the help text when the legend already explains
+    the group.
 expand:
   kind: container
   part: root
@@ -99,7 +111,9 @@ expand:
       if: "{{error_text}} != unset"
       text: "{{error_text}}"
 example:
-  caption: A plain group with two labels, and a disabled group with help text and a live validation message.
+  caption: >-
+    A plain group with two labels, and a disabled group with help text and a
+    live validation message.
   minimal:
     id: offsets
     kind: fieldset

@@ -1,7 +1,9 @@
 kind: toast
 title: Toast
 category: display
-summary: A small floating notice pill, placed at the top, center or bottom of the screen, dismissed by a tap.
+summary: >-
+  A small floating notice pill, placed at the top, center or bottom of the
+  screen, dismissed by a tap.
 description: >-
   A toast tells the operator something short happened: "Copied", "Layer 42 reached", "Tool changed". It is a
   rounded pill that floats above the content without moving it. Unlike a snackbar it is centered, narrower and has
@@ -24,7 +26,9 @@ props:
     type: boolean
     bindable: true
     default: true
-    doc: Whether the toast is shown. Bind it to a state flag that your actions set to true when something happened.
+    doc: >-
+      Whether the toast is shown. Bind it to a state flag that your actions set
+      to true when something happened.
   icon:
     type: icon
     doc: Optional icon asset before the message, for example icons/check.png.
@@ -47,13 +51,21 @@ props:
     default: 0
     min: 0
     max: 600000
-    doc: Milliseconds the toast stays visible after the time stored in shown_key. 0 keeps it until it is tapped or open turns false. Without a stored time the toast does not hide itself.
+    doc: >-
+      Milliseconds the toast stays visible after the time stored in shown_key. 0
+      keeps it until it is tapped or open turns false. Without a stored time the
+      toast does not hide itself.
   shown_key:
     type: state_key
-    doc: State key that holds the panel time, in milliseconds, at which the toast was shown. Your showing action sets it to the expression time.ms. The default key is generated from the id.
+    doc: >-
+      State key that holds the panel time, in milliseconds, at which the toast
+      was shown. Your showing action sets it to the expression time.ms. The
+      default key is generated from the id.
   dismiss_key:
     type: state_key
-    doc: State key that holds the dismissed flag. Give it a name to reset it from another screen or action; the default is generated from the id.
+    doc: >-
+      State key that holds the dismissed flag. Give it a name to reset it from
+      another screen or action; the default is generated from the id.
   tone:
     type: enum
     default: neutral
@@ -104,17 +116,25 @@ state:
     scope: screen
     default: false
     key: "{{dismiss_key|auto}}"
-    doc: True after the operator tapped the toast. The toast hides itself while it is true. Set it back to false to show the toast again.
+    doc: >-
+      True after the operator tapped the toast. The toast hides itself while it
+      is true. Set it back to false to show the toast again.
   shown_at:
     scope: screen
     default: -1
     key: "{{shown_key|auto}}"
-    doc: Panel time in milliseconds at which your action showed the toast, or -1 when none was stored. Set it from your showing action with the expression time.ms.
+    doc: >-
+      Panel time in milliseconds at which your action showed the toast, or -1
+      when none was stored. Set it from your showing action with the expression
+      time.ms.
 parts:
   root:
     doc: The transparent overlay row that centers the pill; it does not receive touches.
   clock:
-    doc: A zero-size node that asks for two frames per second while the toast is visible and duration_ms is above 0, so the countdown can end. It is invisible and has no look.
+    doc: >-
+      A zero-size node that asks for two frames per second while the toast is
+      visible and duration_ms is above 0, so the countdown can end. It is
+      invisible and has no look.
   pill:
     doc: The rounded pill that holds the icon and the message button.
     defaults: {background: raised, radius: control, border_width: 0}
@@ -128,15 +148,21 @@ parts:
     variants:
       filled: {foreground: on_accent}
   message:
-    doc: The message, drawn as a transparent button so that a tap anywhere on the text dismisses the toast.
+    doc: >-
+      The message, drawn as a transparent button so that a tap anywhere on the
+      text dismisses the toast.
     defaults: {foreground: "{{tone_color}}", background: transparent, text_role: "{{size_role}}"}
     variants:
       filled: {foreground: on_accent}
 a11y:
   role: status
-  keyboard: The message is focusable and dismisses with Enter or Select; the icon is skipped by focus.
+  keyboard: >-
+    The message is focusable and dismisses with Enter or Select; the icon is
+    skipped by focus.
 panels:
-  round: The toast is placed inside the safe square; keep the message under about 22 characters and prefer the bottom or center position.
+  round: >-
+    The toast is placed inside the safe square; keep the message under about 22
+    characters and prefer the bottom or center position.
   small: Use size small with a message of one short word group and no icon.
 expand:
   kind: container
@@ -181,7 +207,9 @@ expand:
               - {emit: close}
               - {kind: set_state, scope: "{{state.dismissed.scope}}", key: "{{state.dismissed.key}}", value: true}
 example:
-  caption: A plain notice at the bottom, and a centered success toast with an icon that follows a session flag.
+  caption: >-
+    A plain notice at the bottom, and a centered success toast with an icon that
+    follows a session flag.
   minimal:
     id: copied
     kind: toast

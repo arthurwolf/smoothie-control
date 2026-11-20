@@ -1,7 +1,9 @@
 kind: layer_progress
 title: Layer progress
 category: machine
-summary: The current layer of a 3D print against the total, with a thin bar and the height of the nozzle.
+summary: >-
+  The current layer of a 3D print against the total, with a thin bar and the
+  height of the nozzle.
 description: >-
   A layer progress shows where a 3D print is in its stack of layers: Layer 12 / 140 as text, a thin bar that fills
   with the share of layers done, and, when you bind it, the current height in millimetres. Layer and layers
@@ -20,11 +22,17 @@ props:
   layer:
     type: number
     bindable: true
-    doc: The layer being printed, counting from 1. While it is not bound the machine's layer (machine.job.layer) is used, and while the machine reports none the text reads two dashes.
+    doc: >-
+      The layer being printed, counting from 1. While it is not bound the
+      machine's layer (machine.job.layer) is used, and while the machine reports
+      none the text reads two dashes.
   layers:
     type: number
     bindable: true
-    doc: Total number of layers of the print. While it is not bound the machine's layer count (machine.job.layer_count) is used; when neither is known the bar stays empty.
+    doc: >-
+      Total number of layers of the print. While it is not bound the machine's
+      layer count (machine.job.layer_count) is used; when neither is known the
+      bar stays empty.
   height:
     type: number
     bindable: true
@@ -84,7 +92,14 @@ expand:
           part: title
           text: "--"
           bindings:
-            text: "(((({{layer}}) ?? machine.job.layer.value ?? null)) == null || ((({{layer}}) ?? machine.job.layer.value ?? null)) < 1) ? '--' : ((((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 0) > 0 ? concat({{label}}, ' ', fmt((({{layer}}) ?? machine.job.layer.value), 0), ' / ', fmt((({{layers}}) ?? machine.job.layer_count.value), 0)) : concat({{label}}, ' ', fmt((({{layer}}) ?? machine.job.layer.value), 0)))"
+            text: >-
+              (((({{layer}}) ?? machine.job.layer.value ?? null)) == null ||
+              ((({{layer}}) ?? machine.job.layer.value ?? null)) < 1) ? '--' :
+              ((((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 0)
+              > 0 ? concat({{label}}, ' ', fmt((({{layer}}) ??
+              machine.job.layer.value), 0), ' / ', fmt((({{layers}}) ??
+              machine.job.layer_count.value), 0)) : concat({{label}}, ' ',
+              fmt((({{layer}}) ?? machine.job.layer.value), 0)))
         - kind: text
           part: height
           text: ""
@@ -99,7 +114,9 @@ expand:
         - {kind: rounded_rect, x: 0, y: 0, width: "=w", height: "=h", radius: "=h / 2", color: "part:track"}
         - {kind: rounded_rect, if: "=(((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 0) > 0 && (((({{layer}}) ?? machine.job.layer.value ?? null)) ?? 0) > 0", x: 0, y: 0, width: "=max(h, w * clamp(((({{layer}}) ?? machine.job.layer.value ?? null)) / (((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 1), 0, 1))", height: "=h", radius: "=h / 2", color: "part:fill"}
 example:
-  caption: A layer indicator waiting for data, and a small one with the layer count and the height.
+  caption: >-
+    A layer indicator waiting for data, and a small one with the layer count and
+    the height.
   minimal:
     id: layer
     kind: layer_progress

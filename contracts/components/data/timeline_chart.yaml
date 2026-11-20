@@ -1,7 +1,9 @@
 kind: timeline_chart
 title: Timeline chart
 category: data
-summary: Colored time spans on one to four lanes against a fixed time axis, such as machine states or job phases, from a literal list or a live state list.
+summary: >-
+  Colored time spans on one to four lanes against a fixed time axis, such as
+  machine states or job phases, from a literal list or a live state list.
 description: >-
   A timeline chart shows when things happened and how long they lasted: idle, heating, printing and error spans of a
   machine over the last hour, the tool in use per layer, the phases of a job. Spans are given as a flat list of numbers
@@ -17,21 +19,35 @@ props:
   segments:
     type: list<number>
     max_items: 96
-    doc: "Flat list of spans in groups of four: lane, start, end, tone. Lane counts from zero, start and end are on the time axis, tone is 0 to 5. They seed the state key once; later changes come from writing the state key (segments_key)."
+    doc: >-
+      Flat list of spans in groups of four: lane, start, end, tone. Lane counts
+      from zero, start and end are on the time axis, tone is 0 to 5. They seed
+      the state key once; later changes come from writing the state key
+      (segments_key).
   segments_key:
     type: state_key
-    doc: State key that holds the flat list of spans. Name it to write the spans from your own actions or plugins; the screen then owns the first value (put it into state_defaults) and segments is ignored. The default key is generated from the id and seeded from segments.
+    doc: >-
+      State key that holds the flat list of spans. Name it to write the spans
+      from your own actions or plugins; the screen then owns the first value
+      (put it into state_defaults) and segments is ignored. The default key is
+      generated from the id and seeded from segments.
   lane_labels:
     type: list<string>
     max_items: 4
-    doc: One short name per lane, top to bottom, printed at the left edge. Leave it out for no name column. The names seed the names state key once.
+    doc: >-
+      One short name per lane, top to bottom, printed at the left edge. Leave it
+      out for no name column. The names seed the names state key once.
   labels_key:
     type: state_key
-    doc: State key that holds the list of lane names, for names that change at run time. Leave it out to use fixed names from lane_labels.
+    doc: >-
+      State key that holds the list of lane names, for names that change at run
+      time. Leave it out to use fixed names from lane_labels.
   lanes:
     type: enum
     default: one
-    doc: Number of lanes, that is rows of spans. It also fixes the height of the chart at 28 px per lane plus the axis.
+    doc: >-
+      Number of lanes, that is rows of spans. It also fixes the height of the
+      chart at 28 px per lane plus the axis.
     values:
       one:
         doc: One lane; the chart is 46 px high with the axis. The default.
@@ -59,13 +75,17 @@ props:
     doc: Time at the right edge of the plot. It must differ from t_start.
   now:
     type: number
-    doc: Time where a marker line is drawn, such as the current time. Bindable. Leave it out for no marker.
+    doc: >-
+      Time where a marker line is drawn, such as the current time. Bindable.
+      Leave it out for no marker.
   ticks:
     type: integer
     default: 4
     min: 1
     max: 12
-    doc: Number of intervals the axis is divided into; grid lines and axis numbers sit at their borders.
+    doc: >-
+      Number of intervals the axis is divided into; grid lines and axis numbers
+      sit at their borders.
   decimals:
     type: integer
     default: 0
@@ -77,7 +97,9 @@ props:
     default: 48
     min: 16
     max: 120
-    doc: Width in pixels reserved at the left for the lane names. It only applies when lane names are given.
+    doc: >-
+      Width in pixels reserved at the left for the lane names. It only applies
+      when lane names are given.
   radius:
     type: integer
     default: 3
@@ -111,7 +133,10 @@ state:
     scope: screen
     key: "{{segments_key|auto}}"
     default: "{{segments}}"
-    doc: The flat list of spans in groups of four (lane, start, end, tone). Write it from your own actions or a plugin; replace the whole list to update the chart.
+    doc: >-
+      The flat list of spans in groups of four (lane, start, end, tone). Write
+      it from your own actions or a plugin; replace the whole list to update the
+      chart.
   names:
     scope: screen
     key: "{{labels_key|auto}}"
@@ -160,8 +185,12 @@ a11y:
   role: img
   label_required: true
 panels:
-  round: Use one or two lanes across the middle band without lane names; the rim cuts the ends of the outer lanes.
-  small: Use up to three lanes with names of at most six characters and four axis divisions.
+  round: >-
+    Use one or two lanes across the middle band without lane names; the rim cuts
+    the ends of the outer lanes.
+  small: >-
+    Use up to three lanes with names of at most six characters and four axis
+    divisions.
 expand:
   kind: canvas
   part: root
@@ -202,7 +231,9 @@ expand:
         - {kind: text, x: 2, y: "=j * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) / 2", text: "=at(({{state.names}}) ?? '', j) ?? ''", text_role: micro, anchor: start, baseline: middle, color: "part:lane_label"}
     - {kind: text, if: "=len(({{state.segments}}) ?? '') < 4", x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + (w - 4)) / 2", y: "=(h - ({{show_axis}} ? 16 : 0)) / 2", text: "{{empty_text}}", text_role: label, anchor: middle, baseline: middle, color: "part:empty"}
 example:
-  caption: A minimal one-lane timeline of machine states, and a two-lane job timeline with lane names, a current-time marker and soft spans.
+  caption: >-
+    A minimal one-lane timeline of machine states, and a two-lane job timeline
+    with lane names, a current-time marker and soft spans.
   minimal:
     id: states
     kind: timeline_chart

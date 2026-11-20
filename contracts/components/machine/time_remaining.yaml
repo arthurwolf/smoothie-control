@@ -1,7 +1,9 @@
 kind: time_remaining
 title: Time remaining
 category: machine
-summary: A countdown of the time left in a job, written as hours, minutes and seconds or as short words.
+summary: >-
+  A countdown of the time left in a job, written as hours, minutes and seconds
+  or as short words.
 description: >-
   A time remaining shows how long the running job still needs, the most looked-at number of a 3D printer or laser
   panel. Give remaining in seconds and the widget writes it as 1:05:09 (clock style) or as 1h 5m (words style);
@@ -22,21 +24,31 @@ props:
   remaining:
     type: number
     bindable: true
-    doc: Time left in seconds. While it is not bound the machine's remaining time (machine.job.remaining_s) is used; bind it to a value from your host or file list to override it. With neither the time reads two dashes.
+    doc: >-
+      Time left in seconds. While it is not bound the machine's remaining time
+      (machine.job.remaining_s) is used; bind it to a value from your host or
+      file list to override it. With neither the time reads two dashes.
   elapsed:
     type: number
     bindable: true
-    doc: Time already spent in seconds. While it is not bound the machine's elapsed time (machine.job.elapsed_s) is used. With neither the elapsed line is hidden.
+    doc: >-
+      Time already spent in seconds. While it is not bound the machine's elapsed
+      time (machine.job.elapsed_s) is used. With neither the elapsed line is
+      hidden.
   eta:
     type: string
     bindable: true
     default: ""
     max_length: 24
-    doc: Expected finish time as text, for example 14:35. Leave it empty to hide the finish line.
+    doc: >-
+      Expected finish time as text, for example 14:35. Leave it empty to hide
+      the finish line.
   format:
     type: enum
     default: clock
-    doc: How the remaining time is written. Clock writes 1:05:09; words writes 1h 5m, or 5m 9s under one hour.
+    doc: >-
+      How the remaining time is written. Clock writes 1:05:09; words writes 1h
+      5m, or 5m 9s under one hour.
     values: [clock, words]
 sizes:
   default: medium
@@ -87,18 +99,48 @@ expand:
       if: "{{format}} == 'clock'"
       text: "--:--:--"
       bindings:
-        text: "(((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) == null) ? '--:--:--' : concat(floor((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)) / 3600), ':', (floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 3600) / 60)) < 10 ? '0' : '', floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 3600) / 60), ':', (floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 60))) < 10 ? '0' : '', floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 60)))"
+        text: >-
+          (((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) == null)
+          ? '--:--:--' : concat(floor((max((({{remaining}}) ??
+          machine.job.remaining_s.value), 0)) / 3600), ':',
+          (floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value),
+          0)), 3600) / 60)) < 10 ? '0' : '', floor(mod((max((({{remaining}}) ??
+          machine.job.remaining_s.value), 0)), 3600) / 60), ':',
+          (floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value),
+          0)), 60))) < 10 ? '0' : '', floor(mod((max((({{remaining}}) ??
+          machine.job.remaining_s.value), 0)), 60)))
     - kind: text
       part: time_words
       if: "{{format}} == 'words'"
       text: "--"
       bindings:
-        text: "(((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) == null) ? '--' : ((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)) >= 3600) ? concat(floor((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)) / 3600), 'h ', floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 3600) / 60), 'm') : (((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)) >= 60) ? concat(floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 3600) / 60), 'm ', floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 60)), 's') : concat(floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 60)), 's'))"
+        text: >-
+          (((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) == null)
+          ? '--' : ((max((({{remaining}}) ?? machine.job.remaining_s.value), 0))
+          >= 3600) ? concat(floor((max((({{remaining}}) ??
+          machine.job.remaining_s.value), 0)) / 3600), 'h ',
+          floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value),
+          0)), 3600) / 60), 'm') : (((max((({{remaining}}) ??
+          machine.job.remaining_s.value), 0)) >= 60) ?
+          concat(floor(mod((max((({{remaining}}) ??
+          machine.job.remaining_s.value), 0)), 3600) / 60), 'm ',
+          floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value),
+          0)), 60)), 's') : concat(floor(mod((max((({{remaining}}) ??
+          machine.job.remaining_s.value), 0)), 60)), 's'))
     - kind: text
       part: elapsed
       text: ""
       bindings:
-        text: "(((({{elapsed}}) ?? machine.job.elapsed_s.value ?? null)) == null) ? '' : concat('Elapsed ', concat(floor((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)) / 3600), ':', (floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)), 3600) / 60)) < 10 ? '0' : '', floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)), 3600) / 60), ':', (floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)), 60))) < 10 ? '0' : '', floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)), 60))))"
+        text: >-
+          (((({{elapsed}}) ?? machine.job.elapsed_s.value ?? null)) == null) ?
+          '' : concat('Elapsed ', concat(floor((max((({{elapsed}}) ??
+          machine.job.elapsed_s.value), 0)) / 3600), ':',
+          (floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)),
+          3600) / 60)) < 10 ? '0' : '', floor(mod((max((({{elapsed}}) ??
+          machine.job.elapsed_s.value), 0)), 3600) / 60), ':',
+          (floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)),
+          60))) < 10 ? '0' : '', floor(mod((max((({{elapsed}}) ??
+          machine.job.elapsed_s.value), 0)), 60))))
         visible: "((({{elapsed}}) ?? machine.job.elapsed_s.value ?? null)) != null"
     - kind: text
       part: eta
@@ -107,7 +149,9 @@ expand:
         text: "(({{eta}}) ?? '') == '' ? '' : concat('Done ', {{eta}})"
         visible: "(({{eta}}) ?? '') != ''"
 example:
-  caption: A countdown waiting for a value, and a small words-style countdown with elapsed time and a finish time.
+  caption: >-
+    A countdown waiting for a value, and a small words-style countdown with
+    elapsed time and a finish time.
   minimal:
     id: remaining
     kind: time_remaining

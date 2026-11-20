@@ -1,7 +1,9 @@
 kind: status_led
 title: Status LED
 category: display
-summary: A small round indicator light that is lit or dark, with an optional label beside it.
+summary: >-
+  A small round indicator light that is lit or dark, with an optional label
+  beside it.
 description: >-
   A status LED imitates the indicator lamps of machine panels: a lit lamp means a condition is true, such as "Spindle
   on", "Door closed" or "Link up". When lit it is drawn in a bright tone color with a soft halo, when dark it is a
@@ -14,17 +16,25 @@ props:
     type: boolean
     bindable: true
     default: false
-    doc: Whether the lamp is lit. Bind it to a machine condition such as a spindle speed above zero, (machine.spindle.speed.value ?? 0) > 0.
+    doc: >-
+      Whether the lamp is lit. Bind it to a machine condition such as a spindle
+      speed above zero, (machine.spindle.speed.value ?? 0) > 0.
   blink_ms:
     type: integer
     default: 0
     min: 0
     max: 10000
-    doc: Blink period in milliseconds, for example 1000 for one flash per second. The lamp is lit for the first half of each period and dark for the second while on is true. 0 keeps a lit lamp steady. A period below 250 is too fast for the redraw rate and looks irregular.
+    doc: >-
+      Blink period in milliseconds, for example 1000 for one flash per second.
+      The lamp is lit for the first half of each period and dark for the second
+      while on is true. 0 keeps a lit lamp steady. A period below 250 is too
+      fast for the redraw rate and looks irregular.
   label:
     type: text
     max_length: 30
-    doc: Name of the condition shown beside the lamp. Leave it out for a bare lamp and give it an accessible label instead.
+    doc: >-
+      Name of the condition shown beside the lamp. Leave it out for a bare lamp
+      and give it an accessible label instead.
   tone:
     type: enum
     default: success
@@ -49,7 +59,9 @@ parts:
   root:
     doc: The row that holds the lamp and the label.
   clock:
-    doc: A zero-size node that asks for eight frames per second while the lamp is on screen and blink_ms is above 0. It is invisible and has no look.
+    doc: >-
+      A zero-size node that asks for eight frames per second while the lamp is
+      on screen and blink_ms is above 0. It is invisible and has no look.
   lamp:
     doc: The canvas that draws the lamp.
   lit:
@@ -71,8 +83,12 @@ a11y:
   role: status
   label_required: true
 panels:
-  round: Put lamps in a centered column or row inside the safe square; a lamp on the rim is clipped.
-  small: Use size small and drop the label when the lamp sits next to a text that already names it.
+  round: >-
+    Put lamps in a centered column or row inside the safe square; a lamp on the
+    rim is clipped.
+  small: >-
+    Use size small and drop the label when the lamp sits next to a text that
+    already names it.
 expand:
   kind: container
   part: root

@@ -1,7 +1,9 @@
 kind: listbox
 title: Listbox
 category: input
-summary: A scrolling list of options that are always visible, with one chosen option highlighted.
+summary: >-
+  A scrolling list of options that are always visible, with one chosen option
+  highlighted.
 description: >-
   A listbox shows its options in a bordered scrolling column right on the screen and lets the operator tap one to
   choose it. Use it when the choice is the main job of the screen, such as picking a profile, a tool or a preset from a
@@ -15,29 +17,45 @@ props:
     type: string
     required: true
     max_length: 40
-    doc: Name of the list. It is drawn above the list when show_label is on and used as the accessible name.
+    doc: >-
+      Name of the list. It is drawn above the list when show_label is on and
+      used as the accessible name.
   items:
     type: list<item>
     required: true
     max_items: 16
-    doc: The options, in order. Each item needs key and text; enabled false greys that option out. Keys must be unique. The list scrolls when it is taller than list_height.
+    doc: >-
+      The options, in order. Each item needs key and text; enabled false greys
+      that option out. Keys must be unique. The list scrolls when it is taller
+      than list_height.
   bind:
     type: state_key
-    doc: State key that stores the key of the chosen option as text. Name it to read the choice from other nodes or to set it from actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the key of the chosen option as text. Name it to
+      read the choice from other nodes or to set it from actions; the default
+      key is generated from the id.
   initial:
     type: string
     default: ""
     max_length: 40
-    doc: Key of the option chosen before the operator picks anything. Leave it empty to start with nothing chosen. It also covers a shared bind key that has no value yet.
+    doc: >-
+      Key of the option chosen before the operator picks anything. Leave it
+      empty to start with nothing chosen. It also covers a shared bind key that
+      has no value yet.
   value:
     type: string
     bindable: true
     max_length: 40
-    doc: Controlled choice. When it is set or bound the control shows this key as chosen instead of its own state, and picks raise change without changing what is shown, so update your source from the change event.
+    doc: >-
+      Controlled choice. When it is set or bound the control shows this key as
+      chosen instead of its own state, and picks raise change without changing
+      what is shown, so update your source from the change event.
   list_height:
     type: enum
     default: medium
-    doc: Largest height of the list. A list with fewer options is shorter; a longer one scrolls.
+    doc: >-
+      Largest height of the list. A list with fewer options is shorter; a longer
+      one scrolls.
     values:
       small:
         doc: Up to 120 px high; about two comfortable rows.
@@ -51,7 +69,9 @@ props:
   show_label:
     type: boolean
     default: true
-    doc: Whether the label is drawn above the list. Turn it off when a heading already names the list.
+    doc: >-
+      Whether the label is drawn above the list. Turn it off when a heading
+      already names the list.
   tone:
     type: enum
     default: accent
@@ -75,7 +95,9 @@ props:
   readonly:
     type: boolean
     default: false
-    doc: When true the control keeps its choice but ignores taps. Unlike disabled it is not greyed out.
+    doc: >-
+      When true the control keeps its choice but ignores taps. Unlike disabled
+      it is not greyed out.
   disabled:
     type: boolean
     bindable: true
@@ -113,7 +135,9 @@ state:
     scope: screen
     default: "{{initial}}"
     key: "{{bind|auto}}"
-    doc: Key of the chosen option, or an empty text for no choice. Set it from your own actions to change the choice.
+    doc: >-
+      Key of the chosen option, or an empty text for no choice. Set it from your
+      own actions to change the choice.
 parts:
   root:
     doc: The column that holds the label and the list. It has no look of its own.
@@ -122,17 +146,23 @@ parts:
     doc: The name of the list above it.
     defaults: {foreground: muted, text_role: label}
   list:
-    doc: The bordered scrolling area that holds the options. Its look changes with the variant.
+    doc: >-
+      The bordered scrolling area that holds the options. Its look changes with
+      the variant.
     defaults: {background: raised, border_color: border, border_width: 0, radius: control}
     variants:
       filled: {background: raised, border_width: 0}
       outlined: {background: transparent, border_color: border, border_width: thin}
       plain: {background: transparent, border_width: 0}
   content:
-    doc: The column inside the scrolling area that holds all option rows at their natural height.
+    doc: >-
+      The column inside the scrolling area that holds all option rows at their
+      natural height.
     defaults: {background: transparent}
   row:
-    doc: The row of one option. It has no look of its own; the highlight and the text sit on it.
+    doc: >-
+      The row of one option. It has no look of its own; the highlight and the
+      text sit on it.
     defaults: {background: transparent}
   highlight:
     doc: The background of the chosen option.
@@ -149,9 +179,13 @@ parts:
 a11y:
   role: listbox
   label_from: label
-  keyboard: Every option is focusable in order. Enter, Select or an encoder click chooses the focused option.
+  keyboard: >-
+    Every option is focusable in order. Enter, Select or an encoder click
+    chooses the focused option.
 panels:
-  round: Keep the list_height at small or medium; the corners of the list are narrower than its middle on a round panel.
+  round: >-
+    Keep the list_height at small or medium; the corners of the list are
+    narrower than its middle on a round panel.
   small: Use list_height medium with size small to see about six options at once.
 expand:
   kind: container
@@ -202,7 +236,9 @@ expand:
                     - {kind: set_state, scope: "{{state.choice.scope}}", key: "{{state.choice.key}}", value: "{{opt.key}}"}
                     - {emit: change}
 example:
-  caption: A plain three-option listbox, and a large outlined success listbox of tools with a disabled entry that starts on the second option.
+  caption: >-
+    A plain three-option listbox, and a large outlined success listbox of tools
+    with a disabled entry that starts on the second option.
   minimal:
     id: preset
     kind: listbox

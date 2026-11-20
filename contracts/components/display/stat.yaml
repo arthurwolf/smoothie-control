@@ -20,7 +20,9 @@ props:
     type: string
     default: ""
     max_length: 12
-    doc: Unit printed after the number, such as °C or mm. Leave it out for a unitless figure.
+    doc: >-
+      Unit printed after the number, such as °C or mm. Leave it out for a
+      unitless figure.
   decimals:
     type: integer
     default: 0
@@ -30,14 +32,18 @@ props:
   caption:
     type: text
     max_length: 30
-    doc: Short description of the figure, shown above it. Also the accessible name of the stat.
+    doc: >-
+      Short description of the figure, shown above it. Also the accessible name
+      of the stat.
   icon:
     type: icon
     doc: Icon asset shown before the figure, for example icons/flame.png.
   delta:
     type: number
     bindable: true
-    doc: Change of the figure, shown with a triangle that points up for positive and down for negative values. Leave it out to hide the change line.
+    doc: >-
+      Change of the figure, shown with a triangle that points up for positive
+      and down for negative values. Leave it out to hide the change line.
   trend:
     type: enum
     default: neutral
@@ -111,7 +117,9 @@ a11y:
   role: group
   label_from: caption
 panels:
-  round: Use align center and size medium alone in the middle of the circle; leave the change line out near the rim.
+  round: >-
+    Use align center and size medium alone in the middle of the circle; leave
+    the change line out near the rim.
   small: Use size small with a unit and no caption, in a row of two stats.
 expand:
   kind: container
@@ -155,7 +163,9 @@ expand:
         text: "concat('▼ ', fmt(abs({{delta}}), {{decimals}}))"
         visible: "({{delta}}) < 0"
 example:
-  caption: A plain figure with a unit, and a centered bound temperature with an icon, a caption and a change line.
+  caption: >-
+    A plain figure with a unit, and a centered bound temperature with an icon, a
+    caption and a change line.
   minimal:
     id: layer
     kind: stat

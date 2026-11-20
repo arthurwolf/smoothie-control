@@ -1,7 +1,9 @@
 kind: job_progress
 title: Job progress
 category: machine
-summary: A progress bar with the percentage, the job state and the file name of the running job.
+summary: >-
+  A progress bar with the percentage, the job state and the file name of the
+  running job.
 description: >-
   A job progress bar shows how far the file that the machine is running has come. The bar and the percentage come from
   percent when you bind it, otherwise from the percentage the machine reports (machine.job.percent), and as a last
@@ -21,19 +23,29 @@ props:
   percent:
     type: number
     bindable: true
-    doc: Completed share of the job from 0 to 100. Bind it when the host knows it better than the machine does. When it is not bound, the machine's own percentage (machine.job.percent) is used, and while the machine reports none the bar is computed from its bytes done and total_bytes.
+    doc: >-
+      Completed share of the job from 0 to 100. Bind it when the host knows it
+      better than the machine does. When it is not bound, the machine's own
+      percentage (machine.job.percent) is used, and while the machine reports
+      none the bar is computed from its bytes done and total_bytes.
   total_bytes:
     type: number
     bindable: true
-    doc: Size of the running file in bytes. Needed to turn the machine's bytes done (machine.job.progress.value) into a percentage when percent is not bound.
+    doc: >-
+      Size of the running file in bytes. Needed to turn the machine's bytes done
+      (machine.job.progress.value) into a percentage when percent is not bound.
   job_state:
     type: string
     bindable: true
-    doc: Job state text shown under the bar. When it is not bound the panel reads machine.job.state and shows idle if the machine reports nothing.
+    doc: >-
+      Job state text shown under the bar. When it is not bound the panel reads
+      machine.job.state and shows idle if the machine reports nothing.
   file:
     type: string
     bindable: true
-    doc: File name or path shown under the bar. When it is not bound the panel reads machine.job.path. Leave both empty to hide it.
+    doc: >-
+      File name or path shown under the bar. When it is not bound the panel
+      reads machine.job.path. Leave both empty to hide it.
   show_file:
     type: boolean
     default: true
@@ -110,7 +122,13 @@ expand:
           part: percent
           text: "--"
           bindings:
-            text: "(({{percent}}) ?? machine.job.percent.value ?? ((({{total_bytes}}) ?? 0) > 0 ? clamp((machine.job.progress.value ?? 0) * 100 / {{total_bytes}}, 0, 100) : null)) == null ? '--' : concat(fmt(clamp(({{percent}}) ?? machine.job.percent.value ?? ((machine.job.progress.value ?? 0) * 100 / ({{total_bytes}} ?? 1)), 0, 100), 0), '%')"
+            text: >-
+              (({{percent}}) ?? machine.job.percent.value ?? ((({{total_bytes}})
+              ?? 0) > 0 ? clamp((machine.job.progress.value ?? 0) * 100 /
+              {{total_bytes}}, 0, 100) : null)) == null ? '--' :
+              concat(fmt(clamp(({{percent}}) ?? machine.job.percent.value ??
+              ((machine.job.progress.value ?? 0) * 100 / ({{total_bytes}} ??
+              1)), 0, 100), 0), '%')
     - kind: canvas
       part: bar
       a11y: {label: Job progress}
@@ -137,7 +155,9 @@ expand:
             text: "({{file}}) ?? (machine.job.path ?? '')"
             visible: "{{show_file}} == true"
 example:
-  caption: A progress bar that reads the machine and waits for a file size, and a small bar driven by a session percentage and file name.
+  caption: >-
+    A progress bar that reads the machine and waits for a file size, and a small
+    bar driven by a session percentage and file name.
   minimal:
     id: job
     kind: job_progress

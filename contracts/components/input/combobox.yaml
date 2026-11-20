@@ -1,7 +1,9 @@
 kind: combobox
 title: Combobox
 category: input
-summary: A field that holds free text and offers a list of suggestions to fill it with one tap.
+summary: >-
+  A field that holds free text and offers a list of suggestions to fill it with
+  one tap.
 description: >-
   A combobox is a select that also accepts a value of the operator's own. The field shows the current text; tapping it
   opens a panel with a text entry on top and a scrolling list of suggestions below. Picking a suggestion copies its
@@ -16,12 +18,17 @@ props:
     type: string
     required: true
     max_length: 40
-    doc: Name of the field. It is drawn above the field when show_label is on, shown as the title of the panel and used as the accessible name.
+    doc: >-
+      Name of the field. It is drawn above the field when show_label is on,
+      shown as the title of the panel and used as the accessible name.
   items:
     type: list<item>
     required: true
     max_items: 10
-    doc: The suggestions, in order. Each item needs key and text; the text is what is copied into the field. enabled false greys a suggestion out. Keys must be unique.
+    doc: >-
+      The suggestions, in order. Each item needs key and text; the text is what
+      is copied into the field. enabled false greys a suggestion out. Keys must
+      be unique.
   placeholder:
     type: string
     default: Type or pick
@@ -40,28 +47,40 @@ props:
     doc: Longest text, in characters, that the entry accepts.
   bind:
     type: state_key
-    doc: State key that stores the text of the field. Name it to read the text from other nodes or to set it from actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the text of the field. Name it to read the text from
+      other nodes or to set it from actions; the default key is generated from
+      the id.
   initial:
     type: string
     default: ""
     max_length: 120
-    doc: Text of the field before the operator changes anything. Leave it empty to start with the placeholder.
+    doc: >-
+      Text of the field before the operator changes anything. Leave it empty to
+      start with the placeholder.
   value:
     type: string
     bindable: true
     max_length: 120
-    doc: Controlled text. When it is set or bound the field shows this text instead of its own state, and picks raise change without changing what is shown, so update your source from the change event.
+    doc: >-
+      Controlled text. When it is set or bound the field shows this text instead
+      of its own state, and picks raise change without changing what is shown,
+      so update your source from the change event.
   open:
     type: boolean
     default: false
     doc: Whether the panel starts open. Later changes go through open_key.
   open_key:
     type: state_key
-    doc: State key that stores the open flag. Name it so a button elsewhere can open the list with a set_state action.
+    doc: >-
+      State key that stores the open flag. Name it so a button elsewhere can
+      open the list with a set_state action.
   placement:
     type: enum
     default: center
-    doc: Where the panel appears on the screen. It cannot attach to the control itself, so it is centered or pinned to an edge of the safe area.
+    doc: >-
+      Where the panel appears on the screen. It cannot attach to the control
+      itself, so it is centered or pinned to an edge of the safe area.
     values:
       center:
         doc: The list sits in the middle of the screen. The default; best on round panels.
@@ -75,7 +94,9 @@ props:
   show_label:
     type: boolean
     default: true
-    doc: Whether the label is drawn above the field. Turn it off when a heading already names the field.
+    doc: >-
+      Whether the label is drawn above the field. Turn it off when a heading
+      already names the field.
   tone:
     type: enum
     default: accent
@@ -99,7 +120,9 @@ props:
   readonly:
     type: boolean
     default: false
-    doc: When true the control shows its text but cannot be opened. Unlike disabled it is not greyed out.
+    doc: >-
+      When true the control shows its text but cannot be opened. Unlike disabled
+      it is not greyed out.
   disabled:
     type: boolean
     bindable: true
@@ -131,7 +154,9 @@ sizes:
       role: title
 events:
   change:
-    doc: Raised after the text was set, by picking a suggestion or by pressing Enter in the entry. Read the new text from the bind key.
+    doc: >-
+      Raised after the text was set, by picking a suggestion or by pressing
+      Enter in the entry. Read the new text from the bind key.
   open:
     doc: Raised when the panel opens.
   close:
@@ -141,23 +166,34 @@ state:
     scope: screen
     default: "{{initial}}"
     key: "{{bind|auto}}"
-    doc: The current text of the field, either typed or taken from a suggestion. Set it from your own actions to change the text.
+    doc: >-
+      The current text of the field, either typed or taken from a suggestion.
+      Set it from your own actions to change the text.
   open:
     scope: screen
     default: "{{open}}"
     key: "{{open_key|auto}}"
-    doc: True while the option list is shown. Set it to true to open the list and to false to close it.
+    doc: >-
+      True while the option list is shown. Set it to true to open the list and
+      to false to close it.
   draft:
     scope: screen
     default: ""
     key: "draft_{{id}}.entry"
-    doc: Mirror of the entry text that the runtime writes when the operator presses Enter in the entry. Do not set it; read the text from the bind key instead.
+    doc: >-
+      Mirror of the entry text that the runtime writes when the operator presses
+      Enter in the entry. Do not set it; read the text from the bind key
+      instead.
 parts:
   root:
-    doc: The column that holds the label, the field and the (invisible until opened) panel. It has no look of its own.
+    doc: >-
+      The column that holds the label, the field and the (invisible until
+      opened) panel. It has no look of its own.
     defaults: {background: transparent}
   field:
-    doc: The box that shows the current choice and the caret. Its look changes with the variant.
+    doc: >-
+      The box that shows the current choice and the caret. Its look changes with
+      the variant.
     defaults: {background: raised, border_color: border, border_width: 0, radius: control}
     variants:
       filled: {background: raised, border_width: 0}
@@ -182,7 +218,9 @@ parts:
     doc: The text entry at the top of the open panel. Press Enter to use the typed text.
     defaults: {background: raised, foreground: foreground, border_color: border, border_width: thin, radius: control, text_role: body}
   popup:
-    doc: The full-screen overlay that holds the scrim and the panel. It has no look of its own.
+    doc: >-
+      The full-screen overlay that holds the scrim and the panel. It has no look
+      of its own.
     defaults: {background: transparent}
   scrim:
     doc: The dimmed area behind the panel; a tap on it closes the list.
@@ -197,7 +235,9 @@ parts:
     doc: The scrolling area that holds the suggestions.
     defaults: {background: transparent}
   content:
-    doc: The column inside the scrolling area that holds all suggestion rows at their natural height.
+    doc: >-
+      The column inside the scrolling area that holds all suggestion rows at
+      their natural height.
     defaults: {background: transparent}
   row:
     doc: The row of one suggestion. It has no look of its own; the text sits on it.
@@ -211,10 +251,18 @@ parts:
 a11y:
   role: combobox
   label_from: label
-  keyboard: The trigger, the entry and every suggestion are focusable. Enter on the trigger opens the panel, Enter in the entry uses the typed text, Enter on a suggestion uses it; Back closes the panel.
+  keyboard: >-
+    The trigger, the entry and every suggestion are focusable. Enter on the
+    trigger opens the panel, Enter in the entry uses the typed text, Enter on a
+    suggestion uses it; Back closes the panel.
 panels:
-  round: Use placement center; the entry and the suggestions share the width of the panel, which is capped to 80 percent of the screen.
-  small: Use size small or medium and at most six suggestions; typing needs the keyboard of the host, so pair it with a keyboard component on touch-only panels.
+  round: >-
+    Use placement center; the entry and the suggestions share the width of the
+    panel, which is capped to 80 percent of the screen.
+  small: >-
+    Use size small or medium and at most six suggestions; typing needs the
+    keyboard of the host, so pair it with a keyboard component on touch-only
+    panels.
 expand:
   kind: container
   part: root
@@ -335,7 +383,9 @@ expand:
                             - {emit: change}
                             - {emit: close}
 example:
-  caption: A plain combobox with two suggestions, and a large outlined success combobox for a file name with a start text, a state key and a pinned panel.
+  caption: >-
+    A plain combobox with two suggestions, and a large outlined success combobox
+    for a file name with a start text, a state key and a pinned panel.
   minimal:
     id: preset_name
     kind: combobox

@@ -1,7 +1,9 @@
 kind: pagination
 title: Pagination
 category: navigation
-summary: Previous and next buttons with page numbers, for stepping through a long list in pages.
+summary: >-
+  Previous and next buttons with page numbers, for stepping through a long list
+  in pages.
 description: >-
   Pagination moves through a long list that is shown a page at a time, for example the files on an SD card or the
   entries of a job history. The numbered variant shows previous and next buttons around a window of up to five page
@@ -18,21 +20,30 @@ props:
     default: 1
     min: 1
     max: 999
-    doc: Total number of pages. Bindable to a state value or an expression, for example the number of files divided by the page size, rounded up.
+    doc: >-
+      Total number of pages. Bindable to a state value or an expression, for
+      example the number of files divided by the page size, rounded up.
   select_key:
     type: state_key
-    doc: State key that stores the current page number, counting from 1. Name it to read the page from other nodes or to jump to a page with a set_state action; the default is generated from the id.
+    doc: >-
+      State key that stores the current page number, counting from 1. Name it to
+      read the page from other nodes or to jump to a page with a set_state
+      action; the default is generated from the id.
   initial:
     type: integer
     default: 1
     min: 1
     max: 999
-    doc: Page that is current before any button is pressed. It also covers a named select_key that has no value yet.
+    doc: >-
+      Page that is current before any button is pressed. It also covers a named
+      select_key that has no value yet.
   prev_text:
     type: text
     default: "\u2039"
     max_length: 8
-    doc: Label of the previous button. The default is a left pointing angle bracket; a word such as Prev fits only on wide panels.
+    doc: >-
+      Label of the previous button. The default is a left pointing angle
+      bracket; a word such as Prev fits only on wide panels.
   next_text:
     type: text
     default: "\u203a"
@@ -42,14 +53,20 @@ props:
     type: list<number>
     max_items: 5
     default: [0, 1, 2, 3, 4]
-    doc: Internal list of the five page number positions of the numbered variant. Leave it at its default.
+    doc: >-
+      Internal list of the five page number positions of the numbered variant.
+      Leave it at its default.
 variants:
   default: numbered
   values:
     numbered:
-      doc: Previous and next buttons around up to five page numbers. The default; needs about 280 px of width.
+      doc: >-
+        Previous and next buttons around up to five page numbers. The default;
+        needs about 280 px of width.
     compact:
-      doc: Previous and next buttons around the text "page / pages". Use it on 320 px and round panels.
+      doc: >-
+        Previous and next buttons around the text "page / pages". Use it on 320
+        px and round panels.
 sizes:
   default: medium
   values:
@@ -67,13 +84,18 @@ sizes:
       role: button
 events:
   change:
-    doc: Raised after a button changed the current page and the number was stored. Read the new page from select_key and load its entries.
+    doc: >-
+      Raised after a button changed the current page and the number was stored.
+      Read the new page from select_key and load its entries.
 state:
   page:
     scope: screen
     key: "{{select_key|auto}}"
     default: "{{initial}}"
-    doc: The current page number, counting from 1. The key is seeded with initial, also when you name select_key yourself; a value in your screen's state_defaults wins.
+    doc: >-
+      The current page number, counting from 1. The key is seeded with initial,
+      also when you name select_key yourself; a value in your screen's
+      state_defaults wins.
 parts:
   root:
     doc: The row that holds the buttons and the page text.
@@ -90,7 +112,9 @@ parts:
     doc: The button of the current page number.
     defaults: {foreground: on_accent, background: accent, text_role: "{{size_role}}", radius: control}
   slot:
-    doc: The cell of one page number position; it holds the two button states of that position.
+    doc: >-
+      The cell of one page number position; it holds the two button states of
+      that position.
   window:
     doc: The row that holds the page number buttons of the numbered variant.
   summary:
@@ -102,7 +126,9 @@ a11y:
   keyboard: Left and Right move between the buttons; Enter or Select goes to the focused page.
 panels:
   round: Use the compact variant, which is about 170 px wide, inside the safe square.
-  small: Use the compact variant, or the numbered variant at size small with at most three digits per page number.
+  small: >-
+    Use the compact variant, or the numbered variant at size small with at most
+    three digits per page number.
 expand:
   kind: container
   part: root
@@ -143,7 +169,10 @@ expand:
               layout: {min_width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
               bindings:
                 text: "fmt((clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}))"
-                visible: "(clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}) <= {{pages}} && (clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}) != {{state.page}}"
+                visible: >-
+                  (clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) +
+                  {{slot}}) <= {{pages}} && (clamp({{state.page}} - 2, 1,
+                  max({{pages}} - 4, 1)) + {{slot}}) != {{state.page}}
               events:
                 activate:
                   - {kind: set_state, scope: "{{state.page.scope}}", key: "{{state.page.key}}", value: {expr: "(clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}})"}}
@@ -154,7 +183,10 @@ expand:
               layout: {min_width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
               bindings:
                 text: "fmt((clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}))"
-                visible: "(clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}) <= {{pages}} && (clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}) == {{state.page}}"
+                visible: >-
+                  (clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) +
+                  {{slot}}) <= {{pages}} && (clamp({{state.page}} - 2, 1,
+                  max({{pages}} - 4, 1)) + {{slot}}) == {{state.page}}
               events:
                 activate:
                   - {emit: change}
@@ -170,7 +202,9 @@ expand:
           - {kind: set_state, scope: "{{state.page.scope}}", key: "{{state.page.key}}", value: {expr: "min({{state.page}} + 1, {{pages}})"}}
           - {emit: change}
 example:
-  caption: A minimal numbered pager of seven pages, and a compact pager that follows a bound page count and starts on the third page.
+  caption: >-
+    A minimal numbered pager of seven pages, and a compact pager that follows a
+    bound page count and starts on the third page.
   minimal:
     id: pager
     kind: pagination

@@ -25,7 +25,7 @@ for (const [language, expected_requests] of [['c', 10], ['cpp', 10], ['assemblys
   }
   const inspection = inspect_module(bytes, { ...DEFAULT_BUDGETS }); assert.equal(inspection.ok, true, JSON.stringify(inspection));
   let guest: GuestExports & { fixture_completions(): number; fixture_failures(): number; fixture_retired(): number; fixture_invalid_results(): number; fixture_has_state(): number };
-  const scope: OperationScope = { session_id: 1, plugin_id: 'fixture', package_id: 'package', package_revision: 'fixture', scene_revision: 0, dialogs: new Set(), used_dialogs: new Set() };
+  const scope: OperationScope = { session_id: 1, plugin_id: 'fixture', package_id: 'package', interface_id: 'fixture', scene_revision: 0, dialogs: new Set(), used_dialogs: new Set() };
   const events: Uint8Array[] = [];
   const requests: ReturnType<typeof decode_request>[] = [];
   const imports = { smoothie_control_v1: {
@@ -57,7 +57,7 @@ for (const [language, expected_requests] of [['c', 10], ['cpp', 10], ['assemblys
     if (delivery_mode === 'push') return call_with_bytes(guest, 'sc_on_event', bytes);
     events.push(bytes); const status = guest.sc_on_event(0, 0); assert.equal(events.length, 0, `${language} pull consumption`); return status;
   };
-  const initialization = encoder.encode(JSON.stringify({ abi_version: 1, instance_id: 1, session_id: 1, package_revision: 'fixture', locale: null, theme_id: null, viewport: null, entry: 'test', payload: null, capabilities: ['state', 'navigation', 'dialogs', 'machine.observe', 'sound', 'assets', 'scene'], limits: { ...DEFAULT_BUDGETS }, delivery_mode }));
+  const initialization = encoder.encode(JSON.stringify({ abi_version: 1, instance_id: 1, session_id: 1, interface_id: 'fixture', locale: null, theme_id: null, viewport: null, entry: 'test', payload: null, capabilities: ['state', 'navigation', 'dialogs', 'machine.observe', 'sound', 'assets', 'scene'], limits: { ...DEFAULT_BUDGETS }, delivery_mode }));
   assert.equal(call_with_bytes(guest, 'sc_init', initialization), 0, `${language} initialization`);
   assert.equal(requests.length, expected_requests, `${language} accepted requests`);
   assert.equal(guest.fixture_has_state(), 1, `${language} initial capability`);

@@ -1,7 +1,9 @@
 kind: temperature_graph
 title: Temperature graph
 category: machine
-summary: A line chart of the recent temperature history, with an optional target line, a limit line, a grid and the latest reading.
+summary: >-
+  A line chart of the recent temperature history, with an optional target line,
+  a limit line, a grid and the latest reading.
 description: >-
   A temperature graph shows how a heater followed its target over the last samples, the way the temperature page of a
   printer interface does: the measured curve, a second curve for the target, a light grid, the range labels on the left
@@ -16,10 +18,16 @@ keywords: [temperature, chart, history, plot, hotend, bed, trend, graph, time se
 props:
   series_key:
     type: state_key
-    doc: State key that holds the list of measured temperatures, oldest first. Name it so your actions and plugins can append to it; the default key is generated from the id.
+    doc: >-
+      State key that holds the list of measured temperatures, oldest first. Name
+      it so your actions and plugins can append to it; the default key is
+      generated from the id.
   target_series_key:
     type: state_key
-    doc: State key that holds the list of target temperatures, oldest first, one per reading. Name it to draw the target curve; while the list has fewer than two entries no target curve is drawn.
+    doc: >-
+      State key that holds the list of target temperatures, oldest first, one
+      per reading. Name it to draw the target curve; while the list has fewer
+      than two entries no target curve is drawn.
   min:
     type: number
     default: 0
@@ -27,16 +35,22 @@ props:
   max:
     type: number
     default: 300
-    doc: Temperature drawn at the top edge of the plot. It must differ from min; use about 120 for a bed and 300 for a hotend.
+    doc: >-
+      Temperature drawn at the top edge of the plot. It must differ from min;
+      use about 120 for a bed and 300 for a hotend.
   samples:
     type: integer
     default: 60
     min: 10
     max: 120
-    doc: Number of newest samples the plot spans. Older samples are not drawn. With one sample per second 60 shows the last minute.
+    doc: >-
+      Number of newest samples the plot spans. Older samples are not drawn. With
+      one sample per second 60 shows the last minute.
   limit:
     type: number
-    doc: Temperature drawn as a horizontal warning line, for example the maximum your heater may reach. Leave it out for no limit line.
+    doc: >-
+      Temperature drawn as a horizontal warning line, for example the maximum
+      your heater may reach. Leave it out for no limit line.
   grid:
     type: boolean
     default: true
@@ -52,7 +66,9 @@ props:
   unit:
     type: enum
     default: celsius
-    doc: Unit symbol printed after the latest reading. It is a label only; the graph never converts numbers.
+    doc: >-
+      Unit symbol printed after the latest reading. It is a label only; the
+      graph never converts numbers.
     values:
       celsius:
         doc: Degrees Celsius. The default.
@@ -98,11 +114,15 @@ state:
   series:
     scope: screen
     key: "{{series_key|auto}}"
-    doc: The list of measured temperatures, oldest first. Write it from your own actions or a plugin.
+    doc: >-
+      The list of measured temperatures, oldest first. Write it from your own
+      actions or a plugin.
   targets:
     scope: screen
     key: "{{target_series_key|auto}}"
-    doc: The list of target temperatures, oldest first. Write it from your own actions or a plugin; leave it empty for no target curve.
+    doc: >-
+      The list of target temperatures, oldest first. Write it from your own
+      actions or a plugin; leave it empty for no target curve.
 parts:
   root:
     doc: The canvas that draws the card, the grid, the curves and the labels.
@@ -139,8 +159,13 @@ a11y:
   role: img
   label_required: true
 panels:
-  round: Use size medium with the chart in the widest chord of the circle; the corners of the plot are cut by the rim, so keep the range labels and the latest reading off round panels with show_latest off if they are clipped.
-  small: Use size small beside a heater card, or size medium alone; 60 samples are plenty at 320 px.
+  round: >-
+    Use size medium with the chart in the widest chord of the circle; the
+    corners of the plot are cut by the rim, so keep the range labels and the
+    latest reading off round panels with show_latest off if they are clipped.
+  small: >-
+    Use size small beside a heater card, or size medium alone; 60 samples are
+    plenty at 320 px.
 expand:
   kind: canvas
   part: root
@@ -192,7 +217,9 @@ expand:
     - {kind: circle, if: "=len({{state.series}} ?? '') >= 2", x: "=w - 6", y: "=(h - 14) - (h - 22) * clamp((at({{state.series}}, len({{state.series}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)", radius: 3, color: "part:dot"}
     - {kind: text, when: "{{show_latest}} == true", if: "=len({{state.series}} ?? '') >= 1", x: "=w - 8", y: 20, text: "=concat(fmt(at({{state.series}}, len({{state.series}}) - 1), 0), {{unit_suffix}})", text_role: caption, anchor: end, baseline: middle, color: "part:latest_text"}
 example:
-  caption: A hotend graph with the default range, and a large filled bed graph with a target curve, a limit line and a 90 sample window.
+  caption: >-
+    A hotend graph with the default range, and a large filled bed graph with a
+    target curve, a limit line and a 90 sample window.
   minimal:
     id: hotend_graph
     kind: temperature_graph

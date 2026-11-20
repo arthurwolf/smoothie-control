@@ -1,7 +1,9 @@
 kind: avatar_group
 title: Avatar group
 category: display
-summary: An overlapping row of avatar discs with a +N badge for the people or machines that do not fit.
+summary: >-
+  An overlapping row of avatar discs with a +N badge for the people or machines
+  that do not fit.
 description: >-
   An avatar group shows who or what is involved in one compact line: the operators logged in to a shared panel, the
   controllers on a bus, the tools a job needs. Each member is drawn as a disc with two initials (or a picture from the SD
@@ -17,19 +19,27 @@ props:
     type: list<member>
     required: true
     max_items: 12
-    doc: The members, first to last. Each needs a name (the accessible name); initials (one to three letters) are drawn on the disc, and image replaces them with a picture. The first max members are drawn.
+    doc: >-
+      The members, first to last. Each needs a name (the accessible name);
+      initials (one to three letters) are drawn on the disc, and image replaces
+      them with a picture. The first max members are drawn.
   count:
     type: integer
     default: 0
     min: 0
     max: 9999
-    doc: Total size of the group when it is larger than the list in items. The +N badge shows this total minus the members drawn. Leave it at 0 to use the length of items.
+    doc: >-
+      Total size of the group when it is larger than the list in items. The +N
+      badge shows this total minus the members drawn. Leave it at 0 to use the
+      length of items.
   max:
     type: integer
     default: 4
     min: 1
     max: 8
-    doc: Most members drawn as discs. Members beyond it are counted in the +N badge, which takes one extra disc of width.
+    doc: >-
+      Most members drawn as discs. Members beyond it are counted in the +N
+      badge, which takes one extra disc of width.
   label:
     type: string
     default: Members
@@ -51,7 +61,9 @@ props:
   overlap:
     type: enum
     default: normal
-    doc: How far each disc covers the one before it. More overlap saves width but hides more of the earlier initials.
+    doc: >-
+      How far each disc covers the one before it. More overlap saves width but
+      hides more of the earlier initials.
     values:
       none:
         doc: Discs sit side by side with a thin ring between them.
@@ -82,7 +94,9 @@ sizes:
       px: 44
       role: section
     large:
-      doc: 56 px discs with large initials, for primary identity rows on wide or round panels.
+      doc: >-
+        56 px discs with large initials, for primary identity rows on wide or
+        round panels.
       px: 56
       role: title
 types:
@@ -99,13 +113,19 @@ types:
       doc: One to three letters drawn on the disc, such as AW. Ignored when image is set.
     image:
       type: icon
-      doc: Picture asset drawn instead of the initials, for example images/operator.png. It is stretched to the disc square.
+      doc: >-
+        Picture asset drawn instead of the initials, for example
+        images/operator.png. It is stretched to the disc square.
 parts:
   root:
-    doc: The fixed-size frame that holds all discs and the badge. It has no look of its own.
+    doc: >-
+      The fixed-size frame that holds all discs and the badge. It has no look of
+      its own.
     defaults: {background: transparent}
   member:
-    doc: The canvas of one member disc. It has no look of its own; the ring, the disc and the initials are drawn on it.
+    doc: >-
+      The canvas of one member disc. It has no look of its own; the ring, the
+      disc and the initials are drawn on it.
   overflow:
     doc: The canvas of the +N badge disc. It has no look of its own.
   ring:
@@ -127,13 +147,20 @@ a11y:
   role: group
   label_from: label
 panels:
-  round: Keep the group in the inner safe square or in a centered row; with size small and max 3 it is under 100 px wide.
-  small: Use size small and overlap tight with max 3 or 4 so the whole group stays under 120 px wide.
+  round: >-
+    Keep the group in the inner safe square or in a centered row; with size
+    small and max 3 it is under 100 px wide.
+  small: >-
+    Use size small and overlap tight with max 3 or 4 so the whole group stays
+    under 120 px wide.
 expand:
   kind: container
   part: root
   layout:
-    width: "{{= (min(max, len(items)) + if(max(count, len(items)) > min(max, len(items)), 1, 0) - 1) * round(size_px * (100 - overlap_pct) / 100) + size_px}}"
+    width: >-
+      {{= (min(max, len(items)) + if(max(count, len(items)) > min(max,
+      len(items)), 1, 0) - 1) * round(size_px * (100 - overlap_pct) / 100) +
+      size_px}}
     height: "{{size_px}}"
     shrink: 0
   children:
@@ -175,7 +202,9 @@ expand:
         - {kind: text, when: "{{= max(count, len(items)) - min(max, len(items))}} >= 10 && {{= max(count, len(items)) - min(max, len(items))}} < 100", x: 50, y: 50, text: "{{= '+' + (max(count, len(items)) - min(max, len(items)))}}", text_role: micro, anchor: middle, baseline: middle, color: "part:badge_text"}
         - {kind: text, when: "{{= max(count, len(items)) - min(max, len(items))}} >= 100", x: 50, y: 50, text: "99+", text_role: micro, anchor: middle, baseline: middle, color: "part:badge_text"}
 example:
-  caption: A three-member group with initials, and a large rounded group of five machines with a picture, a total of nine and tight overlap.
+  caption: >-
+    A three-member group with initials, and a large rounded group of five
+    machines with a picture, a total of nine and tight overlap.
   minimal:
     id: operators
     kind: avatar_group

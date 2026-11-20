@@ -1,7 +1,9 @@
 kind: spindle_control
 title: Spindle control
 category: machine
-summary: A spindle panel with an RPM setpoint stepper, a two-step Start, an always-ready Stop and an optional reverse direction.
+summary: >-
+  A spindle panel with an RPM setpoint stepper, a two-step Start, an
+  always-ready Stop and an optional reverse direction.
 description: >-
   A spindle control is the spindle block of a mill or router panel. The operator sets the speed with the minus and plus
   buttons, which change a setpoint in steps and never move the spindle. Starting is deliberate: the first tap on Start
@@ -30,28 +32,39 @@ props:
     type: string
     default: spindle
     max_length: 40
-    doc: Identifier of the spindle output in the machine profile; the speed requests are sent to it. It is a fixed name from the profile, not a live value.
+    doc: >-
+      Identifier of the spindle output in the machine profile; the speed
+      requests are sent to it. It is a fixed name from the profile, not a live
+      value.
   reverse_output_id:
     type: string
     max_length: 40
-    doc: Identifier of the output for the reverse direction. Leave it out when the spindle runs only one way; the panel then offers a single Start.
+    doc: >-
+      Identifier of the output for the reverse direction. Leave it out when the
+      spindle runs only one way; the panel then offers a single Start.
   unit:
     type: string
     default: rpm
     max_length: 8
-    doc: Unit sent with the speed, as defined by the output in the machine profile, for example rpm or percent. It is also printed after the setpoint.
+    doc: >-
+      Unit sent with the speed, as defined by the output in the machine profile,
+      for example rpm or percent. It is also printed after the setpoint.
   initial:
     type: number
     default: 0
     min: 0
     max: 1000000
-    doc: Setpoint shown before the operator changes it. Keep it at 0 so a fresh panel can never start the spindle without a deliberate speed choice.
+    doc: >-
+      Setpoint shown before the operator changes it. Keep it at 0 so a fresh
+      panel can never start the spindle without a deliberate speed choice.
   max_speed:
     type: number
     default: 24000
     min: 1
     max: 1000000
-    doc: Highest setpoint the plus button can reach, in the chosen unit. Set it to the real limit of your spindle.
+    doc: >-
+      Highest setpoint the plus button can reach, in the chosen unit. Set it to
+      the real limit of your spindle.
   step:
     type: number
     default: 500
@@ -60,11 +73,18 @@ props:
     doc: Change of the setpoint per tap on minus or plus.
   speed_key:
     type: state_key
-    doc: State key that stores the setpoint as a number. Name it so a spindle gauge or a job screen can read the chosen speed; the default key is generated from the id.
+    doc: >-
+      State key that stores the setpoint as a number. Name it so a spindle gauge
+      or a job screen can read the chosen speed; the default key is generated
+      from the id.
   running:
     type: boolean
     bindable: true
-    doc: Whether the spindle is really running. Bind it to a machine value you trust, for example a comparison on a spindle output. When it is left out, the status line says the start was requested, because the panel cannot know.
+    doc: >-
+      Whether the spindle is really running. Bind it to a machine value you
+      trust, for example a comparison on a spindle output. When it is left out,
+      the status line says the start was requested, because the panel cannot
+      know.
   tone:
     type: enum
     default: accent
@@ -85,25 +105,35 @@ sizes:
       value_role: section
 events:
   start_requested:
-    doc: Raised after Confirm sent the speed request to the output. Attach your own actions, for example a sound.
+    doc: >-
+      Raised after Confirm sent the speed request to the output. Attach your own
+      actions, for example a sound.
   stopped:
     doc: Raised after Stop sent zero to the output.
   speed_changed:
-    doc: Raised after the operator changed the setpoint with minus or plus. Nothing was sent to the machine.
+    doc: >-
+      Raised after the operator changed the setpoint with minus or plus. Nothing
+      was sent to the machine.
 state:
   setpoint:
     scope: screen
     default: "{{initial}}"
     key: "{{speed_key|auto}}"
-    doc: The chosen speed as a number in the chosen unit. Set it from your own actions to preselect a speed; it is not sent until the operator confirms.
+    doc: >-
+      The chosen speed as a number in the chosen unit. Set it from your own
+      actions to preselect a speed; it is not sent until the operator confirms.
   pending:
     scope: screen
     default: ""
-    doc: Empty, or the direction (cw or ccw) the operator asked to start and has not confirmed yet.
+    doc: >-
+      Empty, or the direction (cw or ccw) the operator asked to start and has
+      not confirmed yet.
   commanded:
     scope: screen
     default: false
-    doc: True after a start request was sent and until Stop was sent. It is a record of the requests, not of the real spindle.
+    doc: >-
+      True after a start request was sent and until Stop was sent. It is a
+      record of the requests, not of the real spindle.
 parts:
   root:
     doc: The column that holds the header, the setpoint row and the action row.
@@ -136,10 +166,14 @@ parts:
     doc: The Confirm button that appears after Start and sends the speed.
     defaults: {foreground: on_accent, background: warning, text_role: "{{size_role}}"}
   start_reverse:
-    doc: The Start button for the reverse direction; it only exists when reverse_output_id is set.
+    doc: >-
+      The Start button for the reverse direction; it only exists when
+      reverse_output_id is set.
     defaults: {foreground: on_accent, background: "{{tone}}", text_role: "{{size_role}}"}
   confirm_reverse:
-    doc: The Confirm button for a pending reverse start; it sends the speed to the reverse output.
+    doc: >-
+      The Confirm button for a pending reverse start; it sends the speed to the
+      reverse output.
     defaults: {foreground: on_accent, background: warning, text_role: "{{size_role}}"}
   cancel:
     doc: The button that drops a pending start.
@@ -153,10 +187,16 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Tab moves between the buttons. Enter on Start shows Confirm; Enter on Confirm sends the speed. Enter on Stop sends zero immediately.
+  keyboard: >-
+    Tab moves between the buttons. Enter on Start shows Confirm; Enter on
+    Confirm sends the speed. Enter on Stop sends zero immediately.
 panels:
-  round: Put the panel in the safe square and use size small; four buttons in a row fit a 320 px chord. With a reverse output use two lines of buttons.
-  small: Use size small and leave the title short; the setpoint row keeps its minus and plus buttons at least 40 px wide.
+  round: >-
+    Put the panel in the safe square and use size small; four buttons in a row
+    fit a 320 px chord. With a reverse output use two lines of buttons.
+  small: >-
+    Use size small and leave the title short; the setpoint row keeps its minus
+    and plus buttons at least 40 px wide.
 expand:
   kind: container
   part: root
@@ -173,7 +213,9 @@ expand:
           part: status
           text: Stopped
           bindings:
-            text: "({{running}}) == true ? 'Running' : (({{running}}) == false ? 'Stopped' : ({{state.commanded}} ? 'Start requested' : 'Stopped'))"
+            text: >-
+              ({{running}}) == true ? 'Running' : (({{running}}) == false ?
+              'Stopped' : ({{state.commanded}} ? 'Start requested' : 'Stopped'))
     - kind: container
       part: setpoint_row
       layout: {direction: row, align: center, gap: 6}
@@ -294,7 +336,9 @@ expand:
               - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ""}
               - {emit: stopped}
 example:
-  caption: A one-way spindle at zero speed, and a reversible router spindle with a preset speed, a named key and a running flag bound to a machine value.
+  caption: >-
+    A one-way spindle at zero speed, and a reversible router spindle with a
+    preset speed, a named key and a running flag bound to a machine value.
   minimal:
     id: spindle
     kind: spindle_control

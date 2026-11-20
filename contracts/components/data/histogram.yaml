@@ -1,7 +1,10 @@
 kind: histogram
 title: Histogram
 category: data
-summary: Touching bars for counts per bin, such as how often a probe height or a temperature error fell into each range, from a literal list or a live state list.
+summary: >-
+  Touching bars for counts per bin, such as how often a probe height or a
+  temperature error fell into each range, from a literal list or a live state
+  list.
 description: >-
   A histogram shows how a quantity is distributed: the heights measured by a bed probe, the temperature error of the
   last minutes, the length of the last moves. The bins are equal ranges between x_start and x_end; you give the count
@@ -16,14 +19,22 @@ props:
   counts:
     type: list<number>
     max_items: 48
-    doc: Sample count of every bin, left to right. They seed the state key once; later changes come from writing the state key (series_key).
+    doc: >-
+      Sample count of every bin, left to right. They seed the state key once;
+      later changes come from writing the state key (series_key).
   series_key:
     type: state_key
-    doc: State key that holds the list of bin counts. Name it to write the counts from your own actions or plugins; the screen then owns the first value (put it into state_defaults) and counts is ignored. The default key is generated from the id and seeded from counts.
+    doc: >-
+      State key that holds the list of bin counts. Name it to write the counts
+      from your own actions or plugins; the screen then owns the first value
+      (put it into state_defaults) and counts is ignored. The default key is
+      generated from the id and seeded from counts.
   x_start:
     type: number
     default: 0
-    doc: Quantity value at the left edge of the first bin. It positions the marker and the range label.
+    doc: >-
+      Quantity value at the left edge of the first bin. It positions the marker
+      and the range label.
   x_end:
     type: number
     default: 100
@@ -31,16 +42,22 @@ props:
   max:
     type: number
     default: 10
-    doc: Count drawn at the top of the plot; the bottom is always zero. It must be above zero.
+    doc: >-
+      Count drawn at the top of the plot; the bottom is always zero. It must be
+      above zero.
   marker:
     type: number
-    doc: Quantity value where a dashed reference line is drawn, such as the target or the mean. Leave it out for no marker.
+    doc: >-
+      Quantity value where a dashed reference line is drawn, such as the target
+      or the mean. Leave it out for no marker.
   warn_at:
     type: number
     doc: Count from which a bin takes the warning color. Leave it out for no warning zone.
   error_at:
     type: number
-    doc: Count from which a bin takes the error color. It wins over warn_at. Leave it out for no error zone.
+    doc: >-
+      Count from which a bin takes the error color. It wins over warn_at. Leave
+      it out for no error zone.
   unit:
     type: text
     default: ""
@@ -59,7 +76,9 @@ props:
   show_values:
     type: boolean
     default: false
-    doc: Whether each bin carries its count on top. Use it with at most 12 bins on a small panel.
+    doc: >-
+      Whether each bin carries its count on top. Use it with at most 12 bins on
+      a small panel.
   show_range:
     type: boolean
     default: true
@@ -97,7 +116,9 @@ sizes:
       px: 96
       gap: 1
     large:
-      doc: 160 px high with a 2 px gap, for a dedicated chart area on desktop or a round panel.
+      doc: >-
+        160 px high with a 2 px gap, for a dedicated chart area on desktop or a
+        round panel.
       px: 160
       gap: 2
 state:
@@ -105,7 +126,9 @@ state:
     scope: screen
     key: "{{series_key|auto}}"
     default: "{{counts}}"
-    doc: The list of bin counts drawn as bars, left to right. Write it from your own actions or a plugin; replace the whole list to update the chart.
+    doc: >-
+      The list of bin counts drawn as bars, left to right. Write it from your
+      own actions or a plugin; replace the whole list to update the chart.
 parts:
   root:
     doc: The column that holds the plot and the range row.
@@ -144,8 +167,12 @@ a11y:
   role: img
   label_required: true
 panels:
-  round: Keep the histogram in the middle band of the circle with at most 16 bins and without count numbers; the rim cuts the outer bins of a wide plot.
-  small: Use size small with up to 16 bins and show_values off; keep the range numbers to a few characters.
+  round: >-
+    Keep the histogram in the middle band of the circle with at most 16 bins and
+    without count numbers; the rim cuts the outer bins of a wide plot.
+  small: >-
+    Use size small with up to 16 bins and show_values off; keep the range
+    numbers to a few characters.
 expand:
   kind: container
   part: root
@@ -164,56 +191,88 @@ expand:
           var: i
           items:
             - kind: rect
-              if: "=at({{state.series}}, i) < (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+              if: >-
+                =at({{state.series}}, i) < (({{warn_at}}) ?? 1000000000) &&
+                at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)
               x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
-              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1)"
+              y: >-
+                =h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) *
+                clamp(at({{state.series}}, i) / {{max}}, 0, 1)
               width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
-              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1))"
+              height: >-
+                =max(0, (h - 1 - ({{show_values}} ? 14 : 2)) *
+                clamp(at({{state.series}}, i) / {{max}}, 0, 1))
               fill: "part:bar"
               opacity: "{{variant_fill_opacity}}"
             - kind: rect
               when: "{{variant}} == 'outline'"
-              if: "=at({{state.series}}, i) < (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+              if: >-
+                =at({{state.series}}, i) < (({{warn_at}}) ?? 1000000000) &&
+                at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)
               x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
-              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1)"
+              y: >-
+                =h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) *
+                clamp(at({{state.series}}, i) / {{max}}, 0, 1)
               width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
-              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1))"
+              height: >-
+                =max(0, (h - 1 - ({{show_values}} ? 14 : 2)) *
+                clamp(at({{state.series}}, i) / {{max}}, 0, 1))
               fill: none
               stroke: "part:bar"
               stroke_width: "{{variant_stroke_width}}"
             - kind: rect
-              if: "=at({{state.series}}, i) >= (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+              if: >-
+                =at({{state.series}}, i) >= (({{warn_at}}) ?? 1000000000) &&
+                at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)
               x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
-              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1)"
+              y: >-
+                =h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) *
+                clamp(at({{state.series}}, i) / {{max}}, 0, 1)
               width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
-              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1))"
+              height: >-
+                =max(0, (h - 1 - ({{show_values}} ? 14 : 2)) *
+                clamp(at({{state.series}}, i) / {{max}}, 0, 1))
               fill: "part:warn_bar"
               opacity: "{{variant_fill_opacity}}"
             - kind: rect
               when: "{{variant}} == 'outline'"
-              if: "=at({{state.series}}, i) >= (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+              if: >-
+                =at({{state.series}}, i) >= (({{warn_at}}) ?? 1000000000) &&
+                at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)
               x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
-              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1)"
+              y: >-
+                =h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) *
+                clamp(at({{state.series}}, i) / {{max}}, 0, 1)
               width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
-              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1))"
+              height: >-
+                =max(0, (h - 1 - ({{show_values}} ? 14 : 2)) *
+                clamp(at({{state.series}}, i) / {{max}}, 0, 1))
               fill: none
               stroke: "part:warn_bar"
               stroke_width: "{{variant_stroke_width}}"
             - kind: rect
               if: "=at({{state.series}}, i) >= (({{error_at}}) ?? 1000000000)"
               x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
-              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1)"
+              y: >-
+                =h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) *
+                clamp(at({{state.series}}, i) / {{max}}, 0, 1)
               width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
-              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1))"
+              height: >-
+                =max(0, (h - 1 - ({{show_values}} ? 14 : 2)) *
+                clamp(at({{state.series}}, i) / {{max}}, 0, 1))
               fill: "part:error_bar"
               opacity: "{{variant_fill_opacity}}"
             - kind: rect
               when: "{{variant}} == 'outline'"
               if: "=at({{state.series}}, i) >= (({{error_at}}) ?? 1000000000)"
               x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
-              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1)"
+              y: >-
+                =h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) *
+                clamp(at({{state.series}}, i) / {{max}}, 0, 1)
               width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
-              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1))"
+              height: >-
+                =max(0, (h - 1 - ({{show_values}} ? 14 : 2)) *
+                clamp(at({{state.series}}, i) / {{max}}, 0, 1))
               fill: none
               stroke: "part:error_bar"
               stroke_width: "{{variant_stroke_width}}"
@@ -248,7 +307,9 @@ expand:
           bindings:
             text: "concat(fmt({{x_end}}, {{decimals}}), {{unit}})"
 example:
-  caption: A minimal histogram of eight fixed bin counts, and a bed probe histogram with a target marker, warning bins and count numbers.
+  caption: >-
+    A minimal histogram of eight fixed bin counts, and a bed probe histogram
+    with a target marker, warning bins and count numbers.
   minimal:
     id: spread
     kind: histogram

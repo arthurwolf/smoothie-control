@@ -36,7 +36,7 @@ JSON is strict UTF-8 with scalar Unicode, duplicate decoded key rejection, no tr
 
 ## Initialization and asynchronous envelopes
 
-Initialization contains `abi_version`, `instance_id`, `session_id`, pinned `package_revision`, `entry`, initial `payload`, effective `capabilities`, admitted `limits`, and `delivery_mode`. Host-set `locale`, `theme_id` and canonical `viewport` are null when the composition root has not supplied a context. Null is unknown metadata, not a fabricated display configuration.
+Initialization contains `abi_version`, `instance_id`, `session_id`, pinned `interface_id`, `entry`, initial `payload`, effective `capabilities`, admitted `limits`, and `delivery_mode`. Host-set `locale`, `theme_id` and canonical `viewport` are null when the composition root has not supplied a context. Null is unknown metadata, not a fabricated display configuration.
 
 Submit `{abi_version:1,request_id:0,operation,payload}`. Zero asks the host to allocate a local ID. Positive submitted IDs are invalid. A positive import return in 1…2,147,483,647 means local copy, validation and queue reservation, **not** external authorization or completed work. IDs increase within the session and are never reused. The composition FIFO may later deny the accepted request after checking current policy.
 

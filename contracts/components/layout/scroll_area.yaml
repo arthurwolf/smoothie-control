@@ -1,7 +1,9 @@
 kind: scroll_area
 title: Scroll area
 category: layout
-summary: A region that scrolls its content on one axis, with an optional fade that hints at more content.
+summary: >-
+  A region that scrolls its content on one axis, with an optional fade that
+  hints at more content.
 description: >-
   A scroll area gives content that may be longer than the screen a fixed window with touch or encoder scrolling.
   It fills the room its parent offers, lays its children out along the chosen axis and scrolls the excess instead of
@@ -56,11 +58,16 @@ props:
     doc: How much room the scroll area asks of its parent along the parent's main axis.
     values:
       fill:
-        doc: Takes all free space of the parent, so the window is as large as the room allows. The default.
+        doc: >-
+          Takes all free space of the parent, so the window is as large as the
+          room allows. The default.
         grow: 1
         basis: 0
       content:
-        doc: Is only as large as its content until the parent runs out of room, then it shrinks and scrolls. Use it for a short strip of chips or buttons.
+        doc: >-
+          Is only as large as its content until the parent runs out of room,
+          then it shrinks and scrolls. Use it for a short strip of chips or
+          buttons.
         grow: 0
         basis: auto
 slots:
@@ -72,17 +79,27 @@ parts:
     doc: The window that clips and scrolls its children.
     defaults: {background: transparent, border_width: 0}
   content:
-    doc: The inner column or row that keeps its full size inside the window, so the children are scrolled instead of squeezed.
+    doc: >-
+      The inner column or row that keeps its full size inside the window, so the
+      children are scrolled instead of squeezed.
   fade:
-    doc: The gradient at the trailing edge. Its background color is the surface the fade blends into.
+    doc: >-
+      The gradient at the trailing edge. Its background color is the surface the
+      fade blends into.
     defaults: {background: background}
 a11y:
   role: region
   label_required: true
-  keyboard: Up and Down, or the rotary encoder, scroll vertical areas; Left and Right scroll horizontal ones.
+  keyboard: >-
+    Up and Down, or the rotary encoder, scroll vertical areas; Left and Right
+    scroll horizontal ones.
 panels:
-  round: Content near the rim of the circle is clipped; keep padding at least 12 on a 466 px panel and leave fade on.
-  small: Show about one and a half rows so the operator sees that the area scrolls, and keep fade on.
+  round: >-
+    Content near the rim of the circle is clipped; keep padding at least 12 on a
+    466 px panel and leave fade on.
+  small: >-
+    Show about one and a half rows so the operator sees that the area scrolls,
+    and keep fade on.
 expand:
   kind: container
   part: root
@@ -112,7 +129,9 @@ expand:
       draw:
         - {kind: gradient_rect, x: 0, y: 0, width: 100, height: 100, from: transparent, to: "part:fade.background", direction: vertical}
 example:
-  caption: A vertical scrolling list of three labels, and a horizontal strip of chips without a fade.
+  caption: >-
+    A vertical scrolling list of three labels, and a horizontal strip of chips
+    without a fade.
   minimal:
     id: scroll
     kind: scroll_area

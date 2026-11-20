@@ -1,7 +1,9 @@
 kind: slide_to_confirm
 title: Slide to confirm
 category: input
-summary: A track whose handle must be dragged to the end, and then confirmed with a second tap, before a risky action runs.
+summary: >-
+  A track whose handle must be dragged to the end, and then confirmed with a
+  second tap, before a risky action runs.
 description: >-
   A slide to confirm control guards an action that must never run by accident, such as starting the spindle, running a
   program or homing with the tool in the material. The operator first drags the handle from the left end to the right end
@@ -27,7 +29,9 @@ props:
     type: string
     required: true
     max_length: 32
-    doc: Text on the track and accessible name of the control, for example "Slide to start spindle".
+    doc: >-
+      Text on the track and accessible name of the control, for example "Slide
+      to start spindle".
   confirm_label:
     type: string
     default: Confirm
@@ -43,16 +47,26 @@ props:
     default: 10000
     min: 0
     max: 600000
-    doc: Milliseconds the control stays armed without a tap on Confirm or Cancel before it disarms itself and the handle returns to the start. 0 turns the automatic disarm off. The timer runs on the panel clock and uses one timer slot of the screen under the key "<id>.arm".
+    doc: >-
+      Milliseconds the control stays armed without a tap on Confirm or Cancel
+      before it disarms itself and the handle returns to the start. 0 turns the
+      automatic disarm off. The timer runs on the panel clock and uses one timer
+      slot of the screen under the key "<id>.arm".
   bind:
     type: state_key
-    doc: State key that is true while the control is armed, that is, the handle reached the end and the Confirm key is shown. Name it to gate machine requests or to show the armed state elsewhere; the default key is generated from the id.
+    doc: >-
+      State key that is true while the control is armed, that is, the handle
+      reached the end and the Confirm key is shown. Name it to gate machine
+      requests or to show the armed state elsewhere; the default key is
+      generated from the id.
   threshold:
     type: integer
     default: 95
     min: 70
     max: 100
-    doc: How far, in percent of the track, the handle must be when the finger lifts to arm the control. Lower values are easier but less deliberate.
+    doc: >-
+      How far, in percent of the track, the handle must be when the finger lifts
+      to arm the control. Lower values are easier but less deliberate.
   tone:
     type: enum
     default: warning
@@ -62,7 +76,10 @@ props:
     type: boolean
     bindable: true
     default: false
-    doc: When true the track is greyed out and ignores touch, keys and the encoder, and the Cancel and Confirm keys are hidden. Bind it to the conditions that make the action safe, such as the machine being connected and idle.
+    doc: >-
+      When true the track is greyed out and ignores touch, keys and the encoder,
+      and the Cancel and Confirm keys are hidden. Bind it to the conditions that
+      make the action safe, such as the machine being connected and idle.
 variants:
   default: filled
   values:
@@ -87,29 +104,44 @@ sizes:
       role: title
 events:
   confirm:
-    doc: Raised when the operator taps the Confirm key after sliding to the end, or presses Enter on it. Run the action here. The bind key is still true while these actions run and is cleared afterwards.
+    doc: >-
+      Raised when the operator taps the Confirm key after sliding to the end, or
+      presses Enter on it. Run the action here. The bind key is still true while
+      these actions run and is cleared afterwards.
   cancel:
-    doc: Raised when the operator taps the Cancel key of an armed control. The control goes back to its resting state.
+    doc: >-
+      Raised when the operator taps the Cancel key of an armed control. The
+      control goes back to its resting state.
 state:
   armed:
     scope: screen
     default: false
     key: "{{bind|auto}}"
-    doc: True from the moment the handle reaches the end until the control is confirmed or cancelled. Set it to false from your own actions to disarm.
+    doc: >-
+      True from the moment the handle reaches the end until the control is
+      confirmed or cancelled. Set it to false from your own actions to disarm.
   pos:
     scope: screen
     default: 0
-    doc: Position of the handle in percent of the track, 0 to 100. It is 100 while armed. Do not set it.
+    doc: >-
+      Position of the handle in percent of the track, 0 to 100. It is 100 while
+      armed. Do not set it.
   grab:
     scope: screen
     default: 0
-    doc: 1 while a finger drags the handle, 0 otherwise. A touch that does not start on the handle is ignored. Do not set it.
+    doc: >-
+      1 while a finger drags the handle, 0 otherwise. A touch that does not
+      start on the handle is ignored. Do not set it.
 parts:
   root:
-    doc: The row that holds the track and, once armed, the two keys. It has no look of its own.
+    doc: >-
+      The row that holds the track and, once armed, the two keys. It has no look
+      of its own.
     defaults: {background: transparent}
   track:
-    doc: The canvas that receives the drag and the encoder, and draws the track, the handle and the label.
+    doc: >-
+      The canvas that receives the drag and the encoder, and draws the track,
+      the handle and the label.
   rail:
     doc: The resting track of the filled variant.
     defaults: {foreground: raised}
@@ -132,7 +164,9 @@ parts:
     doc: The frame drawn around the track while it has keyboard or encoder focus.
     defaults: {foreground: accent}
   keys:
-    doc: The row that holds the Cancel and Confirm keys after the slide. It has no look of its own.
+    doc: >-
+      The row that holds the Cancel and Confirm keys after the slide. It has no
+      look of its own.
     defaults: {background: transparent}
   cancel_key:
     doc: The key that abandons the armed control.
@@ -143,9 +177,14 @@ parts:
 a11y:
   role: slider
   label_from: label
-  keyboard: Focusable. Left and Right (or the rotary encoder) move the handle by ten percent; at the end the Cancel and Confirm keys appear and Enter or an encoder click presses the focused key.
+  keyboard: >-
+    Focusable. Left and Right (or the rotary encoder) move the handle by ten
+    percent; at the end the Cancel and Confirm keys appear and Enter or an
+    encoder click presses the focused key.
 panels:
-  round: Place the control in the middle band of the safe circle; the track stretches to the available width, so keep the label short.
+  round: >-
+    Place the control in the middle band of the safe circle; the track stretches
+    to the available width, so keep the label short.
   small: Use size medium or larger; the handle must be easy to grab with a finger.
 expand:
   kind: container
@@ -212,7 +251,10 @@ expand:
                 - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: false}
                 - {kind: set_state, scope: "{{state.pos.scope}}", key: "{{state.pos.key}}", value: 0}
 example:
-  caption: A plain slide control, and a large outlined error control that starts the spindle at 1000 rpm only after the slide and a tap on Confirm, and only while the machine is connected.
+  caption: >-
+    A plain slide control, and a large outlined error control that starts the
+    spindle at 1000 rpm only after the slide and a tap on Confirm, and only
+    while the machine is connected.
   minimal:
     id: start_job
     kind: slide_to_confirm

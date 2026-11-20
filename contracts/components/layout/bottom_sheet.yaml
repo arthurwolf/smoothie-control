@@ -1,7 +1,9 @@
 kind: bottom_sheet
 title: Bottom sheet
 category: layout
-summary: A panel that rises from the bottom edge over a dimmed screen, for actions within thumb reach.
+summary: >-
+  A panel that rises from the bottom edge over a dimmed screen, for actions
+  within thumb reach.
 description: >-
   A bottom sheet offers a short list of choices or a small control group close to the bottom of the screen, where
   the thumb rests on a handheld panel: share options, a list of presets, a few quick toggles. When open it dims the
@@ -13,14 +15,18 @@ props:
   title:
     type: text
     max_length: 40
-    doc: Optional title under the handle bar. Leave it out for a sheet that has only content.
+    doc: >-
+      Optional title under the handle bar. Leave it out for a sheet that has
+      only content.
   open:
     type: boolean
     default: false
     doc: Whether the sheet starts open. Later changes go through open_key.
   open_key:
     type: state_key
-    doc: State key that stores the open flag. Name it so a button elsewhere can set it to true with a set_state action.
+    doc: >-
+      State key that stores the open flag. Name it so a button elsewhere can set
+      it to true with a set_state action.
   dismiss_on_scrim:
     type: boolean
     default: true
@@ -28,10 +34,14 @@ props:
   closable:
     type: boolean
     default: false
-    doc: Whether the title row shows a close button. The scrim and your own actions can still close the sheet without it.
+    doc: >-
+      Whether the title row shows a close button. The scrim and your own actions
+      can still close the sheet without it.
 slots:
   children:
-    doc: The content of the sheet, placed below the title. It scrolls when it is taller than the sheet.
+    doc: >-
+      The content of the sheet, placed below the title. It scrolls when it is
+      taller than the sheet.
     max_items: 16
 events:
   close:
@@ -62,13 +72,19 @@ state:
     scope: screen
     default: "{{open}}"
     key: "{{open_key|auto}}"
-    doc: True while the sheet is shown. Set it to true to open the sheet and to false to close it.
+    doc: >-
+      True while the sheet is shown. Set it to true to open the sheet and to
+      false to close it.
 parts:
   root:
-    doc: The full-screen overlay that holds the scrim and the panel. It has no look of its own.
+    doc: >-
+      The full-screen overlay that holds the scrim and the panel. It has no look
+      of its own.
     defaults: {background: transparent}
   scrim:
-    doc: The dimmed area (black at 60 percent opacity in every theme) above the panel; it is a button that closes the sheet when dismiss_on_scrim is on.
+    doc: >-
+      The dimmed area (black at 60 percent opacity in every theme) above the
+      panel; it is a button that closes the sheet when dismiss_on_scrim is on.
     defaults: {background: "#00000099"}
   panel:
     doc: The rising surface that holds the handle, the title and the content.
@@ -80,7 +96,9 @@ parts:
   grab:
     doc: The row that centers the handle bar.
   handle:
-    doc: The small bar at the top that marks the sheet as a surface rising from the edge. It is decorative.
+    doc: >-
+      The small bar at the top that marks the sheet as a surface rising from the
+      edge. It is decorative.
     defaults: {background: border, radius: panel}
   header:
     doc: The row with the title and the close button.
@@ -97,8 +115,12 @@ a11y:
   label_from: title
   keyboard: Back or the close button closes the sheet; focus stays inside it while it is open.
 panels:
-  round: The sheet is limited to the safe square and keeps its height as a share of it; use size small or medium so the handle stays inside the circle.
-  small: Use size small for three or four buttons; the visible strip above keeps the context.
+  round: >-
+    The sheet is limited to the safe square and keeps its height as a share of
+    it; use size small or medium so the handle stays inside the circle.
+  small: >-
+    Use size small for three or four buttons; the visible strip above keeps the
+    context.
 expand:
   kind: container
   part: root
@@ -162,7 +184,9 @@ expand:
           children:
             - slot: children
 example:
-  caption: A minimal open bottom sheet, and a tonal large sheet with a named open key and a close button.
+  caption: >-
+    A minimal open bottom sheet, and a tonal large sheet with a named open key
+    and a close button.
   minimal:
     id: presets
     kind: bottom_sheet

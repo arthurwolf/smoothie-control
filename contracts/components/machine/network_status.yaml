@@ -20,13 +20,17 @@ props:
   link:
     type: string
     bindable: true
-    doc: Link state, one of connected, connecting, closing, disconnected or error. When it is not bound the panel reads machine.connection_state.
+    doc: >-
+      Link state, one of connected, connecting, closing, disconnected or error.
+      When it is not bound the panel reads machine.connection_state.
   address:
     type: string
     bindable: true
     default: ""
     max_length: 40
-    doc: Host name or address shown under the status, for example 192.168.1.20. Leave it empty to hide the line.
+    doc: >-
+      Host name or address shown under the status, for example 192.168.1.20.
+      Leave it empty to hide the line.
 sizes:
   default: medium
   values:
@@ -56,7 +60,9 @@ parts:
     doc: The filled lamp when something is wrong.
     defaults: {foreground: error}
   lamp_unknown:
-    doc: The hollow ring when the state is not known, so a missing report is never shown as fine.
+    doc: >-
+      The hollow ring when the state is not known, so a missing report is never
+      shown as fine.
     defaults: {foreground: muted}
   title:
     doc: The name of the indicator.
@@ -99,7 +105,15 @@ expand:
           part: status
           text: "--"
           bindings:
-            text: "(({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connected' ? 'Connected' : ((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connecting' ? 'Connecting' : ((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'closing' ? 'Closing' : ((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'disconnected' ? 'Disconnected' : ((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'error' ? 'Error' : 'Unknown'))))"
+            text: >-
+              (({{link}}) ?? (machine.connection_state ?? 'unknown')) ==
+              'connected' ? 'Connected' : ((({{link}}) ??
+              (machine.connection_state ?? 'unknown')) == 'connecting' ?
+              'Connecting' : ((({{link}}) ?? (machine.connection_state ??
+              'unknown')) == 'closing' ? 'Closing' : ((({{link}}) ??
+              (machine.connection_state ?? 'unknown')) == 'disconnected' ?
+              'Disconnected' : ((({{link}}) ?? (machine.connection_state ??
+              'unknown')) == 'error' ? 'Error' : 'Unknown'))))
     - kind: text
       part: detail
       text: ""
@@ -107,7 +121,9 @@ expand:
         text: "({{address}}) ?? ''"
         visible: "(({{address}}) ?? '') != ''"
 example:
-  caption: A network indicator that reads the machine connection, and a small one with an override and an address.
+  caption: >-
+    A network indicator that reads the machine connection, and a small one with
+    an override and an address.
   minimal:
     id: network
     kind: network_status

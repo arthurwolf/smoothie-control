@@ -1,7 +1,9 @@
 kind: console_log
 title: Console log
 category: machine
-summary: A scrolling monospace log of the machine's replies, with quick buttons that send read-only commands.
+summary: >-
+  A scrolling monospace log of the machine's replies, with quick buttons that
+  send read-only commands.
 description: >-
   A console log is the terminal window of a machine panel: the last lines the machine answered, in a monospace font, in
   a box that scrolls by finger or encoder. The log is one text prop whose lines are separated by line feeds; the
@@ -31,13 +33,19 @@ props:
     bindable: true
     default: ""
     max_length: 2000
-    doc: "The log text, the oldest line first and the newest last, lines separated by a line feed (write it as '\\n' inside an expression). Bind it to the text your host keeps. A line longer than the box is wrapped at the box edge. An empty text shows the placeholder."
+    doc: >-
+      The log text, the oldest line first and the newest last, lines separated
+      by a line feed (write it as '\n' inside an expression). Bind it to the
+      text your host keeps. A line longer than the box is wrapped at the box
+      edge. An empty text shows the placeholder.
   max_lines:
     type: integer
     default: 12
     min: 1
     max: 16
-    doc: Most lines shown. A longer text ends with three periods on the last shown line. Raise it for a tall box on a large panel.
+    doc: >-
+      Most lines shown. A longer text ends with three periods on the last shown
+      line. Raise it for a tall box on a large panel.
   height:
     type: number
     default: 120
@@ -47,7 +55,10 @@ props:
   commands:
     type: list<item>
     max_items: 4
-    doc: Quick buttons under the log. Each item needs key, text and value; text is the button label, value is the G-code line sent when it is tapped, and enabled false greys it out. Leave the list out for a read-only log.
+    doc: >-
+      Quick buttons under the log. Each item needs key, text and value; text is
+      the button label, value is the G-code line sent when it is tapped, and
+      enabled false greys it out. Leave the list out for a read-only log.
 sizes:
   default: medium
   values:
@@ -86,7 +97,9 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Tab reaches the log and the quick buttons; Up and Down or the encoder scroll the log; Enter on a quick button sends its line.
+  keyboard: >-
+    Tab reaches the log and the quick buttons; Up and Down or the encoder scroll
+    the log; Enter on a quick button sends its line.
 panels:
   round: Use size small, a height of about 100 and at most two quick buttons.
   small: Use size small; the log scrolls, so a short box is fine.
@@ -134,7 +147,9 @@ expand:
               - {kind: machine_request, intent: {kind: console_command, text: {expr: "{{c.value}}"}}}
               - {emit: command_sent}
 example:
-  caption: An empty read-only log, and a small log with text and two read-only quick commands.
+  caption: >-
+    An empty read-only log, and a small log with text and two read-only quick
+    commands.
   minimal:
     id: console
     kind: console_log

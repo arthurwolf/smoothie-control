@@ -1,7 +1,9 @@
 kind: endstop_status
 title: Endstop status
 category: machine
-summary: A compact grid of lamps that show which X, Y and Z limit switches are triggered, open or unknown.
+summary: >-
+  A compact grid of lamps that show which X, Y and Z limit switches are
+  triggered, open or unknown.
 description: >-
   An endstop status panel is the limit switch readout of a CNC or printer panel, like the endstop line of M119 or the
   pin states of a Candle or UGS window. It shows one lamp per switch, X min to Z max: a lit lamp for a triggered
@@ -20,31 +22,51 @@ props:
   show_max:
     type: boolean
     default: true
-    doc: Whether the max switches are shown on the second row. Set it to false for machines that only have min switches; the second row then stays empty.
+    doc: >-
+      Whether the max switches are shown on the second row. Set it to false for
+      machines that only have min switches; the second row then stays empty.
   x_min:
     type: string
     bindable: true
-    doc: State of the X min switch, one of triggered, open or unknown. When it is not bound the panel reads machine.endstops.X_min and then machine.endstops.X, and shows unknown if the machine reports neither.
+    doc: >-
+      State of the X min switch, one of triggered, open or unknown. When it is
+      not bound the panel reads machine.endstops.X_min and then
+      machine.endstops.X, and shows unknown if the machine reports neither.
   x_max:
     type: string
     bindable: true
-    doc: State of the X max switch, one of triggered, open or unknown. When it is not bound the panel reads machine.endstops.X_max, and shows unknown if the machine reports neither.
+    doc: >-
+      State of the X max switch, one of triggered, open or unknown. When it is
+      not bound the panel reads machine.endstops.X_max, and shows unknown if the
+      machine reports neither.
   y_min:
     type: string
     bindable: true
-    doc: State of the Y min switch, one of triggered, open or unknown. When it is not bound the panel reads machine.endstops.Y_min and then machine.endstops.Y, and shows unknown if the machine reports neither.
+    doc: >-
+      State of the Y min switch, one of triggered, open or unknown. When it is
+      not bound the panel reads machine.endstops.Y_min and then
+      machine.endstops.Y, and shows unknown if the machine reports neither.
   y_max:
     type: string
     bindable: true
-    doc: State of the Y max switch, one of triggered, open or unknown. When it is not bound the panel reads machine.endstops.Y_max, and shows unknown if the machine reports neither.
+    doc: >-
+      State of the Y max switch, one of triggered, open or unknown. When it is
+      not bound the panel reads machine.endstops.Y_max, and shows unknown if the
+      machine reports neither.
   z_min:
     type: string
     bindable: true
-    doc: State of the Z min switch, one of triggered, open or unknown. When it is not bound the panel reads machine.endstops.Z_min and then machine.endstops.Z, and shows unknown if the machine reports neither.
+    doc: >-
+      State of the Z min switch, one of triggered, open or unknown. When it is
+      not bound the panel reads machine.endstops.Z_min and then
+      machine.endstops.Z, and shows unknown if the machine reports neither.
   z_max:
     type: string
     bindable: true
-    doc: State of the Z max switch, one of triggered, open or unknown. When it is not bound the panel reads machine.endstops.Z_max, and shows unknown if the machine reports neither.
+    doc: >-
+      State of the Z max switch, one of triggered, open or unknown. When it is
+      not bound the panel reads machine.endstops.Z_max, and shows unknown if the
+      machine reports neither.
 sizes:
   default: medium
   values:
@@ -81,7 +103,9 @@ a11y:
   role: group
   label_from: label
 panels:
-  round: Use size small; keep the lamps inside the safe square by giving the panel a narrow column.
+  round: >-
+    Use size small; keep the lamps inside the safe square by giving the panel a
+    narrow column.
   small: Use size small and show_max false when the machine has only min switches.
 expand:
   kind: container
@@ -121,7 +145,9 @@ expand:
         - {kind: ring, if: "=(({{z_max}}) ?? (machine.endstops.Z_max ?? 'unknown')) != 'triggered' && (({{z_max}}) ?? (machine.endstops.Z_max ?? 'unknown')) != 'open'", x: "=w * 2 / 3 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", thickness: 2, color: "part:unknown", when: "{{show_max}} == true"}
         - {kind: text, x: "=w * 2 / 3 + {{size_px}} / 2 + {{size_px}} * 0.5", y: "=1 * {{size_px}} + {{size_px}} / 2", text: "Z max", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:label", when: "{{show_max}} == true"}
 example:
-  caption: An endstop panel that reads the machine report, and a small one with the max switches hidden and X forced to triggered from a session value.
+  caption: >-
+    An endstop panel that reads the machine report, and a small one with the max
+    switches hidden and X forced to triggered from a session value.
   minimal:
     id: endstops
     kind: endstop_status

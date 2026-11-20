@@ -1,7 +1,9 @@
 kind: home_buttons
 title: Home buttons
 category: machine
-summary: A row of Home All, Home X, Home Y and Home Z buttons with a confirmation step and a dot showing which axes are homed.
+summary: >-
+  A row of Home All, Home X, Home Y and Home Z buttons with a confirmation step
+  and a dot showing which axes are homed.
 description: >-
   Home buttons start the homing cycle of the whole machine or of a single axis. Homing drives the axes into their
   endstops, which can crash a tool into a clamp or a part, so every button works in two steps: the first press only arms
@@ -23,20 +25,28 @@ props:
     type: string
     default: x
     max_length: 8
-    doc: Identifier of the first axis in the machine profile. The default Smoothieware profile uses x. It names the axis in the home request.
+    doc: >-
+      Identifier of the first axis in the machine profile. The default
+      Smoothieware profile uses x. It names the axis in the home request.
   axis_y:
     type: string
     default: y
     max_length: 8
-    doc: Identifier of the second axis in the machine profile. The default Smoothieware profile uses y.
+    doc: >-
+      Identifier of the second axis in the machine profile. The default
+      Smoothieware profile uses y.
   axis_z:
     type: string
     default: z
     max_length: 8
-    doc: Identifier of the third axis in the machine profile. The default Smoothieware profile uses z.
+    doc: >-
+      Identifier of the third axis in the machine profile. The default
+      Smoothieware profile uses z.
   armed_key:
     type: state_key
-    doc: State key that holds the armed target. Name it when an action elsewhere should read or clear it; the default key is generated from the id.
+    doc: >-
+      State key that holds the armed target. Name it when an action elsewhere
+      should read or clear it; the default key is generated from the id.
   show_all:
     type: boolean
     default: true
@@ -44,7 +54,9 @@ props:
   show_x:
     type: boolean
     default: true
-    doc: Whether the Home X button is shown. Turn it off for a machine without a homing switch on that axis.
+    doc: >-
+      Whether the Home X button is shown. Turn it off for a machine without a
+      homing switch on that axis.
   show_y:
     type: boolean
     default: true
@@ -101,15 +113,22 @@ sizes:
       role: button
 events:
   home:
-    doc: Raised when a Confirm button was pressed and its home request was sent. The armed state is cleared right after, so read it in the actions of arm if you need the target.
+    doc: >-
+      Raised when a Confirm button was pressed and its home request was sent.
+      The armed state is cleared right after, so read it in the actions of arm
+      if you need the target.
   arm:
-    doc: Raised when a home button was pressed and waits for confirmation. Attach a click or warning sound.
+    doc: >-
+      Raised when a home button was pressed and waits for confirmation. Attach a
+      click or warning sound.
 state:
   armed:
     scope: screen
     default: ""
     key: "{{armed_key|auto}}"
-    doc: Name of the target that waits for confirmation, one of all, x, y or z, or empty when nothing is armed.
+    doc: >-
+      Name of the target that waits for confirmation, one of all, x, y or z, or
+      empty when nothing is armed.
 parts:
   root:
     doc: The container that holds the button row and the confirmation row.
@@ -163,9 +182,13 @@ parts:
 a11y:
   role: group
   label_required: true
-  keyboard: Tab or the encoder moves between the buttons; Enter or Select presses the focused button.
+  keyboard: >-
+    Tab or the encoder moves between the buttons; Enter or Select presses the
+    focused button.
 panels:
-  round: Use orientation vertical with at most three buttons in the safe square, for example only Home All and Home Z.
+  round: >-
+    Use orientation vertical with at most three buttons in the safe square, for
+    example only Home All and Home Z.
   small: Use size small; the four buttons then fit one row of a 320 px panel.
 expand:
   kind: container
@@ -183,7 +206,9 @@ expand:
           text: Home All
           a11y: {label: Home all axes}
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle'
           events:
             activate:
               - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: "all"}
@@ -194,9 +219,13 @@ expand:
           text: Home X
           a11y: {label: Home X}
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle'
           bindings:
-            text: "concat('Home X', ({{show_status}} == true && (machine.homed.x ?? 'unknown') == 'known_homed') ? ' ●' : '')"
+            text: >-
+              concat('Home X', ({{show_status}} == true && (machine.homed.x ??
+              'unknown') == 'known_homed') ? ' ●' : '')
           events:
             activate:
               - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: "x"}
@@ -207,9 +236,13 @@ expand:
           text: Home Y
           a11y: {label: Home Y}
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle'
           bindings:
-            text: "concat('Home Y', ({{show_status}} == true && (machine.homed.y ?? 'unknown') == 'known_homed') ? ' ●' : '')"
+            text: >-
+              concat('Home Y', ({{show_status}} == true && (machine.homed.y ??
+              'unknown') == 'known_homed') ? ' ●' : '')
           events:
             activate:
               - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: "y"}
@@ -220,9 +253,13 @@ expand:
           text: Home Z
           a11y: {label: Home Z}
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle'
           bindings:
-            text: "concat('Home Z', ({{show_status}} == true && (machine.homed.z ?? 'unknown') == 'known_homed') ? ' ●' : '')"
+            text: >-
+              concat('Home Z', ({{show_status}} == true && (machine.homed.z ??
+              'unknown') == 'known_homed') ? ' ●' : '')
           events:
             activate:
               - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: "z"}
@@ -238,7 +275,9 @@ expand:
           text: Confirm all
           a11y: {label: Confirm homing all axes}
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle'
           bindings:
             visible: "{{state.armed}} == 'all'"
           events:
@@ -251,7 +290,9 @@ expand:
           text: Confirm X
           a11y: {label: Confirm homing the first axis}
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle'
           bindings:
             visible: "{{state.armed}} == 'x'"
           events:
@@ -264,7 +305,9 @@ expand:
           text: Confirm Y
           a11y: {label: Confirm homing the second axis}
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle'
           bindings:
             visible: "{{state.armed}} == 'y'"
           events:
@@ -277,7 +320,9 @@ expand:
           text: Confirm Z
           a11y: {label: Confirm homing the third axis}
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle'
           bindings:
             visible: "{{state.armed}} == 'z'"
           events:
@@ -294,7 +339,9 @@ expand:
             activate:
               - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
 example:
-  caption: The default Home All, X, Y and Z row, and a vertical strip with Home All and Home Z for a machine with named axes.
+  caption: >-
+    The default Home All, X, Y and Z row, and a vertical strip with Home All and
+    Home Z for a machine with named axes.
   minimal:
     id: homing
     kind: home_buttons

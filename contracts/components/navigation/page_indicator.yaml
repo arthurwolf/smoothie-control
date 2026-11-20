@@ -1,7 +1,9 @@
 kind: page_indicator
 title: Page indicator
 category: navigation
-summary: A row or column of small dots, or pills, that shows which of several pages is current.
+summary: >-
+  A row or column of small dots, or pills, that shows which of several pages is
+  current.
 description: >-
   A page indicator is the small row of dots under a swipeable or stepped area that tells the operator how many pages
   there are and which one is showing. It is a pure display: bind current to the position of a carousel, a wizard, a
@@ -18,14 +20,19 @@ props:
     required: true
     min: 1
     max: 24
-    doc: Number of pages, one dot each. Bindable to a state value when the number of pages can change.
+    doc: >-
+      Number of pages, one dot each. Bindable to a state value when the number
+      of pages can change.
   current:
     type: integer
     bindable: true
     default: 0
     min: 0
     max: 23
-    doc: Zero-based number of the current page. Bindable to the state key of the control that changes pages; a value beyond the last page marks the last page.
+    doc: >-
+      Zero-based number of the current page. Bindable to the state key of the
+      control that changes pages; a value beyond the last page marks the last
+      page.
   orientation:
     type: enum
     default: horizontal
@@ -43,9 +50,13 @@ variants:
   default: dots
   values:
     dots:
-      doc: One circle per page; the current page is slightly larger and in the accent color. The default.
+      doc: >-
+        One circle per page; the current page is slightly larger and in the
+        accent color. The default.
     pills:
-      doc: Small round markers with the current page drawn as a longer pill; reads well at a distance.
+      doc: >-
+        Small round markers with the current page drawn as a longer pill; reads
+        well at a distance.
 sizes:
   default: medium
   values:
@@ -77,7 +88,9 @@ a11y:
   role: img
   label_required: true
 panels:
-  round: Place it inside the safe square, for example under the content; avoid the bottom rim where the dots would be clipped.
+  round: >-
+    Place it inside the safe square, for example under the content; avoid the
+    bottom rim where the dots would be clipped.
   small: Use size small and at most eight pages; beyond that use a compact pagination.
 expand:
   kind: canvas
@@ -93,7 +106,9 @@ expand:
         - {kind: rounded_rect, when: "{{variant}} == 'pills'", if: "=i != clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1)", x: "=(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5 : 0) : w / 2 - {{size_d}} / 2)", y: "=(({{orientation_h}}) ? h / 2 - {{size_d}} / 2 : h / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5 : 0))", width: "=(({{orientation_h}}) ? {{size_d}} : {{size_d}})", height: "=(({{orientation_h}}) ? {{size_d}} : {{size_d}})", radius: "={{size_d}} / 2", color: "part:dot"}
         - {kind: rounded_rect, when: "{{variant}} == 'pills'", if: "=i == clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1)", x: "=(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5 : 0) : w / 2 - {{size_d}} / 2)", y: "=(({{orientation_h}}) ? h / 2 - {{size_d}} / 2 : h / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5 : 0))", width: "=(({{orientation_h}}) ? {{size_d}} * 2.5 : {{size_d}})", height: "=(({{orientation_h}}) ? {{size_d}} : {{size_d}} * 2.5)", radius: "={{size_d}} / 2", color: "part:dot_current"}
 example:
-  caption: A minimal five-dot indicator, and a vertical pill indicator on the fourth of seven pages.
+  caption: >-
+    A minimal five-dot indicator, and a vertical pill indicator on the fourth of
+    seven pages.
   minimal:
     id: dots
     kind: page_indicator

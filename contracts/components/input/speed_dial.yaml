@@ -1,7 +1,9 @@
 kind: speed_dial
 title: Speed dial
 category: input
-summary: A floating button in a corner that expands into a column or row of small action buttons, each with an icon and an optional label.
+summary: >-
+  A floating button in a corner that expands into a column or row of small
+  action buttons, each with an icon and an optional label.
 description: >-
   A speed dial gathers a handful of related quick actions behind the one floating button of a screen, such as "Add
   probe point", "Add macro" and "Add note". Tapping the main button expands the actions next to it, away from the
@@ -23,33 +25,49 @@ props:
   icon:
     type: icon
     required: true
-    doc: Package-relative path of the icon shown on the main button while the dial is closed, for example icons/tools.png.
+    doc: >-
+      Package-relative path of the icon shown on the main button while the dial
+      is closed, for example icons/tools.png.
   close_icon:
     type: icon
     default: icons/x.png
-    doc: Package-relative path of the icon shown on the main button while the dial is open. The default is the cross.
+    doc: >-
+      Package-relative path of the icon shown on the main button while the dial
+      is open. The default is the cross.
   items:
     type: list<item>
     required: true
     max_items: 6
-    doc: The actions, in screen order. Each item needs key, text and icon; text is the label and the accessible name. enabled false greys that action out. Keys must be unique.
+    doc: >-
+      The actions, in screen order. Each item needs key, text and icon; text is
+      the label and the accessible name. enabled false greys that action out.
+      Keys must be unique.
   bind:
     type: state_key
-    doc: State key that stores the key of the action picked last as text. Name it so your select actions can read which action was picked; the default key is generated from the id.
+    doc: >-
+      State key that stores the key of the action picked last as text. Name it
+      so your select actions can read which action was picked; the default key
+      is generated from the id.
   open:
     type: boolean
     default: false
     doc: Whether the dial starts expanded. Later changes go through open_key.
   open_key:
     type: state_key
-    doc: State key that stores the open flag. Name it so a button elsewhere can open or fold the dial with a set_state action.
+    doc: >-
+      State key that stores the open flag. Name it so a button elsewhere can
+      open or fold the dial with a set_state action.
   direction:
     type: enum
     default: up
-    doc: The side of the main button on which the actions appear. Choose the direction that points into the screen from the corner.
+    doc: >-
+      The side of the main button on which the actions appear. Choose the
+      direction that points into the screen from the corner.
     values:
       up:
-        doc: A column above the main button, with labels beside the small buttons. The default; use it with the bottom corners.
+        doc: >-
+          A column above the main button, with labels beside the small buttons.
+          The default; use it with the bottom corners.
         axis: column
         lead: true
         labels: true
@@ -64,7 +82,9 @@ props:
         lead: true
         labels: false
       end:
-        doc: A row to the right of the main button, without labels; use it with the start corners.
+        doc: >-
+          A row to the right of the main button, without labels; use it with the
+          start corners.
         axis: row
         lead: false
         labels: false
@@ -107,11 +127,15 @@ props:
   show_labels:
     type: boolean
     default: true
-    doc: Whether the text of each action is printed beside its small button. It has no effect in the row directions start and end.
+    doc: >-
+      Whether the text of each action is printed beside its small button. It has
+      no effect in the row directions start and end.
   close_on_select:
     type: boolean
     default: true
-    doc: Whether picking an action folds the dial back. Turn it off for actions that are often used in a row.
+    doc: >-
+      Whether picking an action folds the dial back. Turn it off for actions
+      that are often used in a row.
   tone:
     type: enum
     default: accent
@@ -133,7 +157,9 @@ props:
     type: boolean
     bindable: true
     default: false
-    doc: When true the main button is busy, ignores input and shows an ellipsis instead of the icon.
+    doc: >-
+      When true the main button is busy, ignores input and shows an ellipsis
+      instead of the icon.
   disabled:
     type: boolean
     bindable: true
@@ -162,47 +188,68 @@ sizes:
       inset: 8
       role: label
     large:
-      doc: 72 px main button with 48 px action buttons; for wide panels where the dial is the point of the screen.
+      doc: >-
+        72 px main button with 48 px action buttons; for wide panels where the
+        dial is the point of the screen.
       px: 72
       mini: 48
       inset: 12
       role: body
 events:
   select:
-    doc: Raised after the operator picked an action. Read its key from the bind key; the dial is already folded unless close_on_select is off.
+    doc: >-
+      Raised after the operator picked an action. Read its key from the bind
+      key; the dial is already folded unless close_on_select is off.
   open:
     doc: Raised when the main button expands the dial.
   close:
-    doc: Raised when the dial folds, whether an action was picked or the main button was tapped.
+    doc: >-
+      Raised when the dial folds, whether an action was picked or the main
+      button was tapped.
 state:
   chosen:
     scope: screen
     default: ""
     key: "{{bind|auto}}"
-    doc: Key of the action picked last, or an empty text before the first pick. Read it from your actions in the select event to learn which action was picked.
+    doc: >-
+      Key of the action picked last, or an empty text before the first pick.
+      Read it from your actions in the select event to learn which action was
+      picked.
   open:
     scope: screen
     default: "{{open}}"
     key: "{{open_key|auto}}"
-    doc: True while the actions are shown. Set it to true to expand the dial and to false to fold it.
+    doc: >-
+      True while the actions are shown. Set it to true to expand the dial and to
+      false to fold it.
 parts:
   root:
-    doc: The invisible full-size frame that places the dial in its corner. It has no look and does not receive touches.
+    doc: >-
+      The invisible full-size frame that places the dial in its corner. It has
+      no look and does not receive touches.
     defaults: {background: transparent}
   stack:
-    doc: The column or row that holds the actions and the main button. It has no look of its own.
+    doc: >-
+      The column or row that holds the actions and the main button. It has no
+      look of its own.
     defaults: {background: transparent}
   lead_tray:
-    doc: The group of actions drawn before the main button (directions up and start). It has no look of its own.
+    doc: >-
+      The group of actions drawn before the main button (directions up and
+      start). It has no look of its own.
     defaults: {background: transparent}
   lead_row:
-    doc: The cell of one action in lead_tray, with room around the button so it lines up with the main button. It has no look of its own.
+    doc: >-
+      The cell of one action in lead_tray, with room around the button so it
+      lines up with the main button. It has no look of its own.
     defaults: {background: transparent}
   lead_label:
     doc: The text of an action printed before its small button in lead_tray.
     defaults: {background: raised, foreground: foreground, radius: control, text_role: "{{size_role}}"}
   lead_label_end:
-    doc: The text of an action printed after its small button in lead_tray (corners at the start side).
+    doc: >-
+      The text of an action printed after its small button in lead_tray (corners
+      at the start side).
     defaults: {background: raised, foreground: foreground, radius: control, text_role: "{{size_role}}"}
   lead_mini:
     doc: The round small button of an action in lead_tray.
@@ -214,13 +261,17 @@ parts:
       filled: {background: "{{tone_color}}", foreground: on_accent}
       tonal: {background: raised, foreground: "{{tone_color}}"}
   main_close:
-    doc: The round main button while the dial is open; it shows the close icon and folds the dial.
+    doc: >-
+      The round main button while the dial is open; it shows the close icon and
+      folds the dial.
     defaults: {background: "{{tone_color}}", foreground: on_accent, radius: control, border_width: 0, text_role: button}
     variants:
       filled: {background: "{{tone_color}}", foreground: on_accent}
       tonal: {background: raised, foreground: "{{tone_color}}"}
   trail_tray:
-    doc: The group of actions drawn after the main button (directions down and end). It has no look of its own.
+    doc: >-
+      The group of actions drawn after the main button (directions down and
+      end). It has no look of its own.
     defaults: {background: transparent}
   trail_row:
     doc: The cell of one action in trail_tray. It has no look of its own.
@@ -229,7 +280,9 @@ parts:
     doc: The text of an action printed before its small button in trail_tray.
     defaults: {background: raised, foreground: foreground, radius: control, text_role: "{{size_role}}"}
   trail_label_end:
-    doc: The text of an action printed after its small button in trail_tray (corners at the start side).
+    doc: >-
+      The text of an action printed after its small button in trail_tray
+      (corners at the start side).
     defaults: {background: raised, foreground: foreground, radius: control, text_role: "{{size_role}}"}
   trail_mini:
     doc: The round small button of an action in trail_tray.
@@ -237,10 +290,18 @@ parts:
 a11y:
   role: menu
   label_from: label
-  keyboard: The main button and every action are focusable. Enter, Select or an encoder click expands the dial and runs the focused action; the main button closes it again.
+  keyboard: >-
+    The main button and every action are focusable. Enter, Select or an encoder
+    click expands the dial and runs the focused action; the main button closes
+    it again.
 panels:
-  round: Use corner bottom_center with direction up and at most four actions, so the column stays inside the safe circle.
-  small: Use size small with up to four actions and labels off, or direction start with a row of icons; an open column of six medium buttons is about 280 px high.
+  round: >-
+    Use corner bottom_center with direction up and at most four actions, so the
+    column stays inside the safe circle.
+  small: >-
+    Use size small with up to four actions and labels off, or direction start
+    with a row of icons; an open column of six medium buttons is about 280 px
+    high.
 expand:
   kind: container
   part: root
@@ -273,7 +334,9 @@ expand:
               children:
                 - kind: text
                   part: lead_label
-                  if: "{{show_labels}} == true && {{direction_labels}} == true && {{corner_label_first}} == true"
+                  if: >-
+                    {{show_labels}} == true && {{direction_labels}} == true &&
+                    {{corner_label_first}} == true
                   text: "{{opt.text}}"
                   layout: {shrink: 0}
                 - kind: button
@@ -291,7 +354,9 @@ expand:
                       - {emit: close, if: "{{close_on_select}} == true"}
                 - kind: text
                   part: lead_label_end
-                  if: "{{show_labels}} == true && {{direction_labels}} == true && {{corner_label_first}} == false"
+                  if: >-
+                    {{show_labels}} == true && {{direction_labels}} == true &&
+                    {{corner_label_first}} == false
                   text: "{{opt.text}}"
                   layout: {shrink: 0}
         - kind: button
@@ -334,7 +399,9 @@ expand:
               children:
                 - kind: text
                   part: trail_label
-                  if: "{{show_labels}} == true && {{direction_labels}} == true && {{corner_label_first}} == true"
+                  if: >-
+                    {{show_labels}} == true && {{direction_labels}} == true &&
+                    {{corner_label_first}} == true
                   text: "{{opt.text}}"
                   layout: {shrink: 0}
                 - kind: button
@@ -352,11 +419,16 @@ expand:
                       - {emit: close, if: "{{close_on_select}} == true"}
                 - kind: text
                   part: trail_label_end
-                  if: "{{show_labels}} == true && {{direction_labels}} == true && {{corner_label_first}} == false"
+                  if: >-
+                    {{show_labels}} == true && {{direction_labels}} == true &&
+                    {{corner_label_first}} == false
                   text: "{{opt.text}}"
                   layout: {shrink: 0}
 example:
-  caption: A plain speed dial with two actions in the bottom right corner, and an open large dial at the bottom left that expands to the right as a row of icons and follows a connection flag.
+  caption: >-
+    A plain speed dial with two actions in the bottom right corner, and an open
+    large dial at the bottom left that expands to the right as a row of icons
+    and follows a connection flag.
   minimal:
     id: add_menu
     kind: speed_dial

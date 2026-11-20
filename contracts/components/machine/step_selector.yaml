@@ -1,7 +1,9 @@
 kind: step_selector
 title: Step selector
 category: machine
-summary: A row of step-size buttons that stores the jog distance or increment the operator picked.
+summary: >-
+  A row of step-size buttons that stores the jog distance or increment the
+  operator picked.
 description: >-
   A step selector is the "how far" half of a jog panel: a row of buttons such as 0.1, 1 and 10 where exactly one is
   current. The current value is stored under a state key, so the jog widgets of the same screen (axis_pad,
@@ -15,18 +17,30 @@ props:
     type: list<number>
     default: [0.1, 1, 10]
     max_items: 6
-    doc: The selectable step sizes, smallest first. They are shown as typed (0.1, 1, 10) and stored as numbers in the unit of the machine profile, usually millimetres. Keep the list to what the panel can show in one row; the default 0.1, 1 and 10 is the conservative set.
+    doc: >-
+      The selectable step sizes, smallest first. They are shown as typed (0.1,
+      1, 10) and stored as numbers in the unit of the machine profile, usually
+      millimetres. Keep the list to what the panel can show in one row; the
+      default 0.1, 1 and 10 is the conservative set.
   initial:
     type: number
     default: 1
-    doc: Step that is current before the operator taps anything. It also applies when you share a step_key that has no value yet. It should be one of the entries of steps.
+    doc: >-
+      Step that is current before the operator taps anything. It also applies
+      when you share a step_key that has no value yet. It should be one of the
+      entries of steps.
   step_key:
     type: state_key
-    doc: State key that stores the current step as a number. Give the same key to every jog widget that should follow this selector; the default key is generated from the id and is only useful for this selector's own events.
+    doc: >-
+      State key that stores the current step as a number. Give the same key to
+      every jog widget that should follow this selector; the default key is
+      generated from the id and is only useful for this selector's own events.
   unit:
     type: enum
     default: none
-    doc: Unit printed after the number on every button. It is purely visual; the stored value is always the bare number. Leave it out on narrow panels.
+    doc: >-
+      Unit printed after the number on every button. It is purely visual; the
+      stored value is always the bare number. Leave it out on narrow panels.
     values:
       none:
         doc: No unit label. The default.
@@ -69,13 +83,18 @@ sizes:
       role: button
 events:
   change:
-    doc: Raised after the operator picked a step and the step was stored. Attach your own actions, for example a sound; the widgets that read the same key follow on their own.
+    doc: >-
+      Raised after the operator picked a step and the step was stored. Attach
+      your own actions, for example a sound; the widgets that read the same key
+      follow on their own.
 state:
   step:
     scope: screen
     default: "{{initial}}"
     key: "{{step_key|auto}}"
-    doc: The current step as a number. The key is seeded with initial, also when you name step_key yourself; a value in your screen's state_defaults wins.
+    doc: >-
+      The current step as a number. The key is seeded with initial, also when
+      you name step_key yourself; a value in your screen's state_defaults wins.
 parts:
   root:
     doc: The strip that holds all step cells.
@@ -87,7 +106,9 @@ parts:
   cell:
     doc: One step cell; it holds the marker and the button.
   marker:
-    doc: The bar under the current step. It floats over the cell, so it never shifts the button.
+    doc: >-
+      The bar under the current step. It floats over the cell, so it never
+      shifts the button.
     defaults: {background: "{{tone}}", radius: none}
   step:
     doc: The button of one step. Its text is the step as typed.
@@ -97,8 +118,12 @@ a11y:
   label_required: true
   keyboard: Left and Right move between steps; Enter or Select makes the focused step current.
 panels:
-  round: Keep the list to four steps or fewer and place the row inside the safe square, away from the rim.
-  small: Use size small with three steps; a fourth step needs size small and a panel at least 320 px wide.
+  round: >-
+    Keep the list to four steps or fewer and place the row inside the safe
+    square, away from the rim.
+  small: >-
+    Use size small with three steps; a fourth step needs size small and a panel
+    at least 320 px wide.
 expand:
   kind: container
   part: root
@@ -123,7 +148,9 @@ expand:
               - {kind: set_state, scope: "{{state.step.scope}}", key: "{{state.step.key}}", value: "{{s}}"}
               - {emit: change}
 example:
-  caption: The default 0.1, 1, 10 selector, and a four-step selector with a shared key that a jog widget reads.
+  caption: >-
+    The default 0.1, 1, 10 selector, and a four-step selector with a shared key
+    that a jog widget reads.
   minimal:
     id: jog_step
     kind: step_selector

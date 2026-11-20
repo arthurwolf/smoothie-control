@@ -1,7 +1,9 @@
 kind: jog_cluster
 title: Jog cluster
 category: machine
-summary: A compact cross of plain jog buttons for X and Y, a Z pair and a Home hub, all following one shared step selector.
+summary: >-
+  A compact cross of plain jog buttons for X and Y, a Z pair and a Home hub, all
+  following one shared step selector.
 description: >-
   A jog cluster is the button version of a jog panel for panels without pointer precision or with only a five-way
   keypad or an encoder: every direction is an ordinary button, so the focus can walk from one to the next, and all of
@@ -26,29 +28,42 @@ props:
     type: string
     default: x
     max_length: 8
-    doc: Identifier of the axis moved by the left and right buttons, as named in the machine profile. The default Smoothieware profile uses x.
+    doc: >-
+      Identifier of the axis moved by the left and right buttons, as named in
+      the machine profile. The default Smoothieware profile uses x.
   axis_y:
     type: string
     default: y
     max_length: 8
-    doc: Identifier of the axis moved by the up and down buttons. The default Smoothieware profile uses y.
+    doc: >-
+      Identifier of the axis moved by the up and down buttons. The default
+      Smoothieware profile uses y.
   axis_z:
     type: string
     default: z
     max_length: 8
-    doc: Identifier of the axis moved by the Z pair. The default Smoothieware profile uses z.
+    doc: >-
+      Identifier of the axis moved by the Z pair. The default Smoothieware
+      profile uses z.
   value:
     type: number
     bindable: true
-    doc: Height of the Z axis, used to refuse Z minus below min_z. Leave it out to read machine.axes.z.value.
+    doc: >-
+      Height of the Z axis, used to refuse Z minus below min_z. Leave it out to
+      read machine.axes.z.value.
   step_key:
     type: state_key
-    doc: State key that holds the current step as a number. Give the same key to other jog widgets so they follow one step; the default key is generated from the id.
+    doc: >-
+      State key that holds the current step as a number. Give the same key to
+      other jog widgets so they follow one step; the default key is generated
+      from the id.
   initial_step:
     type: number
     default: 1
     min: 0.001
-    doc: Step used before the operator picks one, in the unit of the machine. Keep it conservative.
+    doc: >-
+      Step used before the operator picks one, in the unit of the machine. Keep
+      it conservative.
   steps:
     type: list<number>
     default: [0.1, 1, 10]
@@ -58,28 +73,39 @@ props:
     type: number
     default: 10
     min: 0
-    doc: Steps larger than this need the same button pressed twice. Set it to the largest step that is safe to run unconfirmed.
+    doc: >-
+      Steps larger than this need the same button pressed twice. Set it to the
+      largest step that is safe to run unconfirmed.
   max_step:
     type: number
     default: 100
     min: 0.001
-    doc: Largest step the buttons accept. When the current step is larger every jog button is inactive.
+    doc: >-
+      Largest step the buttons accept. When the current step is larger every jog
+      button is inactive.
   min_z:
     type: number
     default: -1000
-    doc: Lowest height Z minus may reach. A move that would end below it, and every Z minus while the height is unknown, is refused. The default means no limit, so set it for your machine.
+    doc: >-
+      Lowest height Z minus may reach. A move that would end below it, and every
+      Z minus while the height is unknown, is refused. The default means no
+      limit, so set it for your machine.
   feed_rate:
     type: number
     default: 1000
     min: 1
     max: 100000
-    doc: Feed rate of the X and Y jogs in millimetres per minute. The machine service also enforces its maximum feed rate.
+    doc: >-
+      Feed rate of the X and Y jogs in millimetres per minute. The machine
+      service also enforces its maximum feed rate.
   z_feed_rate:
     type: number
     default: 300
     min: 1
     max: 100000
-    doc: Feed rate of the Z jogs in millimetres per minute. Slower than XY because Z moves into material.
+    doc: >-
+      Feed rate of the Z jogs in millimetres per minute. Slower than XY because
+      Z moves into material.
   disabled:
     type: boolean
     default: false
@@ -113,9 +139,14 @@ sizes:
       role: button
 events:
   press:
-    doc: Raised on every press of a jog button, also on a press that only arms a large step. Attach your own actions, for example a click sound. It does not mean the machine moved.
+    doc: >-
+      Raised on every press of a jog button, also on a press that only arms a
+      large step. Attach your own actions, for example a click sound. It does
+      not mean the machine moved.
   home:
-    doc: Raised after the Sure press of the Home hub, once the home request for the two axes was sent.
+    doc: >-
+      Raised after the Sure press of the Home hub, once the home request for the
+      two axes was sent.
 state:
   step:
     scope: screen
@@ -125,7 +156,9 @@ state:
   armed:
     scope: screen
     default: ""
-    doc: The button that the next press confirms, one of x+, x-, y+, y-, z+ or z-, or empty when nothing is armed.
+    doc: >-
+      The button that the next press confirms, one of x+, x-, y+, y-, z+ or z-,
+      or empty when nothing is armed.
   home_armed:
     scope: screen
     default: false
@@ -175,15 +208,23 @@ parts:
     doc: The Home hub in the middle of the cross; the first press arms homing of X and Y.
     defaults: {background: raised, foreground: foreground, radius: control, text_role: "{{size_role}}"}
   hub_confirm:
-    doc: The Sure hub that replaces the Home hub after the first press; it sends the home request.
+    doc: >-
+      The Sure hub that replaces the Home hub after the first press; it sends
+      the home request.
     defaults: {background: "{{tone}}", foreground: on_accent, radius: control, text_role: "{{size_role}}"}
 a11y:
   role: group
   label_required: true
-  keyboard: Tab or the encoder moves between the buttons, the arrow keys follow the cross; Enter or Select presses the focused button.
+  keyboard: >-
+    Tab or the encoder moves between the buttons, the arrow keys follow the
+    cross; Enter or Select presses the focused button.
 panels:
-  round: Use size small or medium in the safe square; the cross is about 190 px wide plus the Z column, so keep the Z column off a 466 px round panel's corners.
-  small: Use size small with a step list of three; the whole cluster is about 190 px high and fits beside a readout on a 320x240 panel.
+  round: >-
+    Use size small or medium in the safe square; the cross is about 190 px wide
+    plus the Z column, so keep the Z column off a 466 px round panel's corners.
+  small: >-
+    Use size small with a step list of three; the whole cluster is about 190 px
+    high and fits beside a readout on a 320x240 panel.
 expand:
   kind: container
   part: root
@@ -217,7 +258,10 @@ expand:
                   text: "Y+"
                   a11y: {label: "Move the second axis up by one step"}
                   layout: {width: {percent: 34}, height: "{{size_px}}"}
-                  enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+                  enabled_when: >-
+                    {{disabled}} == false && machine.connection_state ==
+                    'connected' && machine.machine_state == 'Idle' &&
+                    {{state.step}} <= {{max_step}}
                   bindings:
                     text: "{{state.armed}} == 'y+' ? 'Sure?' : 'Y+'"
                   events:
@@ -240,7 +284,10 @@ expand:
                   text: "X-"
                   a11y: {label: "Move the first axis left by one step"}
                   layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-                  enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+                  enabled_when: >-
+                    {{disabled}} == false && machine.connection_state ==
+                    'connected' && machine.machine_state == 'Idle' &&
+                    {{state.step}} <= {{max_step}}
                   bindings:
                     text: "{{state.armed}} == 'x-' ? 'Sure?' : 'X-'"
                   events:
@@ -259,7 +306,9 @@ expand:
                   text: Home
                   a11y: {label: Home X and Y}
                   layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-                  enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+                  enabled_when: >-
+                    {{disabled}} == false && machine.connection_state ==
+                    'connected' && machine.machine_state == 'Idle'
                   bindings:
                     visible: "{{state.home_armed}} == false"
                   events:
@@ -270,7 +319,9 @@ expand:
                   text: Sure?
                   a11y: {label: Confirm homing X and Y}
                   layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-                  enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+                  enabled_when: >-
+                    {{disabled}} == false && machine.connection_state ==
+                    'connected' && machine.machine_state == 'Idle'
                   bindings:
                     visible: "{{state.home_armed}} == true"
                   events:
@@ -283,7 +334,10 @@ expand:
                   text: "X+"
                   a11y: {label: "Move the first axis right by one step"}
                   layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-                  enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+                  enabled_when: >-
+                    {{disabled}} == false && machine.connection_state ==
+                    'connected' && machine.machine_state == 'Idle' &&
+                    {{state.step}} <= {{max_step}}
                   bindings:
                     text: "{{state.armed}} == 'x+' ? 'Sure?' : 'X+'"
                   events:
@@ -306,7 +360,10 @@ expand:
                   text: "Y-"
                   a11y: {label: "Move the second axis down by one step"}
                   layout: {width: {percent: 34}, height: "{{size_px}}"}
-                  enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+                  enabled_when: >-
+                    {{disabled}} == false && machine.connection_state ==
+                    'connected' && machine.machine_state == 'Idle' &&
+                    {{state.step}} <= {{max_step}}
                   bindings:
                     text: "{{state.armed}} == 'y-' ? 'Sure?' : 'Y-'"
                   events:
@@ -329,7 +386,10 @@ expand:
               text: "Z+"
               a11y: {label: "Raise the third axis by one step"}
               layout: {height: "{{size_px}}"}
-              enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+              enabled_when: >-
+                {{disabled}} == false && machine.connection_state == 'connected'
+                && machine.machine_state == 'Idle' && {{state.step}} <=
+                {{max_step}}
               bindings:
                 text: "{{state.armed}} == 'z+' ? 'Sure?' : 'Z+'"
               events:
@@ -348,7 +408,11 @@ expand:
               text: "Z-"
               a11y: {label: "Lower the third axis by one step"}
               layout: {height: "{{size_px}}"}
-              enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}} && (({{value}} ?? machine.axes.z.value) ?? -99999) - {{state.step}} >= {{min_z}}"
+              enabled_when: >-
+                {{disabled}} == false && machine.connection_state == 'connected'
+                && machine.machine_state == 'Idle' && {{state.step}} <=
+                {{max_step}} && (({{value}} ?? machine.axes.z.value) ?? -99999)
+                - {{state.step}} >= {{min_z}}
               bindings:
                 text: "{{state.armed}} == 'z-' ? 'Sure?' : 'Z-'"
               events:
@@ -363,7 +427,9 @@ expand:
                   - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "({{state.step}} > {{confirm_above}} && {{state.armed}} != 'z-') ? 'z-' : ''"}}
                   - {emit: press}
 example:
-  caption: The default jog cluster, and a cluster with named axes, a short step list, a 2 mm confirmation limit, a floor under zero and a slow feed.
+  caption: >-
+    The default jog cluster, and a cluster with named axes, a short step list, a
+    2 mm confirmation limit, a floor under zero and a slow feed.
   minimal:
     id: cluster
     kind: jog_cluster

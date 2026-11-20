@@ -1,7 +1,9 @@
 kind: axis_pad
 title: Axis pad
 category: machine
-summary: A circular XY jog pad of concentric step rings in four directions with a Home hub in the middle, like the pad of Pronterface.
+summary: >-
+  A circular XY jog pad of concentric step rings in four directions with a Home
+  hub in the middle, like the pad of Pronterface.
 description: >-
   An axis pad is the classic XY jog control of 3D printer hosts: a circle cut into four directions (right and left are
   plus and minus on the first axis, up and down are plus and minus on the second) and into concentric rings, one ring per
@@ -28,17 +30,24 @@ props:
     type: string
     default: x
     max_length: 8
-    doc: Identifier of the axis that the left and right segments move, as named in the machine profile. The default Smoothieware profile uses x, but a profile may name its axes differently, so check the axis map.
+    doc: >-
+      Identifier of the axis that the left and right segments move, as named in
+      the machine profile. The default Smoothieware profile uses x, but a
+      profile may name its axes differently, so check the axis map.
   axis_y:
     type: string
     default: y
     max_length: 8
-    doc: Identifier of the axis that the up and down segments move, as named in the machine profile. The default Smoothieware profile uses y.
+    doc: >-
+      Identifier of the axis that the up and down segments move, as named in the
+      machine profile. The default Smoothieware profile uses y.
   step_1:
     type: number
     default: 0.1
     min: 0.001
-    doc: Step of the innermost ring in the unit of the machine, usually millimetres. The finest and safest step.
+    doc: >-
+      Step of the innermost ring in the unit of the machine, usually
+      millimetres. The finest and safest step.
   step_2:
     type: number
     default: 1
@@ -48,16 +57,22 @@ props:
     type: number
     default: 10
     min: 0.001
-    doc: Step of the third ring. At the default confirm_above this step already needs two touches.
+    doc: >-
+      Step of the third ring. At the default confirm_above this step already
+      needs two touches.
   step_4:
     type: number
     min: 0.001
-    doc: Step of an optional fourth, outermost ring, for example 100. Leave it out for a pad with three rings.
+    doc: >-
+      Step of an optional fourth, outermost ring, for example 100. Leave it out
+      for a pad with three rings.
   confirm_above:
     type: number
     default: 10
     min: 0
-    doc: Steps larger than this need two touches of the same segment. Set it to the largest step that is safe to run unconfirmed.
+    doc: >-
+      Steps larger than this need two touches of the same segment. Set it to the
+      largest step that is safe to run unconfirmed.
   max_step:
     type: number
     default: 100
@@ -68,12 +83,16 @@ props:
     default: 1000
     min: 1
     max: 100000
-    doc: Feed rate of every jog in millimetres per minute. The machine service also enforces its maximum feed rate.
+    doc: >-
+      Feed rate of every jog in millimetres per minute. The machine service also
+      enforces its maximum feed rate.
   encoder_step:
     type: number
     default: 0.1
     min: 0.001
-    doc: Distance in one detent of the encoder or keyboard step input. Keep it at or below confirm_above, because encoder moves are never confirmed.
+    doc: >-
+      Distance in one detent of the encoder or keyboard step input. Keep it at
+      or below confirm_above, because encoder moves are never confirmed.
   show_labels:
     type: boolean
     default: true
@@ -81,11 +100,15 @@ props:
   show_home:
     type: boolean
     default: true
-    doc: Whether the Home hub is shown in the middle. Without it the middle is an empty ring.
+    doc: >-
+      Whether the Home hub is shown in the middle. Without it the middle is an
+      empty ring.
   disabled:
     type: boolean
     default: false
-    doc: Whether the pad ignores every touch and encoder input, for example while a job runs.
+    doc: >-
+      Whether the pad ignores every touch and encoder input, for example while a
+      job runs.
   tone:
     type: enum
     default: accent
@@ -117,14 +140,21 @@ sizes:
       px: 260
 events:
   press:
-    doc: Raised on every touch of the pad, also on a touch that only arms a large step or lands on no segment. Attach your own actions, for example a click sound. It does not mean the machine moved.
+    doc: >-
+      Raised on every touch of the pad, also on a touch that only arms a large
+      step or lands on no segment. Attach your own actions, for example a click
+      sound. It does not mean the machine moved.
   home:
-    doc: Raised after the Sure press of the Home hub, when the home request for both axes was sent.
+    doc: >-
+      Raised after the Sure press of the Home hub, when the home request for
+      both axes was sent.
 state:
   sel:
     scope: screen
     default: -1
-    doc: Index of the segment touched last (ring times four plus direction, 0 right, 1 down, 2 left, 3 up), or -1 outside the segments.
+    doc: >-
+      Index of the segment touched last (ring times four plus direction, 0
+      right, 1 down, 2 left, 3 up), or -1 outside the segments.
   step_used:
     scope: screen
     default: 0
@@ -132,7 +162,9 @@ state:
   go:
     scope: screen
     default: 0
-    doc: 1 when the last touch was allowed to jog, 0 when it only armed, was refused or missed.
+    doc: >-
+      1 when the last touch was allowed to jog, 0 when it only armed, was
+      refused or missed.
   armed:
     scope: screen
     default: -1
@@ -166,7 +198,9 @@ parts:
     doc: The Home button in the middle of the pad.
     defaults: {background: surface, foreground: foreground, radius: control, text_role: tiny_button}
   hub_confirm:
-    doc: The Sure button that replaces the hub after the first touch; it sends the home request.
+    doc: >-
+      The Sure button that replaces the hub after the first touch; it sends the
+      home request.
     defaults: {background: "{{tone}}", foreground: on_accent, radius: control, text_role: tiny_button}
   encoder_x:
     doc: The corner button that makes the encoder jog the first axis.
@@ -177,10 +211,17 @@ parts:
 a11y:
   role: group
   label_required: true
-  keyboard: Tab or the encoder focuses the pad; turning the encoder or the step input jogs the selected axis. The corner buttons and the hub are separate focus stops.
+  keyboard: >-
+    Tab or the encoder focuses the pad; turning the encoder or the step input
+    jogs the selected axis. The corner buttons and the hub are separate focus
+    stops.
 panels:
-  round: Use size medium or large; the corner buttons sit outside the circle, so a round panel clips them away with the rim only at the very edge.
-  small: Use size medium on a 320x240 panel and leave nothing else in the column; size small leaves room for a step_selector beside it.
+  round: >-
+    Use size medium or large; the corner buttons sit outside the circle, so a
+    round panel clips them away with the rim only at the very edge.
+  small: >-
+    Use size medium on a 320x240 panel and leave nothing else in the column;
+    size small leaves room for a step_selector beside it.
 expand:
   kind: container
   part: root
@@ -199,14 +240,18 @@ expand:
           - {kind: set_state, scope: "{{state.step_used.scope}}", key: "{{state.step_used.key}}", value: {expr: "{{state.sel}} < 0 ? 0 : (floor({{state.sel}} / 4) == 0 ? {{step_1}} : floor({{state.sel}} / 4) == 1 ? {{step_2}} : floor({{state.sel}} / 4) == 2 ? {{step_3}} : {{step_4}})"}}
           - {kind: set_state, scope: "{{state.go.scope}}", key: "{{state.go.key}}", value: {expr: "({{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.sel}} >= 0 && {{state.step_used}} <= {{max_step}} && ({{state.step_used}} <= {{confirm_above}} || {{state.armed}} == {{state.sel}})) ? 1 : 0"}}
           - kind: machine_request
-            if: "({{state.go}} == 1 && mod({{state.sel}}, 4) == 0) || ({{state.go}} == 1 && mod({{state.sel}}, 4) == 2)"
+            if: >-
+              ({{state.go}} == 1 && mod({{state.sel}}, 4) == 0) || ({{state.go}}
+              == 1 && mod({{state.sel}}, 4) == 2)
             intent:
               kind: jog
               axis: "{{axis_x}}"
               delta: {expr: "({{state.go}} == 1 && mod({{state.sel}}, 4) == 0) ? {{state.step_used}} : -{{state.step_used}}"}
               feed_rate: {expr: "{{feed_rate}}"}
           - kind: machine_request
-            if: "({{state.go}} == 1 && mod({{state.sel}}, 4) == 3) || ({{state.go}} == 1 && mod({{state.sel}}, 4) == 1)"
+            if: >-
+              ({{state.go}} == 1 && mod({{state.sel}}, 4) == 3) || ({{state.go}}
+              == 1 && mod({{state.sel}}, 4) == 1)
             intent:
               kind: jog
               axis: "{{axis_y}}"
@@ -217,14 +262,18 @@ expand:
           - {emit: press}
         adjust:
           - kind: machine_request
-            if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.axis_sel}} == 0"
+            if: >-
+              {{disabled}} == false && machine.connection_state == 'connected'
+              && machine.machine_state == 'Idle' && {{state.axis_sel}} == 0
             intent:
               kind: jog
               axis: "{{axis_x}}"
               delta: {expr: "clamp(delta, -5, 5) * {{encoder_step}}"}
               feed_rate: {expr: "{{feed_rate}}"}
           - kind: machine_request
-            if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.axis_sel}} == 1"
+            if: >-
+              {{disabled}} == false && machine.connection_state == 'connected'
+              && machine.machine_state == 'Idle' && {{state.axis_sel}} == 1
             intent:
               kind: jog
               axis: "{{axis_y}}"
@@ -249,7 +298,9 @@ expand:
       text: Home
       a11y: {label: Home both axes}
       layout: {position: absolute, left: {percent: 36}, top: {percent: 36}, width: {percent: 28}, height: {percent: 28}, z: 2}
-      enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+      enabled_when: >-
+        {{disabled}} == false && machine.connection_state == 'connected' &&
+        machine.machine_state == 'Idle'
       bindings:
         visible: "{{state.home_armed}} == false"
       events:
@@ -261,7 +312,9 @@ expand:
       text: Sure?
       a11y: {label: Confirm homing both axes}
       layout: {position: absolute, left: {percent: 36}, top: {percent: 36}, width: {percent: 28}, height: {percent: 28}, z: 2}
-      enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+      enabled_when: >-
+        {{disabled}} == false && machine.connection_state == 'connected' &&
+        machine.machine_state == 'Idle'
       bindings:
         visible: "{{state.home_armed}} == true"
       events:
@@ -290,7 +343,9 @@ expand:
         activate:
           - {kind: set_state, scope: "{{state.axis_sel.scope}}", key: "{{state.axis_sel.key}}", value: 1}
 example:
-  caption: The default three-ring XY pad, and a four-ring pad on a profile with axes named linear and cross, a 100 step outer ring, slower feed and no labels.
+  caption: >-
+    The default three-ring XY pad, and a four-ring pad on a profile with axes
+    named linear and cross, a 100 step outer ring, slower feed and no labels.
   minimal:
     id: xy_jog
     kind: axis_pad

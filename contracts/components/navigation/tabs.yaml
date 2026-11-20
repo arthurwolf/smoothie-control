@@ -1,7 +1,9 @@
 kind: tabs
 title: Tabs
 category: navigation
-summary: A row of tabs that switches between views of one screen, with optional content panels below.
+summary: >-
+  A row of tabs that switches between views of one screen, with optional content
+  panels below.
 description: >-
   Tabs split one screen into a few views that the operator switches between with a tap, for example Status, Temperature
   and Motion on a printer, or Position, Offsets and Probe on a mill. The bar shows one button per tab with the current
@@ -17,31 +19,45 @@ props:
     type: list<item>
     required: true
     max_items: 8
-    doc: The tabs, in order. Each item needs key and text; icon is optional and enabled false greys the tab out. The key is what select_key stores.
+    doc: >-
+      The tabs, in order. Each item needs key and text; icon is optional and
+      enabled false greys the tab out. The key is what select_key stores.
   select_key:
     type: state_key
-    doc: State key that stores the key of the current tab. Name it to read or change the current tab from other nodes; the default is generated from the id.
+    doc: >-
+      State key that stores the key of the current tab. Name it to read or
+      change the current tab from other nodes; the default is generated from the
+      id.
   initial:
     type: string
     default: ""
     max_length: 40
-    doc: Key of the tab that is current before the operator taps anything. Leave it out to start on the first tab. It seeds select_key, also when you name that key yourself.
+    doc: >-
+      Key of the tab that is current before the operator taps anything. Leave it
+      out to start on the first tab. It seeds select_key, also when you name
+      that key yourself.
   distribution:
     type: enum
     default: fill
     doc: How the tab buttons share the width of the bar.
     values:
       fill:
-        doc: The tabs stretch to share the whole width of the bar. Best for two to four short tab names. The default.
+        doc: >-
+          The tabs stretch to share the whole width of the bar. Best for two to
+          four short tab names. The default.
         strip_grow: 1
         item_grow: 1
       scroll:
-        doc: Every tab keeps its natural width and the bar scrolls sideways when the tabs do not fit. Use it for five or more tabs on a small panel.
+        doc: >-
+          Every tab keeps its natural width and the bar scrolls sideways when
+          the tabs do not fit. Use it for five or more tabs on a small panel.
         strip_grow: 0
         item_grow: 0
 slots:
   panel_1:
-    doc: Content of the first tab, shown while that tab is current. When any panel is used, fill panel_1 first.
+    doc: >-
+      Content of the first tab, shown while that tab is current. When any panel
+      is used, fill panel_1 first.
     max_items: 16
   panel_2:
     doc: Content of the second tab.
@@ -60,22 +76,32 @@ slots:
     max_items: 16
 events:
   select:
-    doc: Raised after a tab was tapped and its key stored. Read the chosen key from select_key; use it for work that must happen when a view opens, such as sending a status request.
+    doc: >-
+      Raised after a tab was tapped and its key stored. Read the chosen key from
+      select_key; use it for work that must happen when a view opens, such as
+      sending a status request.
 state:
   selected:
     scope: screen
     default: "{{initial}}"
     key: "{{select_key|auto}}"
-    doc: Key of the current tab. The key is always seeded with initial (or the first tab when initial is empty), also when you name select_key yourself; a value your own screen state_defaults give it wins.
+    doc: >-
+      Key of the current tab. The key is always seeded with initial (or the
+      first tab when initial is empty), also when you name select_key yourself;
+      a value your own screen state_defaults give it wins.
 variants:
   default: underline
   values:
     underline:
-      doc: A thin rule under the bar and an accent underline under the current tab. The default.
+      doc: >-
+        A thin rule under the bar and an accent underline under the current tab.
+        The default.
     pill:
       doc: The current tab sits on a raised rounded pill; no rule. Looks calm on dark themes.
     filled:
-      doc: The current tab is a solid accent button with contrasting text; the strongest marker for small touch panels.
+      doc: >-
+        The current tab is a solid accent button with contrasting text; the
+        strongest marker for small touch panels.
 sizes:
   default: medium
   values:
@@ -104,7 +130,9 @@ parts:
   item:
     doc: One tab cell; it holds the indicator and the two button states of one tab.
   indicator:
-    doc: The accent underline of the current tab (underline variant only). It floats over the cell edge and never shifts the button.
+    doc: >-
+      The accent underline of the current tab (underline variant only). It
+      floats over the cell edge and never shifts the button.
     defaults: {background: accent, radius: none}
   tab:
     doc: The button of a tab that is not current.
@@ -122,10 +150,16 @@ parts:
 a11y:
   role: tablist
   label_required: true
-  keyboard: Left and Right move between the tabs; Enter or Select makes the focused tab current.
+  keyboard: >-
+    Left and Right move between the tabs; Enter or Select makes the focused tab
+    current.
 panels:
-  round: Use at most four tabs with short names inside the safe square, or distribution scroll; avoid the top and bottom rim for the bar.
-  small: Use size small with filled or underline and names of at most 8 characters; switch to distribution scroll beyond four tabs.
+  round: >-
+    Use at most four tabs with short names inside the safe square, or
+    distribution scroll; avoid the top and bottom rim for the bar.
+  small: >-
+    Use size small with filled or underline and names of at most 8 characters;
+    switch to distribution scroll beyond four tabs.
 expand:
   kind: container
   part: root
@@ -149,7 +183,9 @@ expand:
                   if: "{{variant}} == 'underline'"
                   layout: {position: absolute, left: 4, right: 4, bottom: 0, height: 3}
                   bindings:
-                    visible: "{{state.selected}} == {{tab.key}} || ({{state.selected}} == '' && {{tab.index}} == 0)"
+                    visible: >-
+                      {{state.selected}} == {{tab.key}} || ({{state.selected}}
+                      == '' && {{tab.index}} == 0)
                 - kind: button
                   part: tab
                   text: "{{tab.text}}"
@@ -158,7 +194,9 @@ expand:
                   wrap: none
                   layout: {grow: 1, shrink: 0}
                   bindings:
-                    visible: "!({{state.selected}} == {{tab.key}} || ({{state.selected}} == '' && {{tab.index}} == 0))"
+                    visible: >-
+                      !({{state.selected}} == {{tab.key}} || ({{state.selected}}
+                      == '' && {{tab.index}} == 0))
                   events:
                     activate:
                       - {kind: set_state, scope: "{{state.selected.scope}}", key: "{{state.selected.key}}", value: "{{tab.key}}"}
@@ -171,7 +209,9 @@ expand:
                   wrap: none
                   layout: {grow: 1, shrink: 0}
                   bindings:
-                    visible: "{{state.selected}} == {{tab.key}} || ({{state.selected}} == '' && {{tab.index}} == 0)"
+                    visible: >-
+                      {{state.selected}} == {{tab.key}} || ({{state.selected}}
+                      == '' && {{tab.index}} == 0)
                   events:
                     activate:
                       - {kind: set_state, scope: "{{state.selected.scope}}", key: "{{state.selected.key}}", value: "{{tab.key}}"}
@@ -190,7 +230,9 @@ expand:
           for: {each: items, as: view}
           layout: {direction: column, gap: 6, align: stretch}
           bindings:
-            visible: "{{state.selected}} == {{view.key}} || ({{state.selected}} == '' && {{view.index}} == 0)"
+            visible: >-
+              {{state.selected}} == {{view.key}} || ({{state.selected}} == '' &&
+              {{view.index}} == 0)
           children:
             - {slot: panel_1, if: "{{view.index}} == 0"}
             - {slot: panel_2, if: "{{view.index}} == 1"}
@@ -199,7 +241,9 @@ expand:
             - {slot: panel_5, if: "{{view.index}} == 4"}
             - {slot: panel_6, if: "{{view.index}} == 5"}
 example:
-  caption: A three-tab bar for printer views whose first two tabs carry content, and a minimal two-tab bar.
+  caption: >-
+    A three-tab bar for printer views whose first two tabs carry content, and a
+    minimal two-tab bar.
   minimal:
     id: views
     kind: tabs

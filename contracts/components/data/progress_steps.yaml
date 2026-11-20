@@ -1,7 +1,9 @@
 kind: progress_steps
 title: Progress steps
 category: data
-summary: A row or column of numbered steps that shows how far a multi-phase job has come, with done, current, failed and pending states.
+summary: >-
+  A row or column of numbered steps that shows how far a multi-phase job has
+  come, with done, current, failed and pending states.
 description: >-
   Progress steps show the position of a job in a known sequence of phases: Heat, Print, Cool, or Home, Probe, Cut.
   Finished steps carry a check mark, the current step is ringed in the accent color, upcoming steps are outlined, and
@@ -16,27 +18,38 @@ props:
   labels:
     type: list<string>
     max_items: 10
-    doc: One short name per step, in order. The names seed the labels state key once; the number of names is the number of steps unless steps is set.
+    doc: >-
+      One short name per step, in order. The names seed the labels state key
+      once; the number of names is the number of steps unless steps is set.
   labels_key:
     type: state_key
-    doc: State key that holds the list of step names, for names that change at run time. Leave it out to use fixed names from labels.
+    doc: >-
+      State key that holds the list of step names, for names that change at run
+      time. Leave it out to use fixed names from labels.
   steps:
     type: integer
     min: 2
     max: 10
-    doc: Number of steps. Leave it out to use the number of labels. Set it with show_labels off for a compact numbered line without names.
+    doc: >-
+      Number of steps. Leave it out to use the number of labels. Set it with
+      show_labels off for a compact numbered line without names.
   current:
     type: integer
     bindable: true
     default: 0
     min: 0
     max: 10
-    doc: Zero-based index of the active step. Steps before it are done, steps after it are pending; a value equal to the step count marks all steps as done. Bindable to a state value.
+    doc: >-
+      Zero-based index of the active step. Steps before it are done, steps after
+      it are pending; a value equal to the step count marks all steps as done.
+      Bindable to a state value.
   failed:
     type: boolean
     bindable: true
     default: false
-    doc: Whether the active step is shown as failed, in the error color with an exclamation mark. Bindable.
+    doc: >-
+      Whether the active step is shown as failed, in the error color with an
+      exclamation mark. Bindable.
   show_numbers:
     type: boolean
     default: true
@@ -51,11 +64,15 @@ props:
     doc: Direction of the step line.
     values:
       horizontal:
-        doc: Steps side by side with names under the circles; the chart is 56 px high and uses the full width. The default.
+        doc: >-
+          Steps side by side with names under the circles; the chart is 56 px
+          high and uses the full width. The default.
         h: true
         height: 56
       vertical:
-        doc: Steps stacked with names at the right; the chart is 168 px high. Use it for four to eight steps or long names.
+        doc: >-
+          Steps stacked with names at the right; the chart is 168 px high. Use
+          it for four to eight steps or long names.
         h: false
         height: 168
 variants:
@@ -65,7 +82,9 @@ variants:
       doc: Done steps are solid circles with a contrasting check mark. The default.
       fill: 1
     tonal:
-      doc: Done steps are outlined circles with a faint tint and an accent colored check; calmer on dark themes.
+      doc: >-
+        Done steps are outlined circles with a faint tint and an accent colored
+        check; calmer on dark themes.
       fill: 0.2
 sizes:
   default: medium
@@ -130,8 +149,12 @@ a11y:
   role: progressbar
   label_required: true
 panels:
-  round: Use the horizontal orientation across the middle band with at most four steps, or vertical with three or four short names inside the safe square.
-  small: Use size small with at most four steps and names of about six characters, or turn show_labels off for a compact numbered line.
+  round: >-
+    Use the horizontal orientation across the middle band with at most four
+    steps, or vertical with three or four short names inside the safe square.
+  small: >-
+    Use size small with at most four steps and names of about six characters, or
+    turn show_labels off for a compact numbered line.
 expand:
   kind: canvas
   part: root
@@ -177,7 +200,9 @@ expand:
         - {kind: text, when: "{{orientation}} == 'vertical'", if: "=i != {{current}}", x: "={{size_r}} * 2 + 14", y: "=h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))", text: "=at(({{state.names}}) ?? '', i) ?? ''", text_role: micro, anchor: start, baseline: middle, color: "part:label"}
         - {kind: text, when: "{{orientation}} == 'vertical'", if: "=i == {{current}}", x: "={{size_r}} * 2 + 14", y: "=h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))", text: "=at(({{state.names}}) ?? '', i) ?? ''", text_role: micro, anchor: start, baseline: middle, color: "part:label_active"}
 example:
-  caption: A minimal numbered line of four steps without names, and a labelled print job with the second step current.
+  caption: >-
+    A minimal numbered line of four steps without names, and a labelled print
+    job with the second step current.
   minimal:
     id: phases
     kind: progress_steps

@@ -13,15 +13,21 @@ props:
   title:
     type: text
     max_length: 60
-    doc: Heading shown in the header. It is also the accessible name of the card, so it is fixed when the screen is decoded.
+    doc: >-
+      Heading shown in the header. It is also the accessible name of the card,
+      so it is fixed when the screen is decoded.
   subtitle:
     type: text
     bindable: true
     max_length: 120
-    doc: Secondary line under the title. Bind it to show a live reading such as "Target 60 °C".
+    doc: >-
+      Secondary line under the title. Bind it to show a live reading such as
+      "Target 60 °C".
   icon:
     type: icon
-    doc: Icon asset shown before the title, for example icons/flame.png. It is tinted with the accent color.
+    doc: >-
+      Icon asset shown before the title, for example icons/flame.png. It is
+      tinted with the accent color.
   padding:
     type: enum
     default: medium
@@ -41,10 +47,14 @@ props:
         gap: 10
 slots:
   children:
-    doc: The main content of the card, placed between the header and the actions. Authored as the node's children list.
+    doc: >-
+      The main content of the card, placed between the header and the actions.
+      Authored as the node's children list.
     max_items: 32
   actions:
-    doc: Optional action row at the bottom, usually one to three buttons. The row is omitted when the slot is empty.
+    doc: >-
+      Optional action row at the bottom, usually one to three buttons. The row
+      is omitted when the slot is empty.
     max_items: 4
 variants:
   default: filled
@@ -64,7 +74,9 @@ parts:
       outlined: {background: transparent, border_width: thin}
       tonal: {background: raised}
   header:
-    doc: Row holding the icon and the titles. It is omitted when the card has no title, subtitle or icon.
+    doc: >-
+      Row holding the icon and the titles. It is omitted when the card has no
+      title, subtitle or icon.
   icon:
     doc: Leading header icon.
     defaults: {foreground: accent}
@@ -82,7 +94,9 @@ a11y:
   role: group
   label_from: title
 panels:
-  round: Keep the card inside the safe circle; on a 360 px round panel use padding small and at most two content rows.
+  round: >-
+    Keep the card inside the safe circle; on a 360 px round panel use padding
+    small and at most two content rows.
   small: Use padding small and leave out the subtitle so the title stays on one line.
 expand:
   kind: container
@@ -126,7 +140,9 @@ expand:
             button: {style: {background: surface_variant, border_color: outline, border_width: 1, radius: 8}, layout: {min_width: 40, padding: {top: 6, right: 12, bottom: 6, left: 12}}}
             icon_button: {variant: text, size: small}
 example:
-  caption: A tonal card for the heated bed with a live subtitle, one line of content and two actions.
+  caption: >-
+    A tonal card for the heated bed with a live subtitle, one line of content
+    and two actions.
   minimal:
     id: heaters
     kind: card

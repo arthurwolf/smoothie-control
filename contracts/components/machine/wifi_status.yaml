@@ -22,7 +22,10 @@ props:
     type: string
     bindable: true
     max_length: 32
-    doc: Name of the wireless network. While it is not bound the machine's network name (machine.network.ssid) is used; when there is none or it is empty, label is shown instead.
+    doc: >-
+      Name of the wireless network. While it is not bound the machine's network
+      name (machine.network.ssid) is used; when there is none or it is empty,
+      label is shown instead.
   quality:
     type: number
     bindable: true
@@ -30,7 +33,9 @@ props:
   rssi:
     type: number
     bindable: true
-    doc: Received signal strength in dBm, typically -100 (nothing) to -30 (excellent). It is converted to a quality when quality is not given.
+    doc: >-
+      Received signal strength in dBm, typically -100 (nothing) to -30
+      (excellent). It is converted to a quality when quality is not given.
 sizes:
   default: medium
   values:
@@ -65,13 +70,17 @@ parts:
     doc: The signal strength in percent, or No signal.
     defaults: {foreground: foreground, text_role: "{{size_role}}"}
   detail:
-    doc: The second line with the raw strength in dBm; it is hidden while rssi is not given.
+    doc: >-
+      The second line with the raw strength in dBm; it is hidden while rssi is
+      not given.
     defaults: {foreground: muted, text_role: caption}
 a11y:
   role: status
   label_from: label
 panels:
-  round: Use size small; the bars and the percentage stay on one row inside the safe square.
+  round: >-
+    Use size small; the bars and the percentage stay on one row inside the safe
+    square.
   small: Use size small and drop rssi to hide the second line.
 expand:
   kind: container
@@ -98,20 +107,34 @@ expand:
           text: "{{label}}"
           layout: {grow: 1, basis: 0}
           bindings:
-            text: "(((({{ssid}}) ?? machine.network.ssid ?? null)) ?? '') == '' ? {{label}} : (({{ssid}}) ?? machine.network.ssid ?? null)"
+            text: >-
+              (((({{ssid}}) ?? machine.network.ssid ?? null)) ?? '') == '' ?
+              {{label}} : (({{ssid}}) ?? machine.network.ssid ?? null)
         - kind: text
           part: status
           text: "No signal"
           bindings:
-            text: "((({{quality}}) ?? ((((({{rssi}}) ?? machine.network.rssi.value ?? null)) != null) ? clamp(2 * (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100), 0, 100) : -1))) < 0 ? 'No signal' : concat(fmt((({{quality}}) ?? ((((({{rssi}}) ?? machine.network.rssi.value ?? null)) != null) ? clamp(2 * (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100), 0, 100) : -1)), 0), '%')"
+            text: >-
+              ((({{quality}}) ?? ((((({{rssi}}) ?? machine.network.rssi.value ??
+              null)) != null) ? clamp(2 * (((({{rssi}}) ??
+              machine.network.rssi.value ?? null)) + 100), 0, 100) : -1))) < 0 ?
+              'No signal' : concat(fmt((({{quality}}) ?? ((((({{rssi}}) ??
+              machine.network.rssi.value ?? null)) != null) ? clamp(2 *
+              (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100), 0,
+              100) : -1)), 0), '%')
     - kind: text
       part: detail
       text: ""
       bindings:
-        text: "(((({{rssi}}) ?? machine.network.rssi.value ?? null)) == null) ? '' : concat(fmt((({{rssi}}) ?? machine.network.rssi.value ?? null), 0), ' dBm')"
+        text: >-
+          (((({{rssi}}) ?? machine.network.rssi.value ?? null)) == null) ? '' :
+          concat(fmt((({{rssi}}) ?? machine.network.rssi.value ?? null), 0), '
+          dBm')
         visible: "((({{rssi}}) ?? machine.network.rssi.value ?? null)) != null"
 example:
-  caption: A Wi-Fi indicator with no signal, and a small one for a named network with a measured strength.
+  caption: >-
+    A Wi-Fi indicator with no signal, and a small one for a named network with a
+    measured strength.
   minimal:
     id: wifi
     kind: wifi_status

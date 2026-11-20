@@ -1,7 +1,9 @@
 kind: time_picker
 title: Time picker
 category: input
-summary: A clock dial that sets an hour and a minute by touch or by the rotary encoder, in 12 or 24 hour format.
+summary: >-
+  A clock dial that sets an hour and a minute by touch or by the rotary encoder,
+  in 12 or 24 hour format.
 description: >-
   A time picker lets the operator set a time of day, for example the start of a scheduled job, a lamp timer or an
   alarm. The header shows the time as hours and minutes; the dial below shows the numbers of the active field. Touching
@@ -21,29 +23,42 @@ props:
     doc: Accessible name of the picker, for example "Start time". It is never drawn.
   bind:
     type: state_key
-    doc: State key that stores the time as minutes after midnight. Name it to read the time from other nodes or to set it from actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the time as minutes after midnight. Name it to read
+      the time from other nodes or to set it from actions; the default key is
+      generated from the id.
   initial:
     type: integer
     default: 480
     min: 0
     max: 1439
-    doc: Time before the operator touches the picker, in minutes after midnight (480 is 08:00), when value is not set.
+    doc: >-
+      Time before the operator touches the picker, in minutes after midnight
+      (480 is 08:00), when value is not set.
   value:
     type: integer
     bindable: true
     min: 0
     max: 1439
-    doc: Controlled time in minutes after midnight. When it is set or bound the picker shows this time instead of its own state, and touches raise change without moving it, so update your source from the change event. Use it without a bind key.
+    doc: >-
+      Controlled time in minutes after midnight. When it is set or bound the
+      picker shows this time instead of its own state, and touches raise change
+      without moving it, so update your source from the change event. Use it
+      without a bind key.
   hour24:
     type: boolean
     default: false
-    doc: Whether the clock uses 24 hours, with a second ring of numbers for 13 to 23 and 00. Without it the header shows AM or PM.
+    doc: >-
+      Whether the clock uses 24 hours, with a second ring of numbers for 13 to
+      23 and 00. Without it the header shows AM or PM.
   minute_step:
     type: integer
     default: 1
     min: 1
     max: 30
-    doc: Smallest change of the minutes. Touching the dial snaps to multiples of this step, and one encoder detent changes the minutes by this many.
+    doc: >-
+      Smallest change of the minutes. Touching the dial snaps to multiples of
+      this step, and one encoder detent changes the minutes by this many.
   tone:
     type: enum
     default: accent
@@ -60,7 +75,9 @@ variants:
     filled:
       doc: The dial is a solid raised disc. The default.
     outlined:
-      doc: The dial is only a ring in the raised color, which suits dark themes and round panels.
+      doc: >-
+        The dial is only a ring in the raised color, which suits dark themes and
+        round panels.
 sizes:
   default: small
   values:
@@ -72,7 +89,9 @@ sizes:
       hl: 40
       role: section
     medium:
-      doc: A 250 px high picker with a 36 px header, comfortable for a finger; needs a tall screen.
+      doc: >-
+        A 250 px high picker with a 36 px header, comfortable for a finger;
+        needs a tall screen.
       px: 250
       w: 250
       hdr: 36
@@ -87,28 +106,43 @@ sizes:
       role: metric
 events:
   change:
-    doc: Raised while the time changes by touching the dial or the AM and PM label, dragging, turning the encoder or pressing the arrow keys. Read the new time from the bind key. It fires repeatedly during a drag.
+    doc: >-
+      Raised while the time changes by touching the dial or the AM and PM label,
+      dragging, turning the encoder or pressing the arrow keys. Read the new
+      time from the bind key. It fires repeatedly during a drag.
   commit:
-    doc: Raised once when the operator lifts the finger after touching the picker, and after each encoder detent. Use it for actions that should not run on every drag step, such as scheduling a job.
+    doc: >-
+      Raised once when the operator lifts the finger after touching the picker,
+      and after each encoder detent. Use it for actions that should not run on
+      every drag step, such as scheduling a job.
 state:
   t:
     scope: screen
     default: "{{initial}}"
     key: "{{bind|auto}}"
-    doc: The time in minutes after midnight, from 0 to 1439. Set it from your own actions to change the time.
+    doc: >-
+      The time in minutes after midnight, from 0 to 1439. Set it from your own
+      actions to change the time.
   mode:
     scope: screen
     default: 0
-    doc: The active field, 0 for hours and 1 for minutes. Touching the header, finishing an hour choice or pressing Enter changes it.
+    doc: >-
+      The active field, 0 for hours and 1 for minutes. Touching the header,
+      finishing an hour choice or pressing Enter changes it.
   touch:
     scope: screen
     default: 0
-    doc: Bookkeeping of the current touch, 1 for the header and 2 for the dial, plus 10 once the finger moved. It lets a drag keep editing the same area and keeps a tap from switching the active field twice. Do not set it.
+    doc: >-
+      Bookkeeping of the current touch, 1 for the header and 2 for the dial,
+      plus 10 once the finger moved. It lets a drag keep editing the same area
+      and keeps a tap from switching the active field twice. Do not set it.
 parts:
   root:
     doc: The canvas that receives touch and encoder input and holds the drawing.
   active:
-    doc: The rounded background behind the hours or the minutes of the header, whichever is active.
+    doc: >-
+      The rounded background behind the hours or the minutes of the header,
+      whichever is active.
     defaults: {foreground: raised}
   face:
     doc: The disc of the dial, or only its ring in the outlined variant.
@@ -131,10 +165,17 @@ parts:
 a11y:
   role: slider
   label_from: label
-  keyboard: Focusable. Left and Right (or Up and Down) or the rotary encoder change the active field by one hour or by minute_step minutes; Enter or an encoder click switches between hours and minutes.
+  keyboard: >-
+    Focusable. Left and Right (or Up and Down) or the rotary encoder change the
+    active field by one hour or by minute_step minutes; Enter or an encoder
+    click switches between hours and minutes.
 panels:
-  round: Use size small and the outlined variant; the dial is a circle, so it sits naturally inside the safe circle.
-  small: Use size small; at 200 px high it fits a 320 by 240 panel with a margin for a title.
+  round: >-
+    Use size small and the outlined variant; the dial is a circle, so it sits
+    naturally inside the safe circle.
+  small: >-
+    Use size small; at 200 px high it fits a 320 by 240 panel with a margin for
+    a title.
 expand:
   kind: canvas
   part: root
@@ -186,7 +227,10 @@ expand:
         - {kind: text, when: "{{hour24}} == true", if: "={{state.mode}} == 0 && ((floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == (i == 0 ? 0 : i + 12))) == true", x: "=(w / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 * cos(i * 30 - 90)", y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 * sin(i * 30 - 90)", text: "=(i == 0 ? '00' : concat(at('0123456789', floor((i + 12) / 10)), at('0123456789', mod((i + 12), 10))))", text_role: caption, anchor: middle, baseline: middle, color: "part:selector_text"}
     - {kind: rect, if: "=component.focused", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", stroke: "part:focus", stroke_width: 2}
 example:
-  caption: A plain 12 hour picker at 08:00, and a medium outlined success picker in 24 hour format that starts at 17:45, snaps minutes to 5 and stores the minutes under its own state key.
+  caption: >-
+    A plain 12 hour picker at 08:00, and a medium outlined success picker in 24
+    hour format that starts at 17:45, snaps minutes to 5 and stores the minutes
+    under its own state key.
   minimal:
     id: start_time
     kind: time_picker

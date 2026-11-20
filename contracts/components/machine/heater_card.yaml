@@ -1,7 +1,9 @@
 kind: heater_card
 title: Heater card
 category: machine
-summary: A tappable status card for one heater with its name, live reading, target, a progress bar toward the target and a plain-word status.
+summary: >-
+  A tappable status card for one heater with its name, live reading, target, a
+  progress bar toward the target and a plain-word status.
 description: >-
   A heater card is the overview tile of a heater: the name, the live reading in large digits, the target after it and a
   thin bar that fills as the reading approaches the target. A word under the name says what the heater is doing:
@@ -17,11 +19,18 @@ props:
   value:
     type: number
     bindable: true
-    doc: Measured temperature. Leave it out to read the standard path of the chosen source (machine.temperatures.T.value for hotend, B for bed, C for chamber). Bind it for another sensor, for example machine.temperatures.hotend1.value.
+    doc: >-
+      Measured temperature. Leave it out to read the standard path of the chosen
+      source (machine.temperatures.T.value for hotend, B for bed, C for
+      chamber). Bind it for another sensor, for example
+      machine.temperatures.hotend1.value.
   target:
     type: number
     bindable: true
-    doc: Temperature the heater aims for. The machine status carries no target, so bind it to state your actions maintain, for example screen.hotend_target. Unset or 0 means the heater is off.
+    doc: >-
+      Temperature the heater aims for. The machine status carries no target, so
+      bind it to state your actions maintain, for example screen.hotend_target.
+      Unset or 0 means the heater is off.
   source:
     type: enum
     default: hotend
@@ -34,12 +43,16 @@ props:
       chamber:
         doc: The heated chamber temperature, machine.temperatures.C.value.
       custom:
-        doc: No standard path. The card reads only the bound value prop and shows No data while it is unset.
+        doc: >-
+          No standard path. The card reads only the bound value prop and shows
+          No data while it is unset.
   label:
     type: text
     default: Heater
     max_length: 16
-    doc: Name of the heater printed at the top of the card, for example Hotend or Bed. It also names the card for screen readers.
+    doc: >-
+      Name of the heater printed at the top of the card, for example Hotend or
+      Bed. It also names the card for screen readers.
   tolerance:
     type: number
     default: 3
@@ -50,7 +63,10 @@ props:
     type: number
     default: 50
     min: 0
-    doc: Reading from which a heater that is off shows the Hot warning, so nobody touches a hot nozzle or bed. 50 degrees suits a bed; use a higher value for a hotend.
+    doc: >-
+      Reading from which a heater that is off shows the Hot warning, so nobody
+      touches a hot nozzle or bed. 50 degrees suits a bed; use a higher value
+      for a hotend.
   decimals:
     type: integer
     default: 0
@@ -88,7 +104,9 @@ sizes:
       role: metric
 events:
   select:
-    doc: Raised when the operator taps the card. Attach your own actions, usually navigating to a page with a temperature_control.
+    doc: >-
+      Raised when the operator taps the card. Attach your own actions, usually
+      navigating to a page with a temperature_control.
 parts:
   root:
     doc: The card that holds everything and the transparent tap area.
@@ -135,7 +153,9 @@ a11y:
   label_required: true
   keyboard: Tab or the encoder focuses the card; Enter or Select raises select.
 panels:
-  round: Use size small in the middle of the safe square, two cards at most side by side; the card is as wide as its area.
+  round: >-
+    Use size small in the middle of the safe square, two cards at most side by
+    side; the card is as wide as its area.
   small: Use size small to put a hotend and a bed card above each other on a 320x240 panel.
 expand:
   kind: container
@@ -154,12 +174,33 @@ expand:
           part: hot_badge
           text: " HOT "
           bindings:
-            visible: "({{target}} ?? 0) <= 0 && (({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value)) ?? 0) >= {{hot_at}}"
+            visible: >-
+              ({{target}} ?? 0) <= 0 && (({{value}} ?? ({{source}} == 'hotend' ?
+              machine.temperatures.T.value : {{source}} == 'bed' ?
+              machine.temperatures.B.value : {{source}} == 'chamber' ?
+              machine.temperatures.C.value :
+              machine.temperatures.custom_unbound.value)) ?? 0) >= {{hot_at}}
         - kind: text
           part: status
           text: "No data"
           bindings:
-            text: "(({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value)) ?? -1000) < -500 ? 'No data' : (({{target}} ?? 0) <= 0 ? 'Off' : (abs((({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value))) - {{target}}) <= {{tolerance}} ? 'Ready' : ((({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value))) < {{target}} ? 'Heating' : 'Cooling')))"
+            text: >-
+              (({{value}} ?? ({{source}} == 'hotend' ?
+              machine.temperatures.T.value : {{source}} == 'bed' ?
+              machine.temperatures.B.value : {{source}} == 'chamber' ?
+              machine.temperatures.C.value :
+              machine.temperatures.custom_unbound.value)) ?? -1000) < -500 ? 'No
+              data' : (({{target}} ?? 0) <= 0 ? 'Off' : (abs((({{value}} ??
+              ({{source}} == 'hotend' ? machine.temperatures.T.value :
+              {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} ==
+              'chamber' ? machine.temperatures.C.value :
+              machine.temperatures.custom_unbound.value))) - {{target}}) <=
+              {{tolerance}} ? 'Ready' : ((({{value}} ?? ({{source}} == 'hotend'
+              ? machine.temperatures.T.value : {{source}} == 'bed' ?
+              machine.temperatures.B.value : {{source}} == 'chamber' ?
+              machine.temperatures.C.value :
+              machine.temperatures.custom_unbound.value))) < {{target}} ?
+              'Heating' : 'Cooling')))
     - kind: container
       part: row
       layout: {direction: row, align: end, gap: 4}
@@ -168,7 +209,12 @@ expand:
           part: value
           text: "--"
           bindings:
-            text: "fmt({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value), {{decimals}}) ?? '--'"
+            text: >-
+              fmt({{value}} ?? ({{source}} == 'hotend' ?
+              machine.temperatures.T.value : {{source}} == 'bed' ?
+              machine.temperatures.B.value : {{source}} == 'chamber' ?
+              machine.temperatures.C.value :
+              machine.temperatures.custom_unbound.value), {{decimals}}) ?? '--'
         - kind: text
           part: unit
           text: "°C"
@@ -189,7 +235,13 @@ expand:
         - kind: rounded_rect
           x: 0
           y: 0
-          width: "=100 * clamp((({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value)) ?? 0) / max({{target}} ?? 1, 1), 0, 1)"
+          width: >-
+            =100 * clamp((({{value}} ?? ({{source}} == 'hotend' ?
+            machine.temperatures.T.value : {{source}} == 'bed' ?
+            machine.temperatures.B.value : {{source}} == 'chamber' ?
+            machine.temperatures.C.value :
+            machine.temperatures.custom_unbound.value)) ?? 0) / max({{target}}
+            ?? 1, 1), 0, 1)
           height: 6
           radius: 3
           color: "part:fill"
@@ -203,7 +255,9 @@ expand:
         activate:
           - {emit: select}
 example:
-  caption: A hotend card on its default path, and a bed card with a bound target, one decimal and a hot warning limit.
+  caption: >-
+    A hotend card on its default path, and a bed card with a bound target, one
+    decimal and a hot warning limit.
   minimal:
     id: hotend_card
     kind: heater_card

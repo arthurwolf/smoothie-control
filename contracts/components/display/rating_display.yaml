@@ -1,7 +1,9 @@
 kind: rating_display
 title: Rating display
 category: display
-summary: A read-only row of stars (five by default) filled to a value between 0 and the number of stars, with an optional number and count.
+summary: >-
+  A read-only row of stars (five by default) filled to a value between 0 and the
+  number of stars, with an optional number and count.
 description: >-
   A rating display shows a score as a row of stars, five by default, with partial fill so 3.5 draws three full stars
   and half of the fourth. It is meant for quality figures such as a calibration grade, a file rating or a print review, next to
@@ -16,13 +18,17 @@ props:
     required: true
     min: 0
     max: 10
-    doc: The score from 0 to the number of stars; fractions fill part of a star. Bind it to live data.
+    doc: >-
+      The score from 0 to the number of stars; fractions fill part of a star.
+      Bind it to live data.
   stars:
     type: integer
     default: 5
     min: 1
     max: 10
-    doc: Number of stars in the row, which is also the highest score. A value of 10 at the large size is wider than a 320 px panel.
+    doc: >-
+      Number of stars in the row, which is also the highest score. A value of 10
+      at the large size is wider than a 320 px panel.
   show_value:
     type: boolean
     default: false
@@ -31,7 +37,9 @@ props:
     type: string
     default: ""
     max_length: 12
-    doc: Text after the stars that tells how many ratings it is based on, such as (128). Leave it out for none.
+    doc: >-
+      Text after the stars that tells how many ratings it is based on, such as
+      (128). Leave it out for none.
   tone:
     type: enum
     default: warning
@@ -76,7 +84,9 @@ a11y:
   role: img
   label_required: true
 panels:
-  round: Center the row and use size medium; the stars and number need about 190 px of width.
+  round: >-
+    Center the row and use size medium; the stars and number need about 190 px
+    of width.
   small: Use size small without the number; five 16 px stars fit in 88 px.
 expand:
   kind: container
@@ -112,7 +122,9 @@ expand:
       if: "{{count}} != ''"
       text: "{{count}}"
 example:
-  caption: A static 3.5 star rating, and a large live rating with its number and the count of ratings.
+  caption: >-
+    A static 3.5 star rating, and a large live rating with its number and the
+    count of ratings.
   minimal:
     id: grade
     kind: rating_display

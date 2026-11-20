@@ -1,7 +1,9 @@
 kind: icon_button
 title: Icon button
 category: input
-summary: A square or round button that shows only an icon, for toolbars and compact controls.
+summary: >-
+  A square or round button that shows only an icon, for toolbars and compact
+  controls.
 description: >-
   An icon button is a button whose whole face is one icon, such as a home, a refresh or a close symbol. It takes
   less room than a text button and suits toolbars, list rows and corners of small panels, but the icon alone must
@@ -14,12 +16,16 @@ props:
   icon:
     type: icon
     required: true
-    doc: Package-relative path of the icon asset shown on the button face, for example icons/refresh.png.
+    doc: >-
+      Package-relative path of the icon asset shown on the button face, for
+      example icons/refresh.png.
   label:
     type: string
     required: true
     max_length: 40
-    doc: Accessible name that describes the action, for example "Refresh files". It is read by assistive output and is never drawn.
+    doc: >-
+      Accessible name that describes the action, for example "Refresh files". It
+      is read by assistive output and is never drawn.
   tone:
     type: enum
     default: accent
@@ -55,12 +61,16 @@ props:
     type: boolean
     bindable: true
     default: false
-    doc: When true the button is busy, ignores input and shows an ellipsis instead of the icon. Bind it to a request state.
+    doc: >-
+      When true the button is busy, ignores input and shows an ellipsis instead
+      of the icon. Bind it to a request state.
   disabled:
     type: boolean
     bindable: true
     default: false
-    doc: When true the button is greyed out and ignores taps, keys and encoder clicks. Bind it to a condition such as the machine being offline.
+    doc: >-
+      When true the button is greyed out and ignores taps, keys and encoder
+      clicks. Bind it to a condition such as the machine being offline.
 variants:
   default: tonal
   values:
@@ -76,7 +86,9 @@ sizes:
   default: medium
   values:
     small:
-      doc: 32 px square; for dense toolbars. Smaller than the usual touch target, so keep neighbors apart.
+      doc: >-
+        32 px square; for dense toolbars. Smaller than the usual touch target,
+        so keep neighbors apart.
       px: 32
       icon: 16
     medium:
@@ -89,10 +101,15 @@ sizes:
       icon: 28
 events:
   press:
-    doc: Raised when the operator taps the button, presses Enter or Select on it, or clicks the encoder while it is focused. Not raised while the button is loading or disabled.
+    doc: >-
+      Raised when the operator taps the button, presses Enter or Select on it,
+      or clicks the encoder while it is focused. Not raised while the button is
+      loading or disabled.
 parts:
   root:
-    doc: The button face. Its background, border and radius change with the variant and the shape.
+    doc: >-
+      The button face. Its background, border and radius change with the variant
+      and the shape.
     defaults: {background: raised, foreground: "{{tone_color}}", radius: "{{shape_radius}}", border_width: 0, text_role: body}
     variants:
       filled: {background: "{{tone_color}}", foreground: on_accent, border_width: 0}
@@ -104,8 +121,12 @@ a11y:
   label_from: label
   keyboard: Focusable. Enter, Select or an encoder click raises press.
 panels:
-  round: Place icon buttons inside the safe circle, ideally in a centered row of at most four; use the circle shape for a clean look on round glass.
-  small: Use size medium or larger for anything the operator taps while the machine runs; size small suits secondary toolbar actions only.
+  round: >-
+    Place icon buttons inside the safe circle, ideally in a centered row of at
+    most four; use the circle shape for a clean look on round glass.
+  small: >-
+    Use size medium or larger for anything the operator taps while the machine
+    runs; size small suits secondary toolbar actions only.
 expand:
   kind: button
   part: root
@@ -120,7 +141,9 @@ expand:
     activate:
       - {emit: press}
 example:
-  caption: A plain tonal refresh button, and a large filled circular stop button that reports its press and follows a busy flag.
+  caption: >-
+    A plain tonal refresh button, and a large filled circular stop button that
+    reports its press and follows a busy flag.
   minimal:
     id: refresh
     kind: icon_button

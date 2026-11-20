@@ -15,18 +15,27 @@ props:
     type: string
     required: true
     max_length: 40
-    doc: The text beside the switch. It is also the accessible name, so write it as a complete setting, for example "Cooling fan".
+    doc: >-
+      The text beside the switch. It is also the accessible name, so write it as
+      a complete setting, for example "Cooling fan".
   value:
     type: boolean
     bindable: true
-    doc: Controlled state. When it is set or bound the switch shows this value instead of its own state, and taps raise change without changing what is shown, so update your source from the change event. Leave it out for a self-contained switch.
+    doc: >-
+      Controlled state. When it is set or bound the switch shows this value
+      instead of its own state, and taps raise change without changing what is
+      shown, so update your source from the change event. Leave it out for a
+      self-contained switch.
   initial:
     type: boolean
     default: false
     doc: State before the operator taps anything, when value is not set.
   bind:
     type: state_key
-    doc: State key that stores the on/off state as a boolean. Name it to read the state from other nodes or to set it from actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the on/off state as a boolean. Name it to read the
+      state from other nodes or to set it from actions; the default key is
+      generated from the id.
   tone:
     type: enum
     default: accent
@@ -61,7 +70,9 @@ props:
   readonly:
     type: boolean
     default: false
-    doc: When true the switch shows its state but ignores input and cannot be focused. Unlike disabled it is not greyed out.
+    doc: >-
+      When true the switch shows its state but ignores input and cannot be
+      focused. Unlike disabled it is not greyed out.
   disabled:
     type: boolean
     bindable: true
@@ -97,7 +108,10 @@ sizes:
       thumb: 26
 events:
   change:
-    doc: Raised after the operator flipped the switch by tap, key or encoder click. Read the new state from the bind key. Not raised while the switch is disabled or read-only.
+    doc: >-
+      Raised after the operator flipped the switch by tap, key or encoder click.
+      Read the new state from the bind key. Not raised while the switch is
+      disabled or read-only.
 state:
   on:
     scope: screen
@@ -118,10 +132,14 @@ parts:
     doc: The tone-colored track layer that covers the track while the switch is on.
     defaults: {background: "{{tone_color}}", border_width: 0, radius: 999}
   lane:
-    doc: The invisible strip that holds the thumb at the left end of the track while the switch is off.
+    doc: >-
+      The invisible strip that holds the thumb at the left end of the track
+      while the switch is off.
     defaults: {background: transparent}
   lane_on:
-    doc: The invisible strip that holds the thumb at the right end of the track while the switch is on.
+    doc: >-
+      The invisible strip that holds the thumb at the right end of the track
+      while the switch is on.
     defaults: {background: transparent}
   thumb:
     doc: The round knob that moves between the two ends. It is raised while off.
@@ -140,8 +158,12 @@ a11y:
   label_from: label
   keyboard: Focusable. Enter, Select or an encoder click flips the state.
 panels:
-  round: Keep switches in a single column inside the safe square; a short label leaves room for the track near the curved rim.
-  small: Use size small for long settings lists; the whole row is the touch target, not only the track.
+  round: >-
+    Keep switches in a single column inside the safe square; a short label
+    leaves room for the track near the curved rim.
+  small: >-
+    Use size small for long settings lists; the whole row is the touch target,
+    not only the track.
 expand:
   kind: container
   part: root
@@ -190,7 +212,9 @@ expand:
           - {kind: set_state, scope: "{{state.on.scope}}", key: "{{state.on.key}}", value: {expr: "(({{value}}) ?? ({{state.on}}) ?? {{initial}}) != true"}}
           - {emit: change}
 example:
-  caption: A plain switch, and a large outlined success switch that starts on and stores its state under a key the screen can read.
+  caption: >-
+    A plain switch, and a large outlined success switch that starts on and
+    stores its state under a key the screen can read.
   minimal:
     id: fan
     kind: switch

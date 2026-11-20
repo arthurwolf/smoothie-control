@@ -8,16 +8,16 @@ All strings obey max_string_bytes in UTF-8; content paths additionally obey the 
 
 | Fields | Required/default and additional policy |
 | --- | --- |
-| schema_version, package_id, package_version, entry_screen, files | Required; version exact string 0.1. files has 1..max_package_files records. Entry is a listed validated screen. |
-| FileRecord path, byte_length, sha256, media_type | All required. Nonnegative safe length <=max_asset_bytes; aggregate <=max_package_bytes. SHA-256 is 64 lowercase hex digits. Exact and ASCII case-fold path collisions fail. package.yaml cannot inventory itself. |
-| theme | Absent means host-selected base theme; if present, a listed validated theme. Host composition applies a manifest theme as the base for that package. |
-| required_capabilities | Defaults empty; unique nonempty strings. Coordinator rejects any unavailable requirement. This is availability, not permission. |
-| plugins | Defaults empty. IDs unique, module paths listed. Declarations do not cause execution. |
+| schema_version, package_id, package_version, entry_screen | Required; version exact string 0.1. `package.yaml` is plain metadata read by `decode_package_metadata`; files are read by plain path. |
+| files (legacy) | Removed (compiled-screens plan, 2026-11-20): no file inventory, lengths or hashes. A legacy `files` list is accepted and ignored with one warning. The `FileRecord` inventory record and manifest decoder/encoder were removed from the engine contract. |
+| theme | Absent means host-selected base theme; if present, a normalized content path. Host composition applies the package theme as the base for that package. |
+| required_capabilities | Defaults empty; unique nonempty strings. Enforcement belonged to the removed package coordinator. This is availability, not permission. |
+| plugins | Defaults empty. IDs unique, module paths are normalized content paths. Declarations do not cause execution. |
 | PluginDeclaration id, wasm_path, permissions | Required. Permissions are unique members of the documented capability registry. Empty permissions grant nothing. |
 | PluginDeclaration limits | Omitted defaults empty, with host plugin limits in force. Only the ten canonical PluginLimits keys are allowed; positive safe integer values intersect host ceilings during load. |
-| ActivationPlan revision, package_id, package_version, manifest_digest, files | Host-generated immutable required fields. previous_revision is optional compare-and-publish metadata. No authored actions are run during staging. |
+| ActivationPlan (removed) | Removed with the package-activation coordinator (compiled-screens plan, 2026-11-20). |
 
-Package YAML files are identified by .yaml/.yml suffix or a media type containing yaml. A theme is identified by the manifest theme, the theme media type application/vnd.smoothie-control.theme+yaml, or its top-level colors dictionary; other YAML must decode as a screen. Non-YAML inventory is byte/hash inspected by the platform. Unsupported arbitrary YAML configuration documents are rejected rather than executed or silently ignored.
+Removed: classification of inventoried package YAML and byte/hash inspection belonged to the package-activation coordinator, which no longer exists. Unsupported arbitrary YAML configuration documents are still rejected rather than executed or silently ignored.
 
 ## Screens and nodes
 

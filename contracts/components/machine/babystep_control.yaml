@@ -1,7 +1,9 @@
 kind: babystep_control
 title: Babystep control
 category: machine
-summary: Four buttons that nudge the first layer height by tiny steps while a print runs, with the running total and a reset.
+summary: >-
+  Four buttons that nudge the first layer height by tiny steps while a print
+  runs, with the running total and a reset.
 description: >-
   A babystep control is the live Z adjustment that printer interfaces offer during the first layer: small buttons that
   move the nozzle a few hundredths of a millimetre closer to or farther from the bed without stopping the print, and a
@@ -26,10 +28,16 @@ safety: >-
 props:
   offset_key:
     type: state_key
-    doc: State key that holds the running total of all babysteps as a number. Name it so other widgets, actions and plugins can read or clear it; the default key is generated from the id.
+    doc: >-
+      State key that holds the running total of all babysteps as a number. Name
+      it so other widgets, actions and plugins can read or clear it; the default
+      key is generated from the id.
   last_key:
     type: state_key
-    doc: State key that holds the signed amount of the last press as a number. Read it in the actions of change to build the command; the default key is generated from the id.
+    doc: >-
+      State key that holds the signed amount of the last press as a number. Read
+      it in the actions of change to build the command; the default key is
+      generated from the id.
   initial:
     type: number
     default: 0
@@ -38,17 +46,23 @@ props:
     type: number
     default: 0.01
     min: 0.001
-    doc: Amount of the two small buttons, in the unit of the machine. The default 0.01 is a hundredth of a millimetre.
+    doc: >-
+      Amount of the two small buttons, in the unit of the machine. The default
+      0.01 is a hundredth of a millimetre.
   step_large:
     type: number
     default: 0.05
     min: 0.001
-    doc: Amount of the two large buttons. Keep it small, a babystep should never be a large motion.
+    doc: >-
+      Amount of the two large buttons. Keep it small, a babystep should never be
+      a large motion.
   max_offset:
     type: number
     default: 0.5
     min: 0.01
-    doc: Largest total, in both directions. The buttons that would pass it stop at the limit and the last change is the part that fit.
+    doc: >-
+      Largest total, in both directions. The buttons that would pass it stop at
+      the limit and the last change is the part that fit.
   label:
     type: text
     default: Babystep
@@ -67,7 +81,9 @@ props:
   unit:
     type: enum
     default: mm
-    doc: Unit symbol printed after the total. It is a label only; the widget never converts numbers.
+    doc: >-
+      Unit symbol printed after the total. It is a label only; the widget never
+      converts numbers.
     values:
       mm:
         doc: Millimetres. The default.
@@ -82,11 +98,16 @@ props:
     type: string
     default: z
     max_length: 4
-    doc: Name of the axis the babystep request moves, from the machine profile. Z for a printer.
+    doc: >-
+      Name of the axis the babystep request moves, from the machine profile. Z
+      for a printer.
   send:
     type: boolean
     default: true
-    doc: Whether each press also sends a babystep request to the machine. Turn it off when your own actions on change send the command, so it is not sent twice.
+    doc: >-
+      Whether each press also sends a babystep request to the machine. Turn it
+      off when your own actions on change send the command, so it is not sent
+      twice.
   disabled:
     type: boolean
     default: false
@@ -120,9 +141,15 @@ sizes:
       role: button
 events:
   change:
-    doc: Raised after every press of a step button, once the total and the last change are updated and the babystep request was sent (when send is on). Use it for a sound or a note.
+    doc: >-
+      Raised after every press of a step button, once the total and the last
+      change are updated and the babystep request was sent (when send is on).
+      Use it for a sound or a note.
   reset:
-    doc: Raised after Reset, once the total is back at zero and the request that undoes it was sent (when send is on). The last change then holds the amount that was undone.
+    doc: >-
+      Raised after Reset, once the total is back at zero and the request that
+      undoes it was sent (when send is on). The last change then holds the
+      amount that was undone.
 state:
   offset:
     scope: screen
@@ -174,10 +201,16 @@ parts:
 a11y:
   role: group
   label_required: true
-  keyboard: Tab or the encoder moves between the buttons; Enter or Select presses the focused button.
+  keyboard: >-
+    Tab or the encoder moves between the buttons; Enter or Select presses the
+    focused button.
 panels:
-  round: Use size medium in the safe square; the four buttons share the width of the area, so keep it at least 240 px wide.
-  small: Use size small so the four buttons and the total fit beside a temperature readout on a 320x240 panel.
+  round: >-
+    Use size medium in the safe square; the four buttons share the width of the
+    area, so keep it at least 240 px wide.
+  small: >-
+    Use size small so the four buttons and the total fit beside a temperature
+    readout on a 320x240 panel.
 expand:
   kind: container
   part: root
@@ -196,14 +229,18 @@ expand:
           text: "--"
           layout: {grow: 1}
           bindings:
-            text: "concat(({{state.offset}}) > 0 ? '+' : '', fmt({{state.offset}}, {{decimals}}), {{unit_suffix}})"
+            text: >-
+              concat(({{state.offset}}) > 0 ? '+' : '', fmt({{state.offset}},
+              {{decimals}}), {{unit_suffix}})
             visible: "{{state.offset}} == 0"
         - kind: text
           part: value_active
           text: "--"
           layout: {grow: 1}
           bindings:
-            text: "concat(({{state.offset}}) > 0 ? '+' : '', fmt({{state.offset}}, {{decimals}}), {{unit_suffix}})"
+            text: >-
+              concat(({{state.offset}}) > 0 ? '+' : '', fmt({{state.offset}},
+              {{decimals}}), {{unit_suffix}})
             visible: "{{state.offset}} != 0"
     - kind: container
       part: step_row
@@ -279,7 +316,9 @@ expand:
           - {kind: machine_request, intent: {kind: set_babystep, axis: "{{axis}}", delta: {expr: "{{state.last}}"}}, if: "{{send}} == true && {{state.last}} != 0"}
           - {emit: reset}
 example:
-  caption: The default babystep control, and a fine control with 0.005 and 0.02 steps, a named total key and an action that notes the last change.
+  caption: >-
+    The default babystep control, and a fine control with 0.005 and 0.02 steps,
+    a named total key and an action that notes the last change.
   minimal:
     id: babystep
     kind: babystep_control

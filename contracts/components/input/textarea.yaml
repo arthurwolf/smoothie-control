@@ -1,7 +1,9 @@
 kind: textarea
 title: Textarea
 category: input
-summary: A taller framed text field with a label and a character counter for notes and longer text.
+summary: >-
+  A taller framed text field with a label and a character counter for notes and
+  longer text.
 description: >-
   A textarea is the field for text that does not fit a search box: a job note, a program comment, a machine name with a
   description. It has a label above, a tall frame sized by rows and an optional counter that shows how many of the
@@ -16,7 +18,9 @@ props:
     type: string
     required: true
     max_length: 40
-    doc: Name of the field. It is drawn above the field when show_label is on and used as the accessible name.
+    doc: >-
+      Name of the field. It is drawn above the field when show_label is on and
+      used as the accessible name.
   placeholder:
     type: string
     default: ""
@@ -24,17 +28,25 @@ props:
     doc: Hint shown in the field while it is empty. Leave it empty for no hint.
   bind:
     type: state_key
-    doc: State key that stores the committed text. Name it to read the text from other nodes or to set it from actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the committed text. Name it to read the text from
+      other nodes or to set it from actions; the default key is generated from
+      the id.
   initial:
     type: string
     default: ""
     max_length: 240
-    doc: Text before the operator types anything. It also covers a shared bind key that has no value yet.
+    doc: >-
+      Text before the operator types anything. It also covers a shared bind key
+      that has no value yet.
   value:
     type: string
     bindable: true
     max_length: 240
-    doc: Controlled text. When it is set or bound the field shows this text instead of its own state; Enter still raises the events, so update your source from them.
+    doc: >-
+      Controlled text. When it is set or bound the field shows this text instead
+      of its own state; Enter still raises the events, so update your source
+      from them.
   max_length:
     type: integer
     default: 200
@@ -58,15 +70,21 @@ props:
   show_label:
     type: boolean
     default: true
-    doc: Whether the label is drawn above the field. Turn it off when a heading already names the field.
+    doc: >-
+      Whether the label is drawn above the field. Turn it off when a heading
+      already names the field.
   show_counter:
     type: boolean
     default: false
-    doc: Whether a counter such as 12 / 200 is drawn under the field, counting the committed text against max_length.
+    doc: >-
+      Whether a counter such as 12 / 200 is drawn under the field, counting the
+      committed text against max_length.
   readonly:
     type: boolean
     default: false
-    doc: When true the field shows its text but cannot be edited. Unlike disabled it is not greyed out.
+    doc: >-
+      When true the field shows its text but cannot be edited. Unlike disabled
+      it is not greyed out.
   disabled:
     type: boolean
     bindable: true
@@ -98,23 +116,33 @@ sizes:
       role: title
 events:
   change:
-    doc: Raised whenever the typed text is committed, by the Enter key or by an encoder click on the field. Read the committed text from the bind key.
+    doc: >-
+      Raised whenever the typed text is committed, by the Enter key or by an
+      encoder click on the field. Read the committed text from the bind key.
   submit:
-    doc: Raised in addition to change when the commit comes from the Enter key. Read the committed text from the bind key.
+    doc: >-
+      Raised in addition to change when the commit comes from the Enter key.
+      Read the committed text from the bind key.
 state:
   text:
     scope: screen
     default: "{{initial}}"
     key: "{{bind|auto}}"
-    doc: The committed text of the field. It changes when the operator presses Enter in the field. Set it from your own actions to replace the text.
+    doc: >-
+      The committed text of the field. It changes when the operator presses
+      Enter in the field. Set it from your own actions to replace the text.
   draft:
     scope: screen
     default: ""
     key: "draft_{{id}}.entry"
-    doc: Mirror of the entry text that the runtime writes when the operator presses Enter. Do not set it; read the text from the bind key instead.
+    doc: >-
+      Mirror of the entry text that the runtime writes when the operator presses
+      Enter. Do not set it; read the text from the bind key instead.
 parts:
   root:
-    doc: The column that holds the label, the frame and the counter. It has no look of its own.
+    doc: >-
+      The column that holds the label, the frame and the counter. It has no look
+      of its own.
     defaults: {background: transparent}
   label:
     doc: The name of the field above it.
@@ -135,9 +163,13 @@ parts:
 a11y:
   role: textbox
   label_from: label
-  keyboard: Focusable. Type with the host keyboard; Enter commits the text and raises change and submit; Back cancels the edit.
+  keyboard: >-
+    Focusable. Type with the host keyboard; Enter commits the text and raises
+    change and submit; Back cancels the edit.
 panels:
-  round: Use rows short and size small; the frame is narrow near the top and bottom of a round panel.
+  round: >-
+    Use rows short and size small; the frame is narrow near the top and bottom
+    of a round panel.
   small: Use rows short on a 240 px tall panel so the label and the keyboard still fit.
 expand:
   kind: container
@@ -175,10 +207,14 @@ expand:
       if: "{{show_counter}} == true"
       text: ""
       bindings:
-        text: "concat(len((({{value}}) ?? ({{state.text}}) ?? {{initial}}) ?? ''), ' / ', {{max_length}})"
+        text: >-
+          concat(len((({{value}}) ?? ({{state.text}}) ?? {{initial}}) ?? ''), '
+          / ', {{max_length}})
       layout: {shrink: 0}
 example:
-  caption: A plain note field, and a large outlined field of four rows with a counter, a start text and a state key.
+  caption: >-
+    A plain note field, and a large outlined field of four rows with a counter,
+    a start text and a state key.
   minimal:
     id: job_note
     kind: textarea

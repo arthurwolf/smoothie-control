@@ -55,19 +55,26 @@ struct Limits {
  std::uint64_t request_timeout_ms=30000;
 };
 using ContentPath=std::string;
-struct AssetReference {std::string package_revision;ContentPath path;};
+struct AssetReference {std::string interface_id;ContentPath path;};
+/** Legacy declared-file record; kept only for the firmware prefetcher/screen-cache headers until compiled-screens plan Task 4.7 deletes them. */
 struct FileRecord {ContentPath path;std::uint64_t byte_length=0;std::string sha256,media_type;};
 /** Stable authored-content edit request. UI indices are never persisted as component identity. */
 struct ScreenCustomization {enum class Kind{increment,reorder};struct Change{Kind kind=Kind::increment;double step=0;std::vector<std::string> ids;};std::string screen_id,node_id;std::optional<std::size_t> variant;Change change;};
 struct ScreenCustomizationResult {Bytes bytes;bool changed=false;std::string target_pointer;};
-struct ScreenEditCommit {std::string revision,base_revision,previous_revision;ContentPath path;Bytes bytes;bool changed=false;};
+/** interface_id: the interface now holding the edited screen (the same folder on a device; a new working revision in the browser until it stores folders). */
+struct ScreenEditCommit {std::string interface_id;ContentPath path;Bytes bytes;bool changed=false;};
 struct PluginDeclaration {std::string id;ContentPath wasm_path;std::vector<std::string> permissions;std::map<std::string,double> limits;};
+/** Legacy manifest shape; the engine no longer decodes it. Kept only for firmware/main/accounting.hpp `accounting::manifest` (no callers); delete both together. */
 struct PackageManifest {std::string schema_version="0.1",package_id,package_version;ContentPath entry_screen;std::vector<FileRecord> files;std::optional<ContentPath> theme;std::vector<std::string> required_capabilities;std::vector<PluginDeclaration> plugins;};
+// package.yaml read as plain metadata (compiled-screens plan Task 1.4): no file inventory or hashes.
+// A legacy `files:` list is accepted and ignored with one warning.
+struct PackageMetadata {std::string schema_version="0.1",package_id,package_version;ContentPath entry_screen;std::optional<ContentPath> theme;std::vector<std::string> required_capabilities;std::vector<PluginDeclaration> plugins;std::vector<std::string> warnings;};
 struct Insets {double top=0,right=0,bottom=0,left=0;};
 struct Rect {double x=0,y=0,width=0,height=0;};
 struct Viewport {enum class Shape{rect,round};double width=0,height=0,scale=1;Shape shape=Shape::rect;Insets safe_insets;double density=1;enum class Orientation{portrait,landscape};Orientation orientation=Orientation::portrait;
- /** Round displays flow content along exact circle chords by default; safe_square keeps the inscribed square (fractal floats are a browser-preview-only variant). */
- enum class RoundLayout{chord,safe_square};RoundLayout round_layout=RoundLayout::chord;};
+ /** Round displays flow content along exact circle chords by default; safe_square keeps the inscribed square; fractal flows rows around
+  *  float-style squares packed into the circle's corners, `round_depth` (1-4) levels deep. */
+ enum class RoundLayout{chord,safe_square,fractal};RoundLayout round_layout=RoundLayout::chord;std::uint8_t round_depth=1;};
 struct Length {enum class Kind{automatic,fixed,percent};Kind kind=Kind::automatic;double value=0;static Length fixed(double v){return {Kind::fixed,v};}static Length percent(double v){return {Kind::percent,v};}};
 /** Absolute-position inset: pixels or percent of the parent (components-v0.1 section 7). */
 struct Inset {bool is_percent=false;double value=0;};
@@ -149,7 +156,16 @@ struct DrawPrimitive {enum class Kind{rect,rounded_rect,line,polyline,circle,arc
 struct ListItem {std::string key,text;std::optional<JsonValue> value;};
 /** Host-derived origin of a node generated from a library component; authored content cannot set it. */
 struct ComponentOrigin {std::string kind,part;std::optional<std::string> variant;std::shared_ptr<const std::map<std::string,PartStyle>> parts;};
-struct NodeDefinition {std::string id;PrimitiveKind kind=PrimitiveKind::container;LayoutDefinition layout;NodeStyle style;std::optional<std::string> visible_when,enabled_when;A11y a11y;std::map<std::string,std::string> bindings;std::map<std::string,std::vector<Action>> events;std::vector<ChangeTrigger> on_change;std::vector<NodeDefinition> children;std::optional<std::string> text,placeholder;std::optional<ContentPath> asset;std::optional<JsonValue> value;std::optional<double> min,max,step;std::optional<std::size_t> max_length;/** text_input only: masked draft and entry-screen key page (`text|ssid|password|hostname|number`). */std::optional<bool> secret;std::optional<std::string> charset;/** Text layout (section 10.2): wrap is normalized to none/word/char; absent keeps the legacy single measurement. */std::optional<std::string> text_wrap,overflow,text_align;std::optional<std::size_t> max_lines;/** `animate: {fps}` (section 10.1). */std::optional<double> animate_fps;std::vector<ListItem> items;std::size_t window_start=0,window_size=32;std::optional<std::string> selected_key;std::shared_ptr<const JsonValue> draw;std::optional<std::array<double,4>> view_box;std::optional<std::string> fit;std::shared_ptr<const ComponentOrigin> component;JsonValue::Object extensions;};
+/** Copyable owning box for rarely set fields. Empty costs one pointer; reading an empty box sees a default `T`; `edit()` allocates on first write. */
+template<class T> class OutOfLine {std::unique_ptr<T> p_;static const T& empty(){static const T value{};return value;}
+ public:OutOfLine()=default;OutOfLine(const OutOfLine& o):p_(o.p_?std::make_unique<T>(*o.p_):nullptr){}OutOfLine(OutOfLine&&) noexcept=default;
+ OutOfLine& operator=(const OutOfLine& o){if(this!=&o)p_=o.p_?std::make_unique<T>(*o.p_):nullptr;return *this;}OutOfLine& operator=(OutOfLine&&) noexcept=default;
+ const T& operator*() const {return p_?*p_:empty();}const T* operator->() const {return &**this;}T& edit(){if(!p_)p_=std::make_unique<T>();return *p_;}bool allocated() const {return p_!=nullptr;}};
+/** The out-of-line part of NodeDefinition. */
+struct NodeWidget {std::optional<std::string> placeholder;std::optional<JsonValue> value;std::optional<double> min,max,step;std::optional<std::size_t> max_length;/** text_input only: masked draft and entry-screen key page (`text|ssid|password|hostname|number`). */std::optional<bool> secret;std::optional<std::string> charset;/** `animate: {fps}` (section 10.1). */std::optional<double> animate_fps;std::vector<ListItem> items;std::size_t window_start=0,window_size=32;std::optional<std::string> selected_key;std::shared_ptr<const JsonValue> draw;std::optional<std::array<double,4>> view_box;std::optional<std::string> fit;JsonValue::Object extensions;};
+struct NodeDefinition {std::string id;PrimitiveKind kind=PrimitiveKind::container;LayoutDefinition layout;NodeStyle style;std::optional<std::string> visible_when,enabled_when;A11y a11y;std::map<std::string,std::string> bindings;std::map<std::string,std::vector<Action>> events;std::vector<ChangeTrigger> on_change;std::vector<NodeDefinition> children;std::optional<std::string> text;std::optional<ContentPath> asset;/** Text layout (section 10.2): wrap is normalized to none/word/char; absent keeps the legacy single measurement. */std::optional<std::string> text_wrap,overflow,text_align;std::optional<std::size_t> max_lines;std::shared_ptr<const ComponentOrigin> component;
+ /** Fields only some kinds use (inputs, lists, canvases, animation, extensions), held out of line: a node that sets none costs one pointer. Read through `widget->`, write through `widget.edit()`. */
+ OutOfLine<NodeWidget> widget;};
 struct ScreenVariant {int priority=0;std::optional<double> min_width,max_width,min_height,max_height,density;std::optional<Viewport::Shape> shape;NodeDefinition root;std::optional<std::string> when;};
 struct SourceLocation {std::string path;std::size_t byte_offset=0;U32 source_line=1,source_column=1;std::optional<std::size_t> end_byte_offset;std::optional<U32> end_line,end_column;};
 struct ScreenDefinition {std::string schema_version="0.1",id;NodeDefinition root;std::optional<std::string> title;std::optional<ContentPath> theme;std::vector<ScreenVariant> variants;std::optional<std::string> initial_focus;JsonValue::Object state_defaults,session_defaults;std::optional<double> animate_fps;std::vector<Action> on_enter,on_leave;std::vector<ChangeTrigger> on_change;JsonValue::Object extensions;std::map<std::string,SourceLocation> source_locations;};
@@ -214,8 +230,22 @@ struct OpenTransport {RequestKey key;TransportConfig config;};struct WriteBytes 
 struct HttpRequest {RequestKey key;std::string method,path;std::map<std::string,std::string> headers;Bytes body;};struct CloseTransport {RequestKey key;};
 struct MachineRequestCompleted {RequestKey key;Result<JsonValue> result;DeliveryState delivery_state=DeliveryState::outcome_unknown;std::optional<std::string> acknowledged_meaning;};struct SnapshotChanged {MachineSnapshot snapshot;};
 using MachineEffect=std::variant<OpenTransport,WriteBytes,HttpRequest,WebsocketSend,CloseTransport,MachineRequestCompleted,SnapshotChanged,Diagnostic>;
-/** Library component registry (components-v0.1): the runtime JSON projection of one kind, parsed lazily by the core. A null registry means primitive kinds only. */
-class ComponentRegistry {public:virtual ~ComponentRegistry()=default;/** Empty view when the kind is not registered. The view must stay valid for the registry lifetime. */virtual std::string_view find_json(std::string_view kind) const=0;virtual std::size_t count() const=0;};
+/** Validated runtime projection of one library kind (components-v0.1 section 5): a JSON object whose `kind` names the kind. Immutable once a registry hands it out. */
+using ComponentDefinition=JsonValue;
+/** Registry lookup: `definition` for a usable kind; `problem` (without the "Registry: " prefix) for a registered but unusable kind; both empty when the kind is not registered. */
+struct ComponentLookup {std::shared_ptr<const ComponentDefinition> definition;std::string problem;};
+/**
+ * Library component registry (components-v0.1). Implementations decode and validate a kind on demand and may share the
+ * result between decodes (the firmware's binary registry keeps a bounded cache). Lookups may run on several tasks at once.
+ * A null registry means primitive kinds only.
+ */
+class ComponentRegistry {public:virtual ~ComponentRegistry()=default;
+ /** True when the kind is registered; never decodes it. */
+ virtual bool contains(std::string_view kind) const=0;
+ virtual ComponentLookup lookup(std::string_view kind) const=0;
+ /** The definition, or null when the kind is unknown or unusable. */
+ std::shared_ptr<const ComponentDefinition> find(std::string_view kind) const{return lookup(kind).definition;}
+ virtual std::size_t count() const=0;};
 /** Physical control scheme the hosts map to events (controls-and-indicators-v0.1 section 2); none = pointer only, no key hints. */
 enum class ControlScheme{none,encoder,cross,two_button};
 /**
@@ -227,8 +257,12 @@ enum class ControlScheme{none,encoder,cross,two_button};
 struct DefinitionCacheLimits {std::size_t max_entries=6,max_source_bytes=1048576,max_compiled_bytes=524288;};
 /** Counters of the decoded-screen cache; `entries`, `source_bytes`, `compiled_entries` and `compiled_bytes` are current occupancy, the rest are monotonic. */
 struct DefinitionCacheStats {std::uint64_t hits=0,misses=0,inserts=0,evictions=0,compiled_hits=0;std::size_t entries=0,source_bytes=0,compiled_entries=0,compiled_bytes=0;};
-struct RuntimeConfig {Limits limits;Viewport viewport;ThemeTokens theme;MeasurementPort* measurement_port=nullptr;std::map<std::string,bool> capabilities;U32 initial_session_id=1;const ComponentRegistry* registry=nullptr;ControlScheme controls=ControlScheme::none;DefinitionCacheLimits definition_cache;};
-struct CoreStart {std::string package_revision;ContentPath entry_screen;};struct ContentLoaded {RequestKey key;ContentPath path;Bytes bytes;};struct ContentFailed {RequestKey key;ScError error;};
+struct RuntimeConfig {Limits limits;Viewport viewport;ThemeTokens theme;MeasurementPort* measurement_port=nullptr;std::map<std::string,bool> capabilities;U32 initial_session_id=1;const ComponentRegistry* registry=nullptr;ControlScheme controls=ControlScheme::none;DefinitionCacheLimits definition_cache;
+ /** For hosts whose viewport never changes (the ESP32 panels): screen variants whose size, shape or density conditions exclude
+  * `viewport` are validated, then kept with an empty root, saving their memory. A ViewportChanged that alters width, height, shape
+  * or density is then refused, because the loaded definitions no longer hold those variants. Off by default. */
+ bool prune_unreachable_variants=false;};
+struct CoreStart {std::string interface_id;ContentPath entry_screen;};struct ContentLoaded {RequestKey key;ContentPath path;Bytes bytes;};struct ContentFailed {RequestKey key;ScError error;};
 struct CoreNavigate {ContentPath target;Action::NavigationMode mode=Action::NavigationMode::push;std::optional<RequestKey> key;};
 struct CoreGesture {GestureAction action;std::optional<GestureConfiguration> configuration={};std::optional<FavoriteConfiguration> favorites={};};
 struct CoreScreenEditCompleted {RequestKey key;Result<ScreenEditCommit> result;};
@@ -243,22 +277,15 @@ struct DialogResult {RequestKey key;std::string dialog_id;JsonValue result;};
 /** Host-owned binding root replaced wholesale (`root` is `settings`, `network` or `live`); `rejected` lists writes the host refused, each reported as a `setting_rejected` diagnostic. */
 struct SettingRejection {std::string key,message;};struct HostRootChanged {std::string root;JsonValue value;std::vector<SettingRejection> rejected;};
 struct CoreEvent {std::uint64_t now_ms=0;std::variant<CoreStart,CoreNavigate,ContentLoaded,ContentFailed,CoreInput,ViewportChanged,ThemeChanged,ControlsChanged,CoreMachineSnapshot,CoreMachineCompleted,CoreScreenEditCompleted,PluginScene,PluginFinished,CorePluginAction,CorePluginStateRequest,PluginScopeRetired,SoundCompleted,MeasurementsChanged,DialogResult,DialogFailed,Tick,Shutdown,HostRootChanged,CoreGesture> data;};
-struct ReadContent {RequestKey key;ContentPath path;std::size_t max_bytes=0;std::string package_revision;};struct Render {RenderFrame frame;};struct CorePluginRequest {RequestKey key;PluginRequest request;};
-struct SoundRequest {RequestKey key;std::optional<ContentPath> asset;std::optional<Tone> tone;std::string package_revision;};struct PlatformDialog {RequestKey key;DialogDefinition dialog;};
+struct ReadContent {RequestKey key;ContentPath path;std::size_t max_bytes=0;std::string interface_id;};struct Render {RenderFrame frame;};struct CorePluginRequest {RequestKey key;PluginRequest request;};
+struct SoundRequest {RequestKey key;std::optional<ContentPath> asset;std::optional<Tone> tone;std::string interface_id;};struct PlatformDialog {RequestKey key;DialogDefinition dialog;};
 struct Cancel {RequestKey key;};struct CorePluginInput {U32 plugin_session_id=0;std::uint64_t scene_revision=0;InputEvent event;};
 /** Host effect of a `set_setting` action: persist `key` (dotted path) = `value`; the host replies with an authoritative `HostRootChanged`. */
 struct SettingWrite {std::string key;JsonValue value;};
-struct ScreenEdit {RequestKey key;std::string base_revision;ContentPath path;ScreenCustomization customization;};
+struct ScreenEdit {RequestKey key;std::string base_interface_id;ContentPath path;ScreenCustomization customization;};
 using CoreEffect=std::variant<ReadContent,ScreenEdit,Render,MachineRequestEffect,CorePluginRequest,SoundRequest,PlatformDialog,Cancel,RequestCompleted,CorePluginInput,Diagnostic,SettingWrite>;
 enum class ScreenLifecycle{created,loading,ready,visible,suspended,closing,disposed,failed};
-struct RuntimeSnapshot {U32 session_id=0;std::uint64_t revision=0;std::optional<std::string> package_revision,screen_id;std::optional<U32> screen_instance_id;std::size_t stack_depth=0;std::optional<std::string> focus_id;ScreenLifecycle lifecycle=ScreenLifecycle::created;bool shutdown=false;std::size_t pending_count=0;std::optional<ScError> last_error;/** Earliest runtime-clock millisecond at which a tick would change anything (next animation frame); absent when nothing is scheduled. */std::optional<std::uint64_t> next_deadline_ms;};
-struct PackageConfig {Limits limits;std::vector<std::string> available_capabilities;const ComponentRegistry* registry=nullptr;};
-struct ActivationPlan {std::string revision;std::optional<std::string> previous_revision;std::string package_id,package_version,manifest_digest;std::vector<FileRecord> files;};
-struct PackageBegin {RequestKey key;std::string revision;std::optional<std::string> previous_revision;Bytes manifest_bytes;};struct FileInspected {RequestKey key;ContentPath path;std::uint64_t byte_length=0;std::string sha256;std::optional<Bytes> document_bytes;};
-struct InspectionFailed {RequestKey key;ContentPath path;ScError error;};struct PublicationResult {RequestKey key;Result<void> result;};struct PackageAbort {RequestKey key;};struct PackageRecover {RequestKey key;std::string revision;Bytes manifest_bytes;bool publication_verified=false;};
-struct PackageEvent {std::uint64_t now_ms=0;std::variant<PackageBegin,FileInspected,InspectionFailed,PublicationResult,PackageAbort,PackageRecover,Tick,Shutdown> data;};
-struct InspectFile {RequestKey key;ContentPath path;std::size_t max_bytes=0;bool include_document_bytes=false;};struct Publish {RequestKey key;ActivationPlan plan;};struct ActivationCompleted {RequestKey key;Result<ActivationPlan> result;};
-using PackageEffect=std::variant<InspectFile,Publish,ActivationCompleted,Diagnostic>;
+struct RuntimeSnapshot {U32 session_id=0;std::uint64_t revision=0;std::optional<std::string> interface_id,screen_id;std::optional<ContentPath> screen_path;std::optional<U32> screen_instance_id;std::size_t stack_depth=0;std::optional<std::string> focus_id;ScreenLifecycle lifecycle=ScreenLifecycle::created;bool shutdown=false;std::size_t pending_count=0;std::optional<ScError> last_error;/** Earliest runtime-clock millisecond at which a tick would change anything (next animation frame); absent when nothing is scheduled. */std::optional<std::uint64_t> next_deadline_ms;};
 /**
  * Native-only screen preparation (idle-time prefetch). None of these calls changes observable behaviour or the
  * transactional model; they only warm or inspect the decoded-screen cache. Call them from the thread that
@@ -273,11 +300,16 @@ class ScreenPreparation {public:virtual ~ScreenPreparation()=default;
  virtual bool is_screen_cached(const ContentPath&) const {return false;}
  /** Decodes `bytes` for `path` of the current package revision into the cache. Fails on invalid content; a disabled cache is a successful no-op. */
  virtual Result<void> prepare_screen(const ContentPath&,const Bytes&) {return Result<void>::success();}
+ /** Import/export an optional persistent parsed document for an explicitly verified revision, path and source bytes.
+  * Call only on the dispatch thread; caller must verify the source bytes against the file it read for this revision and path.
+  * Caller must also authenticate persisted bytes before import; the envelope checksum is not authentication.
+  * Import is a cache hint, not screen validation. Invalid envelopes are misses and normal loading validates or reparses. */
+ virtual bool import_persistent_screen(const std::string&,const ContentPath&,const Bytes&,const std::string&,const Bytes&) {return false;}
+ virtual std::optional<Bytes> export_persistent_screen(const std::string&,const ContentPath&,const Bytes&,const std::string&) {return {};}
  /** Lays out a decoded, cached screen as a fresh instance would be, so opening it later skips the layout pass. A screen that cannot be prepared ahead is a successful no-op; a screen that is not cached fails. */
  virtual Result<void> prepare_scene(const ContentPath&) {return Result<void>::success();}
  virtual DefinitionCacheStats definition_cache_stats() const {return {};}};
 class Runtime : public ScreenPreparation {public:virtual ~Runtime()=default;virtual Result<std::vector<CoreEffect>> dispatch(const CoreEvent&)=0;virtual RuntimeSnapshot get_snapshot() const=0;virtual void dispose()=0;};
-class PackageCoordinator {public:virtual ~PackageCoordinator()=default;virtual Result<std::vector<PackageEffect>> dispatch(const PackageEvent&)=0;virtual void dispose()=0;};
 class MachineService {public:virtual ~MachineService()=default;virtual Result<std::vector<MachineEffect>> dispatch(const MachineEvent&)=0;virtual void dispose()=0;};
 class PluginService {public:virtual ~PluginService()=default;virtual Result<std::vector<PluginEffect>> dispatch(const PluginEvent&)=0;virtual void dispose()=0;};
 struct Correlation {std::string source_service;RequestKey source_key;std::string child_service;RequestKey child_key;bool terminal=false;};

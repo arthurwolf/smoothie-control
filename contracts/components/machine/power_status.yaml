@@ -1,7 +1,9 @@
 kind: power_status
 title: Power status
 category: machine
-summary: A lamp, voltage and current readout of the machine supply with low-voltage warnings.
+summary: >-
+  A lamp, voltage and current readout of the machine supply with low-voltage
+  warnings.
 description: >-
   A power status shows the supply of the machine: the voltage as a number, the current under it when you bind it,
   and a lamp that is green while the voltage is fine, amber below warn_below and red below fault_below. A hollow
@@ -19,11 +21,17 @@ props:
   voltage:
     type: number
     bindable: true
-    doc: Supply voltage in volts. While it is not bound the machine's supply voltage (machine.power.voltage.value) is used; with neither the panel shows two dashes and a hollow ring.
+    doc: >-
+      Supply voltage in volts. While it is not bound the machine's supply
+      voltage (machine.power.voltage.value) is used; with neither the panel
+      shows two dashes and a hollow ring.
   current:
     type: number
     bindable: true
-    doc: Supply current in amperes. While it is not bound the machine's supply current (machine.power.current.value) is used; with neither the current line is hidden.
+    doc: >-
+      Supply current in amperes. While it is not bound the machine's supply
+      current (machine.power.current.value) is used; with neither the current
+      line is hidden.
   warn_below:
     type: number
     default: 0
@@ -65,7 +73,9 @@ parts:
     doc: The filled lamp when something is wrong.
     defaults: {foreground: error}
   lamp_unknown:
-    doc: The hollow ring when the state is not known, so a missing report is never shown as fine.
+    doc: >-
+      The hollow ring when the state is not known, so a missing report is never
+      shown as fine.
     defaults: {foreground: muted}
   title:
     doc: The name of the indicator.
@@ -108,15 +118,26 @@ expand:
           part: status
           text: "--"
           bindings:
-            text: "(((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? '--' : concat(fmt((({{voltage}}) ?? machine.power.voltage.value ?? null), 1), ' V')"
+            text: >-
+              (((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null)
+              ? '--' : concat(fmt((({{voltage}}) ?? machine.power.voltage.value
+              ?? null), 1), ' V')
     - kind: text
       part: detail
       text: ""
       bindings:
-        text: "(((({{current}}) ?? machine.power.current.value ?? null)) == null) ? '' : concat(fmt((({{current}}) ?? machine.power.current.value ?? null), 2), ' A')"
-        visible: "((((({{current}}) ?? machine.power.current.value ?? null)) == null) ? '' : concat(fmt((({{current}}) ?? machine.power.current.value ?? null), 2), ' A')) != ''"
+        text: >-
+          (((({{current}}) ?? machine.power.current.value ?? null)) == null) ?
+          '' : concat(fmt((({{current}}) ?? machine.power.current.value ??
+          null), 2), ' A')
+        visible: >-
+          ((((({{current}}) ?? machine.power.current.value ?? null)) == null) ?
+          '' : concat(fmt((({{current}}) ?? machine.power.current.value ??
+          null), 2), ' A')) != ''
 example:
-  caption: A power indicator waiting for data, and a small one for a 24 volt supply with warnings and a current line.
+  caption: >-
+    A power indicator waiting for data, and a small one for a 24 volt supply
+    with warnings and a current line.
   minimal:
     id: power
     kind: power_status

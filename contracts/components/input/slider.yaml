@@ -17,17 +17,25 @@ props:
     type: string
     required: true
     max_length: 40
-    doc: Name of the quantity, for example "Feed rate". It is drawn above the track when show_label is on and it is also the accessible name.
+    doc: >-
+      Name of the quantity, for example "Feed rate". It is drawn above the track
+      when show_label is on and it is also the accessible name.
   value:
     type: number
     bindable: true
-    doc: Controlled value. When it is set or bound the handle shows this value instead of its own state, and drags raise change without moving the handle, so update your source from the change event. Leave it out for a self-contained slider.
+    doc: >-
+      Controlled value. When it is set or bound the handle shows this value
+      instead of its own state, and drags raise change without moving the
+      handle, so update your source from the change event. Leave it out for a
+      self-contained slider.
   initial:
     type: number
     default: 0
     min: -1000000
     max: 1000000
-    doc: Value before the operator touches the slider, when value is not set. It is clamped into the range.
+    doc: >-
+      Value before the operator touches the slider, when value is not set. It is
+      clamped into the range.
   min:
     type: number
     default: 0
@@ -39,27 +47,39 @@ props:
     default: 100
     min: -1000000
     max: 1000000
-    doc: Value at the end of the track (right, or top when vertical). It must be greater than min.
+    doc: >-
+      Value at the end of the track (right, or top when vertical). It must be
+      greater than min.
   step:
     type: number
     default: 1
     min: 0.000001
     max: 1000000
-    doc: Smallest change of the value. Dragging snaps to multiples of step counted from min, and one encoder detent or arrow key press moves the handle by one step.
+    doc: >-
+      Smallest change of the value. Dragging snaps to multiples of step counted
+      from min, and one encoder detent or arrow key press moves the handle by
+      one step.
   bind:
     type: state_key
-    doc: State key that stores the value as a number. Name it to bind other nodes to the value or to set it from actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the value as a number. Name it to bind other nodes
+      to the value or to set it from actions; the default key is generated from
+      the id.
   unit:
     type: string
     default: ""
     max_length: 8
-    doc: Unit text printed after the value, for example "%" or " mm/s". Leave it empty for a plain number.
+    doc: >-
+      Unit text printed after the value, for example "%" or " mm/s". Leave it
+      empty for a plain number.
   decimals:
     type: integer
     default: 0
     min: 0
     max: 6
-    doc: Number of decimals shown in the printed value. It does not change the stored value.
+    doc: >-
+      Number of decimals shown in the printed value. It does not change the
+      stored value.
   show_label:
     type: boolean
     default: true
@@ -67,13 +87,17 @@ props:
   show_value:
     type: boolean
     default: true
-    doc: Whether the current value is printed above the track, or at the top of a vertical track.
+    doc: >-
+      Whether the current value is printed above the track, or at the top of a
+      vertical track.
   ticks:
     type: integer
     default: 0
     min: 0
     max: 20
-    doc: Number of equal intervals marked by small ticks along the track. 0 draws no ticks, 4 draws five ticks including both ends.
+    doc: >-
+      Number of equal intervals marked by small ticks along the track. 0 draws
+      no ticks, 4 draws five ticks including both ends.
   orientation:
     type: enum
     default: horizontal
@@ -84,7 +108,9 @@ props:
         min_w: 120
         min_h: 0
       vertical:
-        doc: The track runs bottom to top and the value follows the y coordinate. It needs a tall area, so give it room.
+        doc: >-
+          The track runs bottom to top and the value follows the y coordinate.
+          It needs a tall area, so give it room.
         min_w: 0
         min_h: 160
   tone:
@@ -122,22 +148,33 @@ sizes:
       line: 3
       role: caption
     medium:
-      doc: 56 px high track area with a 10 px handle radius; comfortable for a finger. The default.
+      doc: >-
+        56 px high track area with a 10 px handle radius; comfortable for a
+        finger. The default.
       px: 56
       grip: 10
       line: 4
       role: label
     large:
-      doc: 72 px high track area with a 13 px handle radius; for primary controls on wide or round panels.
+      doc: >-
+        72 px high track area with a 13 px handle radius; for primary controls
+        on wide or round panels.
       px: 72
       grip: 13
       line: 6
       role: body
 events:
   change:
-    doc: Raised while the value changes by touching the track, dragging the handle, turning the encoder or pressing the arrow keys. Read the new value from the bind key. It fires repeatedly during a drag.
+    doc: >-
+      Raised while the value changes by touching the track, dragging the handle,
+      turning the encoder or pressing the arrow keys. Read the new value from
+      the bind key. It fires repeatedly during a drag.
   commit:
-    doc: Raised once when the operator lifts the finger after touching the track, and after each encoder detent or arrow key press. Use it for actions that should not run on every drag step, such as sending a feed rate to the machine.
+    doc: >-
+      Raised once when the operator lifts the finger after touching the track,
+      and after each encoder detent or arrow key press. Use it for actions that
+      should not run on every drag step, such as sending a feed rate to the
+      machine.
 state:
   v:
     scope: screen
@@ -157,7 +194,9 @@ parts:
     doc: The round handle that marks the value. The outlined variant draws it as a ring.
     defaults: {foreground: "{{tone}}"}
   focus:
-    doc: The ring around the handle while the slider is focused with the encoder or the keyboard.
+    doc: >-
+      The ring around the handle while the slider is focused with the encoder or
+      the keyboard.
     defaults: {foreground: focus}
   tick:
     doc: The small marks along the track drawn when ticks is above 0.
@@ -171,10 +210,16 @@ parts:
 a11y:
   role: slider
   label_from: label
-  keyboard: Focusable. Left and Right (Up and Down when vertical) or the rotary encoder move the handle by one step; Enter does nothing.
+  keyboard: >-
+    Focusable. Left and Right (Up and Down when vertical) or the rotary encoder
+    move the handle by one step; Enter does nothing.
 panels:
-  round: Place a horizontal slider near the middle of the circle where the chord is longest, and keep the label short.
-  small: Use size small with a step that lets the encoder cover the range in about twenty detents.
+  round: >-
+    Place a horizontal slider near the middle of the circle where the chord is
+    longest, and keep the label short.
+  small: >-
+    Use size small with a step that lets the encoder cover the range in about
+    twenty detents.
 expand:
   kind: canvas
   part: root
@@ -220,7 +265,9 @@ expand:
     - {kind: ring, when: "{{orientation}} == 'vertical' && {{variant}} == 'outlined'", x: "=(w / 2)", y: "=(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))", radius: "{{size_grip}}", thickness: 3, color: "part:thumb"}
     - {kind: ring, when: "{{orientation}} == 'vertical'", if: "=component.focused", x: "=(w / 2)", y: "=(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))", radius: "={{size_grip}} + 4", thickness: 2, color: "part:focus"}
 example:
-  caption: A plain 0 to 100 slider, and a large tonal success slider for a feed rate override with ticks, a unit and a state key.
+  caption: >-
+    A plain 0 to 100 slider, and a large tonal success slider for a feed rate
+    override with ticks, a unit and a state key.
   minimal:
     id: brightness
     kind: slider

@@ -1,7 +1,9 @@
 kind: filament_control
 title: Filament control
 category: machine
-summary: Load, unload and purge buttons that run your own G-code after a confirming second tap, with a filament sensor and material readout.
+summary: >-
+  Load, unload and purge buttons that run your own G-code after a confirming
+  second tap, with a filament sensor and material readout.
 description: >-
   A filament control is the filament block of a printer panel, like the ones of Mainsail, PrusaLink and Bambu Handy. It
   shows which material is loaded, whether the filament sensor sees filament and how much is left, and offers Load,
@@ -29,11 +31,16 @@ props:
     bindable: true
     default: ""
     max_length: 16
-    doc: Name of the loaded material, for example PLA. Bind it to a state value of your own. Leave it empty to hide it.
+    doc: >-
+      Name of the loaded material, for example PLA. Bind it to a state value of
+      your own. Leave it empty to hide it.
   present:
     type: boolean
     bindable: true
-    doc: Whether the filament sensor sees filament. True shows Filament present, false shows No filament, and while it is not bound the panel says the sensor state is unknown.
+    doc: >-
+      Whether the filament sensor sees filament. True shows Filament present,
+      false shows No filament, and while it is not bound the panel says the
+      sensor state is unknown.
   remaining:
     type: number
     bindable: true
@@ -41,15 +48,21 @@ props:
   load_command:
     type: string
     max_length: 64
-    doc: The G-code line the Load button sends after confirmation. Leave it out to hide the button.
+    doc: >-
+      The G-code line the Load button sends after confirmation. Leave it out to
+      hide the button.
   unload_command:
     type: string
     max_length: 64
-    doc: The G-code line the Unload button sends after confirmation. Leave it out to hide the button.
+    doc: >-
+      The G-code line the Unload button sends after confirmation. Leave it out
+      to hide the button.
   purge_command:
     type: string
     max_length: 64
-    doc: The G-code line the Purge button sends after confirmation. Leave it out to hide the button.
+    doc: >-
+      The G-code line the Purge button sends after confirmation. Leave it out to
+      hide the button.
 sizes:
   default: medium
   values:
@@ -72,7 +85,9 @@ state:
   pending:
     scope: screen
     default: ""
-    doc: Empty, or the name (load, unload or purge) of the button that asked for confirmation.
+    doc: >-
+      Empty, or the name (load, unload or purge) of the button that asked for
+      confirmation.
 parts:
   root:
     doc: The column that holds the status and the buttons.
@@ -123,7 +138,9 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Tab moves between the buttons; Enter on a button asks, Enter on Confirm sends. Cancel drops the question.
+  keyboard: >-
+    Tab moves between the buttons; Enter on a button asks, Enter on Confirm
+    sends. Cancel drops the question.
 panels:
   round: Use size small in the safe square and give the panel at most two commands.
   small: Use size small and leave out remaining and material if the title row gets crowded.
@@ -251,7 +268,9 @@ expand:
             activate:
               - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ""}
 example:
-  caption: A status-only filament panel without commands, and a small panel with load, unload and purge lines, a sensor and a material name from session values.
+  caption: >-
+    A status-only filament panel without commands, and a small panel with load,
+    unload and purge lines, a sensor and a material name from session values.
   minimal:
     id: filament
     kind: filament_control

@@ -23,7 +23,9 @@ props:
     bindable: true
     default: ""
     max_length: 12
-    doc: The time to show, for example 14:35 or 14:35:08. While it is empty the clock shows two dashes.
+    doc: >-
+      The time to show, for example 14:35 or 14:35:08. While it is empty the
+      clock shows two dashes.
   mode:
     type: enum
     default: text
@@ -35,7 +37,10 @@ props:
     type: number
     bindable: true
     default: 0
-    doc: In mode elapsed, the panel clock reading in milliseconds the count starts from, for example a state value your action filled with the expression time.ms. A later value than the panel clock shows 0:00:00.
+    doc: >-
+      In mode elapsed, the panel clock reading in milliseconds the count starts
+      from, for example a state value your action filled with the expression
+      time.ms. A later value than the panel clock shows 0:00:00.
   date:
     type: string
     bindable: true
@@ -62,7 +67,9 @@ parts:
     doc: The column that holds the time and the date.
     defaults: {background: transparent}
   ticker:
-    doc: A zero-size node that asks for two frames per second while the clock is on screen in mode elapsed. It is invisible and has no look.
+    doc: >-
+      A zero-size node that asks for two frames per second while the clock is on
+      screen in mode elapsed. It is invisible and has no look.
   time:
     doc: The time text.
     defaults: {foreground: foreground, text_role: "{{size_role}}"}
@@ -89,7 +96,16 @@ expand:
       part: time
       text: "--:--"
       bindings:
-        text: "{{mode}} == 'elapsed' ? concat(fmt(floor(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)) / 3600000)), ':', substr(concat('00', fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 3600000) / 60000))), len(fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 3600000) / 60000)))), ':', substr(concat('00', fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 60000) / 1000))), len(fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 60000) / 1000))))) : ((({{time}}) ?? '') == '' ? '--:--' : {{time}})"
+        text: >-
+          {{mode}} == 'elapsed' ? concat(fmt(floor(max(0, (time.ms ?? 0) -
+          (({{since}}) ?? 0)) / 3600000)), ':', substr(concat('00',
+          fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 3600000) /
+          60000))), len(fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ??
+          0)), 3600000) / 60000)))), ':', substr(concat('00',
+          fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 60000) /
+          1000))), len(fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ??
+          0)), 60000) / 1000))))) : ((({{time}}) ?? '') == '' ? '--:--' :
+          {{time}})
     - kind: text
       part: date
       text: ""

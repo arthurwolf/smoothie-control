@@ -1,7 +1,9 @@
 kind: tag_input
 title: Tag input
 category: input
-summary: A row of removable tag pills plus a text field that adds a new tag on Enter, for up to six tags.
+summary: >-
+  A row of removable tag pills plus a text field that adds a new tag on Enter,
+  for up to six tags.
 description: >-
   A tag input collects a short list of labels such as material names, file filters or job keywords. The existing tags
   are drawn as pills with a small x key that removes them; the entry field below adds the typed text as a new tag when
@@ -17,7 +19,9 @@ props:
     type: string
     required: true
     max_length: 40
-    doc: Name of the field, for example "Materials". It is drawn above the pills when show_label is on and always names the field for assistive output.
+    doc: >-
+      Name of the field, for example "Materials". It is drawn above the pills
+      when show_label is on and always names the field for assistive output.
   placeholder:
     type: string
     default: Add a tag
@@ -25,7 +29,10 @@ props:
     doc: Hint shown in the entry field while it is empty.
   bind:
     type: state_key
-    doc: Base state key. The bind key holds all tags joined by commas; each place also has its own key made of the bind key, an underscore and the place number. The default key is generated from the id.
+    doc: >-
+      Base state key. The bind key holds all tags joined by commas; each place
+      also has its own key made of the bind key, an underscore and the place
+      number. The default key is generated from the id.
   max_tags:
     type: integer
     default: 4
@@ -46,41 +53,57 @@ props:
     type: string
     default: ""
     max_length: 24
-    doc: Starting tag number 1. Leave it empty for no tag in this place. Tags fill the places in order, so give them without gaps.
+    doc: >-
+      Starting tag number 1. Leave it empty for no tag in this place. Tags fill
+      the places in order, so give them without gaps.
   tag2:
     type: string
     default: ""
     max_length: 24
-    doc: Starting tag number 2. Leave it empty for no tag in this place. Tags fill the places in order, so give them without gaps.
+    doc: >-
+      Starting tag number 2. Leave it empty for no tag in this place. Tags fill
+      the places in order, so give them without gaps.
   tag3:
     type: string
     default: ""
     max_length: 24
-    doc: Starting tag number 3. Leave it empty for no tag in this place. Tags fill the places in order, so give them without gaps.
+    doc: >-
+      Starting tag number 3. Leave it empty for no tag in this place. Tags fill
+      the places in order, so give them without gaps.
   tag4:
     type: string
     default: ""
     max_length: 24
-    doc: Starting tag number 4. Leave it empty for no tag in this place. Tags fill the places in order, so give them without gaps.
+    doc: >-
+      Starting tag number 4. Leave it empty for no tag in this place. Tags fill
+      the places in order, so give them without gaps.
   tag5:
     type: string
     default: ""
     max_length: 24
-    doc: Starting tag number 5. Leave it empty for no tag in this place. Tags fill the places in order, so give them without gaps.
+    doc: >-
+      Starting tag number 5. Leave it empty for no tag in this place. Tags fill
+      the places in order, so give them without gaps.
   tag6:
     type: string
     default: ""
     max_length: 24
-    doc: Starting tag number 6. Leave it empty for no tag in this place. Tags fill the places in order, so give them without gaps.
+    doc: >-
+      Starting tag number 6. Leave it empty for no tag in this place. Tags fill
+      the places in order, so give them without gaps.
   readonly:
     type: boolean
     default: false
-    doc: When true the pills are shown without x keys and the entry field is hidden. Unlike disabled it is not greyed out.
+    doc: >-
+      When true the pills are shown without x keys and the entry field is
+      hidden. Unlike disabled it is not greyed out.
   disabled:
     type: boolean
     bindable: true
     default: false
-    doc: When true the pills and the entry field are greyed out and ignore taps, keys and encoder clicks.
+    doc: >-
+      When true the pills and the entry field are greyed out and ignore taps,
+      keys and encoder clicks.
 variants:
   default: filled
   values:
@@ -104,9 +127,14 @@ sizes:
       px: 56
 events:
   change:
-    doc: Raised after the tags may have changed, that is after an entry was committed or an x key was tapped. Read the tags from the bind key.
+    doc: >-
+      Raised after the tags may have changed, that is after an entry was
+      committed or an x key was tapped. Read the tags from the bind key.
   add:
-    doc: Raised after the entry text was committed with Enter or the encoder. The tag was added unless the text was empty, a duplicate, or the list was full; compare the bind key if that matters.
+    doc: >-
+      Raised after the entry text was committed with Enter or the encoder. The
+      tag was added unless the text was empty, a duplicate, or the list was
+      full; compare the bind key if that matters.
   remove:
     doc: Raised after the x key of a tag was tapped and the tag was removed.
 state:
@@ -114,45 +142,63 @@ state:
     scope: screen
     default: ""
     key: "{{bind|auto}}"
-    doc: All tags joined by commas, with a comma after each tag. It is rebuilt after every add or remove; do not set it, change the place keys instead.
+    doc: >-
+      All tags joined by commas, with a comma after each tag. It is rebuilt
+      after every add or remove; do not set it, change the place keys instead.
   s1:
     scope: screen
     default: "{{tag1}}"
     key: "{{bind|auto}}_1"
-    doc: Text of tag place 1, or an empty text when the place is free. Read it from your actions through the key bind plus an underscore and 1.
+    doc: >-
+      Text of tag place 1, or an empty text when the place is free. Read it from
+      your actions through the key bind plus an underscore and 1.
   s2:
     scope: screen
     default: "{{tag2}}"
     key: "{{bind|auto}}_2"
-    doc: Text of tag place 2, or an empty text when the place is free. Read it from your actions through the key bind plus an underscore and 2.
+    doc: >-
+      Text of tag place 2, or an empty text when the place is free. Read it from
+      your actions through the key bind plus an underscore and 2.
   s3:
     scope: screen
     default: "{{tag3}}"
     key: "{{bind|auto}}_3"
-    doc: Text of tag place 3, or an empty text when the place is free. Read it from your actions through the key bind plus an underscore and 3.
+    doc: >-
+      Text of tag place 3, or an empty text when the place is free. Read it from
+      your actions through the key bind plus an underscore and 3.
   s4:
     scope: screen
     default: "{{tag4}}"
     key: "{{bind|auto}}_4"
-    doc: Text of tag place 4, or an empty text when the place is free. Read it from your actions through the key bind plus an underscore and 4.
+    doc: >-
+      Text of tag place 4, or an empty text when the place is free. Read it from
+      your actions through the key bind plus an underscore and 4.
   s5:
     scope: screen
     default: "{{tag5}}"
     key: "{{bind|auto}}_5"
-    doc: Text of tag place 5, or an empty text when the place is free. Read it from your actions through the key bind plus an underscore and 5.
+    doc: >-
+      Text of tag place 5, or an empty text when the place is free. Read it from
+      your actions through the key bind plus an underscore and 5.
   s6:
     scope: screen
     default: "{{tag6}}"
     key: "{{bind|auto}}_6"
-    doc: Text of tag place 6, or an empty text when the place is free. Read it from your actions through the key bind plus an underscore and 6.
+    doc: >-
+      Text of tag place 6, or an empty text when the place is free. Read it from
+      your actions through the key bind plus an underscore and 6.
   draft:
     scope: screen
     default: ""
     key: "draft_{{id}}.entry"
-    doc: Mirror of the entry text that the runtime writes when the operator presses Enter. Do not set it.
+    doc: >-
+      Mirror of the entry text that the runtime writes when the operator presses
+      Enter. Do not set it.
 parts:
   root:
-    doc: The column that holds the label, the pills and the entry field. It has no look of its own.
+    doc: >-
+      The column that holds the label, the pills and the entry field. It has no
+      look of its own.
     defaults: {background: transparent}
   label:
     doc: The name of the field above the pills.
@@ -227,10 +273,16 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Every x key and the entry field are focusable. Enter or an encoder click on the entry adds the typed tag; Enter or Select on an x key removes that tag.
+  keyboard: >-
+    Every x key and the entry field are focusable. Enter or an encoder click on
+    the entry adds the typed tag; Enter or Select on an x key removes that tag.
 panels:
-  round: Keep max_tags at 4 or fewer (the default) so the pills wrap into two short lines inside the safe circle.
-  small: The pills wrap onto further lines; with six tags of 8 characters they take about 2 lines on a 320 px panel.
+  round: >-
+    Keep max_tags at 4 or fewer (the default) so the pills wrap into two short
+    lines inside the safe circle.
+  small: >-
+    The pills wrap onto further lines; with six tags of 8 characters they take
+    about 2 lines on a 320 px panel.
 expand:
   kind: container
   part: root
@@ -422,7 +474,9 @@ expand:
               - {emit: change}
               - {emit: add}
 example:
-  caption: A plain empty tag field, and a large outlined field for material names that starts with two tags, holds at most four and has its own state key.
+  caption: >-
+    A plain empty tag field, and a large outlined field for material names that
+    starts with two tags, holds at most four and has its own state key.
   minimal:
     id: keywords
     kind: tag_input

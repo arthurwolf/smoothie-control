@@ -1,7 +1,9 @@
 kind: timeline
 title: Timeline
 category: navigation
-summary: A vertical list of events or phases along a line, each with an optional time, a title and a detail, and an optional current position.
+summary: >-
+  A vertical list of events or phases along a line, each with an optional time,
+  a title and a detail, and an optional current position.
 description: >-
   A timeline lists events in order along a vertical line: the stages of a job, the history of a print, the steps of a
   maintenance routine. Every entry has a dot on the line and, beside it, an optional time or label (key), a title
@@ -17,21 +19,34 @@ props:
     type: list<item>
     required: true
     max_items: 10
-    doc: The entries, top to bottom. In each item text is the title, key is an optional time or label shown above it, value is an optional detail line shown below it, and enabled false greys the entry out when it is selectable.
+    doc: >-
+      The entries, top to bottom. In each item text is the title, key is an
+      optional time or label shown above it, value is an optional detail line
+      shown below it, and enabled false greys the entry out when it is
+      selectable.
   current:
     type: integer
     bindable: true
     default: -1
     min: -1
     max: 10
-    doc: Zero-based position of the current entry, bindable to a state value. Entries before it are done, entries after it are upcoming; a value equal to the entry count marks every entry as done. The default -1 draws all entries the same, without progress.
+    doc: >-
+      Zero-based position of the current entry, bindable to a state value.
+      Entries before it are done, entries after it are upcoming; a value equal
+      to the entry count marks every entry as done. The default -1 draws all
+      entries the same, without progress.
   selectable:
     type: boolean
     default: false
-    doc: Whether each entry is a button. Tapping one stores its position in select_key and raises the select event.
+    doc: >-
+      Whether each entry is a button. Tapping one stores its position in
+      select_key and raises the select event.
   select_key:
     type: state_key
-    doc: State key that stores the position of the entry that was tapped last, counting from 0. The default is generated from the id. Only used when selectable is on.
+    doc: >-
+      State key that stores the position of the entry that was tapped last,
+      counting from 0. The default is generated from the id. Only used when
+      selectable is on.
 variants:
   default: plain
   values:
@@ -43,7 +58,9 @@ sizes:
   default: medium
   values:
     small:
-      doc: Caption text for time and detail and the compact title role; for crowded small panels.
+      doc: >-
+        Caption text for time and detail and the compact title role; for crowded
+        small panels.
       px: 28
       title_role: tiny_title
       note_role: micro
@@ -59,7 +76,10 @@ sizes:
       note_role: caption
 events:
   select:
-    doc: Raised after an entry was tapped and its position stored (selectable only). Read the position from select_key and show or load the details of that entry.
+    doc: >-
+      Raised after an entry was tapped and its position stored (selectable
+      only). Read the position from select_key and show or load the details of
+      that entry.
 state:
   selected:
     scope: screen
@@ -114,9 +134,14 @@ parts:
 a11y:
   role: list
   label_required: true
-  keyboard: Up and Down move between the entries when selectable is on; Enter or Select selects the focused entry.
+  keyboard: >-
+    Up and Down move between the entries when selectable is on; Enter or Select
+    selects the focused entry.
 panels:
-  round: Keep titles to about 18 characters and the entries inside the safe square; the line sits at the left of the content, so shift the whole timeline right of the left rim.
+  round: >-
+    Keep titles to about 18 characters and the entries inside the safe square;
+    the line sits at the left of the content, so shift the whole timeline right
+    of the left rim.
   small: Use size small, no detail lines and at most five entries visible at once.
 expand:
   kind: container
@@ -183,7 +208,9 @@ expand:
                   - {kind: set_state, scope: "{{state.selected.scope}}", key: "{{state.selected.key}}", value: "{{ev.index}}"}
                   - {emit: select}
 example:
-  caption: A minimal two-entry history, and a print job whose third phase is current, with times, details and selectable entries.
+  caption: >-
+    A minimal two-entry history, and a print job whose third phase is current,
+    with times, details and selectable entries.
   minimal:
     id: history
     kind: timeline

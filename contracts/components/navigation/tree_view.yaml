@@ -1,7 +1,9 @@
 kind: tree_view
 title: Tree view
 category: navigation
-summary: A collapsible outline of up to 20 rows, up to three levels deep, such as a folder tree or a settings hierarchy.
+summary: >-
+  A collapsible outline of up to 20 rows, up to three levels deep, such as a
+  folder tree or a settings hierarchy.
 description: >-
   A tree view shows a hierarchy as an indented list in which branches can be opened and closed: folders on the SD
   card, the groups and values of a configuration, the axes and their settings. The rows are given as one flat list in
@@ -17,17 +19,28 @@ props:
     type: list<node>
     required: true
     max_items: 20
-    doc: The rows, top to bottom, parents before their children. See the node fields for depth, parent, root and branch.
+    doc: >-
+      The rows, top to bottom, parents before their children. See the node
+      fields for depth, parent, root and branch.
   select_key:
     type: state_key
-    doc: State key that stores the key of the leaf that was tapped last. Name it to read the choice from other nodes; the default is generated from the id.
+    doc: >-
+      State key that stores the key of the leaf that was tapped last. Name it to
+      read the choice from other nodes; the default is generated from the id.
   open_key:
     type: state_key
-    doc: State key that stores which branches are open, as one number with one bit per row (the row at position 0 is worth 1, position 1 is worth 2, position 2 is worth 4, and so on, added together; 0 means everything closed). Name it to open or close branches from other nodes; the default is generated from the id.
+    doc: >-
+      State key that stores which branches are open, as one number with one bit
+      per row (the row at position 0 is worth 1, position 1 is worth 2, position
+      2 is worth 4, and so on, added together; 0 means everything closed). Name
+      it to open or close branches from other nodes; the default is generated
+      from the id.
   initial:
     type: enum
     default: collapsed
-    doc: Which branches are open before any is tapped. It also covers a named open_key that has no value yet.
+    doc: >-
+      Which branches are open before any is tapped. It also covers a named
+      open_key that has no value yet.
     values:
       collapsed:
         doc: All branches are closed. The default.
@@ -38,7 +51,9 @@ props:
   tone:
     type: enum
     default: accent
-    doc: Color token of the highlight behind the selected leaf and of the open-branch triangle.
+    doc: >-
+      Color token of the highlight behind the selected leaf and of the
+      open-branch triangle.
     values:
       accent:
         doc: The accent color. The default.
@@ -72,17 +87,24 @@ types:
       default: 0
       min: 0
       max: 19
-      doc: Position of the parent row in the list, counting from 0. Required for depth 1 and 2.
+      doc: >-
+        Position of the parent row in the list, counting from 0. Required for
+        depth 1 and 2.
     root:
       type: integer
       default: 0
       min: 0
       max: 19
-      doc: Position of the top-level ancestor row, counting from 0. Required for depth 2 only, where it keeps the row hidden while the top-level branch is closed.
+      doc: >-
+        Position of the top-level ancestor row, counting from 0. Required for
+        depth 2 only, where it keeps the row hidden while the top-level branch
+        is closed.
     branch:
       type: boolean
       default: false
-      doc: Whether the row has children. A branch toggles open and closed; any other row is a leaf and selects itself.
+      doc: >-
+        Whether the row has children. A branch toggles open and closed; any
+        other row is a leaf and selects itself.
     icon:
       type: icon
       doc: Optional icon asset shown in the row.
@@ -116,15 +138,21 @@ sizes:
       role: button
 events:
   toggle:
-    doc: Raised after a branch row was tapped and its open state was flipped. Read the new state from open_key.
+    doc: >-
+      Raised after a branch row was tapped and its open state was flipped. Read
+      the new state from open_key.
   select:
-    doc: Raised after a leaf row was tapped and its key stored. Read the key from select_key and act on it, for example open the file.
+    doc: >-
+      Raised after a leaf row was tapped and its key stored. Read the key from
+      select_key and act on it, for example open the file.
 state:
   open:
     scope: screen
     key: "{{open_key|auto}}"
     default: "{{initial_mask}}"
-    doc: The open branches as one number with one bit per row position. When you name open_key yourself the screen owns the default.
+    doc: >-
+      The open branches as one number with one bit per row position. When you
+      name open_key yourself the screen owns the default.
   selected:
     scope: screen
     key: "{{select_key|auto}}"
@@ -157,9 +185,13 @@ parts:
 a11y:
   role: tree
   label_required: true
-  keyboard: Up and Down move between the visible rows; Enter or Select opens or closes a branch, or selects a leaf.
+  keyboard: >-
+    Up and Down move between the visible rows; Enter or Select opens or closes a
+    branch, or selects a leaf.
 panels:
-  round: Use at most two levels and 12 rows; the indent costs 16 px per level of the narrow band near the rim.
+  round: >-
+    Use at most two levels and 12 rows; the indent costs 16 px per level of the
+    narrow band near the rim.
   small: Use size small and short labels of at most 20 characters.
 expand:
   kind: container
@@ -171,7 +203,12 @@ expand:
       for: {each: nodes, as: node}
       layout: {direction: row, align: stretch, height: "{{size_px}}", shrink: 0}
       bindings:
-        visible: "{{node.depth}} == 0 || ({{node.depth}} == 1 && mod(floor({{state.open}} / pow(2, {{node.parent}})), 2) == 1) || ({{node.depth}} == 2 && mod(floor({{state.open}} / pow(2, {{node.parent}})), 2) == 1 && mod(floor({{state.open}} / pow(2, {{node.root}})), 2) == 1)"
+        visible: >-
+          {{node.depth}} == 0 || ({{node.depth}} == 1 &&
+          mod(floor({{state.open}} / pow(2, {{node.parent}})), 2) == 1) ||
+          ({{node.depth}} == 2 && mod(floor({{state.open}} / pow(2,
+          {{node.parent}})), 2) == 1 && mod(floor({{state.open}} / pow(2,
+          {{node.root}})), 2) == 1)
       children:
         - kind: container
           part: highlight
@@ -216,7 +253,9 @@ expand:
           if: "{{variant}} == 'lines'"
           layout: {position: absolute, left: 0, right: 0, bottom: 0, height: 1}
 example:
-  caption: A minimal outline with one folder and a file, and an SD card tree of three levels with two open folders and the lines style.
+  caption: >-
+    A minimal outline with one folder and a file, and an SD card tree of three
+    levels with two open folders and the lines style.
   minimal:
     id: files
     kind: tree_view

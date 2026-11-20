@@ -1,7 +1,9 @@
 kind: work_offset_selector
 title: Work offset selector
 category: machine
-summary: A row of buttons for the work coordinate systems G54 to G59 that sends the chosen one to the machine.
+summary: >-
+  A row of buttons for the work coordinate systems G54 to G59 that sends the
+  chosen one to the machine.
 description: >-
   A work offset selector switches the work coordinate system of a mill, router or laser: G54 for the first fixture, G55
   for the second and so on, as in the offset row of Candle, UGS and the Mach panels. Each button shows the name; tapping
@@ -34,11 +36,19 @@ props:
       - {key: g57, text: G57, value: G57}
       - {key: g58, text: G58, value: G58}
       - {key: g59, text: G59, value: G59}
-    doc: The offsets, in order. Each item needs key, text and value; text is the button label, value is the G-code line sent (mode line) or the work offset number from 1 to 6 (mode number), and enabled false greys that entry out. Keys must be unique. The default is G54 to G59 as lines.
+    doc: >-
+      The offsets, in order. Each item needs key, text and value; text is the
+      button label, value is the G-code line sent (mode line) or the work offset
+      number from 1 to 6 (mode number), and enabled false greys that entry out.
+      Keys must be unique. The default is G54 to G59 as lines.
   mode:
     type: enum
     default: line
-    doc: What a tap sends. line sends the G-code line in the item's value as a console command. number sends a work offset request for the number 1 to 6 in the item's value (1 is G54), which the machine service encodes for the controller.
+    doc: >-
+      What a tap sends. line sends the G-code line in the item's value as a
+      console command. number sends a work offset request for the number 1 to 6
+      in the item's value (1 is G54), which the machine service encodes for the
+      controller.
     values:
       line: {doc: "Each item's value is the G-code line that selects the offset. The default."}
       number: {doc: "Each item's value is an offset number from 1 to 6; the tap sends a work offset request for it."}
@@ -46,7 +56,10 @@ props:
     type: string
     bindable: true
     max_length: 40
-    doc: Key of the offset the machine reports as active, for example g55. Bind it to a machine or session value. While it is not bound, the bar follows the last request.
+    doc: >-
+      Key of the offset the machine reports as active, for example g55. Bind it
+      to a machine or session value. While it is not bound, the bar follows the
+      last request.
 sizes:
   default: medium
   values:
@@ -60,12 +73,16 @@ sizes:
       role: button
 events:
   offset_sent:
-    doc: Raised after an offset button was tapped and its line was sent. Read the key of the requested offset from the requested state.
+    doc: >-
+      Raised after an offset button was tapped and its line was sent. Read the
+      key of the requested offset from the requested state.
 state:
   requested:
     scope: screen
     default: ""
-    doc: Key of the offset that was last requested, or an empty text before the first tap. It records the request, not the machine.
+    doc: >-
+      Key of the offset that was last requested, or an empty text before the
+      first tap. It records the request, not the machine.
 parts:
   root:
     doc: The column that holds the title and the buttons.
@@ -78,7 +95,9 @@ parts:
   cell:
     doc: One offset cell; it holds the marker and the button.
   marker:
-    doc: The bar under the active offset. It floats over the cell, so it never shifts the button.
+    doc: >-
+      The bar under the active offset. It floats over the cell, so it never
+      shifts the button.
     defaults: {background: accent, radius: none}
   offset:
     doc: The button of one offset. Its text is the item text.
@@ -125,7 +144,9 @@ expand:
                   - {kind: set_state, scope: "{{state.requested.scope}}", key: "{{state.requested.key}}", value: "{{opt.key}}"}
                   - {emit: offset_sent}
 example:
-  caption: The default G54 to G59 row, and a small selector with custom items and a reported active offset.
+  caption: >-
+    The default G54 to G59 row, and a small selector with custom items and a
+    reported active offset.
   minimal:
     id: offsets
     kind: work_offset_selector

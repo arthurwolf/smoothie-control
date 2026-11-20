@@ -1,7 +1,9 @@
 kind: feed_override
 title: Feed override
 category: machine
-summary: A percentage slider with minus, plus and reset buttons that sets the feed rate override of a running job.
+summary: >-
+  A percentage slider with minus, plus and reset buttons that sets the feed rate
+  override of a running job.
 description: >-
   A feed override sets the speed at which the machine moves along the toolpath (the feed rate)
   as a percentage of the value in the program. It shows the percentage, a draggable bar with a mark at the reference
@@ -22,12 +24,17 @@ safety: >-
 props:
   value_key:
     type: state_key
-    doc: State key that holds the percentage as a number. Name it so other widgets, actions and plugins can read or set it; the default key is generated from the id.
+    doc: >-
+      State key that holds the percentage as a number. Name it so other widgets,
+      actions and plugins can read or set it; the default key is generated from
+      the id.
   initial:
     type: number
     default: 100
     min: 0
-    doc: Percentage shown before the operator changes it. Use the value the machine really starts with, normally 100.
+    doc: >-
+      Percentage shown before the operator changes it. Use the value the machine
+      really starts with, normally 100.
   min:
     type: number
     default: 10
@@ -37,16 +44,22 @@ props:
     type: number
     default: 300
     min: 1
-    doc: Largest percentage the widget accepts, at the right end of the bar. It must be larger than min.
+    doc: >-
+      Largest percentage the widget accepts, at the right end of the bar. It
+      must be larger than min.
   step:
     type: number
     default: 5
     min: 0.1
-    doc: Size of one button press or one encoder detent, in percent. Dragging snaps to multiples of it.
+    doc: >-
+      Size of one button press or one encoder detent, in percent. Dragging snaps
+      to multiples of it.
   reference:
     type: number
     default: 100
-    doc: Percentage that the Reset button restores and that the tick mark on the bar shows, normally 100 percent.
+    doc: >-
+      Percentage that the Reset button restores and that the tick mark on the
+      bar shows, normally 100 percent.
   label:
     type: text
     default: Feed
@@ -55,15 +68,22 @@ props:
   show_buttons:
     type: boolean
     default: true
-    doc: Whether the minus, Reset and plus buttons are shown under the bar. Turn them off for a bar-only look that is changed by touch or encoder.
+    doc: >-
+      Whether the minus, Reset and plus buttons are shown under the bar. Turn
+      them off for a bar-only look that is changed by touch or encoder.
   send:
     type: boolean
     default: true
-    doc: Whether a commit also sends the percentage to the machine as a feed override request. Turn it off when your own actions on commit send the command, so it is not sent twice.
+    doc: >-
+      Whether a commit also sends the percentage to the machine as a feed
+      override request. Turn it off when your own actions on commit send the
+      command, so it is not sent twice.
   disabled:
     type: boolean
     default: false
-    doc: Whether the widget ignores touch, encoder and buttons, for example while no job runs.
+    doc: >-
+      Whether the widget ignores touch, encoder and buttons, for example while
+      no job runs.
   tone:
     type: enum
     default: accent
@@ -95,15 +115,23 @@ sizes:
       role: button
 events:
   change:
-    doc: Raised every time the percentage takes a new value, including while a finger drags the bar. Use it for a live display, not for sending commands.
+    doc: >-
+      Raised every time the percentage takes a new value, including while a
+      finger drags the bar. Use it for a live display, not for sending commands.
   commit:
-    doc: Raised when the value has settled, after the finger lifts, a button is pressed or an encoder detent arrives, right after the feed override request was sent (when send is on). Use it for a sound or a note; the machine request needs no action from you.
+    doc: >-
+      Raised when the value has settled, after the finger lifts, a button is
+      pressed or an encoder detent arrives, right after the feed override
+      request was sent (when send is on). Use it for a sound or a note; the
+      machine request needs no action from you.
 state:
   value:
     scope: screen
     default: "{{initial}}"
     key: "{{value_key|auto}}"
-    doc: The current percentage as a number. Read it from your actions to build the command.
+    doc: >-
+      The current percentage as a number. Read it from your actions to build the
+      command.
 parts:
   root:
     doc: The card that holds the whole widget.
@@ -152,9 +180,13 @@ parts:
 a11y:
   role: group
   label_required: true
-  keyboard: Tab or the encoder focuses the bar; turning the encoder changes the percentage by one step per detent. The buttons are separate focus stops.
+  keyboard: >-
+    Tab or the encoder focuses the bar; turning the encoder changes the
+    percentage by one step per detent. The buttons are separate focus stops.
 panels:
-  round: Use size medium; the slider is as wide as its area, so keep the area under 280 px on a 466 px round panel.
+  round: >-
+    Use size medium; the slider is as wide as its area, so keep the area under
+    280 px on a 466 px round panel.
   small: Use size small beside a speed_override, or alone at full width.
 expand:
   kind: container
@@ -244,7 +276,9 @@ expand:
               - {kind: machine_request, intent: {kind: set_override, target: feed, percent: {expr: "clamp(round({{state.value}}), 1, 1000)"}}, if: "{{send}} == true && {{disabled}} == false"}
               - {emit: commit}
 example:
-  caption: The default feed override control, and a narrow range with a fine step, a named state key and an action that records the committed value.
+  caption: >-
+    The default feed override control, and a narrow range with a fine step, a
+    named state key and an action that records the committed value.
   minimal:
     id: feed_ovr
     kind: feed_override

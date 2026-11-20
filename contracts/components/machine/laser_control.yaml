@@ -1,7 +1,9 @@
 kind: laser_control
 title: Laser control
 category: machine
-summary: A laser panel with a power setpoint, constant or dynamic mode, frame and air assist controls, an interlock indicator and an optional guarded test fire.
+summary: >-
+  A laser panel with a power setpoint, constant or dynamic mode, frame and air
+  assist controls, an interlock indicator and an optional guarded test fire.
 description: >-
   A laser control is the laser block of an engraver or cutter panel, in the spirit of LightBurn and Candle. The operator
   sets the power as a percentage with a slider, picks the power mode (constant keeps the power steady, dynamic follows
@@ -33,7 +35,9 @@ props:
     type: string
     default: laser
     max_length: 40
-    doc: Identifier of the laser output in the machine profile; only the test fire sends to it. It is a fixed name from the profile, not a live value.
+    doc: >-
+      Identifier of the laser output in the machine profile; only the test fire
+      sends to it. It is a fixed name from the profile, not a live value.
   unit:
     type: string
     default: percent
@@ -44,44 +48,65 @@ props:
     default: 0
     min: 0
     max: 100
-    doc: Power setpoint before the operator moves the slider, as a percentage of full power. It starts at zero.
+    doc: >-
+      Power setpoint before the operator moves the slider, as a percentage of
+      full power. It starts at zero.
   step:
     type: number
     default: 5
     min: 1
     max: 25
-    doc: Granularity of the power slider, and the change per encoder detent or arrow key press.
+    doc: >-
+      Granularity of the power slider, and the change per encoder detent or
+      arrow key press.
   power_key:
     type: state_key
-    doc: State key that stores the power setpoint as a number from 0 to 100. Name it so a job screen can read it; the default key is generated from the id.
+    doc: >-
+      State key that stores the power setpoint as a number from 0 to 100. Name
+      it so a job screen can read it; the default key is generated from the id.
   mode_key:
     type: state_key
-    doc: State key that stores the power mode, the text constant or dynamic. Name it to read the mode from your own actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the power mode, the text constant or dynamic. Name
+      it to read the mode from your own actions; the default key is generated
+      from the id.
   modes:
     type: list<string>
     default: [constant, dynamic]
     max_items: 3
-    doc: The power modes offered as buttons, in order. The chosen word is stored under mode_key, so name the modes the way your actions expect them. Use one entry to hide the choice.
+    doc: >-
+      The power modes offered as buttons, in order. The chosen word is stored
+      under mode_key, so name the modes the way your actions expect them. Use
+      one entry to hide the choice.
   initial_mode:
     type: string
     default: constant
     max_length: 16
-    doc: Power mode shown as current before the operator picks one. It should be one of the entries of modes.
+    doc: >-
+      Power mode shown as current before the operator picks one. It should be
+      one of the entries of modes.
   interlock_ok:
     type: boolean
     bindable: true
     default: false
-    doc: Whether the safety interlock reports safe, for example an enclosure door closed. Bind it to a machine value. The default is false, which shows the interlock as open and keeps the test fire locked.
+    doc: >-
+      Whether the safety interlock reports safe, for example an enclosure door
+      closed. Bind it to a machine value. The default is false, which shows the
+      interlock as open and keeps the test fire locked.
   test_fire:
     type: boolean
     default: false
-    doc: Whether the guarded test fire pad is part of the panel. Leave it off for a panel that must never fire; see laser_test_fire for a stand-alone pad.
+    doc: >-
+      Whether the guarded test fire pad is part of the panel. Leave it off for a
+      panel that must never fire; see laser_test_fire for a stand-alone pad.
   test_max:
     type: number
     default: 5
     min: 0
     max: 100
-    doc: Highest power in percent the test fire pad may request, whatever the power setpoint says.
+    doc: >-
+      Highest power in percent the test fire pad may request, whatever the power
+      setpoint says.
   show_frame:
     type: boolean
     default: true
@@ -109,23 +134,38 @@ sizes:
       role: button
 events:
   power_changed:
-    doc: Raised after the operator changed the power setpoint. Nothing was sent to the machine; read the value from power_key.
+    doc: >-
+      Raised after the operator changed the power setpoint. Nothing was sent to
+      the machine; read the value from power_key.
   mode_changed:
-    doc: Raised after the operator picked a power mode. Read the chosen word from mode_key. Attach your own actions, for example a console command that selects the mode on the controller.
+    doc: >-
+      Raised after the operator picked a power mode. Read the chosen word from
+      mode_key. Attach your own actions, for example a console command that
+      selects the mode on the controller.
   frame_requested:
-    doc: Raised when the operator pressed Frame. Attach your own actions that start the frame run of your job; the panel itself sends nothing.
+    doc: >-
+      Raised when the operator pressed Frame. Attach your own actions that start
+      the frame run of your job; the panel itself sends nothing.
   air_changed:
-    doc: Raised after the operator switched air assist. Read the new value from the air state; attach your own actions that switch the air output.
+    doc: >-
+      Raised after the operator switched air assist. Read the new value from the
+      air state; attach your own actions that switch the air output.
   fire_started:
-    doc: Raised when a finger touched the test fire pad, also while it is locked; only exists when test_fire is on.
+    doc: >-
+      Raised when a finger touched the test fire pad, also while it is locked;
+      only exists when test_fire is on.
   fire_ended:
-    doc: Raised when the touch on the test fire pad ended or was cancelled and zero was sent; only exists when test_fire is on.
+    doc: >-
+      Raised when the touch on the test fire pad ended or was cancelled and zero
+      was sent; only exists when test_fire is on.
 state:
   power:
     scope: screen
     default: "{{initial}}"
     key: "{{power_key|auto}}"
-    doc: The power setpoint in percent. Set it from your own actions to preselect a power; it is never sent by itself.
+    doc: >-
+      The power setpoint in percent. Set it from your own actions to preselect a
+      power; it is never sent by itself.
   mode:
     scope: screen
     default: "{{initial_mode}}"
@@ -134,11 +174,15 @@ state:
   air:
     scope: screen
     default: false
-    doc: True while air assist is switched on in the panel. It records the operator's choice; your actions switch the real output.
+    doc: >-
+      True while air assist is switched on in the panel. It records the
+      operator's choice; your actions switch the real output.
   armed:
     scope: screen
     default: false
-    doc: True while the test fire pad is armed. It never starts true and is cleared by each use.
+    doc: >-
+      True while the test fire pad is armed. It never starts true and is cleared
+      by each use.
   firing:
     scope: screen
     default: false
@@ -181,7 +225,9 @@ parts:
   cell:
     doc: One mode cell; it holds the marker and the button.
   marker:
-    doc: The bar under the button of the current mode. It floats over the cell, so it never shifts the button.
+    doc: >-
+      The bar under the button of the current mode. It floats over the cell, so
+      it never shifts the button.
     defaults: {background: warning, radius: none}
   mode:
     doc: The button of one power mode. Its text is the mode word.
@@ -214,10 +260,18 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Tab moves between the controls; the power slider follows Left and Right or the encoder. The test fire pad needs a sustained touch and never fires from the keyboard.
+  keyboard: >-
+    Tab moves between the controls; the power slider follows Left and Right or
+    the encoder. The test fire pad needs a sustained touch and never fires from
+    the keyboard.
 panels:
-  round: Use size small inside the safe square and leave out Frame or Air assist if the rows get too wide; keep test fire off on round panels unless there is room.
-  small: Use size small. Turn show_frame and show_air off if the panel is narrower than 300 px.
+  round: >-
+    Use size small inside the safe square and leave out Frame or Air assist if
+    the rows get too wide; keep test fire off on round panels unless there is
+    room.
+  small: >-
+    Use size small. Turn show_frame and show_air off if the panel is narrower
+    than 300 px.
 expand:
   kind: container
   part: root
@@ -348,7 +402,9 @@ expand:
         - {kind: text, if: "=!{{state.armed}}", x: "=w / 2", y: "=h / 2", text: ARM FIRST, text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:pad_text"}
         - {kind: text, if: "={{state.armed}} && !({{interlock_ok}})", x: "=w / 2", y: "=h / 2", text: INTERLOCK OPEN, text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:pad_text"}
 example:
-  caption: A plain laser panel that cannot fire, and a small panel with an interlock bound to a session flag, dynamic mode, air assist and a guarded test fire.
+  caption: >-
+    A plain laser panel that cannot fire, and a small panel with an interlock
+    bound to a session flag, dynamic mode, air assist and a guarded test fire.
   minimal:
     id: laser
     kind: laser_control

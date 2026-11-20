@@ -1,7 +1,9 @@
 kind: tooltip
 title: Tooltip
 category: display
-summary: A short hint bubble that appears at the top, bottom, start or end edge of the region it wraps, with an optional arrow and automatic hiding.
+summary: >-
+  A short hint bubble that appears at the top, bottom, start or end edge of the
+  region it wraps, with an optional arrow and automatic hiding.
 description: >-
   A tooltip wraps one region of a screen (the children) and shows a small hint bubble at one of its four edges, for
   example "Probes the bed surface" next to a status label. There is no pointer hover on a small panel, so the bubble
@@ -23,23 +25,33 @@ props:
     bindable: true
     required: true
     max_length: 80
-    doc: The hint shown in the bubble. Keep it to one short sentence; it wraps to at most three lines.
+    doc: >-
+      The hint shown in the bubble. Keep it to one short sentence; it wraps to
+      at most three lines.
   open:
     type: boolean
     default: false
     doc: Whether the bubble starts visible. Later changes go through open_key.
   open_key:
     type: state_key
-    doc: State key that stores the open flag. Name it so your own actions can show or hide the bubble with a set_state action; the default key is generated from the id.
+    doc: >-
+      State key that stores the open flag. Name it so your own actions can show
+      or hide the bubble with a set_state action; the default key is generated
+      from the id.
   trigger:
     type: enum
     default: tap
     doc: What opens and closes the bubble on its own.
     values:
       tap:
-        doc: A tap on the wrapped region toggles the bubble, and a visible bubble hides itself after duration_ms. The wrapped content must not take touches itself. The default.
+        doc: >-
+          A tap on the wrapped region toggles the bubble, and a visible bubble
+          hides itself after duration_ms. The wrapped content must not take
+          touches itself. The default.
       none:
-        doc: Nothing toggles it; the wrapped content keeps its touches and you change open_key from your own actions.
+        doc: >-
+          Nothing toggles it; the wrapped content keeps its touches and you
+          change open_key from your own actions.
   placement:
     type: enum
     default: top
@@ -94,13 +106,20 @@ props:
     default: 0
     min: 0
     max: 120
-    doc: Pixels reserved at the placement edge of the wrapper, in which the bubble is drawn. With 0 the bubble is drawn over the content and cut off at the edge of the wrapped region; a bubble of one line with an arrow needs about 36 px at top and bottom and about 120 px at start and end.
+    doc: >-
+      Pixels reserved at the placement edge of the wrapper, in which the bubble
+      is drawn. With 0 the bubble is drawn over the content and cut off at the
+      edge of the wrapped region; a bubble of one line with an arrow needs about
+      36 px at top and bottom and about 120 px at start and end.
   min_width:
     type: integer
     default: 0
     min: 0
     max: 600
-    doc: Smallest width of the wrapper in pixels. The bubble is clipped to the wrapper, so make it at least as wide as the bubble when the content is narrow.
+    doc: >-
+      Smallest width of the wrapper in pixels. The bubble is clipped to the
+      wrapper, so make it at least as wide as the bubble when the content is
+      narrow.
   max_width:
     type: integer
     default: 200
@@ -112,7 +131,9 @@ props:
     default: 2500
     min: 0
     max: 60000
-    doc: How long a bubble opened by a tap stays visible, in milliseconds. 0 keeps it until the next tap or until your actions close it.
+    doc: >-
+      How long a bubble opened by a tap stays visible, in milliseconds. 0 keeps
+      it until the next tap or until your actions close it.
   tone:
     type: enum
     default: neutral
@@ -137,7 +158,9 @@ variants:
   default: filled
   values:
     filled:
-      doc: Solid raised surface for neutral hints and a solid tone color for the others. The default.
+      doc: >-
+        Solid raised surface for neutral hints and a solid tone color for the
+        others. The default.
     outlined:
       doc: Transparent bubble with a tone-colored border; best over busy content.
 sizes:
@@ -155,28 +178,43 @@ sizes:
       role: label
 events:
   show:
-    doc: Raised when a tap opens the bubble. It is not raised when your own action sets open_key.
+    doc: >-
+      Raised when a tap opens the bubble. It is not raised when your own action
+      sets open_key.
   hide:
-    doc: Raised when a tap closes the bubble. It is not raised when duration_ms ends the bubble (a timer cannot raise an event) or when your own action sets open_key to false.
+    doc: >-
+      Raised when a tap closes the bubble. It is not raised when duration_ms
+      ends the bubble (a timer cannot raise an event) or when your own action
+      sets open_key to false.
 state:
   open:
     scope: screen
     default: "{{open}}"
     key: "{{open_key|auto}}"
-    doc: True while the bubble is shown. Set it to true to show the bubble and to false to hide it.
+    doc: >-
+      True while the bubble is shown. Set it to true to show the bubble and to
+      false to hide it.
 slots:
   children:
-    doc: The region the tooltip explains. With trigger tap it must not contain controls that take touches.
+    doc: >-
+      The region the tooltip explains. With trigger tap it must not contain
+      controls that take touches.
     max_items: 12
 parts:
   root:
-    doc: The column that holds the wrapped region and the bubble. It has no look of its own.
+    doc: >-
+      The column that holds the wrapped region and the bubble. It has no look of
+      its own.
     defaults: {background: transparent}
   target:
-    doc: The area that holds the children and the clearance strip reserved for the bubble. It has no look of its own.
+    doc: >-
+      The area that holds the children and the clearance strip reserved for the
+      bubble. It has no look of its own.
     defaults: {background: transparent}
   holder:
-    doc: The invisible frame over the whole wrapper that places the bubble and the arrow at the chosen edge. It has no look and takes no touches.
+    doc: >-
+      The invisible frame over the whole wrapper that places the bubble and the
+      arrow at the chosen edge. It has no look and takes no touches.
     defaults: {background: transparent}
   bubble:
     doc: The rounded surface that carries the hint.
@@ -194,20 +232,31 @@ parts:
       filled: {foreground: raised}
       outlined: {foreground: "{{tone_color}}"}
   arrow_lead:
-    doc: The same triangle when it is drawn before the bubble (placement bottom and end). Styled like arrow.
+    doc: >-
+      The same triangle when it is drawn before the bubble (placement bottom and
+      end). Styled like arrow.
     defaults: {foreground: raised}
     variants:
       filled: {foreground: raised}
       outlined: {foreground: "{{tone_color}}"}
   hit:
-    doc: The invisible button over the whole wrapper that takes the tap when trigger is tap.
+    doc: >-
+      The invisible button over the whole wrapper that takes the tap when
+      trigger is tap.
     defaults: {background: transparent, foreground: foreground}
 a11y:
   role: group
-  keyboard: With trigger tap the wrapped region is focusable as one button; Enter, Select or an encoder click toggles the bubble and Back closes it.
+  keyboard: >-
+    With trigger tap the wrapped region is focusable as one button; Enter,
+    Select or an encoder click toggles the bubble and Back closes it.
 panels:
-  round: Wrap a region near the middle of the circle and use placement top or bottom with a short text; the bubble is clipped to the wrapper, which is clipped to the safe circle.
-  small: Use size small and a text under 30 characters; reserve about 36 px of clearance so the bubble is not cut off.
+  round: >-
+    Wrap a region near the middle of the circle and use placement top or bottom
+    with a short text; the bubble is clipped to the wrapper, which is clipped to
+    the safe circle.
+  small: >-
+    Use size small and a text under 30 characters; reserve about 36 px of
+    clearance so the bubble is not cut off.
 expand:
   kind: container
   part: root
@@ -280,7 +329,9 @@ expand:
           draw:
             - {kind: path, d: "{{placement_arrow_path}}", color: "part:arrow"}
 example:
-  caption: A plain tooltip over a status label that opens on a tap, and an open warning tooltip at the bottom of a wide row with a reserved strip and no arrow.
+  caption: >-
+    A plain tooltip over a status label that opens on a tap, and an open warning
+    tooltip at the bottom of a wide row with a reserved strip and no arrow.
   minimal:
     id: bed_hint
     kind: tooltip

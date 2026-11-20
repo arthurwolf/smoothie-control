@@ -1,7 +1,9 @@
 kind: light_control
 title: Light control
 category: machine
-summary: An on and off switch with a brightness slider for a work light, chamber light or status lamp.
+summary: >-
+  An on and off switch with a brightness slider for a work light, chamber light
+  or status lamp.
 description: >-
   A light control switches and dims a lamp of the machine: the work light over a mill, the chamber light of a printer
   or the ring light of a camera. The switch turns the lamp on at the remembered brightness or off with zero. The
@@ -27,7 +29,9 @@ props:
     type: string
     default: light
     max_length: 40
-    doc: Identifier of the lamp output in the machine profile. It is a fixed name from the profile, not a live value.
+    doc: >-
+      Identifier of the lamp output in the machine profile. It is a fixed name
+      from the profile, not a live value.
   unit:
     type: string
     default: percent
@@ -38,7 +42,9 @@ props:
     default: 100
     min: 1
     max: 1000
-    doc: Brightness remembered before the operator moves the slider. Switching on the first time uses it.
+    doc: >-
+      Brightness remembered before the operator moves the slider. Switching on
+      the first time uses it.
   max_level:
     type: number
     default: 100
@@ -53,11 +59,16 @@ props:
     doc: Granularity of the slider, and the change per encoder detent or arrow key press.
   level_key:
     type: state_key
-    doc: State key that stores the remembered brightness as a number. Name it so other nodes can follow the brightness; the default key is generated from the id.
+    doc: >-
+      State key that stores the remembered brightness as a number. Name it so
+      other nodes can follow the brightness; the default key is generated from
+      the id.
   actual:
     type: number
     bindable: true
-    doc: Measured brightness from the machine, in the same unit. When it is bound, the control shows the lamp as on whenever this value is above zero.
+    doc: >-
+      Measured brightness from the machine, in the same unit. When it is bound,
+      the control shows the lamp as on whenever this value is above zero.
   icon:
     type: icon
     doc: Icon asset shown before the name, for example icons/bolt.png.
@@ -85,19 +96,27 @@ sizes:
       role: button
 events:
   switched:
-    doc: Raised after the operator switched the lamp on or off and the request was sent. Read the lamp state from the on state.
+    doc: >-
+      Raised after the operator switched the lamp on or off and the request was
+      sent. Read the lamp state from the on state.
   level_changed:
-    doc: Raised after the brightness changed (finger lifted or encoder detent) and the request was sent. Read the level from level_key.
+    doc: >-
+      Raised after the brightness changed (finger lifted or encoder detent) and
+      the request was sent. Read the level from level_key.
 state:
   level:
     scope: screen
     default: "{{initial}}"
     key: "{{level_key|auto}}"
-    doc: The remembered brightness as a number in the chosen unit. Set it from your own actions to preselect a brightness; setting it does not send a request.
+    doc: >-
+      The remembered brightness as a number in the chosen unit. Set it from your
+      own actions to preselect a brightness; setting it does not send a request.
   on:
     scope: screen
     default: false
-    doc: True while the lamp was last asked to be on. It records the request, not the lamp; bind actual to show the real state.
+    doc: >-
+      True while the lamp was last asked to be on. It records the request, not
+      the lamp; bind actual to show the real state.
 parts:
   root:
     doc: The column that holds the header and the slider.
@@ -136,9 +155,13 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Tab reaches the switch and the slider; Enter toggles the switch, and Left, Right or the encoder change the brightness by step.
+  keyboard: >-
+    Tab reaches the switch and the slider; Enter toggles the switch, and Left,
+    Right or the encoder change the brightness by step.
 panels:
-  round: Use size small inside the safe square; the switch and the slider keep the full width of their column.
+  round: >-
+    Use size small inside the safe square; the switch and the slider keep the
+    full width of their column.
   small: Use size small and leave out the icon if the name is long.
 expand:
   kind: container
@@ -208,7 +231,10 @@ expand:
         - {kind: circle, x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} / {{max_level}}, 0, 1)", y: "=h / 2", radius: "{{size_grip}}", color: "part:grip"}
         - {kind: ring, if: "=component.focused", x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} / {{max_level}}, 0, 1)", y: "=h / 2", radius: "={{size_grip}} + 3", thickness: 2, color: "part:focus"}
 example:
-  caption: A plain work light that starts off at full remembered brightness, and a small chamber light with an icon, a named key, a measured level and finer steps.
+  caption: >-
+    A plain work light that starts off at full remembered brightness, and a
+    small chamber light with an icon, a named key, a measured level and finer
+    steps.
   minimal:
     id: work_light
     kind: light_control

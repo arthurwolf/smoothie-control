@@ -1,7 +1,9 @@
 kind: axis_control
 title: Axis control
 category: machine
-summary: Controls for one axis with its live position, minus and plus jog buttons using the current step, and a confirmed home button.
+summary: >-
+  Controls for one axis with its live position, minus and plus jog buttons using
+  the current step, and a confirmed home button.
 description: >-
   An axis control is the smallest complete jog panel: the name and live position of one axis, a minus and a plus button
   that move it by the current step, and a Home button for that axis. The step is a number stored under step_key, so a
@@ -26,7 +28,12 @@ props:
     type: string
     default: x
     max_length: 8
-    doc: Identifier of the axis in the machine profile; every jog and home request names it. The default Smoothieware profile uses x, y, z (and a for a rotary axis), but a profile may name its axes differently, so check the axis map before relying on the default. The position is read from machine.axes.<id>.value for x, y, z and a.
+    doc: >-
+      Identifier of the axis in the machine profile; every jog and home request
+      names it. The default Smoothieware profile uses x, y, z (and a for a
+      rotary axis), but a profile may name its axes differently, so check the
+      axis map before relying on the default. The position is read from
+      machine.axes.<id>.value for x, y, z and a.
   label:
     type: text
     default: X
@@ -35,40 +42,58 @@ props:
   value:
     type: number
     bindable: true
-    doc: Position of the axis in the unit of the machine. Leave it out to read machine.axes.x.value, y, z or a according to axis. Bind it for another axis id, for example machine.axes.linear.value.
+    doc: >-
+      Position of the axis in the unit of the machine. Leave it out to read
+      machine.axes.x.value, y, z or a according to axis. Bind it for another
+      axis id, for example machine.axes.linear.value.
   step_key:
     type: state_key
-    doc: State key that holds the current step as a number. Give the same key to a step_selector and to other jog widgets so they follow one step; the default key is generated from the id.
+    doc: >-
+      State key that holds the current step as a number. Give the same key to a
+      step_selector and to other jog widgets so they follow one step; the
+      default key is generated from the id.
   initial_step:
     type: number
     default: 1
     min: 0.001
-    doc: Step used before the operator picks one, in the unit of the machine. Keep it conservative.
+    doc: >-
+      Step used before the operator picks one, in the unit of the machine. Keep
+      it conservative.
   steps:
     type: list<number>
     default: [0.1, 1, 10]
     max_items: 5
-    doc: Steps offered by the embedded step selector when show_steps is on. Ignored otherwise.
+    doc: >-
+      Steps offered by the embedded step selector when show_steps is on. Ignored
+      otherwise.
   show_steps:
     type: boolean
     default: false
-    doc: Whether a step selector is embedded under the buttons. Leave it off when a step_selector elsewhere on the screen shares the step_key.
+    doc: >-
+      Whether a step selector is embedded under the buttons. Leave it off when a
+      step_selector elsewhere on the screen shares the step_key.
   max_step:
     type: number
     default: 100
     min: 0.001
-    doc: Largest step the buttons accept. When the current step is larger the plus and minus buttons are inactive.
+    doc: >-
+      Largest step the buttons accept. When the current step is larger the plus
+      and minus buttons are inactive.
   confirm_above:
     type: number
     default: 10
     min: 0
-    doc: Steps larger than this need the same button pressed twice. Set it to the largest step that is safe to run unconfirmed.
+    doc: >-
+      Steps larger than this need the same button pressed twice. Set it to the
+      largest step that is safe to run unconfirmed.
   feed_rate:
     type: number
     default: 1000
     min: 1
     max: 100000
-    doc: Feed rate of the jog in millimetres per minute. The machine service also enforces its maximum feed rate.
+    doc: >-
+      Feed rate of the jog in millimetres per minute. The machine service also
+      enforces its maximum feed rate.
   decimals:
     type: integer
     default: 2
@@ -78,7 +103,9 @@ props:
   show_home:
     type: boolean
     default: true
-    doc: Whether the Home button row is shown. Turn it off when homing is offered elsewhere.
+    doc: >-
+      Whether the Home button row is shown. Turn it off when homing is offered
+      elsewhere.
   unit:
     type: enum
     default: mm
@@ -126,7 +153,10 @@ sizes:
       role: button
 events:
   press:
-    doc: Raised on every press of the minus or plus button, also on the press that only arms a large step. Attach your own actions, for example a click sound. It does not mean the machine moved.
+    doc: >-
+      Raised on every press of the minus or plus button, also on the press that
+      only arms a large step. Attach your own actions, for example a click
+      sound. It does not mean the machine moved.
   home:
     doc: Raised after Confirm home was pressed and the home request was sent.
 state:
@@ -138,7 +168,9 @@ state:
   armed:
     scope: screen
     default: 0
-    doc: The signed step that the next press of the minus (negative) or plus (positive) button will confirm, or 0 when nothing is armed.
+    doc: >-
+      The signed step that the next press of the minus (negative) or plus
+      (positive) button will confirm, or 0 when nothing is armed.
   home_armed:
     scope: screen
     default: false
@@ -187,10 +219,16 @@ parts:
 a11y:
   role: group
   label_required: true
-  keyboard: Tab or the encoder moves between the buttons; Enter or Select presses the focused button.
+  keyboard: >-
+    Tab or the encoder moves between the buttons; Enter or Select presses the
+    focused button.
 panels:
-  round: Place it in the safe square; the three-button rows are as wide as the area, so keep the area under 240 px on a 466 px round panel.
-  small: Use size small with show_steps off and a shared step_selector above, so two or three axis controls fit on one 320x240 panel.
+  round: >-
+    Place it in the safe square; the three-button rows are as wide as the area,
+    so keep the area under 240 px on a 466 px round panel.
+  small: >-
+    Use size small with show_steps off and a shared step_selector above, so two
+    or three axis controls fit on one 320x240 panel.
 expand:
   kind: container
   part: root
@@ -209,7 +247,11 @@ expand:
           text: "--"
           layout: {grow: 1}
           bindings:
-            text: "fmt({{value}} ?? ({{axis}} == 'x' ? machine.axes.x.value : {{axis}} == 'y' ? machine.axes.y.value : {{axis}} == 'z' ? machine.axes.z.value : {{axis}} == 'a' ? machine.axes.a.value : machine.axes.custom_unbound.value), {{decimals}}) ?? '--'"
+            text: >-
+              fmt({{value}} ?? ({{axis}} == 'x' ? machine.axes.x.value :
+              {{axis}} == 'y' ? machine.axes.y.value : {{axis}} == 'z' ?
+              machine.axes.z.value : {{axis}} == 'a' ? machine.axes.a.value :
+              machine.axes.custom_unbound.value), {{decimals}}) ?? '--'
         - kind: text
           part: unit
           if: "{{unit_suffix}} != ''"
@@ -223,9 +265,13 @@ expand:
           text: "-"
           a11y: {label: "Move {{label}} down by one step"}
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}
           bindings:
-            text: "{{state.armed}} == -{{state.step}} ? concat('Confirm -', fmt({{state.step}})) : concat('-', fmt({{state.step}}))"
+            text: >-
+              {{state.armed}} == -{{state.step}} ? concat('Confirm -',
+              fmt({{state.step}})) : concat('-', fmt({{state.step}}))
           events:
             activate:
               - kind: machine_request
@@ -242,9 +288,13 @@ expand:
           text: "+"
           a11y: {label: "Move {{label}} up by one step"}
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}
           bindings:
-            text: "{{state.armed}} == {{state.step}} ? concat('Confirm +', fmt({{state.step}})) : concat('+', fmt({{state.step}}))"
+            text: >-
+              {{state.armed}} == {{state.step}} ? concat('Confirm +',
+              fmt({{state.step}})) : concat('+', fmt({{state.step}}))
           events:
             activate:
               - kind: machine_request
@@ -266,7 +316,9 @@ expand:
           text: Home
           a11y: {label: "Home {{label}}"}
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle'
           bindings:
             visible: "{{state.home_armed}} == false"
           events:
@@ -277,7 +329,9 @@ expand:
           text: Confirm home
           a11y: {label: "Confirm homing {{label}}"}
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle'
           bindings:
             visible: "{{state.home_armed}} == true"
           events:
@@ -307,7 +361,9 @@ expand:
         change:
           - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: 0}
 example:
-  caption: An X axis control with the defaults, and a Z control with its own step selector, a 5 mm confirmation limit and a slow feed.
+  caption: >-
+    An X axis control with the defaults, and a Z control with its own step
+    selector, a 5 mm confirmation limit and a slow feed.
   minimal:
     id: x_axis
     kind: axis_control

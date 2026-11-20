@@ -1,7 +1,9 @@
 kind: data_table
 title: "Data table"
 category: data
-summary: "A table with a fixed header, a scrolling row window, selectable rows, sortable columns and live cell updates."
+summary: >-
+  A table with a fixed header, a scrolling row window, selectable rows, sortable
+  columns and live cell updates.
 description: >-
   A data table lists records that the operator browses and picks from: the files on the SD card with size and date,
   the tools with their offsets, the last jobs with duration and result. The header stays in place while up to 12 rows
@@ -18,27 +20,48 @@ props:
     type: "list<column>"
     required: true
     max_items: 6
-    doc: "The columns, left to right. Each has a text for the header, an optional grow for its share of the width (default 1; a column with grow 2 is twice as wide as one with 1) and an optional align (start, center or end; use end for numbers). The number of columns is the number of cells per row."
+    doc: >-
+      The columns, left to right. Each has a text for the header, an optional
+      grow for its share of the width (default 1; a column with grow 2 is twice
+      as wide as one with 1) and an optional align (start, center or end; use
+      end for numbers). The number of columns is the number of cells per row.
   rows:
     type: "list<string>"
     max_items: 12
-    doc: "One identifier per row, top to bottom; the number of identifiers is the number of rows and the identifier is what select_key stores when the row is tapped, so keep them unique and readable. Leave it out to show the empty text."
+    doc: >-
+      One identifier per row, top to bottom; the number of identifiers is the
+      number of rows and the identifier is what select_key stores when the row
+      is tapped, so keep them unique and readable. Leave it out to show the
+      empty text.
   cells:
     type: "list<string>"
     max_items: 120
-    doc: "The cell values, row after row, with as many values per row as there are columns: with three columns the first row is cells 0 to 2, the second 3 to 5. Quote values that must keep their spelling, such as 1.50. They seed the cells state key once; later changes come from writing that state key (cells_key), which updates the table live."
+    doc: >-
+      The cell values, row after row, with as many values per row as there are
+      columns: with three columns the first row is cells 0 to 2, the second 3 to
+      5. Quote values that must keep their spelling, such as 1.50. They seed the
+      cells state key once; later changes come from writing that state key
+      (cells_key), which updates the table live.
   cells_key:
     type: state_key
-    doc: "State key that holds the flat list of cell values. Name it to write all cells from your own actions or plugins; the screen then owns the first value (put it into state_defaults) and cells is ignored. The default key is generated from the id and seeded from cells."
+    doc: >-
+      State key that holds the flat list of cell values. Name it to write all
+      cells from your own actions or plugins; the screen then owns the first
+      value (put it into state_defaults) and cells is ignored. The default key
+      is generated from the id and seeded from cells.
   caption: {type: text, max_length: 60, doc: "Title line above the table. Leave it out for none."}
   empty_text: {type: text, default: "No data", max_length: 40, doc: "Text shown instead of rows while rows is not given."}
   window:
     type: enum
     default: medium
-    doc: "Height of the row window. Rows beyond it scroll vertically inside the window while the header stays in place."
+    doc: >-
+      Height of the row window. Rows beyond it scroll vertically inside the
+      window while the header stays in place.
     values:
       auto:
-        doc: "No limit; the table is as high as its rows. Use it only for a few rows or inside a scroll_area."
+        doc: >-
+          No limit; the table is as high as its rows. Use it only for a few rows
+          or inside a scroll_area.
         height: 4096
       small: {doc: "About 96 px: three small (28 px) rows.", height: 96}
       medium: {doc: "About 160 px: about four medium (36 px) rows.", height: 160}
@@ -47,7 +70,9 @@ props:
   striped:
     type: boolean
     default: false
-    doc: "Whether every second row has a faint background band for easier reading across wide rows."
+    doc: >-
+      Whether every second row has a faint background band for easier reading
+      across wide rows.
   dividers: {type: boolean, default: true, doc: "Whether a thin line separates the rows."}
   select_mode:
     type: enum
@@ -56,32 +81,50 @@ props:
     values:
       "none": {doc: "Rows are display only; taps do nothing."}
       single:
-        doc: "One row is selected at a time; tapping a row selects it, stores its key and raises select. The default."
+        doc: >-
+          One row is selected at a time; tapping a row selects it, stores its
+          key and raises select. The default.
   select_key:
     type: state_key
-    doc: "State key that stores the key of the selected row. Name it to read or change the selection from other nodes; the default is generated from the id."
+    doc: >-
+      State key that stores the key of the selected row. Name it to read or
+      change the selection from other nodes; the default is generated from the
+      id.
   initial:
     type: string
     default: ""
     max_length: 40
-    doc: "Key of the row that is selected before the operator taps anything. Leave it out for no selection."
+    doc: >-
+      Key of the row that is selected before the operator taps anything. Leave
+      it out for no selection.
   sortable:
     type: boolean
     default: false
-    doc: "Whether tapping a column header cycles its sort state: ascending, descending, none. The table does not reorder rows itself; the sort event tells your actions or plugin to supply the rows in the new order."
+    doc: >-
+      Whether tapping a column header cycles its sort state: ascending,
+      descending, none. The table does not reorder rows itself; the sort event
+      tells your actions or plugin to supply the rows in the new order.
   sort_key:
     type: state_key
-    doc: "State key that stores the sort state as a number: 0 for none, the column number (1 for the first column) for ascending and its negative for descending. Name it to read the state from your actions; the default is generated from the id."
+    doc: >-
+      State key that stores the sort state as a number: 0 for none, the column
+      number (1 for the first column) for ascending and its negative for
+      descending. Name it to read the state from your actions; the default is
+      generated from the id.
   sort_by:
     type: integer
     default: 0
     min: -6
     max: 6
-    doc: "Sort state before the operator taps a header, coded like sort_key. 0 means unsorted."
+    doc: >-
+      Sort state before the operator taps a header, coded like sort_key. 0 means
+      unsorted.
   loading:
     type: boolean
     default: false
-    doc: "Whether the rows are replaced by the loading text. Bindable; turn it on while data is being fetched."
+    doc: >-
+      Whether the rows are replaced by the loading text. Bindable; turn it on
+      while data is being fetched.
   loading_text: {type: text, default: "Loading...", max_length: 40, doc: "Text shown while loading is on."}
   disabled: {type: boolean, default: false, doc: "Whether row taps and header taps are ignored. Bindable."}
 types:
@@ -92,7 +135,9 @@ types:
       default: 1
       min: 0
       max: 8
-      doc: "Share of the table width the column takes compared with the others. 0 gives the column only the width of its content."
+      doc: >-
+        Share of the table width the column takes compared with the others. 0
+        gives the column only the width of its content.
     align:
       type: enum
       default: start
@@ -111,7 +156,9 @@ sizes:
   default: medium
   values:
     small:
-      doc: "Rows of 28 px with caption-size text and 6 px cell padding; for crowded small panels."
+      doc: >-
+        Rows of 28 px with caption-size text and 6 px cell padding; for crowded
+        small panels.
       px: 28
       role: caption
       head_role: tiny_title
@@ -123,7 +170,9 @@ sizes:
       head_role: compact_title
       pad: 8
     large:
-      doc: "Rows of 44 px with body text and 10 px cell padding; for desktop sizes and gloved use."
+      doc: >-
+        Rows of 44 px with body text and 10 px cell padding; for desktop sizes
+        and gloved use.
       px: 44
       role: body
       head_role: title
@@ -133,26 +182,38 @@ state:
     scope: screen
     key: "{{cells_key|auto}}"
     default: "{{cells}}"
-    doc: "The flat list of cell values, row after row. Write it from your own actions or a plugin; replace the whole list to update the table."
+    doc: >-
+      The flat list of cell values, row after row. Write it from your own
+      actions or a plugin; replace the whole list to update the table.
   headers:
     scope: screen
     default: "{{columns}}"
-    doc: "The list of column headers; its length is the number of cells per row. The component keeps it; do not write it."
+    doc: >-
+      The list of column headers; its length is the number of cells per row. The
+      component keeps it; do not write it.
   selected:
     scope: screen
     default: "{{initial}}"
     key: "{{select_key|auto}}"
-    doc: "Key of the selected row. When you name select_key yourself the screen owns the default (put it into state_defaults)."
+    doc: >-
+      Key of the selected row. When you name select_key yourself the screen owns
+      the default (put it into state_defaults).
   sort:
     scope: screen
     default: "{{sort_by}}"
     key: "{{sort_key|auto}}"
-    doc: "The sort state: 0 none, column number ascending, negative column number descending."
+    doc: >-
+      The sort state: 0 none, column number ascending, negative column number
+      descending.
 events:
   select:
-    doc: "Raised after a row was tapped and its key stored. Read the key from select_key; use it to open details, load the file or send a command."
+    doc: >-
+      Raised after a row was tapped and its key stored. Read the key from
+      select_key; use it to open details, load the file or send a command.
   sort:
-    doc: "Raised after a header was tapped and the sort state stored. Read the state from sort_key and supply the rows in the new order."
+    doc: >-
+      Raised after a header was tapped and the sort state stored. Read the state
+      from sort_key and supply the rows in the new order.
 parts:
   root:
     doc: "The column that holds the caption, header, loading text and row window."
@@ -201,8 +262,12 @@ parts:
     defaults: {foreground: muted, text_role: "{{size_role}}"}
 a11y: {role: table, label_required: true}
 panels:
-  round: "Keep the table in the middle band of the circle with at most three columns and short texts; the rim cuts the outer cells of wide rows."
-  small: "Use size small with three or four columns and texts of about eight characters; scroll vertically instead of adding columns."
+  round: >-
+    Keep the table in the middle band of the circle with at most three columns
+    and short texts; the rim cuts the outer cells of wide rows.
+  small: >-
+    Use size small with three or four columns and texts of about eight
+    characters; scroll vertically instead of adding columns.
 expand:
   kind: container
   part: root
@@ -231,7 +296,10 @@ expand:
               part: head_text
               text: "-"
               bindings:
-                text: "concat({{head.text}}, (({{state.sort}}) ?? 0) == {{head.index}} + 1 ? ' ▲' : ((({{state.sort}}) ?? 0) == -({{head.index}} + 1) ? ' ▼' : ''))"
+                text: >-
+                  concat({{head.text}}, (({{state.sort}}) ?? 0) ==
+                  {{head.index}} + 1 ? ' ▲' : ((({{state.sort}}) ?? 0) ==
+                  -({{head.index}} + 1) ? ' ▼' : ''))
             - kind: button
               part: sort_hit
               if: "{{sortable}} == true"
@@ -245,7 +313,10 @@ expand:
                     scope: "{{state.sort.scope}}"
                     key: "{{state.sort.key}}"
                     value:
-                      expr: "(({{state.sort}}) ?? 0) == {{head.index}} + 1 ? -({{head.index}} + 1) : ((({{state.sort}}) ?? 0) == -({{head.index}} + 1) ? 0 : {{head.index}} + 1)"
+                      expr: >-
+                        (({{state.sort}}) ?? 0) == {{head.index}} + 1 ?
+                        -({{head.index}} + 1) : ((({{state.sort}}) ?? 0) ==
+                        -({{head.index}} + 1) ? 0 : {{head.index}} + 1)
                   - {emit: sort}
     - kind: text
       part: loading
@@ -291,7 +362,9 @@ expand:
                       part: cell_text
                       text: "-"
                       bindings:
-                        text: "fmt(at(({{state.cells}}) ?? '', {{row.index}} * len(({{state.headers}}) ?? '') + {{col.index}})) ?? ''"
+                        text: >-
+                          fmt(at(({{state.cells}}) ?? '', {{row.index}} *
+                          len(({{state.headers}}) ?? '') + {{col.index}})) ?? ''
                 - kind: container
                   part: divider
                   if: "{{dividers}} == true"
@@ -313,7 +386,9 @@ expand:
             - {kind: text, part: empty, if: "{{rows}} == unset", text: "{{empty_text}}"}
       bindings: {visible: "!({{loading}})"}
 example:
-  caption: "A minimal two-column list, and a selectable, sortable job table with a window and an initial selection."
+  caption: >-
+    A minimal two-column list, and a selectable, sortable job table with a
+    window and an initial selection.
   minimal:
     id: files
     kind: data_table

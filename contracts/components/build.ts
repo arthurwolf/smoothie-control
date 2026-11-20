@@ -13,7 +13,7 @@ import {mkdir, readdir, rename, rm} from "node:fs/promises";
 import {dirname, join, resolve} from "node:path";
 // Ours
 import {load_registry_sources} from "./lib/load.ts";
-import {OUTPUT_PATHS, run_pipeline, type OutputFile} from "./lib/pipeline.ts";
+import {is_text_output, OUTPUT_PATHS, run_pipeline, type OutputFile} from "./lib/pipeline.ts";
 import {assert_json_value} from "./lib/json_schema.ts";
 
 const COMPONENTS_DIRECTORY = import.meta.dir;
@@ -29,11 +29,18 @@ async function read_json_object(path: string): Promise<Record<string, unknown>> 
 }
 
 /** Writes through a temporary sibling so readers never observe a half-written file. */
-async function write_atomic(path: string, text: string): Promise<void> {
+async function write_atomic(path: string, content: string | Uint8Array): Promise<void> {
  await mkdir(dirname(path), {recursive: true});
  const temporary = `${path}.tmp-${process.pid}`;
- await Bun.write(temporary, text);
+ await Bun.write(temporary, content);
  await rename(temporary, path);
+}
+
+/** Compares a generated file with what is on disk: missing, unchanged or stale. */
+async function file_status(absolute: string, file: OutputFile): Promise<"missing" | "unchanged" | "stale"> {
+ if (!existsSync(absolute)) return "missing";
+ if (is_text_output(file)) return (await Bun.file(absolute).text()) === file.text ? "unchanged" : "stale";
+ return Buffer.from(await Bun.file(absolute).arrayBuffer()).equals(Buffer.from(file.bytes)) ? "unchanged" : "stale";
 }
 
 /** Generated manual pages on disk that no longer correspond to a registered kind. */
@@ -79,11 +86,10 @@ async function main(argv: readonly string[]): Promise<number> {
  let changed = 0;
  for (const file of result.files) {
   const absolute = join(REPOSITORY_ROOT, file.path);
-  const current = existsSync(absolute) ? await Bun.file(absolute).text() : undefined;
-  const status = current === undefined ? "missing" : current === file.text ? "unchanged" : "stale";
+  const status = await file_status(absolute, file);
   if (status !== "unchanged") changed += 1;
-  if (!check_only && status !== "unchanged") await write_atomic(absolute, file.text);
-  emit({type: "artifact", path: file.path, status: check_only || status === "unchanged" ? status : "written", bytes: Buffer.byteLength(file.text)});
+  if (!check_only && status !== "unchanged") await write_atomic(absolute, is_text_output(file) ? file.text : file.bytes);
+  emit({type: "artifact", path: file.path, status: check_only || status === "unchanged" ? status : "written", bytes: is_text_output(file) ? Buffer.byteLength(file.text) : file.bytes.length});
  }
  for (const orphan of await orphan_pages(result.files)) {
   changed += 1;
@@ -91,7 +97,7 @@ async function main(argv: readonly string[]): Promise<number> {
   emit({type: "artifact", path: orphan, status: check_only ? "orphan" : "removed", bytes: 0});
  }
  const stale = check_only && changed > 0;
- emit({type: "summary", ok: !stale, mode: check_only ? "check" : "build", kinds: result.kinds, sha256: result.sha256, files: result.files.length, changed, message: stale ? "generated files are stale; run `bun run components:build`" : "registry is consistent"});
+ emit({type: "summary", ok: !stale, mode: check_only ? "check" : "build", kinds: result.kinds, sha256: result.sha256, binary_sha256: result.binary_sha256, files: result.files.length, changed, message: stale ? "generated files are stale; run `bun run components:build`" : "registry is consistent"});
  return stale ? 1 : 0;
 }
 

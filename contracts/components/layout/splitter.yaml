@@ -1,7 +1,9 @@
 kind: splitter
 title: Splitter
 category: layout
-summary: A draggable divider track with a grip that stores a split position between 0 and 1.
+summary: >-
+  A draggable divider track with a grip that stores a split position between 0
+  and 1.
 description: >-
   A splitter lets the operator choose how much of a screen goes to one side of a division, for example the share of
   a split view between a preview and its controls. It draws a track with a grip; dragging on the track, or turning
@@ -15,10 +17,14 @@ props:
   orientation:
     type: enum
     default: horizontal
-    doc: Direction of the track. A horizontal track sits between a left and a right side and reads positions from left to right.
+    doc: >-
+      Direction of the track. A horizontal track sits between a left and a right
+      side and reads positions from left to right.
     values:
       horizontal:
-        doc: The track runs left to right and the position follows the x coordinate. The default.
+        doc: >-
+          The track runs left to right and the position follows the x
+          coordinate. The default.
       vertical:
         doc: The track runs top to bottom and the position follows the y coordinate.
   initial:
@@ -35,7 +41,9 @@ props:
     doc: Change of the position per encoder detent or arrow key press.
   split_key:
     type: state_key
-    doc: State key that stores the position as a number from 0 to 1. Name it to bind other nodes to it; the default is generated from the id.
+    doc: >-
+      State key that stores the position as a number from 0 to 1. Name it to
+      bind other nodes to it; the default is generated from the id.
   tone:
     type: enum
     default: accent
@@ -56,13 +64,17 @@ sizes:
       line: 4
 events:
   change:
-    doc: Raised after the position changed by dragging, tapping or turning the encoder. Read the new value from split_key.
+    doc: >-
+      Raised after the position changed by dragging, tapping or turning the
+      encoder. Read the new value from split_key.
 state:
   ratio:
     scope: screen
     default: "{{initial}}"
     key: "{{split_key|auto}}"
-    doc: The position of the grip between 0 and 1. Set it from your own actions to move the grip.
+    doc: >-
+      The position of the grip between 0 and 1. Set it from your own actions to
+      move the grip.
 parts:
   root:
     doc: The canvas that receives touch and encoder input and holds the drawing.
@@ -76,14 +88,20 @@ parts:
     doc: The round handle that marks the position.
     defaults: {foreground: "{{tone}}"}
   focus:
-    doc: The ring around the grip while the splitter is focused with the encoder or the keyboard.
+    doc: >-
+      The ring around the grip while the splitter is focused with the encoder or
+      the keyboard.
     defaults: {foreground: focus}
 a11y:
   role: slider
   label_required: true
-  keyboard: Left and Right (Up and Down when vertical) or the rotary encoder move the grip by step.
+  keyboard: >-
+    Left and Right (Up and Down when vertical) or the rotary encoder move the
+    grip by step.
 panels:
-  round: Place a horizontal splitter near the middle of the circle where the chord is longest, and keep the thick size.
+  round: >-
+    Place a horizontal splitter near the middle of the circle where the chord is
+    longest, and keep the thick size.
   small: Use size small and a step of 0.1 so the encoder reaches both ends in ten detents.
 expand:
   kind: canvas
@@ -109,7 +127,10 @@ expand:
     - {kind: circle, when: "{{orientation}} == 'vertical'", x: "=w / 2", y: "={{size_grip}} + (h - 2 * {{size_grip}}) * clamp({{state.ratio}}, 0, 1)", radius: "{{size_grip}}", color: "part:grip"}
     - {kind: ring, when: "{{orientation}} == 'vertical'", if: "=component.focused", x: "=w / 2", y: "={{size_grip}} + (h - 2 * {{size_grip}}) * clamp({{state.ratio}}, 0, 1)", radius: "={{size_grip}} + 3", thickness: 2, color: "part:focus"}
 example:
-  caption: A horizontal splitter at the middle, and a small vertical splitter with a named key that starts at 30 percent. Bind the grow of the neighbouring panes to the key to let the position resize them.
+  caption: >-
+    A horizontal splitter at the middle, and a small vertical splitter with a
+    named key that starts at 30 percent. Bind the grow of the neighbouring panes
+    to the key to let the position resize them.
   minimal:
     id: split
     kind: splitter

@@ -1,7 +1,9 @@
 kind: sheet
 title: Sheet
 category: layout
-summary: A centered modal surface over a dimmed screen, with a title, content and an action row.
+summary: >-
+  A centered modal surface over a dimmed screen, with a title, content and an
+  action row.
 description: >-
   A sheet focuses the operator on one short task without leaving the screen: confirming a setting, picking a value,
   reading a result. It dims everything behind it, shows a centered surface with a title row, your content and a row
@@ -21,18 +23,24 @@ props:
     doc: Whether the sheet starts open. Later changes go through open_key.
   open_key:
     type: state_key
-    doc: State key that stores the open flag. Name it so a button elsewhere can set it to true with a set_state action.
+    doc: >-
+      State key that stores the open flag. Name it so a button elsewhere can set
+      it to true with a set_state action.
   dismiss_on_scrim:
     type: boolean
     default: true
-    doc: Whether a tap on the dimmed area closes the sheet. Turn it off to force a choice with the actions.
+    doc: >-
+      Whether a tap on the dimmed area closes the sheet. Turn it off to force a
+      choice with the actions.
   closable:
     type: boolean
     default: true
     doc: Whether the title row shows a close button.
 slots:
   children:
-    doc: The content of the sheet, placed below the title row. It scrolls when it is taller than the sheet.
+    doc: >-
+      The content of the sheet, placed below the title row. It scrolls when it
+      is taller than the sheet.
     max_items: 16
   actions:
     doc: The action row at the bottom, usually a Cancel and an OK button.
@@ -69,13 +77,19 @@ state:
     scope: screen
     default: "{{open}}"
     key: "{{open_key|auto}}"
-    doc: True while the sheet is shown. Set it to true to open the sheet and to false to close it.
+    doc: >-
+      True while the sheet is shown. Set it to true to open the sheet and to
+      false to close it.
 parts:
   root:
-    doc: The full-screen overlay that holds the scrim and the surface. It has no look of its own.
+    doc: >-
+      The full-screen overlay that holds the scrim and the surface. It has no
+      look of its own.
     defaults: {background: transparent}
   scrim:
-    doc: The dimmed area (black at 60 percent opacity in every theme) behind the surface; it is a button that closes the sheet when dismiss_on_scrim is on.
+    doc: >-
+      The dimmed area (black at 60 percent opacity in every theme) behind the
+      surface; it is a button that closes the sheet when dismiss_on_scrim is on.
     defaults: {background: "#00000099"}
   panel:
     doc: The centered surface that holds the header, the content and the actions.
@@ -101,8 +115,12 @@ a11y:
   label_from: title
   keyboard: Back or the close button closes the sheet; focus stays inside it while it is open.
 panels:
-  round: The sheet is centered in the safe square and capped at a share of its width; use size small and at most two actions.
-  small: Use size medium with one line of content and two actions; larger content belongs on its own screen.
+  round: >-
+    The sheet is centered in the safe square and capped at a share of its width;
+    use size small and at most two actions.
+  small: >-
+    Use size medium with one line of content and two actions; larger content
+    belongs on its own screen.
 expand:
   kind: container
   part: root
@@ -169,7 +187,9 @@ expand:
                 button: {style: {background: surface_variant, border_color: outline, border_width: 1, radius: 8}, layout: {min_width: 40, padding: {top: 6, right: 12, bottom: 6, left: 12}}}
                 icon_button: {variant: text, size: small}
 example:
-  caption: A minimal open sheet with one line, and a tonal sheet with a named open key, two actions and no scrim dismissal.
+  caption: >-
+    A minimal open sheet with one line, and a tonal sheet with a named open key,
+    two actions and no scrim dismissal.
   minimal:
     id: info
     kind: sheet

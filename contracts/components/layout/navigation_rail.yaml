@@ -1,7 +1,9 @@
 kind: navigation_rail
 title: Navigation rail
 category: layout
-summary: A column of two to six destinations along the side of a wide panel, with the current one marked.
+summary: >-
+  A column of two to six destinations along the side of a wide panel, with the
+  current one marked.
 description: >-
   A navigation rail is the side version of the bottom navigation: a narrow column of icon-and-label destinations on
   the left edge of wide screens. It gives one-tap access to the top-level areas while the whole width stays free for
@@ -14,15 +16,21 @@ props:
     type: list<item>
     required: true
     max_items: 6
-    doc: The destinations from top to bottom. Each item needs key and text; icon is optional and enabled false greys the destination out.
+    doc: >-
+      The destinations from top to bottom. Each item needs key and text; icon is
+      optional and enabled false greys the destination out.
   select_key:
     type: state_key
-    doc: State key that stores the key of the current destination. Use the same key on every screen that shows the rail.
+    doc: >-
+      State key that stores the key of the current destination. Use the same key
+      on every screen that shows the rail.
   initial:
     type: string
     default: ""
     max_length: 40
-    doc: Key of the destination marked before the operator taps anything. Leave it out to mark the first destination.
+    doc: >-
+      Key of the destination marked before the operator taps anything. Leave it
+      out to mark the first destination.
   tone:
     type: enum
     default: accent
@@ -34,7 +42,9 @@ slots:
     max_items: 2
 events:
   select:
-    doc: Raised after a destination was tapped and its key stored. Attach navigate actions here; read the chosen key from select_key.
+    doc: >-
+      Raised after a destination was tapped and its key stored. Attach navigate
+      actions here; read the chosen key from select_key.
 variants:
   default: filled
   values:
@@ -62,7 +72,10 @@ state:
     scope: screen
     default: "{{initial}}"
     key: "{{select_key|auto}}"
-    doc: Key of the current destination. The key is seeded with initial, also when you name select_key yourself; a value in your screen's state_defaults wins.
+    doc: >-
+      Key of the current destination. The key is seeded with initial, also when
+      you name select_key yourself; a value in your screen's state_defaults
+      wins.
 parts:
   root:
     doc: The column that holds the header and all destinations.
@@ -76,7 +89,9 @@ parts:
   item:
     doc: One destination cell; it holds the indicator and the button.
   indicator:
-    doc: The accent bar on the left edge of the current destination. It floats over the cell, so it never shifts the button.
+    doc: >-
+      The accent bar on the left edge of the current destination. It floats over
+      the cell, so it never shifts the button.
     defaults: {background: "{{tone}}", radius: none}
   destination:
     doc: The button of one destination, with icon and label.
@@ -84,9 +99,13 @@ parts:
 a11y:
   role: navigation
   label_required: true
-  keyboard: Up and Down move between destinations; Enter or Select opens the focused one. A rail taller than its parent scrolls.
+  keyboard: >-
+    Up and Down move between destinations; Enter or Select opens the focused
+    one. A rail taller than its parent scrolls.
 panels:
-  round: Not recommended on round panels because the left edge of a circle is curved; use bottom_nav inside the safe square.
+  round: >-
+    Not recommended on round panels because the left edge of a circle is curved;
+    use bottom_nav inside the safe square.
   small: Use size small on panels 320 px wide, which leaves 264 px for content.
 expand:
   kind: container
@@ -117,10 +136,14 @@ expand:
         - kind: container
           part: indicator
           bindings:
-            visible: "{{state.selected}} == {{nav.key}} || ({{state.selected}} == '' && {{nav.index}} == 0)"
+            visible: >-
+              {{state.selected}} == {{nav.key}} || ({{state.selected}} == '' &&
+              {{nav.index}} == 0)
           layout: {position: absolute, left: 0, top: 0, bottom: 0, width: 3}
 example:
-  caption: A three-destination rail, and a tonal rail with a header button, a shared state key and a disabled destination.
+  caption: >-
+    A three-destination rail, and a tonal rail with a header button, a shared
+    state key and a disabled destination.
   minimal:
     id: rail
     kind: navigation_rail

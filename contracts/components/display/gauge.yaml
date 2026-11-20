@@ -1,7 +1,9 @@
 kind: gauge
 title: Gauge
 category: display
-summary: A dial that shows one live reading against a range, such as a temperature or a spindle load.
+summary: >-
+  A dial that shows one live reading against a range, such as a temperature or a
+  spindle load.
 description: >-
   A gauge draws a 270 degree dial (or a half dial) whose arc fills clockwise as the value moves from min to max,
   with the reading printed in the middle and a short caption underneath. It suits readings that the operator
@@ -14,7 +16,9 @@ props:
   value:
     type: number
     bindable: true
-    doc: Current reading between min and max. Leave it out for the unknown state. Bind it to live data such as machine.temperatures.T.value.
+    doc: >-
+      Current reading between min and max. Leave it out for the unknown state.
+      Bind it to live data such as machine.temperatures.T.value.
   min:
     type: number
     default: 0
@@ -32,17 +36,25 @@ props:
   label:
     type: text
     max_length: 16
-    doc: Caption under the reading, usually the unit or the quantity name, such as "°C" or "Spindle".
+    doc: >-
+      Caption under the reading, usually the unit or the quantity name, such as
+      "°C" or "Spindle".
   warn_at:
     type: number
-    doc: Reading from which the arc takes the warning color. Leave it out for no warning zone.
+    doc: >-
+      Reading from which the arc takes the warning color. Leave it out for no
+      warning zone.
   error_at:
     type: number
-    doc: Reading from which the arc takes the error color. It wins over warn_at. Leave it out for no error zone.
+    doc: >-
+      Reading from which the arc takes the error color. It wins over warn_at.
+      Leave it out for no error zone.
   show_value:
     type: boolean
     default: true
-    doc: Whether the reading is printed in the middle of the dial. Turn it off when another element shows the number.
+    doc: >-
+      Whether the reading is printed in the middle of the dial. Turn it off when
+      another element shows the number.
   tone:
     type: enum
     default: accent
@@ -58,7 +70,9 @@ variants:
       text_y: 52
       label_y: 76
     half:
-      doc: A 180 degree dial that opens at the bottom; the reading sits low in the half circle. Best on wide, short areas.
+      doc: >-
+        A 180 degree dial that opens at the bottom; the reading sits low in the
+        half circle. Best on wide, short areas.
       start: 180
       sweep: 180
       text_y: 56
@@ -109,8 +123,12 @@ a11y:
   role: meter
   label_required: true
 panels:
-  round: Use size large alone in the center of the safe circle; the dial opening at the bottom leaves room for a button below.
-  small: Use size small with show_value on and no label, or size medium alone on a 320x240 panel.
+  round: >-
+    Use size large alone in the center of the safe circle; the dial opening at
+    the bottom leaves room for a button below.
+  small: >-
+    Use size small with show_value on and no label, or size medium alone on a
+    320x240 panel.
 expand:
   kind: canvas
   part: root
@@ -126,7 +144,9 @@ expand:
       radius: 46
       thickness: "{{size_thickness}}"
       start_angle: "{{variant_start}}"
-      end_angle: "=({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+      end_angle: >-
+        =({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}})
+        / ({{max}} - {{min}}), 0, 1)
       color: "part:indicator"
     - kind: ring
       when: "{{value}} != unset && {{warn_at}} != unset"
@@ -136,7 +156,9 @@ expand:
       radius: 46
       thickness: "{{size_thickness}}"
       start_angle: "{{variant_start}}"
-      end_angle: "=({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+      end_angle: >-
+        =({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}})
+        / ({{max}} - {{min}}), 0, 1)
       color: "part:warn_indicator"
     - kind: ring
       when: "{{value}} != unset && {{error_at}} != unset"
@@ -146,7 +168,9 @@ expand:
       radius: 46
       thickness: "{{size_thickness}}"
       start_angle: "{{variant_start}}"
-      end_angle: "=({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+      end_angle: >-
+        =({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}})
+        / ({{max}} - {{min}}), 0, 1)
       color: "part:error_indicator"
     - kind: text
       when: "{{show_value}} == true && {{value}} != unset"
@@ -176,7 +200,9 @@ expand:
       baseline: middle
       color: "part:label_text"
 example:
-  caption: A hotend temperature dial with warning and error zones, bound to live data, and a minimal dial in the unknown state.
+  caption: >-
+    A hotend temperature dial with warning and error zones, bound to live data,
+    and a minimal dial in the unknown state.
   minimal:
     id: load
     kind: gauge

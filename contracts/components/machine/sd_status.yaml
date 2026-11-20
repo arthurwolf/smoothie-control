@@ -1,7 +1,9 @@
 kind: sd_status
 title: SD card status
 category: machine
-summary: A lamp, word and usage line that show whether the SD card is ready, busy, missing or failed.
+summary: >-
+  A lamp, word and usage line that show whether the SD card is ready, busy,
+  missing or failed.
 description: >-
   An SD card status shows the state of the card that holds the machine's files: a green lamp with Ready, an amber
   lamp with Busy while the card is being read or written, a red lamp with Missing or Error, and a hollow ring with
@@ -20,11 +22,17 @@ props:
   card:
     type: string
     bindable: true
-    doc: Card state, one of ready, busy, missing or error. While it is not bound the machine's card flag (machine.sd_present) is used, with present as ready and absent as missing; with neither the lamp is a hollow ring and the word reads Unknown.
+    doc: >-
+      Card state, one of ready, busy, missing or error. While it is not bound
+      the machine's card flag (machine.sd_present) is used, with present as
+      ready and absent as missing; with neither the lamp is a hollow ring and
+      the word reads Unknown.
   used:
     type: number
     bindable: true
-    doc: Share of the card that is used, from 0 to 100. Leave it out to hide the usage line.
+    doc: >-
+      Share of the card that is used, from 0 to 100. Leave it out to hide the
+      usage line.
 sizes:
   default: medium
   values:
@@ -54,7 +62,9 @@ parts:
     doc: The filled lamp when something is wrong.
     defaults: {foreground: error}
   lamp_unknown:
-    doc: The hollow ring when the state is not known, so a missing report is never shown as fine.
+    doc: >-
+      The hollow ring when the state is not known, so a missing report is never
+      shown as fine.
     defaults: {foreground: muted}
   title:
     doc: The name of the indicator.
@@ -97,13 +107,26 @@ expand:
           part: status
           text: "--"
           bindings:
-            text: "(((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'Ready' : ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy' ? 'Busy' : ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' ? 'Missing' : ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error' ? 'Error' : 'Unknown')))"
+            text: >-
+              (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null :
+              (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'ready' ? 'Ready' : ((((({{card}}) ??
+              ((machine.sd_present ?? null) == null ? null : (machine.sd_present
+              == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy' ? 'Busy'
+              : ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null :
+              (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'missing' ? 'Missing' : ((((({{card}}) ??
+              ((machine.sd_present ?? null) == null ? null : (machine.sd_present
+              == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error' ?
+              'Error' : 'Unknown')))
     - kind: text
       part: detail
       text: ""
       bindings:
         text: "(({{used}}) == null) ? '' : concat(fmt(clamp({{used}}, 0, 100), 0), '% used')"
-        visible: "((({{used}}) == null) ? '' : concat(fmt(clamp({{used}}, 0, 100), 0), '% used')) != ''"
+        visible: >-
+          ((({{used}}) == null) ? '' : concat(fmt(clamp({{used}}, 0, 100), 0),
+          '% used')) != ''
 example:
   caption: A card indicator with no data, and a small one with a usage line.
   minimal:

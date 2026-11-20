@@ -1,7 +1,9 @@
 kind: radio_group
 title: Radio group
 category: input
-summary: A list of round options of which exactly one is selected, written from one list of items.
+summary: >-
+  A list of round options of which exactly one is selected, written from one
+  list of items.
 description: >-
   A radio group shows a one-of-many choice from a list of items, for example the unit of a measurement, the work
   plane or the speed profile. Each item has a key, a text and optionally enabled false to grey that option out. The
@@ -15,25 +17,38 @@ props:
     type: string
     required: true
     max_length: 40
-    doc: Accessible name of the whole group, for example "Display unit". It is read by assistive output and is never drawn.
+    doc: >-
+      Accessible name of the whole group, for example "Display unit". It is read
+      by assistive output and is never drawn.
   items:
     type: list<item>
     required: true
     max_items: 8
-    doc: The options, in order. Each item needs key and text; enabled false greys that option out. Keys must be unique.
+    doc: >-
+      The options, in order. Each item needs key and text; enabled false greys
+      that option out. Keys must be unique.
   bind:
     type: state_key
-    doc: State key that stores the key of the selected option as text. Name it to read the choice from other nodes or to set it from actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the key of the selected option as text. Name it to
+      read the choice from other nodes or to set it from actions; the default
+      key is generated from the id.
   initial:
     type: string
     default: ""
     max_length: 40
-    doc: Key of the option selected before the operator taps anything. Leave it empty to start with no selection. It also covers a shared bind key that has no value yet.
+    doc: >-
+      Key of the option selected before the operator taps anything. Leave it
+      empty to start with no selection. It also covers a shared bind key that
+      has no value yet.
   value:
     type: string
     bindable: true
     max_length: 40
-    doc: Controlled selection. When it is set or bound the group shows this key as selected instead of its own state, and taps raise select without changing what is shown, so update your source from the select event.
+    doc: >-
+      Controlled selection. When it is set or bound the group shows this key as
+      selected instead of its own state, and taps raise select without changing
+      what is shown, so update your source from the select event.
   orientation:
     type: enum
     default: vertical
@@ -44,7 +59,9 @@ props:
         direction: column
         grow: 0
       horizontal:
-        doc: Options sit side by side and share the width equally; use for two to three short options.
+        doc: >-
+          Options sit side by side and share the width equally; use for two to
+          three short options.
         direction: row
         grow: 1
   tone:
@@ -81,7 +98,9 @@ props:
   readonly:
     type: boolean
     default: false
-    doc: When true the group shows its selection but ignores input and its options cannot be focused. Unlike disabled it is not greyed out.
+    doc: >-
+      When true the group shows its selection but ignores input and its options
+      cannot be focused. Unlike disabled it is not greyed out.
   disabled:
     type: boolean
     bindable: true
@@ -114,13 +133,18 @@ sizes:
       dot: 16
 events:
   select:
-    doc: Raised after the operator picked an option and its key was stored in the bind key. Read the key from the bind key. Not raised while the group is disabled or read-only, or for an option with enabled false.
+    doc: >-
+      Raised after the operator picked an option and its key was stored in the
+      bind key. Read the key from the bind key. Not raised while the group is
+      disabled or read-only, or for an option with enabled false.
 state:
   choice:
     scope: screen
     default: "{{initial}}"
     key: "{{bind|auto}}"
-    doc: Key of the selected option, or an empty text for no selection. Set it from your own actions to change the selection.
+    doc: >-
+      Key of the selected option, or an empty text for no selection. Set it from
+      your own actions to change the selection.
 parts:
   root:
     doc: The container that lays out all options. It has no look of its own.
@@ -146,10 +170,16 @@ parts:
 a11y:
   role: radiogroup
   label_from: label
-  keyboard: Each option is focusable in order. Enter, Select or an encoder click selects the focused option.
+  keyboard: >-
+    Each option is focusable in order. Enter, Select or an encoder click selects
+    the focused option.
 panels:
-  round: Use the vertical orientation with at most five options inside the safe square; horizontal groups of three short options also fit.
-  small: Use size small or spacing compact for up to eight options, or a segmented_control when the options are short.
+  round: >-
+    Use the vertical orientation with at most five options inside the safe
+    square; horizontal groups of three short options also fit.
+  small: >-
+    Use size small or spacing compact for up to eight options, or a
+    segmented_control when the options are short.
 expand:
   kind: container
   part: root
@@ -185,7 +215,9 @@ expand:
               - {kind: set_state, scope: "{{state.choice.scope}}", key: "{{state.choice.key}}", value: "{{opt.key}}"}
               - {emit: select}
 example:
-  caption: A plain two-option group, and a horizontal large success group of three profiles that starts on the middle one.
+  caption: >-
+    A plain two-option group, and a horizontal large success group of three
+    profiles that starts on the middle one.
   minimal:
     id: unit_choice
     kind: radio_group

@@ -19,47 +19,69 @@ props:
     doc: Accessible name of the keyboard, for example "Name keyboard". It is never drawn.
   bind:
     type: state_key
-    doc: State key that stores the typed text. Name it to read the text from other nodes or to set it from actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the typed text. Name it to read the text from other
+      nodes or to set it from actions; the default key is generated from the id.
   initial:
     type: string
     default: ""
     max_length: 16
-    doc: Text before the operator types anything. It also covers a shared bind key that has no value yet.
+    doc: >-
+      Text before the operator types anything. It also covers a shared bind key
+      that has no value yet.
   value:
     type: string
     bindable: true
     max_length: 16
-    doc: Controlled text. When it is set or bound the keyboard appends to this text instead of its own state, so update your source from the key event.
+    doc: >-
+      Controlled text. When it is set or bound the keyboard appends to this text
+      instead of its own state, so update your source from the key event.
   max_length:
     type: integer
     default: 16
     min: 1
     max: 16
-    doc: Longest text, in characters, that the keys accept. Sixteen is the upper limit of the backspace logic.
+    doc: >-
+      Longest text, in characters, that the keys accept. Sixteen is the upper
+      limit of the backspace logic.
   row1:
     type: list<item>
     max_items: 12
     default: [{key: "1", text: "1", value: "!"}, {key: "2", text: "2", value: "@"}, {key: "3", text: "3", value: "#"}, {key: "4", text: "4", value: "$"}, {key: "5", text: "5", value: "%"}, {key: "6", text: "6", value: "^"}, {key: "7", text: "7", value: "&"}, {key: "8", text: "8", value: "*"}, {key: "9", text: "9", value: "("}, {key: "0", text: "0", value: ")"}]
-    doc: Key row 1 from the top. Each item needs key and text; text is the label and the character typed, and value is the character typed while Shift is on (it defaults to the text). Replace the list to change the layout.
+    doc: >-
+      Key row 1 from the top. Each item needs key and text; text is the label
+      and the character typed, and value is the character typed while Shift is
+      on (it defaults to the text). Replace the list to change the layout.
   row2:
     type: list<item>
     max_items: 12
     default: [{key: "q", text: "q", value: "Q"}, {key: "w", text: "w", value: "W"}, {key: "e", text: "e", value: "E"}, {key: "r", text: "r", value: "R"}, {key: "t", text: "t", value: "T"}, {key: "y", text: "y", value: "Y"}, {key: "u", text: "u", value: "U"}, {key: "i", text: "i", value: "I"}, {key: "o", text: "o", value: "O"}, {key: "p", text: "p", value: "P"}]
-    doc: Key row 2 from the top. Each item needs key and text; text is the label and the character typed, and value is the character typed while Shift is on (it defaults to the text). Replace the list to change the layout.
+    doc: >-
+      Key row 2 from the top. Each item needs key and text; text is the label
+      and the character typed, and value is the character typed while Shift is
+      on (it defaults to the text). Replace the list to change the layout.
   row3:
     type: list<item>
     max_items: 12
     default: [{key: "a", text: "a", value: "A"}, {key: "s", text: "s", value: "S"}, {key: "d", text: "d", value: "D"}, {key: "f", text: "f", value: "F"}, {key: "g", text: "g", value: "G"}, {key: "h", text: "h", value: "H"}, {key: "j", text: "j", value: "J"}, {key: "k", text: "k", value: "K"}, {key: "l", text: "l", value: "L"}]
-    doc: Key row 3 from the top. Each item needs key and text; text is the label and the character typed, and value is the character typed while Shift is on (it defaults to the text). Replace the list to change the layout.
+    doc: >-
+      Key row 3 from the top. Each item needs key and text; text is the label
+      and the character typed, and value is the character typed while Shift is
+      on (it defaults to the text). Replace the list to change the layout.
   row4:
     type: list<item>
     max_items: 12
     default: [{key: "z", text: "z", value: "Z"}, {key: "x", text: "x", value: "X"}, {key: "c", text: "c", value: "C"}, {key: "v", text: "v", value: "V"}, {key: "b", text: "b", value: "B"}, {key: "n", text: "n", value: "N"}, {key: "m", text: "m", value: "M"}, {key: ",", text: ",", value: ";"}, {key: ".", text: ".", value: ":"}]
-    doc: Key row 4 from the top. Each item needs key and text; text is the label and the character typed, and value is the character typed while Shift is on (it defaults to the text). Replace the list to change the layout.
+    doc: >-
+      Key row 4 from the top. Each item needs key and text; text is the label
+      and the character typed, and value is the character typed while Shift is
+      on (it defaults to the text). Replace the list to change the layout.
   show_display:
     type: boolean
     default: true
-    doc: Whether a field with the typed text (two lines at most) is drawn above the keys. Turn it off when another node shows the text.
+    doc: >-
+      Whether a field with the typed text (two lines at most) is drawn above the
+      keys. Turn it off when another node shows the text.
   ok_label:
     type: string
     default: OK
@@ -103,11 +125,15 @@ sizes:
   default: small
   values:
     small:
-      doc: 34 px high keys; the whole keyboard is about 220 px high, so it fits a 240 px panel. The default.
+      doc: >-
+        34 px high keys; the whole keyboard is about 220 px high, so it fits a
+        240 px panel. The default.
       px: 34
       role: button
     medium:
-      doc: 44 px high keys, a comfortable touch target; the keyboard is about 280 px high, so it needs a tall or desktop screen.
+      doc: >-
+        44 px high keys, a comfortable touch target; the keyboard is about 280
+        px high, so it needs a tall or desktop screen.
       px: 44
       role: button
     large:
@@ -137,7 +163,9 @@ parts:
     doc: The framed line above the keys that shows the typed text.
     defaults: {background: raised, border_width: 0, radius: control}
   display_text:
-    doc: The typed text. A text longer than the line continues on a second line (break at any character) and ends in an ellipsis after two.
+    doc: >-
+      The typed text. A text longer than the line continues on a second line
+      (break at any character) and ends in an ellipsis after two.
     defaults: {foreground: foreground, text_role: mono}
   row1:
     doc: The row container of key row 1. It has no look of its own.
@@ -197,10 +225,16 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Every key is focusable in order. Enter, Select or an encoder click types the focused key.
+  keyboard: >-
+    Every key is focusable in order. Enter, Select or an encoder click types the
+    focused key.
 panels:
-  round: The key block is about 330 px wide at most inside the safe square; keep size small and shorten row 1 to eight keys.
-  small: A 320 px wide panel fits the default rows at size small; the keyboard needs about 200 px of height, so show it in a sheet.
+  round: >-
+    The key block is about 330 px wide at most inside the safe square; keep size
+    small and shorten row 1 to eight keys.
+  small: >-
+    A 320 px wide panel fits the default rows at size small; the keyboard needs
+    about 200 px of height, so show it in a sheet.
 expand:
   kind: container
   part: root
@@ -334,7 +368,9 @@ expand:
             activate:
               - {emit: submit}
 example:
-  caption: A plain keyboard with its default rows, and a medium hex-pad variant with replaced rows, no display, a tone, a state key and a length limit.
+  caption: >-
+    A plain keyboard with its default rows, and a medium hex-pad variant with
+    replaced rows, no display, a tone, a state key and a length limit.
   minimal:
     id: name_keyboard
     kind: keyboard

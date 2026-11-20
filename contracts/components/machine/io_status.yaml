@@ -1,7 +1,9 @@
 kind: io_status
 title: I/O status
 category: machine
-summary: A grid of up to eight named lamps that show whether inputs and outputs of the machine are on, off or unknown.
+summary: >-
+  A grid of up to eight named lamps that show whether inputs and outputs of the
+  machine are on, off or unknown.
 description: >-
   An I/O status shows a handful of digital inputs or outputs at a glance: a door switch, a vacuum pump, a probe, a
   coolant valve, an air assist. Each channel is a lamp with a name; a lit lamp means on, an empty lamp means off and a
@@ -24,7 +26,9 @@ props:
   on_1:
     type: boolean
     bindable: true
-    doc: Whether channel 1 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+    doc: >-
+      Whether channel 1 is on. True shows a lit lamp, false an empty lamp and,
+      while it is not bound, a hollow ring.
   label_2:
     type: string
     max_length: 12
@@ -32,7 +36,9 @@ props:
   on_2:
     type: boolean
     bindable: true
-    doc: Whether channel 2 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+    doc: >-
+      Whether channel 2 is on. True shows a lit lamp, false an empty lamp and,
+      while it is not bound, a hollow ring.
   label_3:
     type: string
     max_length: 12
@@ -40,7 +46,9 @@ props:
   on_3:
     type: boolean
     bindable: true
-    doc: Whether channel 3 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+    doc: >-
+      Whether channel 3 is on. True shows a lit lamp, false an empty lamp and,
+      while it is not bound, a hollow ring.
   label_4:
     type: string
     max_length: 12
@@ -48,7 +56,9 @@ props:
   on_4:
     type: boolean
     bindable: true
-    doc: Whether channel 4 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+    doc: >-
+      Whether channel 4 is on. True shows a lit lamp, false an empty lamp and,
+      while it is not bound, a hollow ring.
   label_5:
     type: string
     max_length: 12
@@ -56,7 +66,9 @@ props:
   on_5:
     type: boolean
     bindable: true
-    doc: Whether channel 5 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+    doc: >-
+      Whether channel 5 is on. True shows a lit lamp, false an empty lamp and,
+      while it is not bound, a hollow ring.
   label_6:
     type: string
     max_length: 12
@@ -64,7 +76,9 @@ props:
   on_6:
     type: boolean
     bindable: true
-    doc: Whether channel 6 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+    doc: >-
+      Whether channel 6 is on. True shows a lit lamp, false an empty lamp and,
+      while it is not bound, a hollow ring.
   label_7:
     type: string
     max_length: 12
@@ -72,7 +86,9 @@ props:
   on_7:
     type: boolean
     bindable: true
-    doc: Whether channel 7 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+    doc: >-
+      Whether channel 7 is on. True shows a lit lamp, false an empty lamp and,
+      while it is not bound, a hollow ring.
   label_8:
     type: string
     max_length: 12
@@ -80,7 +96,9 @@ props:
   on_8:
     type: boolean
     bindable: true
-    doc: Whether channel 8 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+    doc: >-
+      Whether channel 8 is on. True shows a lit lamp, false an empty lamp and,
+      while it is not bound, a hollow ring.
 sizes:
   default: medium
   values:
@@ -167,7 +185,9 @@ expand:
             - {kind: ring, when: "{{label_8}} != unset", if: "=({{on_8}}) != true && ({{on_8}}) != false", x: "=w * 1 / 2 + {{size_px}} / 2", y: "=3 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", thickness: 2, color: "part:lamp_unknown"}
             - {kind: text, when: "{{label_8}} != unset", x: "=w * 1 / 2 + {{size_px}} / 2 + {{size_px}} * 0.6", y: "=3 * {{size_px}} + {{size_px}} / 2", text: "{{label_8}}", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:name"}
 example:
-  caption: An empty I/O panel, and a small one with three named channels bound to session values.
+  caption: >-
+    An empty I/O panel, and a small one with three named channels bound to
+    session values.
   minimal:
     id: io
     kind: io_status

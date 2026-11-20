@@ -1,7 +1,9 @@
 kind: extruder_control
 title: Extruder control
 category: machine
-summary: Extrude and retract buttons with a distance choice, locked until the hotend is hot enough.
+summary: >-
+  Extrude and retract buttons with a distance choice, locked until the hotend is
+  hot enough.
 description: >-
   An extruder control moves filament by hand: push a few millimetres out to check the flow, pull it back before a nozzle
   change. The operator picks a distance (by default 1, 5 or 10 mm) and presses Extrude or Retract; each press sends one
@@ -28,43 +30,60 @@ props:
     type: string
     default: E
     max_length: 8
-    doc: Identifier of the extruder axis in the machine profile; the jog requests are sent to it. It is a fixed name from the profile, not a live value.
+    doc: >-
+      Identifier of the extruder axis in the machine profile; the jog requests
+      are sent to it. It is a fixed name from the profile, not a live value.
   distances:
     type: list<number>
     default: [1, 5, 10]
     max_items: 4
-    doc: Selectable move lengths in millimetres, smallest first. Keep them small; the longest one that makes sense for a manual push is usually 10 to 50.
+    doc: >-
+      Selectable move lengths in millimetres, smallest first. Keep them small;
+      the longest one that makes sense for a manual push is usually 10 to 50.
   initial:
     type: number
     default: 5
     min: 0.1
     max: 1000
-    doc: Distance that is current before the operator picks one. It should be one of the entries of distances.
+    doc: >-
+      Distance that is current before the operator picks one. It should be one
+      of the entries of distances.
   max_distance:
     type: number
     default: 50
     min: 0.1
     max: 1000
-    doc: Longest single move in millimetres. A larger entry of distances is cut down to this value when the request is sent.
+    doc: >-
+      Longest single move in millimetres. A larger entry of distances is cut
+      down to this value when the request is sent.
   feed:
     type: number
     default: 300
     min: 1
     max: 100000
-    doc: Feed rate of the move in millimetres per minute. The default of 300 is 5 mm per second, gentle enough for a cold-ish nozzle.
+    doc: >-
+      Feed rate of the move in millimetres per minute. The default of 300 is 5
+      mm per second, gentle enough for a cold-ish nozzle.
   temperature:
     type: number
     bindable: true
-    doc: Current hotend temperature in degrees Celsius. Bind it to a machine value such as machine.temperatures.T.value. When it is not bound the buttons stay disabled.
+    doc: >-
+      Current hotend temperature in degrees Celsius. Bind it to a machine value
+      such as machine.temperatures.T.value. When it is not bound the buttons
+      stay disabled.
   min_temp:
     type: number
     default: 170
     min: 0
     max: 400
-    doc: Lowest hotend temperature in degrees Celsius at which the buttons unlock. Use the minimum extrusion temperature of your filament.
+    doc: >-
+      Lowest hotend temperature in degrees Celsius at which the buttons unlock.
+      Use the minimum extrusion temperature of your filament.
   distance_key:
     type: state_key
-    doc: State key that stores the chosen distance as a number. Name it to read the distance from your own actions; the default key is generated from the id.
+    doc: >-
+      State key that stores the chosen distance as a number. Name it to read the
+      distance from your own actions; the default key is generated from the id.
 sizes:
   default: medium
   values:
@@ -78,17 +97,23 @@ sizes:
       role: button
 events:
   extruded:
-    doc: Raised after Extrude sent its move request. Attach your own actions, for example a sound.
+    doc: >-
+      Raised after Extrude sent its move request. Attach your own actions, for
+      example a sound.
   retracted:
     doc: Raised after Retract sent its move request.
   distance_changed:
-    doc: Raised after the operator picked another distance. Nothing was sent to the machine.
+    doc: >-
+      Raised after the operator picked another distance. Nothing was sent to the
+      machine.
 state:
   distance:
     scope: screen
     default: "{{initial}}"
     key: "{{distance_key|auto}}"
-    doc: The chosen move length in millimetres. Set it from your own actions to preselect a distance.
+    doc: >-
+      The chosen move length in millimetres. Set it from your own actions to
+      preselect a distance.
 parts:
   root:
     doc: The column that holds all sections of the panel.
@@ -107,7 +132,9 @@ parts:
   cell:
     doc: One distance cell; it holds the marker and the button.
   marker:
-    doc: The bar under the current distance. It floats over the cell, so it never shifts the button.
+    doc: >-
+      The bar under the current distance. It floats over the cell, so it never
+      shifts the button.
     defaults: {background: accent, radius: none}
   distance:
     doc: The button of one distance. Its text is the length as typed.
@@ -126,10 +153,14 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Tab moves between the distances and the buttons; Enter activates the focused one. Retract and Extrude are skipped by focus while they are locked.
+  keyboard: >-
+    Tab moves between the distances and the buttons; Enter activates the focused
+    one. Retract and Extrude are skipped by focus while they are locked.
 panels:
   round: Use size small in the safe square and at most three distances.
-  small: Use size small with three distances; the hint line is the only place that says why the buttons are locked.
+  small: >-
+    Use size small with three distances; the hint line is the only place that
+    says why the buttons are locked.
 expand:
   kind: container
   part: root
@@ -205,7 +236,9 @@ expand:
         text: "concat('Locked until ', fmt({{min_temp}}, 0), ' C')"
         visible: "(({{temperature}}) ?? 0) < {{min_temp}}"
 example:
-  caption: A locked extruder panel with no temperature bound, and a small one bound to the hotend with finer distances and a slower feed.
+  caption: >-
+    A locked extruder panel with no temperature bound, and a small one bound to
+    the hotend with finer distances and a slower feed.
   minimal:
     id: extruder
     kind: extruder_control

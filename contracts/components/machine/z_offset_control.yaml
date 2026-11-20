@@ -1,7 +1,9 @@
 kind: z_offset_control
 title: Z offset control
 category: machine
-summary: An editor for the saved Z offset of the probe or nozzle with coarse and fine buttons, an unsaved marker, Revert and Save.
+summary: >-
+  An editor for the saved Z offset of the probe or nozzle with coarse and fine
+  buttons, an unsaved marker, Revert and Save.
 description: >-
   A Z offset control edits the stored height offset that tells the machine where the nozzle touches the bed after
   probing, the number that a printer owner tunes in the first layer wizard. It shows the edited value, four buttons to
@@ -25,14 +27,22 @@ safety: >-
 props:
   offset_key:
     type: state_key
-    doc: State key that holds the edited Z offset as a number. Name it so your actions and plugins can read it when Save is pressed; the default key is generated from the id.
+    doc: >-
+      State key that holds the edited Z offset as a number. Name it so your
+      actions and plugins can read it when Save is pressed; the default key is
+      generated from the id.
   saved_key:
     type: state_key
-    doc: State key that holds the last saved Z offset as a number. Write it from your own actions after the controller confirmed a stored value; the default key is generated from the id.
+    doc: >-
+      State key that holds the last saved Z offset as a number. Write it from
+      your own actions after the controller confirmed a stored value; the
+      default key is generated from the id.
   initial:
     type: number
     default: 0
-    doc: Edited and saved value before anything was changed. Use the offset your configuration really holds.
+    doc: >-
+      Edited and saved value before anything was changed. Use the offset your
+      configuration really holds.
   step_fine:
     type: number
     default: 0.01
@@ -65,7 +75,9 @@ props:
   unit:
     type: enum
     default: mm
-    doc: Unit symbol printed after the value. It is a label only; the widget never converts numbers.
+    doc: >-
+      Unit symbol printed after the value. It is a label only; the widget never
+      converts numbers.
     values:
       mm:
         doc: Millimetres. The default.
@@ -79,7 +91,10 @@ props:
   send:
     type: boolean
     default: true
-    doc: Whether Save also sends the edited value to the machine as a Z offset request. Turn it off when your own actions on save send the commands, so the offset is not sent twice.
+    doc: >-
+      Whether Save also sends the edited value to the machine as a Z offset
+      request. Turn it off when your own actions on save send the commands, so
+      the offset is not sent twice.
   disabled:
     type: boolean
     default: false
@@ -113,9 +128,14 @@ sizes:
       role: button
 events:
   change:
-    doc: Raised after every press of a step button or Revert, once the edited value is updated. Use it for a live preview, not for storing the value.
+    doc: >-
+      Raised after every press of a step button or Revert, once the edited value
+      is updated. Use it for a live preview, not for storing the value.
   save:
-    doc: Raised after Save, once the saved value equals the edited value and the Z offset request was sent (when send is on). Attach any further command here, for example one that writes the settings to the controller.
+    doc: >-
+      Raised after Save, once the saved value equals the edited value and the Z
+      offset request was sent (when send is on). Attach any further command
+      here, for example one that writes the settings to the controller.
   revert:
     doc: Raised after Revert, once the edited value is back at the saved value.
 state:
@@ -174,10 +194,16 @@ parts:
 a11y:
   role: group
   label_required: true
-  keyboard: Tab or the encoder moves between the buttons; Enter or Select presses the focused button.
+  keyboard: >-
+    Tab or the encoder moves between the buttons; Enter or Select presses the
+    focused button.
 panels:
-  round: Use size medium in the safe square; the four step buttons share the width of the area, so keep it at least 240 px wide.
-  small: Use size small so the value, the four step buttons and Revert and Save fit one column of a 320x240 panel.
+  round: >-
+    Use size medium in the safe square; the four step buttons share the width of
+    the area, so keep it at least 240 px wide.
+  small: >-
+    Use size small so the value, the four step buttons and Revert and Save fit
+    one column of a 320x240 panel.
 expand:
   kind: container
   part: root
@@ -284,7 +310,10 @@ expand:
               - {kind: machine_request, intent: {kind: set_z_offset, value: {expr: "{{state.offset}}"}}, if: "{{send}} == true"}
               - {emit: save}
 example:
-  caption: The default Z offset editor, and a narrow one with 0.005 and 0.05 steps, named state keys, a negative start value and an action that records the save.
+  caption: >-
+    The default Z offset editor, and a narrow one with 0.005 and 0.05 steps,
+    named state keys, a negative start value and an action that records the
+    save.
   minimal:
     id: zoff
     kind: z_offset_control

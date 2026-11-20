@@ -1,7 +1,9 @@
 kind: tool_selector
 title: Tool selector
 category: machine
-summary: A row of tool buttons that asks for confirmation before sending the tool change command of the chosen tool.
+summary: >-
+  A row of tool buttons that asks for confirmation before sending the tool
+  change command of the chosen tool.
 description: >-
   A tool selector picks the tool of a machine with several: the extruders of a multi-tool printer, the tool slots of a
   tool changer, the heads of a mill. You list the tools as items; each has a short text for the button and, in value,
@@ -32,11 +34,18 @@ props:
     type: list<item>
     required: true
     max_items: 8
-    doc: The tools, in order. Each item needs key, text and value. text is the button label, value is the G-code line sent to select the tool (mode line) or the tool number from 0 to 255 of the tool change request (mode number), and enabled false greys that tool out. Keys must be unique.
+    doc: >-
+      The tools, in order. Each item needs key, text and value. text is the
+      button label, value is the G-code line sent to select the tool (mode line)
+      or the tool number from 0 to 255 of the tool change request (mode number),
+      and enabled false greys that tool out. Keys must be unique.
   mode:
     type: enum
     default: line
-    doc: What Change sends. line sends the G-code line in the item's value as a console command. number sends a tool change request for the tool number in the item's value, for machines whose profile claims the tool capability.
+    doc: >-
+      What Change sends. line sends the G-code line in the item's value as a
+      console command. number sends a tool change request for the tool number in
+      the item's value, for machines whose profile claims the tool capability.
     values:
       line: {doc: "Each item has a value: the G-code line that selects the tool. The default."}
       number: {doc: "Each item's value is a tool number from 0 to 255; Change sends a tool change request for it."}
@@ -44,7 +53,11 @@ props:
     type: string
     bindable: true
     max_length: 40
-    doc: Key of the tool that is loaded now. The matching button gets a bar under it. Bind it to a machine or session value, for example the machine's current tool number turned into your key with concat('t', fmt(machine.tool.value)); leave it out when it is not known.
+    doc: >-
+      Key of the tool that is loaded now. The matching button gets a bar under
+      it. Bind it to a machine or session value, for example the machine's
+      current tool number turned into your key with concat('t',
+      fmt(machine.tool.value)); leave it out when it is not known.
 sizes:
   default: medium
   values:
@@ -58,7 +71,9 @@ sizes:
       role: button
 events:
   tool_change_sent:
-    doc: Raised after Change was tapped and the tool change line was sent. Read the chosen tool from the chosen state.
+    doc: >-
+      Raised after Change was tapped and the tool change line was sent. Read the
+      chosen tool from the chosen state.
 state:
   chosen:
     scope: screen
@@ -76,7 +91,9 @@ parts:
   cell:
     doc: One tool cell; it holds the marker and the button.
   marker:
-    doc: The bar under the active tool. It floats over the cell, so it never shifts the button.
+    doc: >-
+      The bar under the active tool. It floats over the cell, so it never shifts
+      the button.
     defaults: {background: accent, radius: none}
   tool:
     doc: The button of one tool. Its text is the item text.
@@ -92,7 +109,9 @@ parts:
 a11y:
   role: group
   label_from: label
-  keyboard: Tab moves between the tools; Enter on a tool chooses it, Enter on Change sends the line. Cancel drops the choice.
+  keyboard: >-
+    Tab moves between the tools; Enter on a tool chooses it, Enter on Change
+    sends the line. Cancel drops the choice.
 panels:
   round: Use size small and at most four tools in one row inside the safe square.
   small: Use size small with up to four tools; longer lists wrap to a second row.
@@ -157,7 +176,9 @@ expand:
             activate:
               - {kind: set_state, scope: "{{state.chosen.scope}}", key: "{{state.chosen.key}}", value: ""}
 example:
-  caption: A two-tool selector with nothing loaded, and a small four-tool selector with a loaded tool and a named hook.
+  caption: >-
+    A two-tool selector with nothing loaded, and a small four-tool selector with
+    a loaded tool and a named hook.
   minimal:
     id: tools
     kind: tool_selector

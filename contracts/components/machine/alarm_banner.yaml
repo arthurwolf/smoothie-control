@@ -1,7 +1,9 @@
 kind: alarm_banner
 title: Alarm banner
 category: machine
-summary: A prominent banner that appears while the machine is in alarm, with severity, code, message, a confirmed Clear and a Details panel.
+summary: >-
+  A prominent banner that appears while the machine is in alarm, with severity,
+  code, message, a confirmed Clear and a Details panel.
 description: >-
   An alarm banner is the red strip a machine panel raises when something is wrong: a hard limit hit, a probe fault, a
   door open, a lost connection. It stays on screen for as long as the alarm lasts and disappears when the alarm is
@@ -31,12 +33,17 @@ props:
     type: text
     default: Machine alarm
     max_length: 24
-    doc: Accessible name of the banner. It is not drawn; the drawn title is the severity word or your title.
+    doc: >-
+      Accessible name of the banner. It is not drawn; the drawn title is the
+      severity word or your title.
   severity:
     type: enum
     bindable: true
     default: alarm
-    doc: How serious the condition is. It picks the color and the symbol. Bind it to a session value to switch between severities live; an unknown word is drawn as alarm.
+    doc: >-
+      How serious the condition is. It picks the color and the symbol. Bind it
+      to a session value to switch between severities live; an unknown word is
+      drawn as alarm.
     values:
       alarm: {doc: "A latched machine alarm such as a hard limit; red with a triangle. The default."}
       error: {doc: "A fault that is not a controller alarm, such as a failed job or a lost connection; red with a circle and a cross."}
@@ -46,36 +53,54 @@ props:
   active:
     type: boolean
     bindable: true
-    doc: Whether the banner is shown. When it is not set the banner is shown while the machine reports the Alarm state or at least one alarm entry. Bind it to a host latch to keep the banner after the machine recovered.
+    doc: >-
+      Whether the banner is shown. When it is not set the banner is shown while
+      the machine reports the Alarm state or at least one alarm entry. Bind it
+      to a host latch to keep the banner after the machine recovered.
   always_visible:
     type: boolean
     default: false
-    doc: When true the banner stays in the layout while there is no alarm and shows a quiet No active alarms line instead of disappearing.
+    doc: >-
+      When true the banner stays in the layout while there is no alarm and shows
+      a quiet No active alarms line instead of disappearing.
   title:
     type: text
     bindable: true
     max_length: 20
-    doc: The bold word next to the symbol. When it is not set it is the severity in capitals, for example ALARM or LIMIT.
+    doc: >-
+      The bold word next to the symbol. When it is not set it is the severity in
+      capitals, for example ALARM or LIMIT.
   code:
     type: string
     bindable: true
     max_length: 24
-    doc: Short alarm code shown at the right of the title, for example ALARM:1 or E102. When it is not set the banner shows the code of the first alarm entry the machine reports. Hidden while empty.
+    doc: >-
+      Short alarm code shown at the right of the title, for example ALARM:1 or
+      E102. When it is not set the banner shows the code of the first alarm
+      entry the machine reports. Hidden while empty.
   message:
     type: text
     bindable: true
     max_length: 120
-    doc: The alarm text. It wraps over up to three lines. When it is not set the banner shows the message of the first alarm entry the machine reports, or says how many alarms are active.
+    doc: >-
+      The alarm text. It wraps over up to three lines. When it is not set the
+      banner shows the message of the first alarm entry the machine reports, or
+      says how many alarms are active.
   details:
     type: text
     bindable: true
     max_length: 160
-    doc: First line of the Details panel, for example what triggered the alarm. When it is not set the panel shows the machine state and the number of alarms.
+    doc: >-
+      First line of the Details panel, for example what triggered the alarm.
+      When it is not set the panel shows the machine state and the number of
+      alarms.
   hint:
     type: text
     bindable: true
     max_length: 160
-    doc: Second line of the Details panel, for example what the operator should check. Hidden while empty or not set.
+    doc: >-
+      Second line of the Details panel, for example what the operator should
+      check. Hidden while empty or not set.
   show_clear:
     type: boolean
     default: true
@@ -84,32 +109,49 @@ props:
     type: string
     default: Clear
     max_length: 12
-    doc: Text of the first button, for example Clear or Unlock. The confirming button always reads Confirm.
+    doc: >-
+      Text of the first button, for example Clear or Unlock. The confirming
+      button always reads Confirm.
   clear_command:
     type: string
     default: M999
     max_length: 40
-    doc: The one G-code line sent as a console command when Clear is confirmed. M999 resets a Smoothie controller from its halt state, $X unlocks a GRBL style controller. An empty text sends nothing and only raises the cleared event.
+    doc: >-
+      The one G-code line sent as a console command when Clear is confirmed.
+      M999 resets a Smoothie controller from its halt state, $X unlocks a GRBL
+      style controller. An empty text sends nothing and only raises the cleared
+      event.
   confirm_timeout_ms:
     type: integer
     default: 8000
     min: 0
     max: 600000
-    doc: Milliseconds a pending Confirm waits before it drops back to Clear without sending anything. 0 keeps Confirm until it is confirmed or cancelled. The timer runs on the panel clock and uses one timer slot of the screen under the key "<id>.confirm".
+    doc: >-
+      Milliseconds a pending Confirm waits before it drops back to Clear without
+      sending anything. 0 keeps Confirm until it is confirmed or cancelled. The
+      timer runs on the panel clock and uses one timer slot of the screen under
+      the key "<id>.confirm".
   show_details:
     type: boolean
     default: true
     doc: Whether the Details button and its panel are offered.
   expanded_key:
     type: state_key
-    doc: State key that holds true while the Details panel is open. Name it to open the panel from your own actions or to read it elsewhere; the default key is generated from the id.
+    doc: >-
+      State key that holds true while the Details panel is open. Name it to open
+      the panel from your own actions or to read it elsewhere; the default key
+      is generated from the id.
 variants:
   default: filled
   values:
     filled:
-      doc: A solid block in the severity color with light text. The most prominent look. The default.
+      doc: >-
+        A solid block in the severity color with light text. The most prominent
+        look. The default.
     outlined:
-      doc: A surface block with a 3 px outline in the severity color and plain text, for panels where a solid red block is too heavy.
+      doc: >-
+        A surface block with a 3 px outline in the severity color and plain
+        text, for panels where a solid red block is too heavy.
 sizes:
   default: medium
   values:
@@ -133,9 +175,14 @@ sizes:
       btn: 52
 events:
   cleared:
-    doc: Raised after Confirm was tapped, after the unlock command was sent when clear_command is not empty. It does not mean the machine accepted the unlock.
+    doc: >-
+      Raised after Confirm was tapped, after the unlock command was sent when
+      clear_command is not empty. It does not mean the machine accepted the
+      unlock.
   details_toggled:
-    doc: Raised when the operator opened or closed the Details panel. Use it to open your own diagnostic screen.
+    doc: >-
+      Raised when the operator opened or closed the Details panel. Use it to
+      open your own diagnostic screen.
 state:
   confirming:
     scope: screen
@@ -148,10 +195,15 @@ state:
     doc: True while the Details panel is open.
 parts:
   root:
-    doc: The column that holds the live banner or the quiet line. It has no look of its own.
+    doc: >-
+      The column that holds the live banner or the quiet line. It has no look of
+      its own.
     defaults: {background: transparent}
   backdrop:
-    doc: The canvas that draws the rounded block behind the content, in the color of the severity. It has no look of its own; the fill of the outlined variant comes from the panel part.
+    doc: >-
+      The canvas that draws the rounded block behind the content, in the color
+      of the severity. It has no look of its own; the fill of the outlined
+      variant comes from the panel part.
     defaults: {background: transparent}
   content:
     doc: The padded column that holds the header, the message, the details and the buttons.
@@ -177,7 +229,10 @@ parts:
     variants:
       outlined: {foreground: foreground}
   panel:
-    doc: The small panel of the Details button; it always sits on the surface color so that its text stays readable. Its background also fills the outlined variant.
+    doc: >-
+      The small panel of the Details button; it always sits on the surface color
+      so that its text stays readable. Its background also fills the outlined
+      variant.
     defaults: {background: surface, foreground: foreground, radius: control}
   detail:
     doc: The first line of the Details panel.
@@ -192,10 +247,14 @@ parts:
     doc: The Clear button.
     defaults: {foreground: foreground, background: raised, text_role: button}
   confirm:
-    doc: The Confirm button that sends the unlock command; it is drawn inverted so that it stands out from Clear.
+    doc: >-
+      The Confirm button that sends the unlock command; it is drawn inverted so
+      that it stands out from Clear.
     defaults: {foreground: background, background: foreground, text_role: button}
   confirm_local:
-    doc: The Confirm button used when clear_command is empty; it sends nothing and only raises cleared.
+    doc: >-
+      The Confirm button used when clear_command is empty; it sends nothing and
+      only raises cleared.
     defaults: {foreground: background, background: foreground, text_role: button}
   cancel:
     doc: The Cancel button that drops the pending confirmation.
@@ -207,7 +266,9 @@ parts:
     doc: The quiet line shown while there is no alarm and always_visible is on.
     defaults: {foreground: muted, background: raised, radius: control, text_role: caption}
   alarm:
-    doc: The color of the alarm severity, red by default. Also the fallback for an unknown severity.
+    doc: >-
+      The color of the alarm severity, red by default. Also the fallback for an
+      unknown severity.
     defaults: {foreground: error}
   error:
     doc: The color of the error severity, red by default.
@@ -224,23 +285,34 @@ parts:
 a11y:
   role: alert
   label_from: label
-  keyboard: Tab reaches Clear and Details. Enter on Clear shows Confirm and Cancel, Enter on Confirm sends the unlock command. Enter on Details opens or closes the panel.
+  keyboard: >-
+    Tab reaches Clear and Details. Enter on Clear shows Confirm and Cancel,
+    Enter on Confirm sends the unlock command. Enter on Details opens or closes
+    the panel.
 panels:
-  round: Use size small and a short message; the banner sits at the top of the safe square and its two buttons share the row.
-  small: Use size small, keep the message under 30 characters and put the longer text in details.
+  round: >-
+    Use size small and a short message; the banner sits at the top of the safe
+    square and its two buttons share the row.
+  small: >-
+    Use size small, keep the message under 30 characters and put the longer text
+    in details.
 expand:
   kind: container
   part: root
   layout: {direction: column, shrink: 0}
   bindings:
-    visible: "({{always_visible}}) || (({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') || ((len(machine.alarms) ?? 0) > 0)))"
+    visible: >-
+      ({{always_visible}}) || (({{active}}) ?? (((machine.machine_state ?? '')
+      == 'Alarm') || ((len(machine.alarms) ?? 0) > 0)))
   children:
     - kind: canvas
       part: backdrop
       enabled_when: "false"
       layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
       bindings:
-        visible: "({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') || ((len(machine.alarms) ?? 0) > 0))"
+        visible: >-
+          ({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') ||
+          ((len(machine.alarms) ?? 0) > 0))
       draw:
         - {kind: rounded_rect, when: "{{variant}} == 'outlined'", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", radius: 10, color: "part:panel.background"}
         - {kind: rounded_rect, when: "{{variant}} == 'filled'", if: "=!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}}) ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') == 'warning' || (({{severity}}) ?? 'alarm') == 'info')", x: 0, y: 0, width: "=w", height: "=h", radius: 10, color: "part:alarm"}
@@ -257,7 +329,9 @@ expand:
       part: content
       layout: {direction: column, gap: 6, padding: 10, shrink: 0}
       bindings:
-        visible: "({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') || ((len(machine.alarms) ?? 0) > 0))"
+        visible: >-
+          ({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') ||
+          ((len(machine.alarms) ?? 0) > 0))
       children:
         - kind: container
           part: header
@@ -290,7 +364,11 @@ expand:
               text: ALARM
               layout: {grow: 1}
               bindings:
-                text: "({{title}}) ?? ((({{severity}}) ?? 'alarm') == 'error' ? 'ERROR' : ((({{severity}}) ?? 'alarm') == 'limit' ? 'LIMIT' : ((({{severity}}) ?? 'alarm') == 'warning' ? 'WARNING' : ((({{severity}}) ?? 'alarm') == 'info' ? 'INFO' : 'ALARM'))))"
+                text: >-
+                  ({{title}}) ?? ((({{severity}}) ?? 'alarm') == 'error' ?
+                  'ERROR' : ((({{severity}}) ?? 'alarm') == 'limit' ? 'LIMIT' :
+                  ((({{severity}}) ?? 'alarm') == 'warning' ? 'WARNING' :
+                  ((({{severity}}) ?? 'alarm') == 'info' ? 'INFO' : 'ALARM'))))
             - kind: text
               part: code
               text: ""
@@ -304,7 +382,11 @@ expand:
           max_lines: 3
           overflow: ellipsis
           bindings:
-            text: "({{message}}) ?? (len(machine.alarms.0.message ?? '') > 0 ? machine.alarms.0.message : (((len(machine.alarms) ?? 0) > 0) ? concat(fmt(len(machine.alarms)), ' active alarm(s)') : 'Machine is in alarm'))"
+            text: >-
+              ({{message}}) ?? (len(machine.alarms.0.message ?? '') > 0 ?
+              machine.alarms.0.message : (((len(machine.alarms) ?? 0) > 0) ?
+              concat(fmt(len(machine.alarms)), ' active alarm(s)') : 'Machine is
+              in alarm'))
         - kind: container
           part: panel
           if: "{{show_details}} == true"
@@ -319,7 +401,9 @@ expand:
               max_lines: 4
               overflow: ellipsis
               bindings:
-                text: "({{details}}) ?? concat('State: ', machine.machine_state ?? 'unknown', ', alarms: ', fmt(len(machine.alarms) ?? 0))"
+                text: >-
+                  ({{details}}) ?? concat('State: ', machine.machine_state ??
+                  'unknown', ', alarms: ', fmt(len(machine.alarms) ?? 0))
             - kind: text
               part: hint
               text: ""
@@ -403,9 +487,14 @@ expand:
       text: No active alarms
       layout: {padding: 8}
       bindings:
-        visible: "!(({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') || ((len(machine.alarms) ?? 0) > 0)))"
+        visible: >-
+          !(({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') ||
+          ((len(machine.alarms) ?? 0) > 0)))
 example:
-  caption: A banner that watches the machine and shows by itself, and a limit warning with code, details, a custom unlock command and an always visible quiet state.
+  caption: >-
+    A banner that watches the machine and shows by itself, and a limit warning
+    with code, details, a custom unlock command and an always visible quiet
+    state.
   minimal:
     id: alarm
     kind: alarm_banner
