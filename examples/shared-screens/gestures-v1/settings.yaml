@@ -43,7 +43,9 @@ root:
           kind: list
           layout: {height: 160, shrink: 0}
           a11y: {label: Assigned action}
-          enabled_when: '(settings.gestures.available ?? false) && !(settings.gestures.busy ?? false) && (settings.gestures.selected_available ?? true)'
+          enabled_when: >-
+            (settings.gestures.available ?? false) && !(settings.gestures.busy
+            ?? false) && (settings.gestures.selected_available ?? true)
           bindings: {items: settings.gestures.action_entries, selected_key: settings.gestures.selected_action}
           events:
             change: [{kind: set_setting, key: gestures.action, value_expr: screen.draft_gesture_settings_actions}]
@@ -57,7 +59,9 @@ root:
           visible_when: 'settings.gestures.action_parameters.kind == "open_screen"'
           layout: {height: 144, shrink: 0}
           a11y: {label: "Validated destination screens"}
-          enabled_when: '(settings.gestures.available ?? false) && !(settings.gestures.busy ?? false) && (settings.gestures.selected_available ?? true)'
+          enabled_when: >-
+            (settings.gestures.available ?? false) && !(settings.gestures.busy
+            ?? false) && (settings.gestures.selected_available ?? true)
           bindings: {items: settings.gestures.destinations, selected_key: settings.gestures.action_parameters.path}
           events:
             change: [{kind: set_setting, key: gestures.parameter.path, value_expr: screen.draft_gesture_settings_destinations}]
@@ -66,7 +70,9 @@ root:
           visible_when: 'settings.gestures.action_parameters.kind == "run_macro"'
           layout: {height: 144, shrink: 0}
           a11y: {label: "Configured macros (available where authored)"}
-          enabled_when: '(settings.gestures.available ?? false) && !(settings.gestures.busy ?? false) && (settings.gestures.selected_available ?? true)'
+          enabled_when: >-
+            (settings.gestures.available ?? false) && !(settings.gestures.busy
+            ?? false) && (settings.gestures.selected_available ?? true)
           bindings: {items: settings.gestures.macros, selected_key: settings.gestures.action_parameters.macro_id}
           events:
             change: [{kind: set_setting, key: gestures.parameter.macro_id, value_expr: screen.draft_gesture_settings_macros}]
@@ -79,7 +85,9 @@ root:
         - id: gesture_settings_path
           kind: text_input
           visible_when: 'settings.gestures.action_parameters.kind == "open_screen"'
-          enabled_when: '(settings.gestures.available ?? false) && !(settings.gestures.busy ?? false) && (settings.gestures.selected_available ?? true)'
+          enabled_when: >-
+            (settings.gestures.available ?? false) && !(settings.gestures.busy
+            ?? false) && (settings.gestures.selected_available ?? true)
           layout: {height: 48, shrink: 0}
           a11y: {label: "Destination screen YAML"}
           bindings: {value: settings.gestures.action_parameters.path}
@@ -94,7 +102,9 @@ root:
         - id: gesture_settings_macro
           kind: text_input
           visible_when: 'settings.gestures.action_parameters.kind == "run_macro"'
-          enabled_when: '(settings.gestures.available ?? false) && !(settings.gestures.busy ?? false) && (settings.gestures.selected_available ?? true)'
+          enabled_when: >-
+            (settings.gestures.available ?? false) && !(settings.gestures.busy
+            ?? false) && (settings.gestures.selected_available ?? true)
           layout: {height: 48, shrink: 0}
           a11y: {label: "Configured macro identifier"}
           bindings: {value: settings.gestures.action_parameters.macro_id}
@@ -109,7 +119,9 @@ root:
         - id: gesture_settings_levels
           kind: number_input
           visible_when: 'settings.gestures.action_parameters.kind == "parent"'
-          enabled_when: '(settings.gestures.available ?? false) && !(settings.gestures.busy ?? false) && (settings.gestures.selected_available ?? true)'
+          enabled_when: >-
+            (settings.gestures.available ?? false) && !(settings.gestures.busy
+            ?? false) && (settings.gestures.selected_available ?? true)
           layout: {height: 48, shrink: 0}
           a11y: {label: "Parent levels"}
           bindings: {value: settings.gestures.action_parameters.levels}
@@ -127,7 +139,9 @@ root:
         - id: gesture_settings_increment
           kind: number_input
           visible_when: 'settings.gestures.action_parameters.kind == "increment"'
-          enabled_when: '(settings.gestures.available ?? false) && !(settings.gestures.busy ?? false) && (settings.gestures.selected_available ?? true)'
+          enabled_when: >-
+            (settings.gestures.available ?? false) && !(settings.gestures.busy
+            ?? false) && (settings.gestures.selected_available ?? true)
           layout: {height: 48, shrink: 0}
           a11y: {label: "Adjustment increment"}
           bindings: {value: settings.gestures.action_parameters.value}
@@ -144,7 +158,9 @@ root:
         - id: gesture_settings_presets
           kind: text_input
           visible_when: 'settings.gestures.action_parameters.kind == "brightness_presets"'
-          enabled_when: '(settings.gestures.available ?? false) && !(settings.gestures.busy ?? false) && (settings.gestures.selected_available ?? true)'
+          enabled_when: >-
+            (settings.gestures.available ?? false) && !(settings.gestures.busy
+            ?? false) && (settings.gestures.selected_available ?? true)
           layout: {height: 48, shrink: 0}
           a11y: {label: "Brightness presets, e.g. [20, 60, 100]"}
           bindings: {value: settings.gestures.brightness_values}

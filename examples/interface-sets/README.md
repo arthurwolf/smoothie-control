@@ -24,9 +24,9 @@ Universal pages select machine-specific roots through `variants[].when`. Incomin
 
 ## Loading a package
 
-`catalogue.json` is the browser/authoring catalogue. Each `package.yaml` uses `package_id: smoothie-control.interface.<family>`, `entry_screen: home.yaml`, a local `theme.yaml`, and an explicit SHA-256/byte-length inventory. Every referenced asset is bundled locally; common device screens use explicit `shared/device-v1/responsive/` paths declared in each manifest. The bundled icon set is Tabler with its license. No research manuals or vendor screenshots are shipped inside content packages.
+`catalogue.json` is the browser/authoring catalogue. Each `package.yaml` uses `package_id: smoothie-control.interface.<family>`, `entry_screen: home.yaml`, and a local `theme.yaml`; it is metadata only (the folder's files are its content, with no inventory or hashes). Every referenced asset is bundled locally; common device screens use explicit `shared/device-v1/responsive/` paths. The bundled icon set is Tabler with its license. No research manuals or vendor screenshots are shipped inside content packages.
 
-The browser family selector loads the matching directory plus its exact declared shared dependencies. Use `firmware/tools/build_sd_content.py` to stage the card: family files go under `interfaces/<family>/`, and common files go once under card-root `shared/`. Copying a family directory alone omits required dependencies. Selection uses the host's normal package validation/publication route. See [shared screen libraries](../../docs/shared-screen-libraries.md) for paths, versioning, geometry and standalone-package boundaries. Device activation remains a separate acceptance step.
+The browser family selector loads the matching directory plus the shared library. Use `firmware/tools/build_sd_content.py` to stage the card: family files go under `data/screens/src/<family>/`, and common files go once under `data/screens/src/shared/`. Copying a family directory alone omits the shared screens it uses. See [shared screen libraries](../../docs/shared-screen-libraries.md) for paths, versioning, geometry and standalone-package boundaries. Device activation remains a separate acceptance step.
 
 ## Machine discovery contract
 

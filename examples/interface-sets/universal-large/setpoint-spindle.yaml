@@ -336,7 +336,9 @@ variants:
                         radius: 8
                       a11y:
                         label: "Apply committed setpoint"
-                        disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
                       events:
                         activate:
                           -
@@ -348,7 +350,14 @@ variants:
                               value:
                                 expr: "session.operator_spindle_value"
                               unit: "rpm"
-                      enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && session.operator_spindle_value != null && session.operator_spindle_value >= 0 && session.operator_spindle_value <= 24000"
+                      enabled_when: >-
+                        machine.connection_state == "connected" &&
+                        machine.capabilities.set_output == true &&
+                        (machine.interface_profile.spindle_output ?? "") != ""
+                        && machine.interface_profile.spindle_unit == "rpm" &&
+                        session.operator_spindle_value != null &&
+                        session.operator_spindle_value >= 0 &&
+                        session.operator_spindle_value <= 24000
                       id: "n13"
                     -
                       kind: "button"
@@ -366,7 +375,9 @@ variants:
                         radius: 8
                       a11y:
                         label: "Request output off"
-                        disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
                       events:
                         activate:
                           -
@@ -377,7 +388,11 @@ variants:
                                 expr: "machine.interface_profile.spindle_output"
                               value: 0
                               unit: "rpm"
-                      enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\""
+                      enabled_when: >-
+                        machine.connection_state == "connected" &&
+                        machine.capabilities.set_output == true &&
+                        (machine.interface_profile.spindle_output ?? "") != ""
+                        && machine.interface_profile.spindle_unit == "rpm"
                       id: "n14"
                   layout:
                     direction: "row"
@@ -423,7 +438,10 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "concat(text(at(machine.outputs, machine.interface_profile.spindle_output).value ?? \"—\"), \" rpm\")"
+                    text: >-
+                      concat(text(at(machine.outputs,
+                      machine.interface_profile.spindle_output).value ?? "—"), "
+                      rpm")
                   id: "n17"
               layout:
                 direction: "column"
@@ -562,7 +580,9 @@ variants:
               id: "n25"
             -
               kind: "text"
-              text: "Editor bounds are not machine ratings. The host mapping and machine policy may impose stricter limits."
+              text: >-
+                Editor bounds are not machine ratings. The host mapping and
+                machine policy may impose stricter limits.
               wrap: "word"
               layout:
                 height: "auto"
@@ -807,7 +827,9 @@ variants:
                         radius: 8
                       a11y:
                         label: "Apply committed setpoint"
-                        disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
                       events:
                         activate:
                           -
@@ -819,7 +841,14 @@ variants:
                               value:
                                 expr: "session.operator_spindle_value"
                               unit: "rpm"
-                      enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && session.operator_spindle_value != null && session.operator_spindle_value >= 0 && session.operator_spindle_value <= 24000"
+                      enabled_when: >-
+                        machine.connection_state == "connected" &&
+                        machine.capabilities.set_output == true &&
+                        (machine.interface_profile.spindle_output ?? "") != ""
+                        && machine.interface_profile.spindle_unit == "rpm" &&
+                        session.operator_spindle_value != null &&
+                        session.operator_spindle_value >= 0 &&
+                        session.operator_spindle_value <= 24000
                       id: "n12"
                     -
                       kind: "button"
@@ -837,7 +866,9 @@ variants:
                         radius: 8
                       a11y:
                         label: "Request output off"
-                        disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
                       events:
                         activate:
                           -
@@ -848,7 +879,11 @@ variants:
                                 expr: "machine.interface_profile.spindle_output"
                               value: 0
                               unit: "rpm"
-                      enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\""
+                      enabled_when: >-
+                        machine.connection_state == "connected" &&
+                        machine.capabilities.set_output == true &&
+                        (machine.interface_profile.spindle_output ?? "") != ""
+                        && machine.interface_profile.spindle_unit == "rpm"
                       id: "n13"
                   layout:
                     direction: "row"
@@ -894,7 +929,10 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "concat(text(at(machine.outputs, machine.interface_profile.spindle_output).value ?? \"—\"), \" rpm\")"
+                    text: >-
+                      concat(text(at(machine.outputs,
+                      machine.interface_profile.spindle_output).value ?? "—"), "
+                      rpm")
                   id: "n16"
               layout:
                 direction: "column"
@@ -1033,7 +1071,9 @@ variants:
               id: "n24"
             -
               kind: "text"
-              text: "Editor bounds are not machine ratings. The host mapping and machine policy may impose stricter limits."
+              text: >-
+                Editor bounds are not machine ratings. The host mapping and
+                machine policy may impose stricter limits.
               wrap: "word"
               layout:
                 height: "auto"
@@ -1285,7 +1325,9 @@ variants:
                         radius: 8
                       a11y:
                         label: "Apply committed setpoint"
-                        disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
                       events:
                         activate:
                           -
@@ -1297,7 +1339,14 @@ variants:
                               value:
                                 expr: "session.operator_spindle_value"
                               unit: "rpm"
-                      enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && session.operator_spindle_value != null && session.operator_spindle_value >= 0 && session.operator_spindle_value <= 24000"
+                      enabled_when: >-
+                        machine.connection_state == "connected" &&
+                        machine.capabilities.set_output == true &&
+                        (machine.interface_profile.spindle_output ?? "") != ""
+                        && machine.interface_profile.spindle_unit == "rpm" &&
+                        session.operator_spindle_value != null &&
+                        session.operator_spindle_value >= 0 &&
+                        session.operator_spindle_value <= 24000
                       id: "n13"
                     -
                       kind: "button"
@@ -1315,7 +1364,9 @@ variants:
                         radius: 8
                       a11y:
                         label: "Request output off"
-                        disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
                       events:
                         activate:
                           -
@@ -1326,7 +1377,11 @@ variants:
                                 expr: "machine.interface_profile.spindle_output"
                               value: 0
                               unit: "rpm"
-                      enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\""
+                      enabled_when: >-
+                        machine.connection_state == "connected" &&
+                        machine.capabilities.set_output == true &&
+                        (machine.interface_profile.spindle_output ?? "") != ""
+                        && machine.interface_profile.spindle_unit == "rpm"
                       id: "n14"
                   layout:
                     direction: "row"
@@ -1372,7 +1427,10 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "concat(text(at(machine.outputs, machine.interface_profile.spindle_output).value ?? \"—\"), \" rpm\")"
+                    text: >-
+                      concat(text(at(machine.outputs,
+                      machine.interface_profile.spindle_output).value ?? "—"), "
+                      rpm")
                   id: "n17"
               layout:
                 direction: "column"
@@ -1511,7 +1569,9 @@ variants:
               id: "n25"
             -
               kind: "text"
-              text: "Editor bounds are not machine ratings. The host mapping and machine policy may impose stricter limits."
+              text: >-
+                Editor bounds are not machine ratings. The host mapping and
+                machine policy may impose stricter limits.
               wrap: "word"
               layout:
                 height: "auto"
@@ -2002,7 +2062,9 @@ variants:
                             radius: 8
                           a11y:
                             label: "Apply committed setpoint"
-                            disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                            disabled_reason: >-
+                              Requires the appropriate observed state,
+                              connection, capability and host authorization.
                           events:
                             activate:
                               -
@@ -2014,7 +2076,14 @@ variants:
                                   value:
                                     expr: "session.operator_spindle_value"
                                   unit: "rpm"
-                          enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && session.operator_spindle_value != null && session.operator_spindle_value >= 0 && session.operator_spindle_value <= 24000"
+                          enabled_when: >-
+                            machine.connection_state == "connected" &&
+                            machine.capabilities.set_output == true &&
+                            (machine.interface_profile.spindle_output ?? "") !=
+                            "" && machine.interface_profile.spindle_unit ==
+                            "rpm" && session.operator_spindle_value != null &&
+                            session.operator_spindle_value >= 0 &&
+                            session.operator_spindle_value <= 24000
                           id: "n31"
                         -
                           kind: "button"
@@ -2032,7 +2101,9 @@ variants:
                             radius: 8
                           a11y:
                             label: "Request output off"
-                            disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                            disabled_reason: >-
+                              Requires the appropriate observed state,
+                              connection, capability and host authorization.
                           events:
                             activate:
                               -
@@ -2043,7 +2114,12 @@ variants:
                                     expr: "machine.interface_profile.spindle_output"
                                   value: 0
                                   unit: "rpm"
-                          enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\""
+                          enabled_when: >-
+                            machine.connection_state == "connected" &&
+                            machine.capabilities.set_output == true &&
+                            (machine.interface_profile.spindle_output ?? "") !=
+                            "" && machine.interface_profile.spindle_unit ==
+                            "rpm"
                           id: "n32"
                       layout:
                         direction: "row"
@@ -2089,7 +2165,10 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "concat(text(at(machine.outputs, machine.interface_profile.spindle_output).value ?? \"—\"), \" rpm\")"
+                        text: >-
+                          concat(text(at(machine.outputs,
+                          machine.interface_profile.spindle_output).value ??
+                          "—"), " rpm")
                       id: "n35"
                   layout:
                     direction: "column"
@@ -2228,7 +2307,9 @@ variants:
                   id: "n43"
                 -
                   kind: "text"
-                  text: "Editor bounds are not machine ratings. The host mapping and machine policy may impose stricter limits."
+                  text: >-
+                    Editor bounds are not machine ratings. The host mapping and
+                    machine policy may impose stricter limits.
                   wrap: "word"
                   layout:
                     height: "auto"

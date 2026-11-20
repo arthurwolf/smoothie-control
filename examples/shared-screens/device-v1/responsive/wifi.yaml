@@ -89,7 +89,12 @@ root:
                   x: "=w / 2"
                   y: "=h / 2"
                   radius: "=min(w, h) / 2"
-                  fill: "=(network.state ?? 'off') == 'connected' ? 'success' : (network.state ?? 'off') == 'connecting' ? 'warning' : (network.state ?? 'off') == 'failed' ? 'error' : (network.state ?? 'off') == 'no_credentials' ? 'warning' : 'disabled'"
+                  fill: >-
+                    =(network.state ?? 'off') == 'connected' ? 'success' :
+                    (network.state ?? 'off') == 'connecting' ? 'warning' :
+                    (network.state ?? 'off') == 'failed' ? 'error' :
+                    (network.state ?? 'off') == 'no_credentials' ? 'warning' :
+                    'disabled'
               style:
                 background: "transparent"
               a11y:
@@ -110,7 +115,13 @@ root:
                 foreground: "foreground"
                 text_role: "section"
               bindings:
-                text: "(network.state ?? \"off\") == \"connected\" ? \"Connected\" : (network.state ?? \"off\") == \"connecting\" ? \"Connecting...\" : (network.state ?? \"off\") == \"failed\" ? \"Connection failed\" : (network.state ?? \"off\") == \"no_credentials\" ? \"No network chosen\" : \"Wi-Fi is off\""
+                text: >-
+                  (network.state ?? "off") == "connected" ? "Connected" :
+                  (network.state ?? "off") == "connecting" ? "Connecting..." :
+                  (network.state ?? "off") == "failed" ? "Connection failed" :
+                  (network.state ?? "off") == "disconnected" ? "Disconnected" :
+                  (network.state ?? "off") == "no_credentials" ? "No network
+                  chosen" : "Radio off"
           layout:
             direction: "row"
             align: "center"
@@ -254,6 +265,124 @@ root:
           kind: "container"
           children:
             -
+              kind: "button"
+              asset: "shared/device-v1/responsive/icons/wifi.png"
+              text: "Connect"
+              layout:
+                height: 52
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 10
+                text_role: "button"
+              a11y:
+                label: "Connect"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "network.connect"
+                    value: true
+              id: "wifi_connect"
+            -
+              kind: "button"
+              asset: "shared/device-v1/responsive/icons/wifi.png"
+              text: "Disconnect"
+              layout:
+                height: 52
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 10
+                text_role: "button"
+              a11y:
+                label: "Disconnect"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "network.disconnect"
+                    value: true
+              id: "wifi_disconnect"
+          layout:
+            direction: "row"
+            align: "start"
+            gap: 12
+            shrink: 0
+          style:
+            background: "transparent"
+          id: "wifi_connection_row"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              asset: "shared/device-v1/responsive/icons/wifi.png"
+              text: "Test Wi-Fi"
+              layout:
+                height: 52
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 10
+                text_role: "button"
+              a11y:
+                label: "Test Wi-Fi"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "network.test"
+                    value: true
+              id: "wifi_test"
+            -
+              kind: "button"
+              asset: "shared/device-v1/responsive/icons/wifi.png"
+              text: "Forget"
+              layout:
+                height: 52
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 10
+                text_role: "button"
+              a11y:
+                label: "Forget"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                  -
+                    kind: "set_setting"
+                    key: "wifi.ssid"
+                    value: ""
+              id: "wifi_forget"
+          layout:
+            direction: "row"
+            align: "start"
+            gap: 12
+            shrink: 0
+          style:
+            background: "transparent"
+          id: "wifi_test_row"
+        -
+          kind: "container"
+          children:
+            -
               kind: "text"
               id: "wifi_ssid_text"
               text: "Network: -"
@@ -294,7 +423,9 @@ root:
                 foreground: "muted"
                 text_role: "body"
               bindings:
-                text: "(network.rssi ?? 0) == 0 ? \"Signal: -\" : concat(\"Signal: \", fmt(network.rssi, 0), \" dBm\")"
+                text: >-
+                  (network.rssi ?? 0) == 0 ? "Signal: -" : concat("Signal: ",
+                  fmt(network.rssi, 0), " dBm")
             -
               kind: "container"
               children:
@@ -311,7 +442,11 @@ root:
                       x: "=w / 2"
                       y: "=h / 2"
                       radius: "=min(w, h) / 2"
-                      fill: "=(network.internet ?? 'unknown') == 'online' ? 'success' : (network.internet ?? 'unknown') == 'checking' ? 'warning' : (network.internet ?? 'unknown') == 'offline' ? 'error' : 'disabled'"
+                      fill: >-
+                        =(network.internet ?? 'unknown') == 'online' ? 'success'
+                        : (network.internet ?? 'unknown') == 'checking' ?
+                        'warning' : (network.internet ?? 'unknown') == 'offline'
+                        ? 'error' : 'disabled'
                   style:
                     background: "transparent"
                   a11y:
@@ -332,7 +467,11 @@ root:
                     foreground: "muted"
                     text_role: "body"
                   bindings:
-                    text: "(network.internet ?? \"unknown\") == \"online\" ? \"Internet: online\" : (network.internet ?? \"unknown\") == \"checking\" ? \"Internet: checking...\" : (network.internet ?? \"unknown\") == \"offline\" ? \"Internet: offline\" : \"Internet: unknown\""
+                    text: >-
+                      (network.internet ?? "unknown") == "online" ? "Internet:
+                      online" : (network.internet ?? "unknown") == "checking" ?
+                      "Internet: checking..." : (network.internet ?? "unknown")
+                      == "offline" ? "Internet: offline" : "Internet: unknown"
               layout:
                 direction: "row"
                 align: "center"
@@ -341,6 +480,41 @@ root:
               style:
                 background: "transparent"
               id: "wifi_internet_row"
+            -
+              kind: "text"
+              id: "wifi_test_result"
+              text: ""
+              layout:
+                height: "auto"
+                min_height: 26
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "body"
+              bindings:
+                text: >-
+                  (live.ip_test ?? "idle") == "checking" ? "Testing internet..."
+                  : (live.ip_test ?? "idle") == "success" ? concat("Public IP:
+                  ", live.public_ip ?? "") : (live.ip_test ?? "idle") ==
+                  "failure" ? concat("Test failed: ", live.ip_test_error ??
+                  "Unknown error") : ""
+              visible_when: "(live.ip_test ?? \"idle\") != \"idle\""
+            -
+              kind: "text"
+              id: "wifi_persistence_error"
+              text: ""
+              layout:
+                height: "auto"
+                min_height: 26
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "body"
+              bindings:
+                text: "settings.wifi_persistence_error ?? \"\""
+              visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""
             -
               kind: "text"
               id: "wifi_error_text"
@@ -483,7 +657,12 @@ variants:
                       x: "=w / 2"
                       y: "=h / 2"
                       radius: "=min(w, h) / 2"
-                      fill: "=(network.state ?? 'off') == 'connected' ? 'success' : (network.state ?? 'off') == 'connecting' ? 'warning' : (network.state ?? 'off') == 'failed' ? 'error' : (network.state ?? 'off') == 'no_credentials' ? 'warning' : 'disabled'"
+                      fill: >-
+                        =(network.state ?? 'off') == 'connected' ? 'success' :
+                        (network.state ?? 'off') == 'connecting' ? 'warning' :
+                        (network.state ?? 'off') == 'failed' ? 'error' :
+                        (network.state ?? 'off') == 'no_credentials' ? 'warning'
+                        : 'disabled'
                   style:
                     background: "transparent"
                   a11y:
@@ -504,7 +683,13 @@ variants:
                     foreground: "foreground"
                     text_role: "section"
                   bindings:
-                    text: "(network.state ?? \"off\") == \"connected\" ? \"Connected\" : (network.state ?? \"off\") == \"connecting\" ? \"Connecting...\" : (network.state ?? \"off\") == \"failed\" ? \"Connection failed\" : (network.state ?? \"off\") == \"no_credentials\" ? \"No network chosen\" : \"Wi-Fi is off\""
+                    text: >-
+                      (network.state ?? "off") == "connected" ? "Connected" :
+                      (network.state ?? "off") == "connecting" ? "Connecting..."
+                      : (network.state ?? "off") == "failed" ? "Connection
+                      failed" : (network.state ?? "off") == "disconnected" ?
+                      "Disconnected" : (network.state ?? "off") ==
+                      "no_credentials" ? "No network chosen" : "Radio off"
               layout:
                 direction: "row"
                 align: "center"
@@ -648,6 +833,124 @@ variants:
               kind: "container"
               children:
                 -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Connect"
+                  layout:
+                    height: 52
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "button"
+                  a11y:
+                    label: "Connect"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.connect"
+                        value: true
+                  id: "wifi_connect"
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Disconnect"
+                  layout:
+                    height: 52
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "button"
+                  a11y:
+                    label: "Disconnect"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.disconnect"
+                        value: true
+                  id: "wifi_disconnect"
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 12
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "wifi_connection_row"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Test Wi-Fi"
+                  layout:
+                    height: 52
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "button"
+                  a11y:
+                    label: "Test Wi-Fi"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.test"
+                        value: true
+                  id: "wifi_test"
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Forget"
+                  layout:
+                    height: 52
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "button"
+                  a11y:
+                    label: "Forget"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "wifi.password"
+                        value: ""
+                      -
+                        kind: "set_setting"
+                        key: "wifi.ssid"
+                        value: ""
+                  id: "wifi_forget"
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 12
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "wifi_test_row"
+            -
+              kind: "container"
+              children:
+                -
                   kind: "text"
                   id: "wifi_ssid_text"
                   text: "Network: -"
@@ -688,7 +991,9 @@ variants:
                     foreground: "muted"
                     text_role: "body"
                   bindings:
-                    text: "(network.rssi ?? 0) == 0 ? \"Signal: -\" : concat(\"Signal: \", fmt(network.rssi, 0), \" dBm\")"
+                    text: >-
+                      (network.rssi ?? 0) == 0 ? "Signal: -" : concat("Signal:
+                      ", fmt(network.rssi, 0), " dBm")
                 -
                   kind: "container"
                   children:
@@ -705,7 +1010,11 @@ variants:
                           x: "=w / 2"
                           y: "=h / 2"
                           radius: "=min(w, h) / 2"
-                          fill: "=(network.internet ?? 'unknown') == 'online' ? 'success' : (network.internet ?? 'unknown') == 'checking' ? 'warning' : (network.internet ?? 'unknown') == 'offline' ? 'error' : 'disabled'"
+                          fill: >-
+                            =(network.internet ?? 'unknown') == 'online' ?
+                            'success' : (network.internet ?? 'unknown') ==
+                            'checking' ? 'warning' : (network.internet ??
+                            'unknown') == 'offline' ? 'error' : 'disabled'
                       style:
                         background: "transparent"
                       a11y:
@@ -726,7 +1035,12 @@ variants:
                         foreground: "muted"
                         text_role: "body"
                       bindings:
-                        text: "(network.internet ?? \"unknown\") == \"online\" ? \"Internet: online\" : (network.internet ?? \"unknown\") == \"checking\" ? \"Internet: checking...\" : (network.internet ?? \"unknown\") == \"offline\" ? \"Internet: offline\" : \"Internet: unknown\""
+                        text: >-
+                          (network.internet ?? "unknown") == "online" ?
+                          "Internet: online" : (network.internet ?? "unknown")
+                          == "checking" ? "Internet: checking..." :
+                          (network.internet ?? "unknown") == "offline" ?
+                          "Internet: offline" : "Internet: unknown"
                   layout:
                     direction: "row"
                     align: "center"
@@ -735,6 +1049,41 @@ variants:
                   style:
                     background: "transparent"
                   id: "wifi_internet_row"
+                -
+                  kind: "text"
+                  id: "wifi_test_result"
+                  text: ""
+                  layout:
+                    height: "auto"
+                    min_height: 26
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "body"
+                  bindings:
+                    text: >-
+                      (live.ip_test ?? "idle") == "checking" ? "Testing
+                      internet..." : (live.ip_test ?? "idle") == "success" ?
+                      concat("Public IP: ", live.public_ip ?? "") :
+                      (live.ip_test ?? "idle") == "failure" ? concat("Test
+                      failed: ", live.ip_test_error ?? "Unknown error") : ""
+                  visible_when: "(live.ip_test ?? \"idle\") != \"idle\""
+                -
+                  kind: "text"
+                  id: "wifi_persistence_error"
+                  text: ""
+                  layout:
+                    height: "auto"
+                    min_height: 26
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "body"
+                  bindings:
+                    text: "settings.wifi_persistence_error ?? \"\""
+                  visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""
                 -
                   kind: "text"
                   id: "wifi_error_text"
@@ -875,7 +1224,12 @@ variants:
                       x: "=w / 2"
                       y: "=h / 2"
                       radius: "=min(w, h) / 2"
-                      fill: "=(network.state ?? 'off') == 'connected' ? 'success' : (network.state ?? 'off') == 'connecting' ? 'warning' : (network.state ?? 'off') == 'failed' ? 'error' : (network.state ?? 'off') == 'no_credentials' ? 'warning' : 'disabled'"
+                      fill: >-
+                        =(network.state ?? 'off') == 'connected' ? 'success' :
+                        (network.state ?? 'off') == 'connecting' ? 'warning' :
+                        (network.state ?? 'off') == 'failed' ? 'error' :
+                        (network.state ?? 'off') == 'no_credentials' ? 'warning'
+                        : 'disabled'
                   style:
                     background: "transparent"
                   a11y:
@@ -896,7 +1250,13 @@ variants:
                     foreground: "foreground"
                     text_role: "compact_title"
                   bindings:
-                    text: "(network.state ?? \"off\") == \"connected\" ? \"Connected\" : (network.state ?? \"off\") == \"connecting\" ? \"Connecting...\" : (network.state ?? \"off\") == \"failed\" ? \"Connection failed\" : (network.state ?? \"off\") == \"no_credentials\" ? \"No network chosen\" : \"Wi-Fi is off\""
+                    text: >-
+                      (network.state ?? "off") == "connected" ? "Connected" :
+                      (network.state ?? "off") == "connecting" ? "Connecting..."
+                      : (network.state ?? "off") == "failed" ? "Connection
+                      failed" : (network.state ?? "off") == "disconnected" ?
+                      "Disconnected" : (network.state ?? "off") ==
+                      "no_credentials" ? "No network chosen" : "Radio off"
               layout:
                 direction: "row"
                 align: "center"
@@ -921,6 +1281,7 @@ variants:
                     shrink: 0
                     grow: 1
                     basis: 0
+                    min_width: 120
                   style:
                     background: "raised"
                     foreground: "foreground"
@@ -949,6 +1310,7 @@ variants:
                     shrink: 0
                     grow: 1
                     basis: 0
+                    min_width: 120
                   style:
                     background: "raised"
                     foreground: "foreground"
@@ -970,6 +1332,7 @@ variants:
                 align: "start"
                 gap: 6
                 shrink: 0
+                wrap: true
               style:
                 background: "transparent"
               id: "wifi_entry_row"
@@ -988,6 +1351,7 @@ variants:
                     shrink: 0
                     grow: 1
                     basis: 0
+                    min_width: 120
                   style:
                     background: "raised"
                     foreground: "foreground"
@@ -1010,6 +1374,7 @@ variants:
                     shrink: 0
                     grow: 1
                     basis: 0
+                    min_width: 120
                   style:
                     background: "raised"
                     foreground: "foreground"
@@ -1033,9 +1398,134 @@ variants:
                 align: "start"
                 gap: 6
                 shrink: 0
+                wrap: true
               style:
                 background: "transparent"
               id: "wifi_action_row"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Connect"
+                  layout:
+                    height: 40
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 120
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "label"
+                  a11y:
+                    label: "Connect"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.connect"
+                        value: true
+                  id: "wifi_connect"
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Disconnect"
+                  layout:
+                    height: 40
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 120
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "label"
+                  a11y:
+                    label: "Disconnect"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.disconnect"
+                        value: true
+                  id: "wifi_disconnect"
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 6
+                shrink: 0
+                wrap: true
+              style:
+                background: "transparent"
+              id: "wifi_connection_row"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Test Wi-Fi"
+                  layout:
+                    height: 40
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 120
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "label"
+                  a11y:
+                    label: "Test Wi-Fi"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.test"
+                        value: true
+                  id: "wifi_test"
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Forget"
+                  layout:
+                    height: 40
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 120
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "label"
+                  a11y:
+                    label: "Forget"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "wifi.password"
+                        value: ""
+                      -
+                        kind: "set_setting"
+                        key: "wifi.ssid"
+                        value: ""
+                  id: "wifi_forget"
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 6
+                shrink: 0
+                wrap: true
+              style:
+                background: "transparent"
+              id: "wifi_test_row"
             -
               kind: "container"
               children:
@@ -1080,7 +1570,9 @@ variants:
                     foreground: "muted"
                     text_role: "caption"
                   bindings:
-                    text: "(network.rssi ?? 0) == 0 ? \"Signal: -\" : concat(\"Signal: \", fmt(network.rssi, 0), \" dBm\")"
+                    text: >-
+                      (network.rssi ?? 0) == 0 ? "Signal: -" : concat("Signal:
+                      ", fmt(network.rssi, 0), " dBm")
                 -
                   kind: "container"
                   children:
@@ -1097,7 +1589,11 @@ variants:
                           x: "=w / 2"
                           y: "=h / 2"
                           radius: "=min(w, h) / 2"
-                          fill: "=(network.internet ?? 'unknown') == 'online' ? 'success' : (network.internet ?? 'unknown') == 'checking' ? 'warning' : (network.internet ?? 'unknown') == 'offline' ? 'error' : 'disabled'"
+                          fill: >-
+                            =(network.internet ?? 'unknown') == 'online' ?
+                            'success' : (network.internet ?? 'unknown') ==
+                            'checking' ? 'warning' : (network.internet ??
+                            'unknown') == 'offline' ? 'error' : 'disabled'
                       style:
                         background: "transparent"
                       a11y:
@@ -1118,7 +1614,12 @@ variants:
                         foreground: "muted"
                         text_role: "caption"
                       bindings:
-                        text: "(network.internet ?? \"unknown\") == \"online\" ? \"Internet: online\" : (network.internet ?? \"unknown\") == \"checking\" ? \"Internet: checking...\" : (network.internet ?? \"unknown\") == \"offline\" ? \"Internet: offline\" : \"Internet: unknown\""
+                        text: >-
+                          (network.internet ?? "unknown") == "online" ?
+                          "Internet: online" : (network.internet ?? "unknown")
+                          == "checking" ? "Internet: checking..." :
+                          (network.internet ?? "unknown") == "offline" ?
+                          "Internet: offline" : "Internet: unknown"
                   layout:
                     direction: "row"
                     align: "center"
@@ -1127,6 +1628,41 @@ variants:
                   style:
                     background: "transparent"
                   id: "wifi_internet_row"
+                -
+                  kind: "text"
+                  id: "wifi_test_result"
+                  text: ""
+                  layout:
+                    height: "auto"
+                    min_height: 16
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "caption"
+                  bindings:
+                    text: >-
+                      (live.ip_test ?? "idle") == "checking" ? "Testing
+                      internet..." : (live.ip_test ?? "idle") == "success" ?
+                      concat("Public IP: ", live.public_ip ?? "") :
+                      (live.ip_test ?? "idle") == "failure" ? concat("Test
+                      failed: ", live.ip_test_error ?? "Unknown error") : ""
+                  visible_when: "(live.ip_test ?? \"idle\") != \"idle\""
+                -
+                  kind: "text"
+                  id: "wifi_persistence_error"
+                  text: ""
+                  layout:
+                    height: "auto"
+                    min_height: 16
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "caption"
+                  bindings:
+                    text: "settings.wifi_persistence_error ?? \"\""
+                  visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""
                 -
                   kind: "text"
                   id: "wifi_error_text"
@@ -1265,7 +1801,12 @@ variants:
                       x: "=w / 2"
                       y: "=h / 2"
                       radius: "=min(w, h) / 2"
-                      fill: "=(network.state ?? 'off') == 'connected' ? 'success' : (network.state ?? 'off') == 'connecting' ? 'warning' : (network.state ?? 'off') == 'failed' ? 'error' : (network.state ?? 'off') == 'no_credentials' ? 'warning' : 'disabled'"
+                      fill: >-
+                        =(network.state ?? 'off') == 'connected' ? 'success' :
+                        (network.state ?? 'off') == 'connecting' ? 'warning' :
+                        (network.state ?? 'off') == 'failed' ? 'error' :
+                        (network.state ?? 'off') == 'no_credentials' ? 'warning'
+                        : 'disabled'
                   style:
                     background: "transparent"
                   a11y:
@@ -1286,7 +1827,13 @@ variants:
                     foreground: "foreground"
                     text_role: "compact_title"
                   bindings:
-                    text: "(network.state ?? \"off\") == \"connected\" ? \"Connected\" : (network.state ?? \"off\") == \"connecting\" ? \"Connecting...\" : (network.state ?? \"off\") == \"failed\" ? \"Connection failed\" : (network.state ?? \"off\") == \"no_credentials\" ? \"No network chosen\" : \"Wi-Fi is off\""
+                    text: >-
+                      (network.state ?? "off") == "connected" ? "Connected" :
+                      (network.state ?? "off") == "connecting" ? "Connecting..."
+                      : (network.state ?? "off") == "failed" ? "Connection
+                      failed" : (network.state ?? "off") == "disconnected" ?
+                      "Disconnected" : (network.state ?? "off") ==
+                      "no_credentials" ? "No network chosen" : "Radio off"
               layout:
                 direction: "row"
                 align: "center"
@@ -1430,6 +1977,124 @@ variants:
               kind: "container"
               children:
                 -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Connect"
+                  layout:
+                    height: 40
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "label"
+                  a11y:
+                    label: "Connect"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.connect"
+                        value: true
+                  id: "wifi_connect"
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Disconnect"
+                  layout:
+                    height: 40
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "label"
+                  a11y:
+                    label: "Disconnect"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.disconnect"
+                        value: true
+                  id: "wifi_disconnect"
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 6
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "wifi_connection_row"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Test Wi-Fi"
+                  layout:
+                    height: 40
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "label"
+                  a11y:
+                    label: "Test Wi-Fi"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.test"
+                        value: true
+                  id: "wifi_test"
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Forget"
+                  layout:
+                    height: 40
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "label"
+                  a11y:
+                    label: "Forget"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "wifi.password"
+                        value: ""
+                      -
+                        kind: "set_setting"
+                        key: "wifi.ssid"
+                        value: ""
+                  id: "wifi_forget"
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 6
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "wifi_test_row"
+            -
+              kind: "container"
+              children:
+                -
                   kind: "text"
                   id: "wifi_ssid_text"
                   text: "Network: -"
@@ -1470,7 +2135,9 @@ variants:
                     foreground: "muted"
                     text_role: "caption"
                   bindings:
-                    text: "(network.rssi ?? 0) == 0 ? \"Signal: -\" : concat(\"Signal: \", fmt(network.rssi, 0), \" dBm\")"
+                    text: >-
+                      (network.rssi ?? 0) == 0 ? "Signal: -" : concat("Signal:
+                      ", fmt(network.rssi, 0), " dBm")
                 -
                   kind: "container"
                   children:
@@ -1487,7 +2154,11 @@ variants:
                           x: "=w / 2"
                           y: "=h / 2"
                           radius: "=min(w, h) / 2"
-                          fill: "=(network.internet ?? 'unknown') == 'online' ? 'success' : (network.internet ?? 'unknown') == 'checking' ? 'warning' : (network.internet ?? 'unknown') == 'offline' ? 'error' : 'disabled'"
+                          fill: >-
+                            =(network.internet ?? 'unknown') == 'online' ?
+                            'success' : (network.internet ?? 'unknown') ==
+                            'checking' ? 'warning' : (network.internet ??
+                            'unknown') == 'offline' ? 'error' : 'disabled'
                       style:
                         background: "transparent"
                       a11y:
@@ -1508,7 +2179,12 @@ variants:
                         foreground: "muted"
                         text_role: "caption"
                       bindings:
-                        text: "(network.internet ?? \"unknown\") == \"online\" ? \"Internet: online\" : (network.internet ?? \"unknown\") == \"checking\" ? \"Internet: checking...\" : (network.internet ?? \"unknown\") == \"offline\" ? \"Internet: offline\" : \"Internet: unknown\""
+                        text: >-
+                          (network.internet ?? "unknown") == "online" ?
+                          "Internet: online" : (network.internet ?? "unknown")
+                          == "checking" ? "Internet: checking..." :
+                          (network.internet ?? "unknown") == "offline" ?
+                          "Internet: offline" : "Internet: unknown"
                   layout:
                     direction: "row"
                     align: "center"
@@ -1517,6 +2193,41 @@ variants:
                   style:
                     background: "transparent"
                   id: "wifi_internet_row"
+                -
+                  kind: "text"
+                  id: "wifi_test_result"
+                  text: ""
+                  layout:
+                    height: "auto"
+                    min_height: 16
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "caption"
+                  bindings:
+                    text: >-
+                      (live.ip_test ?? "idle") == "checking" ? "Testing
+                      internet..." : (live.ip_test ?? "idle") == "success" ?
+                      concat("Public IP: ", live.public_ip ?? "") :
+                      (live.ip_test ?? "idle") == "failure" ? concat("Test
+                      failed: ", live.ip_test_error ?? "Unknown error") : ""
+                  visible_when: "(live.ip_test ?? \"idle\") != \"idle\""
+                -
+                  kind: "text"
+                  id: "wifi_persistence_error"
+                  text: ""
+                  layout:
+                    height: "auto"
+                    min_height: 16
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "caption"
+                  bindings:
+                    text: "settings.wifi_persistence_error ?? \"\""
+                  visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""
                 -
                   kind: "text"
                   id: "wifi_error_text"
@@ -1655,7 +2366,12 @@ variants:
                       x: "=w / 2"
                       y: "=h / 2"
                       radius: "=min(w, h) / 2"
-                      fill: "=(network.state ?? 'off') == 'connected' ? 'success' : (network.state ?? 'off') == 'connecting' ? 'warning' : (network.state ?? 'off') == 'failed' ? 'error' : (network.state ?? 'off') == 'no_credentials' ? 'warning' : 'disabled'"
+                      fill: >-
+                        =(network.state ?? 'off') == 'connected' ? 'success' :
+                        (network.state ?? 'off') == 'connecting' ? 'warning' :
+                        (network.state ?? 'off') == 'failed' ? 'error' :
+                        (network.state ?? 'off') == 'no_credentials' ? 'warning'
+                        : 'disabled'
                   style:
                     background: "transparent"
                   a11y:
@@ -1676,7 +2392,13 @@ variants:
                     foreground: "foreground"
                     text_role: "label"
                   bindings:
-                    text: "(network.state ?? \"off\") == \"connected\" ? \"Connected\" : (network.state ?? \"off\") == \"connecting\" ? \"Connecting...\" : (network.state ?? \"off\") == \"failed\" ? \"Connection failed\" : (network.state ?? \"off\") == \"no_credentials\" ? \"No network chosen\" : \"Wi-Fi is off\""
+                    text: >-
+                      (network.state ?? "off") == "connected" ? "Connected" :
+                      (network.state ?? "off") == "connecting" ? "Connecting..."
+                      : (network.state ?? "off") == "failed" ? "Connection
+                      failed" : (network.state ?? "off") == "disconnected" ?
+                      "Disconnected" : (network.state ?? "off") ==
+                      "no_credentials" ? "No network chosen" : "Radio off"
               layout:
                 direction: "row"
                 align: "center"
@@ -1820,6 +2542,124 @@ variants:
               kind: "container"
               children:
                 -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Connect"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "tiny_button"
+                  a11y:
+                    label: "Connect"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.connect"
+                        value: true
+                  id: "wifi_connect"
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Disconnect"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "tiny_button"
+                  a11y:
+                    label: "Disconnect"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.disconnect"
+                        value: true
+                  id: "wifi_disconnect"
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 4
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "wifi_connection_row"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Test Wi-Fi"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "tiny_button"
+                  a11y:
+                    label: "Test Wi-Fi"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.test"
+                        value: true
+                  id: "wifi_test"
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Forget"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "tiny_button"
+                  a11y:
+                    label: "Forget"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "wifi.password"
+                        value: ""
+                      -
+                        kind: "set_setting"
+                        key: "wifi.ssid"
+                        value: ""
+                  id: "wifi_forget"
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 4
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "wifi_test_row"
+            -
+              kind: "container"
+              children:
+                -
                   kind: "text"
                   id: "wifi_ssid_text"
                   text: "Network: -"
@@ -1860,7 +2700,9 @@ variants:
                     foreground: "muted"
                     text_role: "micro"
                   bindings:
-                    text: "(network.rssi ?? 0) == 0 ? \"Signal: -\" : concat(\"Signal: \", fmt(network.rssi, 0), \" dBm\")"
+                    text: >-
+                      (network.rssi ?? 0) == 0 ? "Signal: -" : concat("Signal:
+                      ", fmt(network.rssi, 0), " dBm")
                 -
                   kind: "container"
                   children:
@@ -1877,7 +2719,11 @@ variants:
                           x: "=w / 2"
                           y: "=h / 2"
                           radius: "=min(w, h) / 2"
-                          fill: "=(network.internet ?? 'unknown') == 'online' ? 'success' : (network.internet ?? 'unknown') == 'checking' ? 'warning' : (network.internet ?? 'unknown') == 'offline' ? 'error' : 'disabled'"
+                          fill: >-
+                            =(network.internet ?? 'unknown') == 'online' ?
+                            'success' : (network.internet ?? 'unknown') ==
+                            'checking' ? 'warning' : (network.internet ??
+                            'unknown') == 'offline' ? 'error' : 'disabled'
                       style:
                         background: "transparent"
                       a11y:
@@ -1898,7 +2744,12 @@ variants:
                         foreground: "muted"
                         text_role: "micro"
                       bindings:
-                        text: "(network.internet ?? \"unknown\") == \"online\" ? \"Internet: online\" : (network.internet ?? \"unknown\") == \"checking\" ? \"Internet: checking...\" : (network.internet ?? \"unknown\") == \"offline\" ? \"Internet: offline\" : \"Internet: unknown\""
+                        text: >-
+                          (network.internet ?? "unknown") == "online" ?
+                          "Internet: online" : (network.internet ?? "unknown")
+                          == "checking" ? "Internet: checking..." :
+                          (network.internet ?? "unknown") == "offline" ?
+                          "Internet: offline" : "Internet: unknown"
                   layout:
                     direction: "row"
                     align: "center"
@@ -1907,6 +2758,41 @@ variants:
                   style:
                     background: "transparent"
                   id: "wifi_internet_row"
+                -
+                  kind: "text"
+                  id: "wifi_test_result"
+                  text: ""
+                  layout:
+                    height: "auto"
+                    min_height: 14
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "micro"
+                  bindings:
+                    text: >-
+                      (live.ip_test ?? "idle") == "checking" ? "Testing
+                      internet..." : (live.ip_test ?? "idle") == "success" ?
+                      concat("Public IP: ", live.public_ip ?? "") :
+                      (live.ip_test ?? "idle") == "failure" ? concat("Test
+                      failed: ", live.ip_test_error ?? "Unknown error") : ""
+                  visible_when: "(live.ip_test ?? \"idle\") != \"idle\""
+                -
+                  kind: "text"
+                  id: "wifi_persistence_error"
+                  text: ""
+                  layout:
+                    height: "auto"
+                    min_height: 14
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "micro"
+                  bindings:
+                    text: "settings.wifi_persistence_error ?? \"\""
+                  visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""
                 -
                   kind: "text"
                   id: "wifi_error_text"

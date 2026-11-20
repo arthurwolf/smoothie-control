@@ -39,13 +39,26 @@ root:
           height: 40
           radius: 6
           fill: accent
-          opacity: '=((capabilities.motion ?? true) == false || (settings.display.reduced_motion ?? false)) ? 0.25 : (session.gesture_help_preview.gesture == "long" ? (time.ms % (session.gesture_help_preview.long_ms + 1200) < session.gesture_help_preview.long_ms ? 0.65 : 0.12) : (time.ms % (session.gesture_help_preview.gap_ms * 5 + 1000) < (session.gesture_help_preview.gesture == "triple" ? 3 : 2) * session.gesture_help_preview.gap_ms && time.ms % session.gesture_help_preview.gap_ms < 120 ? 0.65 : 0.12))'
+          opacity: >-
+            =((capabilities.motion ?? true) == false ||
+            (settings.display.reduced_motion ?? false)) ? 0.25 :
+            (session.gesture_help_preview.gesture == "long" ? (time.ms %
+            (session.gesture_help_preview.long_ms + 1200) <
+            session.gesture_help_preview.long_ms ? 0.65 : 0.12) : (time.ms %
+            (session.gesture_help_preview.gap_ms * 5 + 1000) <
+            (session.gesture_help_preview.gesture == "triple" ? 3 : 2) *
+            session.gesture_help_preview.gap_ms && time.ms %
+            session.gesture_help_preview.gap_ms < 120 ? 0.65 : 0.12))
         - {kind: text, x: 17, y: 49, text: '=session.gesture_help_preview.button', color: foreground}
         - kind: rect
           if: '=session.gesture_help_preview.gesture == "long"'
           x: 80
           y: 40
-          width: '=((capabilities.motion ?? true) == false || (settings.display.reduced_motion ?? false)) ? 68 : 68 * clamp((time.ms % (session.gesture_help_preview.long_ms + 1200)) / session.gesture_help_preview.long_ms, 0, 1)'
+          width: >-
+            =((capabilities.motion ?? true) == false ||
+            (settings.display.reduced_motion ?? false)) ? 68 : 68 *
+            clamp((time.ms % (session.gesture_help_preview.long_ms + 1200)) /
+            session.gesture_help_preview.long_ms, 0, 1)
           height: 8
           fill: accent
         - {kind: circle, if: '=session.gesture_help_preview.gesture != "long"', x: 90, y: 44, radius: 7, fill: accent}
@@ -56,7 +69,26 @@ root:
         - kind: text
           x: 176
           y: 51
-          text: '=session.gesture_help_preview.action_kind == "home" ? "HOME" : session.gesture_help_preview.action_kind == "history_back" || session.gesture_help_preview.action_kind == "parent" || session.gesture_help_preview.action_kind == "previous_screen" ? "BACK" : session.gesture_help_preview.action_kind == "context_menu" ? "MENU" : session.gesture_help_preview.action_kind == "favorites" ? "SAVED" : session.gesture_help_preview.action_kind == "run_macro" ? "MACRO" : session.gesture_help_preview.action_kind == "none" ? "NONE" : session.gesture_help_preview.action_kind == "open_screen" ? "OPEN" : session.gesture_help_preview.action_kind == "reset_default" || session.gesture_help_preview.action_kind == "revert_edit" ? "RESET" : session.gesture_help_preview.action_kind == "increment" || session.gesture_help_preview.action_kind == "fine_coarse" ? "STEP" : session.gesture_help_preview.action_kind == "brightness" || session.gesture_help_preview.action_kind == "brightness_presets" ? "LIGHT" : session.gesture_help_preview.action_kind == "first" ? "FIRST" : session.gesture_help_preview.action_kind == "last" ? "LAST" : session.gesture_help_preview.action_kind == "machine_controls" ? "TOOLS" : "HELP"'
+          text: >-
+            =session.gesture_help_preview.action_kind == "home" ? "HOME" :
+            session.gesture_help_preview.action_kind == "history_back" ||
+            session.gesture_help_preview.action_kind == "parent" ||
+            session.gesture_help_preview.action_kind == "previous_screen" ?
+            "BACK" : session.gesture_help_preview.action_kind == "context_menu"
+            ? "MENU" : session.gesture_help_preview.action_kind == "favorites" ?
+            "SAVED" : session.gesture_help_preview.action_kind == "run_macro" ?
+            "MACRO" : session.gesture_help_preview.action_kind == "none" ?
+            "NONE" : session.gesture_help_preview.action_kind == "open_screen" ?
+            "OPEN" : session.gesture_help_preview.action_kind == "reset_default"
+            || session.gesture_help_preview.action_kind == "revert_edit" ?
+            "RESET" : session.gesture_help_preview.action_kind == "increment" ||
+            session.gesture_help_preview.action_kind == "fine_coarse" ? "STEP" :
+            session.gesture_help_preview.action_kind == "brightness" ||
+            session.gesture_help_preview.action_kind == "brightness_presets" ?
+            "LIGHT" : session.gesture_help_preview.action_kind == "first" ?
+            "FIRST" : session.gesture_help_preview.action_kind == "last" ?
+            "LAST" : session.gesture_help_preview.action_kind ==
+            "machine_controls" ? "TOOLS" : "HELP"
           color: foreground
     - id: gesture_help_close
       kind: button

@@ -4,14 +4,19 @@ state_defaults: {armed: false, simulated_ready: true}
 initial_focus: arm
 on_change:
   - id: disarm_when_unavailable
-    watch: "screen.simulated_ready && (machine.connection_state ?? 'disconnected') == 'connected' && (machine.axes.X.validity ?? 'unknown') == 'known'"
+    watch: >-
+      screen.simulated_ready && (machine.connection_state ?? 'disconnected') ==
+      'connected' && (machine.axes.X.validity ?? 'unknown') == 'known'
     initial: true
     then:
       - kind: set_state
         scope: screen
         key: armed
         value: false
-        if: "!(screen.simulated_ready && (machine.connection_state ?? 'disconnected') == 'connected' && (machine.axes.X.validity ?? 'unknown') == 'known')"
+        if: >-
+          !(screen.simulated_ready && (machine.connection_state ??
+          'disconnected') == 'connected' && (machine.axes.X.validity ??
+          'unknown') == 'known')
 root:
   id: root
   kind: container
@@ -23,14 +28,19 @@ root:
     - id: arm
       kind: button
       text: "Arm local confirmation"
-      enabled_when: "screen.simulated_ready && (machine.connection_state ?? 'disconnected') == 'connected' && (machine.axes.X.validity ?? 'unknown') == 'known'"
+      enabled_when: >-
+        screen.simulated_ready && (machine.connection_state ?? 'disconnected')
+        == 'connected' && (machine.axes.X.validity ?? 'unknown') == 'known'
       events:
         activate:
           - kind: set_state
             scope: screen
             key: armed
             value: true
-            if: "screen.simulated_ready && (machine.connection_state ?? 'disconnected') == 'connected' && (machine.axes.X.validity ?? 'unknown') == 'known'"
+            if: >-
+              screen.simulated_ready && (machine.connection_state ??
+              'disconnected') == 'connected' && (machine.axes.X.validity ??
+              'unknown') == 'known'
     - id: remove_prerequisite
       kind: button
       text: "Remove local prerequisite"

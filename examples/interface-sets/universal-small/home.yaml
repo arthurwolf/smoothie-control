@@ -65,7 +65,9 @@ root:
             foreground: "accent"
             background: "transparent"
           bindings:
-            text: "concat(text(machine.machine_state ?? \"Unknown\"), \" · \", text(machine.connection_state ?? \"disconnected\"))"
+            text: >-
+              concat(text(machine.machine_state ?? "Unknown"), " · ",
+              text(machine.connection_state ?? "disconnected"))
           max_lines: 1
           overflow: "ellipsis"
           id: "n6"
@@ -316,7 +318,9 @@ variants:
                 foreground: "accent"
                 background: "transparent"
               bindings:
-                text: "concat(text(machine.machine_state ?? \"Unknown\"), \" · \", text(machine.connection_state ?? \"disconnected\"))"
+                text: >-
+                  concat(text(machine.machine_state ?? "Unknown"), " · ",
+                  text(machine.connection_state ?? "disconnected"))
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
@@ -527,7 +531,33 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               bindings:
-                text: "((machine.interface_profile.printer == true && machine.interface_profile.cnc == true) || (machine.interface_profile.printer == true && machine.interface_profile.laser == true) || (machine.interface_profile.printer == true && machine.interface_profile.plotter == true) || (machine.interface_profile.printer == true && machine.interface_profile.lathe == true) || (machine.interface_profile.cnc == true && machine.interface_profile.laser == true) || (machine.interface_profile.cnc == true && machine.interface_profile.plotter == true) || (machine.interface_profile.cnc == true && machine.interface_profile.lathe == true) || (machine.interface_profile.laser == true && machine.interface_profile.plotter == true) || (machine.interface_profile.laser == true && machine.interface_profile.lathe == true) || (machine.interface_profile.plotter == true && machine.interface_profile.lathe == true)) ? \"Hybrid\" : machine.interface_profile.printer == true ? \"Printer\" : machine.interface_profile.cnc == true ? \"CNC\" : machine.interface_profile.laser == true ? \"Laser\" : machine.interface_profile.plotter == true ? \"Plotter\" : machine.interface_profile.lathe == true ? \"Lathe\" : \"Universal\""
+                text: >-
+                  ((machine.interface_profile.printer == true &&
+                  machine.interface_profile.cnc == true) ||
+                  (machine.interface_profile.printer == true &&
+                  machine.interface_profile.laser == true) ||
+                  (machine.interface_profile.printer == true &&
+                  machine.interface_profile.plotter == true) ||
+                  (machine.interface_profile.printer == true &&
+                  machine.interface_profile.lathe == true) ||
+                  (machine.interface_profile.cnc == true &&
+                  machine.interface_profile.laser == true) ||
+                  (machine.interface_profile.cnc == true &&
+                  machine.interface_profile.plotter == true) ||
+                  (machine.interface_profile.cnc == true &&
+                  machine.interface_profile.lathe == true) ||
+                  (machine.interface_profile.laser == true &&
+                  machine.interface_profile.plotter == true) ||
+                  (machine.interface_profile.laser == true &&
+                  machine.interface_profile.lathe == true) ||
+                  (machine.interface_profile.plotter == true &&
+                  machine.interface_profile.lathe == true)) ? "Hybrid" :
+                  machine.interface_profile.printer == true ? "Printer" :
+                  machine.interface_profile.cnc == true ? "CNC" :
+                  machine.interface_profile.laser == true ? "Laser" :
+                  machine.interface_profile.plotter == true ? "Plotter" :
+                  machine.interface_profile.lathe == true ? "Lathe" :
+                  "Universal"
               id: "n3"
           layout:
             direction: "row"
@@ -555,7 +585,9 @@ variants:
                 foreground: "accent"
                 background: "transparent"
               bindings:
-                text: "concat(text(machine.machine_state ?? \"Unknown\"), \" · \", text(machine.connection_state ?? \"disconnected\"))"
+                text: >-
+                  concat(text(machine.machine_state ?? "Unknown"), " · ",
+                  text(machine.connection_state ?? "disconnected"))
               max_lines: 1
               overflow: "ellipsis"
               id: "n5"
@@ -739,7 +771,11 @@ variants:
         background: "background"
       id: "n1"
   -
-    when: "machine.interface_profile.printer == true && machine.interface_profile.cnc != true && machine.interface_profile.laser != true && machine.interface_profile.plotter != true && machine.interface_profile.lathe != true"
+    when: >-
+      machine.interface_profile.printer == true && machine.interface_profile.cnc
+      != true && machine.interface_profile.laser != true &&
+      machine.interface_profile.plotter != true &&
+      machine.interface_profile.lathe != true
     min_width: 320
     min_height: 160
     priority: 100
@@ -1092,7 +1128,10 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "concat(text(at(machine.temperatures, machine.interface_profile.hotend_output).value ?? \"—\"), \" °C\")"
+                        text: >-
+                          concat(text(at(machine.temperatures,
+                          machine.interface_profile.hotend_output).value ??
+                          "—"), " °C")
                       id: "n23"
                   layout:
                     direction: "column"
@@ -1134,7 +1173,10 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "concat(text(at(machine.temperatures, machine.interface_profile.bed_output).value ?? \"—\"), \" °C\")"
+                        text: >-
+                          concat(text(at(machine.temperatures,
+                          machine.interface_profile.bed_output).value ?? "—"), "
+                          °C")
                       id: "n26"
                   layout:
                     direction: "column"
@@ -1234,7 +1276,11 @@ variants:
         background: "background"
       id: "n1"
   -
-    when: "machine.interface_profile.cnc == true && machine.interface_profile.printer != true && machine.interface_profile.laser != true && machine.interface_profile.plotter != true && machine.interface_profile.lathe != true"
+    when: >-
+      machine.interface_profile.cnc == true && machine.interface_profile.printer
+      != true && machine.interface_profile.laser != true &&
+      machine.interface_profile.plotter != true &&
+      machine.interface_profile.lathe != true
     min_width: 320
     min_height: 160
     priority: 110
@@ -1813,7 +1859,11 @@ variants:
         background: "background"
       id: "n1"
   -
-    when: "machine.interface_profile.laser == true && machine.interface_profile.printer != true && machine.interface_profile.cnc != true && machine.interface_profile.plotter != true && machine.interface_profile.lathe != true"
+    when: >-
+      machine.interface_profile.laser == true &&
+      machine.interface_profile.printer != true && machine.interface_profile.cnc
+      != true && machine.interface_profile.plotter != true &&
+      machine.interface_profile.lathe != true
     min_width: 320
     min_height: 160
     priority: 120
@@ -2383,7 +2433,11 @@ variants:
         background: "background"
       id: "n1"
   -
-    when: "machine.interface_profile.plotter == true && machine.interface_profile.printer != true && machine.interface_profile.cnc != true && machine.interface_profile.laser != true && machine.interface_profile.lathe != true"
+    when: >-
+      machine.interface_profile.plotter == true &&
+      machine.interface_profile.printer != true && machine.interface_profile.cnc
+      != true && machine.interface_profile.laser != true &&
+      machine.interface_profile.lathe != true
     min_width: 320
     min_height: 160
     priority: 130
@@ -2912,7 +2966,11 @@ variants:
         background: "background"
       id: "n1"
   -
-    when: "machine.interface_profile.lathe == true && machine.interface_profile.printer != true && machine.interface_profile.cnc != true && machine.interface_profile.laser != true && machine.interface_profile.plotter != true"
+    when: >-
+      machine.interface_profile.lathe == true &&
+      machine.interface_profile.printer != true && machine.interface_profile.cnc
+      != true && machine.interface_profile.laser != true &&
+      machine.interface_profile.plotter != true
     min_width: 320
     min_height: 160
     priority: 140
@@ -3461,7 +3519,25 @@ variants:
         background: "background"
       id: "n1"
   -
-    when: "((machine.interface_profile.printer == true && machine.interface_profile.cnc == true) || (machine.interface_profile.printer == true && machine.interface_profile.laser == true) || (machine.interface_profile.printer == true && machine.interface_profile.plotter == true) || (machine.interface_profile.printer == true && machine.interface_profile.lathe == true) || (machine.interface_profile.cnc == true && machine.interface_profile.laser == true) || (machine.interface_profile.cnc == true && machine.interface_profile.plotter == true) || (machine.interface_profile.cnc == true && machine.interface_profile.lathe == true) || (machine.interface_profile.laser == true && machine.interface_profile.plotter == true) || (machine.interface_profile.laser == true && machine.interface_profile.lathe == true) || (machine.interface_profile.plotter == true && machine.interface_profile.lathe == true))"
+    when: >-
+      ((machine.interface_profile.printer == true &&
+      machine.interface_profile.cnc == true) ||
+      (machine.interface_profile.printer == true &&
+      machine.interface_profile.laser == true) ||
+      (machine.interface_profile.printer == true &&
+      machine.interface_profile.plotter == true) ||
+      (machine.interface_profile.printer == true &&
+      machine.interface_profile.lathe == true) || (machine.interface_profile.cnc
+      == true && machine.interface_profile.laser == true) ||
+      (machine.interface_profile.cnc == true &&
+      machine.interface_profile.plotter == true) ||
+      (machine.interface_profile.cnc == true && machine.interface_profile.lathe
+      == true) || (machine.interface_profile.laser == true &&
+      machine.interface_profile.plotter == true) ||
+      (machine.interface_profile.laser == true &&
+      machine.interface_profile.lathe == true) ||
+      (machine.interface_profile.plotter == true &&
+      machine.interface_profile.lathe == true))
     min_width: 320
     min_height: 160
     priority: 150
@@ -3869,7 +3945,12 @@ variants:
                   style:
                     background: "surface"
                     radius: 12
-                  visible_when: "machine.axes.y != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)"
+                  visible_when: >-
+                    machine.axes.y != null && (machine.interface_profile.lathe
+                    != true || machine.interface_profile.printer == true ||
+                    machine.interface_profile.cnc == true ||
+                    machine.interface_profile.laser == true ||
+                    machine.interface_profile.plotter == true)
                   id: "n24"
                 -
                   kind: "container"
@@ -3940,7 +4021,10 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "concat(text(at(machine.temperatures, machine.interface_profile.hotend_output).value ?? \"—\"), \" °C\")"
+                        text: >-
+                          concat(text(at(machine.temperatures,
+                          machine.interface_profile.hotend_output).value ??
+                          "—"), " °C")
                       id: "n32"
                   layout:
                     direction: "column"
@@ -3953,7 +4037,9 @@ variants:
                   style:
                     background: "surface"
                     radius: 12
-                  visible_when: "machine.interface_profile.printer == true && machine.interface_profile.extruder == true"
+                  visible_when: >-
+                    machine.interface_profile.printer == true &&
+                    machine.interface_profile.extruder == true
                   id: "n30"
                 -
                   kind: "container"
@@ -3982,7 +4068,10 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "concat(text(at(machine.temperatures, machine.interface_profile.bed_output).value ?? \"—\"), \" °C\")"
+                        text: >-
+                          concat(text(at(machine.temperatures,
+                          machine.interface_profile.bed_output).value ?? "—"), "
+                          °C")
                       id: "n35"
                   layout:
                     direction: "column"
@@ -3995,7 +4084,9 @@ variants:
                   style:
                     background: "surface"
                     radius: 12
-                  visible_when: "machine.interface_profile.printer == true && machine.interface_profile.heated_bed == true"
+                  visible_when: >-
+                    machine.interface_profile.printer == true &&
+                    machine.interface_profile.heated_bed == true
                   id: "n33"
                 -
                   kind: "container"
@@ -4037,7 +4128,10 @@ variants:
                   style:
                     background: "surface"
                     radius: 12
-                  visible_when: "machine.interface_profile.spindle == true && (machine.interface_profile.cnc == true || machine.interface_profile.lathe == true)"
+                  visible_when: >-
+                    machine.interface_profile.spindle == true &&
+                    (machine.interface_profile.cnc == true ||
+                    machine.interface_profile.lathe == true)
                   id: "n36"
                 -
                   kind: "container"

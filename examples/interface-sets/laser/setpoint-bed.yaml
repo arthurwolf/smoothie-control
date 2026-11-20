@@ -336,7 +336,9 @@ variants:
                         radius: 8
                       a11y:
                         label: "Apply committed setpoint"
-                        disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
                       events:
                         activate:
                           -
@@ -348,7 +350,14 @@ variants:
                               value:
                                 expr: "session.operator_bed_value"
                               unit: "celsius"
-                      enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.bed_output ?? \"\") != \"\" && machine.interface_profile.bed_unit == \"celsius\" && session.operator_bed_value != null && session.operator_bed_value >= 0 && session.operator_bed_value <= 120"
+                      enabled_when: >-
+                        machine.connection_state == "connected" &&
+                        machine.capabilities.set_output == true &&
+                        (machine.interface_profile.bed_output ?? "") != "" &&
+                        machine.interface_profile.bed_unit == "celsius" &&
+                        session.operator_bed_value != null &&
+                        session.operator_bed_value >= 0 &&
+                        session.operator_bed_value <= 120
                       id: "n13"
                     -
                       kind: "button"
@@ -366,7 +375,9 @@ variants:
                         radius: 8
                       a11y:
                         label: "Request output off"
-                        disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
                       events:
                         activate:
                           -
@@ -377,7 +388,11 @@ variants:
                                 expr: "machine.interface_profile.bed_output"
                               value: 0
                               unit: "celsius"
-                      enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.bed_output ?? \"\") != \"\" && machine.interface_profile.bed_unit == \"celsius\""
+                      enabled_when: >-
+                        machine.connection_state == "connected" &&
+                        machine.capabilities.set_output == true &&
+                        (machine.interface_profile.bed_output ?? "") != "" &&
+                        machine.interface_profile.bed_unit == "celsius"
                       id: "n14"
                   layout:
                     direction: "row"
@@ -423,7 +438,10 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "concat(text(at(machine.temperatures, machine.interface_profile.bed_output).value ?? \"—\"), \" celsius\")"
+                    text: >-
+                      concat(text(at(machine.temperatures,
+                      machine.interface_profile.bed_output).value ?? "—"), "
+                      celsius")
                   id: "n17"
               layout:
                 direction: "column"
@@ -562,7 +580,9 @@ variants:
               id: "n25"
             -
               kind: "text"
-              text: "Editor bounds are not machine ratings. The host mapping and machine policy may impose stricter limits."
+              text: >-
+                Editor bounds are not machine ratings. The host mapping and
+                machine policy may impose stricter limits.
               wrap: "word"
               layout:
                 height: "auto"
@@ -807,7 +827,9 @@ variants:
                         radius: 8
                       a11y:
                         label: "Apply committed setpoint"
-                        disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
                       events:
                         activate:
                           -
@@ -819,7 +841,14 @@ variants:
                               value:
                                 expr: "session.operator_bed_value"
                               unit: "celsius"
-                      enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.bed_output ?? \"\") != \"\" && machine.interface_profile.bed_unit == \"celsius\" && session.operator_bed_value != null && session.operator_bed_value >= 0 && session.operator_bed_value <= 120"
+                      enabled_when: >-
+                        machine.connection_state == "connected" &&
+                        machine.capabilities.set_output == true &&
+                        (machine.interface_profile.bed_output ?? "") != "" &&
+                        machine.interface_profile.bed_unit == "celsius" &&
+                        session.operator_bed_value != null &&
+                        session.operator_bed_value >= 0 &&
+                        session.operator_bed_value <= 120
                       id: "n12"
                     -
                       kind: "button"
@@ -837,7 +866,9 @@ variants:
                         radius: 8
                       a11y:
                         label: "Request output off"
-                        disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
                       events:
                         activate:
                           -
@@ -848,7 +879,11 @@ variants:
                                 expr: "machine.interface_profile.bed_output"
                               value: 0
                               unit: "celsius"
-                      enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.bed_output ?? \"\") != \"\" && machine.interface_profile.bed_unit == \"celsius\""
+                      enabled_when: >-
+                        machine.connection_state == "connected" &&
+                        machine.capabilities.set_output == true &&
+                        (machine.interface_profile.bed_output ?? "") != "" &&
+                        machine.interface_profile.bed_unit == "celsius"
                       id: "n13"
                   layout:
                     direction: "row"
@@ -894,7 +929,10 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "concat(text(at(machine.temperatures, machine.interface_profile.bed_output).value ?? \"—\"), \" celsius\")"
+                    text: >-
+                      concat(text(at(machine.temperatures,
+                      machine.interface_profile.bed_output).value ?? "—"), "
+                      celsius")
                   id: "n16"
               layout:
                 direction: "column"
@@ -1033,7 +1071,9 @@ variants:
               id: "n24"
             -
               kind: "text"
-              text: "Editor bounds are not machine ratings. The host mapping and machine policy may impose stricter limits."
+              text: >-
+                Editor bounds are not machine ratings. The host mapping and
+                machine policy may impose stricter limits.
               wrap: "word"
               layout:
                 height: "auto"
@@ -1284,7 +1324,9 @@ variants:
                         radius: 8
                       a11y:
                         label: "Apply committed setpoint"
-                        disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
                       events:
                         activate:
                           -
@@ -1296,7 +1338,14 @@ variants:
                               value:
                                 expr: "session.operator_bed_value"
                               unit: "celsius"
-                      enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.bed_output ?? \"\") != \"\" && machine.interface_profile.bed_unit == \"celsius\" && session.operator_bed_value != null && session.operator_bed_value >= 0 && session.operator_bed_value <= 120"
+                      enabled_when: >-
+                        machine.connection_state == "connected" &&
+                        machine.capabilities.set_output == true &&
+                        (machine.interface_profile.bed_output ?? "") != "" &&
+                        machine.interface_profile.bed_unit == "celsius" &&
+                        session.operator_bed_value != null &&
+                        session.operator_bed_value >= 0 &&
+                        session.operator_bed_value <= 120
                       id: "n13"
                     -
                       kind: "button"
@@ -1314,7 +1363,9 @@ variants:
                         radius: 8
                       a11y:
                         label: "Request output off"
-                        disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
                       events:
                         activate:
                           -
@@ -1325,7 +1376,11 @@ variants:
                                 expr: "machine.interface_profile.bed_output"
                               value: 0
                               unit: "celsius"
-                      enabled_when: "machine.connection_state == \"connected\" && machine.capabilities.set_output == true && (machine.interface_profile.bed_output ?? \"\") != \"\" && machine.interface_profile.bed_unit == \"celsius\""
+                      enabled_when: >-
+                        machine.connection_state == "connected" &&
+                        machine.capabilities.set_output == true &&
+                        (machine.interface_profile.bed_output ?? "") != "" &&
+                        machine.interface_profile.bed_unit == "celsius"
                       id: "n14"
                   layout:
                     direction: "row"
@@ -1371,7 +1426,10 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "concat(text(at(machine.temperatures, machine.interface_profile.bed_output).value ?? \"—\"), \" celsius\")"
+                    text: >-
+                      concat(text(at(machine.temperatures,
+                      machine.interface_profile.bed_output).value ?? "—"), "
+                      celsius")
                   id: "n17"
               layout:
                 direction: "column"
@@ -1510,7 +1568,9 @@ variants:
               id: "n25"
             -
               kind: "text"
-              text: "Editor bounds are not machine ratings. The host mapping and machine policy may impose stricter limits."
+              text: >-
+                Editor bounds are not machine ratings. The host mapping and
+                machine policy may impose stricter limits.
               wrap: "word"
               layout:
                 height: "auto"

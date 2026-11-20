@@ -53,7 +53,9 @@ root:
       children:
         -
           kind: "text"
-          text: "Machine SD is separate from the panel content SD. Enter a machine-side path; selecting does not start the job."
+          text: >-
+            Machine SD is separate from the panel content SD. Enter a
+            machine-side path; selecting does not start the job.
           wrap: "word"
           layout:
             height: "auto"
@@ -75,7 +77,9 @@ root:
             radius: 8
           a11y:
             label: "Refresh machine SD listing"
-            disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
           events:
             activate:
               -
@@ -99,11 +103,15 @@ root:
           style:
             text_role: "caption"
             foreground: "foreground"
-          visible_when: "machine.job_listing.complete == true && (len(machine.job_listing.entries) ?? 0) == 0"
+          visible_when: >-
+            machine.job_listing.complete == true &&
+            (len(machine.job_listing.entries) ?? 0) == 0
           id: "n8"
         -
           kind: "text"
-          text: "Listing not loaded or incomplete. Refresh when connected; a request may still be pending or have failed."
+          text: >-
+            Listing not loaded or incomplete. Refresh when connected; a request
+            may still be pending or have failed.
           wrap: "word"
           layout:
             height: "auto"
@@ -111,11 +119,15 @@ root:
           style:
             text_role: "caption"
             foreground: "foreground"
-          visible_when: "machine.job_listing.complete != true && (len(machine.job_listing.entries) ?? 0) == 0"
+          visible_when: >-
+            machine.job_listing.complete != true &&
+            (len(machine.job_listing.entries) ?? 0) == 0
           id: "n9"
         -
           kind: "text"
-          text: "Partial listing: additional files may exist. Enter a full machine-side path if your file is missing."
+          text: >-
+            Partial listing: additional files may exist. Enter a full
+            machine-side path if your file is missing.
           wrap: "word"
           layout:
             height: "auto"
@@ -123,11 +135,15 @@ root:
           style:
             text_role: "caption"
             foreground: "foreground"
-          visible_when: "machine.job_listing.complete != true && (len(machine.job_listing.entries) ?? 0) > 0"
+          visible_when: >-
+            machine.job_listing.complete != true &&
+            (len(machine.job_listing.entries) ?? 0) > 0
           id: "n10"
         -
           kind: "text"
-          text: "Select a returned file, then review the machine-selected path. Directories are shown but are not treated as executable jobs."
+          text: >-
+            Select a returned file, then review the machine-selected path.
+            Directories are shown but are not treated as executable jobs.
           wrap: "word"
           layout:
             height: "auto"
@@ -149,7 +165,9 @@ root:
             radius: 8
           a11y:
             label: "File"
-            disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+            disabled_reason: >-
+              Directory or unselectable listing entry. Enter a full machine-side
+              file path below.
           events:
             activate:
               -
@@ -164,8 +182,13 @@ root:
                   kind: "job_select"
                   path:
                     expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
-          enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).selectable == true"
-          visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path ?? \"\") != \"\""
+          enabled_when: >-
+            machine.connection_state == "connected" &&
+            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            0).selectable == true
+          visible_when: >-
+            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            0).path ?? "") != ""
           bindings:
             text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
           id: "n12"
@@ -182,7 +205,9 @@ root:
             radius: 8
           a11y:
             label: "File"
-            disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+            disabled_reason: >-
+              Directory or unselectable listing entry. Enter a full machine-side
+              file path below.
           events:
             activate:
               -
@@ -197,8 +222,13 @@ root:
                   kind: "job_select"
                   path:
                     expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
-          enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).selectable == true"
-          visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path ?? \"\") != \"\""
+          enabled_when: >-
+            machine.connection_state == "connected" &&
+            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            1).selectable == true
+          visible_when: >-
+            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            1).path ?? "") != ""
           bindings:
             text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
           id: "n13"
@@ -215,7 +245,9 @@ root:
             radius: 8
           a11y:
             label: "File"
-            disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+            disabled_reason: >-
+              Directory or unselectable listing entry. Enter a full machine-side
+              file path below.
           events:
             activate:
               -
@@ -230,8 +262,13 @@ root:
                   kind: "job_select"
                   path:
                     expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
-          enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).selectable == true"
-          visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path ?? \"\") != \"\""
+          enabled_when: >-
+            machine.connection_state == "connected" &&
+            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            2).selectable == true
+          visible_when: >-
+            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            2).path ?? "") != ""
           bindings:
             text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
           id: "n14"
@@ -248,7 +285,9 @@ root:
             radius: 8
           a11y:
             label: "File"
-            disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+            disabled_reason: >-
+              Directory or unselectable listing entry. Enter a full machine-side
+              file path below.
           events:
             activate:
               -
@@ -263,8 +302,13 @@ root:
                   kind: "job_select"
                   path:
                     expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
-          enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).selectable == true"
-          visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path ?? \"\") != \"\""
+          enabled_when: >-
+            machine.connection_state == "connected" &&
+            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            3).selectable == true
+          visible_when: >-
+            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            3).path ?? "") != ""
           bindings:
             text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
           id: "n15"
@@ -281,7 +325,9 @@ root:
             radius: 8
           a11y:
             label: "File"
-            disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+            disabled_reason: >-
+              Directory or unselectable listing entry. Enter a full machine-side
+              file path below.
           events:
             activate:
               -
@@ -296,8 +342,13 @@ root:
                   kind: "job_select"
                   path:
                     expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
-          enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).selectable == true"
-          visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path ?? \"\") != \"\""
+          enabled_when: >-
+            machine.connection_state == "connected" &&
+            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            4).selectable == true
+          visible_when: >-
+            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            4).path ?? "") != ""
           bindings:
             text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
           id: "n16"
@@ -314,7 +365,9 @@ root:
             radius: 8
           a11y:
             label: "File"
-            disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+            disabled_reason: >-
+              Directory or unselectable listing entry. Enter a full machine-side
+              file path below.
           events:
             activate:
               -
@@ -329,8 +382,13 @@ root:
                   kind: "job_select"
                   path:
                     expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
-          enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).selectable == true"
-          visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path ?? \"\") != \"\""
+          enabled_when: >-
+            machine.connection_state == "connected" &&
+            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            5).selectable == true
+          visible_when: >-
+            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            5).path ?? "") != ""
           bindings:
             text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
           id: "n17"
@@ -347,7 +405,9 @@ root:
             radius: 8
           a11y:
             label: "File"
-            disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+            disabled_reason: >-
+              Directory or unselectable listing entry. Enter a full machine-side
+              file path below.
           events:
             activate:
               -
@@ -362,8 +422,13 @@ root:
                   kind: "job_select"
                   path:
                     expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
-          enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).selectable == true"
-          visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path ?? \"\") != \"\""
+          enabled_when: >-
+            machine.connection_state == "connected" &&
+            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            6).selectable == true
+          visible_when: >-
+            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            6).path ?? "") != ""
           bindings:
             text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
           id: "n18"
@@ -380,7 +445,9 @@ root:
             radius: 8
           a11y:
             label: "File"
-            disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+            disabled_reason: >-
+              Directory or unselectable listing entry. Enter a full machine-side
+              file path below.
           events:
             activate:
               -
@@ -395,8 +462,13 @@ root:
                   kind: "job_select"
                   path:
                     expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
-          enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).selectable == true"
-          visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path ?? \"\") != \"\""
+          enabled_when: >-
+            machine.connection_state == "connected" &&
+            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            7).selectable == true
+          visible_when: >-
+            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            7).path ?? "") != ""
           bindings:
             text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
           id: "n19"
@@ -413,7 +485,9 @@ root:
             radius: 8
           a11y:
             label: "File"
-            disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+            disabled_reason: >-
+              Directory or unselectable listing entry. Enter a full machine-side
+              file path below.
           events:
             activate:
               -
@@ -428,8 +502,13 @@ root:
                   kind: "job_select"
                   path:
                     expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
-          enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).selectable == true"
-          visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path ?? \"\") != \"\""
+          enabled_when: >-
+            machine.connection_state == "connected" &&
+            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            8).selectable == true
+          visible_when: >-
+            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            8).path ?? "") != ""
           bindings:
             text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
           id: "n20"
@@ -446,7 +525,9 @@ root:
             radius: 8
           a11y:
             label: "File"
-            disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+            disabled_reason: >-
+              Directory or unselectable listing entry. Enter a full machine-side
+              file path below.
           events:
             activate:
               -
@@ -461,8 +542,13 @@ root:
                   kind: "job_select"
                   path:
                     expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
-          enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).selectable == true"
-          visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path ?? \"\") != \"\""
+          enabled_when: >-
+            machine.connection_state == "connected" &&
+            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            9).selectable == true
+          visible_when: >-
+            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            9).path ?? "") != ""
           bindings:
             text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
           id: "n21"
@@ -479,7 +565,9 @@ root:
             radius: 8
           a11y:
             label: "File"
-            disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+            disabled_reason: >-
+              Directory or unselectable listing entry. Enter a full machine-side
+              file path below.
           events:
             activate:
               -
@@ -494,8 +582,13 @@ root:
                   kind: "job_select"
                   path:
                     expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
-          enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).selectable == true"
-          visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path ?? \"\") != \"\""
+          enabled_when: >-
+            machine.connection_state == "connected" &&
+            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            10).selectable == true
+          visible_when: >-
+            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            10).path ?? "") != ""
           bindings:
             text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
           id: "n22"
@@ -512,7 +605,9 @@ root:
             radius: 8
           a11y:
             label: "File"
-            disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+            disabled_reason: >-
+              Directory or unselectable listing entry. Enter a full machine-side
+              file path below.
           events:
             activate:
               -
@@ -527,8 +622,13 @@ root:
                   kind: "job_select"
                   path:
                     expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
-          enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).selectable == true"
-          visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path ?? \"\") != \"\""
+          enabled_when: >-
+            machine.connection_state == "connected" &&
+            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            11).selectable == true
+          visible_when: >-
+            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+            11).path ?? "") != ""
           bindings:
             text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
           id: "n23"
@@ -548,7 +648,9 @@ root:
                 radius: 8
               a11y:
                 label: "Previous files"
-                disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
               events:
                 activate:
                   -
@@ -572,7 +674,9 @@ root:
                 radius: 8
               a11y:
                 label: "More files"
-                disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
               events:
                 activate:
                   -
@@ -627,7 +731,9 @@ root:
           id: "n27"
         -
           kind: "text"
-          text: "A false completeness flag means the listing may be truncated or not loaded. Full-path selection remains available."
+          text: >-
+            A false completeness flag means the listing may be truncated or not
+            loaded. Full-path selection remains available.
           wrap: "word"
           layout:
             height: "auto"
@@ -654,7 +760,11 @@ root:
                 scope: "session"
                 key: "job_path"
                 value:
-                  expr: "screen.draft_job_path == \"\" ? \"\" : substr(screen.draft_job_path, 0, 4) == \"/sd/\" ? screen.draft_job_path : concat(\"/sd/\", screen.draft_job_path)"
+                  expr: >-
+                    screen.draft_job_path == "" ? "" :
+                    substr(screen.draft_job_path, 0, 4) == "/sd/" ?
+                    screen.draft_job_path : concat("/sd/",
+                    screen.draft_job_path)
           max_length: 128
           placeholder: "Machine SD path (for example /sd/job.gcode)"
           style:
@@ -672,7 +782,9 @@ root:
             radius: 8
           a11y:
             label: "Select entered path"
-            disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
           events:
             activate:
               -
@@ -741,7 +853,9 @@ root:
           id: "n36"
         -
           kind: "text"
-          text: "Manual full-path selection is also available for entries outside the returned listing."
+          text: >-
+            Manual full-path selection is also available for entries outside the
+            returned listing.
           wrap: "word"
           layout:
             height: "auto"
@@ -876,7 +990,9 @@ variants:
           children:
             -
               kind: "text"
-              text: "Machine SD is separate from the panel content SD. Enter a machine-side path; selecting does not start the job."
+              text: >-
+                Machine SD is separate from the panel content SD. Enter a
+                machine-side path; selecting does not start the job.
               wrap: "word"
               layout:
                 height: "auto"
@@ -898,7 +1014,9 @@ variants:
                 radius: 8
               a11y:
                 label: "Refresh machine SD listing"
-                disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
               events:
                 activate:
                   -
@@ -922,11 +1040,15 @@ variants:
               style:
                 text_role: "caption"
                 foreground: "foreground"
-              visible_when: "machine.job_listing.complete == true && (len(machine.job_listing.entries) ?? 0) == 0"
+              visible_when: >-
+                machine.job_listing.complete == true &&
+                (len(machine.job_listing.entries) ?? 0) == 0
               id: "n8"
             -
               kind: "text"
-              text: "Listing not loaded or incomplete. Refresh when connected; a request may still be pending or have failed."
+              text: >-
+                Listing not loaded or incomplete. Refresh when connected; a
+                request may still be pending or have failed.
               wrap: "word"
               layout:
                 height: "auto"
@@ -934,11 +1056,15 @@ variants:
               style:
                 text_role: "caption"
                 foreground: "foreground"
-              visible_when: "machine.job_listing.complete != true && (len(machine.job_listing.entries) ?? 0) == 0"
+              visible_when: >-
+                machine.job_listing.complete != true &&
+                (len(machine.job_listing.entries) ?? 0) == 0
               id: "n9"
             -
               kind: "text"
-              text: "Partial listing: additional files may exist. Enter a full machine-side path if your file is missing."
+              text: >-
+                Partial listing: additional files may exist. Enter a full
+                machine-side path if your file is missing.
               wrap: "word"
               layout:
                 height: "auto"
@@ -946,11 +1072,15 @@ variants:
               style:
                 text_role: "caption"
                 foreground: "foreground"
-              visible_when: "machine.job_listing.complete != true && (len(machine.job_listing.entries) ?? 0) > 0"
+              visible_when: >-
+                machine.job_listing.complete != true &&
+                (len(machine.job_listing.entries) ?? 0) > 0
               id: "n10"
             -
               kind: "text"
-              text: "Select a returned file, then review the machine-selected path. Directories are shown but are not treated as executable jobs."
+              text: >-
+                Select a returned file, then review the machine-selected path.
+                Directories are shown but are not treated as executable jobs.
               wrap: "word"
               layout:
                 height: "auto"
@@ -972,7 +1102,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -987,8 +1119,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                0).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                0).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
               id: "n12"
@@ -1005,7 +1142,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1020,8 +1159,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                1).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                1).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
               id: "n13"
@@ -1038,7 +1182,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1053,8 +1199,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                2).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                2).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
               id: "n14"
@@ -1071,7 +1222,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1086,8 +1239,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                3).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                3).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
               id: "n15"
@@ -1104,7 +1262,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1119,8 +1279,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                4).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                4).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
               id: "n16"
@@ -1137,7 +1302,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1152,8 +1319,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                5).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                5).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
               id: "n17"
@@ -1170,7 +1342,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1185,8 +1359,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                6).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                6).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
               id: "n18"
@@ -1203,7 +1382,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1218,8 +1399,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                7).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                7).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
               id: "n19"
@@ -1236,7 +1422,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1251,8 +1439,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                8).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                8).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
               id: "n20"
@@ -1269,7 +1462,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1284,8 +1479,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                9).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                9).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
               id: "n21"
@@ -1302,7 +1502,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1317,8 +1519,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                10).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                10).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
               id: "n22"
@@ -1335,7 +1542,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1350,8 +1559,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                11).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                11).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
               id: "n23"
@@ -1371,7 +1585,9 @@ variants:
                     radius: 8
                   a11y:
                     label: "Previous files"
-                    disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
                   events:
                     activate:
                       -
@@ -1395,7 +1611,9 @@ variants:
                     radius: 8
                   a11y:
                     label: "More files"
-                    disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
                   events:
                     activate:
                       -
@@ -1450,7 +1668,9 @@ variants:
               id: "n27"
             -
               kind: "text"
-              text: "A false completeness flag means the listing may be truncated or not loaded. Full-path selection remains available."
+              text: >-
+                A false completeness flag means the listing may be truncated or
+                not loaded. Full-path selection remains available.
               wrap: "word"
               layout:
                 height: "auto"
@@ -1477,7 +1697,11 @@ variants:
                     scope: "session"
                     key: "job_path"
                     value:
-                      expr: "screen.draft_job_path == \"\" ? \"\" : substr(screen.draft_job_path, 0, 4) == \"/sd/\" ? screen.draft_job_path : concat(\"/sd/\", screen.draft_job_path)"
+                      expr: >-
+                        screen.draft_job_path == "" ? "" :
+                        substr(screen.draft_job_path, 0, 4) == "/sd/" ?
+                        screen.draft_job_path : concat("/sd/",
+                        screen.draft_job_path)
               max_length: 128
               placeholder: "Machine SD path (for example /sd/job.gcode)"
               style:
@@ -1495,7 +1719,9 @@ variants:
                 radius: 8
               a11y:
                 label: "Select entered path"
-                disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
               events:
                 activate:
                   -
@@ -1564,7 +1790,9 @@ variants:
               id: "n36"
             -
               kind: "text"
-              text: "Manual full-path selection is also available for entries outside the returned listing."
+              text: >-
+                Manual full-path selection is also available for entries outside
+                the returned listing.
               wrap: "word"
               layout:
                 height: "auto"
@@ -1690,7 +1918,9 @@ variants:
           children:
             -
               kind: "text"
-              text: "Machine SD is separate from the panel content SD. Enter a machine-side path; selecting does not start the job."
+              text: >-
+                Machine SD is separate from the panel content SD. Enter a
+                machine-side path; selecting does not start the job.
               wrap: "word"
               layout:
                 height: "auto"
@@ -1712,7 +1942,9 @@ variants:
                 radius: 8
               a11y:
                 label: "Refresh machine SD listing"
-                disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
               events:
                 activate:
                   -
@@ -1736,11 +1968,15 @@ variants:
               style:
                 text_role: "micro"
                 foreground: "foreground"
-              visible_when: "machine.job_listing.complete == true && (len(machine.job_listing.entries) ?? 0) == 0"
+              visible_when: >-
+                machine.job_listing.complete == true &&
+                (len(machine.job_listing.entries) ?? 0) == 0
               id: "n7"
             -
               kind: "text"
-              text: "Listing not loaded or incomplete. Refresh when connected; a request may still be pending or have failed."
+              text: >-
+                Listing not loaded or incomplete. Refresh when connected; a
+                request may still be pending or have failed.
               wrap: "word"
               layout:
                 height: "auto"
@@ -1748,11 +1984,15 @@ variants:
               style:
                 text_role: "micro"
                 foreground: "foreground"
-              visible_when: "machine.job_listing.complete != true && (len(machine.job_listing.entries) ?? 0) == 0"
+              visible_when: >-
+                machine.job_listing.complete != true &&
+                (len(machine.job_listing.entries) ?? 0) == 0
               id: "n8"
             -
               kind: "text"
-              text: "Partial listing: additional files may exist. Enter a full machine-side path if your file is missing."
+              text: >-
+                Partial listing: additional files may exist. Enter a full
+                machine-side path if your file is missing.
               wrap: "word"
               layout:
                 height: "auto"
@@ -1760,11 +2000,15 @@ variants:
               style:
                 text_role: "micro"
                 foreground: "foreground"
-              visible_when: "machine.job_listing.complete != true && (len(machine.job_listing.entries) ?? 0) > 0"
+              visible_when: >-
+                machine.job_listing.complete != true &&
+                (len(machine.job_listing.entries) ?? 0) > 0
               id: "n9"
             -
               kind: "text"
-              text: "Select a returned file, then review the machine-selected path. Directories are shown but are not treated as executable jobs."
+              text: >-
+                Select a returned file, then review the machine-selected path.
+                Directories are shown but are not treated as executable jobs.
               wrap: "word"
               layout:
                 height: "auto"
@@ -1786,7 +2030,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1801,8 +2047,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                0).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                0).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
               id: "n11"
@@ -1819,7 +2070,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1834,8 +2087,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                1).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                1).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
               id: "n12"
@@ -1852,7 +2110,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1867,8 +2127,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                2).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                2).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
               id: "n13"
@@ -1885,7 +2150,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1900,8 +2167,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                3).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                3).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
               id: "n14"
@@ -1918,7 +2190,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1933,8 +2207,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                4).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                4).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
               id: "n15"
@@ -1951,7 +2230,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1966,8 +2247,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                5).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                5).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
               id: "n16"
@@ -1984,7 +2270,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -1999,8 +2287,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                6).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                6).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
               id: "n17"
@@ -2017,7 +2310,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -2032,8 +2327,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                7).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                7).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
               id: "n18"
@@ -2050,7 +2350,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -2065,8 +2367,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                8).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                8).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
               id: "n19"
@@ -2083,7 +2390,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -2098,8 +2407,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                9).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                9).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
               id: "n20"
@@ -2116,7 +2430,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -2131,8 +2447,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                10).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                10).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
               id: "n21"
@@ -2149,7 +2470,9 @@ variants:
                 radius: 8
               a11y:
                 label: "File"
-                disabled_reason: "Directory or unselectable listing entry. Enter a full machine-side file path below."
+                disabled_reason: >-
+                  Directory or unselectable listing entry. Enter a full
+                  machine-side file path below.
               events:
                 activate:
                   -
@@ -2164,8 +2487,13 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
-              enabled_when: "machine.connection_state == \"connected\" && at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).selectable == true"
-              visible_when: "(at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path ?? \"\") != \"\""
+              enabled_when: >-
+                machine.connection_state == "connected" &&
+                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                11).selectable == true
+              visible_when: >-
+                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
+                11).path ?? "") != ""
               bindings:
                 text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
               id: "n22"
@@ -2185,7 +2513,9 @@ variants:
                     radius: 8
                   a11y:
                     label: "Previous files"
-                    disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
                   events:
                     activate:
                       -
@@ -2209,7 +2539,9 @@ variants:
                     radius: 8
                   a11y:
                     label: "More files"
-                    disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
                   events:
                     activate:
                       -
@@ -2264,7 +2596,9 @@ variants:
               id: "n26"
             -
               kind: "text"
-              text: "A false completeness flag means the listing may be truncated or not loaded. Full-path selection remains available."
+              text: >-
+                A false completeness flag means the listing may be truncated or
+                not loaded. Full-path selection remains available.
               wrap: "word"
               layout:
                 height: "auto"
@@ -2291,7 +2625,11 @@ variants:
                     scope: "session"
                     key: "job_path"
                     value:
-                      expr: "screen.draft_job_path == \"\" ? \"\" : substr(screen.draft_job_path, 0, 4) == \"/sd/\" ? screen.draft_job_path : concat(\"/sd/\", screen.draft_job_path)"
+                      expr: >-
+                        screen.draft_job_path == "" ? "" :
+                        substr(screen.draft_job_path, 0, 4) == "/sd/" ?
+                        screen.draft_job_path : concat("/sd/",
+                        screen.draft_job_path)
               max_length: 128
               placeholder: "Machine SD path (for example /sd/job.gcode)"
               style:
@@ -2309,7 +2647,9 @@ variants:
                 radius: 8
               a11y:
                 label: "Select entered path"
-                disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
               events:
                 activate:
                   -
@@ -2378,7 +2718,9 @@ variants:
               id: "n35"
             -
               kind: "text"
-              text: "Manual full-path selection is also available for entries outside the returned listing."
+              text: >-
+                Manual full-path selection is also available for entries outside
+                the returned listing.
               wrap: "word"
               layout:
                 height: "auto"

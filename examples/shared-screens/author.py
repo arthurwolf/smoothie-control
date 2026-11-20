@@ -1,4 +1,7 @@
-"""Author the common device library once; package inventories pin these bytes.
+"""Author the common device library once; screens reference it by `shared/...` path.
+
+The library is staged once as data/screens/src/shared/ on the SD card. Package
+manifests no longer list or hash these files (plan U9).
 
 The existing Wi-Fi authoring output supplies the established settings/network
 controls. Only its content area is reused: machine-specific chrome is removed.
@@ -8,6 +11,10 @@ from copy import deepcopy
 from pathlib import Path
 import json
 import yaml
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from yaml_scalars import folded_lines, scalar_lines
 
 PREFIX = 'shared/device-v1/responsive/'
 FAMILIES = ['demo', 'universal', 'printer', 'cnc', 'laser', 'plotter', 'lathe',
@@ -15,15 +22,24 @@ FAMILIES = ['demo', 'universal', 'printer', 'cnc', 'laser', 'plotter', 'lathe',
 
 
 def encode(value, indent=0):
-    """Use the same restricted block YAML subset as the machine authoring tool."""
+    """Use the same restricted block YAML subset as the machine authoring tool; long text becomes a folded `>-` block."""
     pad = ' ' * indent
     if isinstance(value, dict):
-        return '\n'.join(pad + str(key) + (':\n' + encode(item, indent + 2)
-                        if isinstance(item, (dict, list)) and item
-                        else ': ' + json.dumps(item, ensure_ascii=False))
-                        for key, item in value.items())
+        lines = []
+        for key, item in value.items():
+            if isinstance(item, (dict, list)) and item:
+                lines.append(pad + str(key) + ':\n' + encode(item, indent + 2))
+            else:
+                lines.extend(scalar_lines(pad + str(key) + ': ', item, indent + 2))
+        return '\n'.join(lines)
     if isinstance(value, list):
-        return '\n'.join(pad + '-\n' + encode(item, indent + 2) for item in value)
+        lines = []
+        for item in value:
+            if folded_lines(item, indent + 2) is not None:
+                lines.extend(scalar_lines(pad + '- ', item, indent + 2))
+            else:
+                lines.append(pad + '-\n' + encode(item, indent + 2))
+        return '\n'.join(lines)
     return pad + json.dumps(value, ensure_ascii=False)
 
 
@@ -36,6 +52,17 @@ def find_body(node):
         if result is not None:
             return result
     return None
+
+
+def fit_narrow_wifi_controls(node):
+    """Wrap paired controls before they become unreadable on tall, narrow panels."""
+    if node.get('id') in {'wifi_entry_row', 'wifi_action_row',
+                           'wifi_connection_row', 'wifi_test_row'}:
+        node['layout']['wrap'] = True
+        for child in node['children']:
+            child['layout']['min_width'] = 120
+    for child in node.get('children', []):
+        fit_narrow_wifi_controls(child)
 
 
 def neutral_root(title, body, compact=False):
@@ -54,55 +81,6 @@ def neutral_root(title, body, compact=False):
                  'style': {'background': 'raised', 'foreground': 'foreground', 'text_role': 'button'},
                  'events': {'activate': [{'kind': 'back'}]}}]}
 
-
-
-def rewrite_network_paging(body):
-    """Page at most sixteen native host scan entries; sparse results never create empty pages.
-
-    Each original geometry keeps its visible row capacity. Fixed source-index
-    buttons preserve sparse lists without a filter function. Rank among nonempty
-    SSIDs selects which entries belong to the normalized page after every host-root update.
-    """
-    children = body.get('children', [])
-    slots = [node for node in children if node.get('id', '').startswith('network_slot_')]
-    if not slots:
-        raise ValueError('Wi-Fi network row capacity missing')
-    capacity = len(slots)
-    valid = [f'(network.networks.{index}.ssid??"")!=""' for index in range(16)]
-    terms = [f'({expression}?1:0)' for expression in valid]
-    count = '('+'+'.join(terms)+')'
-    pages = f'max(1, floor(({count}+{capacity - 1})/{capacity}))'
-    page = f'mod(max(0, floor(screen.page??0)), {pages})'
-    rows = []
-    for index in range(16):
-        row = deepcopy(slots[0])
-        row['id'] = f'network_slot_{index}'
-        ssid = f'(network.networks.{index}.ssid??"")'
-        secure = f'(network.networks.{index}.secure??false)'
-        rank = '('+'+'.join(terms[:index])+')' if index else '0'
-        row['bindings'] = {'text': f'concat({ssid}, "  ", fmt(network.networks.{index}.rssi??0, 0), " dBm", {secure}?" *":"")'}
-        row['visible_when'] = f'({valid[index]})&&floor({rank}/{capacity})=={page}'
-        for action in row.get('events', {}).get('activate', []):
-            if action.get('key') == 'wifi.ssid':
-                action['value_expr'] = ssid
-            elif action.get('key') == 'wifi.password':
-                action['if'] = f'{secure}==false'
-        rows.append(row)
-    rewritten = []
-    for node in children:
-        identifier = node.get('id', '')
-        if identifier.startswith('network_slot_'):
-            if node is slots[0]:
-                rewritten.extend(rows)
-            continue
-        if identifier == 'networks_more':
-            node['events']['activate'][0]['value']['expr'] = f'mod({page}+1, {pages})'
-            node['bindings']['text'] = f'concat("More networks ", fmt({page}+1, 0), "/", fmt({pages}, 0), "  (* = password)")'
-            node['visible_when'] = f'{count} > {capacity}'
-        elif identifier == 'networks_empty':
-            node['visible_when'] = f'(network.scanning??false)==false&&{count}==0'
-        rewritten.append(node)
-    body['children'] = rewritten
 
 
 def build_library(project):
@@ -140,23 +118,21 @@ def build_library(project):
             body = find_body(item['root'])
             if body is None:
                 raise ValueError('Wi-Fi content region missing')
-            if name == 'wifi-networks':
-                rewrite_network_paging(body)
             rewrite(body)
+            if name == 'wifi' and item.get('priority') == 20:
+                fit_narrow_wifi_controls(body)
             compact = item.get('max_width', 10000) < 320 or item.get('max_height', 10000) <= 200
             item['root'] = neutral_root(screen['title'], body, compact)
         screen['id'] = 'shared-' + name
         files[PREFIX + name + '.yaml'] = (encode(screen) + '\n').encode()
 
-    # Three visible rows page through the host-discovered installation catalogue.
+    # All admitted installations share one continuously scrollable list.
     count = '(settings.interfaces.count ?? 0)'
-    pages = f'max(1, floor(({count} + 2) / 3))'
-    page = f'mod(max(0, floor(screen.interface_page ?? 0)), {pages})'
     children = [{'kind': 'text', 'id': 'shared_interface_empty', 'text': 'No installed interfaces',
                  'visible_when': f'{count} == 0', 'layout': {'height': 36, 'shrink': 0}}]
     for index in range(64):
         slot = f'settings.interfaces.entries.{index}'
-        visible = f'{index} < {count} && floor({index} / 3) == {page}'
+        visible = f'{index} < {count}'
         children.append({'kind': 'button', 'id': f'shared_interface_{index}', 'text': 'Interface',
                          'visible_when': visible,
                          'bindings': {'text': f'{slot}.title ?? ""'},
@@ -169,10 +145,12 @@ def build_library(project):
                          'bindings': {'text': f'{slot}.description ?? ""'}, 'wrap': 'word',
                          'layout': {'height': 'auto', 'shrink': 0},
                          'style': {'foreground': 'muted', 'text_role': 'caption'}})
-    children.append({'kind': 'button', 'id': 'shared_interface_more', 'text': 'More interfaces',
-                     'visible_when': f'{count} > 3', 'layout': {'height': 32, 'shrink': 0},
-                     'events': {'activate': [{'kind': 'set_state', 'scope': 'screen',
-                                              'key': 'interface_page', 'value': {'expr': f'mod({page} + 1, {pages})'}}]}})
+        children.append({'kind': 'text', 'id': f'shared_interface_installation_{index}',
+                         'text': '', 'visible_when': visible,
+                         'bindings': {'text': f'{slot}.id ?? ""'}, 'wrap': 'char',
+                         'layout': {'height': 'auto', 'shrink': 0},
+                         'a11y': {'label': 'Installation folder'},
+                         'style': {'foreground': 'muted', 'text_role': 'caption'}})
     body = {'kind': 'container', 'id': 'shared_interfaces', 'children': children,
             'layout': {'direction': 'column', 'grow': 1, 'overflow': 'scroll', 'gap': 4}}
     screen = {'schema_version': '0.1', 'id': 'shared-interfaces', 'title': 'Choose interface',
