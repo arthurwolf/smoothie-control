@@ -1,6 +1,6 @@
 // Generates contracts/fixtures/components/*.json: the TypeScript reference core renders every case in component_cases.ts
 // and the exact RenderFrame JSON is stored for the native comparison harness (component_cases.cpp).
-//   bun native/core/qualification/generate_component_fixtures.ts [--check]
+//   bun native/core/qualification/generate_component_fixtures.ts [--check] [--out=DIR]
 // With --check nothing is written; the process fails when a stored fixture differs from a fresh run.
 // External
 import { mkdirSync, readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
@@ -13,7 +13,8 @@ import { SNAPSHOT } from "./component_snapshot.ts";
 import { entries } from "../../../packages/core/src/test/components_helpers.ts";
 
 const ROOT = new URL("../../../", import.meta.url).pathname;
-const OUT = `${ROOT}contracts/fixtures/components`;
+/** `--out=DIR` writes elsewhere (for example to diff a fresh run against the stored fixtures). */
+const OUT = process.argv.find(arg => arg.startsWith("--out="))?.slice(6) ?? `${ROOT}contracts/fixtures/components`;
 const DEFAULT_VIEWPORT = { width: 320, height: 240, scale: 1, shape: "rect", density: 1, orientation: "landscape", safe_insets: { top: 0, right: 0, bottom: 0, left: 0 } };
 const encode = (text: string): Uint8Array => new TextEncoder().encode(text);
 
@@ -66,7 +67,7 @@ function build(case_: ParityCase): Record<string, JsonValue> {
  const runtime = required(create_runtime(config), `${case_.name} runtime`);
  let now = 0;
  const send = (event: Record<string, unknown>, at?: number): readonly CoreEffect[] => { now = at ?? now + 1; return required(runtime.dispatch({ ...event, now_ms: now } as CoreEvent), `${case_.name} dispatch`); };
- const start = send({ kind: "start", package_revision: "fixture-revision", entry_screen: `${case_.screen.id as string}.yaml` });
+ const start = send({ kind: "start", interface_id: "fixture-revision", entry_screen: `${case_.screen.id as string}.yaml` });
  const read = start.find(effect => effect.kind === "read_content");
  if (!read || read.kind !== "read_content") throw new Error(`${case_.name}: expected content read`);
  const loaded = send({ kind: "content_loaded", key: read.key, path: read.path, bytes: encode(JSON.stringify(case_.screen)) });
@@ -145,7 +146,10 @@ const CHORD_VIEWPORT = { width: 466, height: 466, scale: 1, shape: "round", dens
 const THEME_VARIANTS = [{ suffix: "material-dark", theme: "themes/material-dark.yaml", viewport: undefined }, { suffix: "blueprint-dark-chord", theme: "themes/blueprint-dark.yaml", viewport: CHORD_VIEWPORT }, { suffix: "cyberpunk-dark-round", theme: "themes/cyberpunk-dark.yaml", viewport: ROUND_VIEWPORT }];
 /** Every kind in every dark theme (and on the round display), so per-component theming is compared natively, not only for machine kinds. */
 const KIND_ROUND_CASES: ParityCase[] = KIND_CASES.flatMap(case_ => THEME_VARIANTS.map(variant => ({ ...case_, screen: complete_only(case_.screen), name: `${case_.name}-${variant.suffix}`, description: `${case_.description} (${variant.suffix})`, theme: variant.theme, ...(variant.viewport ? { viewport: variant.viewport } : {}) })));
-const ALL_CASES = [...CASES, ...KIND_CASES, ...KIND_ROUND_CASES];
+/** Fractal round layout (rows flow around corner floats) at the shallowest and deepest packing, on a few row-heavy kinds. */
+const FRACTAL_KINDS = ["kind-card", "kind-listbox", "kind-alert", "kind-banner", "kind-chip"];
+const FRACTAL_CASES: ParityCase[] = KIND_CASES.filter(case_ => FRACTAL_KINDS.includes(case_.name)).flatMap(case_ => ([1, 4] as const).map(depth => ({ ...case_, screen: complete_only(case_.screen), name: `fractal-d${depth}-${case_.name}`, description: `${case_.description} (fractal round layout, depth ${depth})`, viewport: { ...CHORD_VIEWPORT, round_layout: { kind: "fractal", depth } } as Record<string, JsonValue> })));
+const ALL_CASES = [...CASES, ...KIND_CASES, ...KIND_ROUND_CASES, ...FRACTAL_CASES];
 const selected_cases = prefix ? ALL_CASES.filter(case_ => case_.name.startsWith(prefix)) : ALL_CASES;
 if (!check) mkdirSync(OUT, { recursive: true });
 let changed = 0;

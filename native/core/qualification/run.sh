@@ -17,7 +17,7 @@ if [[ "${SC_SANITIZE:-OFF}" == ON ]]; then
   flags+=(-fsanitize=address,undefined -fno-omit-frame-pointer)
 fi
 # The VM admits GCC directly; CMake is an optional embedding tool, not a test prerequisite.
-g++ "${flags[@]}" native/core/src/*.cpp native/core/qualification/conformance.cpp native/core/qualification/runtime_cases.cpp native/core/qualification/package_cases.cpp native/core/qualification/limits_cases.cpp native/core/qualification/component_cases.cpp native/core/qualification/trace.cpp native/core/qualification/change_trigger_cases.cpp native/core/qualification/adaptive_variant_cases.cpp native/core/qualification/prefetch_cases.cpp native/core/qualification/scene_cache_cases.cpp native/core/qualification/gesture_cases.cpp native/core/qualification/screen_customization_cases.cpp native/core/qualification/manifest_encode_cases.cpp -o "$build/sc_core_conformance"
+g++ "${flags[@]}" native/core/src/*.cpp native/core/qualification/conformance.cpp native/core/qualification/runtime_cases.cpp native/core/qualification/limits_cases.cpp native/core/qualification/component_cases.cpp native/core/qualification/trace.cpp native/core/qualification/change_trigger_cases.cpp native/core/qualification/adaptive_variant_cases.cpp native/core/qualification/prefetch_cases.cpp native/core/qualification/scene_cache_cases.cpp native/core/qualification/gesture_cases.cpp native/core/qualification/screen_customization_cases.cpp native/core/qualification/package_metadata_cases.cpp native/core/qualification/registry_binary_cases.cpp -o "$build/sc_core_conformance"
 cp "$build/sc_core_conformance" qualification-output/sc_core_conformance
 if qualification-output/sc_core_conformance "$root"; then
   echo 'Native shared-runtime tests passed'
@@ -27,6 +27,12 @@ fi
 g++ "${flags[@]}" native/core/src/*.cpp native/core/qualification/latency_probe.cpp -o "$build/sc_latency_probe"
 if "$build/sc_latency_probe"; then
   echo 'Native static idle ticks allocate zero times'
+else
+  status=$?
+fi
+g++ "${flags[@]}" -ffunction-sections -fdata-sections native/core/src/definition_cache.cpp native/core/qualification/cache_allocation_failure.cpp -Wl,--gc-sections -o "$build/sc_cache_allocation_failure"
+if "$build/sc_cache_allocation_failure"; then
+  echo 'Compiled screen cache survives injected allocation failures'
 else
   status=$?
 fi

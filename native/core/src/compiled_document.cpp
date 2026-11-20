@@ -1,4 +1,5 @@
 #include "compiled_document.hpp"
+#include "document_stream.hpp"
 #include <cstring>
 
 namespace smoothie_control::detail {
@@ -129,6 +130,21 @@ class Reader {
     }
 
     bool at_end() const { return position_ == bytes_.size(); }
+    std::size_t position() const { return position_; }
+    void seek(std::size_t position) { position_ = position; }
+    bool peek(std::uint8_t &out) const {
+        if (position_ >= bytes_.size())
+            return false;
+        out = bytes_[position_];
+        return true;
+    }
+    bool skip_text() {
+        std::uint64_t length;
+        if (!varint(length) || length > remaining())
+            return false;
+        position_ += std::size_t(length);
+        return true;
+    }
 
   private:
     const Bytes &bytes_;
@@ -300,6 +316,229 @@ std::optional<YamlDocument> decompile_document(const Bytes &bytes, const Limits 
         !read_locations(reader, path, document.locations) || !reader.at_end())
         return std::nullopt;
     return document;
+}
+
+std::optional<Bytes> seal_persistent_document(const Bytes &compiled, const std::string &identity,
+                                              const std::string &engine, std::size_t max_bytes) {
+    constexpr std::size_t hash_size = 64, overhead = 4 + 3 * hash_size;
+    const auto valid_hash = [](const std::string &value) {
+        return value.size() == hash_size && value.find_first_not_of("0123456789abcdef") == std::string::npos;
+    };
+    if (compiled.empty() || compiled.size() > max_bytes || !valid_hash(identity) || !valid_hash(engine))
+        return std::nullopt;
+    Bytes result;
+    if (compiled.size() > result.max_size() - overhead)
+        return std::nullopt;
+    result.reserve(overhead + compiled.size());
+    result.insert(result.end(), {'S', 'C', 'P', 1});
+    result.insert(result.end(), identity.begin(), identity.end());
+    result.insert(result.end(), engine.begin(), engine.end());
+    result.insert(result.end(), compiled.begin(), compiled.end());
+    const auto digest = sha256(result);
+    result.insert(result.end(), digest.begin(), digest.end());
+    return result;
+}
+
+std::optional<Bytes> open_persistent_document(const Bytes &envelope, const std::string &identity,
+                                              const std::string &engine, std::size_t max_bytes) {
+    constexpr std::size_t hash_size = 64, header_size = 4 + 2 * hash_size, overhead = header_size + hash_size;
+    const auto valid_hash = [](const std::string &value) {
+        return value.size() == hash_size && value.find_first_not_of("0123456789abcdef") == std::string::npos;
+    };
+    if (!valid_hash(identity) || !valid_hash(engine) || envelope.size() <= overhead ||
+        envelope.size() - overhead > max_bytes || envelope[0] != 'S' || envelope[1] != 'C' ||
+        envelope[2] != 'P' || envelope[3] != 1 ||
+        !std::equal(identity.begin(), identity.end(), envelope.begin() + 4) ||
+        !std::equal(engine.begin(), engine.end(), envelope.begin() + 4 + hash_size))
+        return std::nullopt;
+    const auto checksum = envelope.end() - std::ptrdiff_t(hash_size);
+    const Bytes content(envelope.begin(), checksum);
+    const auto digest = sha256(content);
+    if (!std::equal(digest.begin(), digest.end(), checksum))
+        return std::nullopt;
+    return Bytes(envelope.begin() + std::ptrdiff_t(header_size), checksum);
+}
+
+namespace {
+
+/** Walks one value without building it; the same bounds as read_value. */
+bool skip_value(Reader &reader, std::size_t depth_left) {
+    std::uint8_t tag;
+    if (!reader.byte(tag))
+        return false;
+    switch (tag) {
+    case tag_null:
+    case tag_false:
+    case tag_true:
+        return true;
+    case tag_number: {
+        double ignored;
+        return reader.number(ignored);
+    }
+    case tag_string:
+        return reader.skip_text();
+    case tag_array:
+    case tag_object: {
+        std::size_t count;
+        if (depth_left == 0 || !reader.count(tag == tag_array ? 1 : 2, count))
+            return false;
+        for (std::size_t index = 0; index < count; ++index)
+            if ((tag == tag_object && !reader.skip_text()) || !skip_value(reader, depth_left - 1))
+                return false;
+        return true;
+    }
+    default:
+        return false;
+    }
+}
+
+/** read_value, except that an object's members wanted by `spec` whose values are collections are skipped and marked. */
+bool read_piece(Reader &reader, std::size_t depth_left, const DeferSpec &spec, StreamPiece &out) {
+    out.deferred.clear();
+    out.self = {reader.position(), 0, 0, 0, 0, depth_left};
+    std::uint8_t tag;
+    if (!reader.peek(tag))
+        return false;
+    if (tag != tag_object)
+        return read_value(reader, out.value, depth_left);
+    reader.byte(tag);
+    std::size_t count;
+    if (depth_left == 0 || !reader.count(2, count))
+        return false;
+    JsonValue::Object members;
+    for (std::size_t index = 0; index < count; ++index) {
+        std::string key;
+        if (!reader.text(key) || (!members.empty() && !(members.rbegin()->first < key)))
+            return false;
+        std::uint8_t member_tag;
+        if (!reader.peek(member_tag))
+            return false;
+        JsonValue member;
+        if ((member_tag == tag_array || member_tag == tag_object) && spec.wants(key)) {
+            StreamMark mark{reader.position(), 0, 0, 0, 0, depth_left - 1};
+            if (!skip_value(reader, depth_left - 1))
+                return false;
+            mark.end = reader.position();
+            member = member_tag == tag_array ? JsonValue(JsonValue::Array{}) : JsonValue(JsonValue::Object{});
+            out.deferred.push_back({key, mark});
+        } else if (!read_value(reader, member, depth_left - 1)) {
+            return false;
+        }
+        members.emplace_hint(members.end(), std::move(key), std::move(member));
+    }
+    out.value = JsonValue(std::move(members));
+    return true;
+}
+
+class CompiledStream final : public DocumentStream {
+  public:
+    CompiledStream(const Bytes &bytes, std::size_t top, std::size_t depth) : bytes_(bytes), top_(top), depth_(depth) {}
+    bool top(const DeferSpec &spec, StreamPiece &out) override {
+        Reader reader(bytes_, top_);
+        return read_piece(reader, depth_, spec, out) && std::holds_alternative<JsonValue::Object>(out.value.data);
+    }
+    bool mapping(const StreamMark &mark, const DeferSpec &spec, StreamPiece &out) override {
+        Reader reader(bytes_, mark.at);
+        std::uint8_t tag;
+        return reader.peek(tag) && tag == tag_object && read_piece(reader, mark.depth, spec, out);
+    }
+    bool full(const StreamMark &mark, JsonValue &out) override {
+        Reader reader(bytes_, mark.at);
+        return read_value(reader, out, mark.depth);
+    }
+    bool begin_items(const StreamMark &mark, ItemCursor &cursor) override {
+        Reader reader(bytes_, mark.at);
+        std::uint8_t tag;
+        if (!reader.byte(tag) || tag != tag_array || mark.depth == 0 || !reader.count(1, cursor.count))
+            return false;
+        cursor.depth = mark.depth - 1;
+        cursor.pos = reader.position();
+        cursor.end = mark.end;
+        return true;
+    }
+    bool next_item(ItemCursor &cursor, const DeferSpec &spec, StreamPiece &out) override {
+        Reader reader(bytes_, cursor.pos);
+        if (cursor.pos >= cursor.end || !read_piece(reader, cursor.depth, spec, out))
+            return false;
+        cursor.pos = reader.position();
+        return cursor.pos <= cursor.end;
+    }
+    bool end_items(const ItemCursor &cursor) override { return cursor.pos == cursor.end; }
+
+  private:
+    const Bytes &bytes_;
+    std::size_t top_, depth_;
+};
+
+bool put_piece(Bytes &out, DocumentStream &stream, const StreamPiece &piece);
+
+bool put_deferred(Bytes &out, DocumentStream &stream, const StreamMark &mark, bool is_array) {
+    static const DeferSpec all{{}, true};
+    StreamPiece piece;
+    if (!is_array)
+        return stream.mapping(mark, all, piece) && put_piece(out, stream, piece);
+    ItemCursor cursor;
+    if (!stream.begin_items(mark, cursor))
+        return false;
+    out.push_back(tag_array);
+    put_varint(out, cursor.count);
+    for (std::size_t index = 0; index < cursor.count; ++index)
+        if (!stream.next_item(cursor, all, piece) || !put_piece(out, stream, piece))
+            return false;
+    return stream.end_items(cursor);
+}
+
+bool put_piece(Bytes &out, DocumentStream &stream, const StreamPiece &piece) {
+    const auto *members = std::get_if<JsonValue::Object>(&piece.value.data);
+    if (!members || piece.deferred.empty()) {
+        put_value(out, piece.value);
+        return true;
+    }
+    out.push_back(tag_object);
+    put_varint(out, members->size());
+    for (const auto &member : *members) {
+        put_text(out, member.first);
+        if (const StreamMark *mark = piece.find(member.first.c_str())) {
+            if (!put_deferred(out, stream, *mark, std::holds_alternative<JsonValue::Array>(member.second.data)))
+                return false;
+        } else {
+            put_value(out, member.second);
+        }
+    }
+    return true;
+}
+
+} // namespace
+
+std::unique_ptr<DocumentStream> compiled_stream(const Bytes &bytes, const Limits &limits) {
+    if (bytes.size() < sizeof magic + 1 || !std::equal(std::begin(magic), std::end(magic), bytes.begin()) ||
+        bytes[sizeof magic] != format_version)
+        return nullptr;
+    Reader reader(bytes, sizeof magic + 1);
+    std::string path;
+    std::map<std::string, SourceLocation> locations;
+    const std::size_t depth = limits.max_depth + 2; // as decompile_document
+    if (!reader.text(path))
+        return nullptr;
+    const std::size_t top = reader.position();
+    // The whole blob is checked up front, without building anything but older blobs' locations.
+    if (!skip_value(reader, depth) || !read_locations(reader, path, locations) || !reader.at_end())
+        return nullptr;
+    return std::make_unique<CompiledStream>(bytes, top, depth);
+}
+
+std::optional<Bytes> compile_stream(DocumentStream &stream) {
+    static const DeferSpec all{{}, true};
+    StreamPiece top;
+    if (!stream.top(all, top))
+        return std::nullopt;
+    Bytes out(std::begin(magic), std::end(magic));
+    out.push_back(format_version);
+    put_text(out, std::string());
+    if (!put_piece(out, stream, top))
+        return std::nullopt;
+    put_varint(out, 0);
+    return out;
 }
 
 } // namespace smoothie_control::detail

@@ -1,9 +1,7 @@
 #include "internal.hpp"
 #include "gesture_context.hpp"
 #include <smoothie_control/press_recognizer.hpp>
-#include <iomanip>
-#include <locale>
-#include <sstream>
+#include <cstdio>
 namespace smoothie_control {
 namespace {
 using namespace detail;
@@ -16,7 +14,7 @@ std::string preference_json(const JsonValue& value){
   const char* hex="0123456789abcdef";std::string out="\"";
   for(unsigned char c:*text){if(c=='"'||c=='\\'){out+='\\';out+=char(c);}else if(c<32){out+="\\u00";out+=hex[c>>4];out+=hex[c&15];}else out+=char(c);}return out+'"';
  }
- if(const auto number=std::get_if<double>(&value.data)){std::ostringstream out;out.imbue(std::locale::classic());out<<std::setprecision(17)<<*number;return out.str();}
+ if(const auto number=std::get_if<double>(&value.data)){char out[32];std::snprintf(out,sizeof out,"%.17g",*number);return out;}
  if(const auto values=std::get_if<JsonValue::Array>(&value.data)){std::string out="[";for(const auto& item:*values){if(out.size()>1)out+=',';out+=preference_json(item);}return out+']';}
  if(const auto fields=std::get_if<JsonValue::Object>(&value.data)){std::string out="{";for(const auto& field:*fields){if(out.size()>1)out+=',';out+=preference_json(JsonValue(field.first))+':'+preference_json(field.second);}return out+'}';}
  return "null";

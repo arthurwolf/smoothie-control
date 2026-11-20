@@ -1,5 +1,8 @@
+#include <iomanip>
+#include <sstream>
 #include "internal.hpp"
 #include "components.hpp"
+#include "registry_json.hpp"
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -92,7 +95,8 @@ int run_trigger_component_trace(const std::string& root){
  const auto fixture=required(parse_json_text(text));const auto& envelope=*object(fixture);
  struct Registry:ComponentRegistry {
   std::map<std::string,std::string> definitions;
-  std::string_view find_json(std::string_view kind)const override{auto found=definitions.find(std::string(kind));return found==definitions.end()?std::string_view():std::string_view(found->second);}
+  bool contains(std::string_view kind)const override{return definitions.count(std::string(kind))>0;}
+  ComponentLookup lookup(std::string_view kind)const override{auto found=definitions.find(std::string(kind));return found==definitions.end()?ComponentLookup{}:component_from_json_text(kind,found->second);}
   std::size_t count()const override{return definitions.size();}
  } registry;
  for(const auto& entry:*object(*field(envelope,"registry"))){std::ostringstream encoded;json(encoded,entry.second);registry.definitions.emplace(entry.first,encoded.str());}

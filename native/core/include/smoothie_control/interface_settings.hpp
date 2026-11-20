@@ -3,6 +3,10 @@
 #include <algorithm>
 namespace smoothie_control {
 inline constexpr const char* interface_selector_path="shared/device-v1/responsive/interfaces.yaml";
+/** Human-readable SD installation metadata (`<folder>/interface.yaml`), independent of package admission. */
+struct InterfaceMetadata {std::string schema_version="0.1",id,title,description;};
+/** Decode bounded, inert metadata; `folder` must match the authored id. Failures use code interface_metadata_invalid. */
+Result<InterfaceMetadata> decode_interface_metadata(const Bytes& bytes,const std::string& folder,const Limits& limits);
 // Supported installation contract: a direct, unguarded button activation in
 // every Settings geometry. Timers, lifecycle actions and hidden subtrees cannot
 // satisfy an operator's persistent escape route to the interface selector.

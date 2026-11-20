@@ -1,5 +1,5 @@
 // Qualification of the idle-time preparation surface of the core:
-//   * navigation_graph.hpp  - which screens a screen can reach, and package reference validation
+//   * navigation_graph.hpp  - which screens a screen can reach
 //   * definition_cache.hpp  - decode-once memo of screens
 //   * ScreenPreparation     - how the firmware primes the memo before the user navigates
 //
@@ -103,77 +103,6 @@ void walker_visits_nested_actions_after_their_parent() {
     auto timer = std::find(kinds.begin(), kinds.end(), Action::Kind::start_timer);
     check(timer != kinds.end() && std::next(timer) != kinds.end() && *std::next(timer) == Action::Kind::navigate,
           "Timer then-action not visited right after its parent");
-}
-
-// ---------------------------------------------------------------- package validation
-
-/** Drives a PackageCoordinator over an in-memory package of screen documents. */
-class PackageHarness {
-  public:
-    PackageHarness(const std::vector<std::pair<std::string, std::string>> &screens, const std::string &entry) {
-        std::string files;
-        for (const auto &screen : screens) {
-            Bytes bytes = encode(screen.second);
-            documents_[screen.first] = bytes;
-            files += std::string(files.empty() ? "" : ",") + R"({"path":")" + screen.first + R"(","byte_length":)" +
-                     std::to_string(bytes.size()) + R"(,"sha256":")" + sha256(bytes) + R"(","media_type":"application/yaml"})";
-        }
-        manifest_ = encode(R"({"schema_version":"0.1","package_id":"walk","package_version":"1","entry_screen":")" + entry +
-                           R"(","files":[)" + files + "]}");
-        PackageConfig config;
-        coordinator_ = require(create_package_coordinator(config));
-    }
-
-    /** Result of validating every listed document; success means the coordinator reached the publish step. */
-    Result<void> validate() {
-        auto effects = require(coordinator_->dispatch(PackageEvent{++now_, PackageBegin{key_, "revision-1", {}, manifest_}}));
-        Result<void> outcome = Result<void>::failure(sc_error("no_decision", "Coordinator reached neither publish nor completion"));
-        for (const auto &effect : effects) {
-            const auto *inspect = std::get_if<InspectFile>(&effect);
-            if (!inspect)
-                continue;
-            const Bytes &bytes = documents_.at(inspect->path);
-            auto replies = require(coordinator_->dispatch(
-                PackageEvent{++now_, FileInspected{key_, inspect->path, bytes.size(), sha256(bytes), bytes}}));
-            for (const auto &reply : replies) {
-                if (std::get_if<Publish>(&reply))
-                    outcome = Result<void>::success();
-                else if (const auto *completed = std::get_if<ActivationCompleted>(&reply))
-                    outcome = completed->result.ok ? Result<void>::success() : Result<void>::failure(completed->result.error);
-            }
-        }
-        return outcome;
-    }
-
-  private:
-    std::unique_ptr<PackageCoordinator> coordinator_;
-    std::map<std::string, Bytes> documents_;
-    Bytes manifest_;
-    RequestKey key_{1, 1};
-    std::uint64_t now_ = 0;
-};
-
-/** A screen whose only reference to `target` is a navigate action inside a start_timer `then` list. */
-std::string screen_with_timer_to(const std::string &id, const std::string &target) {
-    return R"({"schema_version":"0.1","id":")" + id + R"(","root":{"id":"root","kind":"container","children":[)" +
-           R"({"id":"go","kind":"button","text":"Go","events":{"activate":[{"kind":"start_timer","key":"later","delay_ms":100,)" +
-           R"("then":[{"kind":"navigate","target":")" + target + R"("}]}]}}]}})";
-}
-
-void package_rejects_missing_target_named_only_inside_a_timer() {
-    PackageHarness package({{"home.yaml", screen_with_button_to("home", "next.yaml")},
-                            {"next.yaml", screen_with_timer_to("next", "ghost.yaml")}},
-                           "home.yaml");
-    auto outcome = package.validate();
-    check(!outcome.ok && outcome.error.code == "missing_file", "Unlisted timer-nested navigation target accepted");
-}
-
-void package_accepts_timer_nested_target_that_is_listed() {
-    PackageHarness package({{"home.yaml", screen_with_button_to("home", "next.yaml")},
-                            {"next.yaml", screen_with_timer_to("next", "home.yaml")}},
-                           "home.yaml");
-    auto outcome = package.validate();
-    check(outcome.ok, "Listed timer-nested navigation target rejected");
 }
 
 } // namespace
@@ -345,6 +274,54 @@ void damaged_compiled_documents_are_rejected() {
         }
 }
 
+void persistent_document_envelope_rejects_damage_and_stale_identity() {
+    const auto document = parsed_document(kCompiledSample);
+    const Bytes compiled = *compile_document(document.value, document.locations);
+    const std::string identity(64, 'a'), engine(64, 'b');
+    const auto envelope = seal_persistent_document(compiled, identity, engine, compiled.size());
+    check(envelope.has_value(), "A valid bounded compiled document could not be sealed");
+    const auto restored = open_persistent_document(*envelope, identity, engine, compiled.size());
+    check(restored.has_value() && *restored == compiled, "A valid persistent document did not round-trip");
+    check(!open_persistent_document(*envelope, std::string(64, 'c'), engine, compiled.size()), "Changed source identity was accepted");
+    check(!open_persistent_document(*envelope, identity, std::string(64, 'c'), compiled.size()), "Changed engine identity was accepted");
+    check(!open_persistent_document(*envelope, identity, engine, compiled.size() - 1), "Oversized document was accepted");
+    check(!seal_persistent_document(compiled, identity, engine, compiled.size() - 1), "Oversized document was sealed");
+    check(!seal_persistent_document(compiled, "bad", engine, compiled.size()), "Malformed identity was accepted");
+    for (std::size_t length = 0; length < envelope->size(); ++length)
+        check(!open_persistent_document(Bytes(envelope->begin(), envelope->begin() + std::ptrdiff_t(length)), identity, engine, compiled.size()),
+              "A truncated persistent document was accepted");
+    for (std::size_t index = 0; index < envelope->size(); ++index) {
+        Bytes damaged = *envelope;
+        damaged[index] ^= 0x01;
+        check(!open_persistent_document(damaged, identity, engine, compiled.size()), "A damaged persistent document was accepted");
+    }
+    Bytes trailing = *envelope;
+    trailing.push_back(0);
+    check(!open_persistent_document(trailing, identity, engine, compiled.size()), "Trailing data was accepted");
+}
+
+void persistent_cache_roundtrip_requires_exact_key_and_engine() {
+    const auto bytes = encode(screen_with_button_to("home", "next.yaml"));
+    const DefinitionKey key{"revision", "home.yaml", sha256(bytes)};
+    const std::string engine(64, 'a');
+    DefinitionCache source;
+    check(load_screen(&source, key.interface_id, key.path, bytes, Limits{}, nullptr).ok, "Source screen did not decode");
+    const auto envelope = source.export_persistent(key, engine);
+    check(envelope.has_value(), "Compiled screen was not exported");
+    DefinitionCache restored;
+    check(!restored.import_persistent({"other", key.path, key.sha256}, engine, *envelope), "Changed revision accepted");
+    check(!restored.import_persistent({key.interface_id, "other.yaml", key.sha256}, engine, *envelope), "Changed path accepted");
+    check(!restored.import_persistent({key.interface_id, key.path, std::string(64, 'b')}, engine, *envelope), "Changed source accepted");
+    check(!restored.import_persistent(key, std::string(64, 'b'), *envelope), "Changed engine accepted");
+    check(restored.import_persistent(key, engine, *envelope), "Matching envelope rejected");
+    check(restored.import_persistent(key, engine, *envelope), "Repeated matching envelope was not reusable");
+    check(!restored.import_persistent(key, std::string(64, 'b'), *envelope), "Changed engine accepted after import");
+    check(load_screen(&restored, key.interface_id, key.path, bytes, Limits{}, nullptr).ok, "Restored screen failed validation");
+    check(restored.stats().compiled_hits == 1, "Restored screen did not use compiled tier");
+    DefinitionCache disabled({0, 0, 0});
+    check(!disabled.import_persistent(key, engine, *envelope), "Disabled cache accepted an envelope");
+}
+
 void compiled_document_respects_the_depth_limit() {
     std::string nested;
     for (int level = 0; level < 12; ++level)
@@ -373,7 +350,8 @@ void evicted_definition_is_restored_from_its_compiled_form() {
     check(cache.stats().compiled_hits == 1, "The evicted screen was parsed instead of restored");
     auto fresh = require(load_screen(nullptr, "r1", "one.yaml", first, Limits{}, nullptr, &reused));
     check(screen_json(*restored) == screen_json(*fresh), "A restored definition differs from a fresh decode");
-    check(same_locations(restored->source_locations, fresh->source_locations), "A restored definition lost its source locations");
+    // Decoded definitions keep no source locations (an error is located by re-reading the source); restored ones neither.
+    check(restored->source_locations.empty() && fresh->source_locations.empty(), "A decoded definition kept source locations");
 }
 
 void compiled_tier_is_not_used_for_changed_bytes() {
@@ -396,6 +374,16 @@ void invalid_screen_fails_alike_with_and_without_a_compiled_form() {
               cached.error.source_column == plain.error.source_column && cached.error.message == plain.error.message,
           "Errors differ with and without the cache");
     check(cache.stats().compiled_entries == 0, "An invalid screen left a compiled form");
+}
+
+void invalid_compiled_screen_falls_back_to_source() {
+    const Bytes source = encode(screen_with_button_to("one", "two.yaml"));
+    const auto bad = parsed_document("schema_version: \"0.1\"\nid: bad\nroot:\n  id: root\n  kind: no_such_kind\n", "one.yaml");
+    DefinitionCache cache(DefinitionCacheLimits{1, 1 << 20, 1 << 20});
+    cache.insert_compiled(key_for("r1", "one.yaml", sha256(source)), *compile_document(bad.value, bad.locations));
+    auto actual = require(load_screen(&cache, "r1", "one.yaml", source, Limits{}, nullptr));
+    auto expected = require(load_screen(nullptr, "r1", "one.yaml", source, Limits{}, nullptr));
+    check(screen_json(*actual) == screen_json(*expected), "Invalid compiled screen did not fall back to the source");
 }
 
 void compiled_tier_honours_its_byte_budget() {
@@ -439,11 +427,11 @@ void retaining_a_revision_drops_its_compiled_forms() {
 /** A runtime plus the helpers every case needs. */
 class RuntimeHarness {
   public:
-    explicit RuntimeHarness(const std::string &root, DefinitionCacheLimits cache_limits = {}) {
+    explicit RuntimeHarness(const std::string &root, DefinitionCacheLimits cache_limits = {}, double width = 320, double height = 240) {
         RuntimeConfig config;
         config.measurement_port = &port_;
-        config.viewport.width = 320;
-        config.viewport.height = 240;
+        config.viewport.width = width;
+        config.viewport.height = height;
         config.theme = require(decode_theme(encode(file_text(root + "/themes/light.yaml")), config.limits));
         config.definition_cache = cache_limits;
         runtime = require(create_runtime(config));
@@ -468,6 +456,23 @@ class RuntimeHarness {
     FixedWidthPort port_;
     std::uint64_t now_ = 0;
 };
+
+void persistent_screen_can_be_imported_before_start(const std::string &root) {
+    const std::string document = screen_with_button_to("home", "next.yaml");
+    const Bytes bytes = encode(document);
+    const std::string engine(64, 'c');
+    RuntimeHarness source(root);
+    source.load(document, "home.yaml");
+    auto envelope = source.runtime->export_persistent_screen("revision-1", "home.yaml", bytes, engine);
+    check(envelope.has_value(), "Started runtime did not export compiled screen");
+    RuntimeHarness restored(root);
+    check(!restored.runtime->import_persistent_screen("revision-1", "../home.yaml", bytes, engine, *envelope), "Unsafe path accepted");
+    check(!restored.runtime->import_persistent_screen("revision-1", "home.yaml", encode(document + " "), engine, *envelope), "Changed source accepted");
+    check(restored.runtime->import_persistent_screen("revision-1", "home.yaml", bytes, engine, *envelope), "Pre-start import failed");
+    restored.load(document, "home.yaml");
+    check(restored.runtime->definition_cache_stats().compiled_hits == 1, "Initial screen did not use the imported compiled form");
+    check(restored.runtime->get_snapshot().screen_id == std::optional<std::string>{"home"}, "Imported screen changed behavior");
+}
 
 void screen_loaded_twice_with_equal_bytes_is_decoded_once(const std::string &root) {
     RuntimeHarness harness(root);
@@ -531,6 +536,22 @@ void cache_does_not_change_observable_behaviour(const std::string &root) {
     check(cached == uncached, "Decode cache changed the rendered result");
 }
 
+void narrow_demo_home_buttons_remain_readable(const std::string &root) {
+    RuntimeHarness harness(root, {}, 172, 640);
+    auto effects = harness.load(file_text(root + "/demos/3d-printer/home.yaml"), "home.yaml");
+    const auto *render = find_effect<Render>(effects);
+    check(render != nullptr, "Narrow demo home did not render");
+    for (const auto *label : {"Print", "Prepare", "Tune", "Settings"}) {
+        const auto node = std::find_if(render->frame.nodes.begin(), render->frame.nodes.end(), [&](const RenderNode &item) {
+            return item.kind == PrimitiveKind::button && item.text && *item.text == label;
+        });
+        check(node != render->frame.nodes.end(), std::string("Missing home action ") + label);
+        check(node->bounds.width >= 120, std::string("Home action too narrow for icon and label: ") + label);
+        check(node->clip.width >= node->bounds.width && node->clip.height >= node->bounds.height,
+              std::string("Home action clipped: ") + label);
+    }
+}
+
 } // namespace
 
 int run_prefetch_cases(const std::string &root) {
@@ -545,10 +566,9 @@ int run_prefetch_cases(const std::string &root) {
         }
     };
     test("reachable targets cover every action source", reachable_targets_cover_every_action_source);
+    test("narrow demo home buttons remain readable", [&] { narrow_demo_home_buttons_remain_readable(root); });
     test("leaf screen has no reachable targets", reachable_targets_of_a_leaf_screen_is_empty);
     test("walker visits nested actions after their parent", walker_visits_nested_actions_after_their_parent);
-    test("package rejects missing timer-nested target", package_rejects_missing_target_named_only_inside_a_timer);
-    test("package accepts listed timer-nested target", package_accepts_timer_nested_target_that_is_listed);
     test("cache reuses equal bytes and re-decodes changed bytes", cache_reuses_equal_bytes_and_decodes_changed_bytes_again);
     test("null cache always decodes", cache_without_a_cache_always_decodes);
     test("cache evicts least recently used", cache_evicts_least_recently_used_by_entry_count);
@@ -559,13 +579,17 @@ int run_prefetch_cases(const std::string &root) {
     test("compiled document keeps exact numbers", compiled_document_keeps_exact_numbers);
     test("compiled document refuses locations of several files", compiled_document_refuses_locations_of_several_files);
     test("damaged compiled documents are rejected", damaged_compiled_documents_are_rejected);
+    test("persistent document envelope rejects damage and stale identity", persistent_document_envelope_rejects_damage_and_stale_identity);
+    test("persistent cache requires exact key and engine", persistent_cache_roundtrip_requires_exact_key_and_engine);
     test("compiled document respects the depth limit", compiled_document_respects_the_depth_limit);
     test("evicted definition restores from its compiled form", evicted_definition_is_restored_from_its_compiled_form);
     test("compiled tier ignores changed bytes", compiled_tier_is_not_used_for_changed_bytes);
     test("invalid screen fails alike with a compiled tier", invalid_screen_fails_alike_with_and_without_a_compiled_form);
+    test("invalid compiled screen falls back to source", invalid_compiled_screen_falls_back_to_source);
     test("compiled tier honours its byte budget", compiled_tier_honours_its_byte_budget);
     test("disabled compiled tier stores nothing", disabled_compiled_tier_stores_nothing);
     test("retain_revision drops compiled forms", retaining_a_revision_drops_its_compiled_forms);
+    test("persistent screen import before start", [&] { persistent_screen_can_be_imported_before_start(root); });
     test("equal bytes decode once across loads", [&] { screen_loaded_twice_with_equal_bytes_is_decoded_once(root); });
     test("prepared screen hits on navigation", [&] { prepared_screen_is_a_cache_hit_when_the_user_navigates(root); });
     test("invalid bytes are not prepared", [&] { preparing_invalid_bytes_fails_and_caches_nothing(root); });

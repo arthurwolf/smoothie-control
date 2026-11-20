@@ -27,7 +27,7 @@ bool same_theme_tokens(const ThemeTokens& a,const ThemeTokens& b){
   return same_theme_map(x,y,[](const ThemePartStyle& left,const ThemePartStyle& right){return same_part_style(left,right)&&same_theme_map(left.variants,right.variants,same_part_style);});
  });
 }
-bool same_viewport(const Viewport& a,const Viewport& b){return a.width==b.width&&a.height==b.height&&a.scale==b.scale&&a.shape==b.shape&&a.round_layout==b.round_layout&&a.density==b.density&&a.orientation==b.orientation&&a.safe_insets.top==b.safe_insets.top&&a.safe_insets.right==b.safe_insets.right&&a.safe_insets.bottom==b.safe_insets.bottom&&a.safe_insets.left==b.safe_insets.left;}
+bool same_viewport(const Viewport& a,const Viewport& b){return a.width==b.width&&a.height==b.height&&a.scale==b.scale&&a.shape==b.shape&&a.round_layout==b.round_layout&&(a.round_layout!=Viewport::RoundLayout::fractal||a.round_depth==b.round_depth)&&a.density==b.density&&a.orientation==b.orientation&&a.safe_insets.top==b.safe_insets.top&&a.safe_insets.right==b.safe_insets.right&&a.safe_insets.bottom==b.safe_insets.bottom&&a.safe_insets.left==b.safe_insets.left;}
 namespace {
 bool same_rect(const Rect& a,const Rect& b){return a.x==b.x&&a.y==b.y&&a.width==b.width&&a.height==b.height;}
 bool same_node(const RenderNode& a,const RenderNode& b){
@@ -37,7 +37,7 @@ bool same_node(const RenderNode& a,const RenderNode& b){
  const auto& i=a.interaction;const auto& j=b.interaction;
  if(i.enabled!=j.enabled||i.unknown!=j.unknown||i.focused!=j.focused||i.pressed!=j.pressed||i.busy!=j.busy||i.disabled_reason!=j.disabled_reason||i.error_reason!=j.error_reason)return false;
  if(a.a11y.label!=b.a11y.label||a.a11y.description!=b.a11y.description||a.a11y.disabled_reason!=b.a11y.disabled_reason||a.a11y.role!=b.a11y.role||a.interactive!=b.interactive||a.decoration!=b.decoration||a.content_inset_right!=b.content_inset_right||bool(a.asset)!=bool(b.asset))return false;
- if(a.asset&&(a.asset->path!=b.asset->path||a.asset->package_revision!=b.asset->package_revision))return false;
+ if(a.asset&&(a.asset->path!=b.asset->path||a.asset->interface_id!=b.asset->interface_id))return false;
  if(a.list_items.size()!=b.list_items.size()||a.draw.size()!=b.draw.size())return false;
  for(std::size_t k=0;k<a.list_items.size();k++){const auto& c=a.list_items[k];const auto& d=b.list_items[k];if(c.key!=d.key||c.text!=d.text||c.value!=d.value)return false;}
  for(std::size_t k=0;k<a.draw.size();k++){const auto& c=a.draw[k];const auto& d=b.draw[k];if(c.kind!=d.kind||c.x!=d.x||c.y!=d.y||c.width!=d.width||c.height!=d.height||c.radius!=d.radius||c.start_angle!=d.start_angle||c.end_angle!=d.end_angle||c.color!=d.color||c.text!=d.text||c.text_role!=d.text_role||c.asset!=d.asset||c.thickness!=d.thickness||c.rx!=d.rx||c.ry!=d.ry||c.closed!=d.closed||c.has_angles!=d.has_angles||c.anchor!=d.anchor||c.baseline!=d.baseline||c.from!=d.from||c.to!=d.to||c.direction!=d.direction||c.points.size()!=d.points.size())return false;for(std::size_t n=0;n<c.points.size();n++)if(c.points[n].x!=d.points[n].x||c.points[n].y!=d.points[n].y)return false;}

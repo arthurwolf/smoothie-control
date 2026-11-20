@@ -1,5 +1,8 @@
+#include <iomanip>
+#include <sstream>
 #include "internal.hpp"
 #include "components.hpp"
+#include "registry_json.hpp"
 #include <cstdio>
 #include <algorithm>
 #include <filesystem>
@@ -76,7 +79,7 @@ JsonValue node_json(const RenderNode& n){
  Object o;o["id"]=n.id;o["kind"]=std::string(kind_name(n.kind));o["bounds"]=rect_json(n.bounds);o["clip"]=rect_json(n.clip);
  Object style;auto s=[&](const char* key,const std::optional<std::string>& v){if(v)style[key]=*v;};auto d=[&](const char* key,const std::optional<double>& v){if(v)style[key]=*v;};
  s("foreground",n.style.foreground);s("background",n.style.background);s("border_color",n.style.border_color);s("text_role",n.style.text_role);d("border_width",n.style.border_width);d("radius",n.style.radius);d("opacity",n.style.opacity);o["style"]=style;
- if(n.text)o["text"]=*n.text;if(n.value)o["value"]=*n.value;if(n.asset)o["asset"]=Object{{"package_revision",n.asset->package_revision},{"path",n.asset->path}};
+ if(n.text)o["text"]=*n.text;if(n.value)o["value"]=*n.value;if(n.asset)o["asset"]=Object{{"interface_id",n.asset->interface_id},{"path",n.asset->path}};
  if(n.text_wrap)o["text_wrap"]=*n.text_wrap;if(n.text_max_lines)o["text_max_lines"]=double(*n.text_max_lines);if(n.text_overflow)o["text_overflow"]=*n.text_overflow;if(n.text_align)o["text_align"]=*n.text_align;
  if(!n.draw.empty()||n.kind==PrimitiveKind::canvas||n.kind==PrimitiveKind::svg){Array draw;for(const auto& p:n.draw)draw.push_back(draw_json(p));o["draw"]=draw;}
  Object interaction{{"enabled",n.interaction.enabled},{"unknown",n.interaction.unknown},{"focused",n.interaction.focused},{"pressed",n.interaction.pressed},{"busy",n.interaction.busy}};
@@ -90,7 +93,7 @@ JsonValue node_json(const RenderNode& n){
  if(n.decoration)o["decoration"]=true;
  if(n.content_inset_right>0)o["content_inset_right"]=n.content_inset_right;
  return o;}
-JsonValue viewport_json(const Viewport& v){Object output{{"width",v.width},{"height",v.height},{"scale",v.scale},{"shape",std::string(v.shape==Viewport::Shape::round?"round":"rect")},{"density",v.density},{"orientation",std::string(v.orientation==Viewport::Orientation::landscape?"landscape":"portrait")},{"safe_insets",Object{{"top",v.safe_insets.top},{"right",v.safe_insets.right},{"bottom",v.safe_insets.bottom},{"left",v.safe_insets.left}}}};if(v.round_layout==Viewport::RoundLayout::safe_square)output["round_layout"]=Object{{"kind",std::string("safe_square")}};return output;}
+JsonValue viewport_json(const Viewport& v){Object output{{"width",v.width},{"height",v.height},{"scale",v.scale},{"shape",std::string(v.shape==Viewport::Shape::round?"round":"rect")},{"density",v.density},{"orientation",std::string(v.orientation==Viewport::Orientation::landscape?"landscape":"portrait")},{"safe_insets",Object{{"top",v.safe_insets.top},{"right",v.safe_insets.right},{"bottom",v.safe_insets.bottom},{"left",v.safe_insets.left}}}};if(v.round_layout==Viewport::RoundLayout::safe_square)output["round_layout"]=Object{{"kind",std::string("safe_square")}};if(v.round_layout==Viewport::RoundLayout::fractal)output["round_layout"]=Object{{"kind",std::string("fractal")},{"depth",double(v.round_depth)}};return output;}
 JsonValue frame_json(const RenderFrame& f){
  Array nodes;for(const auto& n:f.nodes)nodes.push_back(node_json(n));Array dirty;for(const auto& r:f.dirty_regions)dirty.push_back(rect_json(r));
  Object o{{"revision",double(f.revision)},{"viewport",viewport_json(f.viewport)},{"nodes",nodes},{"dirty_regions",dirty}};
@@ -106,7 +109,7 @@ bool is_projected(const CoreEffect& effect){return std::holds_alternative<Diagno
 Viewport viewport_of(const Object& o){
  Viewport v;v.width=number_of(need(o,"width"));v.height=number_of(need(o,"height"));v.scale=number_or(o,"scale",1);v.density=number_or(o,"density",1);
  v.shape=text_of(need(o,"shape"))=="round"?Viewport::Shape::round:Viewport::Shape::rect;v.orientation=text_of(need(o,"orientation"))=="portrait"?Viewport::Orientation::portrait:Viewport::Orientation::landscape;
- if(auto round=find(o,"round_layout")){const auto& mode=as_object(*round,"round_layout");if(text_of(need(mode,"kind"))=="safe_square")v.round_layout=Viewport::RoundLayout::safe_square;}
+ if(auto round=find(o,"round_layout")){const auto& mode=as_object(*round,"round_layout");const auto kind=text_of(need(mode,"kind"));if(kind=="safe_square")v.round_layout=Viewport::RoundLayout::safe_square;if(kind=="fractal"){v.round_layout=Viewport::RoundLayout::fractal;v.round_depth=std::uint8_t(number_of(need(mode,"depth")));}}
  const auto& insets=as_object(need(o,"safe_insets"),"safe_insets");v.safe_insets={number_or(insets,"top",0),number_or(insets,"right",0),number_or(insets,"bottom",0),number_or(insets,"left",0)};return v;}
 InputEvent event_of(const JsonValue& value){
  const auto& o=as_object(value,"event");InputEvent e;const std::string kind=text_of(need(o,"kind"));
@@ -216,7 +219,8 @@ std::string run_error_fixture(const Object& fixture,const Limits& limits){
 // ---- Wave 6 expander additions against a synthetic registry (mirrors packages/core/src/test/076-wave6-expander.test.ts) ----
 struct MapRegistry:ComponentRegistry{
  std::map<std::string,std::string> kinds;
- std::string_view find_json(std::string_view kind)const override{auto it=kinds.find(std::string(kind));return it==kinds.end()?std::string_view():std::string_view(it->second);}
+ bool contains(std::string_view kind)const override{return kinds.count(std::string(kind))>0;}
+ ComponentLookup lookup(std::string_view kind)const override{auto it=kinds.find(std::string(kind));return it==kinds.end()?ComponentLookup{}:component_from_json_text(kind,it->second);}
  std::size_t count()const override{return kinds.size();}};
 MapRegistry wave6_registry(){
  MapRegistry r;

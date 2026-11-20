@@ -1,9 +1,9 @@
-set(SC_CORE_SOURCES src/content.cpp src/content_decode.cpp src/content_encode.cpp src/manifest_encode.cpp src/typed_validation.cpp src/bindings.cpp src/binding_functions.cpp src/formatting.cpp src/layout.cpp src/decorations.cpp src/invalidation.cpp src/scene_cache.cpp src/input.cpp src/gesture_configuration.cpp src/screen_customization.cpp src/runtime.cpp src/change_triggers.cpp src/packages.cpp src/navigation_graph.cpp src/definition_cache.cpp src/compiled_document.cpp src/theme.cpp src/sha256.cpp src/draw_geometry.cpp src/draw_decoder.cpp src/draw_eval.cpp src/svg_parser.cpp src/part_style.cpp src/components.cpp src/template.cpp src/json_text.cpp src/generated_registry.cpp)
+set(SC_CORE_SOURCES src/content.cpp src/content_decode.cpp src/content_encode.cpp src/typed_validation.cpp src/bindings.cpp src/binding_functions.cpp src/formatting.cpp src/layout.cpp src/decorations.cpp src/invalidation.cpp src/scene_cache.cpp src/input.cpp src/gesture_configuration.cpp src/screen_customization.cpp src/runtime.cpp src/change_triggers.cpp src/navigation_graph.cpp src/definition_cache.cpp src/compiled_document.cpp src/theme.cpp src/sha256.cpp src/draw_geometry.cpp src/draw_decoder.cpp src/draw_eval.cpp src/svg_parser.cpp src/part_style.cpp src/components.cpp src/template.cpp src/json_text.cpp src/generated_registry.cpp src/registry_binary.cpp src/registry_json.cpp src/interface_metadata.cpp)
 if(COMMAND idf_component_register)
   idf_component_register(SRCS ${SC_CORE_SOURCES} INCLUDE_DIRS "include" PRIV_INCLUDE_DIRS "src" REQUIRES sc_contracts)
   target_compile_features(${COMPONENT_LIB} PUBLIC cxx_std_17)
   # Drawing and expression math must match the TypeScript runtime bit for bit: no fused multiply-add.
-  target_compile_options(${COMPONENT_LIB} PRIVATE -ffp-contract=off)
+  target_compile_options(${COMPONENT_LIB} PRIVATE -ffp-contract=off -fstack-usage)
 else()
   add_library(sc_core ${SC_CORE_SOURCES})
   target_include_directories(sc_core PUBLIC include PRIVATE src)

@@ -6,7 +6,7 @@ I32 request(wasm_exec_env_t environment,U32 ptr,U32 length){
  auto* i=owner(environment);if(!i||i->stop_requested)return -8;if(!i->accept_imports)return -6;
  auto bytes=copy_guest(i->instance,ptr,length,i->limits.json_bytes);if(!bytes.ok)return abi_status(bytes.error);auto decoded=decode_request(bytes.value,i->limits);if(!decoded.ok)return abi_status(decoded.error);
  // Syntax and canonical screen checks happen before an ID is locally accepted.
- Scope scope;scope.session_id=i->session_id;scope.plugin_id="guest";scope.package_id="pinned";scope.package_revision="pinned";
+ Scope scope;scope.session_id=i->session_id;scope.plugin_id="guest";scope.package_id="pinned";scope.interface_id="pinned";
  auto routed=route_operation(decoded.value,{i->session_id,1},scope,i->limits);
  if(!routed.ok&&decoded.value.operation!="dialog.close")return abi_status(routed.error);
  if(decoded.value.operation=="dialog.close"&&(!fields(decoded.value.payload,{"dialog_id","result"},{"dialog_id"})||!text(field(decoded.value.payload,"dialog_id"))))return -1;

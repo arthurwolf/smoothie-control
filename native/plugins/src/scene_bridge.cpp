@@ -84,13 +84,13 @@ Result<Route> route_operation(const GuestRequest& request,RequestKey key,const S
   if(!fields(p,{"asset","tone"},{})||bool(field(p,"asset"))==bool(field(p,"tone")))return invalid("Exactly one sound source required");
   PluginSoundRequest sound;
   sound.key=key;
-  if(auto asset=text(field(p,"asset"))){if(!path(*asset))return invalid("Sound path");sound.asset=AssetReference{scope.package_revision,*asset};}else{auto t=field(p,"tone");if(!t||!fields(*t,{"frequency_hz","duration_ms"},{"frequency_hz","duration_ms"}))return invalid("Tone fields");auto frequency=number(field(*t,"frequency_hz")),duration=number(field(*t,"duration_ms"));if(!frequency||!duration||*frequency<20||*frequency>20000||*duration<1||*duration>10000)return invalid("Tone range");sound.tone=Tone{*frequency,*duration};}out.effects.emplace_back(sound);
+  if(auto asset=text(field(p,"asset"))){if(!path(*asset))return invalid("Sound path");sound.asset=AssetReference{scope.interface_id,*asset};}else{auto t=field(p,"tone");if(!t||!fields(*t,{"frequency_hz","duration_ms"},{"frequency_hz","duration_ms"}))return invalid("Tone fields");auto frequency=number(field(*t,"frequency_hz")),duration=number(field(*t,"duration_ms"));if(!frequency||!duration||*frequency<20||*frequency>20000||*duration<1||*duration>10000)return invalid("Tone range");sound.tone=Tone{*frequency,*duration};}out.effects.emplace_back(sound);
  }else if(request.operation=="asset.read"){
   if(!fields(p,{"path","offset","length","encoding"},{"path","offset","length","encoding"}))return invalid("Asset fields");
   auto file=text(field(p,"path")),encoding=text(field(p,"encoding"));
   auto offset=number(field(p,"offset")),length=number(field(p,"length"));
   if(!file||!path(*file)||!offset||!integer(*offset,std::min<double>(9007199254740991.0,double(std::numeric_limits<std::size_t>::max())))||!length||!integer(*length,limits.asset_bytes)||!*length||*offset>9007199254740991.0-*length||(encoding!="bytes"&&encoding!="utf8"))return invalid("Asset slice");
-  out.effects.emplace_back(ReadPluginAsset{key,{scope.package_revision,*file},std::size_t(*length),std::size_t(*offset),*encoding});
+  out.effects.emplace_back(ReadPluginAsset{key,{scope.interface_id,*file},std::size_t(*length),std::size_t(*offset),*encoding});
  }else if(request.operation=="lifecycle.finish"){
   if(!fields(p,{"result"},{}))return invalid("Finish fields");
   out.finish=field(p,"result")?*field(p,"result"):JsonValue();

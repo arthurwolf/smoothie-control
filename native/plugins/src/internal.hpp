@@ -37,7 +37,7 @@ std::optional<std::string> text(const JsonValue*);
 std::optional<double> number(const JsonValue*);
 bool fields(const JsonValue&,std::initializer_list<const char*> allowed,std::initializer_list<const char*> required);
 Result<void> authorize(const GuestRequest&,const PluginCapabilitySnapshot&);
-struct Scope {U32 session_id=0;std::string plugin_id,package_id,package_revision;std::set<std::string> dialogs,used_dialogs;std::uint64_t scene_revision=0;};
+struct Scope {U32 session_id=0;std::string plugin_id,package_id,interface_id;std::set<std::string> dialogs,used_dialogs;std::uint64_t scene_revision=0;};
 struct Route {std::vector<PluginEffect> effects;std::optional<JsonValue> finish;std::optional<std::string> opened_dialog,closed_dialog;bool scene=false;};
 Result<Route> route_operation(const GuestRequest&,RequestKey,const Scope&,const Budgets&);
 struct EngineLoad {U32 session_id=0;RequestKey key;Bytes bytes;Budgets limits;PluginCapabilitySnapshot grants;bool pull=false,trusted=false;};

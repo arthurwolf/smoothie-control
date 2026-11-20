@@ -369,7 +369,7 @@ std::string node_difference(const RenderNode &a, const RenderNode &b) {
     if (x.opacity != y.opacity) return "style.opacity";
     if (a.text != b.text) return "text";
     if (a.value != b.value) return "value";
-    if (bool(a.asset) != bool(b.asset) || (a.asset && (a.asset->path != b.asset->path || a.asset->package_revision != b.asset->package_revision)))
+    if (bool(a.asset) != bool(b.asset) || (a.asset && (a.asset->path != b.asset->path || a.asset->interface_id != b.asset->interface_id)))
         return "asset";
     if (a.draw.size() != b.draw.size()) return "draw.size";
     for (std::size_t i = 0; i < a.draw.size(); ++i)

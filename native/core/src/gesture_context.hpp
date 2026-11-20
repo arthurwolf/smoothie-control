@@ -1,5 +1,6 @@
 #pragma once
 #include "internal.hpp"
+#include <cstdio>
 namespace smoothie_control::detail {
 inline bool is_gesture_utility(const std::string& path){return path.rfind("shared/gestures-v1/",0)==0;}
 struct ReorderCollection {const NodeDefinition* node;std::vector<ListItem> items;};
@@ -17,7 +18,7 @@ inline std::optional<ReorderCollection> reorder_collection(const NodeDefinition*
   node=parent;
  }
  std::vector<ListItem> items;
- if(node->kind==PrimitiveKind::list)items=node->items;
+ if(node->kind==PrimitiveKind::list)items=node->widget->items;
  else if(node->kind==PrimitiveKind::container&&std::all_of(node->children.begin(),node->children.end(),[](const NodeDefinition& child){return child.kind==PrimitiveKind::button;}))
   for(const auto& child:node->children)items.push_back(ListItem{child.id,child.text.value_or(child.a11y.label.value_or(child.id)),std::nullopt});
  std::set<std::string> unique;
@@ -27,14 +28,14 @@ inline std::optional<ReorderCollection> reorder_collection(const NodeDefinition*
 /** Inert projection for an ordinary authored list; execution still uses the normal action dispatcher. */
 inline Array context_entries(const ScreenDefinition& definition,const NodeDefinition* node,const Limits& limits,const NodeDefinitions& definitions){
  Array entries;std::set<std::string> keys;
- auto add=[&](GestureAction::Kind kind,const std::string& text){GestureAction action;action.kind=kind;if(node)action.value=node->step.value_or(1);auto value=encode_gesture_action(action);const auto key=string(field(*object(value),"kind"));entries.emplace_back(Object{{"key",key},{"text",text},{"value",std::move(value)}});keys.insert(key);};
+ auto add=[&](GestureAction::Kind kind,const std::string& text){GestureAction action;action.kind=kind;if(node)action.value=node->widget->step.value_or(1);auto value=encode_gesture_action(action);const auto key=string(field(*object(value),"kind"));entries.emplace_back(Object{{"key",key},{"text",text},{"value",std::move(value)}});keys.insert(key);};
  using K=GestureAction::Kind;
  add(K::item_help,"Help for this item");
  if(node&&(node->kind==PrimitiveKind::number_input||node->kind==PrimitiveKind::text_input||node->kind==PrimitiveKind::toggle||node->kind==PrimitiveKind::list)){
-  if(node->value&&(std::holds_alternative<std::string>(node->value->data)||std::holds_alternative<double>(node->value->data)||std::holds_alternative<bool>(node->value->data)))add(K::reset_default,"Reset to authored default");
+  if(node->widget->value&&(std::holds_alternative<std::string>(node->widget->value->data)||std::holds_alternative<double>(node->widget->value->data)||std::holds_alternative<bool>(node->widget->value->data)))add(K::reset_default,"Reset to authored default");
   add(K::revert_edit,"Revert current edit");
  }
- if(node&&node->kind==PrimitiveKind::number_input){add(K::fine_coarse,"Toggle fine/coarse adjustment");std::ostringstream value;value<<node->step.value_or(1);add(K::increment,"Choose adjustment increment: "+value.str());}
+ if(node&&node->kind==PrimitiveKind::number_input){add(K::fine_coarse,"Toggle fine/coarse adjustment");char value[32];std::snprintf(value,sizeof value,"%g",node->widget->step.value_or(1));add(K::increment,"Choose adjustment increment: "+std::string(value));}
  if(reorder_collection(node,definitions)){GestureAction action;action.kind=K::reorder;action.reorder_operation=GestureAction::ReorderOperation::open;entries.emplace_back(Object{{"key","reorder"},{"text","Reorder entries"},{"value",encode_gesture_action(action)}});keys.insert("reorder");}
  if(node&&(node->kind==PrimitiveKind::list||!node->children.empty())){add(K::first,"Jump to first");add(K::last,"Jump to last");}
  keys.insert("machine_controls");keys.insert("gesture_help");
@@ -60,7 +61,7 @@ inline std::string gesture_action_label(const GestureAction& action){
  if(action.kind==K::parent)return label+" ("+std::to_string(action.levels)+")";
  if(action.kind==K::open_screen)return label+": "+action.path;
  if(action.kind==K::run_macro)return label+": "+action.macro_id;
- if(action.kind==K::increment){std::ostringstream value;value<<action.value;return label+": "+value.str();}
+ if(action.kind==K::increment){char value[32];std::snprintf(value,sizeof value,"%g",action.value);return label+": "+value;}
  if(action.kind==K::reorder&&action.reorder_operation!=GestureAction::ReorderOperation::open){using O=GestureAction::ReorderOperation;if(action.reorder_operation==O::select)return "Select "+action.reorder_id;if(action.reorder_operation==O::move_up)return "Move selected entry up";if(action.reorder_operation==O::move_down)return "Move selected entry down";if(action.reorder_operation==O::save)return "Save entry order";if(action.reorder_operation==O::cancel)return "Cancel reordering";}
  return label;
 }

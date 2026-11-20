@@ -1,7 +1,6 @@
 #include "internal.hpp"
 #include <charconv>
 #include <cctype>
-#include <locale>
 namespace smoothie_control {
 namespace {
 struct Token {enum class Kind{number,string,name,symbol,end};Kind kind=Kind::end;std::string text;std::size_t offset=0;};

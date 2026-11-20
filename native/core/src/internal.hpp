@@ -1,11 +1,13 @@
 #pragma once
+#include <string_view>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <smoothie_control/core.hpp>
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <set>
-#include <sstream>
-#include <iomanip>
 #include <functional>
 #ifdef ESP_PLATFORM
 #include "sdkconfig.h"
@@ -46,13 +48,26 @@ std::optional<std::string> format_number(double,unsigned,bool trim=false);
 std::string js_number_text(double value);
 std::string scalar_text(const JsonValue&);
 bool valid_utf8(const std::string& text);
+bool valid_utf8(std::string_view text);
 Result<void> validate_limits(const Limits& limits);
 Result<void> validate_json(const JsonValue& value,const Limits& limits,std::size_t depth=0);
+/** validate_json of one part of a document at JSON depth `depth`, drawing on a budget shared by all parts. */
+Result<void> charge_json(const JsonValue& value,const Limits& limits,std::size_t depth,std::size_t& remaining);
 struct YamlDocument {JsonValue value;std::map<std::string,SourceLocation> locations;};
 Result<YamlDocument> read_yaml_document(const Bytes&,const Limits&,const std::string& path,bool collect_locations=true);
-Result<ScreenDefinition> validate_screen(const JsonValue&,const Limits&,const ComponentRegistry* registry=nullptr);
-/** Validates a parsed screen document and attaches its source locations; a failure carries the line and column of the offending value. */
-Result<ScreenDefinition> screen_from_document(const JsonValue& value,std::map<std::string,SourceLocation> locations,const Limits&,const ContentPath& path,const ComponentRegistry* registry);
+/** `prune`: the only viewport the screen will be shown on; variants that cannot match it are validated, then left with an empty root. */
+Result<ScreenDefinition> validate_screen(const JsonValue&,const Limits&,const ComponentRegistry* registry=nullptr,const Viewport* prune=nullptr);
+/** Validates a parsed screen document; a failure carries the line and column of the offending value. The definition keeps no source locations. */
+Result<ScreenDefinition> screen_from_document(const JsonValue& value,const std::map<std::string,SourceLocation>& locations,const Limits&,const ContentPath& path,const ComponentRegistry* registry,const Viewport* prune=nullptr);
+class DocumentStream;
+/** Decodes a screen read piece by piece from `source` (document_stream.hpp). Any failure only means "decode the whole tree instead". */
+Result<ScreenDefinition> stream_screen(DocumentStream& source,const Limits&,const ComponentRegistry* registry,const Viewport* prune=nullptr);
+/** Screen bytes to a definition: streamed, and on failure decoded as a whole tree with source locations for the error. */
+Result<ScreenDefinition> decode_screen_bytes(const Bytes&,const Limits&,const ContentPath& path,const ComponentRegistry* registry,const Viewport* prune=nullptr);
+/** True unless the variant's size, shape or density conditions exclude `viewport` (its `when` is not considered). */
+bool variant_fits(const ScreenVariant&,const Viewport&);
+/** Change triggers declared in a node tree. */
+std::size_t count_tree_triggers(const NodeDefinition&);
 /** `depth` is the start_timer.then nesting level (components-v0.1 section 10.1 allows two). */
 Result<std::vector<Action>> decode_actions(const JsonValue*,const Limits&,std::size_t depth=0);
 Result<MachineIntent> decode_intent(const JsonValue&,const Limits&);
@@ -121,7 +136,7 @@ struct ScreenSession {
  // copying nodes; a replacement is frozen only after local focus correction.
  ChangeTriggerState triggers;
  std::map<std::string,TimerEntry> timers;
- U32 id=0;ContentPath path;std::string package_revision;std::shared_ptr<const ScreenDefinition> definition=std::make_shared<const ScreenDefinition>();ScreenLifecycle lifecycle=ScreenLifecycle::ready;Object state;std::uint64_t state_revision=0;
+ U32 id=0;ContentPath path;std::string interface_id;std::shared_ptr<const ScreenDefinition> definition=std::make_shared<const ScreenDefinition>();ScreenLifecycle lifecycle=ScreenLifecycle::ready;Object state;std::uint64_t state_revision=0;
  BindingCache cache;InputState input;std::map<std::string,ScrollOffset> scroll;/** One-shot requests for the next scene build (controls-and-indicators-v0.1 section 7): reveal this node after a focus move; move focus off a scrolled-out node after a scroll. */std::optional<std::string> reveal_id;bool follow_scroll=false;std::map<std::string,JsonValue> drafts;std::map<std::string,TextDraft> text_edits;std::shared_ptr<const NodeDefinitions> definitions=std::make_shared<const NodeDefinitions>();std::shared_ptr<const RenderFrame> frame;std::optional<std::uint64_t> animate_at;std::optional<U32> plugin_session_id;std::optional<std::uint64_t> scene_revision;/** Package themes the screen may extend; shared and immutable so a transactional model copy does not duplicate them. */std::shared_ptr<const std::map<ContentPath,ThemeTokens>> theme_chain;std::shared_ptr<const ThemeTokens> resolved_theme;
  /** Layout retained beside `frame` so a frame that changes only interaction state skips the layout pass (scene_cache.hpp). */
  std::shared_ptr<const SceneArtifacts> scene;
@@ -138,6 +153,11 @@ NodeDefinition copy_node_without_children(const NodeDefinition&);
 class TextMeasureMemo;
 Result<SceneResult> build_scene(ScreenSession&,const RuntimeConfig&,const BindingSnapshot&,std::uint64_t revision,std::uint64_t generation,const std::set<std::string>& busy,const ThemeTokens* theme_override=nullptr,SceneRecord* record=nullptr,TextMeasureMemo* text_memo=nullptr);
 Rect intersect(const Rect&,const Rect&);Rect safe_rect(const Viewport&,bool outer=false);bool contains(const Rect&,double,double);
+/** Circle of a round viewport and, for the fractal round layout, the corner floats rows flow around (mirrors layout/round.ts round_geometry). */
+struct RoundGeometry {double cx=0,cy=0,radius=0;std::vector<Rect> floats;};
+RoundGeometry round_geometry(const Viewport&);
+/** Horizontal span [first, second) a row covering [top, bottom) may use (mirrors layout/round.ts row_span). */
+std::pair<double,double> round_row_span(const RoundGeometry&,Viewport::RoundLayout,double top,double bottom);
 std::vector<std::string> focus_order(const RenderFrame&,const NodeDefinitions&);
 std::vector<std::string> focus_order(const std::vector<RenderNode>&,const NodeDefinitions&);
 /** Wrapping focus traversal over the focus order (input/focus.ts move_focus). */

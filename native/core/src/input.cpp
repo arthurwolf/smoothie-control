@@ -11,7 +11,8 @@ std::map<std::string,std::string> parent_map(const NodeDefinitions& defs){std::m
 struct ScrolledOutCheck{
  const std::vector<RenderNode>& nodes;const NodeDefinitions& defs;std::map<std::string,const RenderNode*> by_id;std::map<std::string,std::string> parents;bool ready=false;
  bool focusable(const RenderNode& n){
-  if(n.clip.width>0&&n.clip.height>0)return true;if(n.bounds.width<=0||n.bounds.height<=0)return false;
+  if(n.clip.width>0&&n.clip.height>0)return true;
+  if(n.bounds.width<=0||n.bounds.height<=0)return false;
   if(!ready){for(const auto& item:nodes)by_id[item.id]=&item;parents=parent_map(defs);ready=true;}
   auto at=parents.find(n.id);
   for(std::size_t depth=0;at!=parents.end()&&depth<=defs.size();depth++){const auto& id=at->second;auto def=defs.find(id);auto holder=by_id.find(id);if(def!=defs.end()&&def->second->layout.overflow==LayoutDefinition::Overflow::scroll&&holder!=by_id.end()&&holder->second->clip.width>0&&holder->second->clip.height>0)return true;at=parents.find(id);}
@@ -27,8 +28,9 @@ bool is_surface(const RenderNode* n){return n&&(n->kind==PrimitiveKind::canvas||
 const RenderNode* find_node(const RenderFrame& frame,const std::string& id){for(const auto& n:frame.nodes)if(n.id==id)return &n;return nullptr;}
 /** Move within a focused list before moving focus to another control. */
 bool step_list_selection(int direction,const std::optional<std::string>& focus,const RenderFrame& frame,const NodeDefinitions& defs,RoutedInput& routed){
- if(!focus)return false;auto definition=defs.find(*focus);const auto* rendered=find_node(frame,*focus);if(definition==defs.end()||definition->second->kind!=PrimitiveKind::list||!rendered)return false;
- const auto& items=definition->second->items;if(items.empty())return false;const auto selected=rendered->selected_key?rendered->selected_key:definition->second->selected_key;
+ if(!focus)return false;
+ auto definition=defs.find(*focus);const auto* rendered=find_node(frame,*focus);if(definition==defs.end()||definition->second->kind!=PrimitiveKind::list||!rendered)return false;
+ const auto& items=definition->second->widget->items;if(items.empty())return false;const auto selected=rendered->selected_key?rendered->selected_key:definition->second->widget->selected_key;
  auto current=std::find_if(items.begin(),items.end(),[&](const ListItem& item){return selected&&item.key==*selected;});std::size_t next=0;
  if(current==items.end())next=direction>0?0:items.size()-1;else{const auto index=std::size_t(current-items.begin());if(direction>0){if(index+1>=items.size())return false;next=index+1;}else{if(index==0)return false;next=index-1;}}
  routed.select=std::make_pair(*focus,items[next].key);routed.state.focus_id=*focus;return true;
@@ -64,7 +66,9 @@ RoutedInput route_input(const InputEvent& e,const InputState& original,const Ren
 static double revealed_offset(double start,double size,double window_start,double window_size,double offset){
  constexpr double reveal_margin=8;const double free=window_size-size;if(free<=0)return offset+(start-window_start);
  const double margin=std::min(reveal_margin,free/2),low=window_start+margin,high=window_start+window_size-margin;
- if(start<low)return offset+(start-low);if(start+size>high)return offset+(start+size-high);return offset;}
+ if(start<low)return offset+(start-low);
+ if(start+size>high)return offset+(start+size-high);
+ return offset;}
 bool reveal_node(const std::vector<RenderNode>& nodes,const NodeDefinitions& defs,const ScrollMetricsMap& metrics,std::map<std::string,ScrollOffset>& scroll,const std::string& target_id){
  const RenderNode* target=nullptr;for(const auto& n:nodes)if(n.id==target_id){target=&n;break;}
  if(!target||target->bounds.width<=0||target->bounds.height<=0)return false;
@@ -90,7 +94,7 @@ std::optional<std::string> follow_scroll_target(const std::vector<RenderNode>& n
   const bool whole=n.clip.width>=n.bounds.width&&n.clip.height>=n.bounds.height;const double dx=n.bounds.x+n.bounds.width/2-fx,dy=n.bounds.y+n.bounds.height/2-fy,distance=dx*dx+dy*dy;
   if(!best||(whole&&!best_whole)||(whole==best_whole&&distance<best_distance)){best=id;best_whole=whole;best_distance=distance;}}
  return best;}
-Result<JsonValue> adjust_value(const NodeDefinition& node,const JsonValue& current,double delta){if(!std::isfinite(delta))return Result<JsonValue>::failure(sc_error("invalid_content","Nonfinite adjustment"));if(node.kind==PrimitiveKind::toggle){auto b=std::get_if<bool>(&current.data);if(!b)return Result<JsonValue>::failure(sc_error("unknown_value","Toggle unknown"));return Result<JsonValue>::success(JsonValue(delta==0?*b:!*b));}if(node.kind==PrimitiveKind::number_input){auto n=std::get_if<double>(&current.data);if(!n)return Result<JsonValue>::failure(sc_error("unknown_value","Number unknown"));double value=*n+delta*node.step.value_or(1);if(!std::isfinite(value)||std::abs(value)>9007199254740991.0)return Result<JsonValue>::failure(sc_error("arithmetic_error","Adjustment overflow"));return Result<JsonValue>::success(JsonValue(clamp(value,node.min.value_or(-16777216),node.max.value_or(16777216))));}if(node.kind==PrimitiveKind::list){if(node.items.empty())return Result<JsonValue>::success({});auto selected=std::get_if<std::string>(&current.data);int old=-1;for(std::size_t i=0;i<node.items.size();i++)if(selected&&node.items[i].key==*selected)old=int(i);int at=std::max(0,std::min(int(node.items.size())-1,(old<0?0:old)+(delta==0?0:delta<0?-1:1)));return Result<JsonValue>::success(JsonValue(node.items[std::size_t(at)].key));}return Result<JsonValue>::failure(sc_error("invalid_content","Control is not adjustable"));}
+Result<JsonValue> adjust_value(const NodeDefinition& node,const JsonValue& current,double delta){if(!std::isfinite(delta))return Result<JsonValue>::failure(sc_error("invalid_content","Nonfinite adjustment"));if(node.kind==PrimitiveKind::toggle){auto b=std::get_if<bool>(&current.data);if(!b)return Result<JsonValue>::failure(sc_error("unknown_value","Toggle unknown"));return Result<JsonValue>::success(JsonValue(delta==0?*b:!*b));}if(node.kind==PrimitiveKind::number_input){auto n=std::get_if<double>(&current.data);if(!n)return Result<JsonValue>::failure(sc_error("unknown_value","Number unknown"));double value=*n+delta*node.widget->step.value_or(1);if(!std::isfinite(value)||std::abs(value)>9007199254740991.0)return Result<JsonValue>::failure(sc_error("arithmetic_error","Adjustment overflow"));return Result<JsonValue>::success(JsonValue(clamp(value,node.widget->min.value_or(-16777216),node.widget->max.value_or(16777216))));}if(node.kind==PrimitiveKind::list){if(node.widget->items.empty())return Result<JsonValue>::success({});auto selected=std::get_if<std::string>(&current.data);int old=-1;for(std::size_t i=0;i<node.widget->items.size();i++)if(selected&&node.widget->items[i].key==*selected)old=int(i);int at=std::max(0,std::min(int(node.widget->items.size())-1,(old<0?0:old)+(delta==0?0:delta<0?-1:1)));return Result<JsonValue>::success(JsonValue(node.widget->items[std::size_t(at)].key));}return Result<JsonValue>::failure(sc_error("invalid_content","Control is not adjustable"));}
 Result<double> commit_number(const std::string& text,const NodeDefinition& node){
  auto invalid=[](){return Result<double>::failure(sc_error("invalid_input","Numeric draft violates decimal, range or step constraints"));};
  std::size_t p=0;if(p<text.size()&&text[p]=='-')p++;if(p==text.size())return invalid();
@@ -99,8 +103,8 @@ Result<double> commit_number(const std::string& text,const NodeDefinition& node)
  if(p<text.size()&&(text[p]=='e'||text[p]=='E')){p++;if(p<text.size()&&(text[p]=='+'||text[p]=='-'))p++;auto start=p;while(p<text.size()&&std::isdigit(static_cast<unsigned char>(text[p])))p++;if(start==p)return invalid();}
  if(p!=text.size())return invalid();
  double value=0;auto parsed=std::from_chars(text.data(),text.data()+text.size(),value);
- if(parsed.ec!=std::errc()||parsed.ptr!=text.data()+text.size()||!std::isfinite(value)||std::abs(value)>9007199254740991.0||value<node.min.value_or(-16777216)||value>node.max.value_or(16777216))return invalid();
- double units=(value-node.min.value_or(0))/node.step.value_or(1);if(!std::isfinite(units)||std::abs(units-std::round(units))>1e-9*std::max(1.0,std::abs(units)))return invalid();return Result<double>::success(value);
+ if(parsed.ec!=std::errc()||parsed.ptr!=text.data()+text.size()||!std::isfinite(value)||std::abs(value)>9007199254740991.0||value<node.widget->min.value_or(-16777216)||value>node.widget->max.value_or(16777216))return invalid();
+ double units=(value-node.widget->min.value_or(0))/node.widget->step.value_or(1);if(!std::isfinite(units)||std::abs(units-std::round(units))>1e-9*std::max(1.0,std::abs(units)))return invalid();return Result<double>::success(value);
 }
 Result<TextDraft> edit_text(const TextDraft& state,const std::string& kind,const std::string& text,std::size_t max_length,std::size_t max_bytes){auto next=state;if(kind=="cancel"){next.draft=next.committed;next.composition.clear();next.is_composing=false;return Result<TextDraft>::success(next);}if(kind=="composition_start"){next.is_composing=true;next.composition.clear();return Result<TextDraft>::success(next);}if(kind=="composition_update")next.composition=text;else if(kind=="composition_end"||kind=="composition_replace"){if(kind=="composition_replace")next.draft=text;else next.draft+=text;next.composition.clear();next.is_composing=false;}else if(kind=="append")next.draft+=text;else if(kind=="replace")next.draft=text;else if(kind=="backspace"&&!next.draft.empty()){std::size_t at=next.draft.size()-1;while(at>0&&(static_cast<unsigned char>(next.draft[at])&0xc0)==0x80)at--;next.draft.resize(at);}else if(kind=="commit"){if(next.is_composing)return Result<TextDraft>::failure(sc_error("invalid_content","Composition unfinished"));next.committed=next.draft;}if(!valid_utf8(next.draft)||!valid_utf8(next.composition)||scalar_count(next.draft)>max_length||next.draft.size()+next.composition.size()>max_bytes)return Result<TextDraft>::failure(sc_error("limit_exceeded","Text edit exceeds bounds"));return Result<TextDraft>::success(next);}
 }

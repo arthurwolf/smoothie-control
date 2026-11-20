@@ -20,7 +20,8 @@
 //     behind, which only costs memory until eviction. It is never rolled back
 //     with the model and never observable through behaviour.
 //   * The compiled tier (compiled_document.hpp) follows the same key and the same fixed Limits and
-//     registry. It holds parsed documents only, so validation always runs again on what it restores.
+//     registry. It holds parsed documents only (all variants, no source locations), so validation always
+//     runs again on what it restores.
 #include <smoothie_control/core.hpp>
 #include <list>
 #include <map>
@@ -30,7 +31,7 @@ namespace smoothie_control::detail {
 
 /** Identity of one decoded document. */
 struct DefinitionKey {
-    std::string package_revision;
+    std::string interface_id;
     ContentPath path;
     std::string sha256;
     bool operator<(const DefinitionKey &other) const;
@@ -47,7 +48,7 @@ class DefinitionCache {
      * Newest entry for (revision, path) regardless of digest; does not count as a hit or promote.
      * Used to ask "which screens can this cached screen reach" without the bytes.
      */
-    std::shared_ptr<const ScreenDefinition> peek(const std::string &package_revision, const ContentPath &path) const;
+    std::shared_ptr<const ScreenDefinition> peek(const std::string &interface_id, const ContentPath &path) const;
 
     /** Stores `definition` and evicts least recently used entries until the budgets hold. Oversized documents are not stored. */
     void insert(DefinitionKey key, std::shared_ptr<const ScreenDefinition> definition, std::size_t source_bytes);
@@ -58,13 +59,20 @@ class DefinitionCache {
     /** Keeps `compiled` for `key`, evicting least recently used forms until the budget holds. Oversized forms are not stored. */
     void insert_compiled(DefinitionKey key, Bytes compiled);
 
+    /** Export or import a bounded persistent envelope for this exact revision, path and source digest.
+     * Imported documents are still decompiled and screen-validated by load_screen; a failure falls back to YAML. */
+    std::optional<Bytes> export_persistent(const DefinitionKey &key, const std::string &engine);
+    bool import_persistent(const DefinitionKey &key, const std::string &engine, const Bytes &envelope);
+
     /** Forgets the compact form of `key`, for example because it did not decode. */
     void drop_compiled(const DefinitionKey &key);
 
     /** Drops every entry that belongs to another package revision. */
-    void retain_revision(const std::string &package_revision);
+    void retain_revision(const std::string &interface_id);
 
     bool contains(const DefinitionKey &key) const { return entries_.count(key) != 0; }
+    /** Whether compact forms are kept at all, so a caller can skip building one. */
+    bool keeps_compiled() const { return compiled_enabled(); }
     DefinitionCacheStats stats() const;
 
   private:
@@ -97,11 +105,13 @@ class DefinitionCache {
 /**
  * Decodes `bytes` as a screen, reusing the cached definition when the same
  * bytes were decoded before. `cache` may be null (always decode).
- * `reused` reports whether the result came from the cache.
+ * `reused` reports whether the result came from the cache. `prune` is the runtime's fixed viewport when it
+ * prunes unreachable variants (RuntimeConfig::prune_unreachable_variants); it is fixed for the cache's lifetime
+ * like Limits, so it is not part of the key. The definition carries no source locations.
  */
-Result<std::shared_ptr<const ScreenDefinition>> load_screen(DefinitionCache *cache, const std::string &package_revision,
+Result<std::shared_ptr<const ScreenDefinition>> load_screen(DefinitionCache *cache, const std::string &interface_id,
                                                             const ContentPath &path, const Bytes &bytes,
                                                             const Limits &limits, const ComponentRegistry *registry,
-                                                            bool *reused = nullptr);
+                                                            bool *reused = nullptr, const Viewport *prune = nullptr);
 
 } // namespace smoothie_control::detail

@@ -64,7 +64,7 @@ bool node_names_time(const NodeDefinition& node) {
     for (const auto& binding : node.bindings) {
         if (names_time_root(binding.second)) return true;
     }
-    if (node.draw && draw_names_time(*node.draw)) return true;
+    if (node.widget->draw && draw_names_time(*node.widget->draw)) return true;
     return std::any_of(node.children.begin(), node.children.end(), node_names_time);
 }
 
@@ -256,7 +256,7 @@ SceneInputs SceneInputs::capture(const ScreenSession& screen, const SceneEnviron
     inputs.screen_id = screen.id;
     inputs.plugin_session_id = screen.plugin_session_id;
     inputs.scene_revision = screen.scene_revision;
-    inputs.package_revision = screen.package_revision;
+    inputs.interface_id = screen.interface_id;
     inputs.viewport = environment.config.viewport;
     inputs.controls = environment.config.controls;
     inputs.theme = screen.resolved_theme;
@@ -280,7 +280,7 @@ const char* SceneInputs::difference(const ScreenSession& screen, const SceneEnvi
     if (definition != screen.definition) return "screen definition";
     if (screen_id != screen.id) return "screen instance";
     if (plugin_session_id != screen.plugin_session_id || scene_revision != screen.scene_revision) return "plugin scene";
-    if (package_revision != screen.package_revision) return "package revision";
+    if (interface_id != screen.interface_id) return "package revision";
     if (!same_viewport(viewport, environment.config.viewport)) return "viewport";
     if (controls != environment.config.controls) return "control scheme";
     if (!same_theme(theme, screen.resolved_theme)) return "theme";
@@ -306,21 +306,21 @@ DrawEvalResult evaluate_node_draw(const NodeDefinition& node, const Rect& bounds
     env.snapshot = &snapshot;
     env.width = bounds.width;
     env.height = bounds.height;
-    env.view_box = node.view_box;
-    env.fit = node.fit ? parse_fit(*node.fit) : FitMode::meet;
+    env.view_box = node.widget->view_box;
+    env.fit = node.widget->fit ? parse_fit(*node.widget->fit) : FitMode::meet;
     env.foreground = foreground;
     env.component = node.component.get();
     env.component_state = &component_state;
     env.node_id = node.id;
     env.parse = [&screen, &limits](const std::string& text) { return screen.cache.parse_draw(text, limits); };
-    return evaluate_draw(*node.draw, env);
+    return evaluate_draw(*node.widget->draw, env);
 }
 
 bool PrelaidScenes::prepare(ScreenSession& fresh, const SceneEnvironment& environment) {
     // A package theme is resolved per instance and a clock reader is never reusable: neither can be laid out ahead.
     if (!scene_cache_enabled || fresh.definition->theme || definition_names_time(*fresh.definition)) return false;
     const auto same_screen = [&](const Entry& entry) {
-        return entry.artifacts->inputs->definition == fresh.definition && entry.artifacts->inputs->package_revision == fresh.package_revision;
+        return entry.artifacts->inputs->definition == fresh.definition && entry.artifacts->inputs->interface_id == fresh.interface_id;
     };
     // Asking again for a scene that is still current costs a comparison, not a layout pass.
     const auto current = std::find_if(entries_.begin(), entries_.end(), same_screen);
@@ -337,7 +337,7 @@ bool PrelaidScenes::prepare(ScreenSession& fresh, const SceneEnvironment& enviro
 
 std::optional<ProducedScene> PrelaidScenes::adopt(ScreenSession& screen, const SceneEnvironment& environment) {
     const auto found = std::find_if(entries_.begin(), entries_.end(), [&](const Entry& entry) {
-        return entry.artifacts->inputs->definition == screen.definition && entry.artifacts->inputs->package_revision == screen.package_revision;
+        return entry.artifacts->inputs->definition == screen.definition && entry.artifacts->inputs->interface_id == screen.interface_id;
     });
     if (found == entries_.end()) return std::nullopt;
     // Consumed whatever the outcome: an entry that mismatches now would mismatch again.
@@ -377,7 +377,7 @@ Result<ProducedScene> produce_scene(ScreenSession& screen, const SceneEnvironmen
         }
         if (const SceneArtifacts* kept = retained_scene(screen)) {
             const bool animated = std::any_of(screen.definitions->begin(), screen.definitions->end(), [](const auto& entry) {
-                return entry.second->animate_fps.value_or(0) > 0;
+                return entry.second->widget->animate_fps.value_or(0) > 0;
             });
             // Animation ticks use interaction invalidation, but a restamp does not reevaluate
             // clock-based draw expressions. Match the TypeScript runtime by rebuilding the scene.

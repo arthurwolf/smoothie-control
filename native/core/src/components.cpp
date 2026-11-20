@@ -46,6 +46,11 @@ std::optional<std::string> check_component(const std::string& kind,const JsonVal
  if(auto v=member(*def,"events"))if(!as_object(v))return kind+": events must be a mapping";
  return std::nullopt;}
 }
+bool is_component_kind_name(const std::string& kind){return kind_name(kind);}
+std::optional<std::string> component_definition_problem(const std::string& kind,const JsonValue& value){
+ if(!kind_name(kind))return "kind "+kind+" is invalid or reserved";
+ std::string problem;if(!shape_ok(value,0,problem))return problem;
+ return check_component(kind,value);}
 struct ExpansionState {
  const ComponentRegistry& registry;Limits limits;
  std::map<std::string,std::shared_ptr<const JsonValue>> loaded;std::map<std::string,std::string> broken;
@@ -62,20 +67,21 @@ bool contains_reserved_key(const JsonValue& value){
  if(auto a=std::get_if<Array>(&value.data)){for(const auto& v:*a)if(contains_reserved_key(v))return true;return false;}
  if(auto o=std::get_if<Object>(&value.data)){for(const auto& kv:*o){if(kv.first==kMetaKey||contains_reserved_key(kv.second))return true;}}
  return false;}
-bool is_library_kind(ExpansionState& state,const std::string& kind){if(primitive_names().count(kind))return false;return !state.registry.find_json(kind).empty();}
+bool is_library_kind(ExpansionState& state,const std::string& kind){if(primitive_names().count(kind))return false;return state.registry.contains(kind);}
 namespace {
-/** Loads and validates one registry kind; nullptr with `error` set when invalid, nullptr with no error when unknown. */
+/**
+ * One registry kind for this decode; nullptr with `error` set when invalid, nullptr with no error when unknown. The
+ * registry validates and may share the definition across decodes (plan Task 2.2); `loaded` pins it for this decode,
+ * because the expander keeps raw pointers into it while a registry cache may evict its own copy.
+ */
 const Object* find_def(ExpansionState& st,const std::string& kind,std::string& error){
  if(primitive_names().count(kind))return nullptr;
  auto loaded=st.loaded.find(kind);if(loaded!=st.loaded.end())return as_object(loaded->second.get());
  auto broken=st.broken.find(kind);if(broken!=st.broken.end()){error=broken->second;return nullptr;}
- auto json=st.registry.find_json(kind);if(json.empty())return nullptr;
- auto fail=[&](const std::string& message)->const Object*{st.broken[kind]="Registry: "+message;error=st.broken[kind];return nullptr;};
- if(!kind_name(kind))return fail("kind "+kind+" is invalid or reserved");
- auto parsed=parse_json_text(std::string(json));if(!parsed.ok)return fail(kind+": "+parsed.error.message);
- std::string problem;if(!shape_ok(parsed.value,0,problem))return fail(problem);
- auto issue=check_component(kind,parsed.value);if(issue)return fail(*issue);
- auto stored=std::make_shared<const JsonValue>(std::move(parsed.value));st.loaded[kind]=stored;return as_object(stored.get());}
+ auto found=st.registry.lookup(kind);
+ if(!found.problem.empty()){st.broken[kind]="Registry: "+found.problem;error=st.broken[kind];return nullptr;}
+ if(!found.definition)return nullptr;
+ st.loaded[kind]=found.definition;return as_object(found.definition.get());}
 
 /* ---- scope ---------------------------------------------------------------------------------------------------------------------- */
 struct PropValue {enum class Kind{value,unset,bound};Kind kind=Kind::unset;JsonValue value;std::string expression;};

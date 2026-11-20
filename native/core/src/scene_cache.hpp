@@ -70,7 +70,7 @@ struct SceneInputs {
     U32 screen_id = 0;
     std::optional<U32> plugin_session_id;
     std::optional<std::uint64_t> scene_revision;
-    std::string package_revision;
+    std::string interface_id;
     Viewport viewport;
     ControlScheme controls = ControlScheme::none;
     std::shared_ptr<const ThemeTokens> theme;

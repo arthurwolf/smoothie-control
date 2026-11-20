@@ -1,4 +1,6 @@
 // Source qualification only: no display adapter or machine operations are executed.
+#include <iomanip>
+#include <sstream>
 #include "internal.hpp"
 #include <filesystem>
 #include <fstream>

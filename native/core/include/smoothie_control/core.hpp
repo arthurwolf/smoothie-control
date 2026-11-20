@@ -2,7 +2,6 @@
 #include <smoothie_control/contracts.hpp>
 namespace smoothie_control {
 Result<std::unique_ptr<Runtime>> create_runtime(const RuntimeConfig& config);
-Result<std::unique_ptr<PackageCoordinator>> create_package_coordinator(const PackageConfig& config);
 Result<ContentPath> normalize_content_path(const std::string& path);
 /** Pure optimistic source edit; storage adapters must reread and atomically publish the returned bytes. */
 Result<ScreenCustomizationResult> customize_screen_yaml(const Bytes& base,const Bytes& current,const ScreenCustomization& customization,const Limits& limits,const ComponentRegistry* registry=nullptr);
@@ -22,16 +21,16 @@ std::string gesture_binding_key(PressButton,PressGesture);
 JsonValue::Array gesture_action_catalogue();
 /** Inert identifiers of macros accepted by the same decoder used at execution. */
 JsonValue::Array describe_gesture_macros(const ScreenDefinition&,const Limits&);
-Result<PackageManifest> decode_manifest(const Bytes& bytes,const Limits& limits);
-/** Encode a complete validated manifest as inert block YAML after derived file metadata changes. */
-Result<Bytes> encode_manifest(const PackageManifest& manifest,const Limits& limits);
+Result<PackageMetadata> decode_package_metadata(const Bytes& bytes,const Limits& limits);
 /** `registry` (optional) enables library component kinds; without it only primitive kinds decode. */
 Result<ScreenDefinition> decode_screen(const Bytes& bytes,const Limits& limits,const ContentPath& path="",const ComponentRegistry* registry=nullptr);
 Result<ScreenDefinition> decode_screen_value(const JsonValue& value,const Limits& limits,const ComponentRegistry* registry=nullptr);
-/** The generated registry compiled into the core (component_registry.inc); lazily parsed per kind. */
+/** The generated registry compiled into the core (binary SCRG, component_registry.bin.inc); kinds are decoded on first use and cached. */
 const ComponentRegistry& generated_component_registry();
-/** SHA-256 of the registry projection compiled into the core; parity fixtures pin it. */
+/** SHA-256 of the canonical registry (contracts/components/registry.json) the compiled registry was generated from; parity fixtures and the TypeScript bundle pin it. */
 std::string_view generated_component_registry_sha256();
+/** SHA-256 of the compiled SCRG bytes (contracts/components/out/component-registry.screg); the registry digest compiled packs record (plan section 3.4). */
+std::string_view generated_component_registry_binary_sha256();
 Result<ThemeTokens> decode_theme(const Bytes& bytes,const Limits& limits,const ContentPath& path="");
 struct ThemeResolutionConfig {ThemeTokens base;std::optional<ThemeTokens> package_theme;std::optional<JsonValue::Object> user_override;std::map<ContentPath,ThemeTokens> parents;Limits limits;};
 struct ThemeResolution {ThemeTokens tokens;std::vector<ScError> diagnostics;};

@@ -3,8 +3,8 @@
 #include <functional>
 // Library component expansion (components-v0.1 section 5). Mirrors packages/core/src/components/{registry,template,expander}.ts.
 // The expander turns one authored node of a registry kind into the plain primitive node tree it stands for; the screen
-// decoder then validates that tree exactly like hand-written nodes. Registry kinds are parsed lazily, one kind at a time,
-// and the parse trees live only as long as one ExpansionState (one screen decode). No exceptions are used.
+// decoder then validates that tree exactly like hand-written nodes. Registry kinds are looked up lazily, one kind at a time;
+// the registry may share decoded kinds across decodes and each ExpansionState pins the ones it uses. No exceptions are used.
 namespace smoothie_control::detail {
 /** Reserved object key carrying expansion metadata on generated or spliced nodes: [source pointer, level|null, origin index|null]. */
 inline constexpr const char* kMetaKey="\x01";
@@ -43,4 +43,8 @@ ConditionResult evaluate_condition(const std::string& text,const Resolver& resol
 struct FoldResult {bool ok=false;JsonValue value;std::string message;};
 FoldResult fold_expression(const std::string& text,const Resolver& resolve);
 Result<JsonValue> parse_json_text(const std::string& text);
+/** True for a well-formed library kind name (lower-case letter, then lower-case letters, digits or underscores). */
+bool is_component_kind_name(const std::string& kind);
+/** Problem of one decoded registry definition (name, nesting/forbidden keys, required sections), or nullopt when usable. Shared by every registry implementation. */
+std::optional<std::string> component_definition_problem(const std::string& kind,const JsonValue& value);
 }

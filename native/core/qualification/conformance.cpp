@@ -68,16 +68,16 @@ Result<JsonValue> run_case(const Object& fixture,const std::string& root) {
   BindingSnapshot snapshot;snapshot.screen={{"x",3},{"first",Object{{"a",1}}},{"second",Object{{"a",1}}}};snapshot.session={{"y",4}};snapshot.machine=Object{};snapshot.capabilities={{"motion",true}};
   auto value=evaluate_binding(expression.value,snapshot,limits);if(value.known)return Result<JsonValue>::success(value.value);value.reason.code="unknown";return Result<JsonValue>::failure(value.reason);
  }
- if(op=="number"){NodeDefinition node;node.id="number";node.kind=PrimitiveKind::number_input;node.min=-10;node.max=10;node.step=0.5;auto value=commit_number(input,node);return value.ok?Result<JsonValue>::success(value.value):Result<JsonValue>::failure(value.error);}
+ if(op=="number"){NodeDefinition node;node.id="number";node.kind=PrimitiveKind::number_input;node.widget.edit().min=-10;node.widget.edit().max=10;node.widget.edit().step=0.5;auto value=commit_number(input,node);return value.ok?Result<JsonValue>::success(value.value):Result<JsonValue>::failure(value.error);}
  if(op=="screen"){auto value=decode_screen(bytes(input),limits);return value.ok?Result<JsonValue>::success(value.value.id):Result<JsonValue>::failure(value.error);}
  if(op=="theme"){auto value=decode_theme(bytes(read_file(root+"/"+input)),limits,input);return value.ok?Result<JsonValue>::success(value.value.id):Result<JsonValue>::failure(value.error);}
  if(op=="settings_flow")return run_settings_flow(input,root);
  if(op=="sha256")return Result<JsonValue>::success(sha256(bytes(input)));
+ if(op=="package_metadata"){auto value=decode_package_metadata(bytes(input),limits);return value.ok?Result<JsonValue>::success(value.value.package_id+"|"+value.value.entry_screen+"|"+std::to_string(value.value.plugins.size())+"|"+std::to_string(value.value.warnings.size())):Result<JsonValue>::failure(value.error);}
  throw std::runtime_error("Unknown fixture operation "+op);
 }
 }
 int run_runtime_cases(const std::string& root);
-int run_package_cases(const std::string& root);
 int run_limits_cases();
 int run_gesture_cases();
 int run_gesture_corpus(const std::string& root);
@@ -92,7 +92,8 @@ int run_component_cases(const std::string& root);
 int run_prefetch_cases(const std::string& root);
 int run_scene_cache_cases(const std::string& root);
 int run_screen_customization_cases();
-int run_manifest_encode_cases();
+int run_package_metadata_cases();
+int run_registry_binary_cases();
 int main(int argc,char** argv) {
  if(argc==3&&std::string(argv[2])=="--trigger-component-trace")return run_trigger_component_trace(argv[1]);
  if(argc==3&&std::string(argv[2])=="--trigger-lifecycle-trace")return run_trigger_lifecycle_trace(argv[1]);
@@ -109,6 +110,6 @@ int main(int argc,char** argv) {
    if(!error.empty()&&string(field(fixture,"op"))=="yaml")valid=valid&&result.error.source_line&&*result.error.source_line>=1;
    if(valid)++passed;else{++failed;std::cerr<<"FAIL "<<string(field(fixture,"id"))<<": "<<(result.ok?"unexpected value/success":result.error.code+": "+result.error.message)<<"\n";}
   }
-  std::cout<<"Native shared conformance: "<<passed<<" passed, "<<failed<<" failed\n";failed+=std::size_t(run_runtime_cases(argv[1]));failed+=std::size_t(run_package_cases(argv[1]));failed+=std::size_t(run_limits_cases());failed+=std::size_t(run_gesture_cases());failed+=std::size_t(run_gesture_corpus(argv[1]));failed+=std::size_t(run_gesture_settings_corpus(argv[1]));failed+=std::size_t(run_adaptive_variant_cases(argv[1]));failed+=std::size_t(run_change_trigger_cases(argv[1]));failed+=std::size_t(run_component_cases(argv[1]));failed+=std::size_t(run_prefetch_cases(argv[1]));failed+=std::size_t(run_scene_cache_cases(argv[1]));failed+=std::size_t(run_screen_customization_cases());failed+=std::size_t(run_manifest_encode_cases());return failed?1:0;
+  std::cout<<"Native shared conformance: "<<passed<<" passed, "<<failed<<" failed\n";failed+=std::size_t(run_runtime_cases(argv[1]));failed+=std::size_t(run_limits_cases());failed+=std::size_t(run_gesture_cases());failed+=std::size_t(run_gesture_corpus(argv[1]));failed+=std::size_t(run_gesture_settings_corpus(argv[1]));failed+=std::size_t(run_adaptive_variant_cases(argv[1]));failed+=std::size_t(run_change_trigger_cases(argv[1]));failed+=std::size_t(run_component_cases(argv[1]));failed+=std::size_t(run_prefetch_cases(argv[1]));failed+=std::size_t(run_scene_cache_cases(argv[1]));failed+=std::size_t(run_screen_customization_cases());failed+=std::size_t(run_package_metadata_cases());failed+=std::size_t(run_registry_binary_cases());return failed?1:0;
  }catch(const std::exception& error){std::cerr<<error.what()<<"\n";return 2;}
 }

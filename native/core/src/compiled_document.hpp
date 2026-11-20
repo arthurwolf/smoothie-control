@@ -26,4 +26,11 @@ std::optional<Bytes> compile_document(const JsonValue &value, const std::map<std
  */
 std::optional<YamlDocument> decompile_document(const Bytes &bytes, const Limits &limits);
 
+/** Wrap a compiled document with its 64-character source identity and engine identity. */
+std::optional<Bytes> seal_persistent_document(const Bytes &compiled, const std::string &identity,
+                                              const std::string &engine, std::size_t max_bytes);
+/** Verify and unwrap a bounded persistent document; invalid entries are cache misses. */
+std::optional<Bytes> open_persistent_document(const Bytes &envelope, const std::string &identity,
+                                              const std::string &engine, std::size_t max_bytes);
+
 } // namespace smoothie_control::detail
