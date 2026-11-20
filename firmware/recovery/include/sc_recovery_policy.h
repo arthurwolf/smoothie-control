@@ -31,6 +31,12 @@ static inline bool sc_recovery_take_launch(sc_recovery_ticket *ticket, bool soft
 static inline bool sc_recovery_may_launch(uint32_t attempts, bool held, bool has_app) {
     return !held && has_app && attempts < 3;
 }
+/* Explicit retries retain the latch without creating invalid metadata. */
+static inline bool sc_recovery_next_attempt(uint32_t attempts, uint32_t *next) {
+    if (!next || attempts > 3) return false;
+    *next = attempts < 3 ? attempts + 1 : 3;
+    return true;
+}
 static inline bool sc_recovery_lease_alive(bool supervised, uint64_t now_ms, uint64_t heartbeat_ms) {
     return !supervised || (now_ms >= heartbeat_ms && now_ms-heartbeat_ms < 15000);
 }

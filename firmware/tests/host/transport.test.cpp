@@ -1,6 +1,7 @@
 // Production transport/executor, with explicit SDK driver and network doubles.
 // No socket, serial device, controller or machine protocol is exercised here.
 #include "sc_platform/transport.hpp"
+#include <cstring>
 #include <future>
 #include <iostream>
 using namespace smoothie_control;
@@ -12,7 +13,7 @@ struct Fixture {
     Board board{[] {BoardProfile p;p.uart_tx=17;p.uart_rx=18;return p;}()};
     Network network;Executor executor;std::vector<MachineEvent> events;std::mutex events_mutex;
     Transport transport{board,network,executor,[this](MachineEvent event){std::lock_guard<std::mutex> lock(events_mutex);events.push_back(std::move(event));return true;},TransportLimits{},true};
-    Fixture(){network_double::reset();transport_double::reset_uart();transport_double::reset_http();transport_double::reset_websocket();CHECK(network.start("test-only","").ok());network_double::event(IP_EVENT,IP_EVENT_STA_GOT_IP);CHECK(executor.start("transport-test").ok());}
+    Fixture(){network_double::reset();transport_double::reset_uart();transport_double::reset_http();transport_double::reset_websocket();CHECK(network.start("test-only","").ok());wifi_event_sta_connected_t connected{};connected.ssid_len=9;std::memcpy(connected.ssid,"test-only",9);network_double::event(WIFI_EVENT,WIFI_EVENT_STA_CONNECTED,&connected);ip_event_got_ip_t address{};address.ip_info.ip.addr=0x0100a8c0;network_double::event(IP_EVENT,IP_EVENT_STA_GOT_IP,&address);CHECK(network.connected());CHECK(executor.start("transport-test").ok());}
     ~Fixture(){executor.shutdown();CHECK(transport.shutdown().ok());executor_double::join();}
     void flush(){std::promise<void> completed;auto future=completed.get_future();CHECK(executor.submit(std::make_shared<Operation>(OperationId{99,1},now_ms()+10000),[&]{completed.set_value();}));CHECK(future.wait_for(std::chrono::seconds(5))==std::future_status::ready);}
     void open(TransportConfig::Kind kind){TransportConfig config;config.kind=kind;config.port_id="uart1";config.base_url="http://test.invalid";config.url="ws://test.invalid/socket";transport.open({{7,1},config});flush();if(kind==TransportConfig::Kind::websocket)transport_double::websocket_event(WEBSOCKET_EVENT_CONNECTED);CHECK(std::holds_alternative<TransportOpened>(events.back().data));}

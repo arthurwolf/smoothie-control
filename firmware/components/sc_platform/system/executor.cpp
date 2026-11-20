@@ -1,6 +1,12 @@
 #include "sc_platform/executor.hpp"
+#include <freertos/idf_additions.h>
+#include <esp_heap_caps.h>
+#include <type_traits>
 namespace smoothie_control::platform {
-Status Executor::start(const char *name, unsigned stack, unsigned priority) {
+#ifndef CONFIG_SC_EXTERNAL_WORKER_STACKS
+#define CONFIG_SC_EXTERNAL_WORKER_STACKS 0
+#endif
+Status Executor::start(const char *name, unsigned stack, unsigned priority, bool external_stack) {
     if (stopping_.load())
         return {"executor_stopped", "Stopped executors cannot reopen their closed queue"};
     if (!queue_.ready())
@@ -19,7 +25,9 @@ Status Executor::start(const char *name, unsigned stack, unsigned priority) {
     const BaseType_t created = stack > 32768 ? xTaskCreateWithCaps(entry, name, stack, this, priority, &task_, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
                                               : xTaskCreate(entry, name, stack, this, priority, &task_);
 #else
-    const BaseType_t created = xTaskCreate(entry, name, stack, this, priority, &task_);
+    const BaseType_t created = (CONFIG_SC_EXTERNAL_WORKER_STACKS && external_stack)
+        ? xTaskCreateWithCaps(entry, name, stack, this, priority, &task_, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+        : xTaskCreate(entry, name, stack, this, priority, &task_);
 #endif
     if (created != pdPASS) {
         vSemaphoreDelete(stopped_);
@@ -31,6 +39,14 @@ Status Executor::start(const char *name, unsigned stack, unsigned priority) {
 }
 bool Executor::submit(std::shared_ptr<Operation> operation, std::function<void()> work,
                       std::function<void()> allocation_failure) {
+    return submit_impl(std::move(operation),std::move(work),std::move(allocation_failure),false);
+}
+bool Executor::submit_optional(std::shared_ptr<Operation> operation,std::function<void()> work,
+                               std::function<void()> allocation_failure) {
+    return submit_impl(std::move(operation),std::move(work),std::move(allocation_failure),true);
+}
+bool Executor::submit_impl(std::shared_ptr<Operation> operation,std::function<void()> work,
+                           std::function<void()> allocation_failure,bool optional) {
     if (!operation || !work)
         return false;
     // Serialize admission through queue publication with stop. Registering an
@@ -43,7 +59,17 @@ bool Executor::submit(std::shared_ptr<Operation> operation, std::function<void()
                       operations_.end());
     if (operations_.size() >= 32)
         return false;
-    operations_.push_back(operation);
+    if(optional) {
+        OptionalAllocationScope scope;
+        if(!scope)return false;
+        try {operations_.push_back(operation);}
+        catch(const std::bad_alloc&){return false;}
+        catch(const std::length_error&){return false;}
+        if(scope.failed()){operations_.pop_back();return false;}
+    } else operations_.push_back(operation);
+    // A worker may already be awake: ownership must end before queue push,
+    // not only before notify. Fixed slots and noexcept Work moves allocate nothing.
+    static_assert(std::is_nothrow_move_constructible<Work>::value,"Executor work publication must not allocate");
     pending_.fetch_add(1);
     if (!queue_.push({std::move(operation), std::move(work), std::move(allocation_failure)})) {
         pending_.fetch_sub(1);
@@ -52,6 +78,46 @@ bool Executor::submit(std::shared_ptr<Operation> operation, std::function<void()
     }
     xTaskNotifyGive(task_);
     return true;
+}
+bool Executor::run_sync(std::shared_ptr<Operation> operation, std::function<void()> work) {
+    if (!operation || !work)
+        return false;
+    {
+        std::lock_guard<std::mutex> lock(operations_mutex_);
+        if (!task_ || task_ == xTaskGetCurrentTaskHandle())
+            return false;
+    }
+    std::mutex mutex;
+    std::condition_variable changed;
+    bool done = false, succeeded = false;
+    auto complete = [&](bool success) {
+        std::lock_guard<std::mutex> lock(mutex);
+        succeeded = success;
+        done = true;
+        changed.notify_one();
+    };
+    const auto retained = operation;
+    if (!submit(std::move(operation), [&, retained] {
+            try {
+                if (retained->cancelled() || retained->expired()) {
+                    complete(false);
+                    return;
+                }
+                work();
+                complete(!retained->cancelled() && !retained->expired());
+            } catch (const std::bad_alloc&) {
+                throw;
+            } catch (const std::length_error&) {
+                throw;
+            } catch (...) {
+                AllocationBoundary::failed();
+                complete(false);
+            }
+        }, [&] { complete(false); }))
+        return false;
+    std::unique_lock<std::mutex> lock(mutex);
+    changed.wait(lock, [&] { return done; });
+    return succeeded;
 }
 void Executor::cancel(OperationId id) {
     std::lock_guard<std::mutex> lock(operations_mutex_);
@@ -127,7 +193,10 @@ void Executor::shutdown() {
         return;
     request_stop();
     xSemaphoreTake(stopped_, portMAX_DELAY);
-    task_ = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(operations_mutex_);
+        task_ = nullptr;
+    }
     vSemaphoreDelete(stopped_);
     stopped_ = nullptr;
     queue_.close();

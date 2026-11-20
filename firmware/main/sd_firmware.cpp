@@ -1,0 +1,92 @@
+// "fs ota PATH SHA256" over the debug console: stage a firmware image stored on the SD card into the inactive
+// OTA slot (through the same FirmwareUpdate pipeline as network updates), select it for the next boot, and
+// reboot on request. The copy runs on the storage worker so the scheduler and the console keep responding;
+// "fs ota-status" reports progress. The new image still has to confirm itself (SDK rollback) after boot.
+#include "composition.hpp"
+#include "sc_platform/local_firmware_trust.hpp"
+#include <esp_log.h>
+#include <esp_system.h>
+#include <sys/stat.h>
+
+namespace smoothie_control::platform {
+namespace {
+constexpr size_t ota_block = 4096;
+constexpr int64_t ota_deadline_ms = 300000;
+}
+
+void Application::sd_ota_status(const std::string &text) {
+    std::lock_guard<std::mutex> lock(sd_ota_mutex_);
+    sd_ota_status_ = text;
+}
+
+std::string Application::sd_ota_command(const std::vector<std::string> &request) {
+    if (request.size() < 3) return {};
+    const std::vector<std::string> args(request.begin() + 1, request.end());
+    if (args.size() < 2 || args[0] != "fs" || (args[1].compare(0, 3, "ota") != 0 && args[1] != "reboot"))
+        return {};
+    if (args[1] == "ota-status") {
+        std::lock_guard<std::mutex> lock(sd_ota_mutex_);
+        return "OK " + sd_ota_status_ + " fw_state=" + std::to_string(int(firmware_.state()));
+    }
+    if (args[1] == "reboot" && args.size() == 2) {
+        xTaskCreate([](void *) { vTaskDelay(pdMS_TO_TICKS(500)); esp_restart(); }, "sd_reboot", 2048, nullptr, 5, nullptr);
+        return "OK rebooting";
+    }
+    if (args[1] == "ota-reboot") {
+        if (firmware_.state() != FirmwareState::reboot_pending)
+            return "ERR firmware_not_selected";
+        xTaskCreate([](void *) { vTaskDelay(pdMS_TO_TICKS(500)); esp_restart(); }, "sd_ota_reboot", 2048, nullptr, 5, nullptr);
+        return "OK rebooting";
+    }
+    if (args[1] != "ota" || args.size() != 4 || !SdShell::valid_path(args[2]) || args[3].size() != 64 ||
+        args[3].find_first_not_of("0123456789abcdef") != std::string::npos)
+        return "ERR syntax";
+    if (sd_ota_running_.exchange(true))
+        return "ERR busy";
+    const auto path = args[2], digest = args[3];
+    auto op = std::make_shared<Operation>(OperationId{}, now_ms() + ota_deadline_ms);
+    sd_ota_status("starting");
+    const auto fail = [this](const std::string &why) {
+        firmware_.abort();
+        sd_ota_status("failed " + why);
+        sd_ota_running_.store(false);
+    };
+    if (!storage_work(op, [this, op, path, digest, fail] {
+            if (!sd_ota_trust_) sd_ota_trust_ = std::make_unique<LocalDigestTrust>();
+            firmware_.trust(sd_ota_trust_.get());
+            const auto status = store_.with_writable_sd([&](const std::string &root, uint64_t) -> Status {
+                const auto full = root + path;
+                struct stat st {};
+                if (stat(full.c_str(), &st) != 0 || !S_ISREG(st.st_mode)) return {"storage_path_missing", "image missing"};
+                auto begin = firmware_.begin(uint64_t(st.st_size), digest, true);
+                if (!begin.ok()) return begin;
+                FILE *f = fopen(full.c_str(), "rb");
+                if (!f) { firmware_.abort(); return {"storage_read_failed", "open"}; }
+                std::vector<uint8_t> block(ota_block);
+                uint64_t done = 0, last_report = 0;
+                while (done < uint64_t(st.st_size)) {
+                    const auto n = fread(block.data(), 1, block.size(), f);
+                    if (n == 0) { fclose(f); firmware_.abort(); return {"storage_read_failed", "short read"}; }
+                    const auto w = firmware_.write(block.data(), n);
+                    if (!w.ok()) { fclose(f); return w; }
+                    done += n;
+                    if (done - last_report >= 262144) { last_report = done; sd_ota_status("copying " + std::to_string(done) + "/" + std::to_string(uint64_t(st.st_size))); }
+                    if (op->cancelled() || op->expired()) { fclose(f); firmware_.abort(); return {"cancelled", "deadline"}; }
+                }
+                fclose(f);
+                sd_ota_status("verifying");
+                auto fin = firmware_.finish(op.get());
+                if (!fin.ok()) return fin;
+                sd_ota_status("selecting");
+                return firmware_.activate(true, op.get());
+            });
+            if (!status.ok()) { ESP_LOGW("sc_ota", "SD firmware update failed: %s", status.code.c_str()); fail(status.code + ": " + status.message); return; }
+            sd_ota_status("ready reboot_pending");
+            sd_ota_running_.store(false);
+        }, [this] { sd_ota_status("failed resource_limit"); sd_ota_running_.store(false); })) {
+        sd_ota_running_.store(false);
+        return "ERR busy";
+    }
+    return "OK started";
+}
+}

@@ -1,4 +1,6 @@
 #include "sc_platform/renderer.hpp"
+#include "sc_platform/recovery_geometry.hpp"
+#include "sc_platform/sd_fonts.hpp"
 #include <algorithm>
 #include <cmath>
 namespace smoothie_control::platform {
@@ -69,7 +71,7 @@ void Renderer::paint_entry(lv_layer_t* layer){
     };
     auto write=[&](const entry::Box& b,const std::string& text,const palette::Rgba& color,lv_text_align_t align){
         if(text.empty()||b.w<=0)return;
-        const lv_font_t* face=&lv_font_montserrat_14;
+        const lv_font_t* face=sd_fonts::face(14);
         auto area=bounds_of(b);const int32_t pad=(b.h-face->line_height)/2;if(pad>0){area.y1+=pad;}
         lv_draw_label_dsc_t label;lv_draw_label_dsc_init(&label);label.text=text.c_str();label.text_local=1;label.font=face;
         label.color=lv_color_hex(color.packed());label.align=align;lv_draw_label(layer,&label,&area);
@@ -99,7 +101,7 @@ void Renderer::paint_keyboard(lv_layer_t* layer){
         lv_area_t bounds{int32_t(62+(i%columns)*39),int32_t(152+(i/columns)*20),int32_t(98+(i%columns)*39),int32_t(170+(i/columns)*20)};
         lv_draw_rect_dsc_t box;lv_draw_rect_dsc_init(&box);box.bg_color=lv_color_hex((selected?ink.selected_fill:ink.key).packed());box.bg_opa=LV_OPA_COVER;box.radius=2;
         box.border_width=selected?1:0;box.border_color=lv_color_hex(ink.selected_border.packed());lv_draw_rect(layer,&box,&bounds);
-        lv_draw_label_dsc_t label;lv_draw_label_dsc_init(&label);label.text=keys[i].c_str();label.text_local=1;label.font=&lv_font_montserrat_14;label.color=lv_color_hex((selected?ink.selected_text:ink.key_text).packed());lv_draw_label(layer,&label,&bounds);
+        lv_draw_label_dsc_t label;lv_draw_label_dsc_init(&label);label.text=keys[i].c_str();label.text_local=1;label.font=sd_fonts::face(14);label.color=lv_color_hex((selected?ink.selected_text:ink.key_text).packed());lv_draw_label(layer,&label,&bounds);
     }
 }
 bool Renderer::keyboard_input(const InputEvent& incoming,std::string& draft,size_t limit,bool numeric,std::function<void()> accept){
@@ -277,15 +279,40 @@ bool Renderer::content_input(const InputEvent& e,std::function<void(InputEvent)>
 }
 bool Renderer::recovery_input(const InputEvent& e){
     if(!recovery_visible_)return false;
-    if(recovery_choices_.empty())return true;
-    if(e.kind==InputEvent::Kind::focus_next||e.kind==InputEvent::Kind::adjust)recovery_selection_=(recovery_selection_+recovery_choices_.size()+(e.delta<0?-1:1))%recovery_choices_.size();
-    if(e.kind==InputEvent::Kind::focus_previous)recovery_selection_=(recovery_selection_+recovery_choices_.size()-1)%recovery_choices_.size();
-    auto hit=[&]()->std::optional<size_t>{if(e.x<80||e.x>=280||e.y<216)return {};auto index=size_t((e.y-216)/28);return index<recovery_choices_.size()?std::optional<size_t>{index}:std::nullopt;};
+    const auto geometry=recovery_geometry(board_.profile().width,board_.profile().height);
+    if(e.kind==InputEvent::Kind::scroll){scroll_recovery(e.dy);return true;}
+    if(recovery_drag_pointer_ && (e.kind==InputEvent::Kind::pointer_down || e.kind==InputEvent::Kind::pointer_move || e.kind==InputEvent::Kind::pointer_up || e.kind==InputEvent::Kind::pointer_cancel)){
+        if(e.id==*recovery_drag_pointer_){
+            if(e.kind==InputEvent::Kind::pointer_move){scroll_recovery(recovery_drag_y_-e.y);recovery_drag_y_=e.y;}
+            if(e.kind==InputEvent::Kind::pointer_up||e.kind==InputEvent::Kind::pointer_cancel)recovery_drag_pointer_.reset();
+        }
+        return true;
+    }
+    if(e.kind==InputEvent::Kind::pointer_down && e.x>=geometry.text.x && e.x<geometry.text.x+geometry.text.width && e.y>=geometry.text.y && e.y<geometry.text.y+geometry.text.height){
+        recovery_drag_pointer_=e.id;recovery_drag_y_=e.y;pressed_choice_.reset();return true;
+    }
+    const bool next=e.kind==InputEvent::Kind::focus_next || (e.kind==InputEvent::Kind::adjust && e.delta>0) ||
+        (e.kind==InputEvent::Kind::focus_move && (e.direction==InputEvent::Direction::down||e.direction==InputEvent::Direction::right));
+    const bool previous=e.kind==InputEvent::Kind::focus_previous || (e.kind==InputEvent::Kind::adjust && e.delta<0) ||
+        (e.kind==InputEvent::Kind::focus_move && (e.direction==InputEvent::Direction::up||e.direction==InputEvent::Direction::left));
+    if(recovery_reading_){
+        if(next||previous||e.kind==InputEvent::Kind::back){scroll_recovery((next?1:-1)*std::max(14.0,geometry.text.height/3));return true;}
+        if(e.kind==InputEvent::Kind::activate && !recovery_choices_.empty()){recovery_reading_=false;invalidate();return true;}
+    }
+    const size_t count=recovery_choices_.size()+(recovery_scroll_limit_>0?1:0);
+    if(!count)return true;
+    if(next)recovery_selection_=(recovery_selection_+1)%count;
+    if(previous)recovery_selection_=(recovery_selection_+count-1)%count;
+    auto hit=[&]()->std::optional<size_t>{
+        for(size_t i=0;i<recovery_choices_.size();++i){const auto box=geometry.choice(i);if(e.x>=box.x&&e.x<box.x+box.width&&e.y>=box.y&&e.y<box.y+box.height)return i;}
+        return {};
+    };
     if(e.kind==InputEvent::Kind::pointer_down)pressed_choice_=hit();
     if(e.kind==InputEvent::Kind::pointer_cancel)pressed_choice_.reset();
     bool activate=e.kind==InputEvent::Kind::activate;
     if(e.kind==InputEvent::Kind::pointer_up){auto index=hit();activate=index&&pressed_choice_&&*index==*pressed_choice_;if(activate)recovery_selection_=*index;pressed_choice_.reset();}
-    if(activate){auto callback=recovery_choices_[recovery_selection_].second;if(callback)callback();}
+    if(activate && recovery_selection_==recovery_choices_.size()){recovery_reading_=true;invalidate();return true;}
+    if(activate && recovery_selection_<recovery_choices_.size()){recovery_reading_=false;auto callback=recovery_choices_[recovery_selection_].second;if(callback)callback();}
     invalidate();return true;
 }
 }

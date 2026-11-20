@@ -27,7 +27,8 @@ namespace smoothie_control::platform {
 namespace {
 constexpr uart_port_t port = UART_NUM_1;
 constexpr size_t chunk = 4096;
-enum Op : uint8_t { op_open = 1, op_close, op_read, op_write, op_seek, op_fstat, op_stat, op_unlink, op_rename, op_mkdir, op_rmdir, op_list, op_fsync, op_space };
+enum Op : uint8_t { op_open = 1, op_close, op_read, op_write, op_seek, op_fstat, op_stat, op_unlink, op_rename, op_mkdir, op_rmdir, op_list, op_fsync, op_space, op_fcntl, op_fetch };
+constexpr size_t reply_page_bytes = 96; // A framed page fits the emulated UART's receive FIFO.
 std::mutex lock;
 bool installed = false;
 struct Listing {
@@ -75,7 +76,9 @@ void pump(TickType_t wait) {
 }
 bool read_exact(uint8_t *out, size_t n) {
     size_t got = 0;
-    const int64_t deadline = esp_timer_get_time() + 5000000;
+    // QEMU and its host filesystem share a loaded build worker; a successful
+    // host operation can take longer than five seconds to deliver its reply.
+    const int64_t deadline = esp_timer_get_time() + 30000000;
     while (got < n) {
         {
             std::lock_guard<std::mutex> guard(queue_lock);
@@ -280,8 +283,33 @@ int rpc(Op op, const std::string &path, uint32_t a, uint32_t b, const void *data
     auto &target = reply ? *reply : sink;
     if (!reply)
         target.assign(size, 0);
-    if (size && !read_exact(target.data(), size))
-        return -EIO;
+    size_t received = 0;
+    while (received < size) {
+        const size_t page = std::min(reply_page_bytes, size_t(size) - received);
+        if (!read_exact(target.data() + received, page)) {
+            ESP_LOGW("sc_emu_sd", "incomplete reply body for op %d, expected %lu bytes", int(op), static_cast<unsigned long>(size));
+            return -EIO;
+        }
+        received += page;
+        if (received == size)
+            break;
+        // Fetch only after consuming the preceding page: pacing by time cannot
+        // establish that QEMU's FIFO has drained under a loaded scheduler.
+        std::vector<uint8_t> fetch{3};
+        put32(fetch, 17);
+        fetch.push_back(op_fetch);
+        for (int i = 0; i < 4; ++i)
+            put32(fetch, 0);
+        {
+            std::lock_guard<std::mutex> tx_guard(tx_lock);
+            written = uart_write_bytes(port, fetch.data(), fetch.size());
+        }
+        if (written != int(fetch.size()) || !read_exact(header, sizeof(header)))
+            return -EIO;
+        const size_t expected = std::min(reply_page_bytes, size_t(size) - received);
+        if (int32_t(get32(header)) != 0 || get32(header + 4) != expected)
+            return -EIO;
+    }
     return result;
 }
 int fail(int result) { errno = -result; return -1; }
@@ -311,6 +339,18 @@ int vfs_open(void *, const char *path, int flags, int) {
         }
     }
     const int result = rpc(op_open, path, uint32_t(flags), 0, nullptr, 0, nullptr);
+    return result < 0 ? fail(result) : result;
+}
+int vfs_fcntl(void *, int fd, int command, int) {
+    // Newlib fdopen requires F_GETFL to check the existing access mode.
+    if (command != F_GETFL)
+        return fail(-EINVAL);
+    if (fd >= rom_fd_base) {
+        std::lock_guard<std::mutex> guard(rom_lock);
+        const size_t slot = size_t(fd - rom_fd_base);
+        return slot < rom_handles.size() && rom_handles[slot].open ? O_RDONLY : fail(-EBADF);
+    }
+    const int result = rpc(op_fcntl, "", uint32_t(fd), uint32_t(command), nullptr, 0, nullptr);
     return result < 0 ? fail(result) : result;
 }
 // Read-ahead: each round trip costs tens of milliseconds, while callers read in small blocks. One cached block of
@@ -530,6 +570,7 @@ Status emulated_sd_mount(const char *mount_path) {
     vfs.write_p = vfs_write;
     vfs.lseek_p = vfs_lseek;
     vfs.fstat_p = vfs_fstat;
+    vfs.fcntl_p = vfs_fcntl;
     vfs.stat_p = vfs_stat;
     vfs.unlink_p = vfs_unlink;
     vfs.rename_p = vfs_rename;
@@ -545,6 +586,11 @@ Status emulated_sd_mount(const char *mount_path) {
     return {};
 }
 bool emulated_link_open() { return open_link(); }
+size_t emulated_link_debug_pending() {
+    pump(0);
+    std::lock_guard<std::mutex> guard(queue_lock);
+    return debug_in.size();
+}
 int emulated_link_read(uint8_t *bytes, size_t count) {
     {
         std::lock_guard<std::mutex> guard(queue_lock);

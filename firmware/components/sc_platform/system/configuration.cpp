@@ -476,6 +476,16 @@ Result<HostConfiguration> load_host_configuration(Settings &settings) {
         return bad(s);
     return decode_host_configuration(bytes);
 }
+namespace {
+Bytes machine_disabled_document() {
+    static constexpr char document[] =
+        "version: 1\n"
+        "allow_machine: false\n"
+        "allow_mutations: false\n"
+        "allow_console: false\n";
+    return Bytes(document, document + sizeof(document) - 1);
+}
+}
 Result<HostConfiguration> load_local_host_configuration(
     Settings &settings, const Status &settings_initialization, HostConfigurationSource &source) {
     source = HostConfigurationSource::unavailable;
@@ -491,15 +501,28 @@ Result<HostConfiguration> load_local_host_configuration(
     }
     if (status.code != "settings_not_found")
         return bad(status);
-    static constexpr char document[] =
-        "version: 1\n"
-        "allow_machine: false\n"
-        "allow_mutations: false\n"
-        "allow_console: false\n";
-    auto decoded = decode_host_configuration(Bytes(document, document + sizeof(document) - 1));
+    auto decoded = decode_host_configuration(machine_disabled_document());
     if (decoded.ok)
         source = HostConfigurationSource::builtin_local;
     return decoded;
+}
+Status provision_missing_machine_disabled_configuration(Settings &settings, const Status &initialization) {
+    if (!initialization.ok())
+        return initialization;
+    Bytes existing;
+    const auto status = settings.read("host_config", existing);
+    if (status.ok()) {
+        const auto decoded = decode_host_configuration(existing);
+        return decoded.ok ? Status{} : Status{decoded.error.code, decoded.error.message};
+    }
+    if (status.code != "settings_not_found")
+        return status;
+    const auto document = machine_disabled_document();
+    const auto decoded = decode_host_configuration(document);
+    if (!decoded.ok)
+        return {decoded.error.code, decoded.error.message};
+    // Called only during initialization, before the application starts any workers.
+    return settings.write("host_config", document);
 }
 Status save_host_configuration(Settings &settings, const Bytes &bytes, bool authorized) {
     if (!authorized)

@@ -8,5 +8,7 @@ bool recovery_usb_heartbeat_recent();
 // Validated private rescue_state NVS as read before the application starts.
 bool recovery_metadata_valid();
 // Sustained local health is required before clearing the crash-attempt count.
+// Native-only SD diagnostic trials additionally require actual recent host
+// traffic before SDK confirmation; they never read or write rescue metadata.
 bool recovery_boot_healthy(bool healthy);
 }

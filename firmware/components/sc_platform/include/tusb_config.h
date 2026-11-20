@@ -6,6 +6,9 @@
 #define CFG_TUD_ENDPOINT0_SIZE 64
 #define CFG_TUD_CDC 1
 #define CFG_TUD_MSC 1
+// Pump the application CDC queues between USB events, including MSC requests.
+// This bounds event batching, not the duration of an individual SD operation.
+#define CFG_TUD_TASK_EVENTS_PER_RUN 1
 #define CFG_TUD_CDC_RX_BUFSIZE 1024
 #define CFG_TUD_CDC_TX_BUFSIZE 1024
 #define CFG_TUD_CDC_EP_BUFSIZE 64

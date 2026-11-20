@@ -2,7 +2,7 @@
 """Convert LVGL's generated Montserrat faces (plus the SC Symbols fallback glyphs) to LVGL binary fonts.
 
 The firmware keeps only one compiled-in face; every other face is read from the SD card
-(data/fonts/montserrat-<size>.bin) and loaded with lv_binfont_create_from_buffer. The glyph
+(data/fonts/montserrat-<size>.bin) and loaded by the checked SD font decoder. The glyph
 bitmaps, metrics and kerning are copied unchanged from lv_font_montserrat_<size>.c so the
 rendering and text measurement stay identical to the former compiled-in fonts. The extra
 glyphs the old symbol fallback provided (and the en/em dash) come from DejaVu Sans through

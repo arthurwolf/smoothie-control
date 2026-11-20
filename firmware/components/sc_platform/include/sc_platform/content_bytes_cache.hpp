@@ -31,7 +31,7 @@ class ContentBytesCache {
     explicit ContentBytesCache(size_t max_bytes = 0) : max_bytes_(max_bytes) {}
 
     /** The entry for (revision, path), promoted to most recently used; empty when absent. */
-    std::optional<CachedContent> find(const std::string &revision, const ContentPath &path) {
+    std::optional<CachedContent> find(const std::string &revision, const smoothie_control::ContentPath &path) {
         auto found = entries_.find(Key{revision, path});
         if (found == entries_.end())
             return std::nullopt;
@@ -39,18 +39,18 @@ class ContentBytesCache {
         return found->second.content;
     }
 
-    bool contains(const std::string &revision, const ContentPath &path) const {
+    bool contains(const std::string &revision, const smoothie_control::ContentPath &path) const {
         return entries_.count(Key{revision, path}) != 0;
     }
 
     /** True when the cache holds this path with exactly this digest; does not change recency. */
-    bool holds(const std::string &revision, const ContentPath &path, const std::string &sha256) const {
+    bool holds(const std::string &revision, const smoothie_control::ContentPath &path, const std::string &sha256) const {
         auto found = entries_.find(Key{revision, path});
         return found != entries_.end() && found->second.content.sha256 == sha256;
     }
 
     /** Stores a verified document, replacing an older entry of the same identity, then evicts to fit the budget. */
-    void insert(const std::string &revision, const ContentPath &path, std::string sha256,
+    void insert(const std::string &revision, const smoothie_control::ContentPath &path, std::string sha256,
                 std::shared_ptr<const Bytes> bytes) {
         if (!bytes || bytes->size() > max_bytes_)
             return;
@@ -79,7 +79,7 @@ class ContentBytesCache {
   private:
     struct Key {
         std::string revision;
-        ContentPath path;
+        smoothie_control::ContentPath path;
         bool operator<(const Key &other) const {
             return revision != other.revision ? revision < other.revision : path < other.path;
         }

@@ -1,8 +1,8 @@
 // Actual settings codec/recovery policy; NVS persistence is an explicit double.
 #include "sc_platform/storage.hpp"
+#include "sc_platform/wifi_preferences.hpp"
 #include "sc_platform/configuration.hpp"
 #include "sc_platform/gesture_preferences.hpp"
-#include "sc_platform/demo_validation.hpp"
 #include <mbedtls/sha256.h>
 #include <iostream>
 using namespace smoothie_control;
@@ -11,18 +11,6 @@ static unsigned checks=0;
 #define CHECK(condition) do {++checks;if(!(condition)){std::cerr<<"FAIL "<<__func__<<":"<<__LINE__<<" " #condition "\n";std::exit(1);}}while(false)
 namespace smoothie_control::platform {
 std::string sha256_hex(const uint8_t* bytes,size_t count){uint8_t digest[32];if(mbedtls_sha256(bytes,count,digest,0))return {};std::string out;const char* hex="0123456789abcdef";for(auto byte:digest){out+=hex[byte>>4];out+=hex[byte&15];}return out;}
-}
-void validation_cache_identity_and_corruption(){
-    Settings settings;CHECK(settings.initialize().ok());const Bytes executable(32,42);
-    DemoValidationCache cache(settings,"builtin-1",std::string(64,'a'),executable);
-    CHECK(!cache.valid());CHECK(cache.remember().ok());CHECK(cache.valid());
-    DemoValidationCache changed_code(settings,"builtin-1",std::string(64,'a'),Bytes(32,43));CHECK(!changed_code.valid());
-    DemoValidationCache changed_content(settings,"builtin-1",std::string(64,'b'),executable);CHECK(!changed_content.valid());
-    DemoValidationCache invalid(settings,"builtin-1",std::string(64,'a'),Bytes(32,0));CHECK(!invalid.valid());CHECK(!invalid.remember().ok());
-    auto& record=nvs_double::records["1:demo_validated"];const auto original=record;
-    record.back()^=1;CHECK(!cache.valid());record=original;CHECK(cache.valid());
-    settings.shutdown();Settings reopened;CHECK(reopened.initialize().ok());DemoValidationCache persisted(reopened,"builtin-1",std::string(64,'a'),executable);CHECK(persisted.valid());reopened.shutdown();
-    nvs_double::records.clear();nvs_double::opens=nvs_double::closes=nvs_double::sets=nvs_double::commits=0;
 }
 void gesture_editor_offers_attached_buttons_and_explains_repeat_conflicts(){
  const std::map<PressButton,std::string> buttons={{PressButton::enter,""},{PressButton::up,""},{PressButton::down,"Hold repeat reserves this button"}};
@@ -243,6 +231,53 @@ void local_host_configuration_missing_only(){
     nvs_double::records.clear();
     nvs_double::opens=nvs_double::closes=nvs_double::sets=nvs_double::commits=0;
 }
+void provisioning_only_creates_missing_machine_disabled_configuration(){
+    nvs_double::records.clear();
+    nvs_double::sets=nvs_double::commits=0;
+    Settings settings;
+    CHECK(!provision_missing_machine_disabled_configuration(settings,{"settings_unavailable","init failed"}).ok());
+    CHECK(nvs_double::sets==0 && nvs_double::records.empty());
+    const auto initialized=settings.initialize(); CHECK(initialized.ok());
+    CHECK(settings.write("unrelated",Bytes{7,8,9}).ok());
+    const auto unrelated=nvs_double::records.at("1:unrelated");
+    CHECK(provision_missing_machine_disabled_configuration(settings,initialized).ok());
+    CHECK(nvs_double::records.at("1:unrelated")==unrelated);
+    auto loaded=load_host_configuration(settings); CHECK(loaded.ok);
+    CHECK(!loaded.value.allow_machine && !loaded.value.allow_mutations && !loaded.value.allow_console);
+    const auto saved=nvs_double::records; const auto writes=nvs_double::sets;
+    CHECK(provision_missing_machine_disabled_configuration(settings,initialized).ok());
+    CHECK(nvs_double::records==saved && nvs_double::sets==writes);
+    nvs_double::get_blob_error=ESP_FAIL;
+    CHECK(!provision_missing_machine_disabled_configuration(settings,initialized).ok());
+    CHECK(nvs_double::records==saved && nvs_double::sets==writes);
+    nvs_double::get_blob_error=ESP_OK;
+    const std::string existing_text="version: 1\nallow_machine: true\n";
+    CHECK(settings.write("host_config",Bytes(existing_text.begin(),existing_text.end())).ok());
+    const auto existing=nvs_double::records; const auto existing_writes=nvs_double::sets;
+    CHECK(provision_missing_machine_disabled_configuration(settings,initialized).ok());
+    CHECK(nvs_double::records==existing && nvs_double::sets==existing_writes);
+    const std::string future_text="version: 2\n";
+    CHECK(settings.write("host_config",Bytes(future_text.begin(),future_text.end())).ok());
+    const auto future=nvs_double::records; const auto future_writes=nvs_double::sets;
+    CHECK(!provision_missing_machine_disabled_configuration(settings,initialized).ok());
+    CHECK(nvs_double::records==future && nvs_double::sets==future_writes);
+    nvs_double::records.at("1:host_config")=Bytes{1,2};
+    const auto corrupt=nvs_double::records;
+    CHECK(!provision_missing_machine_disabled_configuration(settings,initialized).ok());
+    CHECK(nvs_double::records==corrupt && nvs_double::sets==future_writes);
+    nvs_double::records.erase("1:host_config");
+    const auto missing=nvs_double::records;
+    nvs_double::get_blob_error=ESP_FAIL;
+    CHECK(!provision_missing_machine_disabled_configuration(settings,initialized).ok());
+    CHECK(nvs_double::records==missing && nvs_double::sets==future_writes);
+    nvs_double::get_blob_error=ESP_OK;
+    nvs_double::commit_error=ESP_FAIL;
+    CHECK(!provision_missing_machine_disabled_configuration(settings,initialized).ok());
+    CHECK(nvs_double::records.at("1:unrelated")==unrelated);
+    nvs_double::commit_error=ESP_OK;
+    settings.shutdown(); nvs_double::records.clear();
+    nvs_double::opens=nvs_double::closes=nvs_double::sets=nvs_double::commits=0;
+}
 // Persisted parameter fields are editable without reselecting their action.
 void gesture_parameters_start_from_the_selected_saved_binding(){
  GestureConfiguration current;GestureAction action;action.kind=GestureAction::Kind::open_screen;action.path="prepare.yaml";
@@ -269,12 +304,41 @@ void favorite_rejected_target_preserves_the_accepted_coalescing_identity(){
  auto foreign=corrected.value;foreign.entries[0].label="Concurrent entry";
  CHECK(!editor.candidate(foreign).ok);
 }
-int main(){gesture_editor_offers_attached_buttons_and_explains_repeat_conflicts();gesture_parameters_start_from_the_selected_saved_binding();favorite_rejected_target_preserves_the_accepted_coalescing_identity();favorite_editor_projects_inert_drafts_and_commits_only_matching_save();favorite_editor_preserves_identity_order_and_invalid_drafts();gesture_save_coalesces_and_applies_only_matching_success();validation_cache_identity_and_corruption();gesture_preferences_preserve_and_reopen();typed_gesture_preferences_save_and_validate();device_editor_validates_before_persistence_and_preserves_other_bindings();local_host_configuration_missing_only();Settings settings;CHECK(settings.initialize().ok());CHECK(nvs_double::opens==2);Bytes out;CHECK(settings.read("missing",out).code=="settings_not_found");const Bytes value{0,1,2,255};CHECK(settings.write("config",value).ok());CHECK(settings.read("config",out).ok());CHECK(out==value);CHECK(settings.read("config",out,true).code=="settings_not_found");CHECK(settings.write("config",Bytes{42},true).ok());CHECK(settings.read("config",out,true).ok());CHECK(out==Bytes{42});
+void wifi_panel_record_roundtrips_without_touching_provisioned_credentials(){
+ nvs_double::records.clear(); Settings settings; CHECK(settings.initialize().ok());
+ const Bytes legacy{9,8,7}; CHECK(settings.write("wifi_station",legacy,true).ok());
+ WifiPreferences initial{true,"fixture-ssid","fixture-password"}, restored; Bytes encoded, readback;
+ CHECK(encode_wifi_preferences(initial,encoded).ok()); CHECK(settings.write("wifi_panel",encoded,true).ok());
+ settings.shutdown(); CHECK(settings.initialize().ok()); CHECK(settings.read("wifi_panel",readback,true).ok());
+ CHECK(decode_wifi_preferences(readback,restored).ok()); CHECK(restored.enabled && restored.ssid==initial.ssid && restored.password==initial.password);
+ CHECK(settings.read("wifi_station",readback,true).ok()); CHECK(readback==legacy);
+ auto &raw=nvs_double::records["2:wifi_panel"]; raw.back()^=1; const auto corrupt=raw;
+ CHECK(settings.read("wifi_panel",readback,true).code=="settings_checksum_failed");
+ CHECK(settings.write("wifi_panel",encoded,true).code=="settings_checksum_failed"); CHECK(raw==corrupt);
+ settings.shutdown(); nvs_double::records.clear(); nvs_double::opens=nvs_double::closes=nvs_double::sets=nvs_double::commits=0;
+}
+int main(){wifi_panel_record_roundtrips_without_touching_provisioned_credentials();gesture_editor_offers_attached_buttons_and_explains_repeat_conflicts();gesture_parameters_start_from_the_selected_saved_binding();favorite_rejected_target_preserves_the_accepted_coalescing_identity();favorite_editor_projects_inert_drafts_and_commits_only_matching_save();favorite_editor_preserves_identity_order_and_invalid_drafts();gesture_save_coalesces_and_applies_only_matching_success();gesture_preferences_preserve_and_reopen();typed_gesture_preferences_save_and_validate();device_editor_validates_before_persistence_and_preserves_other_bindings();local_host_configuration_missing_only();provisioning_only_creates_missing_machine_disabled_configuration();Settings settings;CHECK(settings.initialize().ok());CHECK(nvs_double::opens==2);Bytes out;CHECK(settings.read("missing",out).code=="settings_not_found");const Bytes value{0,1,2,255};CHECK(settings.write("config",value).ok());CHECK(settings.read("config",out).ok());CHECK(out==value);CHECK(settings.read("config",out,true).code=="settings_not_found");CHECK(settings.write("config",Bytes{42},true).ok());CHECK(settings.read("config",out,true).ok());CHECK(out==Bytes{42});
     settings.shutdown();CHECK(nvs_double::closes==2);CHECK(settings.initialize().ok());CHECK(settings.read("config",out).ok());CHECK(out==value);
     auto& stored=nvs_double::records["1:config"];auto original=stored;stored.back()^=1;const auto before=nvs_double::sets;CHECK(settings.read("config",out).code=="settings_checksum_failed");CHECK(settings.write("config",Bytes{3}).code=="settings_checksum_failed");CHECK(nvs_double::sets==before);CHECK(stored!=original);
     stored=original;uint32_t future=2;std::memcpy(stored.data(),&future,sizeof(future));auto future_record=stored;CHECK(settings.read("config",out).code=="settings_future_version");CHECK(settings.write("config",Bytes{3}).code=="settings_future_version");CHECK(stored==future_record);CHECK(nvs_double::sets==before);
     stored=Bytes{1,2};CHECK(settings.read("config",out).code=="settings_record_invalid");CHECK(settings.write("config",Bytes{3}).code=="settings_record_invalid");CHECK(nvs_double::sets==before);
     stored=original;nvs_double::commit_error=ESP_FAIL;CHECK(!settings.write("new",value).ok());nvs_double::commit_error=ESP_OK;
+    CHECK(settings.write("rollback",Bytes{7}).ok());
+    CHECK(!settings.erase_if_equal("rollback",Bytes{8}).ok());
+    CHECK(settings.read("rollback",out).ok());CHECK(out==Bytes{7});
+    CHECK(settings.erase_if_equal("rollback",Bytes{7}).ok());
+    CHECK(settings.read("rollback",out).code=="settings_not_found");
+    CHECK(settings.write("rollback",Bytes{7}).ok());
+    CHECK(!settings.replace_if_equal("rollback",Bytes{8},Bytes{3}).ok());
+    CHECK(settings.read("rollback",out).ok());CHECK(out==Bytes{7});
+    CHECK(settings.replace_if_equal("rollback",Bytes{7},Bytes{3}).ok());
+    CHECK(settings.read("rollback",out).ok());CHECK(out==Bytes{3});
+    auto& rollback_record=nvs_double::records["1:rollback"];rollback_record.back()^=1;
+    const auto rollback_corrupt=rollback_record;
+    CHECK(settings.erase_if_equal("rollback",Bytes{3}).code=="settings_checksum_failed");
+    CHECK(settings.replace_if_equal("rollback",Bytes{3},Bytes{7}).code=="settings_checksum_failed");
+    CHECK(rollback_record==rollback_corrupt);
+    CHECK(settings.erase_if_equal("missing",Bytes{3}).code=="settings_not_found");
     CHECK(!settings.write("",value).ok());CHECK(!settings.write(std::string(16,'a'),value).ok());CHECK(!settings.write("too_large",Bytes(16385)).ok());
     settings.shutdown();const auto opens=nvs_double::opens;nvs_double::initialization=ESP_FAIL;CHECK(!settings.initialize().ok());CHECK(nvs_double::opens==opens);nvs_double::initialization=ESP_OK;
     std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_settings\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

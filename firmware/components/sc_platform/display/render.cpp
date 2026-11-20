@@ -1,4 +1,5 @@
 #include "sc_platform/renderer.hpp"
+#include "sc_platform/recovery_geometry.hpp"
 #include "sc_platform/debug.hpp"
 #include "sc_platform/sd_fonts.hpp"
 #include <src/misc/lv_area_private.h>
@@ -44,7 +45,7 @@ void rectangle(lv_layer_t *layer, lv_area_t bounds, lv_color_t fill, lv_opa_t op
 // LVGL's own label layout: single style, wraps at the area width. Used for every text that did not author
 // `wrap` or `max_lines` (section 10.2 "legacy"), and for single-line chrome such as input fields.
 void label(lv_layer_t *layer, lv_area_t bounds, const std::string &text, lv_color_t c, lv_opa_t opacity = LV_OPA_COVER,
-           const lv_font_t *font = sd_fonts::fallback(), int32_t line_space = 0, bool centered = false,
+           const lv_font_t *font = sd_fonts::face(14), int32_t line_space = 0, bool centered = false,
            lv_text_align_t align = LV_TEXT_ALIGN_AUTO) {
     lv_draw_label_dsc_t d;
     lv_draw_label_dsc_init(&d);
@@ -365,8 +366,17 @@ void Renderer::paint(lv_layer_t *layer) {
         }
         if (recovery_visible_) {
             const auto ink = chrome();
+            const auto geometry = recovery_geometry(board_.profile().width, board_.profile().height);
+            if (recovery_scroll_limit_ > 0) {
+                const bool selected = recovery_reading_ || recovery_selection_ == recovery_choices_.size();
+                if (selected)
+                    rectangle(layer, area(geometry.text), lv(ink.recovery_fill), LV_OPA_TRANSP, 2, lv(ink.selected_border), 1);
+                label(layer, area({geometry.text.x, std::max(0.0, geometry.text.y - 22), geometry.text.width, 20}),
+                      recovery_reading_ ? (recovery_choices_.empty() ? "Next down / Back up" : "Next/Back; OK ends")
+                                        : "Select to read", lv(ink.text));
+            }
             for (size_t i = 0; i < recovery_choices_.size(); ++i) {
-                auto bounds = area({80, 216 + double(i) * 28, 200, 26});
+                auto bounds = area(geometry.choice(i));
                 const bool selected = i == recovery_selection_;
                 rectangle(layer, bounds, lv(ink.recovery_fill), LV_OPA_COVER, 3,
                           lv(selected ? ink.selected_border : ink.recovery_border), selected ? 2 : 1);
@@ -485,7 +495,12 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
         const lv_opa_t ink_opacity = !placeholder ? foreground_opacity
                                      : muted      ? opa(muted, opacity)
                                                   : lv_opa_t(unsigned(foreground_opacity) * 6 / 10);
-        label(layer, bounds, placeholder ? n.placeholder.value_or("") : text,
+        std::string masked;
+        if (!placeholder && n.kind == PrimitiveKind::text_input && n.secret) {
+            for (unsigned char byte : text)
+                if ((byte & 0xc0u) != 0x80u) masked.push_back('*');
+        }
+        label(layer, bounds, placeholder ? n.placeholder.value_or("") : n.secret ? masked : text,
               lv(placeholder ? muted.value_or(fg_color) : fg_color), ink_opacity, face, spacing);
         break;
     }
@@ -635,7 +650,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
                 paint_canvas_text(layer, primitive, draw_plan, c, draw_opacity);
                 break;
             case DrawPrimitive::Kind::image: {
-                AssetReference ref{package_revision_, primitive.asset};
+                AssetReference ref{interface_id_, primitive.asset};
                 auto asset = primitive.width > 0 && primitive.height > 0 ? assets_.find(ref) : nullptr;
                 if (asset) {
                     lv_draw_image_dsc_t image;

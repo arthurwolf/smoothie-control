@@ -1,7 +1,9 @@
-idf_component_register(SRCS platform_primitives.test.cpp signed_approval.test.cpp headless_renderer.test.cpp
+idf_component_register(SRCS platform_primitives.test.cpp signed_approval.test.cpp headless_renderer.test.cpp screen_cache_record.test.cpp screen_decode_stack.test.cpp
     ../../../components/sc_platform/system/allocation.cpp
+    ../../../components/sc_platform/system/lvgl_allocator.cpp
     ../../../components/sc_platform/system/boot_trace.cpp
     ../../../components/sc_platform/system/executor.cpp
+    ../../../components/sc_platform/storage/screen_cache_auth.cpp
     ../../../components/sc_platform/transport/endpoint.cpp
     ../../../components/sc_platform/update/trust.cpp
     ../../../components/sc_platform/display/raster.cpp
@@ -14,10 +16,11 @@ idf_component_register(SRCS platform_primitives.test.cpp signed_approval.test.cp
     ../../../components/sc_platform/display/dialog.cpp
     INCLUDE_DIRS ../../../components/sc_platform/include
         ../../../../contracts/native/include
-    REQUIRES unity esp_timer heap pthread esp_psram http_parser lwip app_update mbedtls esp_driver_i2c esp_driver_spi esp_driver_gpio esp_lcd nvs_flash sdmmc lvgl
+    REQUIRES unity esp_timer heap pthread esp_psram http_parser lwip app_update mbedtls esp_driver_i2c esp_driver_spi esp_driver_gpio esp_lcd nvs_flash sdmmc lvgl sc_core
     WHOLE_ARCHIVE)
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)
     target_compile_features(${COMPONENT_LIB} PUBLIC cxx_std_17)
+    target_link_options(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=lv_malloc")
 endif()
 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)

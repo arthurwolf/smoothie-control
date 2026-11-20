@@ -107,15 +107,51 @@ public:
 // Private C++ allocation exceptions never cross a task, C callback or host API.
 // Emergency memory is released exactly once, for terminal/error and teardown
 // work; a physical allocation fault latches fail-closed admission until restart.
+enum class OptionalAllocationAdmission { admitted, abort_policy, unsupported, interrupt, fatal,
+    missing_internal_reserve, missing_external_reserve, missing_task, same_owner, foreign_owner };
+inline const char* optional_admission_name(OptionalAllocationAdmission reason)noexcept{
+    switch(reason){
+    case OptionalAllocationAdmission::admitted:return "admitted";
+    case OptionalAllocationAdmission::abort_policy:return "abort_policy";
+    case OptionalAllocationAdmission::unsupported:return "unsupported";
+    case OptionalAllocationAdmission::interrupt:return "interrupt";
+    case OptionalAllocationAdmission::fatal:return "fatal";
+    case OptionalAllocationAdmission::missing_internal_reserve:return "missing_internal_reserve";
+    case OptionalAllocationAdmission::missing_external_reserve:return "missing_external_reserve";
+    case OptionalAllocationAdmission::missing_task:return "missing_task";
+    case OptionalAllocationAdmission::same_owner:return "same_owner";
+    case OptionalAllocationAdmission::foreign_owner:return "foreign_owner";
+    }
+    return "unknown";
+}
 class AllocationBoundary {
     static std::atomic<bool> failed_;
     static std::atomic<void*> internal_,external_;
+    static std::atomic<void*> optional_owner_;
+    static std::atomic<bool> optional_failed_;
+    friend class OptionalAllocationScope;
+    static OptionalAllocationAdmission begin_optional()noexcept;
+    static bool optional_failed()noexcept;
+    static void end_optional()noexcept;
 public:
     static void notice(size_t,uint32_t,const char*)noexcept;
     static bool initialize()noexcept;
     static void release()noexcept;
     static void failed()noexcept;
     static bool is_failed()noexcept{return failed_.load();}
+};
+// Only wrap optional cache work, never normal dispatch. One task may hold the
+// scope; interrupts and other tasks still trip the global failure boundary.
+class OptionalAllocationScope {
+    OptionalAllocationAdmission admission_;
+public:
+    OptionalAllocationScope()noexcept:admission_(AllocationBoundary::begin_optional()){}
+    ~OptionalAllocationScope(){if(bool(*this))AllocationBoundary::end_optional();}
+    OptionalAllocationAdmission admission()const noexcept{return admission_;}
+    OptionalAllocationScope(const OptionalAllocationScope&)=delete;
+    OptionalAllocationScope& operator=(const OptionalAllocationScope&)=delete;
+    explicit operator bool()const noexcept{return admission_==OptionalAllocationAdmission::admitted;}
+    bool failed()const noexcept{return bool(*this)&&AllocationBoundary::optional_failed();}
 };
 struct Diagnostic { uint64_t at; std::string operation, code, detail; };
 class Diagnostics {

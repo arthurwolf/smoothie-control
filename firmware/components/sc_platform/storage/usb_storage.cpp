@@ -1,7 +1,11 @@
 #include "sc_platform/usb_storage.hpp"
-#include "sc_platform/builtin_demo.hpp"
 #include "sc_platform/usb_storage_mount_policy.hpp"
 #include "sc_platform/usb_storage_blocks.hpp"
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h"
+#endif
+#include "sc_platform/diagnostic_configuration.hpp"
+#include "sc_platform/builtin_demo.hpp"
 #include <cerrno>
 #include <dirent.h>
 #include <esp_vfs_fat.h>
@@ -16,14 +20,15 @@
 #include <limits>
 namespace smoothie_control::platform {
 namespace {
-struct Volume { FATFS* fs=nullptr; std::string drive; bool host=false; bool available=false; uint32_t blocks=0; };
+struct UsbVolume { FATFS* fs=nullptr; std::string drive; usb_blocks::HostAccess access; bool available=false; uint32_t blocks=0; };
 std::mutex guard;
-RevisionStore* store=nullptr;
+Volume* store=nullptr;
 sdmmc_card_t* card=nullptr;
 wl_handle_t flash=WL_INVALID_HANDLE;
-Volume volumes[2];
+UsbVolume volumes[2];
+const char* sd_reason="not_initialized";
 Status failure(const char* message){return {"usb_storage_unavailable",message};}
-bool remember(Volume& v,BYTE drive,uint32_t blocks) {
+bool remember(UsbVolume& v,BYTE drive,uint32_t blocks) {
     if(drive==0xff || drive>9)return false;
     v.drive=std::string(1,char('0'+drive))+":";
     DWORD free_clusters=0;
@@ -52,13 +57,23 @@ bool seed_file(const std::string& name,const uint8_t* bytes,size_t count) {
     return fclose(file)==0 && ok;
 }
 }
-Status usb_storage_initialize(RevisionStore& revision_store) {
-    std::lock_guard<std::mutex> storage_lock(revision_store.mutex_);
+Status usb_storage_initialize(Volume& volume) {
+    std::lock_guard<std::mutex> storage_lock(volume.mutex_);
     std::lock_guard<std::mutex> lock(guard);
     if(store)return failure("Storage already initialized");
-    store=&revision_store;card=revision_store.card_;
-    if(card && card->csd.sector_size==512 && card->csd.capacity<=UINT32_MAX)
-        remember(volumes[0],ff_diskio_get_pdrv_card(card),uint32_t(card->csd.capacity));
+    store=&volume;card=volume.card_;
+    if(!card) sd_reason="no_mounted_card";
+    else if(card->csd.sector_size!=512 || card->csd.capacity>UINT32_MAX) sd_reason="unsupported_geometry";
+    else {
+        const BYTE drive=ff_diskio_get_pdrv_card(card);
+        if(drive==0xff || drive>9) sd_reason="drive_unregistered";
+        else sd_reason=remember(volumes[0],drive,uint32_t(card->csd.capacity)) ? "ready" : "fat_lookup_failed";
+    }
+#if CONFIG_SC_DIAG_USB_SD_ONLY
+    // Wear-levelling initialization can write metadata even when FAT formatting
+    // is disabled. The diagnostic must not open the flash backend at all.
+    return failure("Interface flash disabled by SD-only diagnostic policy; SD remains independently available");
+#endif
     const auto* partition=esp_partition_find_first(ESP_PARTITION_TYPE_DATA,ESP_PARTITION_SUBTYPE_DATA_FAT,"interface");
     if(!partition)return failure("Interface FAT partition missing; SD remains independently available");
     esp_vfs_fat_mount_config_t config{};config.max_files=12;config.allocation_unit_size=4096;
@@ -70,6 +85,7 @@ Status usb_storage_initialize(RevisionStore& revision_store) {
         });
     if(mounted.result!=ESP_OK)
         return idf_status(mounted.result,"Interface FAT mount (existing data never autoformatted)");
+    volume.flash_mounted_=true;  // storage_lock is held for the whole initialization
     // The image embeds no content any more (builtin_files() is empty on target): the flash volume is formatted blank and filled by the host.
     if(mounted.freshly_formatted) {
         size_t count=0;const auto* files=builtin_files(count);
@@ -79,28 +95,37 @@ Status usb_storage_initialize(RevisionStore& revision_store) {
     if(!remember(volumes[1],ff_diskio_get_pdrv_wl(flash),uint32_t(wl_size(flash)/512)))return failure("Interface FAT drive unavailable");
     return {};
 }
-bool usb_storage_ready(uint8_t lun){std::lock_guard<std::mutex> lock(guard);return lun<2 && volumes[lun].available && volumes[lun].host;}
-bool usb_storage_writable(uint8_t lun){return usb_storage_ready(lun);}
+bool usb_storage_ready(uint8_t lun){std::lock_guard<std::mutex> lock(guard);return lun<2 && volumes[lun].available && volumes[lun].access.host;}
+bool usb_storage_writable(uint8_t lun){std::lock_guard<std::mutex> lock(guard);return lun<2 && volumes[lun].available && volumes[lun].access.host && volumes[lun].access.writable;}
 void usb_storage_capacity(uint8_t lun,uint32_t& blocks,uint16_t& block_size){std::lock_guard<std::mutex> lock(guard);blocks=lun<2?volumes[lun].blocks:0;block_size=512;}
-Status usb_storage_claim(uint8_t lun,bool host) {
+Status usb_storage_claim_mode(uint8_t lun,bool host,usb_blocks::HostMode mode) {
     if(!store || lun>=2)return failure("Unknown or uninitialized volume");
-    // Same lock order as revision reads; no new pins can appear during handoff.
+    bool sd_changed=false;
+    auto status=[&]()->Status {
+    // Same lock order as Volume::with_root: no content read or write runs during handoff.
     std::lock_guard<std::mutex> storage_lock(store->mutex_);
     std::lock_guard<std::mutex> lock(guard);
     auto& v=volumes[lun];if(!v.available)return failure("Volume absent or failed");
-    if(v.host==host)return {};
-    if(host)for(const auto& pin:store->pins_)if(pin.first!=builtin_revision() && ((lun==1)==(pin.first==usb_flash_revision)))return {"storage_busy","Active content pins prevent USB ownership"};
+    if(!v.access.compatible(host,mode))return {"storage_busy","Reclaim volume before changing host access"};
+    if(v.access.host==host)return {};
+    // ContentFiles write sessions hold no volume lock between chunks: never hand the FAT to the host under them.
+    if(host && store->busy_probe_ && store->busy_probe_())return {"storage_busy","Content write session open"};
     FRESULT result=f_mount(host?nullptr:v.fs,v.drive.c_str(),host?0:1);
     if(result!=FR_OK)return failure("FAT ownership transition failed");
-    v.host=host;
-    if(lun==0){store->usb_sd_owned_=host;store->state_=host?StorageState::absent:StorageState::ready;++store->mount_generation_;}
+    v.access.commit(host,mode);
+    if(lun==0){store->usb_sd_owned_=host;store->state_=host?StorageState::absent:StorageState::ready;++store->mount_generation_;sd_changed=true;}
     else store->usb_flash_owned_=host;
     return {};
+    }();
+    // Content caches observe the ownership change after the volume lock is released.
+    if(sd_changed && store->reset_listener_)store->reset_listener_();
+    return status;
 }
-bool usb_storage_eject(uint8_t lun,bool load){return usb_storage_claim(lun,load).ok();}
+Status usb_storage_claim(uint8_t lun,bool host){return usb_storage_claim_mode(lun,host,host?usb_blocks::HostMode::writable:usb_blocks::HostMode::preserve);}
+bool usb_storage_eject(uint8_t lun,bool load){return usb_storage_claim_mode(lun,load,usb_blocks::HostMode::preserve).ok();}
 int32_t usb_storage_read(uint8_t lun,uint32_t lba,uint32_t offset,void* buffer,uint32_t bytes) {
     std::lock_guard<std::mutex> lock(guard);uint64_t at=0;
-    if(lun>=2 || !volumes[lun].host || !volumes[lun].available || (!buffer && bytes) || !usb_blocks::range(volumes[lun].blocks,lba,offset,bytes,at))return -1;
+    if(lun>=2 || !volumes[lun].access.host || !volumes[lun].available || (!buffer && bytes) || !usb_blocks::range(volumes[lun].blocks,lba,offset,bytes,at))return -1;
     auto* output=static_cast<uint8_t*>(buffer);uint8_t sector[512];uint32_t done=0;
     while(done<bytes){size_t within=at%512,n=std::min<size_t>(512-within,bytes-done);
         auto result=lun==0?sdmmc_read_sectors(card,sector,at/512,1):wl_read(flash,at-within,sector,512);
@@ -110,9 +135,9 @@ int32_t usb_storage_read(uint8_t lun,uint32_t lba,uint32_t offset,void* buffer,u
 }
 int32_t usb_storage_write(uint8_t lun,uint32_t lba,uint32_t offset,const uint8_t* buffer,uint32_t bytes) {
     std::lock_guard<std::mutex> lock(guard);uint64_t at=0;
-    if(lun>=2 || !volumes[lun].host || !volumes[lun].available || (!buffer && bytes) || !usb_blocks::range(volumes[lun].blocks,lba,offset,bytes,at))return -1;
+    if(lun>=2 || !volumes[lun].access.host || !volumes[lun].available || (!buffer && bytes) || !usb_blocks::range(volumes[lun].blocks,lba,offset,bytes,at))return -1;
     const size_t unit=lun==0?512:wl_sector_size(flash);
-    return usb_blocks::write(volumes[lun].blocks,lba,offset,buffer,bytes,unit,
+    return usb_blocks::write(volumes[lun].access.writable,volumes[lun].blocks,lba,offset,buffer,bytes,unit,
         [lun](uint64_t base,void* data,size_t size){return (lun==0?sdmmc_read_sectors(card,data,base/512,size/512):wl_read(flash,base,data,size))==ESP_OK;},
         [lun](uint64_t base,const void* data,size_t size){
             if(lun==0)return sdmmc_write_sectors(card,data,base/512,size/512)==ESP_OK;
@@ -121,44 +146,14 @@ int32_t usb_storage_write(uint8_t lun,uint32_t lba,uint32_t offset,const uint8_t
 }
 Status usb_storage_flash_read(const std::string& path,size_t limit,std::vector<uint8_t>& out) {
     std::lock_guard<std::mutex> lock(guard);
-    if(!volumes[1].available || volumes[1].host)return failure("Interface flash not application-owned");
+    if(!volumes[1].available || volumes[1].access.host)return failure("Interface flash not application-owned");
     FILE* file=fopen(("/flash/"+path).c_str(),"rb");if(!file)return {"storage_path_missing","Flash member missing"};
     struct stat info{};bool ok=fstat(fileno(file),&info)==0 && info.st_size>=0 && S_ISREG(info.st_mode) && uint64_t(info.st_size)<=limit;
     if(ok){out.resize(info.st_size);ok=fread(out.data(),1,out.size(),file)==out.size();}
     if(fclose(file)!=0)ok=false;
     return ok?Status{}:Status::failure("storage_io_error","Flash member read/type/size failed");
 }
-Status usb_storage_flash_index(size_t max_files,std::vector<std::string>& paths) {
-    std::lock_guard<std::mutex> lock(guard);
-    if(!volumes[1].available || volumes[1].host)return failure("Interface flash not application-owned");
-    paths.clear();std::vector<std::string> pending{""};size_t entries=0;
-    while(!pending.empty()) {
-        const auto parent=pending.back();pending.pop_back();
-        DIR* directory=opendir(("/flash/"+parent).c_str());if(!directory)return failure("Flash directory unavailable");
-        bool ok=true;
-        while(auto* entry=readdir(directory)) {
-            if(!strcmp(entry->d_name,".") || !strcmp(entry->d_name,".."))continue;
-            if(++entries>8192){ok=false;break;}
-            const std::string path=parent.empty()?entry->d_name:parent+"/"+entry->d_name;
-            struct stat info{};
-            if(stat(("/flash/"+path).c_str(),&info)!=0){ok=false;break;}
-            if(S_ISDIR(info.st_mode)) {
-                if(std::count(path.begin(),path.end(),'/')>=32){ok=false;break;}
-                pending.push_back(path);
-            }else if(S_ISREG(info.st_mode)) {
-                // Host default theme is separate from package inventory, just
-                // as builtin_default_theme is separate from builtin_files.
-                if(path=="themes/material-dark.yaml")continue;
-                if(paths.size()>=max_files){ok=false;break;}
-                paths.push_back(path);
-            }else {ok=false;break;}
-        }
-        closedir(directory);
-        if(!ok)return {"resource_limit","Flash inventory type/count/depth bound"};
-    }
-    std::sort(paths.begin(),paths.end());return {};
-}
-std::string usb_storage_info(){std::lock_guard<std::mutex> lock(guard);std::string result;for(unsigned i=0;i<2;++i){result+=i?" /flash=":"/sd=";result+=!volumes[i].available?"absent":volumes[i].host?"host":"application";}return result;}
+std::string usb_storage_info(){std::lock_guard<std::mutex> lock(guard);std::string result;for(unsigned i=0;i<2;++i){result+=i?" /flash=":"/sd=";result+=!volumes[i].available?"absent":volumes[i].access.host?(volumes[i].access.writable?"host":"host-readonly"):"application";}result+=" sd_reason=";result+=sd_reason;return result;}
 Status usb_storage_shutdown(){
     if(!store)return {};
     // Keep handles alive if a failed host-to-application transition cannot be
@@ -176,10 +171,11 @@ Status usb_storage_shutdown(){
         return {"storage_busy","USB ownership changed during shutdown; retry before detaching"};
     if(flash!=WL_INVALID_HANDLE) {
         auto result=idf_status(esp_vfs_fat_spiflash_unmount_rw_wl("/flash",flash),"Interface FAT shutdown");
+        if(result.ok())store->flash_mounted_=false;  // storage_lock held above
         if(!result.ok())return result;
         flash=WL_INVALID_HANDLE;
     }
-    volumes[0]={};volumes[1]={};card=nullptr;store=nullptr;
+    volumes[0]={};volumes[1]={};card=nullptr;store=nullptr;sd_reason="not_initialized";
     return {};
 }
 }

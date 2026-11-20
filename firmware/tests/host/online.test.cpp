@@ -3,6 +3,7 @@
 #include "sc_platform/online.hpp"
 #include <esp_http_client.h>
 #include <cstdlib>
+#include <cstring>
 #include <functional>
 #include <iostream>
 #include <map>
@@ -20,6 +21,12 @@ static HttpResult reply(int code,const std::string& body){HttpResult r;r.code=co
 static HttpResult failed(const char* code){HttpResult r;r.status=Status::failure(code,"test");return r;}
 static const std::string iss_body="{\"timestamp\": 1728950000, \"message\": \"success\", \"iss_position\": {\"longitude\": \"-45.6789\", \"latitude\": \"12.3456\"}}";
 static const std::string astros_body="{\"people\": [{\"craft\": \"ISS\", \"name\": \"A\"}, {\"craft\": \"ISS\", \"name\": \"B\"}, {\"craft\": \"Tiangong\", \"name\": \"C\"}], \"number\": 3, \"message\": \"success\"}";
+
+void public_ip_response_accepts_only_a_complete_ipv4_address(){
+    CHECK(parse_public_ipv4("198.51.100.42\n") == std::optional<std::string>("198.51.100.42"));
+    for (const char *body : {"", "<html>login</html>", "1.2.3", "1.2.3.256", "1.2.3.4 extra", "01.2.3.4", "1.2.3.4\n5.6.7.8"})
+        CHECK(!parse_public_ipv4(body));
+}
 
 void http_get_returns_bounded_plain_responses(){
     transport_double::reset_http();transport_double::http_body="hello";
@@ -119,13 +126,38 @@ struct Fixture{
         network_double::reset();at_ms(100000);
         replies[OnlineServices::probe_url]=reply(204,"");replies[OnlineServices::iss_url]=reply(200,iss_body);replies[OnlineServices::astros_url]=reply(200,astros_body);
     }
-    void connect(){CHECK(network.start("home","").ok());ip_event_got_ip_t data;data.ip_info.ip.addr=0x0100a8c0;network_double::event(IP_EVENT,IP_EVENT_STA_GOT_IP,&data);}
+    void associate(){wifi_event_sta_connected_t data{};data.ssid_len=4;std::memcpy(data.ssid,"home",4);network_double::event(WIFI_EVENT,WIFI_EVENT_STA_CONNECTED,&data);}
+    void connect(){CHECK(network.start("home","").ok());associate();ip_event_got_ip_t data;data.ip_info.ip.addr=0x0100a8c0;network_double::event(IP_EVENT,IP_EVENT_STA_GOT_IP,&data);}
     // One scheduler turn at `now` followed by the worker running whatever was submitted.
     size_t turn(uint64_t now){at_ms(now);online.tick(now);const auto n=jobs.size();for(auto& job:jobs)job();jobs.clear();return n;}
     ~Fixture(){network.shutdown();}
 };
+void public_ip_test_reports_real_response_and_clears_it_on_failure(){
+    Fixture f; f.connect(); f.online.live_enabled(false);
+    f.replies[OnlineServices::public_ip_url]=reply(200,"198.51.100.42\n");
+    f.online.request_public_ip();
+    CHECK(f.online.live().ip_test==LiveData::IpTest::checking);
+    CHECK(f.turn(100000)==1);
+    CHECK(f.requests.back()==OnlineServices::public_ip_url);
+    auto state=f.online.live();
+    CHECK(state.ip_test==LiveData::IpTest::success&&state.public_ip=="198.51.100.42");
+    f.replies[OnlineServices::public_ip_url]=reply(200,"<html>captive portal</html>");
+    f.online.request_public_ip();CHECK(f.turn(100001)==1);
+    state=f.online.live();CHECK(state.ip_test==LiveData::IpTest::failure&&state.public_ip.empty());
+    f.replies[OnlineServices::public_ip_url]=failed("time_sync_failed");
+    f.online.request_public_ip();CHECK(f.turn(100002)==1);
+    state=f.online.live();CHECK(state.ip_test==LiveData::IpTest::failure&&state.public_ip.empty()&&state.ip_test_error=="Time sync failed");
+    f.replies[OnlineServices::public_ip_url]=failed("time_sync_timeout");
+    f.online.request_public_ip();CHECK(f.turn(100003)==1);
+    state=f.online.live();CHECK(state.ip_test==LiveData::IpTest::failure&&state.public_ip.empty()&&state.ip_test_error=="Time sync timed out");
+    f.replies[OnlineServices::public_ip_url]=failed("time_sync_unavailable");
+    f.online.request_public_ip();CHECK(f.turn(100004)==1);
+    state=f.online.live();CHECK(state.ip_test==LiveData::IpTest::failure&&state.public_ip.empty()&&state.ip_test_error=="Time sync unavailable");
+}
 void nothing_runs_without_a_link(){
-    Fixture f;f.online.tick(100000);CHECK(f.jobs.empty());CHECK(f.requests.empty());CHECK(f.online.live().state==LiveData::State::idle);
+    Fixture f;f.online.request_public_ip();
+    CHECK(f.online.live().ip_test==LiveData::IpTest::failure);CHECK(f.online.live().ip_test_error=="Not connected");CHECK(f.online.live().public_ip.empty());
+    f.online.tick(100000);CHECK(f.jobs.empty());CHECK(f.requests.empty());CHECK(f.online.live().state==LiveData::State::idle);
     CHECK(f.network.start("","").ok());f.online.tick(100000);CHECK(f.jobs.empty()); // radio up, no network joined
     CHECK(f.network.status().internet==NetworkStatus::Internet::unknown);
 }
@@ -177,7 +209,7 @@ void a_probe_result_from_a_replaced_link_is_ignored(){
     Fixture g;g.connect();g.online.tick(100000);CHECK(g.jobs.size()==1);
     network_double::event(WIFI_EVENT,WIFI_EVENT_STA_DISCONNECTED);
     g.jobs[0]();g.jobs.clear();CHECK(g.network.status().internet==NetworkStatus::Internet::unknown);
-    ip_event_got_ip_t again;again.ip_info.ip.addr=0x0300a8c0;network_double::event(IP_EVENT,IP_EVENT_STA_GOT_IP,&again);
+    g.associate();ip_event_got_ip_t again;again.ip_info.ip.addr=0x0300a8c0;network_double::event(IP_EVENT,IP_EVENT_STA_GOT_IP,&again);
     CHECK(g.turn(100002)==1);CHECK(g.network.status().internet==NetworkStatus::Internet::online);
 }
 void live_poll_reports_loading_errors_and_keeps_old_data(){
@@ -215,6 +247,8 @@ void a_refused_job_does_not_wedge_the_poller(){
     f.accept_jobs=true;CHECK(f.turn(100200)==1);CHECK(f.network.status().internet==NetworkStatus::Internet::online);
 }
 int main(){
+    public_ip_response_accepts_only_a_complete_ipv4_address();
+    public_ip_test_reports_real_response_and_clears_it_on_failure();
     http_get_returns_bounded_plain_responses();http_get_authenticates_https();http_get_rejects_unsafe_or_oversize_requests();iss_parser_accepts_the_real_document_and_rejects_the_rest();
     astros_parser_counts_people_and_distinct_craft();live_state_root_reports_data_only_when_present();nothing_runs_without_a_link();
     probe_then_live_poll_follow_their_intervals();captive_portal_and_failures_mean_offline_with_no_live_polls();a_probe_result_from_a_replaced_link_is_ignored();

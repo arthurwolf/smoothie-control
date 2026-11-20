@@ -145,18 +145,20 @@ BoardProfile selected_profile() {
     p.flash_bytes = 16 * 1024 * 1024; p.psram_bytes = 8 * 1024 * 1024;
     p.width = 172; p.height = 640; p.round_panel = false;
     p.panel = PanelKind::axs15231b; p.touch_kind = TouchKind::axs15231b;
-    p.touch = Presence::present; p.sd = Presence::absent; p.audio = Presence::absent; // SD is SDMMC on the vendor board: not driven here.
+    p.touch = Presence::present; p.sd = Presence::present; p.audio = Presence::absent;
     p.controls = ControlScheme::two_button;
     p.navigation_button = 0;
     p.select_button = 16; // Vendor button_bsp.c: active-low USER_KEY_2; GPIO0 is USER_KEY_1.
     p.lcd_clock = 10; p.lcd_cs = 9; p.lcd_data = {{11,12,13,14}}; p.backlight = 8;
     p.lcd_reset = {21, PinDomain::gpio, false}; // Vendor pulses RST low (active low).
-    p.lcd_reset_alt = {5, PinDomain::expander, false}; // Revision 2: panel RST on TCA9554 EXIO5 (address 0x20, system bus).
+    // EXIO5 is revision-dependent; leave it untouched until this unit's wiring is confirmed.
+    p.lcd_reset_alt = {-1, PinDomain::expander, false};
     p.expander_address = 0x20;
     p.touch_sda = 17; p.touch_scl = 18; p.touch_address = 0x3b; p.touch_irq = -1; // INT and RST are not wired in the vendor example.
     p.touch_reset = {-1, PinDomain::gpio, false};
     p.system_sda = 47; p.system_scl = 48; // RTC (0x51), IMU (0x6b) and the TCA9554 expander (0x20) share this bus.
-    p.sd_clock = -1; p.sd_mosi = -1; p.sd_miso = -1;
+    p.sd_transport = SdTransport::sdmmc_1bit;
+    p.sd_clock = 41; p.sd_cmd = 39; p.sd_d0 = 40;
     p.pins.push_back({{9},"lcd_select","lcd","",true});
     p.pins.push_back({{10},"lcd_clock","lcd","lcd_qspi",true});
     for (int gpio : p.lcd_data) p.pins.push_back({{gpio}, "lcd_data", "lcd", "lcd_qspi", true});
@@ -166,6 +168,9 @@ BoardProfile selected_profile() {
     p.pins.push_back({{18},"touch_scl","touch","touch_i2c",true});
     p.pins.push_back({{47},"system_sda","board","system_i2c",true});
     p.pins.push_back({{48},"system_scl","board","system_i2c",true});
+    p.pins.push_back({{41},"sd_clock","sd","sdmmc",true});
+    p.pins.push_back({{39},"sd_cmd","sd","sdmmc",true});
+    p.pins.push_back({{40},"sd_d0","sd","sdmmc",true});
     p.pins.push_back({{0},"boot_strap_button","board","",false});
     p.pins.push_back({{16},"battery_key","board","",false});
     p.pins.push_back({{19},"usb_dn","debug","usb",true});

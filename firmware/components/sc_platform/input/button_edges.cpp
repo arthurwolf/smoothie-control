@@ -86,7 +86,7 @@ Status ButtonEdgeCapture::start_level_poller() {
     if (!edges_ || !overflow_) return {"input_unavailable", "Attach a button pin before starting the level poller"};
     poller_stop_.store(false);
     poller_running_.store(true);
-    if (xTaskCreate(&ButtonEdgeCapture::poller_task, "btn_poll", 4096, this, poller_priority, nullptr) != pdPASS) {
+    if (xTaskCreate(&ButtonEdgeCapture::poller_task, "btn_poll", 3072, this, poller_priority, nullptr) != pdPASS) {
         poller_running_.store(false);
         return {"resource_limit", "Button level poller task"};
     }

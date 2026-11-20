@@ -11,8 +11,11 @@
 #include "sh8601.hpp"
 #include "axs15231b.h"
 #include <esp_log.h>
+#include <esp_system.h>
 #include <esp_rom_sys.h>
+#if CONFIG_SC_BOARD_CROWPANEL_ADVANCE_50
 #include <esp_rom_uart.h>
+#endif
 #include <cstdio>
 #if CONFIG_IDF_TARGET_ESP32S3
 #include <esp_lcd_panel_rgb.h>
@@ -494,9 +497,11 @@ Status Renderer::initialize(unsigned lines) {
             if (!self->flush_pending_.load()) {
                 break;
             }
-            if (self->direct_mode_ && now_ms() - started >= 250) {
-                // The panel never reported the new frame: draw on rather than freeze the interface.
-                self->flip_.target.store(0);
+            if (self->direct_mode_ && now_ms() - started >= 250 && self->flip_.target.exchange(0) != 0) {
+                // Cancel only if the interrupt has not already claimed this flip.
+                // Otherwise its completion must arrive before another frame starts.
+                debug_fail_frame(); // An unconfirmed flip must not become a screenshot.
+                self->debug_direct_capture_pending_ = false;
                 self->flushes_done_.fetch_add(1);
                 ESP_LOGE("sc_display", "Framebuffer flip not confirmed within 250 ms");
                 continue;
@@ -546,7 +551,7 @@ void Renderer::flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels) {
     // flush therefore queues one color transaction, never a partial multi-chunk
     // transfer whose early chunks could outlive a later queue failure.
     // LVGL owns host-endian RGB565; this adapter alone swaps to wire order.
-    if (!self->direct_mode_) // Direct mode hands over the whole framebuffer, not a strip.
+    if (!self->direct_mode_)
         debug_flush(area->x1,area->y1,area->x2,area->y2,pixels,lv_display_flush_is_last(d),self->frame_.revision);
     if (!self->panel_) { // Emulated board: the strip is "transferred" as soon as the debug tap has copied it.
         xSemaphoreTake(self->flush_done_, 0);
@@ -571,9 +576,15 @@ void Renderer::flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels) {
             return;
         }
         const auto &p = self->board_.profile();
+        // In direct mode pixels points to the complete framebuffer even when
+        // LVGL reports a small dirty area. Capture it once, on the final flush;
+        // completion is reported only when scan-out has adopted the buffer.
+        debug_flush(0, 0, p.width - 1, p.height - 1, pixels, true, self->frame_.revision);
+        self->debug_direct_capture_pending_ = true;
         auto s = idf_status(esp_lcd_panel_draw_bitmap(self->panel_, 0, 0, p.width, p.height, pixels), "LCD flip");
         if (!s.ok()) {
             debug_fail_frame();
+            self->debug_direct_capture_pending_ = false;
             self->diagnostics_.record("display_flush", s);
             self->flush_pending_.store(false);
             lv_display_flush_ready(d);
@@ -661,6 +672,8 @@ void Renderer::complete_flush() {
     if (!display_)
         return;
     if (flush_pending_.load() && flushes_done_.exchange(0)) {
+        const bool capture_submitted = !direct_mode_ || debug_direct_capture_pending_;
+        debug_direct_capture_pending_ = false;
         if (direct_mode_ && scan_flip_requested_ms_) {
             ++scan_flips_;
             scan_flip_wait_max_ms_ = std::max<uint32_t>(scan_flip_wait_max_ms_, uint32_t(now_ms() - scan_flip_requested_ms_));
@@ -668,7 +681,8 @@ void Renderer::complete_flush() {
             scan_self_check();
         }
         flush_pending_.store(false);
-        debug_complete();
+        if (capture_submitted)
+            debug_complete();
         lv_display_flush_ready(display_);
     }
 }

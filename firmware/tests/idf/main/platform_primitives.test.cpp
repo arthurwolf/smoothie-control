@@ -56,6 +56,69 @@ TEST_CASE("real capability allocator owns and releases DMA queue storage", "[pla
         TEST_ASSERT_EQUAL_INT(42, **value);
     }
 }
+TEST_CASE("optional cache allocation failure preserves the global boundary", "[platform][cache]") {
+    const bool initialized = AllocationBoundary::initialize();
+    bool entered = false, allocation_failed = false, observed = false, nested_denied = false, reusable = false;
+#if CONFIG_IDF_TARGET_ESP32S3
+    struct CompetingScope {
+        OptionalAllocationScope* owner;
+        TaskHandle_t parent;
+        bool rejected=false,hidden=false;
+    };
+    bool competing_passed=false;
+#endif
+    if (initialized) {
+        {
+            OptionalAllocationScope scope;
+            entered = bool(scope);
+            if (scope) {
+                OptionalAllocationScope nested;
+                nested_denied = !bool(nested);
+                void *allocation = heap_caps_malloc(64U * 1024U * 1024U, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+                allocation_failed = allocation == nullptr;
+                heap_caps_free(allocation);
+                observed = scope.failed();
+#if CONFIG_IDF_TARGET_ESP32S3
+                CompetingScope check{&scope,xTaskGetCurrentTaskHandle()};
+                (void)ulTaskNotifyTake(pdTRUE,0);
+                const auto started=xTaskCreate([](void* context){
+                    auto& state=*static_cast<CompetingScope*>(context);
+                    {OptionalAllocationScope competing;state.rejected=!bool(competing);state.hidden=!state.owner->failed();}
+                    xTaskNotifyGive(state.parent);
+                    vTaskDelete(nullptr);
+                },"optional-check",4096,&check,5,nullptr);
+                if(started==pdPASS){
+                    // The worker alone owns deletion. Its final context access
+                    // precedes notification; keep the stack context alive until then.
+                    const bool completed=ulTaskNotifyTake(pdTRUE,portMAX_DELAY)!=0;
+                    competing_passed=completed&&check.rejected&&check.hidden&&scope.failed();
+                }
+#endif
+            }
+        }
+        { OptionalAllocationScope second; reusable = bool(second) && !second.failed(); }
+    }
+    const bool global_failure = AllocationBoundary::is_failed();
+    AllocationBoundary::release();
+    TEST_ASSERT_TRUE(initialized);
+#if !CONFIG_IDF_TARGET_ESP32S3
+    if constexpr (!std::atomic<void*>::is_always_lock_free || !std::atomic<bool>::is_always_lock_free) {
+        TEST_ASSERT_FALSE(entered);
+        TEST_ASSERT_FALSE(reusable);
+        TEST_ASSERT_FALSE(global_failure);
+        return;
+    }
+#endif
+    TEST_ASSERT_TRUE(entered);
+    TEST_ASSERT_TRUE(nested_denied);
+    TEST_ASSERT_TRUE(allocation_failed);
+    TEST_ASSERT_TRUE(observed);
+#if CONFIG_IDF_TARGET_ESP32S3
+    TEST_ASSERT_TRUE(competing_passed);
+#endif
+    TEST_ASSERT_TRUE(reusable);
+    TEST_ASSERT_FALSE(global_failure);
+}
 TEST_CASE("diagnostics bound recent records and redact credential identities", "[platform]") {
     Diagnostics diagnostics;
     for (unsigned i = 0; i < 70; ++i)

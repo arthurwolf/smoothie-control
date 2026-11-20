@@ -15,7 +15,8 @@ inline esp_err_t i2c_master_transmit_receive(i2c_master_dev_handle_t,const void*
 }
 inline esp_err_t i2c_master_transmit(i2c_master_dev_handle_t,const void* data,size_t count,int){
  if(count==11){const uint8_t expected[11]={0xb5,0xab,0xa5,0x5a,0,0,0,8,0,0,0};input_double::axs_requested=std::memcmp(data,expected,11)==0;return input_double::axs_requested?input_double::write_error:ESP_FAIL;}
- if(count!=2)return ESP_FAIL;std::memcpy(input_double::last_write.data(),data,count);return input_double::write_error;
+ if(count!=2)return ESP_FAIL;
+ std::memcpy(input_double::last_write.data(),data,count);return input_double::write_error;
 }
 inline esp_err_t i2c_master_receive(i2c_master_dev_handle_t,void* out,size_t count,int){
  if(!input_double::axs_requested||count!=input_double::axs_report.size())return ESP_FAIL;

@@ -102,3 +102,9 @@ Open questions the lanes must answer first: does the DRAW_MAIN callback (render.
 29. Bounded text-measurement memo with the exact key from docs/TODO.md, invalidated on `MeasurementsChanged`.
 30. Reuse frame node storage across frames (arena, fewer `optional<string>` copies).
 31. Pre-compiled binary screen cache so repeat decodes are a read, not a YAML parse.
+
+## Status update 2026-11-07 (display easy-wins audit)
+Most ideas in this snapshot are already implemented: notification-based flush wait, queue depth 2, culling, text cache, RGB565 asset pre-conversion, deadline scheduler, core pinning, latency profile, compiled screen cache, touch-interrupt wakeup (`inputs.cpp:307-325`, idle read gated at `:493`).
+Measured on the round S3 (seed-7, 100-step navigation walk): strips of 24 lines instead of 12 cut median step latency 38.6 -> 24.8 ms and max 87.1 -> 41.7 ms for 17.5 KB less free internal RAM (Kconfig default for the round board is already 24). Main-task stack peak is ~74.6 KB of 88 KiB, so it cannot be shrunk. A 60 or 80 MHz pixel clock was slower (median 51 ms, stalls up to ~1 s), so 40 MHz stays. The CPU byte swap stays (LVGL 9.2.2 has no swapped format). Details: `docs/plan/2026-11-07-display-easy-wins.md`.
+
+Update 2026-11-13: strip height measured on the 2.41-inch (16 lines) and long bar (24 lines); taller strips gave at most 8% on the median and left under 30 KB of internal RAM, so both stay as they are. The five-inch RGB panel renders into full framebuffers and does not use the strip height. Neither small board wires a touch interrupt GPIO; both poll.

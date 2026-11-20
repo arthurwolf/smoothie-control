@@ -1,4 +1,5 @@
 #include "sc_platform/renderer.hpp"
+#include "sc_platform/recovery_geometry.hpp"
 #include <cmath>
 #include <cstdlib>
 namespace smoothie_control::platform {
@@ -173,6 +174,10 @@ void Renderer::recovery(const std::string &text, std::vector<std::pair<std::stri
     if (recovery_choices_.size() > 3)
         recovery_choices_.resize(3);
     recovery_selection_ = 0;
+    recovery_scroll_offset_ = 0;
+    recovery_scroll_limit_ = 0;
+    recovery_drag_pointer_.reset();
+    recovery_reading_ = false;
     pressed_choice_.reset();
     RenderFrame shell;
     shell.viewport.width = board_.profile().width;
@@ -181,10 +186,26 @@ void Renderer::recovery(const std::string &text, std::vector<std::pair<std::stri
     RenderNode n;
     n.id = "platform_recovery";
     n.kind = PrimitiveKind::text;
-    const double dx = (board_.profile().width - 360) / 2.0, dy = (board_.profile().height - 360) / 2.0;
-    n.bounds = {55 + dx, 70 + dy, 250, 140};
+    n.bounds = recovery_geometry(board_.profile().width, board_.profile().height).text;
     n.clip = n.bounds;
-    n.text = "Smoothie Control\n" + board_.profile().id + "\n" + text.substr(0, 512);
+    constexpr std::size_t max_recovery_message_bytes = 4096;
+    std::size_t end = std::min(text.size(), max_recovery_message_bytes);
+    if (end < text.size()) {
+        while (end > 0 && (static_cast<unsigned char>(text[end]) & 0xc0) == 0x80) --end;
+    }
+    n.text = "Smoothie Control\n" + board_.profile().id + "\n" + text.substr(0, end);
+    if (end < text.size()) *n.text += "\n[message truncated]";
+    n.text_wrap = "char";
+    TextMeasureRequest request;
+    request.text = *n.text;
+    request.max_width = n.bounds.width;
+    request.wrap = "char";
+    const auto measured = measure_text(request);
+    if (measured.ok && std::isfinite(measured.value.height)) {
+        n.bounds.height = std::max(n.bounds.height, measured.value.height);
+        recovery_scroll_limit_ = std::max(0.0, n.bounds.height - n.clip.height);
+    }
+    recovery_reading_ = recovery_choices_.empty() && recovery_scroll_limit_ > 0;
     n.style.foreground = "#e9eef4";
     n.style.background = "#101419";
     shell.nodes.push_back(std::move(n));
@@ -192,5 +213,17 @@ void Renderer::recovery(const std::string &text, std::vector<std::pair<std::stri
     stage_frame(std::move(shell));
     recovery_visible_ = true;
     recovery_choices_ = std::move(saved);
+}
+void Renderer::scroll_recovery(double delta) {
+    if (!std::isfinite(delta) || frame_.nodes.empty()) return;
+    const double next = std::clamp(recovery_scroll_offset_ + delta, 0.0, recovery_scroll_limit_);
+    if (next == recovery_scroll_offset_) return;
+    auto shell = frame_;
+    shell.nodes[0].bounds.y = shell.nodes[0].clip.y - next;
+    auto saved = std::move(recovery_choices_);
+    const auto status = stage_frame(std::move(shell));
+    recovery_visible_ = true;
+    recovery_choices_ = std::move(saved);
+    if (status.ok()) recovery_scroll_offset_ = next;
 }
 } // namespace smoothie_control::platform

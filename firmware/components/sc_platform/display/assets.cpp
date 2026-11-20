@@ -3,7 +3,7 @@
 #include <cstring>
 namespace smoothie_control::platform {
 std::shared_ptr<AssetCache::Entry> AssetCache::find(const AssetReference &r) {
-    auto i = entries_.find(r.package_revision + "\n" + r.path);
+    auto i = entries_.find(r.interface_id + "\n" + r.path);
     if (i == entries_.end())
         return {};
     i->second->used = ++sequence_;
@@ -92,7 +92,7 @@ Status AssetCache::ingest(const AssetReference &reference, const std::string &ex
     entry->use_decoded_image();
     entry->used = ++sequence_;
     bytes_ += entry->cost;
-    entries_[reference.package_revision + "\n" + reference.path] = entry;
+    entries_[reference.interface_id + "\n" + reference.path] = entry;
     out = std::move(entry);
     return {};
 }

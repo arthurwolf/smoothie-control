@@ -17,8 +17,8 @@ int main(){
         std::ifstream in("demos/3d-printer/package.yaml",std::ios::binary);
         smoothie_control::Bytes bytes((std::istreambuf_iterator<char>(in)),std::istreambuf_iterator<char>());
         long base=live;peak=live;calls=0;
-        auto r=smoothie_control::decode_manifest(bytes,smoothie_control::Limits{});
-        std::printf("package.yaml manifest: bytes=%zu ok=%d peak_over_base=%ld allocations=%ld retained=%ld\n",bytes.size(),int(r.ok),peak-base,calls,live-base);
+        auto r=smoothie_control::decode_package_metadata(bytes,smoothie_control::Limits{});
+        std::printf("package.yaml metadata: bytes=%zu ok=%d peak_over_base=%ld allocations=%ld retained=%ld\n",bytes.size(),int(r.ok),peak-base,calls,live-base);
         if(!r.ok){std::printf("  error: %s\n",r.error.message.c_str());bad=1;}
     }
     for(const char* name:{"themes/light.yaml","themes/material-dark.yaml","themes/light.yaml#no-components","themes/material-dark.yaml#no-components"}){

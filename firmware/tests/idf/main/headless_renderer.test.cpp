@@ -11,8 +11,23 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include "test_home_png.hpp"
+#include "test_font_fixture.hpp"
+#include <esp_vfs.h>
+#include <cerrno>
+#include <sys/stat.h>
+namespace { int font_allocations_before_failure = -1; }
+extern "C" void *__real_lv_malloc(size_t size);
+extern "C" void *__wrap_lv_malloc(size_t size) {
+    if (font_allocations_before_failure == 0) {
+        font_allocations_before_failure = -1;
+        return nullptr;
+    }
+    if (font_allocations_before_failure > 0) --font_allocations_before_failure;
+    return __real_lv_malloc(size);
+}
 using namespace smoothie_control;
 using namespace smoothie_control::platform;
+
 namespace {
 constexpr int width=360,height=360;
 std::vector<uint16_t> pixels;
@@ -32,7 +47,7 @@ void capture(lv_display_t* display,const lv_area_t* area,uint8_t* source){
 namespace smoothie_control::platform {
 Status Board::shutdown(){return {};}
 Status SdSelect::shutdown(){return {};}
-Status RevisionStore::unmount(){return {};}
+Status Volume::unmount(){return {};}
 std::shared_ptr<AssetCache::Entry> AssetCache::find(const AssetReference&){return raster_fixture;}
 Status Renderer::initialize(unsigned lines){
     lv_init();lvgl_owned_=true;pixels.assign(width*height,0);flushes=0;scheduled_refreshes=0;
@@ -62,7 +77,7 @@ Status Renderer::shutdown(){
 }
 TEST_CASE("headless LVGL paints actual recovery shell without SD fonts", "[platform][render]"){
     BoardProfile profile;profile.width=width;profile.height=height;profile.id="virtual-recovery-fixture";
-    Board board(profile);RevisionStore store(board);AssetCache assets(store,1024);Diagnostics diagnostics;
+    Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;
     Renderer renderer(board,assets,diagnostics);
     TEST_ASSERT_FALSE(sd_fonts::loaded());
     TEST_ASSERT_TRUE(renderer.initialize(8).ok());
@@ -89,7 +104,7 @@ TEST_CASE("headless LVGL paints actual recovery shell without SD fonts", "[platf
     TEST_ASSERT_TRUE(renderer.shutdown().ok());
 }
 TEST_CASE("headless LVGL paints production color clipping and circle mask", "[platform][render]"){
-    BoardProfile profile;profile.width=width;profile.height=height;Board board(profile);RevisionStore store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    BoardProfile profile;profile.width=width;profile.height=height;Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
     TEST_ASSERT_TRUE(renderer.initialize(8).ok());
     RenderFrame frame;frame.screen_instance_id=1;frame.viewport.width=width;frame.viewport.height=height;
     RenderNode background;background.id="test-only-color";background.bounds={0,0,width,height};background.clip=background.bounds;background.style.background="#ff0000";background.interaction.enabled=true;frame.nodes.push_back(background);
@@ -125,7 +140,7 @@ TEST_CASE("headless LVGL paints production color clipping and circle mask", "[pl
 }
 
 TEST_CASE("headless LVGL preserves icon size and centers antialiased button text", "[platform][render]"){
-    BoardProfile profile;Board board(profile);RevisionStore store(board);AssetCache assets(store,65536);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    BoardProfile profile;Board board(profile);Volume store(board);AssetCache assets(store,65536);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
     TEST_ASSERT_TRUE(renderer.initialize(8).ok());
     // A labelled test-only alpha mask, larger than its destination. It catches
     // the production source/destination double-scaling regression without PNG.
@@ -195,7 +210,7 @@ TEST_CASE("headless LVGL preserves icon size and centers antialiased button text
 }
 
 TEST_CASE("narrow icon buttons preserve a readable single-line caption beside key hints", "[platform][render]"){
-    BoardProfile profile;Board board(profile);RevisionStore store(board);AssetCache assets(store,65536);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    BoardProfile profile;Board board(profile);Volume store(board);AssetCache assets(store,65536);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
     TEST_ASSERT_TRUE(renderer.initialize(8).ok());
     // Invisible icon isolates caption ink while exercising real image-group layout.
     Bytes transparent(96*96,0);raster_fixture=std::make_shared<AssetCache::Entry>();
@@ -246,7 +261,7 @@ TEST_CASE("narrow icon buttons preserve a readable single-line caption beside ke
 // Middle-dot/dash/ellipsis coverage now comes from the SD font files (data/fonts); generate_sd_fonts.py verifies those glyphs, and the on-device screenshot checks cover rendering.
 
 TEST_CASE("partial title repaint preserves every glyph across narrow damage regions", "[platform][render]"){
-    BoardProfile profile;Board board(profile);RevisionStore store(board);AssetCache assets(store,65536);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    BoardProfile profile;Board board(profile);Volume store(board);AssetCache assets(store,65536);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
     TEST_ASSERT_TRUE(renderer.initialize(8).ok());
     Bytes alpha(96*96,255);raster_fixture=std::make_shared<AssetCache::Entry>();
     auto& image=raster_fixture->image;image.header.magic=LV_IMAGE_HEADER_MAGIC;image.header.cf=LV_COLOR_FORMAT_A8;
@@ -298,7 +313,7 @@ static DrawPrimitive rounded(double x,double y,double w,double h,double radius,c
 static DrawPrimitive chevron(double cx,double cy,const char* color){DrawPrimitive p;p.kind=DrawPrimitive::Kind::polyline;p.points={{cx-4,cy+2},{cx,cy-2},{cx+4,cy+2}};p.width=2;p.color=color;return p;}
 
 TEST_CASE("headless LVGL paints engine decorations with exact alpha and bounded partial repaint", "[platform][render][controls]"){
-    BoardProfile profile;profile.width=width;profile.height=height;Board board(profile);RevisionStore store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    BoardProfile profile;profile.width=width;profile.height=height;Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
     TEST_ASSERT_TRUE(renderer.initialize(8).ok());
     RenderFrame frame;frame.screen_instance_id=1;frame.revision=1;frame.viewport.width=width;frame.viewport.height=height;
     // Key hint cap: 24 px rounded square, 0x38 alpha, over the black screen. Disabled-control dimming (x0.5) must not apply.
@@ -360,7 +375,7 @@ RenderFrame fresh_frame(unsigned revision){
 }
 
 TEST_CASE("headless LVGL breaks, clamps, ellipsizes and aligns authored text like its measurement", "[platform][render][text]"){
-    BoardProfile profile;profile.width=width;profile.height=height;Board board(profile);RevisionStore store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    BoardProfile profile;profile.width=width;profile.height=height;Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
     TEST_ASSERT_TRUE(renderer.initialize(8).ok());
     const char* sentence="one two three four five six seven eight";
     const double line_height=lv_font_montserrat_14.line_height;
@@ -406,7 +421,7 @@ TEST_CASE("headless LVGL breaks, clamps, ellipsizes and aligns authored text lik
 }
 
 TEST_CASE("headless LVGL draws arcs as pies, closes polylines and anchors canvas text", "[platform][render][canvas]"){
-    BoardProfile profile;profile.width=width;profile.height=height;Board board(profile);RevisionStore store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    BoardProfile profile;profile.width=width;profile.height=height;Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
     TEST_ASSERT_TRUE(renderer.initialize(8).ok());
     auto frame=fresh_frame(1);
     RenderNode canvas;canvas.id="canvas";canvas.kind=PrimitiveKind::canvas;canvas.bounds={0,0,width,height};canvas.clip=canvas.bounds;
@@ -452,7 +467,7 @@ TEST_CASE("headless LVGL draws arcs as pies, closes polylines and anchors canvas
 }
 
 TEST_CASE("headless LVGL colours components from the theme and paints no surface nobody authored", "[platform][render][theme]"){
-    BoardProfile profile;profile.width=width;profile.height=height;Board board(profile);RevisionStore store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    BoardProfile profile;profile.width=width;profile.height=height;Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
     TEST_ASSERT_TRUE(renderer.initialize(8).ok());
     ThemeTokens tokens;tokens.id="themed";tokens.colors={{"foreground","#ffffff"},{"background","#000000"},{"surface","#000000"},{"accent","#ff0000"},{"raised","#0000ff"}};
     auto frame=fresh_frame(1);frame.theme_tokens=std::make_shared<const ThemeTokens>(tokens);
@@ -479,10 +494,21 @@ TEST_CASE("headless LVGL colours components from the theme and paints no surface
     TEST_ASSERT_TRUE(renderer.shutdown().ok());pixels.clear();pixels.shrink_to_fit();
 }
 
-TEST_CASE("complete compiled Montserrat faces load without SD font files", "[platform][render][fonts]"){
-    const auto first=sd_fonts::load("/absent-sd-fonts");
-    TEST_ASSERT_TRUE_MESSAGE(first.ok(),first.message.c_str());
-    TEST_ASSERT_TRUE(sd_fonts::loaded());
+TEST_CASE("missing SD fonts fail admission while compiled recovery remains usable", "[platform][render][fonts]"){
+    const auto missing=sd_fonts::load("/absent-sd-fonts");
+    TEST_ASSERT_FALSE(missing.ok());
+    TEST_ASSERT_EQUAL_STRING("data_missing", missing.code.c_str());
+    TEST_ASSERT_FALSE(sd_fonts::loaded());
+    const auto* recovery=sd_fonts::fallback();
+    TEST_ASSERT_NOT_NULL(recovery);
+    TEST_ASSERT_NOT_NULL(recovery->fallback);
+    lv_font_glyph_dsc_t middle_dot{};
+    TEST_ASSERT_TRUE(recovery->fallback->get_glyph_dsc(recovery->fallback,&middle_dot,0x00b7,' '));
+    TEST_ASSERT_GREATER_THAN(0,middle_dot.box_w);
+    TEST_ASSERT_GREATER_THAN(0,middle_dot.box_h);
+}
+
+TEST_CASE("compiled recovery Montserrat faces retain their symbol fallbacks", "[platform][render][fonts]"){
     constexpr double sizes[]={12,14,16,18,20,22,24,28,32};
     int32_t previous_height=0;
     for(const auto size:sizes){
@@ -495,9 +521,133 @@ TEST_CASE("complete compiled Montserrat faces load without SD font files", "[pla
         TEST_ASSERT_TRUE(face->fallback->get_glyph_dsc(face->fallback,&middle_dot,0x00b7,' '));
         TEST_ASSERT_GREATER_THAN(0,middle_dot.box_w);
         TEST_ASSERT_GREATER_THAN(0,middle_dot.box_h);
-        // LVGL's bitmap callback writes through its draw-buffer argument; verify the callback is wired here,
-        // while the glyph descriptor above proves this compiled fallback resolves the requested scalar.
         TEST_ASSERT_NOT_NULL(face->fallback->get_glyph_bitmap);
     }
-    TEST_ASSERT_TRUE(sd_fonts::load("/still-absent-sd-fonts").ok());
+}
+
+namespace {
+std::vector<uint8_t> font_file;
+size_t font_position = 0;
+int corrupt_font_case = 0;
+int font_open(const char* path, int, int) {
+    constexpr int sizes[]={12,14,16,18,20,22,24,28,32};
+    for(size_t i=0;i<sizeof(sizes)/sizeof(sizes[0]);++i){
+        const auto expected=std::string("/data/fonts/montserrat-")+std::to_string(sizes[i])+".bin";
+        if(path!=expected) continue;
+        // Reuse one actual generated face to fit the small SDK test partition.
+        font_file.assign(font_12,font_12+sizeof(font_12));
+        font_file[14]=uint8_t(sizes[i]); font_file[15]=0;
+        if(corrupt_font_case && i==0){
+            const auto read32=[](size_t at){return size_t(font_file[at]) | size_t(font_file[at+1])<<8 |
+                                                   size_t(font_file[at+2])<<16 | size_t(font_file[at+3])<<24;};
+            const size_t cmap=48,loca=cmap+read32(cmap),glyf=loca+read32(loca);
+            const size_t kern=glyf+read32(glyf);
+            switch(corrupt_font_case){
+            case 1: font_file[cmap+22]=0xff; font_file[cmap+23]=0xff; break; // glyph id
+            case 2: for(size_t j=0;j<4;++j)font_file[loca+8+j]=0xff; break; // count overflow
+            case 3: for(size_t j=0;j<4;++j)font_file[loca+16+j]=0; break; // reversed glyph offset
+            case 4: font_file[kern+16]=0xff; break; // class beyond table
+            case 5: font_file.pop_back(); break; // truncated table
+            }
+        }
+        font_position=0;return 0;
+    }
+    errno=ENOENT;return -1;
+}
+ssize_t font_read(int,void* out,size_t size){
+    const size_t amount=std::min(size,font_file.size()-font_position);
+    std::memcpy(out,font_file.data()+font_position,amount);font_position+=amount;return amount;
+}
+off_t font_seek(int,off_t offset,int whence){
+    const off_t base=whence==SEEK_SET?0:whence==SEEK_CUR?off_t(font_position):off_t(font_file.size());
+    const off_t next=base+offset;
+    if(next<0 || size_t(next)>font_file.size()){errno=EINVAL;return -1;}
+    font_position=size_t(next);return next;
+}
+int font_close(int){return 0;}
+int font_stat(int,struct stat* out){std::memset(out,0,sizeof(*out));out->st_mode=S_IFREG|0444;out->st_size=font_file.size();return 0;}
+}
+TEST_CASE("corrupt SD font mappings recover before valid fonts load", "[platform][render][fonts]"){
+    lv_init();esp_vfs_t vfs{};vfs.flags=ESP_VFS_FLAG_DEFAULT;
+    vfs.open=font_open;vfs.read=font_read;vfs.lseek=font_seek;vfs.close=font_close;vfs.fstat=font_stat;
+    TEST_ASSERT_EQUAL(ESP_OK,esp_vfs_register("/fonttest",&vfs,nullptr));
+    for(corrupt_font_case=1;corrupt_font_case<=5;++corrupt_font_case){
+        const auto corrupt=sd_fonts::load("/fonttest");
+        TEST_ASSERT_FALSE_MESSAGE(corrupt.ok(),"Malformed font must not be admitted");
+        TEST_ASSERT_FALSE(sd_fonts::loaded());
+        TEST_ASSERT_NOT_NULL(sd_fonts::fallback());
+    }
+    corrupt_font_case=0;
+    for(int fail_at=0;fail_at<9;++fail_at){
+        font_allocations_before_failure=fail_at;
+        const auto exhausted=sd_fonts::load("/fonttest");
+        font_allocations_before_failure=-1;
+        TEST_ASSERT_FALSE_MESSAGE(exhausted.ok(),"Font allocation failure must leave recovery usable");
+        TEST_ASSERT_FALSE(sd_fonts::loaded());
+        TEST_ASSERT_NOT_NULL(sd_fonts::fallback());
+    }
+    TEST_ASSERT_TRUE(sd_fonts::load("/fonttest").ok());
+    TEST_ASSERT_TRUE(sd_fonts::loaded());
+    TEST_ASSERT_TRUE(sd_fonts::loaded_for(0));
+    TEST_ASSERT_FALSE(sd_fonts::loaded_for(1));
+    TEST_ASSERT_FALSE(sd_fonts::load("/fonttest", 1).ok());
+    TEST_ASSERT_NOT_EQUAL(sd_fonts::fallback(),sd_fonts::face(12));
+    auto *reference=lv_binfont_create_from_buffer(font_file.data(),uint32_t(font_file.size()));
+    TEST_ASSERT_NOT_NULL(reference);
+    const auto *decoded=sd_fonts::face(32);
+    const auto *reference_data=static_cast<const lv_font_fmt_txt_dsc_t *>(reference->dsc);
+    const auto *decoded_data=static_cast<const lv_font_fmt_txt_dsc_t *>(decoded->dsc);
+    TEST_ASSERT_EQUAL_INT(reference->line_height,decoded->line_height);
+    TEST_ASSERT_EQUAL_INT(reference->base_line,decoded->base_line);
+    constexpr uint32_t symbols[]={0x00b2,0x00b7,0x00d7,0x2013,0x2014,0x2026,0x2212};
+    for(uint32_t code=32;code<=126;++code){
+        lv_font_glyph_dsc_t expected{},actual{};
+        TEST_ASSERT_TRUE(lv_font_get_glyph_dsc(reference,&expected,code,'A'));
+        TEST_ASSERT_TRUE(lv_font_get_glyph_dsc(decoded,&actual,code,'A'));
+        TEST_ASSERT_EQUAL_UINT(expected.adv_w,actual.adv_w);
+        TEST_ASSERT_EQUAL_UINT(expected.box_w,actual.box_w); TEST_ASSERT_EQUAL_UINT(expected.box_h,actual.box_h);
+        TEST_ASSERT_EQUAL_INT(expected.ofs_x,actual.ofs_x); TEST_ASSERT_EQUAL_INT(expected.ofs_y,actual.ofs_y);
+        const size_t bytes=(size_t(expected.box_w)*expected.box_h+1)/2;
+        if(bytes){
+            const auto *a=reference_data->glyph_bitmap+reference_data->glyph_dsc[expected.gid.index].bitmap_index;
+            const auto *b=decoded_data->glyph_bitmap+decoded_data->glyph_dsc[actual.gid.index].bitmap_index;
+            TEST_ASSERT_EQUAL_MEMORY(a,b,bytes);
+        }
+    }
+    for(const auto code:symbols){
+        lv_font_glyph_dsc_t expected{},actual{};
+        TEST_ASSERT_TRUE(lv_font_get_glyph_dsc(reference,&expected,code,0));
+        TEST_ASSERT_TRUE(lv_font_get_glyph_dsc(decoded,&actual,code,0));
+        TEST_ASSERT_EQUAL_UINT(expected.adv_w,actual.adv_w);
+        TEST_ASSERT_EQUAL_UINT(expected.box_w,actual.box_w); TEST_ASSERT_EQUAL_UINT(expected.box_h,actual.box_h);
+        TEST_ASSERT_EQUAL_INT(expected.ofs_x,actual.ofs_x); TEST_ASSERT_EQUAL_INT(expected.ofs_y,actual.ofs_y);
+        const size_t bytes=(size_t(expected.box_w)*expected.box_h+1)/2;
+        if(bytes){
+            const auto *a=reference_data->glyph_bitmap+reference_data->glyph_dsc[expected.gid.index].bitmap_index;
+            const auto *b=decoded_data->glyph_bitmap+decoded_data->glyph_dsc[actual.gid.index].bitmap_index;
+            TEST_ASSERT_EQUAL_MEMORY(a,b,bytes);
+        }
+    }
+    lv_binfont_destroy(reference);
+    TEST_ASSERT_EQUAL(ESP_OK,esp_vfs_unregister("/fonttest"));
+    lv_deinit();
+}
+
+TEST_CASE("headless LVGL masks secret text inputs", "[platform][render]") {
+    BoardProfile profile; profile.width=width; profile.height=height;
+    Board board(profile); Volume store(board); AssetCache assets(store,1024); Diagnostics diagnostics;
+    Renderer renderer(board,assets,diagnostics); TEST_ASSERT_TRUE(renderer.initialize(8).ok());
+    RenderFrame frame; frame.screen_instance_id=1; frame.viewport.width=width; frame.viewport.height=height;
+    frame.dirty_regions.push_back({0,0,width,height});
+    RenderNode field; field.id="secret"; field.kind=PrimitiveKind::text_input; field.bounds={80,100,200,40};
+    field.clip=field.bounds; field.interaction.enabled=true; field.secret=true; field.text="abcdefgh";
+    frame.nodes.push_back(field); TEST_ASSERT_TRUE(renderer.present(frame).ok()); renderer.tick();
+    const auto first=pixels;
+    frame.nodes[0].text="12345678"; ++frame.revision;
+    TEST_ASSERT_TRUE(renderer.present(frame).ok()); renderer.tick();
+    TEST_ASSERT_TRUE(first==pixels);
+    frame.nodes[0].secret=false; ++frame.revision;
+    TEST_ASSERT_TRUE(renderer.present(frame).ok()); renderer.tick();
+    TEST_ASSERT_FALSE(first==pixels);
+    TEST_ASSERT_TRUE(renderer.shutdown().ok());
 }

@@ -16,13 +16,17 @@ import termios
 import time
 
 BMP_CHUNK_BYTES = 1152
+UART_BAUD_RATES = {115200: termios.B115200, 460800: termios.B460800}
 
 
 def parse_reply(line, request_id):
     prefix = f"SCDBG1 {request_id} ".encode()
-    if not line.startswith(prefix):
+    # ROM boot output can end without a newline immediately before our frame.
+    # The per-request random ID still excludes unrelated or stale replies.
+    start = line.find(prefix)
+    if start < 0:
         return None
-    reply = line[len(prefix):].decode('ascii').rstrip('\r\n')
+    reply = line[start + len(prefix):].decode('ascii').rstrip('\r\n')
     if reply.startswith('ERR '):
         raise RuntimeError(reply[4:])
     if reply == 'OK':
@@ -51,7 +55,9 @@ def bitmap(width, height, pixels):
 
 
 class Client:
-    def __init__(self, port, timeout):
+    def __init__(self, port, timeout=5, *, baudrate=115200):
+        if type(baudrate) is not int or baudrate not in UART_BAUD_RATES:
+            raise ValueError('baud rate must be 115200 or 460800')
         self.timeout = timeout
         self.request_id = secrets.randbelow(2**31) + 1
         self.pending = bytearray()
@@ -73,7 +79,7 @@ class Client:
             attrs = termios.tcgetattr(self.fd)
             attrs[0] = attrs[1] = attrs[3] = 0
             attrs[2] = termios.CS8 | termios.CREAD | termios.CLOCAL
-            attrs[4] = attrs[5] = termios.B115200
+            attrs[4] = attrs[5] = UART_BAUD_RATES[baudrate]
             attrs[6][termios.VMIN] = attrs[6][termios.VTIME] = 0
             termios.tcsetattr(self.fd, termios.TCSANOW, attrs)
         except BaseException:
@@ -163,32 +169,65 @@ def save_new(path, data):
     print(json.dumps({'type': 'artifact', 'path': str(path.resolve()), 'bytes': len(data)}))
 
 
-def capture_bmp(client, deadline=None, timeout=180):
+def capture_bmp(client, deadline=None, timeout=900):
     transfer_deadline = time.monotonic() + timeout
     if deadline is not None:
         transfer_deadline = min(transfer_deadline, deadline)
     if transfer_deadline <= time.monotonic():
         raise TimeoutError('screenshot transfer deadline already expired')
-    generation, width, height = map(int, client.request('snapshot', deadline=transfer_deadline).split())
-    if not 0 < width <= 1024 or not 0 < height <= 1024:
-        raise RuntimeError('invalid screenshot metadata')
-    size = 54 + ((width * 3 + 3) & ~3) * height
-    image = bytearray()
-    for offset in range(0, size, BMP_CHUNK_BYTES):
-        count = min(BMP_CHUNK_BYTES, size - offset)
-        chunk = base64.b64decode(client.request(f'bmp {generation} {offset} {count}', deadline=transfer_deadline), validate=True)
-        if len(chunk) != count:
-            raise RuntimeError('truncated BMP chunk')
-        image.extend(chunk)
-    if image[:2] != b'BM':
-        raise RuntimeError('invalid BMP header')
-    return image
+    release_needed = True  # An uncertain acquire may already own device memory.
+    primary_error = None
+    try:
+        try:
+            client.request('capture 1', deadline=transfer_deadline)
+        except RuntimeError as error:
+            if str(error) != 'unsupported':
+                raise
+            release_needed = False
+        ready_deadline = min(transfer_deadline, time.monotonic() + 3)
+        while True:
+            try:
+                metadata = client.request('snapshot', deadline=ready_deadline if release_needed else transfer_deadline)
+                break
+            except RuntimeError as error:
+                if not release_needed or str(error) != 'not_ready':
+                    raise
+                if time.monotonic() >= ready_deadline:
+                    raise TimeoutError('screenshot repaint did not complete') from error
+                time.sleep(0.05)
+        generation, width, height = map(int, metadata.split())
+        if not 0 < width <= 1024 or not 0 < height <= 1024:
+            raise RuntimeError('invalid screenshot metadata')
+        size = 54 + ((width * 3 + 3) & ~3) * height
+        image = bytearray()
+        for offset in range(0, size, BMP_CHUNK_BYTES):
+            count = min(BMP_CHUNK_BYTES, size - offset)
+            chunk = base64.b64decode(client.request(f'bmp {generation} {offset} {count}', deadline=transfer_deadline), validate=True)
+            if len(chunk) != count:
+                raise RuntimeError('truncated BMP chunk')
+            image.extend(chunk)
+        if image[:2] != b'BM':
+            raise RuntimeError('invalid BMP header')
+        return image
+    except BaseException as error:
+        primary_error = error
+        raise
+    finally:
+        if release_needed:
+            try:
+                client.request('capture 0')
+            except Exception as error:
+                if primary_error is None:
+                    raise
+                primary_error.add_note('Screenshot memory release failed: ' + str(error))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', required=True)
     parser.add_argument('--timeout', type=float, default=5)
+    parser.add_argument('--baud', type=int, choices=UART_BAUD_RATES, default=115200,
+                        help='UART baud rate; must match firmware (nominal for native USB)')
     sub = parser.add_subparsers(dest='operation', required=True)
     command = sub.add_parser('command')
     command.add_argument('tokens', nargs='+')
@@ -205,7 +244,7 @@ def main():
     args = parser.parse_args()
     if not 0 < args.timeout <= 120:
         parser.error('timeout must be within (0,120] seconds')
-    client = Client(args.port, args.timeout)
+    client = Client(args.port, args.timeout, baudrate=args.baud)
     try:
         hello = client.request('hello')
         if not hello.startswith('1 '):

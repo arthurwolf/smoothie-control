@@ -1,6 +1,8 @@
 """Target-job protocol and emulator readiness regression tests."""
 import importlib.util
+import hashlib
 from pathlib import Path
+import tempfile
 import time
 import unittest
 
@@ -8,6 +10,34 @@ ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location("target_job", ROOT / "firmware/tools/target_job.py")
 TARGET_JOB = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(TARGET_JOB)
+
+
+class VerifiedDependencyReuse(unittest.TestCase):
+    def test_matching_archive_is_copied_without_altering_source(self):
+        reuse = getattr(TARGET_JOB, "reuse_verified_archive", None)
+        self.assertIsNotNone(reuse, "verified dependency reuse is unavailable")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source, destination = root / "existing", root / "candidate"
+            source.write_bytes(b"verified fixture")
+            digest = hashlib.sha256(b"verified fixture").hexdigest()
+            self.assertTrue(reuse(source, destination, digest))
+            self.assertEqual(destination.read_bytes(), b"verified fixture")
+            self.assertEqual(source.read_bytes(), b"verified fixture")
+
+    def test_mismatch_or_existing_destination_never_overwrites_data(self):
+        reuse = getattr(TARGET_JOB, "reuse_verified_archive", None)
+        self.assertIsNotNone(reuse, "verified dependency reuse is unavailable")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source, destination = root / "existing", root / "candidate"
+            source.write_bytes(b"wrong")
+            digest = hashlib.sha256(b"expected").hexdigest()
+            self.assertFalse(reuse(source, destination, digest))
+            self.assertFalse(destination.exists())
+            destination.write_bytes(b"preserve")
+            self.assertFalse(reuse(source, destination, digest))
+            self.assertEqual(destination.read_bytes(), b"preserve")
 
 
 class SharedToolSelection(unittest.TestCase):
@@ -25,11 +55,83 @@ class SharedToolSelection(unittest.TestCase):
 
 
 class ContentFrameReadiness(unittest.TestCase):
+    def test_screen_wait_accepts_a_later_screen_after_an_intermediate_frame(self):
+        class Client:
+            responses = iter(["screen=settings", "screen=shared-interfaces"])
+            def request(self, command):
+                self.assert_command = command
+                return next(self.responses)
+        client = Client()
+        TARGET_JOB.wait_for_screen_identity(client, "shared-interfaces", attempts=2, pause=lambda: None)
+        self.assertEqual(client.assert_command, "health")
+
+    def test_screen_wait_fails_if_navigation_never_reaches_expected_screen(self):
+        class Client:
+            def request(self, command):
+                return "screen=settings"
+        with self.assertRaisesRegex(RuntimeError, "screen=settings"):
+            TARGET_JOB.wait_for_screen_identity(Client(), "shared-interfaces", attempts=2, pause=lambda: None)
+
+    def test_screen_identity_requires_exact_reported_screen(self):
+        TARGET_JOB.require_screen_identity("ready=1 screen=shared-interfaces mode=local", "shared-interfaces")
+        for response in ("ready=1", "screen=shared-interfaces-old", "screen=other"):
+            with self.assertRaises(RuntimeError):
+                TARGET_JOB.require_screen_identity(response, "shared-interfaces")
+
+    def test_navigation_wait_drains_a_stable_snapshot_of_a_busy_trace(self):
+        class BusyTraceClient:
+            def __init__(self):
+                self.frozen = False
+                self.records = ["1 10 input_dispatch 0 0", "2 11 frame_scene 3 91",
+                                "3 12 frame_submit 44 91", "4 13 frame_complete 2 44"]
+
+            def request(self, command):
+                if command == "trace 0":
+                    self.frozen = True
+                    return ""
+                if command == "trace navigation":
+                    self.frozen = False
+                    return ""
+                if not self.frozen:
+                    raise RuntimeError("live trace advances faster than it can be read")
+                cursor = int(command.split()[1])
+                return self.records[cursor - 1] if 1 <= cursor <= len(self.records) else "end 5"
+
+        client = BusyTraceClient()
+        cursor = TARGET_JOB.wait_after_input(client, 1, True, 1, "busy animation")
+        self.assertEqual(cursor, 5)
+        self.assertFalse(client.frozen)
+
+    def test_navigation_wait_correlates_frame_across_snapshots(self):
+        class TraceClient:
+            def __init__(self):
+                self.round = 0
+                self.frozen = False
+
+            def request(self, command):
+                if command == "trace 0":
+                    self.frozen = True
+                    self.round += 1
+                    return ""
+                if command == "trace navigation":
+                    self.frozen = False
+                    return ""
+                records = {1: "1 10 input_dispatch 0 0", 2: "2 11 frame_scene 3 91"}
+                if self.round > 1:
+                    records.update({3: "3 12 frame_submit 44 91", 4: "4 13 frame_complete 2 44"})
+                cursor = int(command.split()[1])
+                return records.get(cursor, f"end {len(records) + 1}")
+
+        client = TraceClient()
+        self.assertEqual(TARGET_JOB.wait_after_input(client, 1, True, 1, "split frame"), 5)
+        self.assertFalse(client.frozen)
+
     def test_internal_demo_skips_the_sd_content_delay_gate(self):
-        self.assertFalse(TARGET_JOB.defer_emulator_probe_for_sd(True, 10))
-        self.assertFalse(TARGET_JOB.defer_emulator_probe_for_sd(True, 329))
-        self.assertTrue(TARGET_JOB.defer_emulator_probe_for_sd(False, 10))
-        self.assertFalse(TARGET_JOB.defer_emulator_probe_for_sd(False, 330))
+        self.assertFalse(TARGET_JOB.defer_emulator_probe_for_sd(True, 10, 0))
+        self.assertTrue(TARGET_JOB.defer_emulator_probe_for_sd(False, 10, 20))
+        self.assertTrue(TARGET_JOB.defer_emulator_probe_for_sd(False, 330, 0))
+        self.assertTrue(TARGET_JOB.defer_emulator_probe_for_sd(False, 400, 14))
+        self.assertFalse(TARGET_JOB.defer_emulator_probe_for_sd(False, 330, 15))
 
     def test_navigation_wait_ignores_animation_frames_before_input_dispatch(self):
         class TraceClient:
@@ -42,6 +144,8 @@ class ContentFrameReadiness(unittest.TestCase):
                 ])
 
             def request(self, command):
+                if command in ("trace 0", "trace navigation"):
+                    return ""
                 return next(self.records)
 
         cursor = TARGET_JOB.wait_after_input(
@@ -69,6 +173,30 @@ class ContentFrameReadiness(unittest.TestCase):
 
         with self.assertRaisesRegex(TimeoutError, r"1:frame_scene\(3,91\)"):
             TARGET_JOB.wait_for_presented_frame(TraceClient(), timeout=0.01)
+
+    def test_trace_request_timeout_retains_recent_records_and_original_error(self):
+        class TraceClient:
+            def request(self, command):
+                if command == "log 0":
+                    return "1 20 frame_scene 3 91"
+                raise TimeoutError("reply timeout; input outcome may be unknown")
+
+        with self.assertRaises(TimeoutError) as failure:
+            TARGET_JOB.wait_for_presented_frame(TraceClient(), timeout=5)
+        self.assertIn("reply timeout; input outcome may be unknown", str(failure.exception))
+        self.assertIn("1:frame_scene(3,91)", str(failure.exception))
+
+    def test_navigation_timeout_identifies_missing_input_and_trace_loss(self):
+        class TraceClient:
+            def request(self, command):
+                if command == "log 0":
+                    return "lost 24"
+                raise TimeoutError("reply timeout")
+
+        with self.assertRaises(TimeoutError) as failure:
+            TARGET_JOB.wait_for_presented_frame(TraceClient(), timeout=5, require_input=True)
+        self.assertIn("input_dispatch_seen=false", str(failure.exception))
+        self.assertIn("trace_loss_events=1", str(failure.exception))
 
     def test_asset_counter_is_not_a_scene_record(self):
         cursor, record = TARGET_JOB.parse_trace_record("17 8042 frame_assets 0 91")
@@ -187,6 +315,38 @@ class ContentFrameReadiness(unittest.TestCase):
             TARGET_JOB.parse_trace_record("18 8090 frame_scene")
         with self.assertRaisesRegex(RuntimeError, "malformed trace record"):
             TARGET_JOB.parse_trace_record("end 0")
+
+
+class DiagnosticArtifactExport(unittest.TestCase):
+    def test_export_retains_image_and_configuration_without_symbol_files(self):
+        export = getattr(TARGET_JOB, "export_diagnostic_image", None)
+        self.assertIsNotNone(export, "diagnostic image export is unavailable")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            build, output = root / "build", root / "output"
+            (build / "config").mkdir(parents=True)
+            output.mkdir()
+            (build / "smoothie_control_panel.bin").write_bytes(b"test application")
+            (build / "smoothie_control_panel.elf").write_bytes(b"large debug symbols")
+            (build / "config/sdkconfig.json").write_text('{"CONFIG_TEST": true}')
+            export(build, output, "smoothie_control_panel")
+            self.assertEqual((output / "smoothie_control_panel.bin").read_bytes(), b"test application")
+            self.assertEqual((output / "sdkconfig.json").read_text(), '{"CONFIG_TEST": true}')
+            self.assertEqual(sorted(p.name for p in output.iterdir()), ["sdkconfig.json", "smoothie_control_panel.bin"])
+            self.assertEqual((build / "smoothie_control_panel.elf").read_bytes(), b"large debug symbols")
+
+    def test_missing_image_is_an_error_not_an_empty_success(self):
+        export = getattr(TARGET_JOB, "export_diagnostic_image", None)
+        self.assertIsNotNone(export, "diagnostic image export is unavailable")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            build, output = root / "build", root / "output"
+            (build / "config").mkdir(parents=True)
+            output.mkdir()
+            (build / "config/sdkconfig.json").write_text("{}")
+            with self.assertRaises(FileNotFoundError):
+                export(build, output, "smoothie_control_panel")
+            self.assertFalse(any(output.iterdir()))
 
 
 if __name__ == "__main__":

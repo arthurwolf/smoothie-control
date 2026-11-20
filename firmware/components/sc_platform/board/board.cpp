@@ -194,7 +194,7 @@ Status Board::initialize(bool confirmed) {
     if (!s.ok())
         return s;
     lcd_spi_owned_ = true;
-    if (profile_.sd_clock < 0) { // SD pins shared with the LCD or absent: no second bus.
+    if (profile_.sd_clock < 0 || profile_.sd_transport != SdTransport::spi) { // SDMMC owns its own bus during mount.
         s = backlight(false);
         ready_ = s.ok();
         return s;

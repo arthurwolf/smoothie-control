@@ -1,5 +1,6 @@
 #include "sc_platform/bulk_memory.hpp"
 #include "sc_platform/debug.hpp"
+#include "sc_platform/base.hpp"
 #include "sc_platform/recovery_boot.hpp"
 #if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
 #include "sc_platform/debug_protocol.hpp"
@@ -7,6 +8,7 @@
 #include "sc_platform/usb_device.hpp"
 #include "sc_platform/debug_maintenance.hpp"
 #include "sc_platform/usb_storage.hpp"
+#include <atomic>
 #include <esp_system.h>
 #include <esp_app_desc.h>
 #include <nvs.h>
@@ -18,27 +20,79 @@
 #include <driver/usb_serial_jtag.h>
 #include <driver/usb_serial_jtag_select.h>
 #endif
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <esp_heap_caps.h>
 #include <esp_log.h>
 #include <memory>
+#include <mutex>
+#include <condition_variable>
+#include <chrono>
 namespace smoothie_control::platform {
 namespace {
+// Single-slot mailbox between the HTTP console task and the scheduler (debug_poll).
+struct RemoteSlot {
+    std::mutex gate;                 // serialises callers
+    std::mutex m;                    // guards the fields below
+    std::condition_variable cv;
+    enum class State {idle,queued,running,done} state=State::idle;
+    std::string line,reply;
+};
+RemoteSlot remote;
+// True while a debug_remote_command (web console) line runs, so storage writes record origin web.
+std::atomic<bool> remote_running{false};
 struct Session {
     DebugProtocol protocol;
     std::function<bool(InputEvent)> sink;
     void* buffers=nullptr;
+    void* snapshot_buffer=nullptr;
+    void* coverage_buffer=nullptr;
+    const char* capture_stage="idle";
+    OptionalAllocationAdmission capture_admission=OptionalAllocationAdmission::admitted;
+    bool capture_admission_attempted=false;
+    size_t capture_free[4]{},capture_largest[4]{};
+    void capture_measure(unsigned index){
+        constexpr unsigned caps=MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT;
+        capture_free[index]=heap_caps_get_free_size(caps);
+        capture_largest[index]=heap_caps_get_largest_free_block(caps);
+    }
+    std::string capture_info()const{
+        std::string out=" capture_stage="+std::string(capture_stage)+
+            " capture_admission="+(capture_admission_attempted?optional_admission_name(capture_admission):"not_attempted");
+        constexpr const char* names[]={"preflight","live","snapshot","coverage"};
+        for(unsigned i=0;i<4;++i)out+=" capture_"+std::string(names[i])+"_free="+std::to_string(capture_free[i])+
+            " capture_"+names[i]+"_largest="+std::to_string(capture_largest[i]);
+        return out;
+    }
+    void clear_capture_buffers(){
+        heap_caps_free(buffers);heap_caps_free(snapshot_buffer);heap_caps_free(coverage_buffer);
+        buffers=nullptr;snapshot_buffer=nullptr;coverage_buffer=nullptr;
+    }
     bool last=false,discard=false,carriage_return=false,quarantine=false;
+#if CONFIG_SC_BOARD_WS_349_BAR
+    bool poll_recorded=false,receive_recorded=false,transmit_recorded=false;
+#endif
     std::string request,response;size_t sent=0;
     uint64_t partial_at=0,flush_at=0,flush_revision=0,reboot_at=0;
     unsigned reboot=0;
+    uint32_t output_epoch=0,reboot_discard_epoch=0;
     bool maintenance=false,maintenance_valid=false,refresh_active=false;
     uint64_t presentation=0,refresh_presentation=0;
-    ~Session(){heap_caps_free(buffers);}
+    uint64_t capture_activity=0;
+    std::function<void()> repaint;
+    ~Session(){clear_capture_buffers();}
 };
 std::unique_ptr<Session> session;
+#if CONFIG_SC_USB_COMPOSITE
+void schedule_restart(Session& owner,unsigned mode){
+    owner.reboot=mode;owner.reboot_at=esp_timer_get_time()+300000;
+    owner.reboot_discard_epoch=usb_device_output_discard_epoch();
+}
+#endif
 struct StatusProviders {std::function<std::string()> network,settings,boot;};
 StatusProviders status_providers;
 std::function<std::string()> button_status_provider;
+std::function<std::string(const std::vector<std::string>&)> console_extension;
 #if CONFIG_SC_USB_COMPOSITE
 int serial_read(uint8_t* bytes,size_t count){return usb_device_read(bytes,count);}
 int serial_write(const void* bytes,size_t count){return usb_device_write(static_cast<const uint8_t*>(bytes),count);}
@@ -50,7 +104,7 @@ int serial_read(uint8_t* bytes,size_t count){return emulated_link_read(bytes,cou
 int serial_write(const void* bytes,size_t count){return emulated_link_write(bytes,count);}
 #else
 int serial_read(uint8_t* bytes,size_t count){return uart_read_bytes(debug_uart,bytes,count,0);}
-int serial_write(const void* bytes,size_t count){return uart_write_bytes(debug_uart,bytes,count);}
+int serial_write(const void* bytes,size_t count){return uart_tx_chars(debug_uart,static_cast<const char*>(bytes),count);}
 #endif
 #else
 int serial_read(uint8_t* bytes,size_t count){return usb_serial_jtag_read_bytes(bytes,count,0);}
@@ -78,11 +132,28 @@ InputEvent event_from(const DebugInput& d){
 }
 }
 static const char* volatile boot_stage="none";
-void debug_stage(const char* name){boot_stage=name;boot_trace_stage(name);}
-void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> sink,std::function<bool(const std::string&,bool,bool)> buttons){
+namespace {
+// Boot timeline for the `stages` command: stage name (a string literal) and milliseconds since reset, first 64 stages.
+struct StageStamp{const char* name;uint32_t ms;};
+StageStamp stage_log[64];
+volatile unsigned stage_count=0;
+}
+void debug_stage(const char* name){
+    boot_stage=name;boot_trace_stage(name);
+    const unsigned n=stage_count;
+    if(n<64){stage_log[n]={name,uint32_t(esp_timer_get_time()/1000)};stage_count=n+1;}
+}
+std::string debug_stage_timeline(){
+    std::string out;
+    for(unsigned i=0;i<stage_count&&i<64;++i){out+=(out.empty()?"":" ");out+=stage_log[i].name;out+='=';out+=std::to_string(stage_log[i].ms);}
+    return out;
+}
+void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> sink,std::function<bool(const std::string&,bool,bool)> buttons,std::function<void()> repaint){
     if(session)return;
     auto candidate=std::make_unique<Session>();candidate->sink=std::move(sink);
     candidate->protocol.attach(width,height,nullptr,nullptr,nullptr);
+    candidate->repaint=std::move(repaint);
+#if !CONFIG_SC_BOARD_CROWPANEL_ADVANCE_50
     if(width&&height&&width<=1024&&height<=1024){
         const size_t count=size_t(width)*height;
         const unsigned caps=MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT;
@@ -90,6 +161,47 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
             candidate->buffers=heap_caps_calloc(count,5,caps);
         if(candidate->buffers){auto* live=static_cast<uint16_t*>(candidate->buffers);candidate->protocol.attach(width,height,live,live+count,reinterpret_cast<uint8_t*>(live+2*count));}
     }
+#else
+    // Two RGB565 images and a coverage bitmap use 1,584,000 bytes at 800x480.
+    // Retain them only while the host is reading a screenshot.
+    // The callback runs from debug_poll on the scheduler; repaint only invalidates LVGL here.
+    candidate->protocol.capture=[width,height](bool acquire){
+        if(!session)return false;
+        auto& s=*session;
+        if(!acquire){
+            s.protocol.attach(width,height,nullptr,nullptr,nullptr);
+            s.clear_capture_buffers();s.capture_activity=0;return true;
+        }
+        if(s.buffers){s.capture_activity=esp_timer_get_time();return true;}
+        s.capture_stage="arguments";s.capture_admission_attempted=false;
+        for(unsigned i=0;i<4;++i){s.capture_free[i]=0;s.capture_largest[i]=0;}
+        if(!width||!height||width>1024||height>1024||!s.repaint)return false;
+        const size_t count=size_t(width)*height;
+        const size_t coverage_bytes=DebugProtocol::coverage_bytes(count);
+        constexpr unsigned caps=MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT;
+        // Separate blocks fit fragmented PSRAM; checks are advisory because other tasks allocate.
+        s.capture_measure(0);s.capture_stage="bulk";
+        if(!kHasBulkMemory)return false;
+        s.capture_stage="free";if(s.capture_free[0]<count*4+coverage_bytes)return false;
+        s.capture_stage="largest";if(s.capture_largest[0]<count*2)return false;
+        using Block=std::unique_ptr<void,decltype(&heap_caps_free)>;
+        Block live(nullptr,heap_caps_free),snapshot(nullptr,heap_caps_free),coverage(nullptr,heap_caps_free);
+        {
+            s.capture_stage="optional";
+            OptionalAllocationScope allocation;s.capture_admission=allocation.admission();s.capture_admission_attempted=true;
+            if(!allocation)return false;
+            s.capture_stage="live";s.capture_measure(1);
+            live.reset(heap_caps_calloc(count,2,caps));
+            if(live){s.capture_stage="snapshot";s.capture_measure(2);snapshot.reset(heap_caps_calloc(count,2,caps));}
+            if(snapshot){s.capture_stage="coverage";s.capture_measure(3);coverage.reset(heap_caps_calloc(coverage_bytes,1,caps));}
+        }
+        if(!live||!snapshot||!coverage)return false;
+        s.buffers=live.release();s.snapshot_buffer=snapshot.release();s.coverage_buffer=coverage.release();
+        s.protocol.attach(width,height,static_cast<uint16_t*>(s.buffers),
+                          static_cast<uint16_t*>(s.snapshot_buffer),static_cast<uint8_t*>(s.coverage_buffer));
+        s.capture_stage="ready";s.capture_activity=esp_timer_get_time();s.repaint();return true;
+    };
+#endif
     #if CONFIG_SC_DEBUG_TRACE
     candidate->protocol.trace_available(true);
 #if CONFIG_SC_BOARD_EMULATED || CONFIG_SC_BOARD_WS_349_BAR
@@ -101,7 +213,30 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
     candidate->protocol.trace_available(false);
 #endif
     candidate->protocol.clock=[] {return uint64_t(esp_timer_get_time());};
+    candidate->protocol.extension=[](const std::vector<std::string>& args){return console_extension?console_extension(args):std::string();};
     candidate->protocol.buttons=[] {return button_status_provider?button_status_provider():std::string();};
+#if !CONFIG_SC_USB_COMPOSITE
+    // The legacy debug transports also need read-only status for physical qualification.
+    candidate->protocol.console=[](const std::vector<std::string>& args)->std::string {
+        if(args.size()!=2)return "";
+        if(args[1]=="network"&&status_providers.network)return "OK "+status_providers.network();
+        if(args[1]=="settings"&&status_providers.settings)return "OK "+status_providers.settings();
+        if(args[1]=="health"&&status_providers.boot)return "OK "+status_providers.boot();
+        if(args[1]=="info") { // Read-only RAM budget and stack headroom (bytes never used), same fields as the composite reply.
+            std::string result="OK uptime_us="+std::to_string(esp_timer_get_time())+
+                " int8_free="+std::to_string(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT))+
+                " int8_largest="+std::to_string(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT))+
+                " int8_min="+std::to_string(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT))+
+                " ext8_free="+std::to_string(heap_caps_get_free_size(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT))+
+                " ext8_largest="+std::to_string(heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
+            for(const char* task:{"main","sc_storage","sc_transport","sc_audio","sc_guest","sc_update","sc_net","btn_poll"})
+                if(auto handle=xTaskGetHandle(task))result+=std::string(" hw_")+task+"="+std::to_string(uxTaskGetStackHighWaterMark(handle));
+            if(session)result+=session->capture_info();
+            return result;
+        }
+        return "";
+    };
+#endif
     Session* owner=candidate.get();candidate->protocol.input=[owner,buttons=std::move(buttons)](const DebugInput& d){
         if(d.kind=="button-down"||d.kind=="button-up"||d.kind=="button-cancel")
             return buttons&&buttons(d.text,d.kind=="button-down",d.kind=="button-cancel");
@@ -118,17 +253,26 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
         if(op=="info"&&args.size()==2){
             std::string result="OK firmware="+std::string(esp_app_get_description()->version)+
                 " uptime_us="+std::to_string(esp_timer_get_time())+" stage="+
-                std::string(boot_stage)+" maintenance="+std::to_string(owner->maintenance)+
+                std::string(boot_stage)+" prev_stage=["+boot_trace_previous_stage()+"] prev_catalogue_unverified=["+boot_trace_previous_catalogue()+"] prev_selection_unverified=["+boot_trace_previous_selection()+"] catalogue_write_failed="+std::to_string(boot_trace_catalogue_write_failed())+" maintenance="+std::to_string(owner->maintenance)+
                 " "+usb_storage_info();
+            // DIAG(wifi-2026-11-07): internal-RAM budget and per-task stack headroom (words*4 = bytes never used).
+            result+=" int8_free="+std::to_string(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT))+
+                " int8_largest="+std::to_string(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT))+
+                " int8_min="+std::to_string(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT))+
+                " ext8_free="+std::to_string(heap_caps_get_free_size(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT))+
+                " ext8_largest="+std::to_string(heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
+            for(const char* task:{"main","sc_storage","sc_transport","sc_audio","sc_guest","sc_update","sc_net","sc_usb","btn_poll"})
+                if(auto handle=xTaskGetHandle(task))result+=std::string(" hw_")+task+"="+std::to_string(uxTaskGetStackHighWaterMark(handle));
             if(status_providers.boot)result+=" "+status_providers.boot();
+            result+=owner->capture_info();
             return result;
         }
         if(op=="storage"&&args.size()==2)return "OK "+usb_storage_info();
         if(op=="network"&&args.size()==2&&status_providers.network)return "OK "+status_providers.network();
         if(op=="settings"&&args.size()==2&&status_providers.settings)return "OK "+status_providers.settings();
-        if(op=="storage"&&args.size()==4&&(args[2]=="sd"||args[2]=="flash")&&(args[3]=="host"||args[3]=="app")){
+        if(op=="storage"&&args.size()==4&&(args[2]=="sd"||args[2]=="flash")&&(args[3]=="host"||args[3]=="host-readonly"||args[3]=="app")){
             if(!owner->maintenance)return "ERR maintenance_required";
-            const auto result=usb_storage_claim(args[2]=="sd"?0:1,args[3]=="host");
+            const auto result=args[3]=="host-readonly"?usb_storage_claim_mode(args[2]=="sd"?0:1,true,usb_blocks::HostMode::read_only):usb_storage_claim(args[2]=="sd"?0:1,args[3]=="host");
             return result.ok()?"OK "+usb_storage_info():"ERR "+result.code;
         }
         if(op=="maintenance"&&args.size()==3&&(args[2]=="0"||args[2]=="1")){
@@ -139,34 +283,48 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
             if(status==ESP_OK)status=nvs_commit(handle);
             nvs_close(handle);
             if(status!=ESP_OK)return "ERR settings_write_failed";
-            owner->reboot=1;owner->reboot_at=esp_timer_get_time()+300000;
+            schedule_restart(*owner,1);
             return "OK rebooting";
         }
         if(op=="reboot"&&args.size()==3&&args[2]=="download"){
             if(!owner->maintenance)return "ERR maintenance_required";
             if(usb_storage_ready(0)||usb_storage_ready(1))return "ERR eject_host_drives_first";
-            owner->reboot=2;owner->reboot_at=esp_timer_get_time()+300000;return "OK entering_rom_download";
+            schedule_restart(*owner,2);return "OK entering_rom_download";
         }
         if(op=="reboot"&&args.size()==3&&args[2]=="rescue"){
             if(usb_storage_ready(0)||usb_storage_ready(1))return "ERR eject_host_drives_first";
-            owner->reboot=1;owner->reboot_at=esp_timer_get_time()+300000;return "OK entering_rescue";
+            schedule_restart(*owner,1);return "OK entering_rescue";
         }
         return "";
     };
     const auto started=usb_device_start();
     if(!started.ok()){boot_trace_error(started.code.c_str());ESP_LOGE("sc_debug","Composite USB unavailable: %s",started.code.c_str());return;}
+    candidate->output_epoch=usb_device_output_epoch();
 #elif CONFIG_SC_DEBUG_UART
 #if CONFIG_SC_BOARD_EMULATED
     if(!emulated_link_open()){ESP_LOGE("sc_debug","UART1 debug driver unavailable");return;}
 #else
     uart_config_t uart{};uart.baud_rate=115200;uart.data_bits=UART_DATA_8_BITS;uart.parity=UART_PARITY_DISABLE;uart.stop_bits=UART_STOP_BITS_1;uart.source_clk=UART_SCLK_DEFAULT;
-    if(uart_driver_install(debug_uart,2048,4096,0,nullptr,0)!=ESP_OK||uart_param_config(debug_uart,&uart)!=ESP_OK||
-       uart_set_pin(debug_uart,17,18,UART_PIN_NO_CHANGE,UART_PIN_NO_CHANGE)!=ESP_OK){ESP_LOGE("sc_debug","UART1 debug driver unavailable");return;}
+#if CONFIG_SC_BOARD_CROWPANEL_ADVANCE_50 && defined(CONFIG_SC_DEBUG_UART_BAUD_RATE)
+    uart.baud_rate=CONFIG_SC_DEBUG_UART_BAUD_RATE;
+#endif
+#if CONFIG_SC_BOARD_CROWPANEL_ADVANCE_50
+    // The CrowPanel exposes its CH340 on the UART0 pins; GPIO17/18 belong to the LCD.
+    constexpr int tx_pin=43,rx_pin=44;
+#else
+    constexpr int tx_pin=17,rx_pin=18;
+#endif
+    if(uart_driver_install(debug_uart,2048,0,0,nullptr,0)!=ESP_OK){ESP_LOGE("sc_debug","UART1 debug driver unavailable");return;}
+    if(uart_param_config(debug_uart,&uart)!=ESP_OK||
+       uart_set_pin(debug_uart,tx_pin,rx_pin,UART_PIN_NO_CHANGE,UART_PIN_NO_CHANGE)!=ESP_OK){
+        uart_driver_delete(debug_uart); // Only release the driver installed by this attempt.
+        ESP_LOGE("sc_debug","UART1 debug configuration failed");return;
+    }
 #endif
 #else
     usb_serial_jtag_driver_config_t config{};config.rx_buffer_size=512;config.tx_buffer_size=2048;
     // Install fails if another owner has the peripheral. Never uninstall it.
-    if(usb_serial_jtag_driver_install(&config)!=ESP_OK){ESP_LOGE("sc_debug","USB debug driver unavailable");return;}
+    if(usb_serial_jtag_driver_install(&config)!=ESP_OK){boot_trace_error("usb_serial_jtag_install_failed");ESP_LOGE("sc_debug","USB debug driver unavailable");return;}
 #endif
     session=std::move(candidate);
 }
@@ -178,7 +336,20 @@ void debug_stop(){if(session){
 #else
     usb_serial_jtag_driver_uninstall();
 #endif
-    session.reset();}}
+    session.reset();}console_extension={};}
+bool debug_remote_command(const std::string& line,std::string& reply,unsigned timeout_ms){
+    std::lock_guard<std::mutex> caller(remote.gate);
+    std::unique_lock<std::mutex> lock(remote.m);
+    remote.line=line;remote.reply.clear();remote.state=RemoteSlot::State::queued;
+    const bool answered=remote.cv.wait_for(lock,std::chrono::milliseconds(timeout_ms),[]{return remote.state==RemoteSlot::State::done;});
+    if(!answered){
+        // Withdraw a command the scheduler never took; one already running is allowed to finish.
+        if(remote.state==RemoteSlot::State::queued){remote.state=RemoteSlot::State::idle;return false;}
+        remote.cv.wait(lock,[]{return remote.state==RemoteSlot::State::done;});
+    }
+    reply=std::move(remote.reply);remote.state=RemoteSlot::State::idle;
+    return true;
+}
 bool debug_maintenance_mode(){return session&&session->maintenance;}
 bool debug_recovery_usable(bool sdk_valid_at_boot){
 #if CONFIG_SC_USB_COMPOSITE
@@ -191,6 +362,8 @@ bool debug_recovery_usable(bool sdk_valid_at_boot){
 #endif
 }
 uint64_t debug_input_request_id(){return session?session->protocol.admitting_request_id():0;}
+bool debug_command_from_web(){return remote_running.load();}
+void debug_console_extension(std::function<std::string(const std::vector<std::string>&)> provider){console_extension=std::move(provider);}
 void debug_status_providers(std::function<std::string()> network_json,
                             std::function<std::string()> settings_dump,
                             std::function<std::string()> boot_status){
@@ -200,20 +373,43 @@ void debug_button_status(std::function<std::string()> provider){button_status_pr
 void debug_poll(){
     if(!session)return;
     auto& s=*session;
+#if CONFIG_SC_BOARD_CROWPANEL_ADVANCE_50
+    // Bound abandoned captures even if a host stops reading its outstanding response.
+    if(s.buffers&&uint64_t(esp_timer_get_time())-s.capture_activity>30000000)
+        s.protocol.capture(false);
+#endif
+#if CONFIG_SC_BOARD_WS_349_BAR
+    // The legacy USB endpoint is serviced by the main scheduler, not a USB task.
+    // Record its first visit once so a silent port can be distinguished from
+    // a driver-install failure or a scheduler that never reached this point.
+    if(!s.poll_recorded){s.poll_recorded=true;boot_trace_error("usb_debug_polled");}
+#endif
 #if CONFIG_SC_USB_COMPOSITE
-    if(!usb_device_connected()){
+    if(s.reboot && s.reboot_discard_epoch!=usb_device_output_discard_epoch())s.reboot=0;
+    const auto output_epoch=usb_device_output_epoch();
+    if(!usb_device_connected() || s.output_epoch!=output_epoch){
+        // A discarded ACK must not leave a reboot armed for unrelated output
+        // after reconnect. A completed ACK may still finish its scheduled reset.
+        if(s.reboot && (s.sent<s.response.size() || !usb_device_output_drained()))s.reboot=0;
         s.protocol.disable_input();s.request.clear();s.response.clear();s.sent=0;
         s.partial_at=0;s.discard=false;s.carriage_return=false;
+        s.output_epoch=output_epoch;
     }
-    if(s.reboot&&uint64_t(esp_timer_get_time())>=s.reboot_at&&s.sent>=s.response.size()){
-        if(s.reboot==2){const auto prepared=usb_device_prepare_download();if(!prepared.ok()){s.reboot=0;return;}REG_WRITE(RTC_CNTL_OPTION1_REG,RTC_CNTL_FORCE_DOWNLOAD_BOOT);}
+    if(s.reboot&&uint64_t(esp_timer_get_time())>=s.reboot_at&&s.sent>=s.response.size()&&usb_device_output_drained()){
+        const auto prepared=usb_device_prepare_restart();
+        if(!prepared.ok()){s.reboot=0;return;}
+        if(s.reboot==2)REG_WRITE(RTC_CNTL_OPTION1_REG,RTC_CNTL_FORCE_DOWNLOAD_BOOT);
         esp_restart();
     }
 #endif
     s.protocol.settle_input();
 #if !CONFIG_SC_USB_COMPOSITE
 #if CONFIG_SC_DEBUG_UART
+#if CONFIG_SC_BOARD_EMULATED
+    size_t pending_bytes=emulated_link_debug_pending();
+#else
     size_t pending_bytes=0;uart_get_buffered_data_len(debug_uart,&pending_bytes);
+#endif
     if(pending_bytes>=384){
 #else
     if(usb_serial_jtag_get_read_bytes_available()>=384){
@@ -228,16 +424,51 @@ void debug_poll(){
         return;
     }
 #endif
-    if(s.partial_at&&uint64_t(esp_timer_get_time())-s.partial_at>2000000){s.request.clear();s.discard=true;}
+    if(s.partial_at&&uint64_t(esp_timer_get_time())-s.partial_at>2000000){
+#if CONFIG_SC_BOARD_EMULATED
+        if(!s.discard)ESP_LOGW("sc_debug", "emulated partial request expired: %u bytes", unsigned(s.request.size()));
+#endif
+        s.request.clear();s.discard=true;
+    }
     // A slow/disconnected computer can stall only this response, never the UI.
     if(s.sent<s.response.size()){
         const int n=serial_write(s.response.data()+s.sent,s.response.size()-s.sent);
-        if(n>0)s.sent+=std::min<size_t>(size_t(n),s.response.size()-s.sent);
+        if(n>0){
+#if CONFIG_SC_BOARD_WS_349_BAR
+            if(!s.transmit_recorded){s.transmit_recorded=true;boot_trace_error("usb_debug_transmitted");}
+#endif
+            s.sent+=std::min<size_t>(size_t(n),s.response.size()-s.sent);
+        }
         return;
     }
     s.response.clear();s.sent=0;
-    uint8_t byte=0;unsigned budget=64;
+    if(s.request.empty()){
+        std::string line;bool took=false;
+        {std::lock_guard<std::mutex> lock(remote.m);if(remote.state==RemoteSlot::State::queued){line=std::move(remote.line);remote.state=RemoteSlot::State::running;took=true;}}
+        if(took){
+            remote_running=true;
+            auto out=s.protocol.command("1 "+line,4096);
+            remote_running=false;
+            constexpr char head[]="SCDBG1 1 ";
+            if(out.compare(0,sizeof(head)-1,head)==0)out.erase(0,sizeof(head)-1);
+            while(!out.empty()&&(out.back()=='\n'||out.back()=='\r'))out.pop_back();
+            {std::lock_guard<std::mutex> lock(remote.m);remote.reply=std::move(out);remote.state=RemoteSlot::State::done;}
+            remote.cv.notify_all();
+            return;
+        }
+    }
+    uint8_t byte=0;
+#if CONFIG_SC_BOARD_EMULATED
+    // Consume one complete bounded frame when it is already queued. A slow
+    // emulated scheduler must not expire its tail between 64-byte slices.
+    unsigned budget=258;
+#else
+    unsigned budget=64;
+#endif
     while(budget--&&serial_read(&byte,1)==1){
+#if CONFIG_SC_BOARD_WS_349_BAR
+        if(!s.receive_recorded){s.receive_recorded=true;boot_trace_error("usb_debug_received");}
+#endif
         if(byte==2){s.request.clear();s.discard=false;s.partial_at=0;s.carriage_return=false;continue;}
         if(byte=='\r'){if(s.carriage_return)s.discard=true;s.carriage_return=true;continue;}
         if(byte=='\n'){
@@ -253,7 +484,12 @@ void debug_poll(){
     }
     // Drop incomplete input after2s, discard to a delimiter so a truncated
     // request can never turn its suffix into a valid action.
-    if(s.partial_at&&uint64_t(esp_timer_get_time())-s.partial_at>2000000){s.request.clear();s.discard=true;}
+    if(s.partial_at&&uint64_t(esp_timer_get_time())-s.partial_at>2000000){
+#if CONFIG_SC_BOARD_EMULATED
+        if(!s.discard)ESP_LOGW("sc_debug", "emulated partial request expired: %u bytes", unsigned(s.request.size()));
+#endif
+        s.request.clear();s.discard=true;
+    }
 }
 // Presentation identity is separate from revision: an asset-ready repaint can reuse a revision.
 void debug_present(){if(session)++session->presentation;}

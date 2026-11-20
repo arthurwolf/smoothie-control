@@ -12,12 +12,25 @@ esp_err_t usb_serial_jtag_driver_uninstall(){installed=false;return ESP_OK;}
 int usb_serial_jtag_read_bytes(void* buffer,uint32_t n,uint32_t wait){assert(wait==0);if(!n||rx.empty())return 0;*static_cast<uint8_t*>(buffer)=rx.front();rx.pop_front();return 1;}
 int usb_serial_jtag_write_bytes(const void* buffer,size_t n,uint32_t wait){assert(wait==0);n=std::min(n,write_limit);tx.append(static_cast<const char*>(buffer),n);return int(n);}
 size_t usb_serial_jtag_get_read_bytes_available(){return rx.size();}
+namespace smoothie_control::platform { std::string host_boot_trace_error; }
 using namespace smoothie_control::platform;
 using smoothie_control::InputEvent;
 void feed(const std::string& s){for(uint8_t c:s)rx.push_back(c);for(size_t i=0;i<s.size()+8;++i)debug_poll();}
 int main(){
  debug_start(2,2,[](InputEvent e){++input_count;return e.kind==InputEvent::Kind::activate;});assert(installed);
- feed("1 hello\n2 enable 1\n3 input activate\n");assert(input_count==1);assert(tx.find("SCDBG1 3 OK")!=std::string::npos);
+ debug_poll();assert(host_boot_trace_error=="usb_debug_polled");
+ rx.push_back(2);debug_poll();assert(host_boot_trace_error=="usb_debug_received");
+ feed("83 network\n84 health\n90 settings\n");assert(tx.find("SCDBG1 83 ERR unsupported")!=std::string::npos&&tx.find("SCDBG1 84 ERR unsupported")!=std::string::npos&&tx.find("SCDBG1 90 ERR unsupported")!=std::string::npos);
+ debug_status_providers([]{return std::string("{\"scanning\":true}");},[]{return std::string("masked");},[]{return std::string("trial_health=0 boot_health_configuration=0");});
+ tx.clear();feed("81 network\n82 health\n85 network extra\n86 settings\n87 maintenance 1\n88 input activate\n");
+ assert(tx.find("SCDBG1 81 OK {\"scanning\":true}")!=std::string::npos);
+ assert(tx.find("SCDBG1 82 OK trial_health=0 boot_health_configuration=0")!=std::string::npos);
+ assert(tx.find("SCDBG1 86 OK masked")!=std::string::npos);
+ assert(tx.find("SCDBG1 85 ERR unsupported")!=std::string::npos&&tx.find("SCDBG1 87 ERR unsupported")!=std::string::npos&&tx.find("SCDBG1 88 ERR disabled")!=std::string::npos);
+ tx.clear();feed("89 info\n");assert(tx.find("SCDBG1 89 OK uptime_us=")!=std::string::npos&&tx.find(" int8_free=")!=std::string::npos&&tx.find(" int8_min=")!=std::string::npos);
+ feed("1 hello\n2 enable 1\n3 input activate\n");assert(input_count==1);assert(tx.find("SCDBG1 3 OK")!=std::string::npos);assert(host_boot_trace_error=="usb_debug_transmitted");
+ debug_console_extension([](const std::vector<std::string>& args){return args.size()==2&&args[1]=="read-probe"?std::string("OK pending"):std::string();});
+ tx.clear();feed("80 read-probe\n");assert(tx.find("SCDBG1 80 OK pending")!=std::string::npos);
  tx.clear();write_limit=2;feed("4 hello\n");for(unsigned i=0;i<100;++i)debug_poll();assert(tx.find("SCDBG1 4 OK")!=std::string::npos);
  tx.clear();write_limit=0;feed("5 hello\n6 input activate\n");assert(input_count==1);write_limit=4096;for(unsigned i=0;i<100;++i)debug_poll();assert(input_count==2);
  tx.clear();feed(std::string(300,'x')+"\n7 hello\n");assert(tx.find("line_too_long")!=std::string::npos&&tx.find("SCDBG1 7 OK")!=std::string::npos);
@@ -42,6 +55,6 @@ int main(){
  assert(events.back().kind==InputEvent::Kind::key&&events.back().pressed&&events.back().key=="Enter");
  debug_stop();assert(!installed&&host_live_allocations==0);
 
- installed=true;debug_start(2,2,[](InputEvent){return true;});debug_stop();assert(installed&&host_live_allocations==0);installed=false;
+ installed=true;host_boot_trace_error.clear();debug_start(2,2,[](InputEvent){return true;});debug_stop();assert(installed&&host_live_allocations==0);assert(host_boot_trace_error=="usb_serial_jtag_install_failed");installed=false;
  std::cout<<"debug USB adapter regression cases passed\n";
 }

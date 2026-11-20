@@ -2,100 +2,44 @@
 #include <smoothie_control/contracts.hpp>
 #include <functional>
 #include <algorithm>
+#include <string>
 #include <map>
 #include <optional>
 #include <utility>
 namespace smoothie_control::platform {
-// Scheduler-owned transaction. Ports own runtime/frame bytes and perform I/O;
-// this coordinator owns ordering and exactly-once terminal receipts. A failed
-// persistence receipt may follow a physical commit, so it always rolls back.
-// Power loss between durable save and display acknowledgement cannot roll back.
-class InterfaceTrialCoordinator {
+// One boot attempt of an interface (plan §3.2). Choosing an interface saves it and restarts; the
+// boot that follows starts an attempt per candidate. The attempt ends exactly once: when its
+// interface's entry screen reaches the display, or kDisplayTimeoutMs after it started. The
+// scheduler owns it; the caller performs the settings writes and the fallback.
+class InterfaceBootTrial {
 public:
-    using Error=std::optional<ScError>;
-    struct Ports {
-        std::function<Error()> seed_and_start;
-        std::function<bool()> save;
-        std::function<Error()> present;
-        std::function<Error()> commit_selection;
-        std::function<void()> restore_runtime;
-        std::function<bool()> rollback;
-        std::function<void()> release_candidate;
-        std::function<void(Result<JsonValue>)> complete;
+    static constexpr uint64_t kDisplayTimeoutMs=10000;
+    struct Attempt {
+        std::string interface_id;
+        bool pending_switch=false;  // a newly chosen interface: failure restores `previous`
+        std::string previous;       // the id chosen before the switch ("" when none)
+        uint64_t started_ms=0;
+        uint64_t timeout_ms=kDisplayTimeoutMs;  // longer only for the slow QEMU emulation (composition.cpp)
     };
-    explicit InterfaceTrialCoordinator(Ports ports):ports_(std::move(ports)){}
-    bool loading()const{return phase_==Phase::loading;}
-    bool saving()const{return phase_==Phase::saving;}
-    bool presenting()const{return phase_==Phase::presenting;}
-    bool rolling_back()const{return phase_==Phase::rollback;}
-    void start(){
-        if(phase_!=Phase::created)return;
-        phase_=Phase::loading;
-        if(auto error=ports_.seed_and_start())fail(std::move(*error));
+    void start(Attempt attempt){attempt_=std::move(attempt);}
+    bool active()const{return attempt_.has_value();}
+    const Attempt* current()const{return attempt_?&*attempt_:nullptr;}
+    // The attempt for interface_id displayed its entry screen: returns the finished attempt once.
+    std::optional<Attempt> displayed(const std::string& interface_id){
+        if(!attempt_||attempt_->interface_id!=interface_id)return {};
+        return finish();
     }
-    void home_ready(){
-        if(phase_!=Phase::loading)return;
-        phase_=Phase::saving;
-        if(!ports_.save()){
-            phase_=Phase::loading;
-            fail(sc_error("resource_limit","Interface preference worker queue"));
-        }
+    // Returns the attempt once when it has run its timeout (kDisplayTimeoutMs by default) without a display.
+    std::optional<Attempt> expired(uint64_t now_ms){
+        if(!attempt_||now_ms-attempt_->started_ms<attempt_->timeout_ms)return {};
+        return finish();
     }
-    void saved(Error error={}){
-        if(phase_!=Phase::saving)return;
-        durable_maybe_=true;
-        phase_=Phase::loading;
-        if(error){fail(std::move(*error));return;}
-        if(failure_){fail(*failure_);return;}
-        phase_=Phase::presenting;
-        if(auto refused=ports_.present())fail(std::move(*refused));
-    }
-    void flushed(){
-        if(phase_!=Phase::presenting)return;
-        if(auto error=ports_.commit_selection()){fail(std::move(*error));return;}
-        finish(Result<JsonValue>::success(JsonValue{}));
-    }
-    void fail(ScError error){
-        if(phase_==Phase::done||phase_==Phase::rollback)return;
-        if(phase_==Phase::saving){if(!failure_)failure_=std::move(error);return;}
-        failure_=std::move(error);
-        phase_=Phase::rollback;
-        ports_.restore_runtime();
-        if(durable_maybe_){
-            if(!ports_.rollback())rolled_back(sc_error("resource_limit","Preference rollback could not be queued"));
-            return;
-        }
-        finish(Result<JsonValue>::failure(*failure_));
-    }
-    void rolled_back(Error error={}){
-        if(phase_!=Phase::rollback||!durable_maybe_)return;
-        if(error){
-            auto uncertain=sc_error("interface_rollback_failed","Previous runtime restored but durable preference rollback failed");
-            uncertain.details["rollback_code"]=error->code;
-            finish(Result<JsonValue>::failure(std::move(uncertain)));
-        }else finish(Result<JsonValue>::failure(*failure_));
-    }
+    // Ends the attempt early (a load failure known before the timeout).
+    std::optional<Attempt> failed(){return attempt_?finish():std::nullopt;}
 private:
-    enum class Phase{created,loading,saving,presenting,rollback,done};
-    Ports ports_;Phase phase_=Phase::created;bool durable_maybe_=false;Error failure_;
-    void finish(Result<JsonValue> result){
-        if(phase_==Phase::done)return;
-        phase_=Phase::done;
-        if(!result.ok)ports_.release_candidate();
-        ports_.complete(std::move(result));
-    }
+    std::optional<Attempt> attempt_;
+    std::optional<Attempt> finish(){auto out=std::move(attempt_);attempt_.reset();return out;}
 };
-// RenderFrame contains a screen-instance ID but no runtime-instance identity.
-// Retiring pending frames prevents equal IDs in two runtimes from crossing the
-// adoption/rollback boundary. Other service effects retain their queue order.
-template<class Queue,class Cost> void discard_interface_runtime_frames(Queue& queue,size_t& bytes,Cost cost){
-    for(auto item=queue.begin();item!=queue.end();){
-        const auto* core=std::get_if<CoreEffect>(&*item);
-        if(core&&std::holds_alternative<Render>(*core)){
-            bytes-=std::min(bytes,cost(*item));item=queue.erase(item);
-        }else ++item;
-    }
-}
 // Canonical context is independent of a runtime instance. Replay precedes start
 // so the first home render sees current settings/interfaces/network/live/machine.
 class InterfaceRuntimeContext {

@@ -24,10 +24,12 @@ esp_err_t SdSelect::transaction(int slot,sdmmc_command_t* command){
     s=self->board_.set_pin(self->board_.profile().sd_cs,true);if(!s.ok())return ESP_FAIL;
     const esp_err_t result=sdspi_host_do_transaction(slot,command);
     const auto release=self->board_.set_pin(self->board_.profile().sd_cs,false);
+    // Do not clock an SD card while its physical select state is uncertain.
+    if(!release.ok())return result!=ESP_OK?result:ESP_FAIL;
     // A trailing high-CS byte releases MISO; the dedicated host cannot be shared
     // with another peripheral until this adapter is deinitialized.
     const auto clocks=self->idle_clocks(1);
-    return result!=ESP_OK?result:(!release.ok()||!clocks.ok()?ESP_FAIL:ESP_OK);
+    return result!=ESP_OK?result:(!clocks.ok()?ESP_FAIL:ESP_OK);
 }
 Status SdSelect::shutdown(){
     std::lock_guard<std::mutex> lock(mutex_);

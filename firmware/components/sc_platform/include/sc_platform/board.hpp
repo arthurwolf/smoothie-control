@@ -14,6 +14,7 @@ inline constexpr auto kSdSpiHost = SPI2_HOST;
 inline constexpr auto kSdSpiHost = SPI3_HOST;
 #endif
 enum class Presence { present, absent, unknown };
+enum class SdTransport { spi, sdmmc_1bit };
 enum class PinDomain { gpio, expander };
 struct Pin {
     int number = -1;
@@ -41,6 +42,8 @@ struct BoardProfile {
     int system_sda = -1, system_scl = -1, expander_address = -1;
     int touch_sda = -1, touch_scl = -1, touch_irq = -1, touch_address = -1;
     int sd_clock = -1, sd_mosi = -1, sd_miso = -1;
+    SdTransport sd_transport = SdTransport::spi;
+    int sd_cmd = -1, sd_d0 = -1;
     int audio_data = -1, audio_ws = -1, audio_clock = -1;
     int uart_tx = -1, uart_rx = -1;
     std::vector<Reservation> pins;

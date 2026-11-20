@@ -29,5 +29,7 @@ enum class HostConfigurationSource { unavailable, persisted, builtin_local };
 // decoder-validated machine-disabled document only after Settings initialized.
 Result<HostConfiguration> load_local_host_configuration(
     Settings&, const Status& settings_initialization, HostConfigurationSource& source);
+// Explicit development provisioning: create a machine-disabled record only when missing.
+Status provision_missing_machine_disabled_configuration(Settings&, const Status& settings_initialization);
 Status save_host_configuration(Settings&,const Bytes&,bool operator_authorized);
 }

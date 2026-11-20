@@ -27,6 +27,7 @@ class DebugProtocol {
     uint64_t asset_failure_count_=0,asset_failure_frame_=0,asset_failure_path_=0,asset_failure_code_=0;
     bool navigation_trace_=false;
     bool enabled_=false,tracing_=false,trace_available_=true,ready_=false,pointer_active_=false,cancel_pending_=false;
+    bool snapshot_valid_=false;
     uint64_t admitting_request_id_=0;
     unsigned held_buttons_=0;bool button_cancel_pending_=false;
     unsigned width_=0,height_=0;size_t covered_=0;
@@ -42,11 +43,15 @@ class DebugProtocol {
         return end==s.c_str()+s.size()&&std::isfinite(out)&&std::abs(out)<=32767;
     }
 public:
+    static size_t coverage_bytes(size_t pixels){return pixels/8+(pixels%8!=0);}
     std::function<bool(const DebugInput&)> input;
+    // Optional scheduler-owned capture-memory lease; absent means legacy eager capture.
+    std::function<bool(bool)> capture;
     /** Console request id of the input being admitted; non-zero only while `input` runs, so a sink can attribute the event it queues. */
     uint64_t admitting_request_id()const{return admitting_request_id_;}
     // Platform console returns an OK/ERR body, or empty for unsupported.
     std::function<std::string(const std::vector<std::string>&)> console;
+    std::function<std::string(const std::vector<std::string>&)> extension;
     /** Live physical-button diagnostics (raw GPIO levels, interrupt edge counts); body of the `buttons` reply. */
     std::function<std::string()> buttons;
     std::function<uint64_t()> clock=[] {return uint64_t(0);};
@@ -60,22 +65,29 @@ public:
     void trace_available(bool value){trace_available_=value;if(!value)tracing_=false;}
     void start_navigation_trace(){if(trace_available_){navigation_trace_=true;tracing_=true;}}
     void attach(unsigned w,unsigned h,uint16_t* live,uint16_t* frozen,uint8_t* seen){
-        width_=w;height_=h;live_=live;snapshot_=frozen;seen_=seen;covered_=0;ready_=false;
-        if(seen_)std::memset(seen_,0,size_t(w)*h);
+        width_=w;height_=h;live_=live;snapshot_=frozen;seen_=seen;covered_=0;ready_=false;snapshot_valid_=false;
+        if(seen_)std::memset(seen_,0,coverage_bytes(size_t(w)*h));
     }
     void flush(int x1,int y1,int x2,int y2,const uint8_t* pixels){
         ready_=false;
         if(!live_||!seen_||!pixels||x1<0||y1<0||x2<x1||y2<y1||unsigned(x2)>=width_||unsigned(y2)>=height_)return;
+        if(x1==0&&y1==0&&unsigned(x2)+1==width_&&unsigned(y2)+1==height_){
+            const auto count=size_t(width_)*height_;
+            std::memmove(live_,pixels,count*sizeof(*live_));
+            std::memset(seen_,0xff,coverage_bytes(count));covered_=count;
+            return;
+        }
         for(int y=y1;y<=y2;++y)for(int x=x1;x<=x2;++x){
             const auto i=size_t(y)*width_+x;
             // LVGL RGB565 is host-endian; target is little-endian. memcpy
             // avoids alignment assumptions on partial draw buffers.
             std::memcpy(live_+i,pixels,2);pixels+=2;
-            if(!seen_[i]){seen_[i]=1;++covered_;}
+            const auto mask=uint8_t(1u<<(i%8));
+            if(!(seen_[i/8]&mask)){seen_[i/8]|=mask;++covered_;}
         }
     }
     void complete(bool last){if(last&&live_&&covered_==size_t(width_)*height_)ready_=true;}
-    void fail_frame(){ready_=false;covered_=0;if(seen_)std::memset(seen_,0,size_t(width_)*height_);}
+    void fail_frame(){ready_=false;covered_=0;if(seen_)std::memset(seen_,0,coverage_bytes(size_t(width_)*height_));}
     void record(uint64_t at,const char* kind,uint64_t duration=0,uint64_t value=0){
         // Scheduler-owned diagnostic status, separate from the opt-in trace.
         // Four integers retain the latest failure without paths or payloads,
@@ -88,6 +100,7 @@ public:
         if(!tracing_||!trace_available_)return;
         // Filter before assigning sequence numbers: omissions are intentional,
         // while actual ring loss remains detectable by the normal log cursor.
+        if(navigation_trace_ && std::strncmp(kind,"nav_heap_",9)==0)return;
         if(navigation_trace_ && std::strncmp(kind,"frame_",6)!=0 &&
            std::strncmp(kind,"scene_",6)!=0 && std::strncmp(kind,"core_",5)!=0 &&
            std::strncmp(kind,"navigate",8)!=0 && std::strncmp(kind,"nav_",4)!=0 &&
@@ -98,12 +111,13 @@ public:
            std::strcmp(kind,"input_admitted")!=0 && std::strcmp(kind,"input_dispatch")!=0)return;
         const auto seq=++sequence_;records_[(seq-1)%records_.size()]={seq,at,duration,value,kind};
     }
-    std::string command(const std::string& line){
-        if(line.size()>256||line.find_first_of("\r\n")!=std::string::npos)return "SCDBG1 0 ERR syntax\n";
+    // max_line is 256 on the serial link; the HTTP console passes a larger bound for base64 file chunks.
+    std::string command(const std::string& line,size_t max_line=256){
+        if(line.size()>max_line||line.find_first_of("\r\n")!=std::string::npos)return "SCDBG1 0 ERR syntax\n";
         std::istringstream stream(line);std::vector<std::string> args;std::string token;
         while(stream>>token)args.push_back(token);
         uint64_t id=0;
-        if(line.size()>256||args.size()<2||!integer(args[0],id)||!id)return "SCDBG1 0 ERR syntax\n";
+        if(line.size()>max_line||args.size()<2||!integer(args[0],id)||!id)return "SCDBG1 0 ERR syntax\n";
         const auto prefix="SCDBG1 "+std::to_string(id);
         auto ok=[&](const std::string& value=""){return prefix+" OK"+(value.empty()?"":" "+value)+"\n";};
         auto error=[&](const char* value){return prefix+" ERR "+value+"\n";};
@@ -125,17 +139,23 @@ public:
             else {if(!trace_available_)return error("unavailable");navigation_trace_=false;tracing_=args[2]=="1";}
             return ok();
         }
+        if(op=="capture"&&args.size()==3&&(args[2]=="0"||args[2]=="1")){
+            if(!capture)return error("unsupported");
+            return capture(args[2]=="1")?ok():error("unavailable");
+        }
         if(op=="snapshot"&&args.size()==2){
             if(!ready_||!snapshot_)return error("not_ready");
-            std::memcpy(snapshot_,live_,size_t(width_)*height_*2);++generation_;
+            if(capture)capture(true);
+            std::memcpy(snapshot_,live_,size_t(width_)*height_*2);++generation_;snapshot_valid_=true;
             return ok(std::to_string(generation_)+" "+std::to_string(width_)+" "+std::to_string(height_));
         }
         if(op=="pixels"&&args.size()==5){
             uint64_t gen=0,offset=0,count=0;
             if(!integer(args[2],gen)||!integer(args[3],offset)||!integer(args[4],count)||!count||count>128)return error("range");
-            if(!generation_||gen!=generation_)return error("stale");
+            if(!snapshot_valid_||!generation_||gen!=generation_)return error("stale");
             const uint64_t total=uint64_t(width_)*height_;
             if(offset>=total||count>total-offset)return error("range");
+            if(capture)capture(true);
             static constexpr char hex[]="0123456789abcdef";std::string data;data.reserve(count*4);
             for(size_t i=offset;i<offset+count;++i){const auto p=snapshot_[i];for(int shift=12;shift>=0;shift-=4)data+=hex[(p>>shift)&15];}
             return ok(data);
@@ -145,9 +165,10 @@ public:
         if(op=="bmp"&&args.size()==5){
             uint64_t gen=0,offset=0,count=0;
             if(!integer(args[2],gen)||!integer(args[3],offset)||!integer(args[4],count)||!count||count>bmp_chunk_bytes_)return error("range");
-            if(!generation_||gen!=generation_)return error("stale");
+            if(!snapshot_valid_||!generation_||gen!=generation_)return error("stale");
             const uint32_t stride=(width_*3+3)&~3u,total=54+stride*height_;
             if(offset>=total||count>total-offset)return error("range");
+            if(capture)capture(true);
             std::array<uint8_t,54> header{};
             auto word=[&](unsigned at,uint32_t value){for(unsigned j=0;j<4;++j)header[at+j]=uint8_t(value>>(8*j));};
             header[0]='B';header[1]='M';word(2,total);word(10,54);word(14,40);word(18,width_);word(22,uint32_t(-int32_t(height_)));header[26]=1;header[28]=24;word(34,stride*height_);
@@ -211,7 +232,13 @@ public:
             if(event.kind=="up-pointer"||event.kind=="cancel")pointer_active_=false;
             record(clock(),"input_admitted",0,id);return ok();
         }
+        // Bare file-shell verbs ("ls /", "df") are accepted as shorthand for "fs ls /", "fs df".
+        if(args.size()>=2&&args[1]!="fs"){
+            static const char* const verbs[]={"ls","stat","df","cat","put","mkdir","rm","rmdir","mv","cp","crc","close","settime","ota","ota-status","ota-reboot","reboot"};
+            for(const char* v:verbs)if(args[1]==v){args.insert(args.begin()+1,"fs");break;}
+        }
         if(console){const auto body=console(args);if(!body.empty())return prefix+" "+body+"\n";}
+        if(extension){const auto body=extension(args);if(!body.empty())return prefix+" "+body+"\n";}
         return error("unsupported");
     }
 };

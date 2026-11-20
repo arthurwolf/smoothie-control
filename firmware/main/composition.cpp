@@ -1,10 +1,11 @@
 #include "sc_platform/bulk_memory.hpp"
+#include "sc_platform/network_time.hpp"
 #include "composition.hpp"
-#include "sc_platform/interface_recovery_order.hpp"
 #include "sc_platform/screen_edit.hpp"
 #include "sc_platform/sd_fonts.hpp"
 #include "sc_platform/validation_worker_budget.hpp"
 #include "sc_platform/debug.hpp"
+#include "sc_platform/web_console.hpp"
 #include "sc_platform/recovery_boot.hpp"
 #include "sc_platform/frame_admission.hpp"
 #include "sc_platform/gesture_preferences.hpp"
@@ -13,13 +14,15 @@
 #endif
 #include "accounting.hpp"
 #include "sdkconfig.h"
+#include "sc_platform/diagnostic_configuration.hpp"
+#include "sc_platform/builtin_content.hpp"
 #include "sc_platform/builtin_demo.hpp"
-#include "sc_platform/demo_validation.hpp"
 #include <esp_app_desc.h>
 #include <esp_system.h>
 #include <cstring>
 #include <esp_heap_caps.h>
 #include <esp_log.h>
+#include <esp_vfs_fat.h>
 // The C6 has no PSRAM and about 350 KiB of heap, and its Wasm and audio engines are off: worker stacks are heap-allocated, so they are sized down there.
 #if defined(CONFIG_IDF_TARGET_ESP32C6)
 #define SC_STACK(full, small) (small)
@@ -28,8 +31,6 @@
 #define SC_STACK(full, small) (full)
 #endif
 namespace smoothie_control::platform {
-// Placeholder until the real documentation page exists.
-constexpr const char *kSdDataDocumentationUrl = "https://example.com/smoothie-control/docs/sd-card-data";
 #if defined(CONFIG_SC_S3_USB_LOCAL_ONLY) && CONFIG_SC_S3_USB_LOCAL_ONLY
 constexpr bool kS3UsbLocalOnly=true;
 #else
@@ -42,10 +43,6 @@ extern "C" void sc_runtime_profile_stage(const char* stage,std::uint64_t duratio
 }
 #endif
 namespace {
-Bytes executable_identity() {
-    const auto* description=esp_app_get_description();
-    return Bytes(description->app_elf_sha256,description->app_elf_sha256+32);
-}
 bool running_ota_valid() {
 #if CONFIG_SC_BOARD_EMULATED
     return false;
@@ -255,29 +252,13 @@ size_t Application::event_bytes(const Event &value) {
                                    [&](const auto &) {}},
                            e.data);
             },
-            [&](const PackageEvent &e) {
-                std::visit(Visitor{[&](const FileInspected &p) {
-                                       if (p.document_bytes)
-                                           bytes = sum(bytes, p.document_bytes->capacity());
-                                   },
-                                   [&](const PackageBegin &p) { bytes = sum(bytes, p.manifest_bytes.capacity()); },
-                                   [&](const PackageRecover &p) { bytes = sum(bytes, p.manifest_bytes.capacity()); },
-                                   [&](const auto &) {}},
-                           e.data);
-            },
             [&](const PluginAssetReady &e) { bytes = sum(bytes, e.completion.result.value.capacity()); },
             [&](const AssetReady &e) { bytes = sum(bytes, e.bytes.capacity()); },
-            [&](const ImportFinished &e) { bytes = sum(bytes, e.result.value.manifest_bytes.capacity()); },
             [&](const AdminFinished &e) { bytes = sum(bytes, result(e.result.result)); },
-            [&](const RecoveryListReady &) { bytes = sum(bytes, 1024); },
-            [&](const RecoveryReady &e) { bytes = sum(bytes, sum(e.bytes.capacity(), manifest(e.manifest.value))); },
-            [&](const ScreenEditReady &e) { if(e.completed.result.ok)bytes=sum(bytes,e.completed.result.value.bytes.capacity());if(e.manifest)bytes=sum(bytes,manifest(*e.manifest)); },
-            [&](const ActivationReady &e) {
-                bytes = sum(bytes, text(e.entry_screen_id));
-                bytes = sum(bytes, theme(e.theme));
-                for (auto &f : e.completed.result.value.files)
-                    bytes = sum(bytes, 128 + text(f.path) + text(f.sha256) + text(f.media_type));
-            }},
+            [&](const CatalogueReady &e) { bytes = sum(bytes, sum(1024, e.entries.size() * sizeof(InterfaceEntry))); },
+            [&](const InterfacesRescanned &e) { bytes = sum(bytes, sum(1024, e.entries.size() * sizeof(InterfaceEntry))); },
+            [&](const InterfaceLoaded &e) { bytes = sum(bytes, sum(theme(e.theme), text(e.interface_id))); },
+            [&](const ScreenEditReady &e) { if(e.completed.result.ok)bytes=sum(bytes,e.completed.result.value.bytes.capacity());}},
         value);
     return bytes;
 }
@@ -392,6 +373,9 @@ Status Application::initialize() try {
     renderer_.wake_on_flush(scheduler_task_);
     inputs_.wake_on(scheduler_task_);
     auto settings = settings_.initialize();
+#if defined(CONFIG_SC_DIAG_PROVISION_LOCAL_CONFIGURATION) && CONFIG_SC_DIAG_PROVISION_LOCAL_CONFIGURATION
+    settings = provision_missing_machine_disabled_configuration(settings_, settings);
+#endif
     if (!settings.ok())
         diagnostic(canonical(settings), "settings");
 #if defined(CONFIG_SC_S3_USB_LOCAL_ONLY) && CONFIG_SC_S3_USB_LOCAL_ONLY
@@ -416,29 +400,47 @@ Status Application::initialize() try {
                               // Deferred package validation runs here instead of on the input scheduler; see
                               // validation_worker_budget.hpp for the stack size and headroom rationale.
                               kValidationWorkerStackBytes,
+#elif CONFIG_SC_DIAG_ROUND_STORAGE_STACK
+                              kValidationWorkerStackBytes,
 #else
                               SC_STACK(32768, 16384),
 #endif
                               3);
     if (!s.ok())
         return s;
-    s = transport_worker_.start("sc_transport", 8192, 5);
+    s = transport_worker_.start("sc_transport", 8192, 5, true);
     if (!s.ok())
         return s;
+#if CONFIG_SC_AUDIO_WORKER
     s = audio_worker_.start("sc_audio", SC_STACK(6144, 3072), 3);
     if (!s.ok())
         return s;
-    s = plugin_worker_.start("sc_guest", SC_STACK(12288, 4096), 2);
+#endif
+    s = plugin_worker_.start("sc_guest", SC_STACK(8192, 4096), 2, true);
     if (!s.ok())
         return s;
-    s = update_worker_.start("sc_update", SC_STACK(8192, 4096), 2);
+    s = update_worker_.start("sc_update",
+#if CONFIG_SC_BOARD_EMULATED
+                             // Diagnostic: exercise the complete import path while
+                             // measuring the production worker's required stack.
+                             131072,
+#else
+                             SC_STACK(6144, 4096),
+#endif
+                             2);
     if (!s.ok())
         return s;
     s = network_worker_.start("sc_net", SC_STACK(8192, 4096), 2);
     if (!s.ok())
         return s;
     online_ = std::make_unique<OnlineServices>(
-        network_, [](const std::string &url) { return http_get(url); },
+        network_, [](const std::string &url) {
+            if (url == OnlineServices::public_ip_url) {
+                const auto synchronized = synchronize_network_time();
+                if (!synchronized.ok()) return HttpResult{synchronized, 0, {}};
+            }
+            return http_get(url);
+        },
         [this](std::function<void()> job) {
             return network_worker_.submit(std::make_shared<Operation>(operation_id(key()), now_ms() + 60000), std::move(job));
         });
@@ -493,8 +495,12 @@ Status Application::initialize() try {
         // Emulation-only self-test: exercises the virtual Wi-Fi station and the virtual PCM sink once at boot so a run's
         // log shows them working. Not part of any hardware build.
         (void)network_.reconfigure("QEMU-Virtual-AP", "");
-        (void)audio_.play(RequestKey{0xE0, 1}, std::nullopt, Tone{440.0, 100.0}, std::nullopt, [](Result<JsonValue>) {});
+        (void)audio_.play(RequestKey{0xE0, 1}, std::nullopt, Tone{440.0, 100.0}, Audio::Reader{}, [](Result<JsonValue>) {});
 #endif
+        // Plain-path access to the SD and interface-flash roots; it registers with the volume before the
+        // first mount so every mount, remount and card swap reaches it (plan §3.3).
+        if (!files_)
+            files_ = make_content_files(store_);
         debug_stage("sd_mount");
         auto mounted = store_.mount();
         if (!mounted.ok())
@@ -519,7 +525,31 @@ Status Application::initialize() try {
         if(cancel){inputs_.cancel_injected_buttons();return true;}
         if(stopping_||debug_maintenance_mode())return false;
         return inputs_.inject_button(name,pressed,now_ms());
+    },[this]{renderer_.request_repaint();});
+#if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
+    debug_console_extension([this](const std::vector<std::string>& args) {
+        // `scan`: RGB scan-out health (vsyncs, frames, long frames = stalls that make the picture glitch); only on the RGB panel.
+        // `stages`: boot timeline, stage=milliseconds since reset (where a slow start spends its time).
+        if (args.size() == 2 && args[1] == "stages") return "OK " + debug_stage_timeline();
+        if (args.size() == 2 && args[1] == "scan") {
+            const auto line = renderer_.scan_stats_line();
+            return line.empty() ? std::string("ERR unsupported") : "OK " + line;
+        }
+        {
+            auto reply = sd_ota_command(args);
+            if (!reply.empty()) return reply;
+        }
+        if (sd_shell_) {
+            auto reply=sd_shell_->command(args, debug_command_from_web() ? ChangeOrigin::web : ChangeOrigin::shell);
+            if (!reply.empty()) return reply;
+        }
+        if (sd_import_controller_) {
+            auto reply=sd_import_controller_->command(args);
+            if (!reply.empty()) return reply;
+        }
+        return std::string{};
     });
+#endif
     debug_stage("debug_ready");
 #if CONFIG_SC_BOARD_WS_349_BAR
     debug_record("nav_boot_backlight", board_.backlight_on_us(), uint64_t(esp_timer_get_time())); // backlight-on time, now (both us since boot)
@@ -537,7 +567,26 @@ Status Application::initialize() try {
     limits.max_draw_primitives = 256;
     // Scroll-more blips request min(20, this) fps (controls-and-indicators-v0.1 section 5); the core default is 10.
     limits.max_animation_fps = 20;
-    importer_ = std::make_unique<ContentImport>(store_, limits);
+    // Serial sd-import uploads whole interface folders through ContentFiles (plan Task 1.7).
+    if (files_)
+        folder_import_ = std::make_unique<FolderImport>(*files_);
+#if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
+    // Font writes go through ContentFiles (origin fonts), like every other SD write.
+    // The emulator's create-only font publication remains unqualified.
+#if CONFIG_IDF_TARGET_ESP32S3 && !CONFIG_SC_BOARD_EMULATED
+    if (files_) sd_import_fonts_ = std::make_unique<SdFontFileStore>(*files_);
+#endif
+    if (folder_import_)
+        sd_import_worker_ = std::make_unique<ImportTransferWorker>(*folder_import_, sd_import_fonts_.get());
+    // Shell reads and writes go through ContentFiles (plan Task 1.8); without it there is no fs shell.
+    if (files_) sd_shell_ = std::make_unique<SdShell>(*files_,
+        [](uint64_t& total, uint64_t& free_bytes) {
+            return esp_vfs_fat_info(Volume::root, &total, &free_bytes) == ESP_OK;
+        });
+    sd_import_controller_ = std::make_unique<ImportCommandController>(
+        [this](const ImportWireRequest& request) { return submit_sd_import(request); },
+        sd_import_fonts_ != nullptr);
+#endif
     RuntimeConfig runtime_config;
     runtime_config.registry = &generated_component_registry();
     runtime_config.limits = limits;
@@ -584,6 +633,8 @@ Status Application::initialize() try {
     // The exact-chord round layout needs the full 360 px circle; the old 53 px insets only emulated the inscribed safe square.
     runtime_config.viewport.safe_insets = {0, 0, 0, 0};
     runtime_config.viewport.density = configuration_.density;
+    // The panel never changes size, shape or density at runtime, so variants made for other displays are not kept in RAM.
+    runtime_config.prune_unreachable_variants = true;
     runtime_config.capabilities = {
         {"display", hardware_ready_},
         {"input_back", inputs_.has_back_button()},
@@ -697,23 +748,8 @@ Status Application::initialize() try {
             diagnostic(engine.error, "plugin_engine");
     } else
         diagnostic(sc_error("resource_limit", platform::kHasBulkMemory ? "No PSRAM for guest arena" : "Plugin engine disabled on a board without PSRAM"), "plugin_engine");
-    PackageConfig package_config;
-    package_config.registry = runtime_config.registry;
-    package_config.limits = limits;
-    // The full adaptive demo takes several seconds per YAML document on this
-    // target. Bound total package admission separately from interactive work.
-    package_config.limits.request_timeout_ms = 180000;
-    package_timeout_ms_ = package_config.limits.request_timeout_ms;
-    for (const auto &capability : runtime_config.capabilities)
-        if (capability.second)
-            package_config.available_capabilities.push_back(capability.first);
-    debug_stage("packages_create");
-    auto packages = create_package_coordinator(package_config);
-    if (!packages.ok)
-        return {packages.error.code, packages.error.message};
-    packages_ = std::move(packages.value);
-    if (const auto background = start_background_content(package_config); !background.ok())
-        diagnostic(sc_error(background.code, background.message), "background_content");
+    // Prefetch, the SD screen cache and deferred validation identify content by manifest hashes, which
+    // plain folders no longer have (plan Task 1.5); compiled packs replace them in Phase 4.
     debug_stage("services_ready");
     services_ready_ = true;
     std::string ssid, password;
@@ -767,6 +803,10 @@ Status Application::initialize() try {
                                         : configuration_source_==HostConfigurationSource::persisted
                                               ? "persisted" : "unavailable");
                                line+=" "+format_boot_health(health);
+                               if(runtime_){ // current screen id, lets host tools (the navigation walk) avoid settings screens
+                                   const auto snapshot=runtime_->get_snapshot();
+                                   line+=" screen="+(snapshot.screen_id?*snapshot.screen_id:std::string("none"));
+                               }
                                return line;
                            });
     if(debug_maintenance_mode())renderer_.recovery("USB storage maintenance. Eject host drives before leaving maintenance.",{});
@@ -815,7 +855,7 @@ void Application::dispatch_core(CoreEvent e, bool from_editor, std::optional<U32
                     event(EditorInput{std::move(input), owner.first, owner.second});
                 }))
                 return;
-            if (input->event.kind==InputEvent::Kind::back && current.stack_depth<=1 && current.screen_id && current.screen_id==interface_entry_screen_ && !recovery_key_) {
+            if (input->event.kind==InputEvent::Kind::back && current.stack_depth<=1 && current.screen_id && current.screen_id==interface_entry_screen_) {
                 interface_chooser();
                 return;
             }
@@ -830,9 +870,7 @@ void Application::dispatch_core(CoreEvent e, bool from_editor, std::optional<U32
     if(std::holds_alternative<CoreStart>(e.data))interface_entry_screen_.reset();
     e.now_ms = now_ms();
     const auto dispatch_started_us = esp_timer_get_time();
-    if(interface_trial_ && std::holds_alternative<CoreInput>(e.data))return;
     auto result = runtime_->dispatch(e);
-    if(interface_trial_ && interface_trial_->previous && !result.ok){interface_trial_fail(result.error);return;}
     lifetime_dirty_ = true;
     note_content_dispatched(e, result, dispatch_started_us);
     if (input_origin && result.ok)
@@ -896,81 +934,23 @@ void Application::dispatch(Event value) {
                         add_effects(std::move(result), "plugin_dispatch");
                     }
                 },
-                [this](PackageEvent e) {
-                    if (packages_) {
-                        e.now_ms = now_ms();
-                        if (std::holds_alternative<Tick>(e.data))
-                            for (const auto &publication : publications_) {
-                                auto deadline = candidate_deadlines_.find(publication.first);
-                                if (publication.second->committing())
-                                    return;
-                                // Cancel and commit race through the same atomic phase before
-                                // the canonical timeout can retire a pending publication.
-                                if (deadline != candidate_deadlines_.end() && e.now_ms >= deadline->second &&
-                                    !publication.second->cancel())
-                                    return;
-                            }
-                        if (auto published = std::get_if<PublicationResult>(&e.data)) {
-                            if (published->result.ok)
-                                committed_publication_ = published->key;
-                            else if (published->result.error.code == "publication_outcome_unknown")
-                                uncertain_publication_ = published->key;
-                            publications_.erase(published->key);
-                        }
-                        const auto* inspected=std::get_if<FileInspected>(&e.data);
-                        if(inspected){
-                            ESP_LOGI("sc_content","Validating %s; free heap %u; main stack minimum %u",inspected->path.c_str(),static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_8BIT)),static_cast<unsigned>(uxTaskGetStackHighWaterMark(nullptr)));
-                            if(recovery_key_){renderer_.recovery("Checking content: "+inspected->path,{});renderer_.tick();}
-                        }
-                        auto result = packages_->dispatch(e);
-                        if(inspected)ESP_LOGI("sc_content","Validated %s",inspected->path.c_str());
-                        std::optional<RequestKey> begun;
-                        std::visit(Visitor{[&](const PackageBegin &p) { begun = p.key; },
-                                           [&](const PackageRecover &p) { begun = p.key; }, [&](const auto &) {}},
-                                   e.data);
-                        if (begun) {
-                            if (result.ok)
-                                candidate_deadlines_[*begun] = e.now_ms + package_timeout_ms_;
-                            else
-                                activated({*begun, Result<ActivationPlan>::failure(result.error)});
-                        }
-                        add_effects(std::move(result), "package_dispatch");
-                    }
-                },
                 [this](PluginAssetReady e) {
                     if (plugins_)
                         add_effects(complete_plugin_asset(*plugins_, e.completion, now_ms()),
                                     "plugin_asset_completion");
                 },
                 [this](AssetReady ready) {
-                    const auto read_identity = ready.reference.package_revision + "\n" + ready.reference.path;
+                    const auto read_identity = ready.reference.interface_id + "\n" + ready.reference.path;
                     const auto outstanding = asset_read_frames_.find(read_identity);
                     if (outstanding != asset_read_frames_.end()) {
                         ready.frame_revision = outstanding->second;
                         asset_read_frames_.erase(outstanding);
                     }
-                    if(interface_trial_ && interface_trial_->previous && interface_trial_->frame &&
-                       interface_trial_->selection.revision==ready.reference.package_revision &&
-                       interface_trial_->frame->revision==ready.frame_revision &&
-                       interface_trial_->pending_assets.count(ready.reference.path)){
-                        if(!ready.status.ok()){interface_trial_fail(canonical(ready.status));return;}
-                        std::shared_ptr<AssetCache::Entry> asset;
-                        const auto decoded=assets_.ingest(ready.reference,ready.digest,std::move(ready.bytes),asset);
-                        if(!decoded.ok()){interface_trial_fail(canonical(decoded));return;}
-                        interface_trial_->prepared_assets.push_back(std::move(asset));
-                        interface_trial_->pending_assets.erase(ready.reference.path);
-                        if(interface_trial_->pending_assets.empty()){
-                            auto home=std::move(*interface_trial_->frame);
-                            interface_trial_->frame.reset();
-                            frame(std::move(home));
-                        }
-                        return;
-                    }
                     if (!pending_frame_ || pending_frame_->revision != ready.frame_revision || !runtime_ ||
-                        runtime_->get_snapshot().package_revision !=
-                            std::optional<std::string>{ready.reference.package_revision})
+                        runtime_->get_snapshot().interface_id !=
+                            std::optional<std::string>{ready.reference.interface_id})
                         return;
-                    const auto identity = ready.reference.package_revision + "\n" + ready.reference.path;
+                    const auto identity = ready.reference.interface_id + "\n" + ready.reference.path;
                     bool asset_available = false;
                     if (ready.status.ok()) {
                         std::shared_ptr<AssetCache::Entry> asset;
@@ -1016,130 +996,71 @@ void Application::dispatch(Event value) {
                     if (e.sink)
                         e.sink(std::move(e.result));
                 },
-                [this](RecoveryListReady e) {
+                [this](CatalogueReady e) {
                     // LV_OS_NONE requires font creation and rendering on the same
                     // scheduler thread; the storage worker only discovers data.
-                    if (e.status.ok() && !e.records.empty() && (store_.state() == StorageState::ready || store_.state() == StorageState::read_only)) {
+                    const bool needs_sd_fonts=std::any_of(e.candidates.begin(),e.candidates.end(),
+                        [](const std::string& id){return id!=kBuiltinInterfaceId;});
+                    if (needs_sd_fonts &&
+                        (store_.state() == StorageState::ready || store_.state() == StorageState::read_only)) {
                         debug_stage("sd_fonts_load");
-                        const auto fonts = sd_fonts::load("/sd");
+                        const auto fonts = store_.with_readable_sd(
+                            [](uint64_t generation) { return sd_fonts::load("/sd", generation); });
                         debug_stage("sd_fonts_ready");
-                        if (!fonts.ok()) {
-                            e.status = {"content_selection_missing", fonts.message};
-                            e.records.clear();
+                        if (!fonts.ok() || !sd_fonts::loaded_for(store_.identity())) {
+                            const Status error{"content_selection_missing", fonts.ok() ?
+                                "SD mount changed while fonts were loading; restart the application" : fonts.message};
+                            diagnostic(canonical(error), "content_recovery");
+                            // Folder interfaces render with the SD fonts; only the builtin demo remains usable.
+                            e.candidates.erase(std::remove_if(e.candidates.begin(),e.candidates.end(),
+                                [](const std::string& id){return id!=kBuiltinInterfaceId;}),e.candidates.end());
                         }
                     }
-                    interface_catalogue_=std::move(e.interfaces);
+                    if(std::any_of(e.entries.begin(),e.entries.end(),[](const auto& entry){return !entry.valid();}))
+                        recovery_catalogue_warning_=Status::failure("interface_invalid","Some interface folders are not usable");
+                    interfaces_=std::move(e.entries);
                     settings_publish_pending_=true;
-                    recovery_readable_ = e.status.ok() || e.status.code == "content_selection_missing";
-                    if (!e.status.ok()) {
+                    recovery_readable_ = e.status.ok();
+                    if (!e.status.ok())
                         diagnostic(canonical(e.status), "content_recovery");
-                        const bool missing_content=e.status.code=="content_selection_missing";
-                        recovery_shell(std::string(missing_content
-                            ? "SD card is mounted, but interface data or required fonts are missing or invalid.\n"
-                            : "SD content recovery failed.\n")+e.status.message+"\n"+kSdDataDocumentationUrl);
-                        return;
-                    }
+                    for(const auto& entry:interfaces_)
+                        if(!entry.valid())ESP_LOGW("sc_content","Interface %s unusable: %s: %s",entry.interface_id.c_str(),
+                                                   entry.error.code.c_str(),entry.error.message.c_str());
+                    boot_candidates_=std::move(e.candidates);
+                    boot_pending_switch_=e.pending_switch;
+                    boot_previous_=std::move(e.previous);
                     debug_stage("interface_recovery_begin");
-                    recovery_candidates_ = std::move(e.records);
-                    recover_next();
+                    start_next_interface();
                 },
-                [this](RecoveryReady e) {
-                    debug_stage("recovery_ready");
-                    if (stopping_ || !recovery_key_ || !(*recovery_key_ == e.key))
-                        return;
-                    if (!e.manifest.ok) {
-                        diagnostic(e.manifest.error, "content_recovery");
-                        adoption_ready({{e.key,Result<ActivationPlan>::failure(e.manifest.error)},
-                                        {e.manifest.error.code,e.manifest.error.message},{}});
-                        return;
-                    }
-                    if (manifests_.size() >= 32 && !manifests_.count(e.record.revision)) {
-                        const auto error=sc_error("resource_limit", "Retained revision manifests");
-                        diagnostic(error, "content_recovery");
-                        adoption_ready({{e.key,Result<ActivationPlan>::failure(error)},{error.code,error.message},{}});
-                        return;
-                    }
-                    manifests_[e.record.revision] = std::move(e.manifest.value);
-                    if(e.cached && e.record.revision==builtin_revision()) {
-                        ESP_LOGI("sc_content","Using exact-firmware internal demo validation cache");
-                        activated({e.key,Result<ActivationPlan>::success(recovered_plan(e.record))});
-                    } else if(defer_recovered_validation(e.key,e.record,e.bytes)) {
-                        activated({e.key,Result<ActivationPlan>::success(recovered_plan(e.record))});
-                    } else {
-                        event(PackageEvent{now_ms(), PackageRecover{e.key, e.record.revision, std::move(e.bytes), true}});
-                    }
+                [this](InterfaceLoaded e) { interface_loaded(std::move(e)); },
+                [this](InterfacesRescanned e) {
+                    interfaces_=std::move(e.entries);
+                    settings_publish_pending_=true;
                 },
-                [this](ActivationReady e) { adoption_ready(std::move(e)); },
-                [this](ScreenEditReady e) {
-                    if(e.completed.result.ok&&e.manifest){const auto& revision=e.completed.result.value.revision;if(manifests_.size()>=32&&!manifests_.count(revision)){e.completed.result=Result<ScreenEditCommit>::failure(sc_error("resource_limit","Retained revision manifests"));}else manifests_[revision]=std::move(*e.manifest);}
-                    dispatch_core(CoreEvent{now_ms(),std::move(e.completed)});
+                [this](ScreenEditReady e) { dispatch_core(CoreEvent{now_ms(),std::move(e.completed)}); },
                 },
-                [this](ImportFinished e) {
-                    pending_admin_operations_.erase(e.key);
-                    if (stopping_) {
-                        if (e.sink)
-                            e.sink({e.key, "content_activation",
-                                    Result<JsonValue>::failure(sc_error(
-                                        "cancelled", "Application shutting down; candidate remains unselected"))});
-                        return;
-                    }
-                    if (!e.result.ok) {
-                        interface_selections_.erase(e.key);
-                        diagnostic(e.result.error, "content_import");
-                        if (e.sink)
-                            e.sink({e.key, "content_activation", Result<JsonValue>::failure(e.result.error)});
-                        return;
-                    }
-                    if (manifests_.size() >= 32 && !manifests_.count(e.result.value.revision)) {
-                        interface_selections_.erase(e.key);
-                        if (e.sink)
-                            e.sink({e.key, "content_activation",
-                                    Result<JsonValue>::failure(sc_error(
-                                        "resource_limit", "Retained revision manifest ceiling; candidate preserved"))});
-                        auto op = std::make_shared<Operation>(operation_id(e.key), now_ms() + 1000);
-                        update_worker_.submit(op, [this, key = e.key] { importer_->abort(key); });
-                        return;
-                    }
-                    admin_activations_[e.key] = std::move(e.sink);
-                    candidates_[e.key] = e.result.value.revision;
-                    auto manifest = decode_manifest(e.result.value.manifest_bytes, Limits{});
-                    if (manifest.ok)
-                        manifests_[e.result.value.revision] = std::move(manifest.value);
-                    event(PackageEvent{now_ms(), std::move(e.result.value)});
-                }},
         std::move(value));
 }
 void Application::route(CoreEffect effect) {
-    if(interface_trial_ && interface_trial_->previous && !std::holds_alternative<ReadContent>(effect) && !std::holds_alternative<Render>(effect) && !std::holds_alternative<smoothie_control::Diagnostic>(effect) && !std::holds_alternative<ScreenEdit>(effect))return;
 
     std::visit(
         Visitor{
             [this](ReadContent e) {
-                std::optional<FileRecord> record;
-                auto inventory = manifests_.find(e.package_revision);
-                if (inventory != manifests_.end())
-                    for (const auto &file : inventory->second.files)
-                        if (file.path == e.path)
-                            record = file;
-                if (!record) {
-                    event(CoreEvent{now_ms(),
-                                    ContentFailed{e.key, sc_error("asset_inventory_missing",
-                                                                  "Content path is not declared in pinned package")}});
+                ScError refused;
+                auto prepared = prepare_read(e.interface_id, e.path, refused);
+                if (!prepared) {
+                    event(CoreEvent{now_ms(), ContentFailed{e.key, std::move(refused)}});
                     return;
                 }
-                if (reject_failed_revision_read(e) || serve_prefetched_read(e, *record))
-                    return;
                 note_read_requested(e);
-                if (background_)
-                    background_->make_room_for_user_read();
                 auto op = std::make_shared<Operation>(operation_id(e.key), now_ms() + 30000);
-                if (!storage_work(op, [this, e, op, record = *record] {
+                if (!storage_work(op, [this, e, op, read = std::move(*prepared)] {
                         FileInfo info;
+                        const bool expired_before_read=op->expired();
                         const auto read_started_us = esp_timer_get_time();
-                        auto s = store_.inspect(e.package_revision, e.path, e.max_bytes, true, info, op.get());
+                        auto s = read_interface(read, e.max_bytes, info, op.get());
+                        if(s.code=="timeout")s.message=expired_before_read?"Screen read expired in storage queue":"Screen read expired during I/O";
                         read_durations_.post(e.key, uint64_t(esp_timer_get_time() - read_started_us));
-                        if (s.ok() && (info.bytes != record.byte_length || info.sha256 != record.sha256))
-                            s = {"content_digest_mismatch", "Pinned content changed after activation"};
                         if (op->finish_once()) {
                             if (s.ok())
                                 enqueue(CoreEvent{now_ms(), ContentLoaded{e.key, e.path, std::move(info.document)}});
@@ -1150,17 +1071,21 @@ void Application::route(CoreEffect effect) {
                     event(CoreEvent{now_ms(), ContentFailed{e.key, sc_error("resource_limit", "Storage queue full")}});
             },
             [this](ScreenEdit e) {
-                auto fail=[this,key=e.key](ScError error){enqueue(ScreenEditReady{CoreScreenEditCompleted{key,Result<ScreenEditCommit>::failure(std::move(error))},{}});};
-                if(interface_trial_){fail(sc_error("navigation_busy","Screen customization is unavailable during interface activation"));return;}
-                const auto revision="edit-"+std::to_string(e.key.session_id)+"-"+std::to_string(e.key.request_id)+"-"+std::to_string(now_ms());
+                auto fail=[this,key=e.key](ScError error){enqueue(ScreenEditReady{CoreScreenEditCompleted{key,Result<ScreenEditCommit>::failure(std::move(error))}});};
+                if(boot_trial_.active()){fail(sc_error("navigation_busy","Screen customization is unavailable while an interface loads"));return;}
+                // Folder interfaces are edited in place (plan Task 1.6); built-in and legacy revision content is read-only.
+                const auto target=interface_content_path(e.base_interface_id,e.path);
+                if(!target||!files_){fail(sc_error("edit_unavailable","Only interface folders on the SD card or flash can be customized"));return;}
                 const auto limits=runtime_configuration_.limits;
                 const auto registry=runtime_configuration_.registry;
                 auto op=std::make_shared<Operation>(operation_id(e.key),now_ms()+30000);
-                if(!storage_work(op,[this,e,op,revision,limits,registry,fail]() mutable {
-                    auto result=apply_screen_edit_transaction(store_,e.base_revision,e.path,e.customization,revision,limits,registry, *op);
-                    if(!result.ok){if(op->finish_once())enqueue(ScreenEditReady{CoreScreenEditCompleted{e.key,Result<ScreenEditCommit>::failure(std::move(result.error))},{}});return;}
-                    if(op->finish_once())enqueue(ScreenEditReady{CoreScreenEditCompleted{e.key,Result<ScreenEditCommit>::success(std::move(result.value.commit))},std::move(result.value.manifest)});
-                },[this,e,fail]{fail(sc_error("resource_limit","Screen edit storage queue allocation failed"));}))fail(sc_error("resource_limit","Screen edit storage queue is full"));
+                if(!storage_work(op,[this,e,op,target=*target,limits,registry]() mutable {
+                    ContentEditService editor(*files_,limits,registry);
+                    auto result=editor.customize(target,e.customization,*op);
+                    if(!op->finish_once())return;
+                    if(!result.ok){enqueue(ScreenEditReady{CoreScreenEditCompleted{e.key,Result<ScreenEditCommit>::failure(std::move(result.error))}});return;}
+                    enqueue(ScreenEditReady{CoreScreenEditCompleted{e.key,Result<ScreenEditCommit>::success(ScreenEditCommit{e.base_interface_id,e.path,std::move(result.value.bytes),result.value.changed})}});
+                },[fail]{fail(sc_error("resource_limit","Screen edit storage queue allocation failed"));}))fail(sc_error("resource_limit","Screen edit storage queue is full"));
             },
             [this](Render e) { frame(std::move(e.frame)); },
             [this](SettingWrite e) { settings_write(e); },
@@ -1168,8 +1093,8 @@ void Application::route(CoreEffect effect) {
             [this](CorePluginRequest e) { plugin_start(e); },
             [this](SoundRequest e) {
                 auto status = audio_.play(
-                    e.key, e.asset ? std::optional<AssetReference>{{e.package_revision, *e.asset}} : std::nullopt,
-                    e.tone, e.asset ? file_record({e.package_revision, *e.asset}) : std::nullopt,
+                    e.key, e.asset ? std::optional<AssetReference>{{e.interface_id, *e.asset}} : std::nullopt,
+                    e.tone, e.asset ? sound_reader({e.interface_id, *e.asset}) : Audio::Reader{},
                     [this, key = e.key](Result<JsonValue> result) {
                         enqueue(CoreEvent{now_ms(), SoundCompleted{key, std::move(result)}});
                     });
@@ -1218,7 +1143,16 @@ void Application::route(CoreEffect effect) {
                 event(PluginEvent{
                     now_ms(), PluginRequestEvent{key(), PluginInput{e.plugin_session_id, e.event, e.scene_revision}}});
             },
-            [this](smoothie_control::Diagnostic e) { if(interface_trial_ && interface_trial_->previous)interface_trial_fail(e.error);else diagnostic(e.error, "core"); }},
+            [this](smoothie_control::Diagnostic e) {
+                // Before the attempted interface shows its first screen, a core diagnostic is the entry
+                // screen (or its theme) failing to load: the boot attempt fails (plan §3.2).
+                if (boot_trial_.active() && !interface_entry_screen_)
+                    if (auto ended = boot_trial_.failed()) {
+                        boot_attempt_ended(std::move(*ended), e.error);
+                        return;
+                    }
+                diagnostic(e.error, "core");
+            }},
         std::move(effect));
 }
 void Application::route(MachineEffect effect) {
@@ -1368,76 +1302,13 @@ void Application::host_response(RequestKey request, Result<JsonValue> result, st
     event(PluginEvent{now_ms(), PluginRequestEvent{request, std::move(response)}});
 }
 void Application::plugin_start(const CorePluginRequest &effect) {
-    if (auto start = std::get_if<PluginStart>(&effect.request)) {
-        const auto snapshot = runtime_->get_snapshot();
-        if (!snapshot.package_revision) {
-            event(CoreEvent{now_ms(),
-                            PluginFinished{effect.key, Result<JsonValue>::failure(sc_error(
-                                                           "package_unavailable", "Plugin has no pinned package"))}});
-            return;
-        }
-        const auto revision = *snapshot.package_revision;
-        auto inventory = manifests_.find(revision);
-        if (inventory == manifests_.end()) {
-            event(CoreEvent{
-                now_ms(), PluginFinished{effect.key, Result<JsonValue>::failure(
-                                                         sc_error("package_unavailable", "Plugin manifest missing"))}});
-            return;
-        }
-        auto declaration = std::find_if(inventory->second.plugins.begin(), inventory->second.plugins.end(),
-                                        [&](const auto &p) { return p.id == start->plugin_id; });
-        if (declaration == inventory->second.plugins.end()) {
-            event(CoreEvent{now_ms(),
-                            PluginFinished{effect.key, Result<JsonValue>::failure(sc_error(
-                                                           "plugin_undeclared", "Plugin is not in active manifest"))}});
-            return;
-        }
-        auto record = plugin_records_.find(revision + "\n" + start->plugin_id);
-        if (record != plugin_records_.end() && record->second.loaded && !record->second.retired) {
-            pending_core_plugins_.insert(effect.key);
-            event(PluginEvent{now_ms(), PluginRequestEvent{effect.key, effect.request}});
-            return;
-        }
-        if (record != plugin_records_.end() && record->second.pending_start) {
-            event(CoreEvent{now_ms(), PluginFinished{effect.key, Result<JsonValue>::failure(sc_error(
-                                                                     "plugin_busy", "Module is already loading"))}});
-            return;
-        }
-        auto file = std::find_if(inventory->second.files.begin(), inventory->second.files.end(),
-                                 [&](const auto &f) { return f.path == declaration->wasm_path; });
-        if (file == inventory->second.files.end()) {
-            event(CoreEvent{
-                now_ms(), PluginFinished{effect.key, Result<JsonValue>::failure(sc_error("asset_inventory_missing",
-                                                                                         "Plugin module inventory"))}});
-            return;
-        }
-        if (plugin_scopes_.size() >= 64 || plugin_records_.size() >= 64 || load_starts_.size() >= 16) {
-            event(CoreEvent{
-                now_ms(),
-                PluginFinished{effect.key,
-                               Result<JsonValue>::failure(sc_error(
-                                   "resource_limit",
-                                   "Retained plugin scope/module ownership ceiling; orderly restart required"))}});
-            return;
-        }
-        auto child = key();
-        PluginLoad load;
-        load.plugin_id = start->plugin_id;
-        load.asset = {revision, declaration->wasm_path};
-        load.permissions = declaration->permissions;
-        load.manifest_digest = file->sha256;
-        load.byte_length = file->byte_length;
-        load.package_id = inventory->second.package_id;
-        load.declared_limits = declaration->limits;
-        load.trusted = trusted_plugin(inventory->second.package_id, start->plugin_id, file->sha256);
-        load.delivery_mode = "push";
-        load_starts_[child] = effect;
-        PluginRecord pending;
-        pending.revision = revision;
-        pending.plugin_id = start->plugin_id;
-        pending.pending_start = effect;
-        plugin_records_[revision + "\n" + start->plugin_id] = std::move(pending);
-        event(PluginEvent{now_ms(), PluginRequestEvent{child, std::move(load)}});
+    if (std::holds_alternative<PluginStart>(effect.request)) {
+        // Starting a guest module needs a pinned module digest and length (trust and integrity). Plain-folder
+        // interfaces have no inventory, so plugin starts stay refused until compiled packs supply one (Phase 4).
+        // This is the behaviour the removed revision pipeline already had for every folder interface.
+        event(CoreEvent{now_ms(), PluginFinished{effect.key, Result<JsonValue>::failure(sc_error(
+                                                                 "package_unavailable",
+                                                                 "Plugins need a compiled interface pack"))}});
         return;
     }
     if (auto input = std::get_if<PluginInput>(&effect.request)) {
@@ -1495,21 +1366,21 @@ void Application::plugin_completed(const RequestCompleted &completed) {
                 item.second.session = session;
                 item.second.pending_start.reset();
                 plugin_scopes_[session] = item.second;
-                // Package adoption holds its revision pin until all guest engines
-                // have retired at shutdown; a guest cannot outlive its SD revision.
-                if (!revision_pins_.count(item.second.revision)) {
+                // A guest belongs to the loaded interface; one that finishes loading after another
+                // interface replaced it is refused.
+                if (!metadata_.count(item.second.revision)) {
                     event(CoreEvent{
                         now_ms(),
                         PluginFinished{start.key, Result<JsonValue>::failure(sc_error(
-                                                      "package_unpinned", "Plugin revision lacks an adoption pin"))}});
+                                                      "package_unloaded", "Plugin interface is no longer loaded"))}});
                     return;
                 }
                 PluginCapabilitySnapshot capability;
                 capability.active = true;
                 capability.revision = 1;
-                auto manifest = manifests_.find(item.second.revision);
-                if (manifest != manifests_.end())
-                    for (const auto &declaration : manifest->second.plugins)
+                auto metadata = metadata_.find(item.second.revision);
+                if (metadata != metadata_.end())
+                    for (const auto &declaration : metadata->second.plugins)
                         if (declaration.id == item.second.plugin_id)
                             capability.declared = declaration.permissions;
                 const auto allowed = [this](const std::string &permission) {
@@ -1560,18 +1431,15 @@ bool Application::trusted_plugin(const std::string &package, const std::string &
 }
 void Application::read_plugin(const ReadPluginAsset &effect) {
     const bool loading = load_starts_.count(effect.key) != 0;
-    const auto manifest = manifests_.find(effect.asset.package_revision);
-    std::optional<FileRecord> file;
     std::string package_id;
-    if (manifest != manifests_.end()) {
-        package_id = manifest->second.package_id;
-        for (const auto &candidate : manifest->second.files)
-            if (candidate.path == effect.asset.path)
-                file = candidate;
-    }
-    if (!file) {
-        auto failure =
-            Result<Bytes>::failure(sc_error("asset_inventory_missing", "Plugin asset absent from pinned inventory"));
+    if (const auto metadata = metadata_.find(effect.asset.interface_id); metadata != metadata_.end())
+        package_id = metadata->second.package_id;
+    ScError refused;
+    auto prepared = package_id.empty() ? std::nullopt : prepare_read(effect.asset.interface_id, effect.asset.path, refused);
+    if (!prepared) {
+        if (package_id.empty())
+            refused = sc_error("asset_inventory_missing", "Plugin asset belongs to no loaded interface");
+        auto failure = Result<Bytes>::failure(refused);
         if (loading)
             event(PluginAssetReady{
                 {effect.key, std::move(failure), false, false, package_id, PluginAssetCompletion::Delivery::push}});
@@ -1583,23 +1451,22 @@ void Application::read_plugin(const ReadPluginAsset &effect) {
         }
         return;
     }
-    bool trusted = false;
+    std::string plugin_id;
     if (loading) {
         auto start = load_starts_.find(effect.key);
         if (start != load_starts_.end())
             if (auto intent = std::get_if<PluginStart>(&start->second.request))
-                trusted = trusted_plugin(package_id, intent->plugin_id, file->sha256);
+                plugin_id = intent->plugin_id;
     }
     auto op = std::make_shared<Operation>(operation_id(effect.key), now_ms() + 30000);
-    const auto record = *file;
-    if (!storage_work(op, [this, effect, record, package_id, loading, trusted, op] {
+    // Trust is decided by the digest of the bytes actually read (plan A11): no inventory hash exists.
+    auto trust = [this, package_id, plugin_id](const std::string &digest) {
+        return !plugin_id.empty() && trusted_plugin(package_id, plugin_id, digest);
+    };
+    if (!storage_work(op, [this, effect, read = std::move(*prepared), package_id, loading, trust, op] {
             FileInfo inspected;
-            auto s = op->cancelled() ? Status::failure("cancelled", "Plugin asset read cancelled")
-                                     : store_.inspect(effect.asset.package_revision, effect.asset.path,
-                                                      loading ? effect.max_bytes : CONFIG_SC_ASSET_BYTES, true,
-                                                      inspected, op.get());
-            if (s.ok() && (record.sha256 != inspected.sha256 || record.byte_length != inspected.bytes))
-                s = Status::failure("asset_digest_mismatch", "Plugin asset inventory mismatch");
+            auto s = read_interface(read, loading ? effect.max_bytes : CONFIG_SC_ASSET_BYTES, inspected, op.get());
+            const bool trusted = s.ok() && loading && trust(inspected.sha256);
             if (loading) {
                 PluginAssetCompletion completion;
                 completion.key = effect.key;
@@ -1626,7 +1493,7 @@ void Application::read_plugin(const ReadPluginAsset &effect) {
                     response.result =
                         Result<JsonValue>::success(JsonValue::Object{{"byte_length", double(inspected.bytes)},
                                                                      {"offset", double(offset)},
-                                                                     {"sha256", record.sha256}});
+                                                                     {"sha256", inspected.sha256}});
                 } else
                     response.result = Result<JsonValue>::failure(canonical(s));
                 if (op->finish_once())
@@ -1694,7 +1561,7 @@ void Application::route(PluginEffect effect) {
             [this](MachineRequestEffect e) { machine_request(Service::plugin, e.key, e.intent, e.key.session_id); },
             [this](PluginSoundRequest e) {
                 sounds_[e.key] = Service::plugin;
-                auto s = audio_.play(e.key, e.asset, e.tone, e.asset ? file_record(*e.asset) : std::nullopt,
+                auto s = audio_.play(e.key, e.asset, e.tone, e.asset ? sound_reader(*e.asset) : Audio::Reader{},
                                      [this, key = e.key](Result<JsonValue> result) {
                                          PluginHostResponse response;
                                          response.key = key;
@@ -1758,85 +1625,11 @@ void Application::route(PluginEffect effect) {
             [this](smoothie_control::Diagnostic e) { diagnostic(e.error, "plugin"); }},
         std::move(effect));
 }
-void Application::route(PackageEffect effect) {
-    std::visit(
-        Visitor{[this](InspectFile e) {
-                    auto candidate = candidates_.find(e.key);
-                    if (candidate == candidates_.end()) {
-                        event(PackageEvent{
-                            now_ms(),
-                            InspectionFailed{e.key, e.path, sc_error("retired_session", "Unknown package candidate")}});
-                        return;
-                    }
-                    const auto revision = candidate->second;
-                    auto op = std::make_shared<Operation>(operation_id(e.key), now_ms() + 30000);
-                    if (!storage_work(op, [this, e, revision, op] {
-                            FileInfo info;
-                            auto s = op->cancelled() ? Status::failure("cancelled", "Package inspection cancelled")
-                                                     : store_.inspect(revision, e.path, e.max_bytes,
-                                                                      e.include_document_bytes, info, op.get());
-                            if (op->finish_once()) {
-                                if (s.ok())
-                                    enqueue(PackageEvent{
-                                        now_ms(), FileInspected{e.key, e.path, info.bytes, info.sha256,
-                                                                e.include_document_bytes
-                                                                    ? std::optional<Bytes>{std::move(info.document)}
-                                                                    : std::nullopt}});
-                                else
-                                    enqueue(PackageEvent{now_ms(), InspectionFailed{e.key, e.path, canonical(s)}});
-                            }
-                        }))
-                        event(PackageEvent{
-                            now_ms(),
-                            InspectionFailed{e.key, e.path, sc_error("resource_limit", "Package inspection queue")}});
-                },
-                [this](Publish e) {
-                    if(interface_selections_.count(e.key)) {
-                        // Installed folders are durable already. Their boot choice is committed
-                        // with adoption, never through imported revision publication receipts.
-                        event(PackageEvent{now_ms(),PublicationResult{e.key,Result<void>::success()}});
-                        return;
-                    }
-                    auto deadline = candidate_deadlines_.find(e.key);
-                    auto op = std::make_shared<Operation>(
-                        operation_id(e.key), deadline == candidate_deadlines_.end() ? now_ms() : deadline->second);
-                    publications_[e.key] = op;
-                    if (!storage_work(
-                            op,
-                            [this, e, op] {
-                                Selection record;
-                                auto s = op->cancelled()
-                                             ? Status::failure("cancelled", "Package publication cancelled")
-                                             : store_.publication(e.plan.revision, e.plan.manifest_digest, record, *op);
-                                PackageEvent completed{
-                                    now_ms(), PublicationResult{e.key, s.ok() ? Result<void>::success()
-                                                                              : Result<void>::failure(canonical(s))}};
-                                if (op->finish_once())
-                                    enqueue(std::move(completed));
-                            },
-                            [this, key = e.key, op] {
-                                PackageEvent completed{
-                                    now_ms(),
-                                    PublicationResult{
-                                        key, Result<void>::failure(sc_error(
-                                                 op->committing() ? "publication_outcome_unknown" : "resource_limit",
-                                                 "allocation"))}};
-                                if (op->finish_once())
-                                    enqueue(std::move(completed));
-                            }))
-                        event(PackageEvent{
-                            now_ms(), PublicationResult{e.key, Result<void>::failure(
-                                                                   sc_error("resource_limit", "Publication queue"))}});
-                },
-                [this](ActivationCompleted e) { activated(e); },
-                [this](smoothie_control::Diagnostic e) { diagnostic(e.error, "packages"); }},
-        std::move(effect));
-}
 void Application::recovery_shell(const std::string &text) {
     renderer_.recovery(text, {{"Choose interface", [this] { interface_chooser(); }},
                               {"Retry content recovery",
                                [this] {
-                                   if (!stopping_ && !recovery_key_)
+                                   if (!stopping_ && !boot_trial_.active())
                                        begin_recovery(true);
                                }},
                               {"Show last error", [this] {
@@ -1851,215 +1644,265 @@ void Application::recovery_shell(const std::string &text) {
                                }}});
 }
 void Application::interface_chooser(size_t index,const std::string& message) {
-    if (stopping_ || recovery_key_) return;
-    if(interface_catalogue_.empty()){recovery_shell("No valid interface metadata found on the SD card.");return;}
-    index%=interface_catalogue_.size();
+    if (stopping_ || boot_trial_.active()) return;
+    if(interfaces_.empty()){recovery_shell((message.empty()?std::string():message+"\n")+"No interface folders found in data/screens/src/ on the SD card or the interface flash.");return;}
+    index%=interfaces_.size();
     interface_chooser_visible_=true;
     pending_frame_.reset();pending_asset_count_=0;
-    renderer_.recovery("Interface "+std::to_string(index+1)+" / "+std::to_string(interface_catalogue_.size())+"\n"+interface_catalogue_[index].title+"\n"+interface_catalogue_[index].description+"\n"+message,
-        {{"Use this interface",[this,index]{
-            const auto status=select_interface_owned(key(),interface_catalogue_[index].id,true,[this,index](AdminResult result){
-                if(!result.result.ok)interface_chooser(index,result.result.error.message);
-            },true);
-            if(!status.ok())interface_chooser(index,status.message);
-            else renderer_.recovery("Checking selected interface from SD. Existing machine connection is unchanged.",{});
-        }},
-         {"Next interface",[this,index]{interface_chooser(index+1);}},
-         {"Return to screen",[this]{
-            interface_chooser_visible_=false;
-            if(runtime_&&runtime_->get_snapshot().screen_instance_id)event(CoreEvent{now_ms(),MeasurementsChanged{++measure_generation_}});
-            else begin_recovery();
-         }}});
+    const auto& entry=interfaces_[index];
+    std::string text="Interface "+std::to_string(index+1)+" / "+std::to_string(interfaces_.size())+"\nFolder: "+entry.interface_id+"\n"+entry.info.title+"\n"+entry.info.description;
+    if(!entry.valid())text+="\nNot usable: "+entry.error.message;
+    if(!message.empty())text+="\n"+message;
+    std::vector<std::pair<std::string,std::function<void()>>> actions;
+    if(entry.valid())actions.push_back({"Use this interface",[this,index]{
+        const auto id=interfaces_[index%interfaces_.size()].interface_id;
+        const auto status=select_interface_owned(key(),id,true,[this,index](AdminResult result){
+            if(!result.result.ok)interface_chooser(index,result.result.error.message);
+        },true);
+        if(!status.ok())interface_chooser(index,status.message);
+        else renderer_.recovery("Saving the interface choice and restarting. Existing machine connection is unchanged.",{});
+    }});
+    actions.push_back({"Next interface",[this,index]{interface_chooser(index+1);}});
+    actions.push_back({"Return to screen",[this]{
+        interface_chooser_visible_=false;
+        if(runtime_&&runtime_->get_snapshot().screen_instance_id)event(CoreEvent{now_ms(),MeasurementsChanged{++measure_generation_}});
+        else begin_recovery();
+    }});
+    renderer_.recovery(text,std::move(actions));
 }
-Status Application::select_interface(RequestKey request,const std::string& family,bool authorized,AdminSink sink) {
-    return select_interface_owned(request,family,authorized,std::move(sink),false);
+Status Application::select_interface(RequestKey request,const std::string& interface_id,bool authorized,AdminSink sink) {
+    return select_interface_owned(request,interface_id,authorized,std::move(sink),false);
 }
-Status Application::select_interface_owned(RequestKey request,const std::string& family,bool authorized,AdminSink sink,bool internal) try {
+// Plan §3.2: the choice is saved with a trial record holding the previous choice, then the panel
+// restarts. The boot shows the new interface alone (the CrowPanel's PSRAM cannot hold two); if its
+// entry screen is not displayed within 10 s the previous choice is restored and the chooser opens.
+Status Application::select_interface_owned(RequestKey request,const std::string& interface_id,bool authorized,AdminSink sink,bool) try {
     if (!authorized) return {"permission_denied","Interface selection requires an operator gesture"};
     if (xTaskGetCurrentTaskHandle()!=scheduler_task_)return {"wrong_owner","Interface selection belongs to scheduler task"};
-    if(stopping_||!services_ready_||!sink||recovery_key_||!candidates_.empty())return {"administration_unavailable","Wait for active content transaction"};
-    if(std::none_of(interface_catalogue_.begin(),interface_catalogue_.end(),[&](const auto& item){return item.id==family;}))return {"interface_unknown","Interface is absent from the verified SD catalogue"};
-    if(internal){
-        // Only this private scheduler-owned picker route may reserve host keys.
-        if(request.session_id!=host_session_||!request.request_id)return {"request_key_invalid","Picker requires its allocated host key"};
-        if(pending_admin_operations_.count(request)||admin_activations_.count(request)||candidates_.count(request))return {"request_key_busy","Interface transaction key is occupied"};
-        if(pending_admin_operations_.size()>=32)return {"resource_limit","Interface ownership table"};
-        pending_admin_operations_.insert(request);
-    }else{const auto reserved=reserve_admin(request);if(!reserved.ok())return reserved;}
-    interface_selections_.insert(request);
-    const std::string revision="interface-"+family;
+    if(stopping_||!services_ready_||!sink||boot_trial_.active())return {"administration_unavailable","Wait for the interface to finish loading"};
+    const bool known=std::any_of(interfaces_.begin(),interfaces_.end(),[&](const auto& item){return item.valid()&&item.interface_id==interface_id;});
+    if(!known)return {"interface_unknown","Interface is absent from the catalogue or not usable"};
+    std::string previous;
+    if(runtime_)previous=runtime_->get_snapshot().interface_id.value_or("");
+    if(!parse_interface_id(previous))previous.clear();
     auto op=std::make_shared<Operation>(operation_id(request),now_ms()+30000);
-    auto failed=[this,request,sink]{enqueue(ImportFinished{request,Result<PackageBegin>::failure(sc_error("resource_limit","Interface selection allocation")),sink});};
-    if(!storage_work(op,[this,request,revision,family,sink,op]{
-        Bytes bytes;auto status=store_.read(revision,"package.yaml",262144,bytes,op.get());
-        auto manifest=status.ok()?decode_manifest(bytes,Limits{}):Result<PackageManifest>::failure(canonical(status));
-        std::vector<std::string> paths;
-        if(manifest.ok){
-            std::vector<InterfaceInfo> current;status=store_.interfaces(current);
-            if(status.ok() && std::none_of(current.begin(),current.end(),[&](const auto& item){return item.id==family && item.manifest_digest==sha256_hex(bytes.data(),bytes.size());}))status={"interface_metadata_invalid","Selected interface metadata changed or is invalid"};
-            if(status.ok()){
-                std::vector<FileInfo> declared;for(const auto& file:manifest.value.files)declared.push_back({file.path,file.sha256,file.byte_length,{}});
-                status=store_.index(revision,4097,paths,declared);
-            }
-            if(status.ok()){
-                std::set<std::string> expected{"package.yaml"};for(const auto& file:manifest.value.files)expected.insert(file.path);
-                if(std::set<std::string>(paths.begin(),paths.end())!=expected)status={"content_inventory_mismatch","Selected SD interface has missing or unlisted files"};
-            }
+    if(!storage_work(op,[this,request,interface_id,previous,sink,op]{
+        // Trial record first: a reset between the two writes boots the previous choice and clears it.
+        const auto trial=encode_interface_selection(previous);
+        auto status=settings_.write(kInterfaceTrialKey,Bytes(trial.begin(),trial.end()));
+        const auto chosen=encode_interface_selection(interface_id);
+        if(status.ok())status=settings_.write(kInterfaceSelectionKey,Bytes(chosen.begin(),chosen.end()));
+        if(status.ok()){
+            ESP_LOGW("sc_content","Interface %s saved; restarting to load it",interface_id.c_str());
+            vTaskDelay(pdMS_TO_TICKS(400));
+            esp_restart();
         }
-        if(!manifest.ok)status={manifest.error.code,manifest.error.message};
-        const auto previous=store_.selected();
-        auto result=status.ok()?Result<PackageBegin>::success(PackageBegin{request,revision,previous.empty()?std::nullopt:std::optional<std::string>{previous},std::move(bytes)}):Result<PackageBegin>::failure(canonical(status));
-        if(op->finish_once())enqueue(ImportFinished{request,std::move(result),sink});
-    },std::move(failed))){pending_admin_operations_.erase(request);interface_selections_.erase(request);return {"resource_limit","Interface selection storage queue"};}
+        if(op->finish_once())enqueue(AdminFinished{sink,{request,"interface_selection",Result<JsonValue>::failure(canonical(status))}});
+    },[this,request,sink]{enqueue(AdminFinished{sink,{request,"interface_selection",Result<JsonValue>::failure(sc_error("resource_limit","Interface selection allocation"))}});}))
+        return {"resource_limit","Interface selection storage queue"};
     return {};
 } catch(const std::bad_alloc&) {AllocationBoundary::failed();return {"resource_limit","Interface selection allocation"};}
   catch(const std::length_error&) {AllocationBoundary::failed();return {"resource_limit","Interface selection length"};}
 void Application::begin_recovery(bool retry_storage_mount) {
-    if (stopping_ || recovery_key_)
+    if (stopping_ || boot_trial_.active())
         return;
     renderer_.recovery(kS3UsbLocalOnly
         ? "USB-only local mode. Machine access disabled. Loading internal content."
         : "Loading content from the SD card.",{});
     auto op = std::make_shared<Operation>(operation_id(key()), now_ms() + 30000);
     if (!storage_work(op, [this, op, retry_storage_mount] {
-            std::vector<Selection> records;
-            Status status;
+            CatalogueReady ready;
             if (op->cancelled() || op->expired())
-                status = {"cancelled", "Content recovery cancelled or expired"};
-            if (status.ok() && store_.state() != StorageState::ready && store_.state() != StorageState::read_only) {
-                if (retry_storage_mount) {
-                    // An explicit operator retry may remount SD, but never revoke
-                    // pins held by the visible frame or a guest to force it.
-                    status = store_.unmount();
-                    if (status.ok())
-                        status = store_.mount();
-                } else {
-                    // Startup must reach the immutable fallback immediately when
-                    // no usable card was mounted; retries belong to the recovery
-                    // action, not the automatic boot path.
-                    status = {"storage_unavailable", "SD was not available during startup mount"};
+                ready.status = {"cancelled", "Content recovery cancelled or expired"};
+            if (ready.status.ok() && retry_storage_mount && store_.state() != StorageState::ready &&
+                store_.state() != StorageState::read_only) {
+                auto mounted = store_.unmount();
+                if (mounted.ok())
+                    mounted = store_.mount();
+                // The interface flash and the builtin demo still boot without the card.
+                if (!mounted.ok())
+                    ESP_LOGW("sc_content", "SD remount: %s: %s", mounted.code.c_str(), mounted.message.c_str());
+            }
+            if (ready.status.ok() && files_)
+                ready.status = InterfaceCatalogue().scan(*files_, ready.entries);
+            Bytes value;
+            std::optional<std::string> stored;
+            if (settings_.read(kInterfaceSelectionKey, value).ok())
+                stored = decode_interface_selection(std::string(value.begin(), value.end()));
+            if (settings_.read(kInterfaceTrialKey, value).ok()) {
+                const std::string trial(value.begin(), value.end());
+                if (trial.compare(0, 3, "v2:") == 0) {
+                    ready.pending_switch = true;
+                    ready.previous = trial.substr(3);
                 }
             }
-            if (status.ok())
-                status = store_.recovery(records);
-            // Content lives only on the SD card: valid generations first, then the
-            // bundled interface folders (interfaces/<name>), preferring the saved choice.
-            if(status.ok()||status.code=="content_selection_missing"){
-                Bytes preference;std::string wanted;
-                if(settings_.read("interface",preference).ok())wanted.assign(preference.begin(),preference.end());
-                std::vector<InterfaceInfo> discovered;
-                const auto discovery=store_.interfaces(discovered);
-                if(!discovery.ok())ESP_LOGW("sc_content","Interface discovery: %s",discovery.code.c_str());
+            bool builtin = false;
 #if defined(SC_EMBEDDED_DEMO)
-                if(empty_sd_may_use_embedded_demo(status,records,discovery,discovered))
-                    if(const auto demo=store_.embedded_demo()){
-                        ESP_LOGW("sc_content","No SD selection or interfaces; using immutable internal demo");
-                        enqueue(RecoveryListReady{Status{},std::vector<Selection>{*demo}});
-                        return;
-                    }
+            builtin = builtin_content_available();
 #endif
-                records=order_recovery_candidates(std::move(records),discovered,wanted);
-                enqueue(RecoveryListReady{status.code=="content_selection_missing"&&!records.empty()?Status{}:status,std::move(records),std::move(discovered)});
-                return;
-            }
-#if defined(SC_EMBEDDED_DEMO)
-            // A missing or unreadable card must not prevent the immutable demo
-            // from starting. Retain the SD error for diagnostics, and never
-            // format, repair or overwrite the card as part of this fallback.
-            if(status.code!="cancelled" && store_.state()!=StorageState::ready &&
-               store_.state()!=StorageState::read_only)if(const auto demo=store_.embedded_demo()){
-                ESP_LOGW("sc_content","SD unavailable (%s); using internal demo",status.code.c_str());
-                enqueue(RecoveryListReady{Status{},std::vector<Selection>{*demo}});
-                return;
-            }
-#endif
-            enqueue(RecoveryListReady{status, std::move(records)});
+            ready.candidates = boot_candidates(ready.entries, stored, ready.pending_switch, builtin);
+            ESP_LOGI("sc_content", "Interfaces: %u folders, %u candidates, stored %s%s",
+                     unsigned(ready.entries.size()), unsigned(ready.candidates.size()),
+                     stored ? stored->c_str() : "(none)", ready.pending_switch ? " (new choice on trial)" : "");
+            enqueue(std::move(ready));
         }))
-        enqueue(RecoveryListReady{Status::failure("resource_limit", "Recovery worker queue"), {}});
+        enqueue(CatalogueReady{Status::failure("resource_limit", "Recovery worker queue"), {}, {}});
 }
-void Application::recover_next() {
+void Application::start_next_interface() {
     if (stopping_)
         return;
-    if (recovery_candidates_.empty()) {
-        recovery_key_.reset();
-        recovery_shell(std::string("Interface data missing or invalid on the SD card.\nCopy the Smoothie Control data folders (interfaces/ and data/) onto the SD card, then retry.\n")+kSdDataDocumentationUrl);
+    if (boot_candidates_.empty()) {
+        recovery_shell("No interface could be loaded.\nCheck the data/screens/src/ folders on the SD card, then retry. "
+                       "Keep existing card files; see documentation/interface-installation.md for installation instructions.");
         return;
     }
-    const auto record = recovery_candidates_.front();
-    recovery_candidates_.erase(recovery_candidates_.begin());
-    const auto request = key();
-    recovery_key_ = request;
-    candidates_[request] = record.revision;
-    recovering_[request] = record;
-    auto op = std::make_shared<Operation>(operation_id(request), now_ms() + 30000);
-    if (!storage_work(op, [this, request, record, op] {
-            Bytes manifest;
-            debug_stage("recovery_manifest_read");
-            auto status = store_.read(record.revision, "package.yaml", 262144, manifest, op.get());
-            debug_stage("recovery_read_done");
-            if (status.ok() && sha256_hex(manifest.data(), manifest.size()) != record.manifest_digest)
-                status = {"manifest_digest_mismatch", "Recovery selection differs from manifest"};
-            debug_stage("recovery_digest_done");
-            std::vector<std::string> paths;
-            auto decoded = status.ok() ? decode_manifest(manifest, Limits{})
-                                       : Result<PackageManifest>::failure(canonical(status));
-            debug_stage("recovery_manifest_decoded");
-            if (decoded.ok) {
-                std::vector<FileInfo> declared;
-                declared.reserve(decoded.value.files.size());
-                for (const auto& file : decoded.value.files)
-                    declared.push_back({file.path, file.sha256, file.byte_length, {}});
-                status = store_.index(record.revision, 4097, paths, declared);
-                if (!status.ok())
-                    decoded = Result<PackageManifest>::failure(canonical(status));
+    const auto id = boot_candidates_.front();
+    boot_candidates_.erase(boot_candidates_.begin());
+#if CONFIG_SC_BOARD_EMULATED
+    // QEMU needs well over 10 s to show a first screen (software SHA, serial SD); a 10 s limit would revert every
+    // interface switch in emulation. Hardware keeps InterfaceBootTrial::kDisplayTimeoutMs.
+    boot_trial_.start({id, boot_pending_switch_, boot_previous_, now_ms(), 600000});
+#else
+    boot_trial_.start({id, boot_pending_switch_, boot_previous_, now_ms()});
+#endif
+    std::optional<PackageMetadata> known;
+    for (const auto &entry : interfaces_)
+        if (entry.valid() && entry.interface_id == id)
+            known = entry.metadata;
+    std::vector<std::string> available;
+    for (const auto &capability : runtime_configuration_.capabilities)
+        if (capability.second)
+            available.push_back(capability.first);
+    auto op = std::make_shared<Operation>(operation_id(key()), now_ms() + 30000);
+    if (!storage_work(op, [this, id, known, available, op] {
+            InterfaceLoaded loaded{id, {}, {}, {}, {}};
+            if (known)
+                loaded.metadata = *known;
+            else {
+                // The builtin demo: its package.yaml is embedded with the firmware.
+                FileInfo info;
+                loaded.status = read_interface({id, "package.yaml"}, 262144, info, op.get());
+                if (loaded.status.ok()) {
+                    auto decoded = decode_package_metadata(info.document, Limits{});
+                    if (decoded.ok)
+                        loaded.metadata = std::move(decoded.value);
+                    else
+                        loaded.status = {decoded.error.code, decoded.error.message};
+                }
             }
-            ESP_LOGI("sc_content","Recovery inventory: %u files; storage stack minimum %u bytes",static_cast<unsigned>(paths.size()),static_cast<unsigned>(uxTaskGetStackHighWaterMark(nullptr)));
-            debug_stage("recovery_indexed");
-            if (decoded.ok) {
-                std::set<std::string> expected{"package.yaml"};
-                for (auto &file : decoded.value.files)
-                    expected.insert(file.path);
-                const std::set<std::string> actual(paths.begin(), paths.end());
-                if (actual != expected)
-                    decoded = Result<PackageManifest>::failure(
-                        sc_error("content_inventory_mismatch", "Recovery revision has missing or unlisted files"));
+            for (const auto &required : loaded.metadata.required_capabilities)
+                if (loaded.status.ok() && std::find(available.begin(), available.end(), required) == available.end())
+                    loaded.status = {"unsupported_capability", "Interface requires capability " + required};
+            if (loaded.status.ok()) {
+                auto theme = package_theme(id, loaded.metadata.theme, op);
+                if (theme.ok)
+                    loaded.theme = std::move(theme.value);
+                else
+                    loaded.status = {theme.error.code, theme.error.message};
             }
-            bool cached=false;
-            if(decoded.ok && record.revision==builtin_revision()) {
-                DemoValidationCache cache(settings_,record.revision,record.manifest_digest,executable_identity());
-                cached=cache.valid();
-            }
-            enqueue(RecoveryReady{request, record, std::move(decoded), std::move(manifest),cached});
+            if (op->finish_once())
+                enqueue(std::move(loaded));
         }))
-        enqueue(RecoveryReady{request,
-                              record,
-                              Result<PackageManifest>::failure(sc_error("resource_limit", "Recovery validation queue")),
-                              {}});
+        enqueue(InterfaceLoaded{id, Status::failure("resource_limit", "Interface load queue"), {}, {}, {}});
 }
-Result<ThemeTokens> Application::package_theme(const std::string &revision, const PackageManifest &manifest,
+void Application::interface_loaded(InterfaceLoaded loaded) {
+    const auto *attempt = boot_trial_.current();
+    if (stopping_ || !attempt || attempt->interface_id != loaded.interface_id)
+        return;
+    if (!loaded.status.ok()) {
+        if (auto ended = boot_trial_.failed())
+            boot_attempt_ended(std::move(*ended), canonical(loaded.status));
+        return;
+    }
+    interface_chooser_visible_ = false;
+    ESP_LOGI("sc_content", "Starting interface %s", loaded.interface_id.c_str());
+    for (const auto &warning : loaded.metadata.warnings)
+        ESP_LOGW("sc_content", "%s: %s", loaded.interface_id.c_str(), warning.c_str());
+    // Plugins of the previous candidate stop before the theme and the new entry screen arrive.
+    for (auto &scope : plugin_scopes_)
+        if (!scope.second.retired)
+            event(PluginEvent{now_ms(), PluginRequestEvent{key(), PluginStop{scope.second.plugin_id}}});
+    const auto entry_screen = loaded.metadata.entry_screen;
+    metadata_.clear();
+    metadata_[loaded.interface_id] = std::move(loaded.metadata);
+    runtime_configuration_.theme = loaded.theme;
+    renderer_.theme_tokens(loaded.theme);
+    event(CoreEvent{now_ms(), ThemeChanged{std::move(loaded.theme)}});
+    failed_assets_.clear();
+    event(CoreEvent{now_ms(), CoreStart{loaded.interface_id, entry_screen}});
+}
+void Application::boot_attempt_ended(InterfaceBootTrial::Attempt attempt, std::optional<ScError> error) {
+    auto erase_trial = [this] {
+        Bytes value;
+        if (settings_.read(kInterfaceTrialKey, value).ok())
+            (void)settings_.erase_if_equal(kInterfaceTrialKey, value);
+    };
+    if (!error) {
+        ESP_LOGI("sc_content", "Interface %s displayed", attempt.interface_id.c_str());
+        boot_candidates_.clear();
+        recovery_readable_ = true;
+        if (attempt.pending_switch) {
+            boot_pending_switch_ = false;
+            auto op = std::make_shared<Operation>(operation_id(key()), now_ms() + 30000);
+            storage_work(op, erase_trial);
+        }
+        return;
+    }
+    diagnostic(*error, "interface_boot");
+    ESP_LOGW("sc_content", "Interface %s failed: %s: %s", attempt.interface_id.c_str(), error->code.c_str(),
+             error->message.c_str());
+    if (!attempt.pending_switch) {
+        start_next_interface();
+        return;
+    }
+    // A newly chosen interface failed its first display: restore the previous choice and let the
+    // user choose again (plan §3.2). The next restart boots the restored choice.
+    boot_pending_switch_ = false;
+    boot_candidates_.clear();
+    const auto message = "Interface " + attempt.interface_id + " could not be shown: " + error->message +
+                         "\nThe previous choice is restored.";
+    auto op = std::make_shared<Operation>(operation_id(key()), now_ms() + 30000);
+    const auto request = key();
+    if (!storage_work(op, [this, previous = attempt.previous, erase_trial, request, message] {
+            Status status;
+            if (previous.empty()) {
+                Bytes value;
+                if (settings_.read(kInterfaceSelectionKey, value).ok())
+                    status = settings_.erase_if_equal(kInterfaceSelectionKey, value);
+            } else {
+                const auto restored = encode_interface_selection(previous);
+                status = settings_.write(kInterfaceSelectionKey, Bytes(restored.begin(), restored.end()));
+            }
+            if (status.ok())
+                erase_trial();
+            enqueue(AdminFinished{[this, message](AdminResult result) {
+                                      interface_chooser(0, result.result.ok ? message
+                                                                            : message + "\nRestoring it failed: " +
+                                                                                  result.result.error.message);
+                                  },
+                                  {request, "interface_rollback",
+                                   status.ok() ? Result<JsonValue>::success(JsonValue{})
+                                               : Result<JsonValue>::failure(canonical(status))}});
+        }))
+        interface_chooser(0, message + "\nRestoring it could not be queued.");
+}
+Result<ThemeTokens> Application::package_theme(const std::string &interface_id, const std::optional<std::string> &theme,
                                                const std::shared_ptr<Operation> &op) {
     ThemeResolutionConfig config;
     config.base = base_theme_;
     config.limits = Limits{};
     config.user_override = configuration_.theme_override;
     std::set<std::string> seen;
-    auto path = manifest.theme;
+    auto path = theme;
     while (path) {
         if (!seen.insert(*path).second || seen.size() > 8)
             return Result<ThemeTokens>::failure(
                 sc_error("theme_cycle", "Package theme ancestry exceeds finite acyclic bound"));
-        auto file = std::find_if(manifest.files.begin(), manifest.files.end(),
-                                 [&](const auto &item) { return item.path == *path; });
-        if (file == manifest.files.end())
-            return Result<ThemeTokens>::failure(
-                sc_error("theme_inventory_missing", "Theme ancestor is absent from the pinned manifest"));
+        InterfaceRead read{interface_id, *path};
         FileInfo info;
-        auto status = store_.inspect(revision, *path, 262144, true, info, op.get());
+        auto status = read_interface(read, 262144, info, op.get());
         if (!status.ok())
             return Result<ThemeTokens>::failure(canonical(status));
-        if (info.bytes != file->byte_length || info.sha256 != file->sha256)
-            return Result<ThemeTokens>::failure(
-                sc_error("content_digest_mismatch", "Theme changed after inventory validation"));
         auto decoded = decode_theme(info.document, config.limits, *path);
         if (!decoded.ok)
             return decoded;
@@ -2074,187 +1917,50 @@ Result<ThemeTokens> Application::package_theme(const std::string &revision, cons
         return Result<ThemeTokens>::failure(resolved.diagnostics.front());
     return Result<ThemeTokens>::success(std::move(resolved.tokens));
 }
-void Application::activated(const ActivationCompleted &completed) {
-    debug_stage("activated");
-    candidate_deadlines_.erase(completed.key);
-    if (!completed.result.ok) {
-        auto publication = publications_.find(completed.key);
-        if (publication != publications_.end())
-            publication->second->cancel();
-    }
-    auto candidate = candidates_.find(completed.key);
-    if (candidate == candidates_.end()) {
-        diagnostic(sc_error("stale_completion", "Activation owner missing"), "activation");
-        return;
-    }
-    if (!completed.result.ok) {
-        adoption_ready({completed, {completed.result.error.code, completed.result.error.message}, {}});
-        return;
-    }
-    const auto plan = completed.result.value;
-    auto manifest = manifests_.find(plan.revision);
-    if (manifest == manifests_.end()) {
-        adoption_ready({completed, {"manifest_missing", "Activation manifest missing"}, {}});
-        return;
-    }
-    Selection selection{0, plan.revision, plan.manifest_digest};
-    auto recovered = recovering_.find(completed.key);
-    if (recovered != recovering_.end())
-        selection = recovered->second;
-    auto op = std::make_shared<Operation>(operation_id(completed.key), now_ms() + 30000);
-    const bool interface_selection=interface_selections_.count(completed.key)>0;
-    // A package whose members are still being validated in the background has not earned its receipt yet.
-    const bool validation_deferred=validation_pending(selection.revision);
-    if (!storage_work(op, [this, completed, selection, manifest = manifest->second, op, interface_selection, validation_deferred] {
-            auto theme = package_theme(selection.revision, manifest, op);
-            std::string entry_screen_id;
-            Status entry_status;
-            if(interface_selection){
-                const auto record=std::find_if(manifest.files.begin(),manifest.files.end(),[&](const auto& item){return item.path==manifest.entry_screen;});
-                FileInfo entry;
-                if(record==manifest.files.end())entry_status={"interface_home_missing","Declared home is not pinned"};
-                else {
-                    entry_status=store_.inspect(selection.revision,manifest.entry_screen,262144,true,entry,op.get());
-                    if(entry_status.ok() && (entry.bytes!=record->byte_length||entry.sha256!=record->sha256))entry_status={"content_digest_mismatch","Declared home changed after validation"};
-                    if(entry_status.ok()){
-                        const auto screen=decode_screen(entry.document,Limits{},manifest.entry_screen,&generated_component_registry());
-                        if(!screen.ok)entry_status={screen.error.code,screen.error.message};
-                        else entry_screen_id=screen.value.id;
-                    }
-                }
-            }
-            auto status = !entry_status.ok()?entry_status:theme.ok ? store_.pin(selection.revision) : Status{theme.error.code, theme.error.message};
-            if (status.ok()) {
-                status = op->cancelled() ? Status::failure("cancelled", "Activation retired before adoption")
-                                         : interface_selection ? Status{} : store_.select_verified(selection);
-                if (!status.ok())
-                    store_.release(selection.revision);
-            }
-            // Reached after full validation or an exact executable/content cache hit, or, when validation_deferred,
-            // not until the background validation passes (finish_deferred_validation).
-            if(status.ok() && selection.revision==builtin_revision() && !validation_deferred)
-                remember_demo_validation(selection);
-            enqueue(ActivationReady{completed, status, std::move(theme.value),std::move(entry_screen_id)});
-        }))
-        adoption_ready({completed, {"resource_limit", "Activation storage queue"}, {}});
+std::optional<Application::InterfaceRead> Application::prepare_read(const std::string &interface_id,
+                                                                    const std::string &path, ScError &refused) const {
+    if (interface_id == kBuiltinInterfaceId || interface_content_path(interface_id, path))
+        return InterfaceRead{interface_id, path};
+    refused = parse_interface_id(interface_id)
+                  ? sc_error("content_path_invalid", "Content path " + path + " is invalid")
+                  : sc_error("asset_inventory_missing", "Content belongs to no known interface");
+    return std::nullopt;
 }
-void Application::remember_demo_validation(const Selection &selection) {
-    // A failed NVS write merely leaves the next boot on the full validation path.
-    DemoValidationCache cache(settings_,selection.revision,selection.manifest_digest,executable_identity());
-    if(cache.valid())return;
-    const auto saved=cache.remember();
-    if(!saved.ok())ESP_LOGW("sc_content","Demo validation cache unavailable: %s",saved.code.c_str());
-}
-void Application::adoption_ready(ActivationReady ready) {
-    debug_stage("adoption_ready");
-    const auto request = ready.completed.key;
-    const bool selecting_interface=interface_selections_.erase(request)>0;
-    const bool published = committed_publication_ && *committed_publication_ == request;
-    if (published)
-        committed_publication_.reset();
-    if (uncertain_publication_ && *uncertain_publication_ == request)
-        uncertain_publication_.reset();
-    auto candidate = candidates_.find(request);
-    if (candidate == candidates_.end())
-        return;
-    auto finish_admin = [&](Result<JsonValue> result) {
-        auto admin = admin_activations_.find(request);
-        if (admin != admin_activations_.end()) {
-            auto callback = std::move(admin->second);
-            admin_activations_.erase(admin);
-            if (callback)
-                callback({request, "content_activation", std::move(result)});
-        }
-    };
-    if (!ready.status.ok() || stopping_) {
-        if (ready.status.ok() && ready.completed.result.ok)
-            store_.release(ready.completed.result.value.revision);
-        const auto error = published           ? sc_error("content_published_adoption_failed",
-                                                          "Durable selection committed; runtime adoption did not complete")
-                           : ready.status.ok() ? sc_error("cancelled", "Application retired before content adoption")
-                                               : canonical(ready.status);
-        if (background_)
-            background_->abandon_validation(candidate->second);
-        if (!revision_pins_.count(candidate->second))
-            manifests_.erase(candidate->second);
-        diagnostic(error, "activation");
-        candidates_.erase(candidate);
-        finish_admin(Result<JsonValue>::failure(error));
-        if (recovering_.erase(request) && !stopping_) {
-            recover_next();
-            return;
-        }
-        if (importer_) {
-            auto op = std::make_shared<Operation>(operation_id(request), now_ms() + 1000);
-            update_worker_.submit(op, [this, request] { importer_->abort(request); });
-        }
-        return;
+Status Application::read_interface(const InterfaceRead &read, size_t limit, FileInfo &out, const Operation *operation) {
+    out = {};
+    out.path = read.path;
+    if (operation && operation->cancelled())
+        return Status::failure("cancelled", "Content read cancelled");
+    if (operation && operation->expired())
+        return Status::failure("timeout", "Content read expired");
+    if (read.interface_id == kBuiltinInterfaceId) {
+        auto status = read_builtin_file(read.path, limit, out.document, operation, &out.sha256);
+        out.bytes = out.document.size();
+        return status;
     }
-    if(selecting_interface){
-        if(!sd_fonts::loaded()){
-            store_.release(ready.completed.result.value.revision);candidates_.erase(request);
-            finish_admin(Result<JsonValue>::failure(sc_error("data_missing","Required SD fonts are not loaded")));
-            return;
-        }
-        const auto& plan=ready.completed.result.value;
-        const auto manifest=manifests_.find(plan.revision);
-        if(manifest==manifests_.end()){store_.release(plan.revision);finish_admin(Result<JsonValue>::failure(sc_error("manifest_missing","Interface manifest missing")));return;}
-        auto config=runtime_configuration_;runtime_context_.configure(config);config.theme=ready.theme;
-        const auto session=runtime_context_.reserve_session(runtime_->get_snapshot().session_id);
-        if(!session){store_.release(plan.revision);candidates_.erase(request);finish_admin(Result<JsonValue>::failure(sc_error("request_exhausted","Interface runtime sessions exhausted")));return;}
-        config.initial_session_id=*session;
-        auto candidate_runtime=create_runtime(config);
-        if(!candidate_runtime.ok){store_.release(plan.revision);candidates_.erase(request);finish_admin(Result<JsonValue>::failure(candidate_runtime.error));return;}
-        InterfaceTrial trial;
-        trial.key=request;trial.selection={0,plan.revision,plan.manifest_digest};
-        trial.previous_theme=runtime_configuration_.theme;trial.previous_revision=store_.selected();trial.entry_screen_id=std::move(ready.entry_screen_id);
-        trial.deadline=now_ms()+30000;
-        ++revision_pins_[plan.revision];
-        discard_interface_runtime_frames(effects_,effect_payload_bytes_,effect_bytes);
-        trial.previous=std::move(runtime_);
-        interface_trial_.emplace(std::move(trial));
-        runtime_=std::move(candidate_runtime.value);
-        interface_chooser_visible_=false;pending_frame_.reset();pending_asset_count_=0;
-        interface_trial_begin();
-        return;
-    }
-    interface_chooser_visible_ = false;
-    const auto &plan = ready.completed.result.value;
-    ESP_LOGI("sc_content","Activated package revision: %s",plan.revision.c_str());
-    ++revision_pins_[plan.revision];
-    auto manifest = manifests_.find(plan.revision);
-    if (manifest == manifests_.end())
-        return;
-    for (auto &scope : plugin_scopes_)
-        if (!scope.second.retired)
-            event(PluginEvent{now_ms(), PluginRequestEvent{key(), PluginStop{scope.second.plugin_id}}});
-    runtime_configuration_.theme=ready.theme;
-    renderer_.theme_tokens(ready.theme);
-    event(CoreEvent{now_ms(), ThemeChanged{std::move(ready.theme)}});
-    failed_assets_.clear();
-    event(CoreEvent{now_ms(), CoreStart{plan.revision, manifest->second.entry_screen}});
-    candidates_.erase(request);
-    recovering_.erase(request);
-    recovery_key_.reset();
-    recovery_candidates_.clear();
-    recovery_readable_ = true;
-    if (importer_) {
-        auto op = std::make_shared<Operation>(operation_id(request), now_ms() + 1000);
-        update_worker_.submit(op, [this, request] { importer_->abort(request); });
-    }
-    finish_admin(Result<JsonValue>::success(JsonValue::Object{{"revision", plan.revision}}));
-}
-std::optional<FileRecord> Application::file_record(const AssetReference &asset) const {
-    auto inventory = manifests_.find(asset.package_revision);
-    if (inventory == manifests_.end())
+    if (const auto path = interface_content_path(read.interface_id, read.path)) {
+        if (!files_)
+            return Status::failure("storage_unavailable", "Content files are unavailable");
+        auto status = files_->read(*path, limit, out.document);
+        if (!status.ok())
+            return status;
+        out.bytes = out.document.size();
+        out.sha256 = sha256_hex(out.document.data(), out.document.size());
         return {};
-    for (const auto &record : inventory->second.files)
-        if (record.path == asset.path)
-            return record;
-    return {};
+    }
+    return Status::failure("asset_inventory_missing", "Content path is not part of the interface");
+}
+Audio::Reader Application::sound_reader(const AssetReference &asset) const {
+    ScError refused;
+    auto prepared = prepare_read(asset.interface_id, asset.path, refused);
+    if (!prepared)
+        return {};
+    return [this, read = std::move(*prepared)](FileInfo &out, const Operation *operation) {
+        return const_cast<Application *>(this)->read_interface(read, 1048576, out, operation);
+    };
 }
 void Application::inspect_asset(AssetReference reference, uint64_t frame_revision) {
-    const auto identity = reference.package_revision + "\n" + reference.path;
+    const auto identity = reference.interface_id + "\n" + reference.path;
     const auto admitted = asset_read_frames_.emplace(identity, frame_revision);
     if (!admitted.second) {
         // Storage can outlive many animation/measurement frames. Publishing
@@ -2263,148 +1969,46 @@ void Application::inspect_asset(AssetReference reference, uint64_t frame_revisio
         admitted.first->second = frame_revision;
         return;
     }
-    auto manifest = manifests_.find(reference.package_revision);
-    std::optional<FileRecord> file;
-    if (manifest != manifests_.end())
-        for (const auto &entry : manifest->second.files)
-            if (entry.path == reference.path)
-                file = entry;
-    if (!file) {
-        enqueue(AssetReady{reference,
-                           {},
-                           {},
-                           Status::failure("asset_inventory_missing", "Render asset absent from pinned manifest"),
-                           frame_revision});
+    ScError refused;
+    auto prepared = prepare_read(reference.interface_id, reference.path, refused);
+    if (!prepared) {
+        enqueue(AssetReady{reference, {}, {}, Status::failure(refused.code, refused.message), frame_revision});
         return;
     }
-    const auto record = *file;
     auto op = std::make_shared<Operation>(operation_id(key()), now_ms() + 30000);
-    if (!storage_work(op, [this, reference, record, frame_revision, op] {
-            Bytes bytes;
-            auto s = op->cancelled() ? Status::failure("cancelled", "Asset read cancelled")
-                                     : store_.read(reference.package_revision, reference.path, CONFIG_SC_ASSET_BYTES,
-                                                   bytes, op.get());
-            if (s.ok() && bytes.size() != record.byte_length)
-                s = {"content_length_mismatch", "Asset length differs from pinned manifest"};
+    if (!storage_work(op, [this, reference, read = std::move(*prepared), frame_revision, op] {
+#if CONFIG_SC_DIAG_ROUND_STORAGE_STACK
+            const bool expired_before_read=op->expired();
+#endif
+#if CONFIG_SC_BOARD_EMULATED
+            const auto started_at = now_ms();
+#endif
+            FileInfo info;
+            auto s = read_interface(read, CONFIG_SC_ASSET_BYTES, info, op.get());
+            Bytes bytes = std::move(info.document);
+#if CONFIG_SC_DIAG_ROUND_STORAGE_STACK
+            if(s.code=="timeout")s.message=expired_before_read?"Asset read expired in storage queue":"Asset read expired during I/O";
+#endif
+#if CONFIG_SC_BOARD_EMULATED
+            if (s.code == "cancelled")
+                ESP_LOGW("sc_assets", "retired %s: cancelled=%d expired=%d start_before_deadline_ms=%lld",
+                         reference.path.c_str(), int(op->cancelled()), int(op->expired()),
+                         static_cast<long long>(op->deadline) - static_cast<long long>(started_at));
+#endif
             if (op->finish_once())
-                enqueue(AssetReady{reference, record.sha256, std::move(bytes), s, frame_revision});
+                enqueue(AssetReady{reference, info.sha256, std::move(bytes), s, frame_revision});
         }))
         enqueue(AssetReady{reference,
-                           record.sha256,
+                           {},
                            {},
                            Status::failure("resource_limit", "Render asset storage queue"),
                            frame_revision});
 }
-void Application::interface_trial_complete(Result<JsonValue> result) {
-    if(!interface_trial_)return;
-    const auto request=interface_trial_->key;
-    candidates_.erase(request);candidate_deadlines_.erase(request);
-    recovering_.erase(request);recovery_key_.reset();
-    interface_trial_.reset();lifetime_dirty_=true;
-    const auto admin=admin_activations_.find(request);
-    if(admin!=admin_activations_.end()){
-        auto callback=std::move(admin->second);admin_activations_.erase(admin);
-        if(callback)callback({request,"interface_selection",std::move(result)});
-    }
-}
-void Application::interface_trial_begin() {
-    if(!interface_trial_)return;
-    const auto request=interface_trial_->key;
-    interface_trial_->coordinator=std::make_shared<InterfaceTrialCoordinator>(InterfaceTrialCoordinator::Ports{
-        [this]()->std::optional<ScError>{
-            const auto replay=runtime_context_.replay([this](CoreEvent event)->std::optional<ScError>{
-                dispatch_core(std::move(event));
-                if(!interface_trial_||!interface_trial_->previous)return sc_error("cancelled","Candidate context replay failed");
-                return {};
-            },now_ms());
-            if(replay)return replay;
-            if(!interface_trial_)return sc_error("cancelled","Candidate retired during context replay");
-            const auto revision=interface_trial_->selection.revision;
-            dispatch_core(CoreEvent{now_ms(),CoreStart{revision,manifests_.at(revision).entry_screen}});
-            return {};
-        },
-        [this,request]{
-            const auto revision=interface_trial_->selection.revision;
-            auto receipt=[this,request](std::optional<ScError> error){
-                enqueue(AdminFinished{[this](AdminResult result){interface_trial_saved(std::move(result));},
-                    {request,"interface_preference",error?Result<JsonValue>::failure(*error):Result<JsonValue>::success(JsonValue{})}});
-            };
-            auto op=std::make_shared<Operation>(operation_id(request),now_ms()+30000);
-            return storage_work(op,[this,revision,receipt]{
-                const auto status=settings_.write("interface",Bytes(revision.begin(),revision.end()));
-                receipt(status.ok()?std::optional<ScError>{}:canonical(status));
-            },[receipt]{receipt(sc_error("resource_limit","Interface preference allocation"));});
-        },
-        [this]()->std::optional<ScError>{
-            auto& trial=*interface_trial_;
-            if(!trial.frame)return sc_error("interface_home_missing","Candidate home frame missing");
-            if(trial.frame->theme_tokens)renderer_.theme_tokens(*trial.frame->theme_tokens);
-            renderer_.package_revision(trial.selection.revision);
-            const auto status=renderer_.present(*trial.frame);
-            return status.ok()?std::optional<ScError>{}:canonical(status);
-        },
-        [this]()->std::optional<ScError>{
-            auto& trial=*interface_trial_;
-            const auto selected=store_.select_verified(trial.selection);
-            if(!selected.ok())return canonical(selected);
-            if(trial.frame->theme_tokens)runtime_configuration_.theme=*trial.frame->theme_tokens;
-            interface_entry_screen_=runtime_->get_snapshot().screen_id;
-            return {};
-        },
-        [this]{
-            auto& trial=*interface_trial_;
-            if(!trial.previous)return;
-            discard_interface_runtime_frames(effects_,effect_payload_bytes_,effect_bytes);
-            runtime_=std::move(trial.previous);
-            runtime_configuration_.theme=trial.previous_theme;
-            renderer_.theme_tokens(trial.previous_theme);renderer_.package_revision(trial.previous_revision);
-            interface_entry_screen_=runtime_->get_snapshot().screen_id;
-            pending_frame_.reset();pending_asset_count_=0;
-            runtime_context_.replay([this](CoreEvent event)->std::optional<ScError>{dispatch_core(std::move(event));return {};},now_ms());
-            runtime_context_.configure(runtime_configuration_);
-            dispatch_core(CoreEvent{now_ms(),ControlsChanged{runtime_configuration_.controls}});
-            dispatch_core(CoreEvent{now_ms(),ViewportChanged{runtime_configuration_.viewport}});
-            dispatch_core(CoreEvent{now_ms(),MeasurementsChanged{++measure_generation_}});
-        },
-        [this,request]{
-            const auto previous=interface_trial_->previous_revision;
-            auto receipt=[this,request](std::optional<ScError> error){
-                enqueue(AdminFinished{[this](AdminResult result){
-                    if(!interface_trial_||!(interface_trial_->key==result.key))return;
-                    auto coordinator=interface_trial_->coordinator;
-                    coordinator->rolled_back(result.result.ok?std::optional<ScError>{}:result.result.error);
-                },{request,"interface_rollback",error?Result<JsonValue>::failure(*error):Result<JsonValue>::success(JsonValue{})}});
-            };
-            auto op=std::make_shared<Operation>(operation_id(request),now_ms()+30000);
-            return storage_work(op,[this,previous,receipt]{
-                const auto status=settings_.write("interface",Bytes(previous.begin(),previous.end()));
-                receipt(status.ok()?std::optional<ScError>{}:canonical(status));
-            },[receipt]{receipt(sc_error("resource_limit","Interface rollback allocation"));});
-        },
-        [this]{
-            const auto revision=interface_trial_->selection.revision;
-            const auto pin=revision_pins_.find(revision);
-            if(pin!=revision_pins_.end()&&pin->second){store_.release(revision);if(!--pin->second)revision_pins_.erase(pin);}
-        },
-        [this](Result<JsonValue> result){
-            if(result.ok)result=Result<JsonValue>::success(JsonValue::Object{{"revision",interface_trial_->selection.revision}});
-            interface_trial_complete(std::move(result));
-            dispatch_core(CoreEvent{now_ms(),MeasurementsChanged{++measure_generation_}});
-        }
-    });
-    auto coordinator=interface_trial_->coordinator;
-    coordinator->start();
-}
-void Application::interface_trial_fail(ScError error) {
-    if(!interface_trial_||!interface_trial_->coordinator)return;
-    auto coordinator=interface_trial_->coordinator;
-    coordinator->fail(std::move(error));
-}
-void Application::interface_trial_saved(AdminResult result) {
-    if(!interface_trial_||!(interface_trial_->key==result.key))return;
-    auto coordinator=interface_trial_->coordinator;
-    if(stopping_)coordinator->fail(sc_error("cancelled","Shutdown before interface home presentation"));
-    coordinator->saved(result.result.ok?std::optional<ScError>{}:result.result.error);
+void Application::present_recovery_catalogue_warning() {
+    if(!recovery_catalogue_warning_)return;
+    DialogDefinition warning{"sd-catalogue-warning","Some SD interfaces need repair.",{{"ok","OK"}},false,{}};
+    const auto shown=renderer_.show_dialog(std::move(warning),[](std::string,JsonValue){});
+    if(shown.ok())recovery_catalogue_warning_.reset();
 }
 void Application::frame(RenderFrame next) {
     DebugSpan debug_frame("frame");
@@ -2416,34 +2020,7 @@ void Application::frame(RenderFrame next) {
     // Admitted once here; present() runs again for this frame when its assets arrive and does not repeat the walk.
     if (const auto refused = frame_admission::refusal(next)) {
         debug_record("frame_failed", 0, next.revision);
-        if(interface_trial_)interface_trial_fail(sc_error(refused->code,refused->message));else diagnostic(sc_error(refused->code, refused->message), "render");
-        return;
-    }
-    if(interface_trial_ && interface_trial_->previous){
-        auto& trial=*interface_trial_;
-        const auto snapshot=runtime_->get_snapshot();
-        const auto manifest=manifests_.find(trial.selection.revision);
-        if(manifest==manifests_.end()||!matches_interface_home(snapshot,trial.selection.revision,trial.entry_screen_id)){interface_trial_fail(sc_error("interface_home_missing","Candidate did not enter its declared home"));return;}
-        if(!trial.coordinator->loading()||!trial.pending_assets.empty())return;
-        std::vector<AssetReference> missing;
-        std::set<std::string> seen;
-        auto prepare=[&](const AssetReference& reference){
-            if(!seen.insert(reference.path).second)return;
-            if(auto asset=assets_.find(reference))trial.prepared_assets.push_back(std::move(asset));
-            else {trial.pending_assets.insert(reference.path);missing.push_back(reference);}
-        };
-        for(const auto& node:next.nodes){
-            if(node.asset)prepare(*node.asset);
-            for(const auto& draw:node.draw)if(draw.kind==DrawPrimitive::Kind::image)prepare({trial.selection.revision,draw.asset});
-        }
-        if(missing.size()>64){interface_trial_fail(sc_error("resource_limit","Candidate home asset count exceeds 64"));return;}
-        trial.frame=std::move(next);
-        if(!missing.empty()){
-            for(auto& reference:missing)inspect_asset(std::move(reference),trial.frame->revision);
-            return;
-        }
-        auto coordinator=trial.coordinator;
-        coordinator->home_ready();
+        diagnostic(sc_error(refused->code, refused->message), "render");
         return;
     }
     debug_record("frame_scene", next.screen_instance_id.value_or(0), next.revision);
@@ -2461,18 +2038,18 @@ void Application::frame(RenderFrame next) {
     auto include = [&](AssetReference reference) {
         // AssetReady records the first failure with its cause. Re-reporting
         // cached failures every frame would evict that evidence from the ring.
-        if (unique.insert(reference.package_revision + "\n" + reference.path).second &&
-            !failed_assets_.count(reference.package_revision + "\n" + reference.path) && !assets_.find(reference))
+        if (unique.insert(reference.interface_id + "\n" + reference.path).second &&
+            !failed_assets_.count(reference.interface_id + "\n" + reference.path) && !assets_.find(reference))
             missing.push_back(std::move(reference));
     };
     const auto snapshot = runtime_->get_snapshot();
-    renderer_.package_revision(snapshot.package_revision.value_or(""));
+    renderer_.interface_id(snapshot.interface_id.value_or(""));
     for (const auto &node : next.nodes) {
         if (node.asset)
             include(*node.asset);
         for (const auto &draw : node.draw)
             if (draw.kind == DrawPrimitive::Kind::image)
-                include({snapshot.package_revision.value_or(""), draw.asset});
+                include({snapshot.interface_id.value_or(""), draw.asset});
     }
     debug_record("frame_assets", missing.size(), next.revision);
     if (missing.empty()) {
@@ -2483,7 +2060,7 @@ void Application::frame(RenderFrame next) {
         if (!s.ok()) {
             debug_record("frame_failed", 0, revision);
             diagnostic(canonical(s), "render");
-        }
+        } else present_recovery_catalogue_warning();
         return;
     }
     if (missing.size() > 64) {
@@ -2496,6 +2073,7 @@ void Application::frame(RenderFrame next) {
     // Display the coherent frame with missing-asset fallbacks while loading.
     const auto presented = renderer_.present(*pending_frame_);
     if (!presented.ok()) debug_record("frame_failed", 0, pending_frame_->revision);
+    else present_recovery_catalogue_warning();
     for (auto &reference : missing)
         inspect_asset(std::move(reference), pending_frame_->revision);
 }
@@ -2539,7 +2117,7 @@ void Application::cancel(RequestKey request) {
 }
 void Application::synchronize_lifetimes() {
     // The snapshot only changes when the core dispatches an event (dispatch_core is the only mutator).
-    if (interface_trial_ || !runtime_ || !lifetime_dirty_)
+    if (!runtime_ || !lifetime_dirty_)
         return;
     lifetime_dirty_ = false;
     auto current = runtime_->get_snapshot();
@@ -2678,7 +2256,18 @@ void Application::turn() {
 #endif
     }
 #endif
-    if(interface_trial_ && interface_trial_->previous && interface_trial_->coordinator->loading() && now_ms()>=interface_trial_->deadline)interface_trial_fail(sc_error("timeout","Candidate interface home did not render before deadline"));
+    // Boot trial (plan §3.2): an interface whose entry screen is not displayed within 10 s fails.
+    // Only a newly chosen interface is reverted on timeout; an ordinary boot keeps loading a slow interface
+    // (load errors still move to the next candidate) and just stops blocking interface changes.
+    if(auto ended=boot_trial_.expired(now_ms())){
+        if(ended->pending_switch)
+            boot_attempt_ended(std::move(*ended),sc_error("interface_display_timeout","Interface entry screen was not displayed within 10 seconds"));
+        else {
+            ESP_LOGW("sc_content","Interface %s still loading after 10 s; keeping it",ended->interface_id.c_str());
+            boot_candidates_.clear();
+            recovery_readable_=true;
+        }
+    }
     admit_storage();
     // Dispatches the frozen arrival batch, then whatever effects it returns,
     // within the per-turn event, byte and time budgets. A budget stop leaves the
@@ -2750,8 +2339,13 @@ void Application::turn() {
         const auto input_started = esp_timer_get_time();
         renderer_.complete_flush();
         debug_poll();
+#if CONFIG_SC_WEB_CONSOLE
+        if (!web_console_up_ && now_ms() - web_console_checked_ms_ > 2000) {
+            web_console_checked_ms_ = now_ms();
+            if (network_.status().state == NetworkStatus::State::connected) web_console_up_ = web_console_start();
+        }
+#endif
         const auto admitted_inputs = inputs_.poll(input_at);
-        note_input_activity(admitted_inputs != 0);
         max_input_us_ = std::max(max_input_us_, uint64_t(esp_timer_get_time() - input_started));
         // A press admitted now would otherwise wait out the renderer tick (an
         // LCD flush wait of tens of ms) and the scheduler delay before the next
@@ -2795,7 +2389,7 @@ void Application::turn() {
         const bool core_tick_due = at >= core_tick_due_at();
         const bool housekeeping_due = at - last_tick_ >= housekeeping_tick_ms;
         if (can_tick && (core_tick_due || housekeeping_due)) {
-            // Event order matches the old fixed cadence: core, machine, plugin, package.
+            // Event order matches the old fixed cadence: core, machine, plugin.
             if (core_tick_due) {
                 last_core_tick_ = at;
                 event(CoreEvent{at, Tick{}});
@@ -2804,17 +2398,16 @@ void Application::turn() {
                 last_tick_ = at;
                 event(MachineEvent{at, Tick{}});
                 event(PluginEvent{at, Tick{}});
-                event(PackageEvent{at, Tick{}});
             }
         }
         start_pump();
     }
     const auto render_started = esp_timer_get_time();
     renderer_.tick();
-    if(interface_trial_ && interface_trial_->coordinator->presenting() && renderer_.frame_flushed()){
-        auto coordinator=interface_trial_->coordinator;
-        if(stopping_)coordinator->fail(sc_error("cancelled","Shutdown before interface home acknowledgement"));
-        else coordinator->flushed();
+    // The first frame of the attempted interface reached the display: the boot attempt succeeded.
+    if(boot_trial_.active() && !stopping_ && interface_entry_screen_ && !pending_frame_ && renderer_.frame_flushed() && runtime_){
+        const auto shown=runtime_->get_snapshot().interface_id;
+        if(shown)if(auto ended=boot_trial_.displayed(*shown))boot_attempt_ended(std::move(*ended),std::nullopt);
     }
     max_render_us_ = std::max(max_render_us_, uint64_t(esp_timer_get_time() - render_started));
     if (!stopping_ && services_ready_)
@@ -2850,11 +2443,58 @@ void Application::turn() {
         }
     }
 }
+#if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
+// Completion constructs a large event. Keep that frame separate from the
+// import operation, which must fit on the bounded update-worker stack.
+[[gnu::noinline]] void Application::complete_sd_import(RequestKey operation_key, const AdminSink& sink,
+                                                       const Status& status) {
+    enqueue(AdminFinished{sink,{operation_key,"sd_import",json_result(status)}});
+}
+bool Application::submit_sd_import(const ImportWireRequest& request) {
+    if (stopping_ || !services_ready_ || debug_maintenance_mode() || !sd_import_worker_) return false;
+    if (request.transfer!=sd_import_transfer_) {
+        const auto transaction=key();
+        if (!transaction.session_id || !transaction.request_id) return false;
+        sd_import_key_=transaction;
+        sd_import_transfer_=request.transfer;
+    }
+    const auto operation_key=key();
+    if (!operation_key.session_id || !operation_key.request_id) return false;
+#if CONFIG_SC_BOARD_EMULATED
+    // The host-backed serial VFS fetches directory listings in bounded pages;
+    // this diagnostic deadline does not change the physical-board limit.
+    constexpr uint64_t import_deadline_ms = 900000;
+#else
+    constexpr uint64_t import_deadline_ms = 300000;
+#endif
+    auto operation=std::make_shared<Operation>(operation_id(operation_key),now_ms()+import_deadline_ms);
+    AdminSink sink=[this, transfer=request.transfer, sequence=request.sequence](AdminResult result) {
+        const auto code=result.result.ok ? std::string("ok") : result.result.error.code;
+        if (!sd_import_controller_->complete(transfer,sequence,code))
+            (void)sd_import_controller_->complete(transfer,sequence,"internal_error");
+    };
+    const auto failed=[this, operation_key, operation, sink] {
+        if (operation->finish_once())
+            enqueue(AdminFinished{sink,{operation_key,"sd_import",Result<JsonValue>::failure(sc_error("resource_limit","allocation"))}});
+    };
+    return update_worker_.submit(operation,
+        [this, request, transaction=sd_import_key_, operation_key, operation, sink] {
+            const auto status=sd_import_worker_->apply(request,transaction,operation.get());
+            if (status.ok() && request.operation=="publish" && files_) {
+                // List the new folder right away; a scan error keeps the previous list.
+                std::vector<InterfaceEntry> entries;
+                if (InterfaceCatalogue().scan(*files_,entries).ok()) enqueue(InterfacesRescanned{std::move(entries)});
+            }
+            if (operation->finish_once())
+                complete_sd_import(operation_key,sink,status);
+        },failed);
+}
+#endif
 Status Application::reserve_admin(RequestKey request) try {
     if (!request.session_id || !request.request_id || request.session_id == host_session_)
         return {"request_key_invalid",
                 "Administration requires a nonzero caller session distinct from the reserved host session"};
-    if (pending_admin_operations_.count(request) || admin_activations_.count(request) || candidates_.count(request))
+    if (pending_admin_operations_.count(request))
         return {"request_key_busy", "Wait for the current administration completion before reusing a transaction key"};
     if (pending_admin_operations_.size() >= 32)
         return {"resource_limit", "Administration operation ownership table"};
@@ -2870,6 +2510,15 @@ Status Application::reserve_admin(RequestKey request) try {
     stopping_ = true;
     authorization_.shutdown();
     return {"resource_limit", "allocation"};
+}
+// Event construction is deliberately separate from storage and import work:
+// its large temporary event otherwise remains on the worker stack during I/O.
+[[gnu::noinline]] void Application::complete_admin_work(RequestKey request, const std::string& operation,
+                                                        const AdminSink& sink, const Status& status,
+                                                        const std::shared_ptr<Operation>& op) {
+    AdminFinished completed{sink, {request, operation, json_result(status)}};
+    if (op->finish_once())
+        enqueue(std::move(completed));
 }
 Status Application::admin_work(RequestKey request, std::string operation, AdminSink sink,
                                std::function<Status(const std::shared_ptr<Operation> &)> work) try {
@@ -2894,145 +2543,11 @@ Status Application::admin_work(RequestKey request, std::string operation, AdminS
                 auto status = (op->cancelled() || op->expired())
                                   ? Status::failure("cancelled", "Administration cancelled or expired before work")
                                   : work(op);
-                AdminFinished completed{sink, {request, operation, json_result(status)}};
-                if (op->finish_once())
-                    enqueue(std::move(completed));
+                complete_admin_work(request, operation, sink, status, op);
             },
             std::move(failed))) {
         pending_admin_operations_.erase(request);
         return {"resource_limit", "Administration worker queue"};
-    }
-    return {};
-} catch (const std::bad_alloc &) {
-    AllocationBoundary::failed();
-    stopping_ = true;
-    authorization_.shutdown();
-    return {"resource_limit", "allocation"};
-} catch (const std::length_error &) {
-    AllocationBoundary::failed();
-    stopping_ = true;
-    authorization_.shutdown();
-    return {"resource_limit", "allocation"};
-}
-Status Application::begin_content_import(RequestKey request, std::string revision, uint64_t bytes, std::string source,
-                                         bool authorized, AdminSink sink) try {
-    return admin_work(
-        request, "content_begin", std::move(sink),
-        [this, request, revision = std::move(revision), bytes, source = std::move(source), authorized](const auto &) {
-            return importer_ ? importer_->begin(request, revision, bytes, source, authorized)
-                             : Status::failure("storage_unavailable", "Content importer not initialized");
-        });
-} catch (const std::bad_alloc &) {
-    AllocationBoundary::failed();
-    stopping_ = true;
-    authorization_.shutdown();
-    return {"resource_limit", "allocation"};
-} catch (const std::length_error &) {
-    AllocationBoundary::failed();
-    stopping_ = true;
-    authorization_.shutdown();
-    return {"resource_limit", "allocation"};
-}
-Status Application::import_chunk(RequestKey request, const ContentPath &path, uint64_t offset, Bytes bytes, bool last,
-                                 AdminSink sink) try {
-    if (bytes.size() > 16384)
-        return {"resource_limit", "Content chunk admission bound"};
-    return admin_work(request, "content_chunk", std::move(sink),
-                      [this, request, path, offset, bytes = std::move(bytes), last](const auto &) {
-                          return importer_ ? importer_->chunk(request, path, offset, bytes.data(), bytes.size(), last)
-                                           : Status::failure("storage_unavailable", "Content importer not initialized");
-                      });
-} catch (const std::bad_alloc &) {
-    AllocationBoundary::failed();
-    stopping_ = true;
-    authorization_.shutdown();
-    return {"resource_limit", "allocation"};
-} catch (const std::length_error &) {
-    AllocationBoundary::failed();
-    stopping_ = true;
-    authorization_.shutdown();
-    return {"resource_limit", "allocation"};
-}
-Status Application::finish_content_import(RequestKey request, AdminSink sink) try {
-    if (xTaskGetCurrentTaskHandle() != scheduler_task_)
-        return {"wrong_owner", "Host administration requires scheduler task"};
-    if (stopping_ || !services_ready_ || !importer_ || !sink)
-        return {"administration_unavailable", "Content importer and callback required"};
-    if (admin_activations_.count(request))
-        return {"request_key_busy", "Content activation still owns the transaction"};
-    auto reserved = reserve_admin(request);
-    if (!reserved.ok())
-        return reserved;
-    auto op = std::make_shared<Operation>(operation_id(request), now_ms() + 300000);
-    auto failed = [this, request, sink, op] {
-        if (op->finish_once())
-            enqueue(
-                ImportFinished{request, Result<PackageBegin>::failure(sc_error("resource_limit", "allocation")), sink});
-    };
-    if (!update_worker_.submit(
-            op,
-            [this, request, sink = std::move(sink), op] {
-                auto previous = store_.selected();
-                auto result = op->cancelled()
-                                  ? Result<PackageBegin>::failure(sc_error("cancelled", "Content finish cancelled"))
-                                  : importer_->finish(request, previous.empty() ? std::nullopt
-                                                                                : std::optional<std::string>{previous});
-                ImportFinished completed{request, std::move(result), sink};
-                if (op->finish_once())
-                    enqueue(std::move(completed));
-            },
-            std::move(failed))) {
-        pending_admin_operations_.erase(request);
-        return {"resource_limit", "Content finalization queue"};
-    }
-    return {};
-} catch (const std::bad_alloc &) {
-    AllocationBoundary::failed();
-    stopping_ = true;
-    authorization_.shutdown();
-    return {"resource_limit", "allocation"};
-} catch (const std::length_error &) {
-    AllocationBoundary::failed();
-    stopping_ = true;
-    authorization_.shutdown();
-    return {"resource_limit", "allocation"};
-}
-Status Application::download_content(ContentDownload request, AdminSink sink) try {
-    if (xTaskGetCurrentTaskHandle() != scheduler_task_)
-        return {"wrong_owner", "Host administration requires scheduler task"};
-    if (stopping_ || !services_ready_ || !importer_ || !sink)
-        return {"administration_unavailable", "Content importer and callback required"};
-    if (request.manifest_bytes.size() > 262144)
-        return {"resource_limit", "Manifest admission bound"};
-    if (admin_activations_.count(request.key))
-        return {"request_key_busy", "Content activation still owns the transaction"};
-    auto reserved = reserve_admin(request.key);
-    if (!reserved.ok())
-        return reserved;
-    const auto operation_key = request.key;
-    auto op = std::make_shared<Operation>(operation_id(request.key), now_ms() + 300000);
-    auto failed = [this, operation_key, sink, op] {
-        if (op->finish_once())
-            enqueue(ImportFinished{operation_key,
-                                   Result<PackageBegin>::failure(sc_error("resource_limit", "allocation")), sink});
-    };
-    if (!update_worker_.submit(
-            op,
-            [this, request = std::move(request), sink = std::move(sink), op] {
-                Limits limits;
-                limits.max_package_bytes = CONFIG_SC_PACKAGE_BYTES;
-                limits.max_asset_bytes = CONFIG_SC_ASSET_BYTES;
-                PackageDownloader downloader(*importer_, network_, limits);
-                auto previous = store_.selected();
-                auto result = downloader.download(
-                    request, previous.empty() ? std::nullopt : std::optional<std::string>{previous}, op);
-                ImportFinished completed{request.key, std::move(result), sink};
-                if (op->finish_once())
-                    enqueue(std::move(completed));
-            },
-            std::move(failed))) {
-        pending_admin_operations_.erase(operation_key);
-        return {"resource_limit", "Content download queue"};
     }
     return {};
 } catch (const std::bad_alloc &) {
@@ -3234,7 +2749,7 @@ Status Application::abort_firmware_import(RequestKey request, RequestKey transac
     authorization_.shutdown();
     return {"resource_limit", "allocation"};
 }
-Status Application::navigate(ContentPath path, AdminSink sink) try {
+Status Application::navigate(smoothie_control::ContentPath path, AdminSink sink) try {
     if (xTaskGetCurrentTaskHandle() != scheduler_task_)
         return {"wrong_owner", "Host navigation requires scheduler task"};
     if (stopping_ || !runtime_ || !sink)
@@ -3324,7 +2839,6 @@ Result<JsonValue> Application::resource_snapshot() try {
         {"queued_effects", double(effects_.size())},
         {"effect_payload_bytes", double(effect_payload_bytes_)},
         {"deferred_storage", double(pending_storage_.size())},
-        {"pinned_revisions", double(revision_pins_.size())},
         {"machine_correlations", double(machine_links_.size())},
         {"retired_machine_outcomes", double(retired_outcomes_.size())},
         {"plugin_scopes", double(plugin_scopes_.size())},
@@ -3340,52 +2854,6 @@ Result<JsonValue> Application::resource_snapshot() try {
 } catch (const std::length_error &) {
     AllocationBoundary::failed();
     return Result<JsonValue>::failure(sc_error("resource_limit", "allocation"));
-}
-Status Application::abort_content_import(RequestKey request, RequestKey transaction, AdminSink sink) try {
-    if (xTaskGetCurrentTaskHandle() != scheduler_task_)
-        return {"wrong_owner", "Host administration requires scheduler task"};
-    if (request == transaction || !transaction.session_id || !transaction.request_id)
-        return {"request_key_invalid", "Abort requires a distinct control key and a live transaction identity"};
-    if (stopping_ || !services_ready_ || !sink || !request.session_id || !request.request_id ||
-        request.session_id == host_session_)
-        return {"administration_unavailable", "Live caller key and completion sink required"};
-    if (pending_admin_operations_.count(request) || admin_activations_.count(request) || candidates_.count(request))
-        return {"request_key_busy", "Control request key is already owned"};
-    if (pending_admin_operations_.size() >= 32 || !update_worker_.available())
-        return {"resource_limit", "Abort control admission"};
-    if (uncertain_publication_ && *uncertain_publication_ == transaction)
-        return {"publication_outcome_unknown",
-                "Readback could not establish selection; cancellation cannot assert rollback"};
-    if (committed_publication_ && *committed_publication_ == transaction)
-        return {"publication_committed", "Durable publication has settled; cancellation cannot undo it"};
-    auto publication = publications_.find(transaction);
-    if (publication != publications_.end() && !publication->second->cancel())
-        return {"publication_committed", "Durable publication crossed its commit boundary; await its actual result"};
-    auto admitted =
-        admin_work(request, "content_aborted_candidate_preserved", std::move(sink), [this, transaction](const auto &) {
-            if (importer_)
-                importer_->abort(transaction);
-            return Status{};
-        });
-    if (!admitted.ok())
-        return admitted;
-    update_worker_.cancel(operation_id(transaction));
-    storage_worker_.cancel(operation_id(transaction));
-    for (auto &work : pending_storage_)
-        if (work.operation->id == operation_id(transaction))
-            work.operation->cancel();
-    event(PackageEvent{now_ms(), PackageAbort{transaction}});
-    return {};
-} catch (const std::bad_alloc &) {
-    AllocationBoundary::failed();
-    stopping_ = true;
-    authorization_.shutdown();
-    return {"resource_limit", "allocation"};
-} catch (const std::length_error &) {
-    AllocationBoundary::failed();
-    stopping_ = true;
-    authorization_.shutdown();
-    return {"resource_limit", "allocation"};
 }
 Status Application::safe_reboot_decision(bool authorized) try {
     if (xTaskGetCurrentTaskHandle() != scheduler_task_)
@@ -3428,10 +2896,6 @@ void Application::shutdown() {
     if (disposed_ || now_ms() < cleanup_retry_at_)
         return;
     stopping_ = true;
-    if(interface_trial_)interface_trial_fail(sc_error("cancelled","Shutdown before interface preference commit"));
-    // Preference completion/rollback belongs to this transaction and must drain
-    // before cancelling storage workers. A power loss cannot run this boundary.
-    while(interface_trial_){turn();vTaskDelay(1);}
     authorization_.shutdown();
     storage_worker_.cancel_all();
     transport_worker_.cancel_all();
@@ -3439,11 +2903,6 @@ void Application::shutdown() {
     plugin_worker_.cancel_all();
     update_worker_.cancel_all();
     network_worker_.cancel_all();
-    while (
-        std::any_of(publications_.begin(), publications_.end(), [](const auto &p) { return p.second->committing(); })) {
-        turn();
-        vTaskDelay(1);
-    }
     if (pending_settings_) {
         auto pending = std::move(*pending_settings_);
         pending_settings_.reset();
@@ -3456,8 +2915,6 @@ void Application::shutdown() {
         event(PluginEvent{now_ms(), Shutdown{}});
     if (machine_)
         event(MachineEvent{now_ms(), Shutdown{}});
-    if (packages_)
-        event(PackageEvent{now_ms(), Shutdown{}});
     for (auto &work : pending_storage_)
         work.operation->cancel();
     if (AllocationBoundary::is_failed())
@@ -3500,30 +2957,30 @@ void Application::shutdown() {
     firmware_.shutdown();
     firmware_trust_.reset();
     firmware_owner_.reset();
-    importer_.reset();
+#if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
+    // Workers and their completion callbacks have retired above. Release the
+    // import sessions before either referenced store/importer can disappear.
+    sd_import_controller_.reset();
+    sd_import_worker_.reset();
+    sd_import_fonts_.reset();
+#endif
+    folder_import_.reset();
     engine_.reset();
     if (plugins_)
         plugins_->dispose();
     if (machine_)
         machine_->dispose();
-    if (packages_)
-        packages_->dispose();
     if (runtime_)
         runtime_->dispose();
     plugins_.reset();
     machine_.reset();
-    packages_.reset();
     runtime_.reset();
     engine_arena_.reset();
     const auto cancelled = sc_error("cancelled", "Application shut down before administration completion");
     for (auto &pending : admin_core_)
         if (pending.second)
             pending.second({pending.first, "navigation", Result<JsonValue>::failure(cancelled)});
-    for (auto &pending : admin_activations_)
-        if (pending.second)
-            pending.second({pending.first, "content_activation", Result<JsonValue>::failure(cancelled)});
     admin_core_.clear();
-    admin_activations_.clear();
     if (transport_) {
         auto closed = transport_->shutdown();
         if (!closed.ok()) {
@@ -3548,10 +3005,6 @@ void Application::shutdown() {
     if (!detach(renderer_.shutdown(), "shutdown_renderer_retained"))
         return;
     assets_.clear();
-    for (auto &revision : revision_pins_)
-        for (size_t i = 0; i < revision.second; ++i)
-            store_.release(revision.first);
-    revision_pins_.clear();
 #if CONFIG_SC_USB_COMPOSITE
     if (!detach(usb_storage_shutdown(), "shutdown_usb_storage_retained"))
         return;
@@ -3566,10 +3019,6 @@ void Application::shutdown() {
         return;
     if (!detach(board_.shutdown(), "shutdown_board_retained"))
         return;
-    publications_.clear();
-    candidate_deadlines_.clear();
-    committed_publication_.reset();
-    uncertain_publication_.reset();
     settings_.shutdown();
     AllocationBoundary::release();
     incoming_.close();

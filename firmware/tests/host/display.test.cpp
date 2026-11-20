@@ -1,20 +1,39 @@
 // Production panel initialization, flush, present and shutdown. LVGL drawing,
 // LCD/board devices, asset lookup and font measurement are explicit doubles.
 #include "sc_platform/renderer.hpp"
+#if defined(SC_TEST_DIRECT_CAPTURE)
+#include "sc_platform/debug_protocol.hpp"
+#include <esp_timer.h>
+#endif
+#include <esp_lcd_st77916.h>
 #include <chrono>
 #include <iostream>
 #include <limits>
 #include <thread>
 using namespace smoothie_control;
 using namespace smoothie_control::platform;
+#if defined(SC_TEST_DIRECT_CAPTURE)
+namespace {
+DebugProtocol capture;
+bool capture_last = false;
+}
+namespace smoothie_control::platform {
+void debug_flush(int x1,int y1,int x2,int y2,const uint8_t* pixels,bool last,uint64_t){capture_last=last;capture.flush(x1,y1,x2,y2,pixels);}
+void debug_complete(){capture.complete(capture_last);}
+void debug_fail_frame(){capture.fail_frame();}
+void debug_present(){}
+void debug_record(const char*,uint64_t,uint64_t){}
+}
+#endif
 static unsigned checks=0;
 #define CHECK(condition) do {++checks;if(!(condition)){std::cerr<<"FAIL "<<__func__<<":"<<__LINE__<<" " #condition "\n";std::_Exit(1);}}while(false)
 namespace smoothie_control::platform {
 Status Board::initialize(bool){ready_=true;return {};}
 Status Board::shutdown(){return {};}
 Status Board::backlight(bool){return {};}
+Status Board::pulse_alt_lcd_reset(){return {};}
 Status SdSelect::shutdown(){return {};}
-Status RevisionStore::unmount(){return {};}
+Status Volume::unmount(){return {};}
 std::shared_ptr<AssetCache::Entry> AssetCache::find(const AssetReference&){return {};}
 void Renderer::draw(lv_event_t*){}
 const lv_font_t* Renderer::font(const std::string&,const std::string&)const{return &lv_font_montserrat_14;}
@@ -23,8 +42,9 @@ Result<AssetMetrics> Renderer::measure_asset(const AssetReference&){return Resul
 // Planning measures text with LVGL; the fixture paints nothing, so every node plans no ink and bands are the engine regions alone.
 void Renderer::plan_frame(){plan_.assign(frame_.nodes.size(),NodePlan{});}
 }
+extern "C" esp_err_t esp_lcd_new_panel_axs15231b(esp_lcd_panel_io_handle_t, const esp_lcd_panel_dev_config_t*, esp_lcd_panel_handle_t* out){*out=reinterpret_cast<void*>(2);return ESP_OK;}
 struct Fixture {
-    Board board{[]{BoardProfile p;p.complete=true;p.width=p.height=360;return p;}()};RevisionStore store{board};AssetCache assets{store,1024};Diagnostics diagnostics;Renderer renderer{board,assets,diagnostics};size_t baseline;
+    Board board{[]{BoardProfile p;p.complete=true;p.width=p.height=360;return p;}()};Volume store{board};AssetCache assets{store,1024};Diagnostics diagnostics;Renderer renderer{board,assets,diagnostics};size_t baseline;
     Fixture(std::string id=""):board([&]{BoardProfile p;p.id=id;p.complete=true;p.width=p.height=360;return p;}()),baseline(host_live_allocations.load()){panel_double::reset();display_double::reset();CHECK(board.initialize(true).ok());}
     ~Fixture(){CHECK(renderer.shutdown().ok());CHECK(host_live_allocations.load()==baseline);}
     void flush(lv_area_t area,uint8_t* pixels){display_double::display.flush(&display_double::display,&area,pixels);}
@@ -122,4 +142,66 @@ void manufacturer_identity_selects_only_evidenced_tables(){
     {Fixture f("waveshare-original-touch-185");panel_double::identity[1]=0x7f;CHECK(f.renderer.initialize(8).ok());CHECK(panel_double::selected_init_count==181);}
     {Fixture f("waveshare-original-touch-185");panel_double::identity[1]=0x42;CHECK(f.renderer.initialize(8).code=="display_panel_unknown");CHECK(panel_double::selected_init_count==0);CHECK(f.renderer.shutdown().ok());CHECK(panel_double::io_deletes==1);}
 }
+#if defined(SC_TEST_DIRECT_CAPTURE)
+// A direct-mode dirty rectangle still presents a complete framebuffer. Capture
+// must become available only after that framebuffer's scan-out flip completes.
+void direct_framebuffer_capture_waits_for_presented_frame(){
+    Fixture f;CHECK(f.renderer.initialize(8).ok());
+    std::vector<uint16_t> pixels(360*360,0x1234),live(360*360),frozen(360*360);
+    std::vector<uint8_t> seen(360*360);
+    pixels[359]=0xabcd;pixels.back()=0x9876;
+    capture.attach(360,360,live.data(),frozen.data(),seen.data());
+    f.renderer.direct_mode_=true;f.renderer.buffer_bytes_=pixels.size()*sizeof(uint16_t);
+    f.flush({10,10,11,11},reinterpret_cast<uint8_t*>(pixels.data()));
+    CHECK(capture.command("1 snapshot").find("not_ready")!=std::string::npos);
+    f.renderer.flushes_done_.fetch_add(1);f.renderer.tick();
+    CHECK(capture.command("2 snapshot").find("OK 1 360 360")!=std::string::npos);
+    CHECK(capture.command("3 pixels 1 359 1").find("abcd")!=std::string::npos);
+    CHECK(capture.command("4 pixels 1 129599 1").find("9876")!=std::string::npos);
+    panel_double::draw_error=ESP_FAIL;
+    f.flush({0,0,1,1},reinterpret_cast<uint8_t*>(pixels.data()));
+    CHECK(capture.command("5 snapshot").find("not_ready")!=std::string::npos);
+    panel_double::draw_error=ESP_OK;
+}
+// The interrupt can claim a flip just before the timeout, but publish its
+// completion afterwards. The timeout must not manufacture a second completion.
+void timeout_waits_for_claimed_interrupt_completion(){
+    using namespace std::chrono;
+    Fixture f;CHECK(f.renderer.initialize(8).ok());
+    std::vector<uint16_t> pixels(360*360,0x1234),live(360*360),frozen(360*360);
+    std::vector<uint8_t> seen(360*360);
+    capture.attach(360,360,live.data(),frozen.data(),seen.data());
+    f.renderer.direct_mode_=true;f.renderer.buffer_bytes_=pixels.size()*sizeof(uint16_t);
+    f.flush({0,0,1,1},reinterpret_cast<uint8_t*>(pixels.data()));
+    CHECK(f.renderer.flip_.on_frame()); // interrupt claimed the target; publication is delayed
+    std::atomic<bool> returned{false};
+    std::thread waiter([&]{display_double::display.wait(&display_double::display);returned.store(true);});
+    {std::unique_lock<std::mutex> lock(f.renderer.flush_done_->mutex);f.renderer.flush_done_->changed.wait(lock,[&]{return f.renderer.flush_done_->waits>0;});}
+    host_time_us.fetch_add(300000);
+    std::this_thread::sleep_for(milliseconds(350));
+    const bool returned_before_interrupt=returned.load();
+    f.renderer.flushes_done_.fetch_add(1);xSemaphoreGive(f.renderer.flush_done_);
+    waiter.join();
+    CHECK(!returned_before_interrupt);
+    f.flush({0,0,1,1},reinterpret_cast<uint8_t*>(pixels.data()));
+    f.renderer.tick();CHECK(f.renderer.busy()); // no stale completion may retire this frame
+    CHECK(f.renderer.flip_.on_frame());f.renderer.flushes_done_.fetch_add(1);f.renderer.tick();CHECK(!f.renderer.busy());
+}
+void timeout_cancels_unclaimed_flip_without_publishing_capture(){
+    Fixture f;CHECK(f.renderer.initialize(8).ok());
+    std::vector<uint16_t> pixels(360*360,0x1234),live(360*360),frozen(360*360);std::vector<uint8_t> seen(360*360);
+    capture.attach(360,360,live.data(),frozen.data(),seen.data());
+    f.renderer.direct_mode_=true;f.renderer.buffer_bytes_=pixels.size()*sizeof(uint16_t);
+    f.flush({0,0,1,1},reinterpret_cast<uint8_t*>(pixels.data()));
+    std::thread waiter([&]{display_double::display.wait(&display_double::display);});
+    {std::unique_lock<std::mutex> lock(f.renderer.flush_done_->mutex);f.renderer.flush_done_->changed.wait(lock,[&]{return f.renderer.flush_done_->waits>0;});}
+    host_time_us.fetch_add(300000);waiter.join();
+    CHECK(capture.command("6 snapshot").find("not_ready")!=std::string::npos);
+    CHECK(!f.renderer.flip_.on_frame());
+    f.flush({0,0,1,1},reinterpret_cast<uint8_t*>(pixels.data()));f.renderer.tick();CHECK(f.renderer.busy());
+    CHECK(f.renderer.flip_.on_frame());f.renderer.flushes_done_.fetch_add(1);f.renderer.tick();CHECK(!f.renderer.busy());
+}
+int main(){direct_framebuffer_capture_waits_for_presented_frame();timeout_waits_for_claimed_interrupt_completion();timeout_cancels_unclaimed_flip_without_publishing_capture();std::cout<<"direct framebuffer capture passed\n";}
+#else
 int main(){manufacturer_identity_selects_only_evidenced_tables();flush_wait_sleeps_on_the_transfer_semaphore();flush_completion_wakes_the_registered_task();refresh_request_renders_on_the_next_tick();present_and_recovery_coalesce_until_the_scheduler_tick();strip_buffers_shrink_to_the_available_dma_block();completion_returns_dma_ownership_on_ui_turn();flush_error_and_bounds_release_lvgl_once();detach_failure_retains_dma_and_retries_exact_owner();failed_initialization_and_frame_admission();partial_repaint_follows_engine_dirty_regions_only_for_consecutive_frames();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_display\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+#endif

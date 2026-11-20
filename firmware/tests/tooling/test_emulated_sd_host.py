@@ -1,0 +1,143 @@
+"""Emulated SD handles must stay separate from the guest's flash handles."""
+import errno
+import os
+from pathlib import Path
+import socket
+import struct
+import tempfile
+import threading
+import unittest
+
+from firmware.tools.emulated_sd_host import SdHost, OPEN, CLOSE, READ, RENAME, F_WRONLY, F_RDWR, F_CREAT, F_TRUNC
+
+
+class EmulatedSdHandles(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory(dir=os.environ['SC_VALIDATION_SCRATCH'])
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        (self.root / 'fixture').write_bytes(b'card')
+        self.host = SdHost(self.root)
+
+    def test_sequential_opens_remain_readable_after_handle_range_wraps(self):
+        for _ in range(200):
+            handle, _ = self.host.handle(OPEN, '/fixture', 0, 0, b'')
+            self.assertLess(handle, 128, 'guest treats handles >= 128 as flash')
+            self.assertEqual(self.host.handle(READ, '', handle, 4, b'')[1], b'card')
+            self.host.handle(CLOSE, '', handle, 0, b'')
+
+    def test_exhaustion_does_not_open_or_replace_an_existing_handle(self):
+        handles = [self.host.handle(OPEN, '/fixture', 0, 0, b'')[0] for _ in range(125)]
+        self.addCleanup(lambda: [self.host.handle(CLOSE, '', handle, 0, b'') for handle in handles])
+        with self.assertRaises(OSError) as error:
+            self.host.handle(OPEN, '/fixture', F_WRONLY | F_TRUNC, 0, b'')
+        self.assertEqual(error.exception.errno, errno.EMFILE)
+        self.assertEqual(self.host.handle(READ, '', handles[0], 4, b'')[1], b'card')
+        released = handles.pop()
+        self.host.handle(CLOSE, '', released, 0, b'')
+        replacement, _ = self.host.handle(OPEN, '/fixture', 0, 0, b'')
+        handles.append(replacement)
+        self.assertEqual(self.host.handle(READ, '', replacement, 4, b'')[1], b'card')
+
+    def test_file_status_flags_follow_live_handle_and_reuse(self):
+        # Operation 15 is the emulated guest's file-control query; command 3
+        # is the ESP-IDF F_GETFL used by its C library's fdopen.
+        handle, _ = self.host.handle(OPEN, '/fixture', F_WRONLY, 0, b'')
+        self.assertEqual(self.host.handle(15, '', handle, 3, b'')[0] & 3, F_WRONLY)
+        self.host.handle(CLOSE, '', handle, 0, b'')
+        with self.assertRaises(KeyError):
+            self.host.handle(15, '', handle, 3, b'')
+        handle, _ = self.host.handle(OPEN, '/other', F_RDWR | F_CREAT, 0, b'')
+        self.addCleanup(lambda: self.host.handle(CLOSE, '', handle, 0, b''))
+        self.assertEqual(self.host.handle(15, '', handle, 3, b'')[0] & 3, F_RDWR)
+
+    def test_rename_preserves_an_existing_destination(self):
+        (self.root / 'incoming').write_bytes(b'incoming')
+        with self.assertRaises(OSError) as error:
+            self.host.handle(RENAME, '/incoming', 0, 0, b'/fixture')
+        self.assertEqual(error.exception.errno, errno.EEXIST)
+        self.assertEqual((self.root / 'fixture').read_bytes(), b'card')
+        self.assertEqual((self.root / 'incoming').read_bytes(), b'incoming')
+        self.host.handle(RENAME, '/incoming', 0, 0, b'/published')
+        self.assertEqual((self.root / 'published').read_bytes(), b'incoming')
+
+    def test_debug_command_survives_bounded_guest_receive_fifo(self):
+        host_socket, guest_socket = socket.socketpair()
+        listener = socket.socket()
+        listener.bind(('127.0.0.1', 0))
+        listener.listen(1)
+        stop = threading.Event()
+
+        class LimitedGuestSocket:
+            def fileno(self):
+                return host_socket.fileno()
+            def recv(self, size):
+                return host_socket.recv(size)
+            def sendall(self, data):
+                # Model the virtual UART dropping excess bytes in a burst.
+                host_socket.sendall(data[:128])
+
+        worker = threading.Thread(target=self.host.serve, args=(LimitedGuestSocket(), listener, stop))
+        worker.start()
+        client = socket.create_connection(listener.getsockname(), timeout=2)
+        guest_socket.settimeout(1)
+        try:
+            command = b'\x02' + b'x' * 200 + b'\n'
+            client.sendall(command)
+            received = bytearray()
+            while len(received) < len(command):
+                try:
+                    received.extend(guest_socket.recv(len(command) - len(received)))
+                except socket.timeout:
+                    break
+            self.assertEqual(received, command)
+        finally:
+            stop.set()
+            client.close()
+            worker.join(timeout=3)
+            host_socket.close()
+            guest_socket.close()
+            listener.close()
+        self.assertFalse(worker.is_alive())
+
+    def test_short_command_survives_a_stalled_guest_between_writes(self):
+        class StalledGuest:
+            def __init__(self): self.received = bytearray()
+            def sendall(self, data):
+                # The guest does not drain again between host writes; bytes in
+                # the initial transfer fit its 128-byte FIFO.
+                if not self.received: self.received.extend(data[:128])
+        guest = StalledGuest()
+        command = b'\x02' + b'x' * 68 + b'\n'
+        self.host.send_debug(guest, command)
+        self.assertEqual(guest.received, command)
+
+    def test_large_read_reply_is_fetched_in_bounded_pages(self):
+        content = bytes(range(256))
+        (self.root / 'large').write_bytes(content)
+        handle, _ = self.host.handle(OPEN, '/large', 0, 0, b'')
+        self.addCleanup(lambda: self.host.handle(CLOSE, '', handle, 0, b''))
+
+        def request(op, a=0, b=0):
+            return struct.pack('<BIIII', op, 0, a, b, 0)
+
+        first = self.host.respond(request(READ, handle, len(content)))
+        result, total = struct.unpack('<iI', first[:8])
+        self.assertEqual((result, total), (0, len(content)))
+        self.assertEqual(first[8:], content[:96])
+        second = self.host.respond(request(16))
+        self.assertEqual(struct.unpack('<iI', second[:8]), (0, 96))
+        self.assertEqual(second[8:], content[96:192])
+        third = self.host.respond(request(16))
+        self.assertEqual(struct.unpack('<iI', third[:8]), (0, 64))
+        self.assertEqual(third[8:], content[192:])
+        self.assertEqual(self.host.respond(request(16)), struct.pack('<iI', -errno.EINVAL, 0))
+
+    def test_new_operation_discards_unfinished_reply(self):
+        (self.root / 'large').write_bytes(bytes(range(256)))
+        handle, _ = self.host.handle(OPEN, '/large', 0, 0, b'')
+        self.addCleanup(lambda: self.host.handle(CLOSE, '', handle, 0, b''))
+        request = lambda op, a=0, b=0: struct.pack('<BIIII', op, 0, a, b, 0)
+        self.host.respond(request(READ, handle, 256))
+        self.host.respond(request(READ, handle, 1))
+        self.assertEqual(self.host.respond(request(16)), struct.pack('<iI', -errno.EINVAL, 0))

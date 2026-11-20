@@ -4,7 +4,7 @@
 using esp_lcd_panel_io_handle_t=void*;
 struct esp_lcd_panel_io_event_data_t {};
 using esp_lcd_spi_bus_handle_t=int;
-struct esp_lcd_panel_io_spi_config_t {int cs_gpio_num;bool(*on_color_trans_done)(esp_lcd_panel_io_handle_t,esp_lcd_panel_io_event_data_t*,void*);void* user_ctx;int pclk_hz=0,trans_queue_depth=0;};
+struct esp_lcd_panel_io_spi_config_t {int cs_gpio_num;bool(*on_color_trans_done)(esp_lcd_panel_io_handle_t,esp_lcd_panel_io_event_data_t*,void*);void* user_ctx;int pclk_hz=0,trans_queue_depth=0;int dc_gpio_num=0,spi_mode=0,lcd_cmd_bits=0,lcd_param_bits=0;struct {unsigned quad_mode=0;} flags{};};
 namespace panel_double {
 inline esp_lcd_panel_io_spi_config_t config{};
 inline esp_err_t io_error=ESP_OK,delete_io_error=ESP_OK,draw_error=ESP_OK,delete_panel_error=ESP_OK;

@@ -3,6 +3,26 @@
 #include <cstdlib>
 #include <set>
 namespace smoothie_control::platform {
+std::optional<std::string> parse_public_ipv4(const std::string &body) {
+    const auto whitespace = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
+    size_t begin = 0, end = body.size();
+    while (begin < end && whitespace(body[begin])) ++begin;
+    while (end > begin && whitespace(body[end - 1])) --end;
+    size_t at = begin;
+    for (unsigned part = 0; part < 4; ++part) {
+        const size_t start = at;
+        unsigned value = 0;
+        while (at < end && body[at] >= '0' && body[at] <= '9') {
+            value = value * 10 + unsigned(body[at++] - '0');
+            if (at - start > 3 || value > 255) return std::nullopt;
+        }
+        if (at == start || (at - start > 1 && body[start] == '0')) return std::nullopt;
+        if (part < 3) {
+            if (at == end || body[at++] != '.') return std::nullopt;
+        }
+    }
+    return at == end ? std::optional<std::string>(body.substr(begin, end - begin)) : std::nullopt;
+}
 namespace {
 // Raw text of the value after "key": a quoted string without escapes, or a number token.
 std::optional<std::string> field(const std::string &body, const std::string &key, size_t from = 0, size_t *after = nullptr) {
@@ -78,6 +98,12 @@ std::optional<Astros> parse_astros(const std::string &body) {
 JsonValue live_root(const LiveData &data) {
     static const char *const names[] = {"idle", "loading", "ok", "error"};
     JsonValue::Object root{{"status", names[int(data.state)]}};
+    if (data.ip_test != LiveData::IpTest::idle) {
+        static const char *const states[] = {"idle", "checking", "success", "failure"};
+        root["ip_test"] = states[int(data.ip_test)];
+        if (!data.public_ip.empty()) root["public_ip"] = data.public_ip;
+        if (!data.ip_test_error.empty()) root["ip_test_error"] = data.ip_test_error;
+    }
     if (data.has_data) {
         root["iss_lat"] = data.iss_lat;
         root["iss_lon"] = data.iss_lon;
@@ -92,6 +118,18 @@ void OnlineServices::live_enabled(bool enabled) {
     std::lock_guard<std::mutex> lock(mutex_);
     live_enabled_ = enabled;
 }
+void OnlineServices::request_public_ip() {
+    const bool connected = network_.status().state == NetworkStatus::State::connected;
+    const auto generation = network_.ip_generation();
+    std::lock_guard<std::mutex> lock(mutex_);
+    ++ip_test_request_;
+    ip_test_generation_ = generation;
+    ip_test_pending_ = connected;
+    live_.ip_test = connected ? LiveData::IpTest::checking : LiveData::IpTest::failure;
+    live_.public_ip.clear();
+    live_.ip_test_error = connected ? "" : "Not connected";
+    live_dirty_.store(true);
+}
 LiveData OnlineServices::live() const {
     std::lock_guard<std::mutex> lock(mutex_);
     return live_;
@@ -104,24 +142,54 @@ void OnlineServices::set_live(const std::function<void(LiveData &)> &change) {
         live_dirty_.store(true);
 }
 void OnlineServices::tick(uint64_t now) {
-    if (in_flight_.load())
-        return;
     const auto status = network_.status();
     const auto generation = network_.ip_generation();
     bool live_wanted = false;
+    bool ip_pending = false;
+    uint32_t ip_request = 0;
     uint32_t probed = 0;
     uint64_t next_probe = 0, next_live = 0;
     {
         std::lock_guard<std::mutex> lock(mutex_);
         if (status.state != NetworkStatus::State::connected)
             probed_generation_ = 0;
+        if ((live_.ip_test == LiveData::IpTest::checking || live_.ip_test == LiveData::IpTest::success) &&
+            (status.state != NetworkStatus::State::connected || generation != ip_test_generation_)) {
+            ++ip_test_request_;
+            ip_test_pending_ = false;
+            live_.ip_test = LiveData::IpTest::failure;
+            live_.public_ip.clear();
+            live_.ip_test_error = "Connection changed";
+            live_dirty_.store(true);
+        }
+        ip_pending = ip_test_pending_;
+        ip_request = ip_test_request_;
         live_wanted = live_enabled_;
         probed = probed_generation_;
         next_probe = next_probe_;
         next_live = next_live_;
     }
+    if (in_flight_.load()) return;
     if (status.state != NetworkStatus::State::connected) {
         set_live([](LiveData &data) { data.state = LiveData::State::idle; });
+        return;
+    }
+    if (ip_pending) {
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (ip_request != ip_test_request_) return;
+            ip_test_pending_ = false;
+        }
+        in_flight_.store(true);
+        if (!submit_([this, ip_request, generation] { run_public_ip(ip_request, generation); })) {
+            in_flight_.store(false);
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (ip_request == ip_test_request_) {
+                live_.ip_test = LiveData::IpTest::failure;
+                live_.ip_test_error = "Request unavailable";
+                live_dirty_.store(true);
+            }
+        }
         return;
     }
     if (generation != probed || now >= next_probe) {
@@ -141,6 +209,24 @@ void OnlineServices::tick(uint64_t now) {
         if (!submit_([this] { run_live(); }))
             in_flight_.store(false);
     }
+}
+void OnlineServices::run_public_ip(uint32_t request, uint32_t generation) {
+    const auto reply = get_(public_ip_url);
+    const auto ip = reply.status.ok() && reply.code == 200 ? parse_public_ipv4(reply.body) : std::nullopt;
+    const bool same_link = network_.status().state == NetworkStatus::State::connected && network_.ip_generation() == generation;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (request == ip_test_request_) {
+            live_.ip_test = same_link && ip ? LiveData::IpTest::success : LiveData::IpTest::failure;
+            live_.public_ip = same_link && ip ? *ip : "";
+            live_.ip_test_error = !same_link ? "Connection changed" : ip ? "" :
+                reply.status.code == "time_sync_timeout" ? "Time sync timed out" :
+                reply.status.code == "time_sync_unavailable" ? "Time sync unavailable" :
+                reply.status.code.compare(0, 10, "time_sync_") == 0 ? "Time sync failed" : "Internet request failed";
+            live_dirty_.store(true);
+        }
+    }
+    in_flight_.store(false);
 }
 void OnlineServices::run_probe(uint32_t generation) {
     const auto reply = get_(probe_url);

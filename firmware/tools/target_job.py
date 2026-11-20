@@ -14,9 +14,11 @@ import signal
 import shlex
 import threading
 import time
+import traceback
 import subprocess
 import sys
 import tarfile
+import tempfile
 import urllib.request
 import zipfile
 import struct
@@ -32,6 +34,7 @@ SDK_TEST_NAMES = (
     "terminal queue reservation survives normal saturation",
     "accepted commit cannot become a cancelled transaction",
     "real capability allocator owns and releases DMA queue storage",
+    "optional cache allocation failure preserves the global boundary",
     "diagnostics bound recent records and redact credential identities",
     "real FreeRTOS executor drains accepted work before shutdown",
     "SDK endpoint validation follows compiled network capabilities",
@@ -45,7 +48,14 @@ SDK_TEST_NAMES = (
     "headless LVGL draws arcs as pies, closes polylines and anchors canvas text",
     "headless LVGL colours components from the theme and paints no surface nobody authored",
     "headless LVGL paints actual recovery shell without SD fonts",
-    "complete compiled Montserrat faces load without SD font files",
+    "missing SD fonts fail admission while compiled recovery remains usable",
+    "compiled recovery Montserrat faces retain their symbol fallbacks",
+    "corrupt SD font mappings recover before valid fonts load",
+    "headless LVGL masks secret text inputs",
+    "SDK cache records authenticate their screen identity and contents",
+    "nested screen validation stays within the storage worker stack budget",
+    "deeper screen validation stays within the storage worker stack budget",
+    "maximum depth screen validation stays within the storage worker stack budget",
 )
 
 
@@ -85,6 +95,30 @@ def write_render_preview(transcript, output):
     png = b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",360,360,8,2,0,0,0))
     png += chunk(b"IDAT",zlib.compress(b"".join(b"\0"+row for row in rows)))+chunk(b"IEND",b"")
     output.write_bytes(png)
+
+
+def reuse_verified_archive(source, destination, expected):
+    """Publish a verified cache copy without replacing an existing archive."""
+    if destination.exists() or not source.is_file():
+        return False
+    temporary = None
+    try:
+        digest = hashlib.sha256()
+        with source.open("rb") as src, tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as dst:
+            temporary = Path(dst.name)
+            for block in iter(lambda: src.read(1024 * 1024), b""):
+                digest.update(block)
+                dst.write(block)
+        if digest.hexdigest() != expected:
+            return False
+        try:
+            os.link(temporary, destination)
+        except FileExistsError:
+            return False
+        return True
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def download(url, path, expected=None):
@@ -153,11 +187,39 @@ def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=Fals
     configured.write_text("\n" + (
         "CONFIG_SC_BOARD_UNCONFIGURED=n\n"
         "CONFIG_SC_BOARD_WS_ORIGINAL_TOUCH=y\n"
-        "CONFIG_SC_PROFILE_CONFIRMED=y\n" if confirmed_profile else "") + ("\nCONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=n\nCONFIG_ESP_CONSOLE_NONE=y\nCONFIG_ESP_CONSOLE_SECONDARY_NONE=y\nCONFIG_SC_DEBUG_USB=y\nCONFIG_SC_DEBUG_TRACE=y\n" if debug_usb else ""))
+        "CONFIG_SC_PROFILE_CONFIRMED=y\n"
+        # Screen-navigation memory bound (same bound as the 3.49 bar and CrowPanel overlays): the core defaults retain about
+        # 1 MiB of PSRAM per visited screen, and on this board opening the Wi-Fi screen after Home and Settings then failed a
+        # 177 KiB compile allocation and reset the application.
+        "CONFIG_SC_DEFINITION_CACHE_ENTRIES=2\n"
+        "CONFIG_SC_DEFINITION_CACHE_SOURCE_BYTES=163840\n"
+        "CONFIG_SC_DEFINITION_CACHE_COMPILED_BYTES=131072\n"
+        "CONFIG_SC_PREFETCH_DECODE_AHEAD=n\n"
+        "CONFIG_SC_PREFETCH_CACHE_BYTES=262144\n"
+        # Wi-Fi memory profile: only about 15 KiB of internal RAM is free at idle on this board, and esp_wifi_init failed to
+        # allocate its 6.6 KiB task stack (a failed allocation resets the application). Put Wi-Fi and lwIP buffers in PSRAM
+        # and use fewer static receive buffers than the ESP-IDF defaults (10 static, 32 dynamic).
+        "CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y\n"
+        "CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=4\n"
+        "CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=16\n"
+        "CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=16\n"
+        "CONFIG_ESP_WIFI_RX_BA_WIN=6\n"
+        # Internal-RAM relief for the Wi-Fi driver's task stacks (those cannot live in PSRAM): measured 15 KiB free at idle.
+        "CONFIG_SC_ALLOCATION_RESERVE_INTERNAL_BYTES=12288\n"
+        # 24-line strips measured 2026-11-07 on the round S3: median step 38.6 -> 24.8 ms for 17.5 KB internal RAM.
+        "CONFIG_SC_DISPLAY_LINES=24\n"
+        "CONFIG_LWIP_MAX_SOCKETS=6\n"
+        # Main task stack measured at 72.6 KiB used at idle (96 KiB reserved); 88 KiB keeps 15 KiB spare there. Peak under
+        # load is still unmeasured: watch hw_main in the debug `info` output.
+        "CONFIG_ESP_MAIN_TASK_STACK_SIZE=90112\n"
+        # Guest and transport worker stacks in PSRAM (they never write flash); Wi-Fi code placed in IRAM for speed is
+        # not needed for a control panel and costs internal RAM.
+        "CONFIG_SC_EXTERNAL_WORKER_STACKS=y\n"
+        "CONFIG_ESP_WIFI_IRAM_OPT=n\nCONFIG_ESP_WIFI_RX_IRAM_OPT=n\n" if confirmed_profile else "") + ("\nCONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=n\nCONFIG_ESP_CONSOLE_NONE=y\nCONFIG_ESP_CONSOLE_SECONDARY_NONE=y\nCONFIG_SC_DEBUG_USB=y\nCONFIG_SC_DEBUG_TRACE=y\n" if debug_usb else ""))
     if emulated:
         # Emulation only: virtual board, debug protocol on UART1, no USB stack. Never flash this image.
         with configured.open("a") as defaults:
-            defaults.write("\nCONFIG_SC_BOARD_UNCONFIGURED=n\nCONFIG_SC_BOARD_EMULATED=y\nCONFIG_ETH_USE_OPENETH=y\nCONFIG_MBEDTLS_HARDWARE_SHA=n\nCONFIG_ESP_MAIN_TASK_STACK_SIZE=98304\nCONFIG_FREERTOS_WATCHPOINT_END_OF_STACK=y\nCONFIG_SC_USB_COMPOSITE=n\nCONFIG_SC_DEBUG_UART=y\nCONFIG_SC_DEBUG_TRACE=y\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=n\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y\nCONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=n\nCONFIG_SPIRAM_MEMTEST=n\nCONFIG_SPIRAM_SPEED_80M=n\nCONFIG_SPIRAM_SPEED_40M=y\nCONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/qemu-16mb.csv\"\n")
+            defaults.write("\nCONFIG_SC_BOARD_UNCONFIGURED=n\nCONFIG_SC_BOARD_EMULATED=y\nCONFIG_ETH_USE_OPENETH=y\nCONFIG_MBEDTLS_HARDWARE_SHA=n\nCONFIG_ESP_MAIN_TASK_STACK_SIZE=98304\nCONFIG_FREERTOS_WATCHPOINT_END_OF_STACK=y\nCONFIG_SC_USB_COMPOSITE=n\nCONFIG_SC_DEBUG_UART=y\nCONFIG_SC_DEBUG_TRACE=y\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=n\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y\nCONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=n\nCONFIG_SPIRAM_MEMTEST=n\nCONFIG_SPIRAM_ALLOW_NOINIT_SEG_EXTERNAL_MEMORY=y\nCONFIG_SPIRAM_SPEED_80M=n\nCONFIG_SPIRAM_SPEED_40M=y\nCONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/qemu-16mb.csv\"\n")
     if size_optimized:
         with configured.open("a") as defaults:
             defaults.write("\nCONFIG_COMPILER_OPTIMIZATION_PERF=n\nCONFIG_COMPILER_OPTIMIZATION_SIZE=y\n")
@@ -177,6 +239,15 @@ def board_defaults_with_extra(work, args):
             if not re.fullmatch(r"CONFIG_[A-Z0-9_]+=[A-Za-z0-9_\".\-]+", item):
                 raise ValueError("Invalid --extra-config: " + item)
         with configured.open("a") as defaults:
+            defaults.write("\n" + "\n".join(args.extra_config) + "\n")
+        # CMake applies the latency profile after the confirmed-board defaults.
+        # This work tree is the dispatcher's private copy, so append the same
+        # validated overrides to the last applicable profile as well.
+        latency = work / "firmware/sdkconfig.latency.defaults"
+        target_latency = work / f"firmware/sdkconfig.latency.{getattr(args, 'target', 'esp32s3')}.defaults"
+        if target_latency.exists():
+            latency = target_latency
+        with latency.open("a") as defaults:
             defaults.write("\n" + "\n".join(args.extra_config) + "\n")
     return configured
 
@@ -243,6 +314,7 @@ def trace_next_cursor(client, cursor=0):
 def wait_for_presented_frame(client, cursor=0, timeout=120, require_assets=False, deadline=None, require_input=False):
     """Require a new package scene whose matching LCD presentation completed."""
     input_seen = not require_input
+    trace_loss_events = 0
     scenes = {}
     assets_complete = {}
     submissions = {}
@@ -266,11 +338,20 @@ def wait_for_presented_frame(client, cursor=0, timeout=120, require_assets=False
                 return f"frame_complete presentation={presentation} revision={revision}"
         return None
 
+    def trace_diagnostic():
+        observed = str(input_seen).lower() if require_input else "not_required"
+        trace = ", ".join(recent) if recent else f"no records (next cursor {cursor})"
+        return f"input_dispatch_seen={observed} trace_loss_events={trace_loss_events}; recent trace: {trace}"
+
     while time.monotonic() < frame_deadline:
-        response = request(f"log {cursor}")
+        try:
+            response = request(f"log {cursor}")
+        except TimeoutError as error:
+            raise TimeoutError(f"{error}; {trace_diagnostic()}") from error
         next_cursor, record = parse_trace_record(response)
         if record is None:
             if response.startswith("lost "):
+                trace_loss_events += 1
                 scenes.clear()
                 assets_complete.clear()
                 submissions.clear()
@@ -311,8 +392,7 @@ def wait_for_presented_frame(client, cursor=0, timeout=120, require_assets=False
             submissions.pop(next(iter(submissions)))
         if len(completed) > 256:
             completed.clear()
-    trace = ", ".join(recent) if recent else f"no records (next cursor {cursor})"
-    raise TimeoutError(f"no completed package frame before emulator deadline; recent trace: {trace}")
+    raise TimeoutError(f"no completed package frame before emulator deadline; {trace_diagnostic()}")
 
 
 def wait_for_content_frame(client, timeout=600, deadline=None):
@@ -320,9 +400,49 @@ def wait_for_content_frame(client, timeout=600, deadline=None):
     return wait_for_presented_frame(client, 0, timeout, require_assets=True, deadline=deadline)
 
 
+def require_screen_identity(response, expected):
+    """A completed frame alone does not identify the screen it belongs to."""
+    if f"screen={expected}" not in response.split():
+        raise RuntimeError(f"Expected screen {expected}; health reported {response}")
+
+
+def wait_for_screen_identity(client, expected, attempts=60, pause=lambda: time.sleep(1), deadline=None):
+    """Wait for asynchronous navigation without repeating the input gesture."""
+    response = "no health response"
+    for attempt in range(attempts):
+        if deadline is not None and time.monotonic() >= deadline:
+            break
+        response = client.request("health")
+        if f"screen={expected}" in response.split():
+            return
+        if attempt + 1 < attempts:
+            pause()
+    require_screen_identity(response, expected)
+
+
 def wait_after_input(client, cursor, tracing, fallback_seconds, phase, deadline=None):
     if tracing:
-        cursor, evidence = wait_for_presented_frame(client, cursor, deadline=deadline, require_input=True)
+        # Freeze each bounded ring snapshot while draining it: animated frames
+        # otherwise arrive faster than the emulated UART can read individual records.
+        class SnapshotClient:
+            frozen = False
+
+            def request(self, command, **kwargs):
+                if not self.frozen:
+                    client.request("trace 0", **kwargs)
+                    self.frozen = True
+                response = client.request(command, **kwargs)
+                if response.startswith("end "):
+                    client.request("trace navigation", **kwargs)
+                    self.frozen = False
+                return response
+
+        snapshot = SnapshotClient()
+        try:
+            cursor, evidence = wait_for_presented_frame(snapshot, cursor, timeout=300, deadline=deadline, require_input=True)
+        finally:
+            if snapshot.frozen:
+                client.request("trace navigation")
         event("emulated_frame_ready", phase=phase, evidence=evidence)
         return cursor
     delay = fallback_seconds
@@ -337,12 +457,13 @@ def wait_after_input(client, cursor, tracing, fallback_seconds, phase, deadline=
     return cursor
 
 
-def defer_emulator_probe_for_sd(internal_demo, elapsed_seconds):
-    """Keep the conservative SD-load gate only when guest content arrives from emulated media."""
-    return not internal_demo and elapsed_seconds < 330
+def defer_emulator_probe_for_sd(internal_demo, elapsed_seconds, sd_idle_seconds):
+    """Wait for both startup time and SD inactivity before probing emulated media."""
+    return not internal_demo and (elapsed_seconds < 330 or sd_idle_seconds < 15)
 
 
-EMULATED_OVERLAY_SUBTREES = ("data", "shared", "interfaces/demo", "interfaces/universal-small")
+EMULATED_INTERFACES = ("demo", "universal-small", "shared")
+EMULATED_OVERLAY_SUBTREES = ("data",)
 
 
 def stage_sd_content(python, source, build, out, env):
@@ -361,11 +482,12 @@ def stage_sd_content(python, source, build, out, env):
     event("emulated_sd_stage", status="staged", root=str(sd))
     # The serial link carries only a few KB/s, so the bulk of the card is flashed as a read-only overlay (the partition
     # holds about 11 MB; the host keeps the complete tree for writes and anything outside the overlay).
-    # A selection record (revisions.cpp encode_selection) makes the app open the bundled demo interface instead of the
-    # recovery screen. Generation 1 lives in slot 1 (generation % 2). Emulation-only staging; real cards are untouched.
-    manifest = (sd / "interfaces/demo/package.yaml").read_bytes()
-    prefix = f"SCSEL1\n1\ninterface-demo\n{hashlib.sha256(manifest).hexdigest()}\n"
-    (sd / "selection.1").write_text(prefix + hashlib.sha256(prefix.encode()).hexdigest() + "\n")
+    # Plain interface folders (plan Task 1.5): with no stored choice the firmware boots the first valid SD folder by
+    # name. Emulation keeps only the overlay's interfaces, so "demo" is chosen. Emulation-only; real cards are untouched.
+    source_root = sd / "data/screens/src"
+    for folder in sorted(source_root.iterdir()):
+        if folder.is_dir() and folder.name not in EMULATED_INTERFACES:
+            shutil.rmtree(folder)
     overlay = out / "emulated-content.bin"
     subtrees = [item for name in EMULATED_OVERLAY_SUBTREES for item in ("--subtree", name)]
     run([sys.executable, str(source / "firmware/tools/pack_emulated_content.py"), "--root", str(sd), "--out", str(overlay), *subtrees], env)
@@ -373,7 +495,156 @@ def stage_sd_content(python, source, build, out, env):
     return sd
 
 
-def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo):
+def qualify_emulated_sd_import(client, out, sd_root):
+    """Exercise real firmware folder publication (plan Task 1.7) using isolated synthetic folders."""
+    import sd_import_client
+
+    src = sd_root / "data/screens/src"
+    def interface_folder(path, folder, files):
+        path.mkdir()
+        (path / "package.yaml").write_bytes(b'schema_version: "0.1"\npackage_id: import-boundary-test\n'
+                                            b'package_version: "1"\nentry_screen: ' + next(iter(files)).encode() + b'\n')
+        (path / "interface.yaml").write_bytes(f'schema_version: "0.1"\nid: {folder}\ntitle: Import test\n'.encode())
+        for name, data in files.items():
+            (path / name).write_bytes(data)
+    def no_leftovers(stage):
+        leftovers = sorted(entry.name for entry in src.iterdir() if entry.name.startswith((".incoming-", ".trash-")))
+        if leftovers:
+            raise RuntimeError(f"Emulated SD {stage} left temporary folders: {leftovers}")
+    class DiagnosticSession(sd_import_client.UploadSession):
+        def mutate(self, operation, *arguments):
+            try:
+                result = super().mutate(operation, *arguments)
+                worker_headroom("after_" + operation)
+                return result
+            except sd_import_client.UploadRejected as error:
+                raise RuntimeError(f'Emulated SD import {operation} failed: {error.code}') from error
+
+    def worker_headroom(stage):
+        info = client.request("info", deadline=time.monotonic() + 180)
+        match = re.search(r"(?:^|\s)hw_sc_update=(\d+)(?:\s|$)", info)
+        if not match:
+            raise RuntimeError("Emulated SD publication did not report update worker stack headroom")
+        remaining = int(match.group(1))
+        storage = re.search(r"(?:^|\s)hw_sc_storage=(\d+)(?:\s|$)", info)
+        if not storage:
+            raise RuntimeError("Emulated SD publication did not report storage worker stack headroom")
+        event("emulated_sd_import_stack", stage=stage, update_stack_free_bytes=remaining,
+              storage_stack_free_bytes=int(storage.group(1)), hardware=False)
+        return remaining
+
+    folder = "import-boundary-test"
+    first = out / "synthetic-sd-import-1"
+    second = out / "synthetic-sd-import-2"
+    interface_folder(first, folder, {"fixture.yaml": b"abc", "old-only.yaml": b"old"})
+    interface_folder(second, folder, {"fixture.yaml": b"xyz"})
+    previous_timeout = client.timeout
+    client.timeout = 180
+    try:
+        session = DiagnosticSession(client, 1, timeout=180, poll_delay=0.1)
+        session.enable()
+        sd_import_client.upload_folder(session, folder, first)
+        published = src / folder
+        if (published / "fixture.yaml").read_bytes() != b"abc" or (published / "old-only.yaml").read_bytes() != b"old":
+            raise RuntimeError("Emulated SD publication did not preserve the uploaded folder")
+        no_leftovers("publication")
+        # A second upload of the same folder replaces it completely.
+        replace = DiagnosticSession(client, 2, timeout=180, poll_delay=0.1)
+        replace.enable()
+        sd_import_client.upload_folder(replace, folder, second)
+        if (published / "fixture.yaml").read_bytes() != b"xyz" or (published / "old-only.yaml").exists():
+            raise RuntimeError("Emulated SD re-upload did not replace the folder")
+        no_leftovers("replacement")
+    finally:
+        client.timeout = previous_timeout
+    worker_headroom("valid_publication")
+    # A realistic file count without serializing megabytes over the slow diagnostic wire (synthetic, not UI data).
+    many = out / "synthetic-sd-many-files"
+    many_files = {f"file-{index:03}.yaml": (b"abc" if index == 0 else b"") for index in range(128)}
+    interface_folder(many, "import-many-files", many_files)
+    class InventorySession(sd_import_client.UploadSession):
+        completed_chunks = 0
+        completed_paths = 0
+
+        def mutate(self, operation, *arguments):
+            original_timeout = self.timeout
+            if operation == 'publish':
+                # The serial VFS scans the synthetic directory; allow a terminal firmware result.
+                self.timeout = 1200
+            try:
+                result = super().mutate(operation, *arguments)
+            except sd_import_client.UploadOutcomeUnknown:
+                event("emulated_sd_import_many_unknown", operation=operation,
+                      sequence=self.sequence, offset=arguments[0] if operation == "chunk" else "",
+                      paths=self.completed_paths, chunks=self.completed_chunks, hardware=False)
+                # Read-only checks only: never replay a mutation with an unknown outcome.
+                for query in (f"sd-import status {self.transfer} {self.sequence}", "info"):
+                    try:
+                        reply = client.request(query, deadline=time.monotonic() + 10)
+                        event("emulated_sd_import_unknown_query", query=query, reply=reply, hardware=False)
+                    except Exception as error:
+                        event("emulated_sd_import_unknown_query", query=query, error=str(error), hardware=False)
+                raise
+            finally:
+                self.timeout = original_timeout
+            if operation == "path-begin":
+                self.completed_paths += 1
+            if operation == "chunk":
+                self.completed_chunks += 1
+            if ((operation == "chunk" and self.completed_chunks % 32 == 0) or
+                    (operation == "path-begin" and self.completed_paths % 32 == 0) or operation == "publish"):
+                event("emulated_sd_import_many_progress", operation=operation,
+                      paths=self.completed_paths, chunks=self.completed_chunks, hardware=False)
+            return result
+
+    many_session = InventorySession(client, 4, timeout=180, poll_delay=0.1)
+    client.timeout = 180
+    try:
+        many_session.enable()
+        sd_import_client.upload_folder(many_session, "import-many-files", many, chunk_size=32)
+    finally:
+        client.timeout = previous_timeout
+    published = src / "import-many-files"
+    if any((published / name).read_bytes() != data for name, data in many_files.items()):
+        raise RuntimeError("Emulated many-file SD publication did not preserve its files")
+    no_leftovers("many-file publication")
+    worker_headroom("many_file_publication")
+    event("emulated_sd_import_many_files", files=len(many_files), hardware=False)
+    # A deeply nested invalid package.yaml: the regular uploader would send it unchanged, so drive the
+    # wire operations directly; rejection must leave the published folder untouched.
+    malformed = ''.join('  ' * depth + 'x:\n' for depth in range(31)).encode() + b'  ' * 31 + b'x: 1\n'
+    interface = f'schema_version: "0.1"\nid: {folder}\ntitle: Import test\n'.encode()
+    client.timeout = 180
+    # Transfer identities are strictly increasing, including rejected imports.
+    invalid = sd_import_client.UploadSession(client, 5, timeout=180, poll_delay=0.1)
+    invalid.enable()
+    invalid.mutate('begin', folder, str(len(malformed) + len(interface)))
+    for name, data in ((b'package.yaml', malformed), (b'interface.yaml', interface)):
+        invalid.mutate('path-begin', str(len(name)))
+        invalid.mutate('path-fragment', '0', name.hex())
+        for offset in range(0, len(data), 32):
+            fragment = data[offset:offset + 32]
+            invalid.mutate('chunk', str(offset), '1' if offset + len(fragment) == len(data) else '0', fragment.hex())
+    try:
+        invalid.mutate('publish')
+    except sd_import_client.UploadRejected as error:
+        event('emulated_sd_import_invalid_metadata_rejected', code=error.code, hardware=False)
+        if error.code != 'package_metadata_invalid':
+            raise RuntimeError(f'Unexpected invalid metadata rejection: {error.code}') from error
+    else:
+        raise RuntimeError('Invalid package.yaml was unexpectedly published')
+    invalid.mutate('abort')
+    client.timeout = previous_timeout
+    if (src / folder / "fixture.yaml").read_bytes() != b"xyz":
+        raise RuntimeError('Rejected upload changed the published folder')
+    no_leftovers("rejected upload")
+    remaining = worker_headroom("malformed_rejection")
+    event("emulated_sd_import", folder=folder, update_stack_free_bytes=remaining, hardware=False)
+    if remaining < 1024:
+        raise RuntimeError(f"Emulated SD publication left only {remaining} bytes of update worker stack")
+
+
+def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo, sd_import=False, scenario=None):
     """Boot the full emulated-board app in QEMU and fetch screenshots over UART1 (emulation, not hardware)."""
     import socket
     sys.path.insert(0, str(source / "firmware/tools"))
@@ -426,7 +697,7 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
     failure = None
     try:
         deadline = time.monotonic() + 600
-        while time.monotonic() < deadline and not shots:
+        while time.monotonic() < deadline and not shots and failure is None:
             time.sleep(5)
             if process.poll() is not None:
                 failure = f"QEMU exited (code {process.returncode}) before a frame was captured"
@@ -452,11 +723,9 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                 result = subprocess.run([gdb, "-batch", "-ex", f"target remote 127.0.0.1:{gdb_port}", "-ex", "bt 12", "-ex", "info registers pc a0 a1 a2 a3 a4 a5 a6 a7", "-ex", "x/6i $pc", str(build / "smoothie_control_panel.elf")],
                     env=env, capture_output=True, text=True, timeout=60)
                 transcript.append("GDB " + result.stdout + result.stderr + "\n")
-            if defer_emulator_probe_for_sd(internal_demo, time.monotonic() - started):
-                continue
-            # The content loads over the slow emulated serial link: capture once the SD card has been idle for 15 s
-            # (or after 200 s regardless).
-            if sd_hosts and time.monotonic() - sd_hosts[0].last_request < 15 and time.monotonic() - started < 200:
+            now = time.monotonic()
+            sd_idle = now - sd_hosts[0].last_request if sd_hosts else float('inf')
+            if defer_emulator_probe_for_sd(internal_demo, now - started, sd_idle):
                 continue
             try:
                 client = debug_client.Client(f"tcp:127.0.0.1:{sd_port if sd_root else port}", 8)
@@ -503,7 +772,23 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                     home_assets = client.request("asset-status")
                     event("emulated_home_asset_status", response=home_assets)
                     require_no_asset_failures(home_assets, "Home")
+                if sd_import:
+                    qualify_emulated_sd_import(client, out, sd_root)
+                    deadline = time.monotonic() + 600
                 shots.append(debug_client.capture_bmp(client, deadline=deadline))
+                if scenario:
+                    # Opt-in measurement/acceptance script (`--emulate-scenario PATH[:ARGS]`) replaces the default
+                    # navigation captures below; it records its own verdicts and returns the client it last used.
+                    import importlib.util, types
+                    path, _, argument = scenario.partition(":")
+                    spec = importlib.util.spec_from_file_location("emulate_scenario", source / path)
+                    module = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(module)
+                    ctx = types.SimpleNamespace(client=client, out=out, event=event, transcript=transcript, monitor_port=monitor_port,
+                                                capture_bmp=debug_client.capture_bmp, bmp_to_png=bmp_to_png,
+                                                connect=lambda timeout: debug_client.Client(f"tcp:127.0.0.1:{sd_port if sd_root else port}", timeout))
+                    client = module.run(ctx, argument)
+                    continue
                 navigation_deadline = time.monotonic() + 1800
                 # Virtual peripherals (emulation only): Wi-Fi station state, settings dump, injected joystick position.
                 # These console commands exist only in the USB-composite build, which QEMU cannot run: record, do not fail.
@@ -569,13 +854,31 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                 # Settings starts without focus, then Choose interface,
                 # Special presses, Bed, Motion, Extrusion and Wi-Fi.
                 for step in range(6):
+                    event("emulated_wifi_focus_phase", focus_step=step + 1, phase="cursor")
                     trace_cursor = trace_next_cursor(client, trace_cursor) if tracing_headers else 0
+                    event("emulated_wifi_focus_phase", focus_step=step + 1, phase="press")
                     client.press_button("boot")
+                    event("emulated_wifi_focus_phase", focus_step=step + 1, phase="wait_for_frame")
                     trace_cursor = wait_after_input(client, trace_cursor, tracing_headers, 3, f"Wi-Fi focus {step + 1}", navigation_deadline)
                     event("emulated_wifi_focus", focus_step=step + 1)
+                event("emulated_wifi_capture", phase="focused settings", status="starting")
                 shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
+                event("emulated_wifi_capture", phase="focused settings", status="complete")
                 trace_cursor = trace_next_cursor(client, trace_cursor) if tracing_headers else 0
-                client.press_button("pwr")
+                event("emulated_wifi_open", status="starting")
+                def wifi_input(command):
+                    event("emulated_wifi_open_command", command=command, status="starting")
+                    reply = client.request(command)
+                    event("emulated_wifi_open_command", command=command, status="complete")
+                    return reply
+                wifi_input("enable 1")
+                try:
+                    wifi_input("input button-down pwr")
+                    time.sleep(0.1)
+                    wifi_input("input button-up pwr")
+                    time.sleep(0.05)
+                finally:
+                    wifi_input("enable 0")
                 trace_cursor = wait_after_input(client, trace_cursor, tracing_headers, 60, "opening Wi-Fi", navigation_deadline)
                 shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
                 wifi_asset_status = client.request("asset-status")
@@ -601,9 +904,32 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                     else:
                         raise RuntimeError("Frozen title trace exceeded bounded drain")
                 shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
+                if sd_root:
+                    # Qualify the authored SD-backed selector separately from
+                    # the eight existing Home/Print/Wi-Fi captures.
+                    selector_deadline = time.monotonic() + 900
+                    if tracing:
+                        client.request("trace navigation")
+                        trace_cursor = trace_next_cursor(client, trace_cursor)
+                    for command in ("enable 1", "input down 250 270", "input up-pointer 250 270", "enable 0"):
+                        client.request(command)
+                    trace_cursor = wait_after_input(client, trace_cursor, tracing, 60, "selector: open settings", selector_deadline)
+                    wait_for_screen_identity(client, "settings", deadline=selector_deadline)
+                    if tracing:
+                        trace_cursor = trace_next_cursor(client, trace_cursor)
+                    for command in ("enable 1", "input down 180 93", "input up-pointer 180 93", "enable 0"):
+                        client.request(command)
+                    trace_cursor = wait_after_input(client, trace_cursor, tracing, 60, "selector: open chooser", selector_deadline)
+                    wait_for_screen_identity(client, "shared-interfaces", deadline=selector_deadline)
+                    require_no_asset_failures(client.request("asset-status"), "interface selector")
+                    selector_shot = debug_client.capture_bmp(client, deadline=selector_deadline)
+                    (out / "emulated-interface-selector.bmp").write_bytes(selector_shot)
+                    bmp_to_png(selector_shot, out / "emulated-interface-selector.png")
+                    event("emulated_interface_selector", screen="shared-interfaces", hardware=False)
             except (OSError, RuntimeError, ValueError) as error:
                 # Never replay a gesture after an unknown input outcome. Partial
                 # screenshots are evidence, not successful navigation coverage.
+                traceback.print_exception(error)
                 failure = f"Emulated navigation capture failed: {error}"
             finally:
                 client.close()
@@ -613,6 +939,9 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
         sd_stop.set()
         if sd_hosts:
             event("emulated_sd_requests", requests=sd_hosts[0].requests)
+            if failure:
+                event("emulated_sd_recent_requests", requests=list(sd_hosts[0].recent_requests))
+                event("emulated_sd_recent_debug", traffic=list(sd_hosts[0].recent_debug))
         try:
             os.killpg(process.pid, signal.SIGTERM)
             process.wait(timeout=10)
@@ -658,6 +987,11 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                 subprocess.run([tool, "-pfiaC", "-e", str(build / "smoothie_control_panel.elf"), *dict.fromkeys(addresses)], env=env)
             print("\n".join(l for l in lines if not l.startswith(("0x", " ", "AR", "A0", "A1")) )[-3000:], flush=True)
         raise RuntimeError(failure)
+    if scenario:
+        (out / "emulated-screenshot.bmp").write_bytes(shots[0])
+        bmp_to_png(shots[0], out / "emulated-screenshot.png")
+        event("emulate_display_complete", screenshots=len(shots), scenario=scenario, hardware=False)
+        return
     if len(shots) != 8:
         raise RuntimeError(f"Expected eight navigation captures, received {len(shots)}")
     # Preserve failed navigation captures for diagnosis; retained images do not imply acceptance.
@@ -716,6 +1050,18 @@ def export_flash_bundle(build, out):
     shutil.copy2(build / "config/sdkconfig.json", out / "sdkconfig.json")
 
 
+def export_diagnostic_image(build, out, image_name):
+    """Export only the application and its configuration for a diagnostic trial."""
+    if image_name != "smoothie_control_panel":
+        raise ValueError("Diagnostic export requires the application image")
+    image = build / (image_name + ".bin")
+    config = build / "config/sdkconfig.json"
+    if not image.is_file() or not config.is_file():
+        raise FileNotFoundError("Diagnostic application image or configuration missing")
+    shutil.copy2(image, out / image.name)
+    shutil.copy2(config, out / "sdkconfig.json")
+
+
 def prepare_sdk(dependencies):
     """Shared pinned source preparation, called only while owning the cache lock."""
     dependencies.mkdir(exist_ok=True)
@@ -749,11 +1095,18 @@ def main():
     parser.add_argument("--debug-usb", action="store_true")
     parser.add_argument("--s3-usb-local-only", action="store_true")
     parser.add_argument("--size-optimized", action="store_true")
+    parser.add_argument("--diagnostic-image-only", action="store_true", help="Export the application and configuration without debug symbols or a flash bundle")
     parser.add_argument("--extra-config", action="append", default=[], help="Diagnostic CONFIG_NAME=VALUE appended to the confirmed-profile defaults")
     parser.add_argument("--emulate-display", action="store_true")
     parser.add_argument("--emulate-internal-content", action="store_true", help="Virtual board with SD unavailable; qualify the linked demo")
+    parser.add_argument("--emulate-sd-import", action="store_true", help="Exercise synthetic serial SD publication and worker stack headroom")
+    parser.add_argument("--emulate-scenario", metavar="PATH[:ARGS]", help="Emulation-only script run after Home instead of the default navigation (e.g. firmware/tools/emulate_scenario_screens.py:measure,persist)")
     parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185","waveshare-c6-touch-amoled-216","elecrow-crowpanel-advance-50","waveshare-349-bar","waveshare-241-amoled"))
     args = parser.parse_args()
+    if args.diagnostic_image_only and (not args.debug_usb or not args.confirmed_board_profile or args.rescue_only or args.sdk_tests_only or args.network_tests_only or args.emulate_display):
+        parser.error("Diagnostic image export requires a confirmed physical application profile and debug USB")
+    if args.emulate_sd_import and (not args.emulate_display or args.emulate_internal_content):
+        parser.error("SD import qualification requires emulation with SD")
     if args.debug_usb and args.target == "esp32c6":
         parser.error("C6 does not support framed USB debug; use its serial console")
     if args.recovery_fixture and not args.rescue_only:
@@ -823,6 +1176,9 @@ def main():
     env["PATH"] = str(build_tools) + os.pathsep + env["PATH"]
     wamr_archive = dependencies / "wamr-2.4.4.tar.gz"
     event("download_wamr", version="2.4.4")
+    if args.emulate_display or args.network_tests_only:
+        reuse_verified_archive(Path("/data/smoothie-control-esp32-validation-deps-20261013/dependencies/wamr-2.4.4.tar.gz"),
+                               wamr_archive, "03ad51037f06235577b765ee042a462326d8919300107af4546719c35525b298")
     download("https://github.com/bytecodealliance/wasm-micro-runtime/archive/refs/tags/WAMR-2.4.4.tar.gz", wamr_archive, "03ad51037f06235577b765ee042a462326d8919300107af4546719c35525b298")
     with tarfile.open(wamr_archive) as bundle:
         bundle.extractall(dependencies, filter="data")
@@ -832,6 +1188,9 @@ def main():
         # QEMU is a shared IDF tool, so install it while the shared tool cache
         # is locked. Its later execution uses only this job's build and cache.
         qemu_deb = dependencies / "libslirp0_4.9.1-1ubuntu1.1_amd64.deb"
+        # archive.ubuntu.com answers 403 from ni-vm (2026-11-20); reuse the verified shared copy first.
+        reuse_verified_archive(Path("/data/smoothie-control-esp32-validation-deps-20261013/dependencies/libslirp0_4.9.1-1ubuntu1.1_amd64.deb"),
+                               qemu_deb, "bfc8e5afed3287ecd28675fd683913e6b3c9d73bd16a63bc8f45cc3b7e6f83fb")
         download("https://archive.ubuntu.com/ubuntu/pool/main/libs/libslirp/libslirp0_4.9.1-1ubuntu1.1_amd64.deb", qemu_deb,
             "bfc8e5afed3287ecd28675fd683913e6b3c9d73bd16a63bc8f45cc3b7e6f83fb")
         qemu_libraries = cache / "qemu-libraries"
@@ -867,13 +1226,16 @@ def main():
                 raise ValueError("Internal-content qualification requires the virtual display")
             run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "SC_TARGET=" + args.target, "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(board_defaults_with_extra(work, args)), "-D", "SC_EMULATED_NO_SD=" + ("ON" if args.emulate_internal_content else "OFF"), "build"], env)
         image_name = "smoothie_control_rescue" if args.rescue_only else "smoothie_control_panel"
-        for name in (image_name+".elf", image_name+".bin", image_name+".map", "project_description.json", "size.json"):
-            artifact = build / name
-            if artifact.exists():
-                exported_name = name.replace("smoothie_control_rescue", "deliberately_faulty_ota_fixture") if args.recovery_fixture else name
-                shutil.copy2(artifact, out / exported_name)
-        if not args.emulate_display and not args.recovery_fixture:  # test fixtures never export a provisioning bundle
-            export_flash_bundle(build, out)
+        if args.diagnostic_image_only:
+            export_diagnostic_image(build, out, image_name)
+        else:
+            for name in (image_name+".elf", image_name+".bin", image_name+".map", "project_description.json", "size.json"):
+                artifact = build / name
+                if artifact.exists():
+                    exported_name = name.replace("smoothie_control_rescue", "deliberately_faulty_ota_fixture") if args.recovery_fixture else name
+                    shutil.copy2(artifact, out / exported_name)
+            if not args.emulate_display and not args.recovery_fixture:  # test fixtures never export a provisioning bundle
+                export_flash_bundle(build, out)
         stack_usage = []
         for stack_file in (build / "esp-idf/main").rglob("*.su"):
             stack_usage.extend(stack_file.read_text().splitlines())
@@ -882,6 +1244,10 @@ def main():
         for stack_file in (build / "esp-idf/sc_platform").rglob("*.su"):
             platform_stack_usage.extend(stack_file.read_text().splitlines())
         (out / "platform-stack-usage.txt").write_text("\n".join(platform_stack_usage) + "\n")
+        core_stack_usage = []
+        for stack_file in (build / "esp-idf/sc_core").rglob("*.su"):
+            core_stack_usage.extend(stack_file.read_text().splitlines())
+        (out / "core-stack-usage.txt").write_text("\n".join(core_stack_usage) + "\n")
         event("target_build_complete", target=args.target, flashed=False)
         if args.rescue_only:
             return
@@ -892,15 +1258,28 @@ def main():
         run_network_tests(python, sdk, env, out, work)
         return
     if args.emulate_display:
-        emulate_display(python, sdk, build, env, out, work, emulated_sd_root, args.emulate_internal_content)
+        emulate_display(python, sdk, build, env, out, work, emulated_sd_root, args.emulate_internal_content, args.emulate_sd_import, args.emulate_scenario)
         # Qualify the renderer and platform cases against this same snapshot.
     event("build_sdk_tests", target="esp32s3")
     test_build = job / "idf-test-build"
     test_project = work / "firmware/tests/idf"
+    font_sources = next(iter(Path("/data").glob("smoothie-control-esp32-validation-deps-*/managed-components-cache/*/lvgl__lvgl_*/src/font")))
+    fixture_fonts = job / "sdk-fixture-fonts"
+    run([sys.executable, str(work / "firmware/tools/generate_sd_fonts.py"),
+         "--lvgl-fonts", str(font_sources), "--symbol-font", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+         "--out", str(fixture_fonts)], env)
+    fixture = test_project / "main/test_font_fixture.hpp"
+    with fixture.open("w") as stream:
+        for size in (12,):
+            data = (fixture_fonts / f"montserrat-{size}.bin").read_bytes()
+            stream.write(f"static const unsigned char font_{size}[] = {{")
+            stream.write(",".join(str(byte) for byte in data))
+            stream.write("};\n")
     run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(test_project), "-B", str(test_build), "build"], env)
     # Retain exact emulator symbols even if a real decoder case panics.
-    for suffix in ("elf","map"):
-        shutil.copy2(test_build/("smoothie_control_platform_tests."+suffix),out/("sdk-tests."+suffix))
+    if not args.diagnostic_image_only:
+        for suffix in ("elf","map"):
+            shutil.copy2(test_build/("smoothie_control_platform_tests."+suffix),out/("sdk-tests."+suffix))
     event("run_sdk_tests_in_qemu", target="esp32s3", hardware=False)
     process = subprocess.Popen([str(python), str(sdk / "tools/idf.py"), "-C", str(test_project), "-B", str(test_build), "qemu"],
         env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True)

@@ -23,14 +23,13 @@ if len(sys.argv) == 3 and sys.argv[2] == "--cleanup":
     raise SystemExit(0)
 if out.exists():
     raise SystemExit("Refuse to overwrite an existing fixture")
-sources = {"demo": root / "demos/3d-printer"}
-sources.update({folder.name: folder for folder in sorted((root / "examples/interface-sets").iterdir()) if (folder / "package.yaml").is_file()})
+sources = stager.interface_sources(root)
 if len(sources) != 12:
     raise SystemExit(f"Expected demo plus eleven authored families, found {len(sources)}")
 for name, source in sources.items():
-    package_id, files, size = stager.stage_package(source, out / "interfaces" / name,
-        shared_source=root / "examples/shared-screens", shared_target=out / "shared")
+    package_id, files, size = stager.stage_package(source, out / "interfaces" / name)
     print(json.dumps({"type": "artifact", "fixture": "actual_first_party_sd", "id": name,
         "package_id": package_id, "files": files, "bytes": size}))
+stager.stage_folder(stager.SHARED_LIBRARY, out / "shared")
 (out / ".host-fixture").write_text("actual-first-party-sd-test\n")
 print(json.dumps({"type": "summary", "fixture": "actual_first_party_sd", "interfaces": len(sources), "fonts": 0, "rendered": False}))

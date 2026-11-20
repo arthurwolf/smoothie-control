@@ -1,5 +1,6 @@
 #pragma once
 #include "base.hpp"
+#include "wifi_preferences.hpp"
 #include <map>
 #include <set>
 namespace smoothie_control::platform {
@@ -32,6 +33,7 @@ public:
     void seed(const std::string& key, const JsonValue& value);
     Status set(const std::string& key, const JsonValue& value, bool& changed);
     JsonValue get(const std::string& key) const;
+    WifiPreferences wifi_preferences() const;
     bool is_explicit(const std::string& key) const;
     std::string serialize() const;
     // Nested object (display.brightness -> {"display":{"brightness":..}}) plus "available".

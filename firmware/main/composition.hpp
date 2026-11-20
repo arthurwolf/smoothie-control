@@ -1,4 +1,5 @@
 #pragma once
+#include "sc_platform/sd_shell.hpp"
 #include <sc_platform/renderer.hpp>
 #include <sc_platform/validation_worker_budget.hpp>
 #include <sc_platform/input.hpp>
@@ -9,21 +10,37 @@
 #include <sc_platform/content_update.hpp>
 #include <sc_platform/firmware_update.hpp>
 #include <sc_platform/update_trust.hpp>
-#include <sc_platform/download.hpp>
 #include <sc_platform/online.hpp>
 #include <sc_platform/settings_store.hpp>
+#include <sc_platform/wifi_startup_retry.hpp>
 #include <sc_platform/gesture_preferences.hpp>
 #include <sc_platform/preference_targets.hpp>
-#include <sc_platform/background_content_work.hpp>
 #include <sc_platform/console_input_origins.hpp>
 #include <sc_platform/debug.hpp>
+#include <sc_platform/import_command_controller.hpp>
+#include <sc_platform/import_transfer_session.hpp>
+#include <sc_platform/sd_font_files.hpp>
 #include <sc_platform/screen_change_trace.hpp>
 #include <sc_platform/theme_read_ledger.hpp>
 #include <sc_platform/interface_trial.hpp>
+#include <sc_platform/interface_catalogue.hpp>
+#include <sc_platform/content_files.hpp>
 #include <smoothie_control/core.hpp>
 #include <smoothie_control/machine.hpp>
 #include <smoothie_control/plugins.hpp>
+// Formerly reached through background_content_work.hpp (removed in plan Task 1.11).
+#include <sc_platform/storage.hpp>
+#include <algorithm>
+#include <atomic>
+#include <deque>
+#include <functional>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <optional>
 #include <set>
+#include <variant>
+#include <vector>
 #include <type_traits>
 namespace smoothie_control::platform {
 struct AdminResult {RequestKey key;std::string operation;Result<JsonValue> result;};
@@ -34,19 +51,24 @@ class Application {
     struct AdminFinished {AdminSink sink;AdminResult result;};
     struct PluginAssetReady {PluginAssetCompletion completion;};
     struct AssetReady {AssetReference reference;std::string digest;Bytes bytes;Status status;uint64_t frame_revision;};
-    struct ImportFinished {RequestKey key;Result<PackageBegin> result;AdminSink sink;};
-    struct RecoveryListReady {Status status;std::vector<Selection> records;std::vector<InterfaceInfo> interfaces{};};
-    struct RecoveryReady {RequestKey key;Selection record;Result<PackageManifest> manifest;Bytes bytes;bool cached=false;};
-    struct ActivationReady {ActivationCompleted completed;Status status;ThemeTokens theme;std::string entry_screen_id{};};
-    struct ScreenEditReady {CoreScreenEditCompleted completed;std::optional<PackageManifest> manifest;};
-    using Event=std::variant<EditorInput,CoreEvent,MachineEvent,PluginEvent,PackageEvent,PluginAssetReady,AssetReady,ImportFinished,AdminFinished,RecoveryListReady,RecoveryReady,ActivationReady,ScreenEditReady>;
-    using Effect=std::variant<CoreEffect,MachineEffect,PluginEffect,PackageEffect>;
-    enum class Service {core,machine,plugin,package};
+    // Boot: the folder catalogue, the stored choice and the candidates to try (plan §3.2).
+    struct CatalogueReady {Status status;std::vector<InterfaceEntry> entries;std::vector<std::string> candidates;bool pending_switch=false;std::string previous;};
+    /** The interface folders after an upload published one (the chooser and settings list them). */
+    struct InterfacesRescanned {std::vector<InterfaceEntry> entries;};
+    // One candidate read and prepared on the storage worker: metadata, resolved theme, entry screen id.
+    struct InterfaceLoaded {std::string interface_id;Status status;PackageMetadata metadata;ThemeTokens theme;std::string entry_screen_id;};
+    struct ScreenEditReady {CoreScreenEditCompleted completed;};
+    using Event=std::variant<EditorInput,CoreEvent,MachineEvent,PluginEvent,PluginAssetReady,AssetReady,AdminFinished,CatalogueReady,InterfacesRescanned,InterfaceLoaded,ScreenEditReady>;
+    using Effect=std::variant<CoreEffect,MachineEffect,PluginEffect>;
+    enum class Service {core,machine,plugin};
     struct Link {Service parent;RequestKey parent_key,child_key;Origin origin;HostGrantRef grant;bool retired=false;};
     struct PluginRecord {std::string revision,plugin_id;uint32_t session=0;bool loaded=false,retired=false;std::optional<CorePluginRequest> pending_start;};
     struct DialogLink {RequestKey child_key;std::optional<RequestKey> modal_key;std::string dialog_id;};
-    Board board_;Diagnostics diagnostics_;RevisionStore store_;Settings settings_;
+    Board board_;Diagnostics diagnostics_;Volume store_;Settings settings_;
+    // Reads (and later writes) of the SD and interface-flash roots by plain path; created before mount.
+    std::unique_ptr<ContentFiles> files_;
     Executor storage_worker_,transport_worker_,audio_worker_,plugin_worker_,update_worker_;
+    bool web_console_up_=false;uint64_t web_console_checked_ms_=0;
     Network network_;AssetCache assets_;Renderer renderer_;Power power_;Inputs inputs_;Audio audio_;FirmwareUpdate firmware_;
     std::unique_ptr<SignedFirmwareTrust> firmware_trust_;
     Authorization authorization_;HostConfiguration configuration_;bool configuration_valid_=false;
@@ -54,22 +76,40 @@ class Application {
     // config.yaml settings, Wi-Fi/network worker and the internet/live-data services (host_services.cpp).
     SettingsStore host_settings_;Executor network_worker_;std::unique_ptr<OnlineServices> online_;
     bool settings_available_=false,settings_dirty_=false,settings_publish_pending_=false,network_publish_pending_=true,live_publish_pending_=true;
-    std::atomic<bool> scan_after_start_{false};uint64_t wifi_apply_due_=0,settings_retry_at_=0,last_host_services_=0;
-    std::atomic<bool> settings_persisting_{false},wifi_job_busy_{false},settings_changed_externally_{false};
-    std::atomic<int> settings_persist_result_{0};
+    bool wifi_preferences_dirty_=false,wifi_preferences_writable_=true,wifi_paused_=false;
+    std::string wifi_preferences_error_;
+    WifiStartupRetry wifi_startup_;
+    struct WifiCompletion { WifiStartupRetry::Attempt attempt; WifiStartupRetry::Result result; std::string error; };
+    std::mutex wifi_completion_mutex_;std::optional<WifiCompletion> wifi_completion_;
+    std::string wifi_apply_error_;
+    uint64_t settings_retry_at_=0,last_host_services_=0;
+    uint64_t wifi_preferences_retry_at_=0,wifi_preferences_debounce_until_=0;
+    std::atomic<bool> settings_persisting_{false},wifi_preferences_persisting_{false},settings_changed_externally_{false};
+    std::atomic<int> settings_persist_result_{0},wifi_preferences_result_{0};
     BoundedQueue<Event> incoming_;std::deque<Event> events_;std::deque<Effect> effects_;size_t effect_payload_bytes_=0;
     struct StorageWork {std::shared_ptr<Operation> operation;std::function<void()> call,allocation_failure;};
     std::deque<StorageWork> pending_storage_;
+#if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
+    std::unique_ptr<ImportCommandController> sd_import_controller_;
+    std::unique_ptr<SdShell> sd_shell_;
+    std::unique_ptr<SdFontFileStore> sd_import_fonts_;
+    std::unique_ptr<ImportTransferWorker> sd_import_worker_;
+    RequestKey sd_import_key_{};
+    uint64_t sd_import_transfer_=0;
+    bool submit_sd_import(const ImportWireRequest&);
+    void complete_sd_import(RequestKey, const AdminSink&, const Status&);
+#endif
     RuntimeConfig runtime_configuration_;
     InterfaceRuntimeContext runtime_context_;
-    struct InterfaceTrial {RequestKey key;Selection selection;std::unique_ptr<Runtime> previous;ThemeTokens previous_theme;std::string previous_revision;std::optional<RenderFrame> frame;std::string entry_screen_id;std::set<std::string> pending_assets;std::vector<std::shared_ptr<AssetCache::Entry>> prepared_assets;std::shared_ptr<InterfaceTrialCoordinator> coordinator;uint64_t deadline=0;};
-    std::optional<InterfaceTrial> interface_trial_;
-    void interface_trial_begin();
-    void interface_trial_saved(AdminResult);
-    void interface_trial_fail(ScError);
-    void interface_trial_complete(Result<JsonValue>);
+    InterfaceBootTrial boot_trial_;
+    std::vector<std::string> boot_candidates_;
+    bool boot_pending_switch_=false;
+    std::string boot_previous_;
+    void start_next_interface();
+    void interface_loaded(InterfaceLoaded);
+    void boot_attempt_ended(InterfaceBootTrial::Attempt,std::optional<ScError>);
     std::unique_ptr<Runtime> runtime_;std::unique_ptr<MachineService> machine_;
-    std::unique_ptr<PluginService> plugins_;std::unique_ptr<PackageCoordinator> packages_;
+    std::unique_ptr<PluginService> plugins_;
     std::unique_ptr<Transport> transport_;
     std::shared_ptr<PluginEngine> engine_;
     std::unique_ptr<uint8_t,DmaDelete> engine_arena_;
@@ -81,22 +121,17 @@ class Application {
     std::vector<RetiredOutcome> retired_outcomes_;
     std::map<uint32_t,PluginRecord> plugin_scopes_;
     std::map<std::string,PluginRecord> plugin_records_;
-    std::map<RequestKey,std::string> candidates_;
-    std::map<RequestKey,uint64_t> candidate_deadlines_;
-    std::map<RequestKey,std::shared_ptr<Operation>> publications_;
-    std::optional<RequestKey> committed_publication_,uncertain_publication_;
-    uint64_t package_timeout_ms_=30000;
     std::set<RequestKey> pending_admin_operations_;
-    std::map<RequestKey,Selection> recovering_;
-    std::map<std::string,PackageManifest> manifests_;
+    // Folder and builtin interfaces: package.yaml metadata by interface_id ("sd:cnc", "builtin:demo").
+    std::map<std::string,PackageMetadata> metadata_;
     std::map<RequestKey,DialogLink> plugin_dialogs_;
-    std::map<RequestKey,Service> sounds_;std::map<RequestKey,AdminSink> admin_activations_,admin_core_;
-    std::map<std::string,size_t> revision_pins_;
+    std::map<RequestKey,Service> sounds_;std::map<RequestKey,AdminSink> admin_core_;
     std::set<std::string> failed_assets_;
-    std::vector<Selection> recovery_candidates_;
-    std::vector<InterfaceInfo> interface_catalogue_;
-    std::optional<RequestKey> recovery_key_,firmware_owner_,platform_dialog_key_;
-    std::unique_ptr<ContentImport> importer_;
+    std::vector<InterfaceEntry> interfaces_;  // every scanned folder, invalid ones with their error
+    std::optional<Status> recovery_catalogue_warning_;
+    void present_recovery_catalogue_warning();
+    std::optional<RequestKey> firmware_owner_,platform_dialog_key_;
+    std::unique_ptr<FolderImport> folder_import_;
     struct PendingSettings {RequestKey key;Bytes bytes;AdminSink sink;uint64_t due;};
     std::optional<PendingSettings> pending_settings_;
     uint32_t next_request_=1;static constexpr uint32_t host_session_=0x7ffffffe;
@@ -127,6 +162,7 @@ class Application {
     PreferenceTargetCatalogue preference_targets_;
     std::string preference_targets_revision_,preference_targets_status_="Open an editor to load destinations";
     size_t preference_targets_index_=0;
+    std::optional<std::vector<std::string>> preference_target_paths_;  // YAML documents of the interface
     bool preference_targets_busy_=false,preference_targets_complete_=false;
     RuntimeSnapshot last_snapshot_;ThemeTokens base_theme_;std::string active_theme_id_;Viewport active_viewport_;
     std::optional<RenderFrame> pending_frame_;
@@ -177,9 +213,14 @@ class Application {
     bool publish_root(const char* root,JsonValue value,std::vector<SettingRejection> rejected={});
     void host_services_turn(uint64_t now);
     void persist_settings();
+    // Firmware staged from the SD card over the debug console (sd_firmware.cpp).
+    std::string sd_ota_command(const std::vector<std::string> &args);
+    void sd_ota_status(const std::string &text);
+    std::mutex sd_ota_mutex_;std::string sd_ota_status_="idle";std::atomic<bool> sd_ota_running_{false};std::unique_ptr<FirmwareTrust> sd_ota_trust_;
+    void persist_wifi_preferences();
     void apply_wifi();
     void dispatch_core(CoreEvent,bool from_editor=false,std::optional<U32> screen={},std::optional<U32> plugin={});
-    void route(CoreEffect);void route(MachineEffect);void route(PluginEffect);void route(PackageEffect);
+    void route(CoreEffect);void route(MachineEffect);void route(PluginEffect);
     void machine_request(Service,RequestKey,const MachineIntent&,std::optional<uint32_t> plugin_session={},const Origin* source_origin=nullptr);
     void machine_done(const MachineRequestCompleted&);
     void host_response(RequestKey,Result<JsonValue>,std::optional<DeliveryState> state={});
@@ -187,49 +228,39 @@ class Application {
     void plugin_completed(const RequestCompleted&);
     void read_plugin(const ReadPluginAsset&);
     bool trusted_plugin(const std::string& package,const std::string& plugin,const std::string& digest)const;
-    std::optional<FileRecord> file_record(const AssetReference&)const;
+    // Reads of interface files by plain path (plan Task 1.5). prepare_read runs on the scheduler and
+    // refuses invalid paths; read_interface runs on a worker and fills document, bytes and sha256.
+    struct InterfaceRead {std::string interface_id,path;};
+    std::optional<InterfaceRead> prepare_read(const std::string& interface_id,const std::string& path,ScError& refused)const;
+    Status read_interface(const InterfaceRead&,size_t limit,FileInfo& out,const Operation* operation);
+    Audio::Reader sound_reader(const AssetReference&)const;
     void frame(RenderFrame);
     void inspect_asset(AssetReference,uint64_t);
-    void recover_next();
     void begin_recovery(bool retry_storage_mount=false);
     void recovery_shell(const std::string&);
     void interface_chooser(size_t index=0,const std::string& message="");
     Status select_interface_owned(RequestKey,const std::string&,bool authorized,AdminSink,bool internal);
     bool interface_chooser_visible_=false;
     std::optional<std::string> interface_entry_screen_;
-    std::set<RequestKey> interface_selections_;
-    void adoption_ready(ActivationReady);
-    Result<ThemeTokens> package_theme(const std::string&,const PackageManifest&,const std::shared_ptr<Operation>&);
-    void activated(const ActivationCompleted&);
+    // Resolves a theme ancestry by path within the interface.
+    Result<ThemeTokens> package_theme(const std::string& interface_id,const std::optional<std::string>& theme,
+                                      const std::shared_ptr<Operation>&);
     void synchronize_lifetimes();
     uint64_t core_tick_due_at() const;
     void cancel(RequestKey);
     void start_pump();
     bool storage_work(std::shared_ptr<Operation>,std::function<void()>,std::function<void()> allocation_failure={});
     void admit_storage();
+    void complete_admin_work(RequestKey,const std::string&,const AdminSink&,const Status&,const std::shared_ptr<Operation>&);
     Status admin_work(RequestKey,std::string,AdminSink,std::function<Status(const std::shared_ptr<Operation>&)>);
     Status reserve_admin(RequestKey);
-    // ---- Idle-time content work (content_background.cpp) ----
-    // Prefetching of the screens the visible screen can open, background validation of a recovered package, the
-    // rule for which loaded documents are decoded as themes, and the per-screen-change latency trace.
+    // ---- Content-read bookkeeping (content_background.cpp) ----
+    // The rule for which loaded documents are decoded as themes and the per-screen-change latency trace.
     ThemeReadLedger theme_reads_;
     ReadDurations read_durations_;
     ConsoleInputOrigins input_origins_;
     ScreenChangeTrace screen_trace_{[](const char* stage,uint64_t duration_us,uint64_t request_id){debug_record(stage,duration_us,request_id);}};
-    std::unique_ptr<BackgroundContentWork> background_;
-    bool input_admitted_this_turn_=false;
-    ValidationWorkerGuard validation_worker_guard_;
-    std::string deferred_builtin_digest_;
-    Status start_background_content(const PackageConfig&);
-    void note_input_activity(bool admitted);
     void run_background_work();
-    bool defer_recovered_validation(RequestKey,const Selection&,const Bytes& manifest_bytes);
-    ActivationPlan recovered_plan(const Selection&)const;
-    bool validation_pending(const std::string& revision)const;
-    void finish_deferred_validation(const ValidationConclusion&);
-    void remember_demo_validation(const Selection&);
-    bool reject_failed_revision_read(const ReadContent&);
-    bool serve_prefetched_read(const ReadContent&,const FileRecord&);
     /** Tags the content reads among `effects` as caused by console input `input_request_id` (see screen_change_trace.hpp). */
     void attribute_reads_to_input(const std::vector<CoreEffect>& effects, uint64_t input_request_id);
     void note_read_requested(const ReadContent&);
@@ -244,10 +275,6 @@ public:
     void wait_for_work();
     void shutdown();
     // Host administration API, never reachable from guest ABI or screen actions.
-    Status begin_content_import(RequestKey,std::string revision,uint64_t bytes,std::string source,bool authorized,AdminSink);
-    Status import_chunk(RequestKey,const ContentPath&,uint64_t,Bytes,bool last,AdminSink);
-    Status finish_content_import(RequestKey,AdminSink);
-    Status download_content(ContentDownload,AdminSink);
     Status select_interface(RequestKey,const std::string& family,bool authorized,AdminSink);
     Status save_configuration(RequestKey,Bytes,bool authorized,AdminSink);
     Status provision_network(RequestKey,std::string ssid,std::string password,bool authorized,AdminSink);
@@ -256,12 +283,11 @@ public:
     Status finish_firmware_import(RequestKey,AdminSink);
     Status activate_firmware(RequestKey,bool authorized,AdminSink);
     Status abort_firmware_import(RequestKey control,RequestKey transaction,AdminSink);
-    Status navigate(ContentPath,AdminSink);
+    Status navigate(smoothie_control::ContentPath,AdminSink);
     // Administration calls and result draining belong to the app_main scheduler
     // task. Callers on other tasks must enqueue their own host command first.
     Result<RetiredMachineOutcomes> take_retired_machine_outcomes();
     Result<JsonValue> resource_snapshot();
-    Status abort_content_import(RequestKey control,RequestKey transaction,AdminSink);
     Status safe_reboot_decision(bool authorized);
     Status deep_sleep_decision(bool authorized);
     bool shutdown_requested()const{return stopping_;}

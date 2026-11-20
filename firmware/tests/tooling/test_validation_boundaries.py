@@ -79,6 +79,21 @@ class ValidationBoundaries(unittest.TestCase):
         with self.assertRaises(ValueError):
             module.board_defaults(work, "unsupported-test-only-board")
 
+    def test_diagnostic_overrides_take_precedence_over_latency_defaults(self):
+        from types import SimpleNamespace
+        spec = importlib.util.spec_from_file_location("target_job", TOOLS / "target_job.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        work = self.task / "diagnostic-build"
+        (work / "firmware").mkdir(parents=True)
+        latency = work / "firmware/sdkconfig.latency.defaults"
+        latency.write_text("CONFIG_LOG_DEFAULT_LEVEL_WARN=y\n")
+        args = SimpleNamespace(confirmed_board_profile="waveshare-original-touch-185", debug_usb=True,
+                               size_optimized=False, emulate_display=False, s3_usb_local_only=True,
+                               extra_config=["CONFIG_LOG_DEFAULT_LEVEL_WARN=n", "CONFIG_LOG_DEFAULT_LEVEL_NONE=y"])
+        module.board_defaults_with_extra(work, args)
+        self.assertTrue(latency.read_text().endswith("CONFIG_LOG_DEFAULT_LEVEL_WARN=n\nCONFIG_LOG_DEFAULT_LEVEL_NONE=y\n"))
+
     def test_square_target_rejects_unsupported_framed_usb_debug(self):
         for tool, args in (("remote_validate.py", ["target", "--task-dir", str(self.task / "missing")]),
                            ("target_job.py", [])):

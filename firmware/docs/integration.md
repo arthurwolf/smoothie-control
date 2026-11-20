@@ -20,15 +20,12 @@ Configuration saves are debounced600 ms, validated before admission, committed a
 
 Firmware defaults select unconfigured hardware; machine transports, firmware reception and firmware activation compile gates are off. The original-touch profile also needs independent purchased-SKU/wiring confirmation. Host authorization is separate from authored content and plugin permissions. Grants bind the exact live origin, intent and complete request key, expire after30 s and are revoked on screen/session/plugin retirement and shutdown. Task05 still applies final machine policy.
 
-## Idle-time content work (screen-change latency)
+## Screen-change content work
 
-Opening a screen used to cost a storage read, a full decode of the screen document, and a theme decode of the same bytes, and boot validated every member of the recovered package before showing anything. The device now does that work while nobody is using it. The policy lives in pure headers under `components/sc_platform/include/sc_platform/` that the host suite runs; `main/content_background.cpp` only connects them to `Application`.
+Opening a screen costs a storage read, a full decode of the screen document, and a theme decode of the same bytes. Earlier firmware hid part of that cost with background prefetch, a RAM byte cache, deferred package validation and a persistent SD screen cache. All four were removed with the revision store (compiled-screens plan, Task 1.11): there is no background storage work, and screen-open latency is currently worse than it was; compiled packs (plan Phase 4) are the replacement. The headers `content_prefetcher.hpp`, `content_bytes_cache.hpp` and the `screen_cache_*.hpp` family are still in the tree but unused until plan Task 4.7 deletes them. Their Kconfig options (`SC_PREFETCH_*`, `SC_VALIDATION_QUIET_MS`, `SC_DEFERRED_PACKAGE_VALIDATION`) have no effect. The policy that remains lives in pure headers under `components/sc_platform/include/sc_platform/` that the host suite runs; `main/content_background.cpp` only connects them to `Application`.
 
 | Unit | Responsibility |
 |---|---|
-| `background_content_work.hpp` | Owns the single outstanding background storage read (prefetch or validation member). A user read, or input, cancels it. The storage worker only reads and compares digests, then posts a sequence-numbered report to a 4-slot mailbox that the scheduler drains; a report of a cancelled read is dropped. |
-| `content_prefetcher.hpp` | After 250 ms without input or screen change (`SC_PREFETCH_QUIET_MS`) and with the scheduler and storage queue idle, reads the screens the visible screen can open (depth 1; `SC_PREFETCH_DEPTH` 2 adds their targets), verifies each against the manifest and keeps it in a byte-budgeted LRU cache (`content_bytes_cache.hpp`, `SC_PREFETCH_CACHE_BYTES`, default 512 KiB in PSRAM, 0 disables). Missing targets are remembered and not retried. With `SC_PREFETCH_DECODE_AHEAD` it also decodes one cached screen per idle turn into the core definition cache (`ScreenPreparation::prepare_screen`), at most `SC_PREFETCH_DECODE_MAX_BYTES` (128 KiB) each. |
-| `deferred_package_validation.hpp` | Validates a recovered package one member per idle turn (`SC_VALIDATION_QUIET_MS` 1000 ms between steps, input aborts the step). Until it concludes, content reads of the revision proceed; once it fails, every content read of that revision fails with the coordinator's error code. |
 | `theme_read_ledger.hpp` | Records the content reads that a screen load requested; only those can be themes, so every other loaded document skips `decode_theme`. |
 | `screen_change_trace.hpp` | Debug marks `nav_storage_read`, `nav_activate`, `nav_present`, `nav_lcd` keyed by the navigate request id. |
 | `console_input_origins.hpp` | Pairs each console-injected platform input with its console request id so a screen change can name the input that caused it. |
@@ -37,12 +34,9 @@ Linking a button press to the screen change it triggers: for a console `input`, 
 
 Rules that hold on the device:
 
-- A prefetched document is served only after its stored length and SHA-256 are compared with the manifest record again (no rehash: the bytes are immutable in RAM). A mismatch is a miss and the normal read path runs.
-- Boot still decodes the manifest, checks capabilities and compares the on-storage inventory with it. Deferred validation moves only the per-member decode and cross-reference checks (`references()`) out of boot. Digests are verified on every read either way, and imports are fully validated before publication. `SC_DEFERRED_PACKAGE_VALIDATION=n` restores validation before activation.
-- The built-in demo receipt (`demo_validated`) is written only after deferred validation passes, never before.
-- The prefetch cache is RAM only. SD may be absent or read-only, FAT writes cost time and wear, and a decode is cheaper than an SD round trip, so a temporary SD file was not added.
-- Limits: a screen decode (80-100 KB) and each validated member block the scheduler for their duration, once per idle turn; a transient storage error during deferred validation becomes a failed verdict for that revision until the next boot; screens that declare `theme:` end their `nav_*` trace at `nav_activate`.
-- Scene-lane hook: `BackgroundContentEnvironment::on_screen_prepared(path)` is called on the scheduler after each ahead-of-time decode; `Application::start_background_content` uses it to call `Runtime::prepare_scene`, which lays out the decoded screen in the same idle turn so that opening it adopts that layout instead of running the layout pass.
+- Every screen is decoded and validated when it is opened; there is no manifest, so no per-file digest is compared on read.
+- The built-in demo (`builtin:demo`) is read from the embedded image by `storage/builtin_content.cpp`, which checks the path rule, exact case, size limit, cancellation, decompression and the embedded SHA-256.
+- Screens that declare `theme:` end their `nav_*` trace at `nav_activate`.
 
 ## Resource ledger
 
@@ -59,7 +53,7 @@ Rules that hold on the device:
 | Machine |16 queued requests,64 terminal/effect capacity;32 live/retired outcome correlations; transport default64 KiB body and4 KiB receive work |
 | Plugins | WAMR arena512 KiB PSRAM; portable defaults module512 KiB/pages32/stack32 KiB/calls8/event64 KiB/queue32/handles128/assets1024/scene256/timeout1000 ms; arena can reject a nominally allowed module |
 | Assets | default1 MiB encoded+decoded cache,64 entries,PNG/baseline JPEG,dimensions<=2048; frames pin referenced entries; no SVG/scripts/external resource loader |
-| Persistent revisions | at most32 distinct live pins; old core/guest revisions stay pinned through engine retirement; no automatic deletion |
+| Interface folders | at most 64 interface folders per root, directory scan bounded to 256 entries; no revision pins; nothing is deleted automatically |
 | Diagnostics |64 RAM entries, bounded code/detail, no high-rate flash log or credentials/payload export |
 | Audio | one voice,tones<=3 s,PCM16 WAV<=10 s,8–48 kHz; verified inventory and bounded buffers |
 
@@ -71,11 +65,11 @@ Fixed mailbox/worker slots allocate internal storage at startup. Physical alloca
 
 ## Lifecycle and recovery
 
-Storage never formats or deletes user data. New revisions are exclusive staging directories. File offsets/totals are enforced; manifest inventory must match imported/recovered files exactly. The canonical coordinator validates declared files and produces the plan; storage publishes a two-record generation/checksum selection with fsync/readback. FAT power-loss atomicity is not claimed. Boot tries newest complete valid selection then previous; corruption, missing media or incomplete stages retain evidence and the SD-independent recovery shell. Import provenance is stored outside package inventory, with credential-free source identity, manifest digest and checksum.
+Storage never formats or deletes user data. Content is plain folders under `data/screens/src/<folder>/`; there are no revisions, staging directories, manifest inventories or selection records. Every write under `/sd` and `/flash` goes through `ContentFiles` (`content_files.hpp`: atomic writes and write sessions with temp files, rename, remove, change events carrying the writer's origin), and `firmware/tools/check_sd_writes.py` fails the host run for any other writer. A serial or web upload (`FolderImport`) writes `data/screens/src/.incoming-<folder>/` and replaces the folder whole only after `package.yaml` and `interface.yaml` decode and the interface id equals the folder name; a failed upload leaves the existing folder untouched. FAT power-loss atomicity is not claimed. The chosen interface is the NVS key `interface` (`v2:<id>`). Boot tries the stored interface, other valid SD folders, flash folders, then the embedded demo; missing media or invalid folders leave the SD-independent recovery shell available.
 
 Firmware reception writes the inactive OTA slot only. Count/hash/IDF image metadata and configured publisher signature/board/settings/content compatibility must all pass. A detached signature covers the exact transcript documented in `update/trust.cpp`; no production key is generated. Activation re-hashes actual flash bytes and separately selects boot partition; safe reboot is a separately authorized drained-lifecycle decision, not an esp_restart call. Pending-verify boots restrict machine grants until configuration, scheduler, storage/display/services and readable recovery records are established. Last-invalid image metadata is recorded without reinstall loops; no eFuse/secure-boot/anti-rollback setting is changed.
 
-Shutdown revokes grants, cancels pending work, dispatches/drains four service shutdown routes, joins owned workers, retires guest engine, disposes services before ports, closes transport/audio/input/power/display, releases revision pins, unmounts SD, unregisters network callbacks and frees board buses. DMA remains owned through completion; guest memory remains owned until engine disposal. Sleep lacks a qualified wake source and is narrowly denied. Dimming consumes wake input and resets held-input baselines; it makes no assertion about machine state.
+Shutdown revokes grants, cancels pending work, dispatches/drains four service shutdown routes, joins owned workers, retires guest engine, disposes services before ports, closes transport/audio/input/power/display, unmounts SD, unregisters network callbacks and frees board buses. DMA remains owned through completion; guest memory remains owned until engine disposal. Sleep lacks a qualified wake source and is narrowly denied. Dimming consumes wake input and resets held-input baselines; it makes no assertion about machine state.
 
 ## Completion and cancellation boundaries
 
@@ -83,7 +77,7 @@ Native editor-generated focus/text/activate events use an internal typed, screen
 
 Host administration returns structured results. Late machine-outcome export copies before clearing its journal. Abort methods take both a distinct control request key and the original content/firmware transaction key; reuse of any live key is rejected before side effects. Request correlation belongs to the root tables; grants bind authority to the live origin and exact intent, rather than claiming AuthorizationPort accepts a request key.
 
-Content publication races cancellation through an atomic commit boundary. Before that boundary, cancellation and deadline expiry prevent durable selection changes. After it, a timeout/abort cannot manufacture cancellation; the publication result must settle. An uncertain readback remains explicitly unknown. A durable selection followed by failed runtime adoption is reported separately from an uncommitted import. Shutdown waits for publication custody and rejects unsent machine transport effects before joining workers. Driver deletion errors retain parent resources, and NVS/OTA/hash/trust owners explicitly close after worker retirement.
+A folder upload races cancellation: before the final rename, cancellation and deadline expiry leave the existing folder in place; after it, a timeout or abort cannot undo the replacement, and the result must settle. Shutdown waits for an open write session and rejects unsent machine transport effects before joining workers. Driver deletion errors retain parent resources, and NVS/OTA/hash/trust owners explicitly close after worker retirement.
 
 ### Remote button control over USB
 

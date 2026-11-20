@@ -1,0 +1,83 @@
+#include "sc_platform/sd_font_import.hpp"
+#include "sc_platform/sd_font_transfer.hpp"
+#include <cassert>
+#include <string>
+#include <vector>
+using namespace smoothie_control::platform;
+
+struct MemoryFontStore final : FontImportStore {
+    uint64_t generation=7;
+    unsigned creates=0, writes=0, publications=0;
+    bool fail_write=false, fail_publish=false;
+    std::vector<uint8_t> staged;
+    Status create(const FontImportDescriptor&,uint64_t& out) override { ++creates; out=generation; return {}; }
+    Status append(const FontImportDescriptor&,uint64_t expected,uint64_t offset,const uint8_t* data,size_t count) override {
+        ++writes;
+        if (expected!=generation || fail_write) return {"storage_io_error","injected failure"};
+        assert(offset==staged.size()); staged.insert(staged.end(),data,data+count); return {};
+    }
+    Status publish(const FontImportDescriptor&,uint64_t expected,const Cancelled& cancelled) override {
+        if (cancelled && cancelled()) return {"cancelled","injected cancellation"};
+        ++publications;
+        return expected==generation && !fail_publish ? Status{} : Status{"storage_unavailable","publication failed"};
+    }
+};
+int main() {
+    MemoryFontStore store;
+    FontImportSession session(store);
+    const std::string digest(64,'a'), name(32,'b');
+    const uint8_t bytes[48]={1,2,3};
+    assert(!session.begin(13,48,digest,name).ok() && store.creates==0);
+    assert(!session.begin(12,48,std::string(64,'z'),name).ok() && store.creates==0);
+    assert(!session.begin(12,47,digest,name).ok() && store.creates==0);
+    assert(!session.begin(12,262145,digest,name).ok() && store.creates==0);
+    assert(!session.begin(12,48,digest,"not-a-fresh-name").ok() && store.creates==0);
+    assert(session.begin(12,48,digest,name).ok());
+    assert(!session.begin(12,48,digest,name).ok());
+    assert(!session.append(1,bytes,1).ok() && store.writes==0);
+    assert(!session.append(0,bytes,73).ok() && store.writes==0);
+    assert(!session.append(0,nullptr,1).ok() && store.writes==0);
+    assert(session.append(0,bytes,2).ok());
+    assert(!session.publish().ok() && store.publications==0);
+    assert(session.append(2,bytes+2,46).ok());
+    assert(!session.publish([] { return true; }).ok() && store.publications==0);
+    assert(session.publish().ok() && store.publications==1);
+    assert(!session.publish().ok());
+
+    store.staged.clear();
+    assert(session.begin(14,48,digest,std::string(32,'c')).ok());
+    ++store.generation;
+    assert(!session.append(0,bytes,48).ok());
+    assert(!session.append(0,bytes,48).ok());
+    assert(!session.publish().ok() && store.publications==1);
+    session.abort();
+    assert(session.begin(16,48,digest,std::string(32,'d')).ok());
+    store.fail_write=true;
+    assert(!session.append(0,bytes,48).ok());
+    store.fail_write=false;
+    assert(!session.append(0,bytes,48).ok());
+    session.abort();
+    store.staged.clear();
+    assert(session.begin(18,48,digest,std::string(32,'e')).ok());
+    assert(session.append(0,bytes,48).ok());
+    store.fail_publish=true;
+    assert(!session.publish().ok());
+    store.fail_publish=false;
+    assert(!session.publish().ok());
+    assert(store.publications==2);
+    session.abort();
+
+    store.staged.clear();
+    FontTransferSession transfer(store);
+    ImportWireRequest request;
+    request.operation="font-begin";
+    request.font={12,48,digest,std::string(32,'f')};
+    assert(transfer.apply(request).ok());
+    request={}; request.operation="chunk"; request.payload="package-data";
+    assert(!transfer.apply(request).ok());
+    request={}; request.operation="font-chunk"; request.payload=std::string(48,'x');
+    assert(transfer.apply(request).ok());
+    request={}; request.operation="publish";
+    assert(!transfer.apply(request,[] { return true; }).ok());
+    assert(transfer.apply(request).ok());
+}

@@ -1,7 +1,9 @@
 #include "sc_platform/bulk_memory.hpp"
 #include "sc_platform/sd_fonts.hpp"
+#include "sc_platform/sd_font_validation.hpp"
 #include "sc_platform/debug.hpp"
 #include "symbol_fonts.generated.hpp"
+#include "sd_font_decoder.hpp"
 #include <atomic>
 #include <cmath>
 #include <cstdio>
@@ -19,6 +21,8 @@ constexpr int kSizes[] = {12, 14, 16, 18, 20, 22, 24, 28, 32};
 constexpr size_t kMaximumFontBytes = 256 * 1024;
 std::mutex guard;
 std::atomic<bool> ready{false};
+// Written once before the release of ready; never changed while faces exist.
+uint64_t loaded_generation = 0;
 const lv_font_t *faces[sizeof(kSizes) / sizeof(kSizes[0])]{};
 
 struct CompiledFace {
@@ -89,16 +93,6 @@ const CompiledFace *compiled_face(double size) {
     return best;
 }
 
-bool complete_compiled_set() {
-#if LV_FONT_MONTSERRAT_12 && LV_FONT_MONTSERRAT_14 && LV_FONT_MONTSERRAT_16 && \
-    LV_FONT_MONTSERRAT_18 && LV_FONT_MONTSERRAT_20 && LV_FONT_MONTSERRAT_22 && \
-    LV_FONT_MONTSERRAT_24 && LV_FONT_MONTSERRAT_28 && LV_FONT_MONTSERRAT_32
-    return true;
-#else
-    return false;
-#endif
-}
-
 struct Buffer {
     void *data = nullptr;
     ~Buffer() { if (data) heap_caps_free(data); }
@@ -107,19 +101,15 @@ struct Buffer {
 
 const lv_font_t *fallback() { return &compiled_face(14)->font; }
 bool loaded() { return ready.load(std::memory_order_acquire); }
+bool loaded_for(uint64_t generation) { return loaded() && loaded_generation == generation; }
 
-Status load(const char *root) {
+Status load(const char *root, uint64_t generation) {
     std::lock_guard<std::mutex> lock(guard);
     if (ready.load(std::memory_order_relaxed))
-        return {};
-    if (complete_compiled_set()) {
-        for (size_t index = 0; index < sizeof(kSizes) / sizeof(kSizes[0]); ++index)
-            faces[index] = &compiled_face(kSizes[index])->font;
-        ready.store(true, std::memory_order_release);
-        return {};
-    }
-    lv_font_t *staged[sizeof(kSizes) / sizeof(kSizes[0])]{};
-    auto discard = [&] { for (auto *font : staged) if (font) lv_binfont_destroy(font); };
+        return loaded_generation == generation ? Status{} : Status::failure(
+            "font_restart_required", "SD mount changed after fonts were loaded; restart the application");
+    DecodedFace *staged[sizeof(kSizes) / sizeof(kSizes[0])]{};
+    auto discard = [&] { for (auto *font : staged) destroy_decoded_font(font); };
     for (size_t index = 0; index < sizeof(kSizes) / sizeof(kSizes[0]); ++index) {
         const std::string path = std::string(root) + "/data/fonts/montserrat-" + std::to_string(kSizes[index]) + ".bin";
         std::unique_ptr<FILE, int (*)(FILE *)> file(fopen(path.c_str(), "rb"), fclose);
@@ -135,12 +125,16 @@ Status load(const char *root) {
         buffer.data = std::malloc(size_t(size));
 #endif
         if (!buffer.data || fread(buffer.data, 1, size_t(size), file.get()) != size_t(size)) { discard(); return Status::failure("data_missing", "Unreadable font " + path.substr(std::string(root).size() + 1)); }
+        if (!valid_generated_font(static_cast<const uint8_t*>(buffer.data), size_t(size), unsigned(kSizes[index]))) {
+            discard(); return Status::failure("data_missing", "Invalid font " + path.substr(std::string(root).size() + 1));
+        }
         debug_stage("font_decode_begin");
-        staged[index] = lv_binfont_create_from_buffer(buffer.data, uint32_t(size));
+        staged[index] = decode_generated_font(static_cast<const uint8_t *>(buffer.data));
         debug_stage("font_decode_end");
         if (!staged[index]) { discard(); return Status::failure("data_missing", "Invalid font " + path.substr(std::string(root).size() + 1)); }
     }
-    for (size_t index = 0; index < sizeof(kSizes) / sizeof(kSizes[0]); ++index) faces[index] = staged[index];
+    for (size_t index = 0; index < sizeof(kSizes) / sizeof(kSizes[0]); ++index) faces[index] = &staged[index]->font;
+    loaded_generation = generation;
     ready.store(true, std::memory_order_release);
     return {};
 }

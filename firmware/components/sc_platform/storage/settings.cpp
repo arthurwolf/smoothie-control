@@ -3,24 +3,72 @@
 #include <nvs_flash.h>
 #include <cstring>
 #if CONFIG_SC_BOARD_EMULATED
-// Emulation only: QEMU's flash reads corrupt the partition table, so no NVS partition is found. Settings live in RAM for
-// the emulated session (they do not survive a reboot) behind the same nvs_* calls.
+// Emulation only: QEMU's flash reads corrupt the partition table, so no NVS partition is found. Settings live in RAM
+// behind the same nvs_* calls. A copy is kept in a checksummed .noinit PSRAM image so they survive warm resets
+// (esp_restart, e.g. after an interface choice, and a QEMU monitor system_reset) but not a new QEMU process.
+#include <esp_attr.h>
+#include <esp_log.h>
+#include <esp_rom_crc.h>
 #include <map>
+#include <mutex>
 #include <string>
 #include <vector>
 namespace {
 std::map<std::string,std::vector<uint8_t>> emu_nvs_store[3];
-esp_err_t emu_nvs_flash_init(){return ESP_OK;}
+std::mutex emu_nvs_mutex;
+#if CONFIG_SPIRAM_ALLOW_NOINIT_SEG_EXTERNAL_MEMORY
+struct EmuNvsImage { uint32_t magic, length, crc; uint8_t data[64*1024]; };
+EXT_RAM_NOINIT_ATTR EmuNvsImage emu_nvs_image;
+constexpr uint32_t emu_nvs_magic=0x53434e31; // "SCN1"
+// Record: u8 handle, u8 key length, key, u32 value length, value.
+void emu_nvs_save(){
+    std::vector<uint8_t> out;
+    for(uint8_t h=0;h<3;++h)for(const auto& [key,value]:emu_nvs_store[h]){
+        out.push_back(h);out.push_back(uint8_t(key.size()));out.insert(out.end(),key.begin(),key.end());
+        const uint32_t n=value.size();out.insert(out.end(),reinterpret_cast<const uint8_t*>(&n),reinterpret_cast<const uint8_t*>(&n)+4);
+        out.insert(out.end(),value.begin(),value.end());
+    }
+    emu_nvs_image.magic=0;
+    if(out.size()>sizeof(emu_nvs_image.data)){ESP_LOGW("sc_emu_nvs","settings image %u bytes exceeds the warm-reset copy; not kept",unsigned(out.size()));return;}
+    std::memcpy(emu_nvs_image.data,out.data(),out.size());
+    emu_nvs_image.length=out.size();emu_nvs_image.crc=esp_rom_crc32_le(0,emu_nvs_image.data,out.size());emu_nvs_image.magic=emu_nvs_magic;
+}
+void emu_nvs_load(){
+    const auto& im=emu_nvs_image;
+    if(im.magic!=emu_nvs_magic||im.length>sizeof(im.data)||esp_rom_crc32_le(0,im.data,im.length)!=im.crc){ESP_LOGW("sc_emu_nvs","warm-reset settings copy absent; starting empty");return;}
+    size_t at=0,keys=0;
+    while(at+2<=im.length){
+        const uint8_t h=im.data[at],klen=im.data[at+1];at+=2;
+        if(h>2||at+klen+4>im.length)break;
+        std::string key(reinterpret_cast<const char*>(im.data+at),klen);at+=klen;
+        uint32_t n;std::memcpy(&n,im.data+at,4);at+=4;
+        if(at+n>im.length)break;
+        emu_nvs_store[h][key].assign(im.data+at,im.data+at+n);at+=n;++keys;
+    }
+    ESP_LOGW("sc_emu_nvs","restored %u settings keys after a warm reset",unsigned(keys));
+}
+#else
+void emu_nvs_save(){}
+void emu_nvs_load(){ESP_LOGW("sc_emu_nvs","settings are volatile (no PSRAM .noinit segment)");}
+#endif
+esp_err_t emu_nvs_flash_init(){std::lock_guard<std::mutex> lock(emu_nvs_mutex);static bool loaded=false;if(!loaded){loaded=true;emu_nvs_load();}return ESP_OK;}
 esp_err_t emu_nvs_open(const char* ns,nvs_open_mode_t,nvs_handle_t* h){*h=std::string(ns)=="sc_secrets"?2:1;return ESP_OK;}
 void emu_nvs_close(nvs_handle_t){}
 esp_err_t emu_nvs_commit(nvs_handle_t){return ESP_OK;}
 esp_err_t emu_nvs_get_blob(nvs_handle_t h,const char* key,void* out,size_t* size){
+    std::lock_guard<std::mutex> lock(emu_nvs_mutex);
     auto it=emu_nvs_store[h].find(key);if(it==emu_nvs_store[h].end())return ESP_ERR_NVS_NOT_FOUND;
     if(!out){*size=it->second.size();return ESP_OK;}
     if(*size<it->second.size())return ESP_ERR_NVS_INVALID_LENGTH;
     std::memcpy(out,it->second.data(),it->second.size());*size=it->second.size();return ESP_OK;}
 esp_err_t emu_nvs_set_blob(nvs_handle_t h,const char* key,const void* data,size_t size){
-    emu_nvs_store[h][key].assign(static_cast<const uint8_t*>(data),static_cast<const uint8_t*>(data)+size);return ESP_OK;}
+    std::lock_guard<std::mutex> lock(emu_nvs_mutex);
+    emu_nvs_store[h][key].assign(static_cast<const uint8_t*>(data),static_cast<const uint8_t*>(data)+size);emu_nvs_save();return ESP_OK;}
+esp_err_t emu_nvs_erase_key(nvs_handle_t h,const char* key){
+    std::lock_guard<std::mutex> lock(emu_nvs_mutex);
+    if(!emu_nvs_store[h].erase(key))return ESP_ERR_NVS_NOT_FOUND;
+    emu_nvs_save();
+    return ESP_OK;}
 }
 #define nvs_flash_init emu_nvs_flash_init
 #define nvs_open emu_nvs_open
@@ -28,6 +76,7 @@ esp_err_t emu_nvs_set_blob(nvs_handle_t h,const char* key,const void* data,size_
 #define nvs_commit emu_nvs_commit
 #define nvs_get_blob emu_nvs_get_blob
 #define nvs_set_blob emu_nvs_set_blob
+#define nvs_erase_key emu_nvs_erase_key
 #endif
 namespace smoothie_control::platform {
 namespace {
@@ -80,5 +129,21 @@ Status Settings::write(const std::string& key,const std::vector<uint8_t>& value,
     s=idf_status(nvs_commit(h),"settings commit");if(!s.ok())return s;
     std::vector<uint8_t> verify;s=read(key,verify,secret);if(!s.ok())return s;
     return verify==value?Status{}:Status::failure("settings_readback_failed","Committed value differs");
+}
+Status Settings::erase_if_equal(const std::string& key,const std::vector<uint8_t>& expected,bool secret){
+    std::vector<uint8_t> current;auto s=read(key,current,secret);if(!s.ok())return s;
+    if(current!=expected)return Status::failure("settings_conflict","Settings value changed");
+    const auto h=secret?secrets_:ordinary_;
+    s=idf_status(nvs_erase_key(h,key.c_str()),"settings erase");if(!s.ok())return s;
+    s=idf_status(nvs_commit(h),"settings erase commit");if(!s.ok())return s;
+    s=read(key,current,secret);
+    if(s.code=="settings_not_found")return {};
+    return s.ok()?Status::failure("settings_readback_failed","Erased value remains"):s;
+}
+Status Settings::replace_if_equal(const std::string& key,const std::vector<uint8_t>& expected,
+                                  const std::vector<uint8_t>& replacement,bool secret){
+    std::vector<uint8_t> current;auto s=read(key,current,secret);if(!s.ok())return s;
+    if(current!=expected)return Status::failure("settings_conflict","Settings value changed");
+    return write(key,replacement,secret);
 }
 }

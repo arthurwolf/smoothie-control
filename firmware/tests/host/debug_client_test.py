@@ -6,10 +6,25 @@ import os
 import pty
 import select
 import threading
+import termios
 spec=importlib.util.spec_from_file_location('debug_client',Path(__file__).parents[2]/'tools/debug_client.py')
 module=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 class ClientTests(unittest.TestCase):
+ def test_serial_baud_and_restore(self):
+  for baud,expected in ((115200,termios.B115200),(460800,termios.B460800)):
+   with self.subTest(baud=baud):
+    master,slave=pty.openpty();original=termios.tcgetattr(slave)
+    try:
+     client=module.Client(os.ttyname(slave),2,baudrate=baud) if baud==460800 else module.Client(os.ttyname(slave),2)
+     try:self.assertEqual(termios.tcgetattr(slave)[4:6],[expected,expected])
+     finally:client.close()
+     self.assertEqual(termios.tcgetattr(slave),original)
+    finally:os.close(master);os.close(slave)
+ def test_invalid_baud_rejected_before_open(self):
+  for baud in (0,9600,230400,921600,True,460800.0,'460800'):
+   with self.subTest(baud=baud),self.assertRaisesRegex(ValueError,'baud'):
+    module.Client('/nonexistent/invalid-baud-must-not-open',2,baudrate=baud)
  def test_button_helper_release_and_cancel(self):
   from unittest.mock import patch
   client=module.Client.__new__(module.Client);commands=[]
@@ -43,6 +58,12 @@ class ClientTests(unittest.TestCase):
    client.close()
    with self.assertRaises(OSError):os.fstat(client.fd)
   finally:os.close(slave)
+ def test_reply_after_unterminated_boot_log(self):
+  line=b'I (817) esp_image: segment sizeSCDBG1 17 OK 1 input=0\n'
+  self.assertEqual(module.parse_reply(line,17),'1 input=0')
+  self.assertIsNone(module.parse_reply(line,18))
+  self.assertEqual(module.parse_reply(b'bootSCDBG1 17 OK payload SCDBG1 17 OK again\n',17),'payload SCDBG1 17 OK again')
+  with self.assertRaisesRegex(RuntimeError,'busy'):module.parse_reply(b'bootSCDBG1 17 ERR busy\n',17)
  def test_serial_bmp_transfer(self):
   master,slave=pty.openpty();client=module.Client(os.ttyname(slave),timeout=2)
   expected=module.bitmap(40,20,bytes.fromhex('f800')*800)
@@ -50,20 +71,22 @@ class ClientTests(unittest.TestCase):
   def serve():
    try:
     pending=b''
-    for _ in range(5):
+    for _ in range(6):
      while b'\n' not in pending:
       if not select.select([master],[],[],3)[0]:raise RuntimeError('client request missing')
       pending+=os.read(master,1024)
      line,_,pending=pending.partition(b'\n')
      self.assertEqual(line[:1],b'\x02')
      request,command=line[1:].decode().split(' ',1)
+     if command=='capture 1':
+      os.write(master,f'SCDBG1 {request} ERR unsupported\n'.encode());continue
      if command=='hello':payload='1 input=0'
      elif command=='snapshot':payload='1 40 20'
      else:
       offset=int(command.split()[2]);count=int(command.split()[3])
       self.assertEqual(count,min(module.BMP_CHUNK_BYTES,len(expected)-offset))
       payload=base64.b64encode(expected[offset:offset+count]).decode()
-     response=f'boot noise\nSCDBG1 0 OK ignored\nSCDBG1 {request} OK {payload}\n'.encode()
+     response=f'boot noise\nSCDBG1 0 OK ignored\nunfinished boot textSCDBG1 {request} OK {payload}\n'.encode()
      os.write(master,response[:7]);os.write(master,response[7:])
    except BaseException as error:failures.append(error)
   thread=threading.Thread(target=serve);thread.start()
@@ -74,6 +97,92 @@ class ClientTests(unittest.TestCase):
    client.close();thread.join(4);os.close(master);os.close(slave)
   self.assertFalse(thread.is_alive())
   if failures:raise failures[0]
+ def test_large_screenshot_can_complete_over_slow_serial(self):
+  from unittest.mock import patch
+  expected=module.bitmap(800,480,bytes.fromhex('0000')*(800*480))
+  now=[1000.0]
+  class SlowSerial:
+   def request(self,command,deadline=None):
+    if now[0]>=deadline:raise TimeoutError('transfer deadline exceeded')
+    if command=='capture 1':raise RuntimeError('unsupported')
+    if command=='snapshot':return '1 800 480'
+    _,generation,offset,count=command.split();self_test.assertEqual(generation,'1')
+    offset,count=int(offset),int(count);now[0]+=.4
+    return base64.b64encode(expected[offset:offset+count]).decode()
+  self_test=self
+  with patch.object(module.time,'monotonic',side_effect=lambda:now[0]):
+   self.assertEqual(module.capture_bmp(SlowSerial()),expected)
+  self.assertGreater(now[0]-1000,180)
+ def test_capture_lease_released_after_transfer_failure(self):
+  calls=[]
+  class Leased:
+   def request(self,command,deadline=None):
+    calls.append(command)
+    if command=='capture 1':return ''
+    if command=='snapshot':return '1 2 2'
+    if command=='capture 0':return ''
+    raise TimeoutError('lost BMP reply')
+  with self.assertRaisesRegex(TimeoutError,'lost BMP reply'):module.capture_bmp(Leased())
+  self.assertEqual(calls[0],'capture 1');self.assertEqual(calls[-1],'capture 0')
+ def test_uncertain_capture_acquire_still_releases(self):
+  calls=[]
+  class Uncertain:
+   def request(self,command,deadline=None):
+    calls.append(command)
+    if command=='capture 1':raise TimeoutError('acquire uncertain')
+    return ''
+  with self.assertRaisesRegex(TimeoutError,'acquire uncertain'):module.capture_bmp(Uncertain())
+  self.assertEqual(calls,['capture 1','capture 0'])
+ def test_unsupported_lease_uses_legacy_capture(self):
+  expected=module.bitmap(2,2,bytes.fromhex('f800')*4);calls=[]
+  class Legacy:
+   def request(self,command,deadline=None):
+    calls.append(command)
+    if command=='capture 1':raise RuntimeError('unsupported')
+    if command=='snapshot':return '1 2 2'
+    offset,count=map(int,command.split()[2:]);return base64.b64encode(expected[offset:offset+count]).decode()
+  self.assertEqual(module.capture_bmp(Legacy()),expected)
+  self.assertNotIn('capture 0',calls)
+ def test_capture_unavailable_is_not_legacy_fallback(self):
+  calls=[]
+  class Unavailable:
+   def request(self,command,deadline=None):
+    calls.append(command)
+    if command=='capture 1':raise RuntimeError('unavailable')
+    return ''
+  with self.assertRaisesRegex(RuntimeError,'unavailable'):module.capture_bmp(Unavailable())
+  self.assertNotIn('snapshot',calls)
+ def test_leased_capture_waits_for_complete_frame_and_releases(self):
+  calls=[];snapshots=[0];expected=module.bitmap(2,2,bytes.fromhex('f800')*4)
+  class Leased:
+   def request(self,command,deadline=None):
+    calls.append(command)
+    if command in ('capture 1','capture 0'):return ''
+    if command=='snapshot':
+     snapshots[0]+=1
+     if snapshots[0]==1:raise RuntimeError('not_ready')
+     return '1 2 2'
+    offset,count=map(int,command.split()[2:]);return base64.b64encode(expected[offset:offset+count]).decode()
+  self.assertEqual(module.capture_bmp(Leased()),expected)
+  self.assertEqual(snapshots[0],2);self.assertEqual(calls[-1],'capture 0')
+ def test_release_failure_does_not_hide_transfer_failure(self):
+  class Broken:
+   def request(self,command,deadline=None):
+    if command=='capture 1':return ''
+    if command=='snapshot':return '1 2 2'
+    if command=='capture 0':raise RuntimeError('release lost')
+    raise TimeoutError('BMP lost')
+  with self.assertRaisesRegex(TimeoutError,'BMP lost') as caught:module.capture_bmp(Broken())
+  self.assertTrue(any('release lost' in note for note in caught.exception.__notes__))
+ def test_release_failure_after_success_is_reported(self):
+  expected=module.bitmap(2,2,bytes.fromhex('0000')*4)
+  class BrokenRelease:
+   def request(self,command,deadline=None):
+    if command=='capture 1':return ''
+    if command=='snapshot':return '1 2 2'
+    if command=='capture 0':raise RuntimeError('release lost')
+    offset,count=map(int,command.split()[2:]);return base64.b64encode(expected[offset:offset+count]).decode()
+  with self.assertRaisesRegex(RuntimeError,'release lost'):module.capture_bmp(BrokenRelease())
  def test_request_respects_expired_operation_deadline(self):
   client=module.Client.__new__(module.Client);client.timeout=2;client.request_id=0;client.pending=bytearray()
   with self.assertRaisesRegex(TimeoutError,'write timeout'):
@@ -84,6 +193,10 @@ class ClientTests(unittest.TestCase):
   with self.assertRaisesRegex(TimeoutError,'deadline already expired'):
    module.capture_bmp(Client(),deadline=module.time.monotonic()-1)
  def test_sequence_one_serial_connection(self):
+  self.sequence_serial_connection(115200)
+ def test_sequence_explicit_faster_baud(self):
+  self.sequence_serial_connection(460800)
+ def sequence_serial_connection(self,baud):
   from unittest.mock import patch
   from contextlib import redirect_stdout
   import io,json
@@ -99,13 +212,15 @@ class ClientTests(unittest.TestCase):
      line,_,pending=pending.partition(b'\n')
      self.assertEqual(line[:1],b'\x02')
      request,command=line[1:].decode().split(' ',1)
+     self.assertEqual(termios.tcgetattr(slave)[4:6],[termios.B460800]*2 if baud==460800 else [termios.B115200]*2)
      self.assertEqual(command,expected);seen.append(int(request))
      payload=' 1 input=0' if command=='hello' else ''
      os.write(master,f'SCDBG1 {request} OK{payload}\n'.encode())
    except BaseException as error:failures.append(error)
   thread=threading.Thread(target=serve);thread.start();output=io.StringIO()
   try:
-   with patch.object(module.sys,'argv',['debug_client','--port',port,'sequence',*commands[1:]]),redirect_stdout(output):module.main()
+   baud_args=['--baud',str(baud)] if baud==460800 else []
+   with patch.object(module.sys,'argv',['debug_client','--port',port,*baud_args,'sequence',*commands[1:]]),redirect_stdout(output):module.main()
   finally:
    thread.join(4);os.close(master);os.close(slave)
   self.assertFalse(thread.is_alive())

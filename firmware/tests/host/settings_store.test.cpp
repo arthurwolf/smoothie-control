@@ -43,7 +43,7 @@ void validation_enforces_type_range_and_length(){
     CHECK(SettingsStore::validate("display.timeout_s",num(0)).ok());CHECK(SettingsStore::validate("display.timeout_s",num(3600)).ok());
     CHECK(bad("display.timeout_s",num(3601),"setting_out_of_range"));CHECK(bad("display.timeout_s",num(-1),"setting_out_of_range"));
     CHECK(SettingsStore::validate("sound.enabled",JsonValue(true)).ok());CHECK(bad("sound.enabled",num(1),"setting_invalid"));CHECK(bad("live.enabled",JsonValue("true"),"setting_invalid"));
-    CHECK(bad("wifi.ssid",JsonValue(""),"setting_invalid"));CHECK(SettingsStore::validate("wifi.ssid",JsonValue(std::string(32,'s'))).ok());
+    CHECK(SettingsStore::validate("wifi.ssid",JsonValue("")).ok());CHECK(SettingsStore::validate("wifi.ssid",JsonValue(std::string(32,'s'))).ok());
     CHECK(bad("wifi.ssid",JsonValue(std::string(33,'s')),"setting_invalid"));CHECK(bad("wifi.ssid",num(7),"setting_invalid"));
     CHECK(bad("wifi.ssid",JsonValue(std::string("a\nb")),"setting_invalid"));CHECK(bad("wifi.ssid",JsonValue(std::string("a\x7f")),"setting_invalid"));
     CHECK(SettingsStore::validate("wifi.password",JsonValue("")).ok());CHECK(SettingsStore::validate("wifi.password",JsonValue(std::string(63,'p'))).ok());
@@ -69,6 +69,7 @@ void round_trip_keeps_values_and_awkward_text(){
     CHECK(store.set("display.brightness",num(35),changed).ok());CHECK(store.set("display.timeout_s",num(120),changed).ok());
     CHECK(store.set("sound.enabled",JsonValue(true),changed).ok());CHECK(store.set("wifi.enabled",JsonValue(false),changed).ok());
     CHECK(store.set("wifi.ssid",JsonValue(ssid),changed).ok());CHECK(store.set("wifi.password",JsonValue(password),changed).ok());
+    const auto wifi = store.wifi_preferences();CHECK(!wifi.enabled&&wifi.ssid==ssid&&wifi.password==password);
     CHECK(store.set("network.hostname",JsonValue("panel-7"),changed).ok());CHECK(store.set("live.enabled",JsonValue(false),changed).ok());
     CHECK(store.set("display.reduced_motion",JsonValue(true),changed).ok());
     const auto text=store.serialize();
@@ -102,12 +103,12 @@ void hand_written_files_parse_leniently_and_report_bad_lines(){
         "Bad.Key: 1\n"                                       // key syntax
         "wifi.ssid: \"unterminated\n"                        // quote never closed
         "wifi.password: \"bad \\n escape\"\n"                // only \\ and \" escapes exist
-        "wifi.ssid: \"\"\n"                                  // empty SSID is invalid
+        "wifi.ssid: \"\"\n"                                  // explicit forget survives a reload
         "wifi.password:\n"                                   // empty bare value
         "sound.enabled: true\n";                             // the one good line
-    CHECK(broken.load(bad)==9);
+    CHECK(broken.load(bad)==8);
     CHECK(broken.get("display.brightness")==num(100));CHECK(!broken.is_explicit("display.brightness"));CHECK(broken.get("wifi.enabled")==JsonValue(true));
-    CHECK(!broken.is_explicit("wifi.ssid"));CHECK(!broken.is_explicit("wifi.password"));CHECK(broken.is_explicit("sound.enabled"));
+    CHECK(broken.is_explicit("wifi.ssid"));CHECK(broken.get("wifi.ssid")==JsonValue(""));CHECK(!broken.is_explicit("wifi.password"));CHECK(broken.is_explicit("sound.enabled"));
     // Later lines win; a rejected later line does not undo an earlier good one.
     SettingsStore twice;CHECK(twice.load("display.brightness: 30\ndisplay.brightness: 40\ndisplay.brightness: 900\n")==1);CHECK(twice.get("display.brightness")==num(40));
     // Missing trailing newline and an empty document.

@@ -1,5 +1,6 @@
 // Actual ESP-IDF networking and the production bounded web client, not SDK doubles.
 #include "sc_platform/network.hpp"
+#include "sc_platform/executor.hpp"
 #include "sc_platform/http_get.hpp"
 #include "fixture.generated.hpp"
 #include <lwip/netdb.h>
@@ -32,10 +33,19 @@ extern "C" void app_main() {
     settimeofday(&clock, nullptr);
     check("shared_loop", esp_event_loop_create_default() == ESP_OK);
     Network network;
+    Executor scan_worker;
+    check("scan_worker_start", scan_worker.start("scan_test", 8192, 2).ok());
+    network.set_scan_submit([&](auto work, auto failed) {
+        return scan_worker.submit(std::make_shared<Operation>(OperationId{}, now_ms()+30000), std::move(work), std::move(failed));
+    });
     check("idle_start", network.start("", "").ok());
     vTaskDelay(pdMS_TO_TICKS(500));
     check("idle_disconnected", !network.connected() && network.status().ip.empty());
-    check("idle_scan", network.scan().ok() && !network.status().networks.empty());
+    const auto scan = network.scan();
+    const auto scan_deadline = now_ms()+20000;
+    while (network.status().scanning && now_ms()<scan_deadline) vTaskDelay(pdMS_TO_TICKS(20));
+    check("idle_scan", scan.ok() && !network.status().scanning && !network.status().networks.empty());
+    scan_worker.shutdown();
     check("idle_shutdown", network.shutdown().ok());
     check("start", network.start("QEMU-Virtual-AP", "simulated-only").ok());
     check("dhcp", await_address(network));

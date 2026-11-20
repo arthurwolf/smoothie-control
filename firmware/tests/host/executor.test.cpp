@@ -1,4 +1,5 @@
 #include "sc_platform/executor.hpp"
+#include <deque>
 #include <iostream>
 #include <thread>
 using namespace smoothie_control;
@@ -34,4 +35,72 @@ void admission_races_stop_without_losing_work(){
         go=true;executor.request_stop();producer.join();executor.shutdown();CHECK(calls==accepted);executor_double::join();
     }
 }
-int main(){startup_failures_can_retry();bounded_drain_and_no_restart();admission_races_stop_without_losing_work();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_executor\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+void synchronous_handoff_completes_or_rejects_without_stranding_caller(){
+    Executor executor;CHECK(executor.start("test-only").ok());
+    auto operation=std::make_shared<Operation>(OperationId{8,1},UINT64_MAX);
+    std::atomic<int> value=0;
+    CHECK(executor.run_sync(operation,[&]{value=7;}));CHECK(value==7);
+    auto cancelled=std::make_shared<Operation>(OperationId{8,3},UINT64_MAX);CHECK(cancelled->cancel());
+    const bool ran_cancelled=executor.run_sync(cancelled,[&]{value=8;});
+    if(ran_cancelled){executor.shutdown();executor_double::join();CHECK(!ran_cancelled);return;}
+    CHECK(!ran_cancelled);CHECK(value==7);
+    bool nested_result=true;
+    CHECK(executor.run_sync(std::make_shared<Operation>(OperationId{8,4},UINT64_MAX),[&]{
+        nested_result=executor.run_sync(std::make_shared<Operation>(OperationId{8,5},UINT64_MAX),[&]{value=10;});
+    }));
+    CHECK(!nested_result);CHECK(value==7);
+    executor.request_stop();
+    CHECK(!executor.run_sync(std::make_shared<Operation>(OperationId{8,2},UINT64_MAX),[&]{value=9;}));
+    CHECK(value==7);executor.shutdown();executor_double::join();
+}
+void synchronous_handoff_rejects_full_queue_and_wakes_on_shutdown(){
+    Executor executor;CHECK(executor.start("test-only").ok());
+    std::mutex mutex;std::condition_variable changed;bool started=false,release=false;
+    auto active=std::make_shared<Operation>(OperationId{9,1},UINT64_MAX);
+    const bool admitted=executor.submit(active,[&]{std::unique_lock<std::mutex> lock(mutex);started=true;changed.notify_all();changed.wait(lock,[&]{return release;});});
+    CHECK(admitted);{std::unique_lock<std::mutex> lock(mutex);changed.wait(lock,[&]{return started;});}
+    bool queued=true;std::vector<std::shared_ptr<Operation>> operations;
+    for(unsigned i=0;i<31;++i){auto op=std::make_shared<Operation>(OperationId{10,i+1},UINT64_MAX);operations.push_back(op);queued=executor.submit(op,[]{})&&queued;}
+    std::atomic<bool> executed=false;
+    const bool full_accepted=executor.run_sync(std::make_shared<Operation>(OperationId{11,1},UINT64_MAX),[&]{executed=true;});
+    executor.request_stop();
+    {std::lock_guard<std::mutex> lock(mutex);release=true;changed.notify_all();}
+    executor.shutdown();executor_double::join();
+    CHECK(queued);CHECK(!full_accepted);CHECK(!executed);CHECK(executor.finished());
+}
+void synchronous_handoff_shutdown_race_never_runs_cancelled_work(){
+    for(unsigned attempt=0;attempt<20;++attempt){
+        Executor executor;CHECK(executor.start("test-only").ok());
+        std::mutex mutex;std::condition_variable changed;bool started=false,release=false;
+        auto active=std::make_shared<Operation>(OperationId{13,1},UINT64_MAX);
+        const bool admitted=executor.submit(active,[&]{std::unique_lock<std::mutex> lock(mutex);started=true;changed.notify_all();changed.wait(lock,[&]{return release;});});
+        CHECK(admitted);{std::unique_lock<std::mutex> lock(mutex);changed.wait(lock,[&]{return started;});}
+        auto pending=std::make_shared<Operation>(OperationId{13,2},UINT64_MAX);
+        std::atomic<bool> calling=false,executed=false,result=true;
+        std::thread caller([&]{calling=true;result=executor.run_sync(pending,[&]{executed=true;});});
+        while(!calling.load())std::this_thread::yield();
+        pending->cancel();executor.request_stop();
+        {std::lock_guard<std::mutex> lock(mutex);release=true;changed.notify_all();}
+        caller.join();executor.shutdown();executor_double::join();
+        CHECK(!result);CHECK(!executed);CHECK(executor.finished());
+    }
+}
+void synchronous_handoff_discards_result_cancelled_during_work(){
+    Executor executor;CHECK(executor.start("test-only").ok());
+    std::mutex mutex;std::condition_variable changed;bool started=false,release=false;
+    auto operation=std::make_shared<Operation>(OperationId{14,1},UINT64_MAX);
+    bool result=true;
+    std::thread caller([&]{result=executor.run_sync(operation,[&]{std::unique_lock<std::mutex> lock(mutex);started=true;changed.notify_all();changed.wait(lock,[&]{return release;});});});
+    {std::unique_lock<std::mutex> lock(mutex);changed.wait(lock,[&]{return started;});}
+    operation->cancel();
+    {std::lock_guard<std::mutex> lock(mutex);release=true;changed.notify_all();}
+    caller.join();executor.shutdown();executor_double::join();CHECK(!result);
+}
+void synchronous_handoff_reports_allocation_failure(){
+    Executor executor;CHECK(executor.start("test-only").ok());
+    auto operation=std::make_shared<Operation>(OperationId{12,1},UINT64_MAX);
+    const bool success=executor.run_sync(operation,[]{throw std::bad_alloc();});
+    executor.shutdown();executor_double::join();
+    CHECK(!success);CHECK(operation->cancelled());CHECK(AllocationBoundary::is_failed());
+}
+int main(){synchronous_handoff_completes_or_rejects_without_stranding_caller();startup_failures_can_retry();bounded_drain_and_no_restart();admission_races_stop_without_losing_work();synchronous_handoff_rejects_full_queue_and_wakes_on_shutdown();synchronous_handoff_shutdown_race_never_runs_cancelled_work();synchronous_handoff_discards_result_cancelled_during_work();synchronous_handoff_reports_allocation_failure();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_executor\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

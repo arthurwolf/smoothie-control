@@ -78,14 +78,15 @@ inline size_t node(const NodeDefinition &v, unsigned depth = 0) {
         return ceiling;
     // Fixed allowance covers style, accessibility, bindings and source strings;
     // variable authored values and descendants are accounted individually.
-    size_t n = sizeof(v) + text(v.id) + object(v.extensions);
-    for (auto *s : {&v.text, &v.placeholder, &v.asset, &v.selected_key, &v.visible_when, &v.enabled_when, &v.a11y.label,
+    const NodeWidget &w = *v.widget;
+    size_t n = sizeof(v) + (v.widget.allocated() ? sizeof(NodeWidget) : 0) + text(v.id) + object(w.extensions);
+    for (auto *s : {&v.text, &w.placeholder, &v.asset, &w.selected_key, &v.visible_when, &v.enabled_when, &v.a11y.label,
                     &v.a11y.description, &v.a11y.role, &v.a11y.disabled_reason, &v.style.foreground, &v.style.background,
                     &v.style.border_color, &v.style.text_role})
         if (*s)
             n = sum(n, text(**s));
-    if (v.value)
-        n = sum(n, json(*v.value));
+    if (w.value)
+        n = sum(n, json(*w.value));
     for (auto &b : v.bindings)
         n = sum(n, 96 + text(b.first) + text(b.second));
     for (auto &e : v.events) {
@@ -93,15 +94,15 @@ inline size_t node(const NodeDefinition &v, unsigned depth = 0) {
         for (auto &a : e.second)
             n = sum(n, action(a));
     }
-    for (auto &item : v.items) {
+    for (auto &item : w.items) {
         n = sum(n, 128 + text(item.key) + text(item.text));
         if (item.value)
             n = sum(n, json(*item.value));
     }
-    if (v.draw)
-        n = sum(n, json(*v.draw));
-    if (v.fit)
-        n = sum(n,text(*v.fit));
+    if (w.draw)
+        n = sum(n, json(*w.draw));
+    if (w.fit)
+        n = sum(n,text(*w.fit));
     if (v.component) {
         n = sum(n,sizeof(ComponentOrigin)+text(v.component->kind)+text(v.component->part));
         if(v.component->variant)n=sum(n,text(*v.component->variant));
@@ -218,7 +219,7 @@ inline size_t frame(const RenderFrame &f) {
             if (*optional)
                 n = sum(n, text(**optional));
         if (v.asset)
-            n = sum(n, text(v.asset->package_revision) + text(v.asset->path));
+            n = sum(n, text(v.asset->interface_id) + text(v.asset->path));
         if (v.value)
             n = sum(n, json(*v.value));
         for (auto &d : v.draw)

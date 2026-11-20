@@ -27,9 +27,10 @@ class SharedScreenAuthoring(unittest.TestCase):
         for family in catalogue['interfaces']:
             package = ROOT / 'examples/interface-sets' / family['id']
             manifest = yaml.safe_load((package / 'package.yaml').read_text())
-            inventory = {entry['path'] for entry in manifest['files']}
+            # package.yaml is metadata only (plan U9); shared/... resolves to the one library.
+            self.assertNotIn('files', manifest, family['id'])
             for name in ('wifi.yaml', 'wifi-networks.yaml', 'interfaces.yaml'):
-                self.assertIn('shared/device-v1/responsive/' + name, inventory, family['id'])
+                self.assertTrue((ROOT / 'examples/shared-screens/device-v1/responsive' / name).is_file(), name)
             settings = yaml.safe_load((package / 'settings.yaml').read_text())
             targets = set()
             def visit(value):
@@ -64,6 +65,9 @@ class SharedScreenAuthoring(unittest.TestCase):
                         self.assertIn(value['target'], screens)
                     if value.get('kind') == 'back':
                         actions.append(value)
+                    # The reorder overlay leaves through its own Cancel operation instead of a stack Back.
+                    if value.get('kind') == 'gesture' and value.get('action') == {'kind': 'reorder', 'operation': 'cancel'}:
+                        actions.append(value)
                     if isinstance(value.get('asset'), str):
                         self.assertIn(value['asset'], files)
                     for child in value.values():
@@ -79,8 +83,7 @@ if __name__ == '__main__':
     unittest.main()
 
 class InterfaceInstallationContract(unittest.TestCase):
-    def test_every_authored_installation_has_pinned_metadata_and_settings_path(self):
-        import hashlib
+    def test_every_authored_installation_has_metadata_and_settings_path(self):
         folders=[ROOT/'demos/3d-printer']+sorted(path for path in (ROOT/'examples/interface-sets').iterdir() if (path/'package.yaml').is_file())
         self.assertEqual(len(folders),12)
         for folder in folders:
@@ -91,9 +94,9 @@ class InterfaceInstallationContract(unittest.TestCase):
             self.assertTrue(metadata['title'])
             self.assertTrue(metadata['description'])
             manifest=yaml.safe_load((folder/'package.yaml').read_text())
-            member=next(item for item in manifest['files'] if item['path']=='interface.yaml')
-            self.assertEqual(member['byte_length'],len(data))
-            self.assertEqual(member['sha256'],hashlib.sha256(data).hexdigest())
+            # Metadata only (plan U9): the folder is the inventory, nothing is hash-pinned.
+            self.assertNotIn('files',manifest)
+            self.assertEqual(manifest['entry_screen'],'home.yaml')
             settings=yaml.safe_load((folder/'settings.yaml').read_text())
             def targets(value):
                 if isinstance(value,dict):

@@ -5,7 +5,6 @@ CONFIG_SC_BOARD_CROWPANEL_ADVANCE_50=y
 CONFIG_SC_PROFILE_CONFIRMED=y
 # The only host link is the CH340 on UART0: no native USB, so no composite USB, debug USB or rescue application.
 CONFIG_SC_USB_COMPOSITE=n
-CONFIG_SC_DEBUG_USB=n
 CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC=n
 # Two OTA slots plus the interface FAT; no rescue partition (same layout family as the C6 board).
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/crowpanel-16mb-ota.csv"
@@ -34,3 +33,30 @@ CONFIG_SC_CROW_PCLK_HZ=12000000
 CONFIG_SC_CROW_STANDARD_BLANKING=n
 CONFIG_SC_CROW_BOUNCE_ROWS=0
 CONFIG_SC_CROW_SCAN_STATS=y
+# Radio startup exhausted internal DMA RAM with 16 RX/16 TX buffers: a 1700-byte
+# allocation failed with only 1767 bytes free. Match the qualified long-bar pools,
+# retaining the 32 KiB emergency reserve. Smaller RX window trades throughput for headroom.
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=4
+CONFIG_ESP_WIFI_STATIC_TX_BUFFER_NUM=4
+CONFIG_ESP_WIFI_RX_BA_WIN=4
+# Keep the Wi-Fi hot path in IRAM (2026-11-20). Running it from flash made every radio burst fetch code through the
+# flash cache while the RGB scan-out DMA read the PSRAM framebuffer through the same cache: the panel glitched again
+# whenever the web console or Wi-Fi was busy. The internal RAM this needs (about 27 KB) comes from the main task
+# stack instead: its measured high-water mark leaves 51 KB of the 96 KB unused, so 68 KB keeps over 22 KB spare.
+CONFIG_ESP_WIFI_IRAM_OPT=y
+CONFIG_ESP_WIFI_RX_IRAM_OPT=y
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=69632
+
+# Firmware can be staged from SD over the serial console (fs ota); rollback confirmation still applies.
+CONFIG_SC_FIRMWARE_RECEIVE=y
+CONFIG_SC_FIRMWARE_ACTIVATE=y
+
+# Host link: the framed debug protocol (file shell, screenshots, settings, flash from SD) runs on UART0 through the
+# CH340 at 460800 baud; the ESP-IDF console is off so the two do not share the port.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=n
+CONFIG_ESP_CONSOLE_NONE=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_SC_DEBUG_UART=y
+CONFIG_SC_DEBUG_UART_BAUD_460800=y
+CONFIG_SC_DEBUG_TRACE=y
+CONFIG_SC_WEB_CONSOLE=y

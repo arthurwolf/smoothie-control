@@ -5,19 +5,20 @@
 using namespace smoothie_control;
 using namespace smoothie_control::platform;
 static unsigned checks=0;
+static RenderFrame staged_frame;
 #define CHECK(condition) do {++checks;if(!(condition)){std::cerr<<"FAIL "<<__func__<<":"<<__LINE__<<" " #condition "\n";std::exit(1);}}while(false)
 namespace smoothie_control::platform {
 Status Board::shutdown(){return {};}
 Status SdSelect::shutdown(){return {};}
-Status RevisionStore::unmount(){return {};}
+Status Volume::unmount(){return {};}
 Status Renderer::shutdown(){cancel_dialog();cancel_editor();return {};}
-Status Renderer::stage_frame(RenderFrame frame){static lv_obj_t surface;surface_=&surface;frame_=std::move(frame);recovery_visible_=false;return {};}
+Status Renderer::stage_frame(RenderFrame frame){static lv_obj_t surface;surface_=&surface;staged_frame=frame;frame_=std::move(frame);recovery_visible_=false;return {};}
 Status Renderer::present(RenderFrame frame){return stage_frame(std::move(frame));}
 const lv_font_t* Renderer::font(const std::string&,const std::string&)const{return &lv_font_montserrat_14;}
-Result<TextMetrics> Renderer::measure_text(const TextMeasureRequest& request){return Result<TextMetrics>::success({double(request.text.size()*7),14,11,std::nullopt,std::nullopt});}
+Result<TextMetrics> Renderer::measure_text(const TextMeasureRequest& request){const auto lines=1+std::count(request.text.begin(),request.text.end(),'\n');return Result<TextMetrics>::success({double(request.text.size()*7),double(lines*14),11,double(lines),14});}
 Result<AssetMetrics> Renderer::measure_asset(const AssetReference&){return Result<AssetMetrics>::failure(sc_error("test_boundary","Asset measurement is outside this interaction fixture"));}
 }
-struct Fixture {Board board{{}};RevisionStore store{board};AssetCache assets{store,1024};Diagnostics diagnostics;Renderer renderer{board,assets,diagnostics};Fixture(){renderer.present({});}};
+struct Fixture {Board board{{}};Volume store{board};AssetCache assets{store,1024};Diagnostics diagnostics;Renderer renderer{board,assets,diagnostics};Fixture(){renderer.present({});}};
 InputEvent event(InputEvent::Kind kind){InputEvent result;result.kind=kind;return result;}
 InputEvent key(const std::string& value){auto result=event(InputEvent::Kind::key);result.key=value;result.pressed=true;return result;}
 InputEvent text(const std::string& value,InputEvent::EditMode mode=InputEvent::EditMode::append){auto result=event(InputEvent::Kind::text);result.text=value;result.edit_mode=mode;return result;}
@@ -152,4 +153,73 @@ void entry_secret_and_charset_limits_hold_in_both_modes(){
     CHECK(t.send(key("Enter")));
     CHECK(t.output.size()==3&&t.output[1].text=="abcdefgh");
 }
-int main(){modal_ownership_and_reentrant_completion();composition_unicode_replacement_and_cancel();numeric_dialog_rejects_incomplete_and_out_of_range();native_editor_stages_focus_replace_and_commit();entry_scan_mode_types_through_two_levels_and_commits();entry_scan_mode_cancel_stages_nothing();entry_grid_mode_types_with_arrows_and_discards_on_back();entry_touch_and_buttons_switch_between_modes();entry_secret_and_charset_limits_hold_in_both_modes();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_interactions\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+void recovery_fits_and_accepts_touch_at_center_of_each_display(){
+    for(const auto dimensions:{std::pair<int,int>{172,640},{360,360},{600,450},{800,480}}){
+        BoardProfile profile;profile.width=dimensions.first;profile.height=dimensions.second;
+        Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+        unsigned activated=0;renderer.recovery("Choose an interface",{{"Use",[&]{++activated;}}});
+        CHECK(staged_frame.nodes.size()==1);
+        const auto bounds=staged_frame.nodes[0].bounds;
+        CHECK(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=profile.width&&bounds.y+bounds.height<=profile.height);
+        CHECK(bounds.y+bounds.height<=216);
+        auto down=event(InputEvent::Kind::pointer_down);down.x=profile.width/2;down.y=228;
+        auto up=event(InputEvent::Kind::pointer_up);up.x=down.x;up.y=down.y;
+        CHECK(renderer.recovery_input(down));CHECK(renderer.recovery_input(up));CHECK(activated==1);
+    }
+}
+void recovery_scroll_does_not_activate_a_choice(){
+    BoardProfile profile;profile.width=172;profile.height=640;
+    Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    unsigned activated=0;std::string message;for(int i=0;i<30;++i)message+="Diagnostic line\n";
+    renderer.recovery(message,{{"Use",[&]{++activated;}}});
+    CHECK(staged_frame.nodes.size()==1);const auto before=staged_frame.nodes[0];
+    auto scroll=event(InputEvent::Kind::scroll);scroll.dy=80;
+    CHECK(renderer.recovery_input(scroll));CHECK(activated==0);
+    CHECK(staged_frame.nodes[0].clip.y==before.clip.y);
+    CHECK(staged_frame.nodes[0].bounds.y<before.bounds.y);
+}
+void recovery_button_reader_preserves_choices(){
+    BoardProfile profile;profile.width=172;profile.height=640;
+    Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    unsigned activated=0;std::string message;for(int i=0;i<30;++i)message+="Diagnostic line\n";
+    renderer.recovery(message,{{"Use",[&]{++activated;}}});const double start=staged_frame.nodes[0].bounds.y;
+    CHECK(renderer.recovery_input(event(InputEvent::Kind::focus_next))); // focus reading area after the action
+    CHECK(renderer.recovery_input(event(InputEvent::Kind::activate))); // enter reading mode
+    CHECK(activated==0);
+    CHECK(renderer.recovery_input(event(InputEvent::Kind::focus_next)));
+    CHECK(staged_frame.nodes[0].bounds.y<start);
+    CHECK(renderer.recovery_input(event(InputEvent::Kind::back))); // two-button reverse
+    CHECK(staged_frame.nodes[0].bounds.y==start);
+    CHECK(renderer.recovery_input(event(InputEvent::Kind::activate))); // exit reading mode
+    CHECK(renderer.recovery_input(event(InputEvent::Kind::focus_next)));
+    CHECK(renderer.recovery_input(event(InputEvent::Kind::activate)));CHECK(activated==1);
+}
+void recovery_drag_tracks_its_pointer(){
+    BoardProfile profile;profile.width=172;profile.height=640;
+    Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    unsigned activated=0;std::string message;for(int i=0;i<30;++i)message+="Diagnostic line\n";
+    renderer.recovery(message,{{"Use",[&]{++activated;}}});const double start=staged_frame.nodes[0].bounds.y;
+    auto down=event(InputEvent::Kind::pointer_down);down.id=1;down.x=80;down.y=150;
+    auto move=event(InputEvent::Kind::pointer_move);move.id=2;move.x=80;move.y=100;
+    CHECK(renderer.recovery_input(down));CHECK(renderer.recovery_input(move));CHECK(staged_frame.nodes[0].bounds.y==start);
+    auto other_down=event(InputEvent::Kind::pointer_down);other_down.id=2;other_down.x=80;other_down.y=228;
+    auto other_up=event(InputEvent::Kind::pointer_up);other_up.id=2;other_up.x=80;other_up.y=228;
+    CHECK(renderer.recovery_input(other_down));CHECK(renderer.recovery_input(other_up));CHECK(activated==0);
+    move.id=1;CHECK(renderer.recovery_input(move));CHECK(staged_frame.nodes[0].bounds.y<start);CHECK(activated==0);
+    auto cancel=event(InputEvent::Kind::pointer_cancel);cancel.id=1;CHECK(renderer.recovery_input(cancel));
+    const double stopped=staged_frame.nodes[0].bounds.y;move.y=80;CHECK(renderer.recovery_input(move));CHECK(staged_frame.nodes[0].bounds.y==stopped);
+}
+void recovery_preserves_long_unicode_diagnostic(){
+    BoardProfile profile;profile.width=360;profile.height=360;
+    Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    std::string message;for(int i=0;i<300;++i)message+="é";message+=" end";
+    renderer.recovery(message,{{"Return",[]{}}});
+    CHECK(staged_frame.nodes.size()==1);
+    CHECK(staged_frame.nodes[0].text.has_value());
+    CHECK(staged_frame.nodes[0].text->find(message)!=std::string::npos);
+    std::string oversized(4095,'a');oversized+="é";oversized+=" tail";
+    renderer.recovery(oversized,{{"Return",[]{}}});
+    CHECK(staged_frame.nodes[0].text->find(std::string(4095,'a')+"\n[message truncated]")!=std::string::npos);
+    CHECK(staged_frame.nodes[0].text->find("é")==std::string::npos);
+}
+int main(){modal_ownership_and_reentrant_completion();composition_unicode_replacement_and_cancel();numeric_dialog_rejects_incomplete_and_out_of_range();native_editor_stages_focus_replace_and_commit();entry_scan_mode_types_through_two_levels_and_commits();entry_scan_mode_cancel_stages_nothing();entry_grid_mode_types_with_arrows_and_discards_on_back();entry_touch_and_buttons_switch_between_modes();entry_secret_and_charset_limits_hold_in_both_modes();recovery_fits_and_accepts_touch_at_center_of_each_display();recovery_scroll_does_not_activate_a_choice();recovery_button_reader_preserves_choices();recovery_drag_tracks_its_pointer();recovery_preserves_long_unicode_diagnostic();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_interactions\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

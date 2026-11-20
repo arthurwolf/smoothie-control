@@ -2,13 +2,14 @@
 # ST77916 round panel driver; the ESP32-C6 has none of them (its panel and touch drivers are in this component).
 set(sc_requires sc_contracts sc_core heap pthread spi_flash esp_partition esp_timer esp_lcd esp_driver_gpio esp_driver_i2c
     esp_driver_usb_serial_jtag esp_driver_spi esp_driver_ledc esp_driver_sdspi esp_driver_uart esp_driver_i2s esp_adc fatfs sdmmc
-    nvs_flash wear_levelling esp_wifi esp_netif esp_event esp_eth esp_http_client esp_websocket_client
+    nvs_flash wear_levelling esp_wifi esp_netif esp_event esp_eth esp_http_client esp_websocket_client esp_http_server
     app_update esp_app_format esp_rom mbedtls http_parser lwip lvgl)
 if(IDF_TARGET STREQUAL "esp32s3")
-    list(APPEND sc_requires esp_psram usb espressif__tinyusb esp_lcd_st77916)
+    list(APPEND sc_requires esp_psram usb espressif__tinyusb esp_lcd_st77916 esp_driver_sdmmc)
 endif()
 idf_component_register(
     SRC_DIRS board display input storage transport audio update system
+    EMBED_TXTFILES "web/console.html"
     INCLUDE_DIRS include
     REQUIRES ${sc_requires})
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)

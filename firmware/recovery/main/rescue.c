@@ -90,7 +90,8 @@ static void abort_upload(void) {
 }
 static void launch(bool supervised) {
     if (!settings_ready || uploading || !selected_app()) { error("boot_unavailable"); return; }
-    const uint32_t next_attempt=attempts<UINT32_MAX ? attempts+1 : UINT32_MAX;
+    uint32_t next_attempt;
+    if (!sc_recovery_next_attempt(attempts, &next_attempt)) { error("settings_invalid"); return; }
     if (!save("attempts", next_attempt) || !save("lease", supervised) || !save("hold", supervised)) { error("settings_write_failed"); return; }
     reply("{\"ok\":true,\"launching\":true}");
     usb_serial_jtag_wait_tx_done(pdMS_TO_TICKS(300));

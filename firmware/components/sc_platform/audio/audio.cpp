@@ -127,13 +127,13 @@ Status Audio::pcm(const std::shared_ptr<Operation> &op, const int16_t *samples, 
     return s.ok() ? stop : s;
 }
 Status Audio::play(RequestKey key, std::optional<AssetReference> asset, std::optional<Tone> tone,
-                   std::optional<FileRecord> inventory, std::function<void(Result<JsonValue>)> done) {
+                   Reader reader, std::function<void(Result<JsonValue>)> done) {
     if (!done)
         return Status::failure("sound_request_invalid", "Terminal completion sink required");
     if (bool(asset) == bool(tone))
         return Status::failure("sound_request_invalid", "Exactly one tone or asset required");
-    if (asset && (!inventory || inventory->path != asset->path))
-        return Status::failure("asset_inventory_missing", "Sound needs a pinned manifest file record");
+    if (asset && !reader)
+        return Status::failure("asset_inventory_missing", "Sound is not part of a loaded interface");
     if (muted_.load())
         return Status::failure("audio_muted", "Sound is disabled by preferences");
     bool expected = false;
@@ -142,7 +142,7 @@ Status Audio::play(RequestKey key, std::optional<AssetReference> asset, std::opt
     auto op = std::make_shared<Operation>(OperationId{key.session_id, key.request_id}, now_ms() + 12000);
     const bool queued = executor_.submit(
         op,
-        [this, op, asset = std::move(asset), tone, inventory = std::move(inventory), done] {
+        [this, op, asset = std::move(asset), tone, reader = std::move(reader), done] {
             Status s;
             std::vector<int16_t> samples;
             unsigned rate = 22050, channels = 1;
@@ -166,9 +166,7 @@ Status Audio::play(RequestKey key, std::optional<AssetReference> asset, std::opt
             }
             if (s.ok() && asset) {
                 FileInfo file;
-                s = store_.inspect(asset->package_revision, asset->path, 1048576, true, file, op.get());
-                if (s.ok() && (file.bytes != inventory->byte_length || file.sha256 != inventory->sha256))
-                    s = {"asset_digest_mismatch", "Sound differs from pinned inventory"};
+                s = reader(file, op.get());
                 Bytes bytes = std::move(file.document);
                 if (s.ok()) {
                     if (bytes.size() < 44 || memcmp(bytes.data(), "RIFF", 4) || memcmp(bytes.data() + 8, "WAVE", 4) ||

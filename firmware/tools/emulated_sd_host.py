@@ -5,12 +5,28 @@ Wire format (little endian) matches firmware/components/sc_platform/storage/emul
 request  op:u8 path_len:u32 a:u32 b:u32 data_len:u32 path data
 reply    result:i32 size:u32 payload
 """
-import errno, os, socket, struct, threading, time
+import ctypes, errno, os, socket, struct, threading, time
+from collections import deque
 from pathlib import Path
 
-OPEN, CLOSE, READ, WRITE, SEEK, FSTAT, STAT, UNLINK, RENAME, MKDIR, RMDIR, LIST, FSYNC, SPACE = range(1, 15)
+OPEN, CLOSE, READ, WRITE, SEEK, FSTAT, STAT, UNLINK, RENAME, MKDIR, RMDIR, LIST, FSYNC, SPACE, FCNTL, FETCH = range(1, 17)
+REPLY_PAGE_BYTES = 96
 # newlib (ESP-IDF) open flags
 F_WRONLY, F_RDWR, F_APPEND, F_CREAT, F_TRUNC, F_EXCL = 1, 2, 0x8, 0x200, 0x400, 0x800
+
+
+def rename_without_replacement(source: Path, destination: Path):
+    # Linux renameat2 supplies the atomic FAT-like no-replace behavior; if it
+    # is unavailable, fail closed instead of risking an existing card file.
+    libc = ctypes.CDLL(None, use_errno=True)
+    renameat2 = getattr(libc, "renameat2", None)
+    if renameat2 is None:
+        raise OSError(errno.ENOTSUP, "atomic no-replace rename unavailable")
+    renameat2.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+    renameat2.restype = ctypes.c_int
+    if renameat2(-100, os.fsencode(source), -100, os.fsencode(destination), 1) != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), str(destination))
 
 
 class SdHost:
@@ -18,8 +34,11 @@ class SdHost:
         self.root = root.resolve()
         self.capacity = capacity_kib
         self.files = {}
-        self.next_fd = 3
+        self.file_flags = {}
+        self.pending_reply = b''
         self.requests = 0
+        self.recent_requests = deque(maxlen=32)
+        self.recent_debug = deque(maxlen=64)
         self.last_request = time.monotonic()
 
     def resolve(self, path: str) -> Path:
@@ -33,6 +52,11 @@ class SdHost:
 
     def handle(self, op, path, a, b, data):
         if op == OPEN:
+            # The guest VFS reserves 128..255 for the flash overlay. Reuse
+            # closed handles and fail before opening anything when full.
+            handle = next((number for number in range(3, 128) if number not in self.files), None)
+            if handle is None:
+                raise OSError(errno.EMFILE, "emulated SD handle table full")
             flags = a
             mode = os.O_RDONLY
             if flags & F_RDWR:
@@ -43,13 +67,17 @@ class SdHost:
                 if flags & bit:
                     mode |= host
             fd = os.open(self.resolve(path), mode, 0o644)
-            handle = self.next_fd
-            self.next_fd += 1
             self.files[handle] = fd
+            self.file_flags[handle] = flags & (F_WRONLY | F_RDWR | F_APPEND)
             return handle, b""
         if op == CLOSE:
             os.close(self.files.pop(a))
+            del self.file_flags[a]
             return 0, b""
+        if op == FCNTL:
+            if b != 3:  # ESP-IDF newlib F_GETFL
+                raise OSError(errno.EINVAL, "unsupported file control")
+            return self.file_flags[a], b""
         if op == READ:
             return 0, os.read(self.files[a], b)
         if op == WRITE:
@@ -65,7 +93,7 @@ class SdHost:
             os.unlink(self.resolve(path))
             return 0, b""
         if op == RENAME:
-            os.rename(self.resolve(path), self.resolve(data.decode()))
+            rename_without_replacement(self.resolve(path), self.resolve(data.decode()))
             return 0, b""
         if op == MKDIR:
             os.mkdir(self.resolve(path))
@@ -92,24 +120,47 @@ class SdHost:
         op, path_len, a, b, data_len = struct.unpack("<BIIII", request[:17])
         path = request[17:17 + path_len].decode(errors="replace")
         data = request[17 + path_len:17 + path_len + data_len]
-        try:
-            result, payload = self.handle(op, path, a, b, data)
-        except OSError as error:
-            result, payload = -(error.errno or errno.EIO), b""
-        except KeyError:
-            result, payload = -errno.EBADF, b""
+        if op == FETCH:
+            result = 0 if self.pending_reply else -errno.EINVAL
+            payload, self.pending_reply = self.pending_reply[:REPLY_PAGE_BYTES], self.pending_reply[REPLY_PAGE_BYTES:]
+            total = len(payload)
+        else:
+            self.pending_reply = b''
+            try:
+                result, payload = self.handle(op, path, a, b, data)
+            except OSError as error:
+                result, payload = -(error.errno or errno.EIO), b""
+            except KeyError:
+                result, payload = -errno.EBADF, b""
+            total = len(payload)
+            payload, self.pending_reply = payload[:REPLY_PAGE_BYTES], payload[REPLY_PAGE_BYTES:]
+        self.recent_requests.append({"operation": op, "path": path, "argument": a,
+                                     "offset": b, "data_length": data_len, "result": result,
+                                     "reply_length": len(payload)})
         self.requests += 1
         self.last_request = time.monotonic()
-        return struct.pack("<iI", result, len(payload)) + payload
+        return struct.pack("<iI", result, total) + payload
 
     @staticmethod
     def paced_send(qemu: socket.socket, data: bytes):
         """QEMU's UART model has a 128-byte receive FIFO and no flow control: a burst larger than the guest ISR can
         drain is silently dropped, so replies are trickled in small pieces."""
         import time
+        if len(data) <= 128:
+            qemu.sendall(data)
+            return
         for start in range(0, len(data), 64):
             qemu.sendall(data[start:start + 64])
             time.sleep(0.001)
+
+    @staticmethod
+    def send_debug(qemu: socket.socket, data: bytes):
+        # A complete short command fits the virtual FIFO; do not split it at
+        # the guest scheduler's 64-byte read boundary.
+        if len(data) <= 128:
+            qemu.sendall(data)
+        else:
+            SdHost.paced_send(qemu, data)
 
     def serve(self, qemu: socket.socket, listener: socket.socket, stop: threading.Event):
         """Multiplex QEMU UART1: 0x03 + u32 length frames are SD RPC; every other byte is the debug protocol,
@@ -131,7 +182,9 @@ class SdHost:
                         client.close()
                         client = None
                     else:
-                        qemu.sendall(data)
+                        self.recent_debug.append({"direction": "to_guest", "bytes": len(data), "time": time.monotonic(),
+                                                  "sample": data[:256].decode('ascii', errors='replace')})
+                        self.send_debug(qemu, data)
                 else:
                     data = qemu.recv(65536)
                     if not data:
@@ -157,6 +210,8 @@ class SdHost:
                                 self.paced_send(qemu, b"\x03" + struct.pack("<I", len(reply)) + reply)
                     if passthrough and client:
                         try:
+                            self.recent_debug.append({"direction": "from_guest", "bytes": len(passthrough), "time": time.monotonic(),
+                                                      "sample": passthrough[:256].decode('ascii', errors='replace')})
                             client.sendall(bytes(passthrough))
                         except OSError:
                             client.close()

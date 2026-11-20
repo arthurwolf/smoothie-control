@@ -33,3 +33,10 @@ CONFIG_SC_PREFETCH_DECODE_AHEAD=n
 CONFIG_SC_PREFETCH_CACHE_BYTES=262144
 # Button edge interrupts must keep running while flash writes disable the cache; gpio_get_level is called from them.
 CONFIG_GPIO_CTRL_FUNC_IN_IRAM=y
+# Wi-Fi internal-RAM relief. Without these a debug build halted about 20 s after boot on a board with saved Wi-Fi
+# credentials: the Wi-Fi start left 8 KB of internal RAM and a 1,700-byte allocation failed (2026-11-13 measurement).
+# Same values as the Wi-Fi agent's working diagnostic image, which stays up with Wi-Fi connected and 25 KB free.
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=4
+CONFIG_ESP_WIFI_STATIC_TX_BUFFER_NUM=4
+CONFIG_ESP_WIFI_RX_BA_WIN=4
+CONFIG_SC_ALLOCATION_RESERVE_INTERNAL_BYTES=12288

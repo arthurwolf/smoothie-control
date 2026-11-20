@@ -26,8 +26,8 @@ config SC_BOARD_WS_349_BAR
     depends on IDF_TARGET_ESP32S3
     help
         Long bar panel, 172x640 in its native orientation (landscape rotation is a later step). AXS15231B QSPI
-        display and AXS15231B I2C touch, backlight on GPIO8, no SD (the vendor card is SDMMC; not wired here).
-        USB-serial only for bring-up: no rescue application, composite USB or debug USB. See
+        display and AXS15231B I2C touch, backlight on GPIO8, SD over one-bit SDMMC. A card mount has been
+        observed; interface loading remains unqualified. This board has no provisioned rescue application. See
         docs/hardware.md (Waveshare 3.49 section) for the vendor evidence and open points.
 config SC_BOARD_WS_241_AMOLED
     bool "Waveshare ESP32-S3-Touch-AMOLED-2.41 (600x450 RM690B0 QSPI AMOLED, FT6336 touch, ESP32-S3; bring-up)"
@@ -72,6 +72,39 @@ config SC_PACKAGE_BYTES
     int "Maximum candidate package bytes"
     range 1048576 268435456
     default 67108864
+config SC_EXTERNAL_WORKER_STACKS
+    bool "Keep the guest and transport worker stacks in PSRAM"
+    depends on SPIRAM
+    default n
+    help
+      Frees about 16 KiB of internal RAM. Only the workers that never write flash or NVS use it; those that do keep
+      internal stacks.
+
+config SC_DIAG_ROUND_STORAGE_STACK
+    bool "Diagnostic: larger round-panel storage worker stack"
+    depends on SC_BOARD_WS_ORIGINAL_TOUCH && SC_S3_USB_LOCAL_ONLY && SC_DEBUG_USB
+    default n
+    help
+      Experimental supervised recovery build only. Increase the internal storage worker stack to 60 KiB to compare
+      catalogue startup against the normal 32 KiB configuration. This reduces memory available for Wi-Fi and is not
+      evidence of a healthy boot or a production memory budget. Keep the independent rescue hold active.
+
+config SC_AUDIO_WORKER
+    bool "Start the sound worker task (reserves its stack in internal RAM)"
+    default y if SC_BOARD_EMULATED
+    default n
+    help
+      Nothing in the product plays sound yet. When off, the sound worker is not started and every sound request fails
+      with an unavailable-worker error, freeing its 6 KiB internal-RAM stack for Wi-Fi.
+
+config SC_ALLOCATION_RESERVE_INTERNAL_BYTES
+    int "Internal RAM held back for allocation-failure cleanup"
+    range 4096 65536
+    default 32768
+    help
+      The allocation boundary holds this much internal RAM so cleanup after a failed allocation can still run. Boards with
+      very little free internal RAM (the round 1.85 inch panel with Wi-Fi) lower it to leave room for the Wi-Fi driver.
+
 config SC_DISPLAY_LINES
     int "Partial RGB565 buffer lines (two DMA buffers)"
     range 8 60
@@ -144,6 +177,30 @@ config SC_DEBUG_USB
     help
         Uses composite CDC when enabled, otherwise owns native USB Serial/JTAG. Use UART/no console. Local debug only;
         input injection and trace recording require explicit runtime commands.
+config SC_DIAG_PROVISION_LOCAL_CONFIGURATION
+    bool "Diagnostic: provision missing machine-disabled local configuration"
+    depends on IDF_TARGET_ESP32S3 && SC_PROFILE_CONFIRMED
+    depends on SC_BOARD_WS_349_BAR || SC_BOARD_WS_241_AMOLED || SC_BOARD_CROWPANEL_ADVANCE_50
+    depends on (SC_DEBUG_USB || SC_DEBUG_UART) && !SC_MACHINE_ENABLED
+    default n
+    help
+        Explicit development image for confirmed long-bar, 2.41-inch AMOLED or
+        five-inch CrowPanel boards only. Before application workers start, creates
+        a validated machine-disabled host configuration only if the record is
+        missing; existing and unreadable records are never replaced. Normal
+        full-mode update health checks remain in force.
+config SC_DIAG_USB_SD_ONLY
+    bool "Diagnostic: SD-only USB storage (interface flash unavailable)"
+    depends on IDF_TARGET_ESP32S3 && SC_PROFILE_CONFIRMED && SC_USB_COMPOSITE && SC_DEBUG_USB
+    depends on SC_BOARD_WS_ORIGINAL_TOUCH || SC_BOARD_WS_349_BAR || SC_BOARD_WS_241_AMOLED || SC_BOARD_CROWPANEL_ADVANCE_50
+    depends on !SC_MACHINE_ENABLED
+    default n
+    help
+        Initialize SD USB storage without accessing interface flash at all:
+        no partition scan, reads, wear-levelling mount, formatting or seeding.
+        Flash storage is explicitly unavailable; independently available SD can
+        still be handed to the host. This avoids implicit wear-levelling writes
+        even when FAT formatting is disabled. Ordinary builds are unchanged.
 config SC_S3_USB_LOCAL_ONLY
     bool "Original S3 USB-only recovery image (no machine access)"
     depends on IDF_TARGET_ESP32S3 && SC_BOARD_WS_ORIGINAL_TOUCH && SC_PROFILE_CONFIRMED
@@ -158,14 +215,41 @@ config SC_S3_USB_LOCAL_ONLY
         remains denied after confirmation and after reboot. Full-mode SD health
         is not inferred from a failed mount.
 config SC_DEBUG_UART
-    bool "Debug protocol on UART1 (QEMU emulation: -serial tcp:...)"
+    bool "Debug protocol on UART1 (emulator or CrowPanel host link)"
     depends on IDF_TARGET_ESP32S3 && !SC_USB_COMPOSITE
+    depends on SC_BOARD_EMULATED || (SC_BOARD_CROWPANEL_ADVANCE_50 && ESP_CONSOLE_NONE)
     select SC_DEBUG_USB
     default y if SC_BOARD_EMULATED
     default n
     help
-        Carries the same line protocol (hello, input, snapshot, bmp, trace) as USB, on UART1 (115200 8N1, GPIO17 TX /
-        GPIO18 RX) so boot logs on UART0 stay separate. QEMU exposes it as its second serial port. Not for hardware.
+        Carries the same line protocol (hello, input, snapshot, bmp, trace) as USB, at 115200 8N1 by default. QEMU exposes UART1
+        as its second serial port. The opt-in CrowPanel diagnostic maps UART1 to its CH340 pins GPIO43/44 and requires
+        the normal UART console to be disabled. It does not enable machine control.
+config SC_WEB_CONSOLE
+    bool "Wi-Fi web console (HTTP file, config, screenshot and firmware tool)"
+    depends on SC_DEBUG_USB
+    default n
+    help
+        Serves one self-contained HTML page on port 80 once Wi-Fi is connected. The page sends the same console commands
+        as the serial debug link (fs ..., capture, snapshot, bmp, input, reboot) to POST /api/cmd. There is no
+        authentication: enable it only on a trusted network.
+choice SC_DEBUG_UART_BAUD
+    prompt "CrowPanel diagnostic UART baud rate"
+    depends on SC_DEBUG_UART && SC_BOARD_CROWPANEL_ADVANCE_50
+    default SC_DEBUG_UART_BAUD_115200
+    help
+        The host debug/import client must explicitly use the same baud rate.
+        This changes only the application diagnostic link, not the ROM downloader.
+config SC_DEBUG_UART_BAUD_115200
+    bool "115200 (default)"
+config SC_DEBUG_UART_BAUD_460800
+    bool "460800 (explicit faster diagnostic link)"
+endchoice
+config SC_DEBUG_UART_BAUD_RATE
+    int
+    depends on SC_DEBUG_UART && SC_BOARD_CROWPANEL_ADVANCE_50
+    default 460800 if SC_DEBUG_UART_BAUD_460800
+    default 115200
 config SC_DIAG_AUTOSWITCH_MS
     int "Diagnostic: inject a screen switch (activate or back) every N ms and log heap/frame stats (0 = off)"
     range 0 60000

@@ -1,121 +1,338 @@
 #!/usr/bin/env python3
 """Stage the SD-card content tree the firmware reads (nothing of this is linked into the flash image).
 
-Layout written under --out:
-  interfaces/demo/                 <- demos/3d-printer (package.yaml + exactly its listed files)
-  interfaces/<family>/             <- examples/interface-sets/<family> (same rule)
-  shared/<library>/<geometry>/     <- examples/shared-screens (one physical copy)
-  data/fonts/montserrat-<N>.bin    <- generate_sd_fonts.py output (--fonts)
-Every package is checked against its package.yaml (byte length and sha256) before copying.
+Layout written under --out (plan section 3.1):
+  data/screens/src/demo/                 <- demos/3d-printer
+  data/screens/src/<family>/             <- examples/interface-sets/<family>
+  data/screens/src/shared/               <- examples/shared-screens (one physical copy of the shared library)
+  data/fonts/montserrat-<N>.bin          <- generate_sd_fonts.py output (--fonts)
+config.yaml is not staged: the device keeps its own.
+
+Each repository folder is copied whole according to the content rule of
+content_tree.py: every regular file except dot-names, the directories source/,
+tests/ and __pycache__/, and *.py, *.pyc and *.md files (generators, their tests,
+README notes). Symbolic links, special files, invalid FAT names and ASCII case
+collisions are errors. package.yaml is metadata only (plan U9): it lists no files
+and carries no hashes, so a package.yaml with a `files` key is rejected here;
+interface.yaml must exist and its id must equal the card folder name.
+
+Other modes: --compare-card (read-only comparison of a staged tree with a card)
+and --publish-fonts CARD (add missing validated fonts without replacing files).
 """
-import argparse, hashlib, json, shutil, sys
+import argparse, ctypes, hashlib, json, os, secrets, struct, sys
 from pathlib import Path
 import yaml
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import content_tree  # noqa: E402
+from content_tree import (ROOT, SHARED_FOLDER, SHARED_LIBRARY, content_files, interface_sources,  # noqa: E402
+                          portable_key, reject_local_shared, safe_member)
+
+REQUIRED_FONT_SIZES = (12, 14, 16, 18, 20, 22, 24, 28, 32)
+METADATA_LIMIT = 262144
 
 
-def portable_key(value):
-    """Match the runtime inventory ASCII folding, independent of host filesystem."""
-    return value.translate(str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"))
+def file_digest(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
-def safe_member(root, path):
-    """Resolve a portable inventory path without traversal or filesystem links."""
-    if (not isinstance(path, str) or not path or path.startswith('/')
-            or any(char in path for char in '\\:?#')
-            or any(ord(char) < 32 or ord(char) == 127 for char in path)
-            or any(0xD800 <= ord(char) <= 0xDFFF for char in path)
-            or len(path.encode('utf-8')) > 1024
-            or any(part in ('', '.', '..') for part in path.split('/'))):
-        raise ValueError(f'Invalid content path: {path!r}')
-    member = root
-    for part in path.split('/'):
-        if member.is_dir():
-            for child in member.iterdir():
-                if portable_key(child.name) == portable_key(part) and child.name != part:
-                    raise ValueError(f'Case collision in content path: {path}')
-        member = member / part
-        if member.is_symlink():
-            raise ValueError(f'Symlink in content path: {path}')
-    if not member.resolve().is_relative_to(root.resolve()):
-        raise ValueError(f'Content path escapes root: {path}')
-    return member
+def iter_card_comparison(staged, card, prefix=None):
+    """Compare staged files to a card without writing either tree.
+
+    The result is a point-in-time comparison, not permission to replace files
+    or a guarantee that either tree remains unchanged after inspection.
+    """
+    for root in (staged, card):
+        if root.is_symlink() or not root.is_dir():
+            raise ValueError(f'Expected an existing non-symlink directory: {root}')
+    staged_root, card_root = staged.resolve(), card.resolve()
+    if staged_root.is_relative_to(card_root) or card_root.is_relative_to(staged_root):
+        raise ValueError('Staged tree and card must be separate directories')
+    scope = staged if prefix is None else safe_member(staged, prefix)
+    if not scope.exists():
+        raise ValueError(f'Staged comparison scope does not exist: {prefix}')
+    if not scope.is_file() and not scope.is_dir():
+        raise ValueError(f'Unsupported staged comparison scope: {scope}')
+    sources = [scope] if scope.is_file() else sorted(scope.rglob('*'))
+    for source in sources:
+        if source.is_symlink():
+            raise ValueError(f'Symlink in staged tree: {source}')
+        if source.is_dir():
+            continue
+        if not source.is_file():
+            raise ValueError(f'Unsupported staged entry: {source}')
+        relative = source.relative_to(staged).as_posix()
+        safe_member(staged, relative)
+        destination = safe_member(card, relative)
+        for parent in destination.parents:
+            if parent == card:
+                break
+            if parent.exists() and not parent.is_dir():
+                raise ValueError(f'Card path parent is not a directory: {parent}')
+        source_hash = file_digest(source)
+        if not destination.exists():
+            status, card_hash = 'missing', None
+        elif not destination.is_file():
+            status, card_hash = 'conflict', None
+        else:
+            card_hash = file_digest(destination)
+            status = 'identical' if source_hash == card_hash else 'conflict'
+        yield {'path': relative, 'status': status,
+               'staged_sha256': source_hash, 'card_sha256': card_hash}
 
 
-def stage_package(source, target, *, shared_source=None, shared_target=None):
-    """Validate all bytes before staging local files and hash-pinned shared members."""
-    manifest_bytes = safe_member(source, "package.yaml").read_bytes()
-    manifest = yaml.safe_load(manifest_bytes)
-    seen_paths = {'package.yaml'}
-    directory_paths = set()
-    seen_components = {}
-    for entry in manifest["files"]:
-        path = entry['path']
-        safe_member(source, path)
-        key = portable_key(path)
-        parent_paths = {'/'.join(key.split('/')[:depth]) for depth in range(1, len(key.split('/')))}
-        if key in seen_paths or key in directory_paths or seen_paths.intersection(parent_paths):
-            raise ValueError(f'Content path collision (duplicate, case or file/directory): {path}')
-        seen_paths.add(key)
-        directory_paths.update(parent_paths)
-        components = path.split('/')
-        for depth in range(1, len(components) + 1):
-            prefix = '/'.join(components[:depth])
-            folded = portable_key(prefix)
-            if folded in seen_components and seen_components[folded] != prefix:
-                raise ValueError(f'Case collision in content path: {path}')
-            seen_components[folded] = prefix
+def plan_card_update(staged, card):
+    """Return a complete comparison, or raise if any entry cannot be checked."""
+    return list(iter_card_comparison(staged, card))
+
+
+def read_metadata(folder, name, limit=METADATA_LIMIT):
+    """Read one small YAML mapping without following links."""
+    path = safe_member(folder, name)
+    if not path.is_file():
+        raise ValueError(f'Missing {name} in {folder}')
+    with path.open('rb') as source:
+        data = source.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError(f'{name} exceeds {limit} bytes in {folder}')
+    document = yaml.safe_load(data)
+    if not isinstance(document, dict):
+        raise ValueError(f'{name} must be a mapping in {folder}')
+    return document
+
+
+def stage_folder(source, target):
+    """Copy the content files of source into a new target folder; returns (files, bytes)."""
+    files = content_files(source)
     members = []
     total = 0
-    for entry in manifest['files']:
-        path = entry['path']
-        shared = path.startswith('shared/')
-        if shared and (shared_source is None or shared_target is None):
-            raise ValueError(f'Shared content roots required for {path}')
-        relative = path[len('shared/'):] if shared else path
-        origin = safe_member(shared_source if shared else source, relative)
-        destination = safe_member(shared_target if shared else target, relative)
-        data = origin.read_bytes()
-        if len(data) != entry["byte_length"] or hashlib.sha256(data).hexdigest() != entry["sha256"]:
-            raise ValueError(f"{origin} does not match package.yaml")
-        if destination.exists() and destination.read_bytes() != data:
-            raise ValueError(f'Conflicting shared content at {destination}')
-        members.append((destination, data))
+    for relative in files:
+        data = safe_member(source, relative).read_bytes()
+        members.append((relative, data))
         total += len(data)
-    target.mkdir(parents=True)
-    for destination, data in members:
+    target.mkdir(parents=True)  # Exclusive: never merge into an existing folder.
+    for relative, data in members:
+        destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        if not destination.exists():
-            destination.write_bytes(data)
-    # Publish only the manifest snapshot whose dependencies were validated and written.
-    (target / "package.yaml").write_bytes(manifest_bytes)
-    return manifest["package_id"], len(manifest["files"]) + 1, total
+        with destination.open('xb') as output:
+            output.write(data)
+    return len(members), total
+
+
+def stage_package(source, target):
+    """Validate one interface folder, then stage it as target; returns (package_id, files, bytes)."""
+    manifest = read_metadata(source, 'package.yaml')
+    if 'files' in manifest:
+        raise ValueError(f'{source}/package.yaml lists files; package.yaml is metadata only (plan U9)')
+    package_id = manifest.get('package_id')
+    entry = manifest.get('entry_screen')
+    if not isinstance(package_id, str) or not package_id or not isinstance(entry, str):
+        raise ValueError(f'{source}/package.yaml needs package_id and entry_screen')
+    metadata = read_metadata(source, 'interface.yaml')
+    if metadata.get('id') != target.name:
+        raise ValueError(f'{source}/interface.yaml id {metadata.get("id")!r} must equal folder name {target.name!r}')
+    files = content_files(source)
+    reject_local_shared(source, files)
+    for name in [entry] + ([manifest['theme']] if isinstance(manifest.get('theme'), str) else []):
+        if name not in files:
+            raise ValueError(f'{source}/package.yaml names a missing file: {name}')
+    count, total = stage_folder(source, target)
+    return package_id, count, total
+
+
+def validate_font_tables(path, expected_size):
+    """Check the generated binary format before publishing a staged card."""
+    with path.open('rb') as source:
+        data = source.read(256 * 1024 + 1)
+    if len(data) > 256 * 1024:
+        raise ValueError(f'Font too large: {path.name}')
+    offset = 0
+    tables = {}
+    for label in (b'head', b'cmap', b'loca', b'glyf', b'kern'):
+        if len(data) - offset < 8:
+            raise ValueError(f'Truncated font: {path.name}')
+        length, actual = struct.unpack_from('<I4s', data, offset)
+        if actual != label or length < 8 or length > len(data) - offset:
+            raise ValueError(f'Invalid font table: {path.name}')
+        tables[label] = (offset, length)
+        if label == b'head':
+            if length != 48 or struct.unpack_from('<H', data, offset + 14)[0] != expected_size:
+                raise ValueError(f'Invalid font header: {path.name}')
+        offset += length
+    if offset != len(data):
+        raise ValueError(f'Trailing font data: {path.name}')
+    def invalid():
+        raise ValueError(f'Invalid font structure: {path.name}')
+
+    u16 = lambda at: struct.unpack_from('<H', data, at)[0]
+    u32 = lambda at: struct.unpack_from('<I', data, at)[0]
+    cmap, cmap_len = tables[b'cmap']
+    loca, loca_len = tables[b'loca']
+    glyf, glyf_len = tables[b'glyf']
+    kern, kern_len = tables[b'kern']
+    if (u32(8) != 1 or u16(12) != 4 or data[34:43] != bytes((1, 1, 1, 4, 8, 8, 16, 0, 0))
+            or cmap_len < 44 or u32(cmap + 8) != 2 or loca_len < 12):
+        invalid()
+    count = u32(loca + 8)
+    if count < 2 or count > 2048 or loca_len != 12 + count * 4 or kern_len < 16:
+        invalid()
+    if data[kern + 8] != 3 or u16(kern + 12) != count:
+        invalid()
+    rows, cols = data[kern + 14:kern + 16]
+    if not rows or not cols or kern_len != 16 + 2 * count + rows * cols:
+        invalid()
+    if any(value > rows for value in data[kern + 16:kern + 16 + count]) or any(
+            value > cols for value in data[kern + 16 + count:kern + 16 + 2 * count]):
+        invalid()
+    for i in range(count):
+        start = u32(loca + 12 + i * 4)
+        end = u32(loca + 16 + i * 4) if i + 1 < count else glyf_len
+        if start < 8 or end < start or end > glyf_len or end - start < 6:
+            invalid()
+        at = glyf + start
+        advance = data[at] * 256 + data[at + 1]
+        bitmap = (data[at + 4] * data[at + 5] + 1) // 2
+        if advance > 4095 or end - start != 6 + bitmap or (i == 0 and (advance or data[at + 2] or data[at + 3] or bitmap)):
+            invalid()
+    previous_end = 0
+    for i in range(2):
+        at = cmap + 12 + i * 16
+        offset, start, length, first, entries, fmt = struct.unpack_from('<IIHHHB', data, at)
+        if not length or start > 0x10ffff or length > 0x110000 - start or (i and start < previous_end):
+            invalid()
+        previous_end = start + length
+        if i == 0:
+            if fmt != 2 or entries or first + length > count:
+                invalid()
+        else:
+            if fmt != 1 or not entries or offset < 44 or offset > cmap_len or entries > (cmap_len - offset) // 4:
+                invalid()
+            previous = -1
+            for j in range(entries):
+                code = u16(cmap + offset + j * 2)
+                glyph = u16(cmap + offset + entries * 2 + j * 2)
+                if code >= length or code <= previous or first + glyph >= count:
+                    invalid()
+                previous = code
+    return data
+
+
+def publish_missing_fonts(staged, card):
+    """Install missing validated font files, preserving every existing file."""
+    for root in (staged, card):
+        if root.is_symlink() or not root.is_dir():
+            raise ValueError('Staged tree and card must be existing non-symlink directories')
+    staged_root, card_root = staged.resolve(), card.resolve()
+    if staged_root.is_relative_to(card_root) or card_root.is_relative_to(staged_root):
+        raise ValueError('Staged tree and card must be separate directories')
+    pending = []
+    for size in REQUIRED_FONT_SIZES:
+        relative = f'data/fonts/montserrat-{size}.bin'
+        source = safe_member(staged, relative)
+        data = validate_font_tables(source, size)
+        destination = safe_member(card, relative)
+        if destination.exists():
+            if not destination.is_file() or destination.stat().st_size != len(data):
+                raise ValueError(f'Existing font conflicts: {relative}')
+            with destination.open('rb') as existing:
+                if existing.read(len(data) + 1) != data:
+                    raise ValueError(f'Existing font conflicts: {relative}')
+        else:
+            pending.append((relative, data))
+    for relative, data in pending:
+        destination = safe_member(card, relative)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        temporary = safe_member(card, 'data/fonts/.sc-font-' + secrets.token_hex(16))
+        with temporary.open('xb') as output:
+            output.write(data)
+            output.flush()
+            os.fsync(output.fileno())
+        with temporary.open('rb') as installed:
+            if installed.read(len(data) + 1) != data:
+                raise ValueError(f'Font readback mismatch: {relative}')
+        # Linux renameat2 refuses an existing destination atomically, unlike
+        # rename(). Unsupported filesystems fail closed with the temp retained.
+        try:
+            rename = ctypes.CDLL(None, use_errno=True).renameat2
+        except AttributeError as error:
+            raise OSError('Atomic no-replace rename is unavailable') from error
+        rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+        rename.restype = ctypes.c_int
+        if rename(-100, os.fsencode(temporary), -100, os.fsencode(destination), 1) != 0:
+            code = ctypes.get_errno()
+            raise OSError(code, os.strerror(code), str(destination))
+    return len(pending)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True, help="new, empty staging folder")
-    parser.add_argument("--fonts", type=Path, required=True, help="folder with montserrat-<N>.bin")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, required=True, help="new empty staging folder, or existing staged folder for comparison/font publication")
+    parser.add_argument("--fonts", type=Path, help="folder with montserrat-<N>.bin")
+    parser.add_argument("--compare-card", type=Path, help="read-only comparison of an existing staged --out tree with this card root")
+    parser.add_argument("--compare-prefix", help="compare only this staged relative file or directory (e.g. data/screens/src/printer)")
+    parser.add_argument("--publish-fonts", type=Path, metavar="CARD", help="add missing staged fonts to this card root without replacing existing files")
     args = parser.parse_args()
+    if args.publish_fonts is not None:
+        if args.fonts is not None or args.compare_card is not None or args.compare_prefix is not None:
+            parser.error('--publish-fonts excludes staging and comparison options')
+        try:
+            count = publish_missing_fonts(args.out, args.publish_fonts)
+        except (OSError, ValueError) as error:
+            sys.exit(str(error))
+        print(json.dumps({'type': 'result', 'fonts_written': count}))
+        return
+    if args.compare_card is not None:
+        if args.fonts is not None:
+            parser.error('--fonts is not used for a card comparison')
+        counts = {status: 0 for status in ('missing', 'identical', 'conflict')}
+        try:
+            for item in iter_card_comparison(args.out, args.compare_card, args.compare_prefix):
+                counts[item['status']] += 1
+                print(json.dumps({'type': 'comparison', **item}), flush=True)
+        except (OSError, ValueError) as error:
+            sys.exit(str(error))
+        print(json.dumps({'type': 'summary', 'scope': args.compare_prefix or '.', **counts}))
+        return
+    if args.compare_prefix is not None:
+        parser.error('--compare-prefix requires --compare-card')
+    if args.fonts is None:
+        parser.error('--fonts is required when staging')
+    if args.out.is_symlink():
+        sys.exit("--out must not be a symbolic link")
     if args.out.exists() and any(args.out.iterdir()):
         sys.exit("--out must be empty")
-    sources = {"demo": ROOT / "demos/3d-printer"}
-    for folder in sorted((ROOT / "examples/interface-sets").iterdir()):
-        if (folder / "package.yaml").is_file():
-            sources[folder.name] = folder
+    # Reject an incomplete font set before staging any interface.
+    font_files = [args.fonts / f'montserrat-{size}.bin' for size in REQUIRED_FONT_SIZES]
+    missing_fonts = [font.name for font in font_files
+                     if font.is_symlink() or not font.is_file() or font.stat().st_size == 0]
+    if missing_fonts:
+        sys.exit('Missing or empty SD fonts: ' + ', '.join(missing_fonts))
+    try:
+        validated_fonts = [validate_font_tables(font, size)
+                           for size, font in zip(REQUIRED_FONT_SIZES, font_files)]
+        sources = interface_sources(ROOT)
+    except (ValueError, OSError) as error:
+        sys.exit(str(error))
+    screens = args.out / 'data/screens/src'
     for name, source in sources.items():
         try:
-            package_id, files, size = stage_package(
-                source, args.out / "interfaces" / name,
-                shared_source=ROOT / 'examples/shared-screens', shared_target=args.out / 'shared')
-        except (ValueError, OSError) as error:
+            package_id, files, size = stage_package(source, screens / name)
+        except (ValueError, OSError, yaml.YAMLError) as error:
             sys.exit(str(error))
         print(json.dumps({"type": "artifact", "interface": name, "package_id": package_id, "files": files, "bytes": size}))
+    try:
+        files, size = stage_folder(ROOT / SHARED_LIBRARY.relative_to(content_tree.ROOT), screens / SHARED_FOLDER)
+    except (ValueError, OSError) as error:
+        sys.exit(str(error))
+    print(json.dumps({"type": "artifact", "library": SHARED_FOLDER, "files": files, "bytes": size}))
     fonts = args.out / "data/fonts"
     fonts.mkdir(parents=True)
-    for font in sorted(args.fonts.glob("montserrat-*.bin")):
-        shutil.copy2(font, fonts / font.name)
+    for font, data in zip(font_files, validated_fonts):
+        (fonts / font.name).write_bytes(data)
     print(json.dumps({"type": "summary", "interfaces": len(sources), "fonts": len(list(fonts.iterdir()))}))
 
 

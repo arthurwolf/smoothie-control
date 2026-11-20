@@ -31,21 +31,38 @@ struct ByteQueue {
 std::mutex lifecycle_mutex,queue_mutex;
 ByteQueue receive_queue,transmit_queue;
 std::atomic<bool> running{false},connected{false},reset_queues{true},stack_detached{true};
+std::atomic<bool> output_drained{true};
+std::atomic<uint32_t> output_epoch{0},output_discard_epoch{0};
+// These two fields are used only by the USB task and its TinyUSB callbacks.
+bool payload_completed=true,payload_in_flight=false;
 SemaphoreHandle_t stopped=nullptr;
 usb_phy_handle_t phy=nullptr,download_phy=nullptr;
 char serial_number[13]{};
 void usb_task(void*) {
     uint8_t buffer[512];
+    bool session_online=false;
     while(running.load()) {
         tud_task_ext(1,false);
         const bool online=tud_cdc_connected();
         if(!online)connected.store(false);
         std::unique_lock<std::mutex> lock(queue_mutex,std::try_to_lock);
         if(!lock.owns_lock())continue;
-        if(!online || reset_queues.exchange(false)) {
+        const bool reset=reset_queues.exchange(false);
+        if(!online || reset) {
+            // Count each reset event/online-to-offline transition once, rather
+            // than every offline loop. Publish loss before the session change.
+            if(reset || session_online) {
+                if(!output_drained.load())output_discard_epoch.fetch_add(1);
+                output_epoch.fetch_add(1);
+            }
             receive_queue.clear();transmit_queue.clear();
+            // Queue disposal is not evidence that an acknowledgement reached
+            // the host. A later connection must complete fresh output.
+            if(!output_drained.load())payload_completed=false;
+            payload_in_flight=false;
             if(!online){tud_cdc_read_flush();tud_cdc_write_clear();}
         }
+        session_online=online;
         if(!online)continue;
         connected.store(true);
         const auto room=receive_queue.bytes.size()-receive_queue.count;
@@ -59,9 +76,12 @@ void usb_task(void*) {
             for(size_t i=0;i<count;++i)buffer[i]=transmit_queue.bytes[(transmit_queue.head+i)%transmit_queue.bytes.size()];
             // Consume only bytes actually accepted by TinyUSB, including short writes.
             const auto accepted=tud_cdc_write(buffer,count);
+            if(accepted){payload_completed=false;payload_in_flight=true;}
             transmit_queue.pop(buffer,accepted);
             tud_cdc_write_flush();
         }
+        output_drained.store(transmit_queue.count==0 && payload_completed &&
+            tud_cdc_write_available()==CFG_TUD_CDC_TX_BUFSIZE);
     }
     connected.store(false);
     tud_disconnect();
@@ -75,7 +95,7 @@ void stop_locked() {
     vSemaphoreDelete(stopped);stopped=nullptr;
     // Retain the PHY if the stack could not detach; callbacks must never
     // outlive the resources they reference. Restart is then required.
-    if(phy && stack_detached.load()){usb_del_phy(phy);phy=nullptr;}
+    if(phy && stack_detached.load() && usb_del_phy(phy)==ESP_OK)phy=nullptr;
     std::lock_guard<std::mutex> lock(queue_mutex);
     receive_queue.clear();transmit_queue.clear();
 }
@@ -124,23 +144,39 @@ int usb_device_write(const uint8_t* bytes,size_t count) {
     std::unique_lock<std::mutex> lock(queue_mutex,std::try_to_lock);
     if(!running.load())return -1;
     if(!lock.owns_lock()||!bytes||!connected.load())return 0;
-    return int(transmit_queue.push(bytes,count));
+    const auto accepted=transmit_queue.push(bytes,count);
+    if(accepted)output_drained.store(false);
+    return int(accepted);
 }
 bool usb_device_connected(){return connected.load();}
-Status usb_device_prepare_download() {
+bool usb_device_output_drained(){return running.load() && output_drained.load();}
+uint32_t usb_device_output_epoch(){return output_epoch.load();}
+uint32_t usb_device_output_discard_epoch(){return output_discard_epoch.load();}
+Status usb_device_prepare_restart() {
     std::lock_guard<std::mutex> lock(lifecycle_mutex);
+    if(running.load() && !output_drained.load())
+        return Status::failure("usb_output_pending","Cannot restart before USB output completes");
     stop_locked();
     if(phy)return Status::failure("usb_detach_failed","Cannot restore recovery PHY before USB stack detaches");
     if(download_phy)return {};
     usb_phy_config_t config{};
     config.controller=USB_PHY_CTRL_SERIAL_JTAG;config.target=USB_PHY_TARGET_INT;
-    return idf_status(usb_new_phy(&config,&download_phy),"Restore Serial/JTAG PHY for ROM download");
+    return idf_status(usb_new_phy(&config,&download_phy),"Restore Serial/JTAG PHY for software restart");
 }
 }
 
 // Composite CDC ACM + two independent mass-storage LUNs. Interface association
 // gives desktop hosts an unambiguous CDC function inside the composite device.
 extern "C" {
+void tud_cdc_tx_complete_cb(uint8_t interface) {
+    using namespace smoothie_control::platform;
+    // TinyUSB calls this before submitting any remaining FIFO bytes. Empty
+    // FIFO plus this completion therefore excludes an outstanding payload.
+    if(interface==0 && payload_in_flight && tud_cdc_connected() &&
+       tud_cdc_write_available()==CFG_TUD_CDC_TX_BUFSIZE) {
+        payload_completed=true;payload_in_flight=false;
+    }
+}
 void tud_mount_cb(){smoothie_control::platform::reset_queues.store(true);}
 void tud_umount_cb(){
     smoothie_control::platform::connected.store(false);

@@ -118,7 +118,7 @@ const std::vector<SettingSpec>& SettingsStore::registry() {
         {"display.reduced_motion", T::boolean, 0, 0, false},
         {"sound.enabled", T::boolean, 0, 0, false},
         {"wifi.enabled", T::boolean, 0, 0, true},
-        {"wifi.ssid", T::text, 1, 32, ""},
+        {"wifi.ssid", T::text, 0, 32, ""},
         {"wifi.password", T::text, 0, 63, ""},
         {"network.hostname", T::text, 1, 32, "smoothie-control"},
         {"live.enabled", T::boolean, 0, 0, true},
@@ -207,6 +207,11 @@ JsonValue SettingsStore::get(const std::string& key) const {
     std::lock_guard<std::mutex> lock(mutex_);
     const auto found = values_.find(key);
     return found == values_.end() ? JsonValue() : found->second;
+}
+WifiPreferences SettingsStore::wifi_preferences() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return {std::get<bool>(values_.at("wifi.enabled").data), std::get<std::string>(values_.at("wifi.ssid").data),
+            std::get<std::string>(values_.at("wifi.password").data)};
 }
 bool SettingsStore::is_explicit(const std::string& key) const {
     std::lock_guard<std::mutex> lock(mutex_);

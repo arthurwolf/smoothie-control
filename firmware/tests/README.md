@@ -69,17 +69,21 @@ the remote job; only selected final artifacts are returned. The job never
 flashes or runs a physical device. A target build does not prove display, input,
 SD, UART, Wi-Fi, audio, memory availability, power-loss recovery or OTA behavior.
 
-The content-import suite executes the actual importer and canonical path parser
-against an in-memory storage double. It checks admission before disk mutation,
-transaction ownership, traversal/offset rejection, failed-write retry and abort
-preservation. Finish/seal tests now link the actual manifest decoder and exercise provenance/seal failure and retry, inventory mismatch and terminal ownership. Real FAT publication remains unqualified. Its
-provenance regression failed before the control-byte admission fix.
+The folder-import tests (`host/folder_import.test.cpp`, run in the `catalogue`
+suite) execute the actual `FolderImport` and canonical path parser against an
+in-memory storage double. They check admission before disk mutation,
+traversal/offset rejection, failed-write retry, abort preservation, and that a
+rejected or aborted upload leaves the existing folder untouched. Publication
+checks that `package.yaml` and `interface.yaml` decode and that the interface id
+equals the folder name; there is no manifest. Real FAT behavior remains
+unqualified. (The earlier content-import suite with manifest/seal checks was
+deleted with the revision store.)
 
 A complete firmware suite must additionally cover storage/update failures,
 transport callbacks, editor/dialog routing, teardown and suitable emulation.
 The first host suite does not establish those gates.
 
-`host/revision_store.test.cpp` executes actual production storage against real isolated POSIX files. OpenSSL supplies real SHA256 (checked against a known vector); only SD mounting, free-space reporting and FatFs Unicode folding are substituted. The default production mount point is retained; the store owns the test-supplied mount path. This can qualify journal corruption/readback logic, not FAT power-interruption durability or actual SD removal.
+`host/volume.test.cpp` (suite `volume`) executes the production `Volume` (mount/unmount, root access, root file reads) against real POSIX files, and `host/content_files.test.cpp` (suite `content-files`, run under AddressSanitizer and UBSan) executes `ContentFiles` (atomic writes, write sessions, rename, remove, change events with origin). Only SD mounting, free-space reporting and FatFs Unicode folding are substituted. `host/interface_catalogue.test.cpp` covers the folder scan, boot candidate order and boot trial. These can qualify path and replacement logic, not FAT power-interruption durability or actual SD removal. `tooling/check_sd_writes.py` (suite `sd-writes`) fails the run when any code under `/sd` or `/flash` writes outside `ContentFiles`.
 
 OTA suites execute the production update state machine with a declared SDK flash double and real SHA256, including disabled gates, corrupt readback, cancellation, consumed-handle cleanup and all six rollback-health requirements. Signed approval tests use ephemeral in-memory RSA keys and independently constructed literal transcripts; the OpenSSL adapter verifies actual signatures and altered fields. These tests do not claim SDK flash, secure boot or target cryptographic behavior. Authorization tests cover exact owner/intent/policy/session/expiry/revocation and entropy collisions. Settings tests execute the production codec with an explicit NVS double, checking future/corrupt-record preservation, namespace separation, commit failure and readback.
 

@@ -1,13 +1,33 @@
 #include "sc_platform/recovery_boot.hpp"
 #include <atomic>
 #include "sdkconfig.h"
-#if CONFIG_IDF_TARGET_ESP32S3 && CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC && !CONFIG_SC_BOARD_EMULATED
+#if CONFIG_SC_DIAG_USB_SD_ONLY && CONFIG_IDF_TARGET_ESP32S3 && \
+    (CONFIG_SC_BOARD_WS_349_BAR || CONFIG_SC_BOARD_WS_241_AMOLED) && \
+    !CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC && !CONFIG_SC_BOARD_EMULATED
+#define SC_DIAG_USB_TRIAL_RECOVERY 1
+#if !CONFIG_SC_PROFILE_CONFIRMED || !CONFIG_SC_USB_COMPOSITE || !CONFIG_SC_DEBUG_USB || CONFIG_SC_MACHINE_ENABLED
+#error "SD-only USB trial recovery requires a confirmed machine-disabled composite debug image"
+#endif
+#if !(CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT || CONFIG_ESP_SYSTEM_PANIC_SILENT_REBOOT)
+#error "SD-only USB trial recovery requires a rebooting panic policy"
+#endif
+#if !CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE
+#error "SD-only USB trial recovery requires SDK application rollback"
+#endif
+#else
+#define SC_DIAG_USB_TRIAL_RECOVERY 0
+#endif
+#if (CONFIG_IDF_TARGET_ESP32S3 && CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC && !CONFIG_SC_BOARD_EMULATED) || SC_DIAG_USB_TRIAL_RECOVERY
 #include "esp_task_wdt.h"
 #include "esp_timer.h"
+#include "sc_recovery_policy.h"
+#endif
+#if CONFIG_IDF_TARGET_ESP32S3 && CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC && !CONFIG_SC_BOARD_EMULATED
 #include "nvs.h"
 #include "nvs_flash.h"
 #include "hal/wdt_hal.h"
-#include "sc_recovery_policy.h"
+#elif SC_DIAG_USB_TRIAL_RECOVERY
+#include "esp_ota_ops.h"
 #endif
 namespace smoothie_control::platform {
 #if CONFIG_IDF_TARGET_ESP32S3 && CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC && !CONFIG_SC_BOARD_EMULATED
@@ -16,6 +36,18 @@ bool supervised=true, acknowledged=false;
 std::atomic<int64_t> heartbeat{0};
 std::atomic<int64_t> host_ping{0};
 std::atomic<bool> metadata_valid{false};
+}
+#elif SC_DIAG_USB_TRIAL_RECOVERY
+namespace {
+std::atomic<int64_t> heartbeat{0}, host_ping{0};
+std::atomic<int64_t> continuous_host_since{0};
+int64_t healthy_since=0;
+bool healthy_interval=false;
+bool running_state(esp_ota_img_states_t& state) {
+    const auto* partition=esp_ota_get_running_partition();
+    return partition && esp_ota_get_state_partition(partition,&state)==ESP_OK &&
+           (state==ESP_OTA_IMG_NEW || state==ESP_OTA_IMG_PENDING_VERIFY || state==ESP_OTA_IMG_VALID);
+}
 }
 #endif
 void recovery_watchdog_start() {
@@ -49,6 +81,19 @@ void recovery_watchdog_start() {
     wdt_hal_write_protect_disable(&rtc_watchdog);
     wdt_hal_disable(&rtc_watchdog);
     wdt_hal_write_protect_enable(&rtc_watchdog);
+#elif SC_DIAG_USB_TRIAL_RECOVERY
+    // Native-USB boards have no independent rescue application. Keep a trial
+    // pending until the real host has demonstrated its only recovery link.
+    heartbeat.store(esp_timer_get_time(),std::memory_order_relaxed);
+    host_ping.store(0,std::memory_order_relaxed);
+    continuous_host_since.store(0,std::memory_order_relaxed);
+    healthy_since=0;
+    healthy_interval=false;
+    esp_task_wdt_config_t config{30000, 0, true};
+    const auto result=esp_task_wdt_status(nullptr)==ESP_ERR_INVALID_STATE
+        ? esp_task_wdt_init(&config) : esp_task_wdt_reconfigure(&config);
+    ESP_ERROR_CHECK(result);
+    ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));
 #endif
 }
 void recovery_watchdog_feed() {
@@ -57,6 +102,13 @@ void recovery_watchdog_feed() {
     // A healthy loop cannot conceal a broken USB interface during development.
     if (!sc_recovery_lease_alive(supervised, now/1000, heartbeat.load(std::memory_order_relaxed)/1000)) return;
     ESP_ERROR_CHECK(esp_task_wdt_reset());
+#elif SC_DIAG_USB_TRIAL_RECOVERY
+    esp_ota_img_states_t state{};
+    if (!running_state(state)) return;
+    const auto now=esp_timer_get_time();
+    if (state!=ESP_OTA_IMG_VALID &&
+        !sc_recovery_lease_alive(true,now/1000,heartbeat.load(std::memory_order_relaxed)/1000)) return;
+    ESP_ERROR_CHECK(esp_task_wdt_reset());
 #endif
 }
 void recovery_host_heartbeat() {
@@ -64,12 +116,25 @@ void recovery_host_heartbeat() {
     const auto now=esp_timer_get_time();
     heartbeat.store(now,std::memory_order_relaxed);
     host_ping.store(now,std::memory_order_relaxed);
+#elif SC_DIAG_USB_TRIAL_RECOVERY
+    const auto now=esp_timer_get_time();
+    const auto previous=host_ping.load(std::memory_order_acquire);
+    if (!previous || now<previous || now-previous>=15000000)
+        continuous_host_since.store(now,std::memory_order_relaxed);
+    heartbeat.store(now,std::memory_order_relaxed);
+    // Publish the continuity boundary before the timestamp that makes this
+    // ping recent. A delayed health sample cannot bridge a lost host lease.
+    host_ping.store(now,std::memory_order_release);
 #endif
 }
 bool recovery_usb_heartbeat_recent() {
-#if CONFIG_IDF_TARGET_ESP32S3 && CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC && !CONFIG_SC_BOARD_EMULATED
+#if (CONFIG_IDF_TARGET_ESP32S3 && CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC && !CONFIG_SC_BOARD_EMULATED) || SC_DIAG_USB_TRIAL_RECOVERY
     const auto now=esp_timer_get_time();
+#if SC_DIAG_USB_TRIAL_RECOVERY
+    const auto at=host_ping.load(std::memory_order_acquire);
+#else
     const auto at=host_ping.load(std::memory_order_relaxed);
+#endif
     return at>0 && now>=at && now-at<15000000;
 #else
     return false;
@@ -101,6 +166,22 @@ bool recovery_boot_healthy(bool healthy) {
     nvs_close(handle);
     acknowledged=saved;
     return saved;
+#elif SC_DIAG_USB_TRIAL_RECOVERY
+    esp_ota_img_states_t state{};
+    if (!healthy || !running_state(state) ||
+        (state!=ESP_OTA_IMG_VALID && !recovery_usb_heartbeat_recent())) {
+        healthy_interval=false;
+        return false;
+    }
+    const auto now=esp_timer_get_time();
+    if (!healthy_interval || now<healthy_since) {
+        healthy_since=now;
+        healthy_interval=true;
+    }
+    const auto host_since=continuous_host_since.load(std::memory_order_relaxed);
+    if (state!=ESP_OTA_IMG_VALID && host_since>healthy_since)
+        healthy_since=host_since;
+    return now-healthy_since>=30000000;
 #else
     return healthy;
 #endif

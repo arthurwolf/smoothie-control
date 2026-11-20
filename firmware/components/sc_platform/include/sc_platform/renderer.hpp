@@ -49,13 +49,13 @@ class AssetCache {
     };
 
   private:
-    RevisionStore &store_;
+    Volume &store_;
     size_t limit_, bytes_ = 0;
     uint64_t sequence_ = 0;
     std::map<std::string, std::shared_ptr<Entry>> entries_;
 
   public:
-    AssetCache(RevisionStore &store, size_t limit) : store_(store), limit_(limit) {}
+    AssetCache(Volume &store, size_t limit) : store_(store), limit_(limit) {}
     Status ingest(const AssetReference &, const std::string &digest, Bytes, std::shared_ptr<Entry> &);
     std::shared_ptr<Entry> find(const AssetReference &);
     void trim();
@@ -121,6 +121,7 @@ class Renderer final : public MeasurementPort {
     rgb_scanout::Counters scan_counters_;
     rgb_scanout::FlipTracker flip_;
     bool direct_mode_ = false;
+    bool debug_direct_capture_pending_ = false;
     uint8_t *fb_[2]{nullptr, nullptr};
     uint32_t scan_nominal_us_ = 0, scan_flips_ = 0, scan_flip_wait_max_ms_ = 0, scan_stats_logged_ms_ = 0;
     uint64_t scan_flip_requested_ms_ = 0;
@@ -131,7 +132,7 @@ class Renderer final : public MeasurementPort {
     std::atomic<TaskHandle_t> wake_task_{nullptr};
     // Set by LVGL or renderer-owned invalidation; tick() renders after the scheduler has staged its latest frame.
     bool refresh_requested_ = false;
-    std::string package_revision_;
+    std::string interface_id_;
     using TextStyles = std::map<std::string, TextToken>;
     std::map<std::string, TextStyles> font_themes_;
     static bool same_text_styles(const TextStyles &a, const TextStyles &b) {
@@ -192,6 +193,10 @@ class Renderer final : public MeasurementPort {
     std::vector<std::pair<std::string, std::function<void()>>> recovery_choices_;
     bool recovery_visible_ = false;
     size_t recovery_selection_ = 0;
+    double recovery_scroll_offset_ = 0, recovery_scroll_limit_ = 0, recovery_drag_y_ = 0;
+    std::optional<I32> recovery_drag_pointer_;
+    bool recovery_reading_ = false;
+    void scroll_recovery(double delta);
     void invalidate() {
         if (surface_) {
             lv_obj_invalidate(surface_);
@@ -228,10 +233,12 @@ class Renderer final : public MeasurementPort {
         retain_until_detached([this] { return shutdown(); });
     }
     Status initialize(unsigned partial_lines);
+    /// Scheduler-owned capture request: invalidate now; paint only from the next normal tick.
+    void request_repaint() { invalidate(); }
     /// Stages the frame and starts painting its dirty areas at once; the last strip may still be in flight on return.
     Status present(RenderFrame frame);
-    void package_revision(std::string revision) {
-        package_revision_ = std::move(revision);
+    void interface_id(std::string revision) {
+        interface_id_ = std::move(revision);
     }
     // Only the text styles are kept (faces and spacing are all this table serves), and the plans are invalidated only
     // when they change: every presented frame hands over its theme again, and copying the whole theme each time cost

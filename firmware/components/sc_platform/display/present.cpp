@@ -48,7 +48,7 @@ Status Renderer::stage_frame(RenderFrame frame) {
     for (const auto &n : frame.nodes)
         for (const auto &p : n.draw)
             if (p.kind == DrawPrimitive::Kind::image)
-                if (auto asset = assets_.find({package_revision_, p.asset}))
+                if (auto asset = assets_.find({interface_id_, p.asset}))
                     frame_assets_.push_back(std::move(asset));
     const bool partial = continues_painted_frame && frame_assets_.size() == previous_asset_count;
     // The text of both frames is needed for the bands: a run that overhangs its node must be repainted whole, and

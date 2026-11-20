@@ -54,7 +54,7 @@ inline void reset(){display={};ready=display_deletes=deinitializations=timer_cal
 }
 inline void lv_obj_invalidate(lv_obj_t*){++display_double::full_invalidations;}
 inline void lv_obj_invalidate_area(const lv_obj_t*,const lv_area_t* area){display_double::area_invalidations.push_back(*area);}
-inline constexpr int LV_COLOR_FORMAT_RGB565=1,LV_DISPLAY_RENDER_MODE_PARTIAL=1,LV_OBJ_FLAG_SCROLLABLE=1,LV_OBJ_FLAG_CLICKABLE=2,LV_EVENT_DRAW_MAIN=1,LV_EVENT_REFR_REQUEST=2;
+inline constexpr int LV_COLOR_FORMAT_RGB565=1,LV_DISPLAY_RENDER_MODE_PARTIAL=1,LV_DISPLAY_RENDER_MODE_DIRECT=2,LV_OBJ_FLAG_SCROLLABLE=1,LV_OBJ_FLAG_CLICKABLE=2,LV_EVENT_DRAW_MAIN=1,LV_EVENT_REFR_REQUEST=2;
 inline void lv_init(){}
 inline void lv_deinit(){++display_double::deinitializations;}
 inline void lv_tick_set_cb(uint32_t(*)()){}

@@ -38,6 +38,42 @@ def drain(client, cursor):
     raise RuntimeError("trace drain exceeded bounded ring")
 
 
+# Screens that edit saved settings (Wi-Fi SSID/password, display, motion). The walk leaves them at once so a long random
+# run never writes random values into the board's stored configuration.
+SETTINGS_SCREENS = {"settings", "wifi", "wifi-networks", "display-settings", "motion", "about"}
+
+
+def current_screen(client):
+    # Composite consoles put the boot-health line (with screen=) in `info`; the legacy serial console only in `health`.
+    for command in ("info", "health"):
+        for token in client.request(command).split():
+            if token.startswith("screen="):
+                return token[len("screen="):]
+    return None
+
+
+def leave_settings(client, limit=6):
+    """Send back until the screen is outside SETTINGS_SCREENS; returns the number of backs sent."""
+    sent = 0
+    while sent < limit:
+        screen = current_screen(client)
+        if screen not in SETTINGS_SCREENS:
+            break
+        client.request("input back")
+        time.sleep(0.6)
+        sent += 1
+        if screen == "settings" and current_screen(client) == "settings":
+            # Hardware back is ignored on the settings root screen (measured on the 2.41-inch board). Focus starts on
+            # the first row, so `previous` wraps to the last row, the Home button; activating it returns to home.
+            # Only used on this screen: on the Wi-Fi network list the last row is a network, which would save an SSID.
+            client.request("input previous")
+            time.sleep(0.5)
+            client.request("input activate")
+            time.sleep(0.8)
+            sent += 1
+    return sent
+
+
 def request_with_retry(client, command):
     try:
         return client.request(command)
@@ -53,6 +89,11 @@ def main():
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--max-run", type=int, default=4)
     parser.add_argument("--timeout", type=float, default=5.0)
+    # Opt-in: resume each step with `trace navigation` (filtered) instead of `trace 1` (everything). A plain `trace 1`
+    # clears the navigation filter, and on boards whose scheduler turns every few milliseconds (polled touch) the
+    # unfiltered scheduler records overflow the 256-record ring within the settle time. The filter drops nav_heap_*
+    # records, so the heap columns are then null; read RAM with the debug `info` command instead.
+    parser.add_argument("--navigation-filter", action="store_true")
     args = parser.parse_args()
     rng = random.Random(args.seed)
     client = Client(args.port, args.timeout)
@@ -67,7 +108,8 @@ def main():
         cursor, boot_records = drain(client, 0)
         for record in boot_records:  # retained start-up records (frame_*, nav_boot_backlight, heap), oldest first
             print(json.dumps({"type": "boot", **record}), flush=True)
-        client.request("trace 1")
+        resume = "trace navigation" if args.navigation_filter else "trace 1"
+        client.request(resume)
         run = 0
         for step in range(args.steps):
             roll = rng.random()
@@ -78,7 +120,10 @@ def main():
             reply = client.request(command)
             time.sleep(args.settle_ms / 1000)
             cursor, records = drain(client, cursor)
-            client.request("trace 1")
+            escaped = leave_settings(client)
+            if escaped:
+                cursor, _ = drain(client, cursor)  # discard the escape's own records
+            client.request(resume)
             admitted = [r for r in records if r["event"] == "input_admitted"]
             scenes = [r for r in records if r["event"] == "frame_scene"]
             new_scene = False
@@ -101,7 +146,7 @@ def main():
                    "heap_int_largest": heap_int[-1]["value"] if heap_int else None,
                    "psram_free": heap_psram[-1]["duration_us"] if heap_psram else None,
                    "max_turn_gap_ms": round(max(gaps), 1) if gaps else 0,
-                   "lost": any(r["event"] == "lost" for r in records), "wall_s": round(time.time() - started, 2)}
+                   "lost": any(r["event"] == "lost" for r in records), "left_settings": escaped, "wall_s": round(time.time() - started, 2)}
             rows.append(row)
             print(json.dumps(row), flush=True)
     except BaseException as error:  # noqa: BLE001 - always report and clean up

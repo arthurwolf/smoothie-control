@@ -32,6 +32,15 @@ def main():
     compiled = int(overlay["SC_DEFINITION_CACHE_COMPILED_BYTES"])
     prefetch = int(overlay["SC_PREFETCH_CACHE_BYTES"])
     problems = []
+    # Measured radio-start failure: 1,700-byte DMA allocation with only 1,767
+    # internal bytes free. Bound static Wi-Fi buffers independently of PSRAM caches.
+    rx = int(overlay.get("ESP_WIFI_STATIC_RX_BUFFER_NUM", "16"))
+    tx = int(overlay.get("ESP_WIFI_STATIC_TX_BUFFER_NUM", "16"))
+    radio_buffers = (rx + tx) * 1700
+    if radio_buffers > 16384:
+        problems.append(f"static Wi-Fi buffers need about {radio_buffers} internal bytes; budget is 16384")
+    if int(overlay.get("ESP_WIFI_RX_BA_WIN", "6")) > rx:
+        problems.append("Wi-Fi RX block-ack window exceeds the static receive buffer count")
     if entries > 2:
         problems.append(f"definition cache keeps {entries} screens; at most 2 fit")
     retained = source * EXPANSION + compiled + prefetch

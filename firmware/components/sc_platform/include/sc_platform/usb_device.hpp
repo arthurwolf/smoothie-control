@@ -9,7 +9,15 @@ void usb_device_stop();
 int usb_device_read(uint8_t* bytes,size_t capacity);
 int usb_device_write(const uint8_t* bytes,size_t count);
 bool usb_device_connected();
-// Detaches OTG and restores the shared internal PHY to Serial/JTAG. Caller
-// must enter ROM download mode and restart immediately after successful return.
-Status usb_device_prepare_download();
+// True only after queued output has completed a CDC transfer, not merely after
+// it has been copied into TinyUSB. Dropped output does not count as drained.
+bool usb_device_output_drained();
+// Sticky queue-reset identity survives disconnect/reconnect between scheduler
+// polls. The discard epoch changes only when reset drops incomplete output.
+uint32_t usb_device_output_epoch();
+uint32_t usb_device_output_discard_epoch();
+// Detaches OTG and restores the shared internal PHY to Serial/JTAG for every
+// software restart. Caller must restart immediately after successful return;
+// only an explicit download request sets the ROM download boot register.
+Status usb_device_prepare_restart();
 }

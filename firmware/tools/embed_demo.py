@@ -1,15 +1,24 @@
 #!/usr/bin/env python3
-"""Validate and embed the existing authored demo, without rewriting its YAML.
+"""Embed an authored demo folder, without rewriting its YAML.
 
-This intentionally accepts the repository author's fixed manifest serialization,
-not arbitrary YAML. Runtime admission still uses the canonical YAML decoder.
+The folder is the inventory (plan U9): package.yaml lists no files. Members are
+package.yaml first, then every content file of the folder (content_tree.py rule:
+no dot-names, source/, tests/, __pycache__/, *.py, *.pyc or *.md), then, when any
+member text mentions "shared/", the whole shared library from
+examples/shared-screens as shared/<path> (the same single copy build_sd_content.py
+stages). A demo folder may not carry its own shared/ tree. Runtime admission still
+uses the canonical YAML decoder; the per-file sha256 written here is computed from
+the embedded bytes, never parsed from a manifest.
 """
 import argparse
 import hashlib
 import json
 from pathlib import Path
-import re
+import sys
 import zlib
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from content_tree import content_files, reject_local_shared, safe_member  # noqa: E402
 
 
 def compact_theme(text: bytes) -> bytes:
@@ -27,38 +36,32 @@ def compact_theme(text: bytes) -> bytes:
     return b"\n".join(kept)
 
 
+def collect(source: Path, library: Path):
+    """Return [(logical path, bytes)] for the embedded members, package.yaml first."""
+    files = content_files(source)
+    if "package.yaml" not in files:
+        raise ValueError("Demo folder has no package.yaml")
+    reject_local_shared(source, files)
+    members = [("package.yaml", safe_member(source, "package.yaml").read_bytes())]
+    members += [(name, safe_member(source, name).read_bytes()) for name in files if name != "package.yaml"]
+    if any(b"shared/" in data for _, data in members):
+        # Gesture utilities are opened by fixed shared/ paths from the runtime, so a
+        # demo that uses the library at all embeds all of it (about 360 KB).
+        members += [("shared/" + name, safe_member(library, name).read_bytes()) for name in content_files(library)]
+    return members
+
+
 def generate(source: Path, output: Path, compact: bool = False, compress: bool = False):
     source = source.resolve(strict=True)
-    manifest = (source / "package.yaml").read_bytes()
-    text = manifest.decode("utf-8")
-    pattern = re.compile(r'(?m)^    path: ("[^"\n]+")\n    byte_length: ([0-9]+)\n    sha256: "([0-9a-f]{64})"\n    media_type: "[^"\n]+"$')
-    records = pattern.findall(text)
-    if not records or len(records) != len(re.findall(r'(?m)^    path:', text)):
-        raise ValueError("Unsupported or empty authored demo manifest")
-    digest = hashlib.sha256(manifest).hexdigest()
-    members = [("package.yaml", manifest, digest)]
-    seen = {"package.yaml"}
-    for quoted, length, expected in records:
-        name = json.loads(quoted)
-        path = Path(name)
-        if path.is_absolute() or ".." in path.parts or name in seen:
-            raise ValueError("Unsafe or duplicate demo member: " + name)
-        # Keep logical manifest paths unchanged, while resolving the same single
-        # shared library used by build_sd_content.py rather than a demo-local copy.
-        shared = name.startswith("shared/")
-        member_root = source.parents[1] / "examples/shared-screens" if shared else source
-        relative = Path(name[len("shared/"):]) if shared else path
-        candidate = member_root / relative
-        if any(parent.is_symlink() for parent in (candidate, *candidate.parents) if parent.is_relative_to(member_root)):
-            raise ValueError("Demo symlinks are not package members")
-        physical = candidate.resolve(strict=True)
-        if not physical.is_relative_to(member_root.resolve(strict=True)):
-            raise ValueError("Demo member escapes its source")
-        data = physical.read_bytes()
-        if len(data) != int(length) or hashlib.sha256(data).hexdigest() != expected:
-            raise ValueError("Demo manifest digest/length mismatch: " + name)
-        members.append((name, data, expected))
-        seen.add(name)
+    library = source.parents[1] / "examples/shared-screens"
+    collected = collect(source, library)
+    identity = hashlib.sha256()
+    members = []
+    for name, data in collected:
+        # The revision changes whenever any embedded path or byte changes.
+        identity.update(name.encode() + b"\0" + str(len(data)).encode() + b"\0" + data)
+        members.append((name, data, hashlib.sha256(data).hexdigest()))
+    digest = identity.hexdigest()
     if sum(len(data) for _, data, _ in members) > 4 * 1024 * 1024:
         raise ValueError("Embedded demo exceeds reserved application budget")
     theme = (source.parents[1] / "themes/material-dark.yaml").read_bytes()
@@ -66,7 +69,7 @@ def generate(source: Path, output: Path, compact: bool = False, compress: bool =
         theme = compact_theme(theme)
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w") as target:
-        target.write('// Generated from demos/3d-printer/package.yaml; do not edit.\n')
+        target.write('// Generated by firmware/tools/embed_demo.py from ' + source.name + '; do not edit.\n')
         target.write('namespace smoothie_control::platform {\n')
         target.write('static constexpr char demo_revision[] = "builtin-demo-' + digest[:16] + '";\n')
         packed_lengths = []

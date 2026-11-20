@@ -67,7 +67,7 @@ struct PrefetchView {
     bool storage_idle = false;
     /** Active package revision and visible screen path; empty when nothing is visible. */
     std::string revision;
-    ContentPath screen;
+    smoothie_control::ContentPath screen;
     /** Changes whenever scenes prepared ahead of time are invalidated (the host measurement generation). */
     uint64_t scene_epoch = 0;
 };
@@ -85,16 +85,16 @@ class PrefetchPorts {
   public:
     virtual ~PrefetchPorts() = default;
     /** Literal navigation targets of the visible screen. */
-    virtual std::vector<ContentPath> visible_targets() = 0;
+    virtual std::vector<smoothie_control::ContentPath> visible_targets() = 0;
     /** Navigation targets of a screen that is decoded in the core cache; empty otherwise. */
-    virtual std::vector<ContentPath> targets_of_decoded(const ContentPath &screen) = 0;
-    virtual bool is_decoded(const ContentPath &screen) = 0;
-    virtual std::optional<FileRecord> manifest_record(const std::string &revision, const ContentPath &path) = 0;
+    virtual std::vector<smoothie_control::ContentPath> targets_of_decoded(const smoothie_control::ContentPath &screen) = 0;
+    virtual bool is_decoded(const smoothie_control::ContentPath &screen) = 0;
+    virtual std::optional<FileRecord> manifest_record(const std::string &revision, const smoothie_control::ContentPath &path) = 0;
     /** Starts one asynchronous read; the result comes back through `read_finished`. False when refused. */
     virtual bool start_read(const std::string &revision, const FileRecord &record) = 0;
     virtual void cancel_read() = 0;
     /** Decodes a document into the core's definition cache. False when the document is not a valid screen. */
-    virtual bool decode(const ContentPath &screen, const Bytes &bytes) = 0;
+    virtual bool decode(const smoothie_control::ContentPath &screen, const Bytes &bytes) = 0;
     /** Optional platform admission for speculative decoding; raw bytes remain cached when refused. */
     virtual bool can_decode(size_t) { return true; }
 };
@@ -146,7 +146,7 @@ class ContentPrefetcher {
     }
 
     /** Completes the outstanding read. Late or unexpected completions are ignored. */
-    void read_finished(const std::string &revision, const ContentPath &path, PrefetchedRead read) {
+    void read_finished(const std::string &revision, const smoothie_control::ContentPath &path, PrefetchedRead read) {
         if (!outstanding_ || *outstanding_ != path || revision != active_revision_)
             return;
         outstanding_.reset();
@@ -211,9 +211,9 @@ class ContentPrefetcher {
     bool is_quiet(const PrefetchView &view) const { return view.now_ms - quiet_since_ >= config_.quiet_period_ms; }
 
     /** Navigation targets to prepare, nearest first, without duplicates and without the visible screen. */
-    std::vector<ContentPath> targets() {
-        std::vector<ContentPath> ordered;
-        auto add = [&](const ContentPath &path) {
+    std::vector<smoothie_control::ContentPath> targets() {
+        std::vector<smoothie_control::ContentPath> ordered;
+        auto add = [&](const smoothie_control::ContentPath &path) {
             if (path != screen_ && std::find(ordered.begin(), ordered.end(), path) == ordered.end())
                 ordered.push_back(path);
         };
@@ -301,15 +301,15 @@ class ContentPrefetcher {
     ContentBytesCache cache_;
     ContentPrefetchStats stats_;
     std::string active_revision_;
-    ContentPath screen_;
+    smoothie_control::ContentPath screen_;
     uint64_t quiet_since_ = 0;
     /** Nothing is left to do for the current screen; cleared by any event that could create work. */
     bool settled_ = false;
-    std::optional<ContentPath> outstanding_;
-    std::set<ContentPath> attempted_reads_, attempted_decodes_, unavailable_;
+    std::optional<smoothie_control::ContentPath> outstanding_;
+    std::set<smoothie_control::ContentPath> attempted_reads_, attempted_decodes_, unavailable_;
     /** Scene epoch of the last tick, and the targets whose layout was already requested in it. */
     uint64_t scene_epoch_ = 0;
-    std::set<ContentPath> scenes_asked_;
+    std::set<smoothie_control::ContentPath> scenes_asked_;
 };
 
 } // namespace smoothie_control::platform

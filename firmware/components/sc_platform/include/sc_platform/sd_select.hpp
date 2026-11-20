@@ -3,7 +3,7 @@
 #include <sdmmc_cmd.h>
 namespace smoothie_control::platform {
 // IDF's C host callback lacks a context pointer. A checked singleton registry is
-// owned explicitly by RevisionStore and unregistered after FAT/host teardown.
+// owned explicitly by Volume and unregistered after FAT/host teardown.
 class SdSelect {
     Board& board_;
     spi_device_handle_t clocks_=nullptr;

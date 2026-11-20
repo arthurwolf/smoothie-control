@@ -1,18 +1,39 @@
-"""Shared SD members stay physical singletons while packages pin their bytes."""
-import hashlib
+"""SD staging copies plain interface folders and one physical shared library (plan section 3.1, U9)."""
 import importlib.util
+import io
+import json
 import os
+import struct
+import subprocess
+import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from unittest.mock import patch
 from pathlib import Path
-import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 spec = importlib.util.spec_from_file_location('build_sd_content', ROOT / 'firmware/tools/build_sd_content.py')
 stager = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(stager)
 SCRATCH = Path(os.environ.get('SC_VALIDATION_SCRATCH', '/media/arthur/tmp/smoothie-shared-screen-tests'))
+
+
+def framed_font(size):
+    # Two empty glyphs and two non-overlapping maps form a small valid fixture.
+    head = bytearray(40)
+    struct.pack_into('<IH', head, 0, 1, 4)
+    struct.pack_into('<H', head, 6, size)
+    head[26:35] = bytes((1, 1, 1, 4, 8, 8, 16, 0, 0))
+    def table(name, payload):
+        return struct.pack('<I4s', len(payload) + 8, name) + payload
+    cmap = (struct.pack('<I', 2) + struct.pack('<IIHHHBB', 0, 32, 1, 1, 0, 2, 0)
+            + struct.pack('<IIHHHBB', 44, 128, 1, 1, 1, 1, 0) + struct.pack('<HH', 0, 0))
+    loca = struct.pack('<III', 2, 8, 14)
+    glyf = bytes(12)
+    kern = struct.pack('<B3xHBB', 3, 2, 1, 1) + bytes(5)
+    return (table(b'head', head) + table(b'cmap', cmap) + table(b'loca', loca)
+            + table(b'glyf', glyf) + table(b'kern', kern))
 
 
 class SharedScreenStaging(unittest.TestCase):
@@ -30,129 +51,482 @@ class SharedScreenStaging(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(dir=SCRATCH)
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.common = self.root / 'source-shared'
-        self.common.mkdir()
         self.relative = 'device-v1/responsive/wifi.yaml'
-        member = self.common / self.relative
-        member.parent.mkdir(parents=True)
-        member.write_bytes(b'schema_version: "0.1"\n')
 
-    def package(self, name, path=None, digest=None):
-        source = self.root / name
-        source.mkdir()
-        data = (self.common / self.relative).read_bytes()
-        manifest = {'package_id': name, 'files': [{'path': path or 'shared/' + self.relative,
-                    'byte_length': len(data), 'sha256': digest or hashlib.sha256(data).hexdigest()}]}
-        (source / 'package.yaml').write_text(yaml.safe_dump(manifest))
-        return source
+    def interface(self, folder, identifier, extra=None):
+        """Write a minimal valid interface folder: metadata only, no files list."""
+        folder.mkdir(parents=True)
+        (folder / 'package.yaml').write_text('schema_version: "0.1"\npackage_id: ' + identifier
+                                             + '\npackage_version: "1"\nentry_screen: home.yaml\n')
+        (folder / 'interface.yaml').write_text('schema_version: "0.1"\nid: ' + identifier + '\n')
+        (folder / 'home.yaml').write_text('id: home\n')
+        for name, data in (extra or {}).items():
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_bytes(data)
+        return folder
 
-    def stage(self, source):
-        return stager.stage_package(source, self.root / 'sd/interfaces' / source.name,
-                                    shared_source=self.common, shared_target=self.root / 'sd/shared')
+    def tree(self, families=()):
+        """A repository-shaped tree with the demo, families and a shared library; returns the font folder."""
+        self.interface(self.root / 'demos/3d-printer', 'demo')
+        (self.root / 'examples/interface-sets').mkdir(parents=True)
+        for name in families:
+            self.interface(self.root / 'examples/interface-sets' / name, name)
+        library = self.root / 'examples/shared-screens'
+        (library / self.relative).parent.mkdir(parents=True)
+        (library / self.relative).write_bytes(b'shared screen')
+        (library / 'author.py').write_text('# tooling\n')
+        fonts = self.root / 'fonts'
+        fonts.mkdir()
+        for size in (12, 14, 16, 18, 20, 22, 24, 28, 32):
+            (fonts / f'montserrat-{size}.bin').write_bytes(framed_font(size))
+        return fonts
 
-    def test_two_interfaces_share_one_physical_member(self):
-        for name in ('printer', 'cnc'):
-            self.stage(self.package(name))
-            self.assertFalse((self.root / 'sd/interfaces' / name / 'shared').exists())
-        self.assertEqual(len(list((self.root / 'sd/shared').rglob('*.yaml'))), 1)
-        self.assertEqual((self.root / 'sd/shared' / self.relative).read_bytes(),
-                         (self.common / self.relative).read_bytes())
+    def run_main(self, *arguments):
+        with patch.object(stager, 'ROOT', self.root), patch('sys.argv', ['build_sd_content.py', *arguments]):
+            stager.main()
 
-    def test_case_colliding_manifest_members_are_rejected_before_writes(self):
-        source = self.package('case-local')
-        (source / 'A.yaml').write_bytes(b'x')
-        (source / 'a.yaml').write_bytes(b'x')
-        manifest = yaml.safe_load((source / 'package.yaml').read_text())
-        manifest['files'] = [{'path': name, 'byte_length': 1, 'sha256': hashlib.sha256(b'x').hexdigest()}
-                             for name in ('A.yaml', 'a.yaml')]
-        (source / 'package.yaml').write_text(yaml.safe_dump(manifest))
-        with self.assertRaisesRegex(ValueError, '[Cc]as[eE]|[Cc]ollision'):
-            self.stage(source)
-        self.assertFalse((self.root / 'sd/interfaces/case-local').exists())
+    def test_staging_writes_plain_folders_and_one_shared_library(self):
+        fonts = self.tree(['printer', 'cnc'])
+        output = self.root / 'card'
+        with redirect_stdout(io.StringIO()):
+            self.run_main('--out', str(output), '--fonts', str(fonts))
+        screens = output / 'data/screens/src'
+        self.assertEqual(sorted(path.name for path in screens.iterdir()), ['cnc', 'demo', 'printer', 'shared'])
+        for name in ('demo', 'printer', 'cnc'):
+            self.assertEqual(sorted(path.name for path in (screens / name).iterdir()),
+                             ['home.yaml', 'interface.yaml', 'package.yaml'])
+        self.assertEqual((screens / 'shared' / self.relative).read_bytes(), b'shared screen')
+        self.assertFalse((screens / 'shared/author.py').exists())
+        self.assertEqual(len(list((output / 'data/fonts').iterdir())), 9)
+        self.assertFalse((output / 'revisions').exists())
 
-    def test_shared_case_alias_cannot_create_a_second_physical_library(self):
-        self.stage(self.package('printer'))
-        upper = self.common / 'Device-v1/responsive/wifi.yaml'
-        upper.parent.mkdir(parents=True)
-        upper.write_bytes((self.common / self.relative).read_bytes())
-        source = self.package('case-shared', path='shared/Device-v1/responsive/wifi.yaml')
-        with self.assertRaisesRegex(ValueError, '[Cc]as[eE]|[Cc]ollision'):
-            self.stage(source)
-        self.assertFalse((self.root / 'sd/interfaces/case-shared').exists())
+    def test_content_rule_skips_tooling_and_hidden_files(self):
+        source = self.interface(self.root / 'src/printer', 'printer', {
+            'icons/a.png': b'png', 'sounds/beep.wav': b'wav', 'README.md': b'notes', 'generate.py': b'',
+            'source/content.json': b'{}', 'tests/case.yaml': b'', '__pycache__/x.pyc': b'',
+            '.hidden': b'', '.cache/a.yaml': b''})
+        stager.stage_package(source, self.root / 'sd/printer')
+        staged = sorted(path.relative_to(self.root / 'sd/printer').as_posix()
+                        for path in (self.root / 'sd/printer').rglob('*') if path.is_file())
+        self.assertEqual(staged, ['home.yaml', 'icons/a.png', 'interface.yaml', 'package.yaml', 'sounds/beep.wav'])
 
-    def test_manifest_publishes_the_validated_snapshot_after_dependencies(self):
-        source = self.package('snapshot')
-        original = (source / 'package.yaml').read_bytes()
-        read_bytes = Path.read_bytes
-        dependency = self.common / self.relative
-        def mutate_manifest(path):
-            data = read_bytes(path)
-            if path == dependency:
-                (source / 'package.yaml').write_bytes(b'package_id: changed-after-validation\n')
-            return data
-        with patch.object(Path, 'read_bytes', mutate_manifest):
-            self.stage(source)
-        self.assertEqual((self.root / 'sd/interfaces/snapshot/package.yaml').read_bytes(), original)
+    def test_package_yaml_files_list_is_rejected(self):
+        source = self.interface(self.root / 'src/printer', 'printer')
+        with (source / 'package.yaml').open('a') as manifest:
+            manifest.write('files:\n  - path: home.yaml\n    sha256: "' + '0' * 64 + '"\n')
+        with self.assertRaisesRegex(ValueError, 'metadata only'):
+            stager.stage_package(source, self.root / 'sd/printer')
+        self.assertFalse((self.root / 'sd/printer').exists())
 
-    def test_failed_dependency_write_does_not_publish_a_manifest(self):
-        source = self.package('write-failure')
-        write_bytes = Path.write_bytes
-        def fail_shared(path, data):
-            if path == self.root / 'sd/shared' / self.relative:
-                raise OSError('simulated dependency write failure')
-            return write_bytes(path, data)
-        with patch.object(Path, 'write_bytes', fail_shared):
-            with self.assertRaisesRegex(OSError, 'simulated'):
-                self.stage(source)
-        self.assertFalse((self.root / 'sd/interfaces/write-failure/package.yaml').exists())
+    def test_interface_id_must_equal_the_card_folder_name(self):
+        source = self.interface(self.root / 'src/printer', 'laser')
+        with self.assertRaisesRegex(ValueError, 'folder name'):
+            stager.stage_package(source, self.root / 'sd/printer')
+        self.assertFalse((self.root / 'sd/printer').exists())
 
-    def test_inventory_file_directory_collisions_reject_before_publication(self):
-        source = self.package('prefix-collision')
-        manifest_path = source / 'package.yaml'
-        manifest = yaml.safe_load(manifest_path.read_bytes())
-        member = manifest['files'][0]
-        for paths in ([member['path'], member['path'] + '/child.yaml'],
-                      [member['path'] + '/child.yaml', member['path']]):
-            with self.subTest(paths=paths):
-                manifest['files'] = [{**member, 'path': path} for path in paths]
-                manifest_path.write_text(yaml.safe_dump(manifest))
-                with self.assertRaisesRegex(ValueError, '[Cc]ollision'):
-                    self.stage(source)
-                self.assertFalse((self.root / 'sd/interfaces/prefix-collision').exists())
+    def test_missing_entry_screen_or_metadata_is_rejected_before_writes(self):
+        source = self.interface(self.root / 'src/printer', 'printer')
+        (source / 'home.yaml').unlink()
+        with self.assertRaisesRegex(ValueError, 'missing file'):
+            stager.stage_package(source, self.root / 'sd/printer')
+        (source / 'home.yaml').write_text('id: home\n')
+        (source / 'interface.yaml').unlink()
+        with self.assertRaisesRegex(ValueError, 'interface.yaml'):
+            stager.stage_package(source, self.root / 'sd/printer')
+        self.assertFalse((self.root / 'sd/printer').exists())
+
+    def test_case_colliding_members_are_rejected_before_writes(self):
+        for extra in ({'A.yaml': b'x', 'a.yaml': b'x'}, {'a.yaml': b'x', 'A.yaml/child.yaml': b'x'},
+                      {'Icons/a.png': b'x', 'icons/b.png': b'x'}):
+            with self.subTest(extra=sorted(extra)):
+                source = self.interface(self.root / 'src' / str(len(list(self.root.glob('src/*')))), 'x', extra)
+                with self.assertRaisesRegex(ValueError, '[Cc]ase|[Cc]ollision'):
+                    stager.stage_package(source, self.root / 'sd/x')
+                self.assertFalse((self.root / 'sd/x').exists())
+
+    def test_symlinks_inside_an_interface_are_rejected_before_writes(self):
+        outside = self.root / 'outside.yaml'
+        outside.write_text('id: outside\n')
+        for name in ('linked.yaml', 'package.yaml'):
+            with self.subTest(name=name):
+                source = self.interface(self.root / 'src' / name, 'x')
+                (source / name).unlink(missing_ok=True)
+                (source / name).symlink_to(outside)
+                with self.assertRaisesRegex(ValueError, '[Ss]ymlink'):
+                    stager.stage_package(source, self.root / 'sd/x')
+                self.assertFalse((self.root / 'sd/x').exists())
+
+    def test_local_shared_tree_cannot_shadow_the_library(self):
+        source = self.interface(self.root / 'src/printer', 'printer', {'shared/' + self.relative: b'shadow'})
+        with self.assertRaisesRegex(ValueError, 'shadow'):
+            stager.stage_package(source, self.root / 'sd/printer')
+        self.assertFalse((self.root / 'sd/printer').exists())
+
+    def test_existing_target_folder_is_never_merged(self):
+        source = self.interface(self.root / 'src/printer', 'printer')
+        (self.root / 'sd/printer').mkdir(parents=True)
+        with self.assertRaises(FileExistsError):
+            stager.stage_package(source, self.root / 'sd/printer')
+        self.assertEqual(list((self.root / 'sd/printer').iterdir()), [])
+
+    def test_reserved_invalid_or_case_duplicate_family_names_are_rejected(self):
+        for name in ('shared', 'Shared', 'Demo', 'bad name'):
+            with self.subTest(name=name), tempfile.TemporaryDirectory(dir=SCRATCH) as temporary:
+                self.root = Path(temporary)
+                fonts = self.tree()
+                self.interface(self.root / 'examples/interface-sets' / name, name)
+                output = self.root / 'card'
+                with self.assertRaises(SystemExit):
+                    self.run_main('--out', str(output), '--fonts', str(fonts))
+                self.assertFalse(output.exists())
 
     def test_logical_path_text_matches_runtime_limits(self):
-        for path in ('/'.join(['é' * 100] * 6), 'bad\ud800.yaml'):
+        common = self.root / 'common'
+        common.mkdir()
+        for path in ('/'.join(['é' * 100] * 6), 'bad\ud800.yaml',
+                     '/'.join(['a' * 171] * 3), 'name./screen.yaml',
+                     'name /screen.yaml', 'bad*.yaml', 'bad".yaml',
+                     'bad<.yaml', 'bad>.yaml', 'bad|.yaml'):
             with self.subTest(path=repr(path)):
                 with self.assertRaisesRegex(ValueError, 'Invalid content path'):
-                    stager.safe_member(self.common, path)
+                    stager.safe_member(common, path)
+        boundary = '/'.join(['a' * 170] * 3)
+        self.assertEqual(stager.safe_member(common, boundary), common / boundary)
 
-    def test_linked_manifest_is_rejected_before_package_publication(self):
-        source = self.package('linked-manifest')
-        manifest = source / 'package.yaml'
-        outside = self.root / 'outside-manifest.yaml'
-        outside.write_bytes(manifest.read_bytes())
-        manifest.unlink()
-        manifest.symlink_to(outside)
-        with self.assertRaisesRegex(ValueError, 'Symlink'):
-            self.stage(source)
-        self.assertFalse((self.root / 'sd/interfaces/linked-manifest').exists())
+    def test_publish_fonts_takes_the_card_root(self):
+        staged, card = self.root / 'staged', self.root / 'card'
+        (staged / 'data/fonts').mkdir(parents=True)
+        card.mkdir()
+        for size in stager.REQUIRED_FONT_SIZES:
+            (staged / f'data/fonts/montserrat-{size}.bin').write_bytes(framed_font(size))
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.run_main('--out', str(staged), '--publish-fonts', str(card))
+        self.assertEqual(json.loads(output.getvalue())['fonts_written'], 9)
+        for removed in ('--isolated', '--publish-card', '--revision'):
+            with self.subTest(option=removed), redirect_stdout(io.StringIO()), patch('sys.stderr', io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    self.run_main('--out', str(staged), removed, 'x')
 
-    def test_changed_shared_bytes_fail_before_package_is_written(self):
-        source = self.package('laser', digest='0' * 64)
-        with self.assertRaisesRegex(ValueError, 'match'):
-            self.stage(source)
-        self.assertFalse((self.root / 'sd/interfaces/laser').exists())
+    def test_card_update_plan_distinguishes_identical_and_conflicting_bytes(self):
+        staged = self.root / 'staged'
+        card = self.root / 'card'
+        staged.mkdir()
+        card.mkdir()
+        for name, data in (('same', b'abc'), ('changed', b'abc'), ('new', b'new')):
+            (staged / name).write_bytes(data)
+        (card / 'same').write_bytes(b'abc')
+        (card / 'changed').write_bytes(b'xyz')
+        (card / 'unrelated').write_bytes(b'preserve')
+        result = stager.plan_card_update(staged, card)
+        self.assertEqual({item['path']: item['status'] for item in result},
+                         {'same': 'identical', 'changed': 'conflict', 'new': 'missing'})
+        self.assertEqual((card / 'changed').read_bytes(), b'xyz')
+        self.assertEqual((card / 'unrelated').read_bytes(), b'preserve')
+        self.assertFalse((card / 'new').exists())
 
-    def test_traversal_never_reads_outside_shared_root(self):
-        with self.assertRaisesRegex(ValueError, 'path'):
-            self.stage(self.package('lathe', path='shared/../outside.yaml'))
+    def test_font_install_retries_missing_files_without_overwriting_existing_data(self):
+        staged, card = self.root / 'staged', self.root / 'card'
+        fonts = staged / 'data/fonts'
+        fonts.mkdir(parents=True)
+        existing = card / 'data/fonts'
+        existing.mkdir(parents=True)
+        for size in stager.REQUIRED_FONT_SIZES:
+            (fonts / f'montserrat-{size}.bin').write_bytes(framed_font(size))
+        (existing / 'montserrat-12.bin').write_bytes(framed_font(12))
+        (existing / 'unrelated.bin').write_bytes(b'keep')
+        with patch('sys.argv', ['build_sd_content.py', '--out', str(staged), '--publish-fonts', str(card)]):
+            with redirect_stdout(io.StringIO()) as output:
+                stager.main()
+        self.assertEqual(json.loads(output.getvalue())['fonts_written'], len(stager.REQUIRED_FONT_SIZES) - 1)
+        for size in stager.REQUIRED_FONT_SIZES:
+            self.assertEqual((existing / f'montserrat-{size}.bin').read_bytes(), framed_font(size))
+        self.assertEqual((existing / 'unrelated.bin').read_bytes(), b'keep')
+        stager.publish_missing_fonts(staged, card)
 
-    def test_missing_shared_member_does_not_create_package(self):
-        source = self.package('plotter')
-        (self.common / self.relative).unlink()
-        with self.assertRaises((ValueError, FileNotFoundError)):
-            self.stage(source)
-        self.assertFalse((self.root / 'sd/interfaces/plotter').exists())
+    def test_font_install_rejects_conflicts_before_writing_any_missing_fonts(self):
+        staged, card = self.root / 'staged', self.root / 'card'
+        fonts = staged / 'data/fonts'
+        fonts.mkdir(parents=True)
+        existing = card / 'data/fonts'
+        existing.mkdir(parents=True)
+        for size in stager.REQUIRED_FONT_SIZES:
+            (fonts / f'montserrat-{size}.bin').write_bytes(framed_font(size))
+        conflict = existing / 'montserrat-32.bin'
+        conflict.write_bytes(b'user data')
+        with self.assertRaises(ValueError):
+            stager.publish_missing_fonts(staged, card)
+        self.assertEqual(conflict.read_bytes(), b'user data')
+        self.assertFalse((existing / 'montserrat-12.bin').exists())
+
+    def test_interrupted_font_write_preserves_final_name_and_allows_retry(self):
+        staged, card = self.root / 'staged', self.root / 'card'
+        fonts = staged / 'data/fonts'
+        fonts.mkdir(parents=True)
+        card.mkdir()
+        for size in stager.REQUIRED_FONT_SIZES:
+            (fonts / f'montserrat-{size}.bin').write_bytes(framed_font(size))
+        with patch.object(stager.os, 'fsync', side_effect=OSError('injected interrupted write')):
+            with self.assertRaises(OSError):
+                stager.publish_missing_fonts(staged, card)
+        self.assertFalse((card / 'data/fonts/montserrat-12.bin').exists())
+        stager.publish_missing_fonts(staged, card)
+        for size in stager.REQUIRED_FONT_SIZES:
+            self.assertEqual((card / f'data/fonts/montserrat-{size}.bin').read_bytes(), framed_font(size))
+
+    def test_font_install_does_not_replace_a_file_created_after_preflight(self):
+        staged, card = self.root / 'staged', self.root / 'card'
+        fonts = staged / 'data/fonts'
+        fonts.mkdir(parents=True)
+        card.mkdir()
+        for size in stager.REQUIRED_FONT_SIZES:
+            (fonts / f'montserrat-{size}.bin').write_bytes(framed_font(size))
+        destination = card / 'data/fonts/montserrat-12.bin'
+        def race(_):
+            destination.write_bytes(b'concurrent user data')
+            return '0123456789abcdef0123456789abcdef'
+        with patch.object(stager.secrets, 'token_hex', side_effect=race):
+            with self.assertRaises(OSError):
+                stager.publish_missing_fonts(staged, card)
+        self.assertEqual(destination.read_bytes(), b'concurrent user data')
+
+
+    def test_card_update_plan_refuses_links_and_case_aliases(self):
+        staged = self.root / 'staged'
+        card = self.root / 'card'
+        staged.mkdir()
+        card.mkdir()
+        (staged / 'folder').mkdir()
+        (staged / 'folder' / 'member').write_bytes(b'data')
+        (card / 'Folder').mkdir()
+        with self.assertRaisesRegex(ValueError, '[Cc]ase'):
+            stager.plan_card_update(staged, card)
+        (card / 'Folder').rename(card / 'other')
+        (card / 'folder').symlink_to(card / 'other', target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, '[Ss]ymlink'):
+            stager.plan_card_update(staged, card)
+
+    def test_card_update_command_reports_conflicts_without_writing(self):
+        staged, card = self.root / 'staged', self.root / 'card'
+        staged.mkdir()
+        card.mkdir()
+        (staged / 'screen.yaml').write_bytes(b'new')
+        (card / 'screen.yaml').write_bytes(b'old')
+        output = io.StringIO()
+        with patch('sys.argv', ['build_sd_content.py', '--out', str(staged), '--compare-card', str(card)]), redirect_stdout(output):
+            stager.main()
+        records = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual(records[0]['status'], 'conflict')
+        self.assertEqual(records[0]['path'], 'screen.yaml')
+        self.assertEqual(records[-1]['type'], 'summary')
+        self.assertEqual(records[-1]['conflict'], 1)
+        self.assertEqual((card / 'screen.yaml').read_bytes(), b'old')
+
+    def test_card_update_plan_rejects_nested_roots(self):
+        staged = self.root / 'staged'
+        card = staged / 'card'
+        card.mkdir(parents=True)
+        with self.assertRaisesRegex(ValueError, 'separate'):
+            stager.plan_card_update(staged, card)
+
+    def test_card_comparison_preserves_completed_results_on_read_failure(self):
+        staged, card = self.root / 'staged', self.root / 'card'
+        staged.mkdir()
+        card.mkdir()
+        for name in ('a.yaml', 'b.yaml'):
+            (staged / name).write_bytes(b'content')
+            (card / name).write_bytes(b'content')
+        digest = stager.file_digest
+        def fail_second_card_file(path):
+            if path == card / 'b.yaml':
+                raise OSError('card disconnected')
+            return digest(path)
+        output = io.StringIO()
+        with patch('sys.argv', ['build_sd_content.py', '--out', str(staged), '--compare-card', str(card)]), \
+             patch.object(stager, 'file_digest', side_effect=fail_second_card_file), redirect_stdout(output):
+            with self.assertRaisesRegex(SystemExit, 'card disconnected'):
+                stager.main()
+        records = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual([(item['path'], item['status']) for item in records], [('a.yaml', 'identical')])
+        self.assertFalse(any(item['type'] == 'summary' for item in records))
+
+    def test_card_comparison_can_limit_scope_to_one_subtree(self):
+        staged, card = self.root / 'staged', self.root / 'card'
+        for root in (staged, card):
+            (root / 'data/screens/src/printer').mkdir(parents=True)
+            (root / 'data/screens/src/printer/home.yaml').write_bytes(b'content')
+            (root / 'data/screens/src/laser').mkdir(parents=True)
+            (root / 'data/screens/src/laser/home.yaml').write_bytes(b'other')
+        output = io.StringIO()
+        args = ['build_sd_content.py', '--out', str(staged), '--compare-card', str(card),
+                '--compare-prefix', 'data/screens/src/printer']
+        with patch('sys.argv', args), redirect_stdout(output):
+            stager.main()
+        records = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual([item['path'] for item in records if item['type'] == 'comparison'],
+                         ['data/screens/src/printer/home.yaml'])
+        self.assertEqual(records[-1]['scope'], 'data/screens/src/printer')
+        self.assertEqual(records[-1]['identical'], 1)
+
+    def test_card_comparison_rejects_invalid_or_missing_scope(self):
+        staged, card = self.root / 'staged', self.root / 'card'
+        staged.mkdir()
+        card.mkdir()
+        for prefix in ('../outside', 'missing'):
+            args = ['build_sd_content.py', '--out', str(staged), '--compare-card', str(card),
+                    '--compare-prefix', prefix]
+            with patch('sys.argv', args), self.assertRaises(SystemExit):
+                stager.main()
+
+
+    def test_missing_fonts_rejects_card_staging_before_publishing_packages(self):
+        self.interface(self.root / 'demos/3d-printer', 'demo')
+        (self.root / 'examples/shared-screens').mkdir(parents=True)
+        (self.root / 'examples/interface-sets').mkdir(parents=True)
+        fonts = self.root / 'fonts'
+        fonts.mkdir()
+        output = self.root / 'card'
+        with patch.object(stager, 'ROOT', self.root), patch('sys.argv', [
+                'build_sd_content.py', '--out', str(output), '--fonts', str(fonts)]):
+            with self.assertRaises(SystemExit):
+                stager.main()
+        self.assertFalse((output / 'data/screens/src/demo/package.yaml').exists())
+
+    def test_corrupt_nonempty_font_set_is_rejected_before_publishing_packages(self):
+        self.interface(self.root / 'demos/3d-printer', 'demo')
+        (self.root / 'examples/shared-screens').mkdir(parents=True)
+        (self.root / 'examples/interface-sets').mkdir(parents=True)
+        fonts = self.root / 'fonts'
+        fonts.mkdir()
+        for size in (12, 14, 16, 18, 20, 22, 24, 28, 32):
+            (fonts / f'montserrat-{size}.bin').write_bytes(b'not a binary font')
+        output = self.root / 'card'
+        with patch.object(stager, 'ROOT', self.root), patch('sys.argv', [
+                'build_sd_content.py', '--out', str(output), '--fonts', str(fonts)]):
+            with self.assertRaises(SystemExit):
+                stager.main()
+        self.assertFalse(output.exists())
+
+    def test_framing_rejects_truncation_size_mismatch_and_trailing_data(self):
+        path = self.root / 'montserrat-12.bin'
+        valid = framed_font(12)
+        for data in (valid[:-1], framed_font(14), valid + b'extra'):
+            with self.subTest(length=len(data)):
+                path.write_bytes(data)
+                with self.assertRaises(ValueError):
+                    stager.validate_font_tables(path, 12)
+
+    def test_framing_accepts_generated_lvgl_fonts(self):
+        caches = sorted(Path('/data').glob('smoothie-control-esp32-validation-deps-*/managed-components-cache/*/lvgl__lvgl_*/src/font'))
+        symbols = Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+        if not caches or not symbols.is_file():
+            self.skipTest('Pinned LVGL font sources and DejaVu font are unavailable')
+        generated = self.root / 'generated'
+        subprocess.run([sys.executable, str(ROOT / 'firmware/tools/generate_sd_fonts.py'),
+                        '--lvgl-fonts', str(caches[0]), '--symbol-font', str(symbols),
+                        '--out', str(generated)], check=True, stdout=subprocess.DEVNULL)
+        for size in (12, 14, 16, 18, 20, 22, 24, 28, 32):
+            path = generated / f'montserrat-{size}.bin'
+            self.assertEqual(stager.validate_font_tables(path, size), path.read_bytes())
+        # The table lengths remain intact, but an impossible glyph count must
+        # not be accepted for publication onto a card.
+        path = generated / 'montserrat-12.bin'
+        original = path.read_bytes()
+        loca = 48 + struct.unpack_from('<I', original, 48)[0]
+        glyf = loca + struct.unpack_from('<I', original, loca)[0]
+        kern = glyf + struct.unpack_from('<I', original, glyf)[0]
+        for offset, replacement in ((loca + 8, b'\xff\xff\xff\xff'),
+                                    (loca + 16, b'\x00\x00\x00\x00'),
+                                    (kern + 16, b'\xff'),
+                                    (48 + 22, b'\xff\xff')):
+            damaged = bytearray(original)
+            damaged[offset:offset + len(replacement)] = replacement
+            path.write_bytes(damaged)
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                stager.validate_font_tables(path, 12)
+        staged = self.root / 'staged'
+        fonts = staged / 'data/fonts'
+        fonts.mkdir(parents=True)
+        card = self.root / 'card'
+        card.mkdir()
+        for size in stager.REQUIRED_FONT_SIZES:
+            (fonts / f'montserrat-{size}.bin').write_bytes((generated / f'montserrat-{size}.bin').read_bytes())
+        with self.assertRaises(ValueError):
+            stager.publish_missing_fonts(staged, card)
+        self.assertEqual(list(card.iterdir()), [])
+
+    def test_complete_font_set_is_staged_and_a_partial_set_is_rejected(self):
+        self.interface(self.root / 'demos/3d-printer', 'demo')
+        (self.root / 'examples/shared-screens').mkdir(parents=True)
+        (self.root / 'examples/interface-sets').mkdir(parents=True)
+        fonts = self.root / 'fonts'
+        fonts.mkdir()
+        for size in (12, 14, 16, 18, 20, 22, 24, 28, 32):
+            (fonts / f'montserrat-{size}.bin').write_bytes(framed_font(size))
+        (fonts / 'montserrat-24.bin').unlink()
+        partial = self.root / 'partial'
+        with patch.object(stager, 'ROOT', self.root), patch('sys.argv', [
+                'build_sd_content.py', '--out', str(partial), '--fonts', str(fonts)]):
+            with self.assertRaises(SystemExit):
+                stager.main()
+        self.assertFalse(partial.exists())
+        (fonts / 'montserrat-24.bin').write_bytes(framed_font(24))
+        complete = self.root / 'complete'
+        with patch.object(stager, 'ROOT', self.root), patch('sys.argv', [
+                'build_sd_content.py', '--out', str(complete), '--fonts', str(fonts)]):
+            stager.main()
+        self.assertEqual((complete / 'data/fonts/montserrat-24.bin').read_bytes(), framed_font(24))
+        self.assertEqual(len(list((complete / 'data/fonts').iterdir())), 9)
+
+    def test_interface_directory_without_manifest_is_not_silently_skipped(self):
+        self.interface(self.root / 'demos/3d-printer', 'demo')
+        (self.root / 'examples/shared-screens').mkdir(parents=True)
+        (self.root / 'examples/interface-sets/incomplete').mkdir(parents=True)
+        fonts = self.root / 'fonts'
+        fonts.mkdir()
+        for size in (12, 14, 16, 18, 20, 22, 24, 28, 32):
+            (fonts / f'montserrat-{size}.bin').write_bytes(framed_font(size))
+        output = self.root / 'card'
+        with patch.object(stager, 'ROOT', self.root), patch('sys.argv', [
+                'build_sd_content.py', '--out', str(output), '--fonts', str(fonts)]):
+            with self.assertRaises(SystemExit):
+                stager.main()
+        self.assertFalse(output.exists())
+
+    def test_dangling_interface_link_is_not_silently_skipped(self):
+        self.interface(self.root / 'demos/3d-printer', 'demo')
+        (self.root / 'examples/shared-screens').mkdir(parents=True)
+        families = self.root / 'examples/interface-sets'
+        families.mkdir(parents=True)
+        (families / 'missing').symlink_to(self.root / 'does-not-exist', target_is_directory=True)
+        fonts = self.root / 'fonts'
+        fonts.mkdir()
+        for size in (12, 14, 16, 18, 20, 22, 24, 28, 32):
+            (fonts / f'montserrat-{size}.bin').write_bytes(framed_font(size))
+        output = self.root / 'card'
+        with patch.object(stager, 'ROOT', self.root), patch('sys.argv', [
+                'build_sd_content.py', '--out', str(output), '--fonts', str(fonts)]):
+            with self.assertRaises(SystemExit):
+                stager.main()
+        self.assertFalse(output.exists())
+
+    def test_linked_staging_output_does_not_write_into_its_target(self):
+        self.interface(self.root / 'demos/3d-printer', 'demo')
+        (self.root / 'examples/shared-screens').mkdir(parents=True)
+        (self.root / 'examples/interface-sets').mkdir(parents=True)
+        fonts = self.root / 'fonts'
+        fonts.mkdir()
+        for size in (12, 14, 16, 18, 20, 22, 24, 28, 32):
+            (fonts / f'montserrat-{size}.bin').write_bytes(framed_font(size))
+        target = self.root / 'unintended-target'
+        target.mkdir()
+        output = self.root / 'linked-output'
+        output.symlink_to(target, target_is_directory=True)
+        with patch.object(stager, 'ROOT', self.root), patch('sys.argv', [
+                'build_sd_content.py', '--out', str(output), '--fonts', str(fonts)]):
+            with self.assertRaises(SystemExit):
+                stager.main()
+        self.assertEqual(list(target.iterdir()), [])
 
 
 if __name__ == '__main__':

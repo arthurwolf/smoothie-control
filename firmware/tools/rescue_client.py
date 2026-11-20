@@ -7,8 +7,10 @@ number. Device-side image verification remains authoritative.
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import select
 import sys
 import time
 
@@ -16,8 +18,8 @@ APPLICATION_RESCUE_REQUEST = b"\x021 reboot rescue\n"
 
 
 def validate_image(data):
-    if not 288 <= len(data) <= 0x500000:
-        raise ValueError("Application must fit the smaller 5 MiB OTA slot")
+    if not 288 <= len(data) <= 0x600000:
+        raise ValueError("Application exceeds the largest 6 MiB OTA slot")
     if data[0] != 0xe9 or not 1 <= data[1] <= 16 or int.from_bytes(data[12:14], "little") != 9:
         raise ValueError("Expected an ESP32-S3 application image")
     if data[32:36] != bytes.fromhex("3254cdab"):
@@ -32,10 +34,26 @@ def normalize_serial(value):
 
 
 def transfer(link,data,progress=None):
+    status=link.request("status")
+    limits={"ota_0":0x500000, "ota_1":0x600000}
+    limit=limits.get(status.get("boot"))
+    if (status.get("ok") is not True or status.get("protocol") != "sc-rescue-1" or
+            status.get("held") is not True or status.get("uploading") is not False or
+            limit is None or len(data)>limit):
+        raise ValueError("Image does not fit the verified inactive OTA slot or rescue state is unsafe")
     link.request(f"begin {len(data)} {hashlib.sha256(data).hexdigest()}")
     for offset in range(0,len(data),192):
         chunk=data[offset:offset+192]
-        response=link.request(f"data {offset} {chunk.hex()}")
+        try:
+            response=link.request(f"data {offset} {chunk.hex()}")
+        except TimeoutError as error:
+            # A missing reply does not prove the write failed. Reconcile once
+            # without replaying data; only the exact committed offset is safe.
+            response=link.request("status")
+            if (response.get("ok") is not True or response.get("protocol") != "sc-rescue-1" or
+                    response.get("held") is not True or response.get("uploading") is not True or
+                    response.get("boot") != status["boot"] or response.get("received") != offset+len(chunk)):
+                raise TimeoutError("Upload acknowledgement remains uncertain; leave rescue held") from error
         if response.get("received") != offset+len(chunk):
             raise ValueError("Upload acknowledgement offset differs; leave rescue held and restart upload")
         if progress and (offset//65536 != (offset+len(chunk))//65536 or offset+len(chunk)==len(data)):
@@ -70,9 +88,12 @@ def preserve_control_lines(port):
     # interrupting a software launch ticket before the application starts.
     if sys.platform.startswith("linux"):
         import termios
-        attributes=termios.tcgetattr(port.fileno())
-        attributes[2] &= ~termios.HUPCL
-        termios.tcsetattr(port.fileno(),termios.TCSANOW,attributes)
+        try:
+            attributes=termios.tcgetattr(port.fileno())
+            attributes[2] &= ~termios.HUPCL
+            termios.tcsetattr(port.fileno(),termios.TCSANOW,attributes)
+        except termios.error as error:
+            raise OSError(*error.args) from error
 
 
 class Link:
@@ -87,9 +108,13 @@ class Link:
         # Do not accidentally toggle the hardware USB download/reset sequence.
         self.serial.dtr=False
         self.serial.rts=False
-        self.serial.open()
-        preserve_control_lines(self.serial)
-        self.serial.dtr=True
+        try:
+            self.serial.open()
+            preserve_control_lines(self.serial)
+            self.serial.dtr=True
+        except Exception:
+            self.serial.close()
+            raise
 
     def close(self):
         # Leave both lines deasserted: a later Linux open may assert them
@@ -148,25 +173,100 @@ class Link:
         self.serial.reset_input_buffer()
         self.serial.write(b"\x021 "+command.encode("ascii")+b"\n")
         deadline=time.monotonic()+5
+        pending=bytearray()
         while time.monotonic()<deadline:
-            line=self.serial.read_until(b"\n",1024)
-            if line.startswith(b"SCDBG1 1 OK "):
+            pending.extend(self.serial.read_until(b"\n",2048-len(pending)))
+            if len(pending)>=2048:
+                raise ValueError("Application response exceeds protocol limit")
+            if not pending.endswith(b"\n"):
+                continue
+            line=bytes(pending);pending.clear()
+            if line.rstrip(b"\r\n")==b"SCDBG1 1 OK" or line.startswith(b"SCDBG1 1 OK "):
                 return line.decode("ascii").strip()
             if line.startswith(b"SCDBG1 1 ERR "):
                 raise ValueError(line.decode("ascii").strip())
         raise TimeoutError("Application did not acknowledge host supervision")
 
 
-def supervise(link,serial_number,seconds):
-    """Run only while the host can renew a lease; always leave held rescue."""
+def supervised_debug_command(application,command,allow_sd_write=False):
+    """Forward a bounded debug command without ever returning entered text."""
+    allowed={"hello","info","network","settings","enable","input","snapshot","bmp","pixels","trace","log","buttons","asset-status"}
+    if not isinstance(command,str) or not command or len(command)>254 or any(ord(c)<32 or ord(c)>126 for c in command):
+        raise ValueError("Invalid supervised debug command")
+    operation=command.split(" ",1)[0]
+    inspection_commands={"storage","storage sd host-readonly","storage sd app",
+                         "storage flash host-readonly","storage flash app","maintenance 1","maintenance 0"}
+    if allow_sd_write:
+        inspection_commands.add("storage sd host")
+    if operation not in allowed and command not in inspection_commands:
+        raise ValueError("Unsupported supervised debug command")
+    reply=application.application_request(command)
+    result={"type":"reply","ok":True}
+    if operation!="input":
+        result["value"]=reply.removeprefix("SCDBG1 1 OK").lstrip()
+    return result
+
+
+def supervise_stdio(application,seconds,allow_sd_write=False):
+    """One serial owner renews the lease and forwards commands from stdin."""
+    started=time.monotonic();next_heartbeat=started;pending=bytearray()
+    while seconds==0 or time.monotonic()-started<seconds:
+        now=time.monotonic()
+        if now>=next_heartbeat:
+            application.application_request("recovery-ping")
+            next_heartbeat=time.monotonic()+1
+        timeout=max(0,min(1,next_heartbeat-time.monotonic()))
+        if seconds:
+            timeout=min(timeout,max(0,started+seconds-time.monotonic()))
+        if not select.select([sys.stdin.fileno()],[],[],timeout)[0]:
+            continue
+        byte=os.read(sys.stdin.fileno(),1)
+        if not byte:
+            return
+        if byte!=b"\n":
+            pending.extend(byte)
+            if len(pending)>254:
+                raise ValueError("Supervised debug command too long")
+            continue
+        command=""
+        try:
+            command=pending.decode("ascii")
+            result=supervised_debug_command(application,command,allow_sd_write)
+        except (UnicodeDecodeError,ValueError) as error:
+            # Return only fixed protocol codes, never arbitrary device text or input.
+            message=str(error)
+            prefix="SCDBG1 1 ERR "
+            code=message[len(prefix):] if message.startswith(prefix) else ""
+            allowed_errors={"busy","disabled","not_ready","range","stale","syntax","unavailable","unsupported"}
+            result={"type":"reply","ok":False,"error":code if code in allowed_errors else "Command rejected"}
+        pending.clear()
+        print(json.dumps(result),flush=True)
+        if command in ("maintenance 0","maintenance 1") and result.get("ok") and result.get("value")=="rebooting":
+            return True
+
+
+def available_serial_ports():
     from serial.tools import list_ports
+    try:
+        return list_ports.comports()
+    except TypeError as error:
+        # pyserial's Linux sysfs reader can see a USB device disappear between
+        # enumeration and reading idVendor/idProduct, then pass None to int().
+        # Retry only that observed transient within the caller's deadline.
+        if error.args != ("int() can't convert non-string with explicit base",):
+            raise
+        return ()
+
+
+def supervise(link,serial_number,seconds,stdio=False,allow_sd_write=False):
+    """Run only while the host can renew a lease; always leave held rescue."""
     link.boot(supervised=True)
     link.close()
     application=None
     try:
         deadline=time.monotonic()+30
         while time.monotonic()<deadline:
-            ports=[p for p in list_ports.comports() if p.vid==0x303a and p.pid==0x4002
+            ports=[p for p in available_serial_ports() if p.vid==0x303a and p.pid==0x4002
                    and p.serial_number and normalize_serial(p.serial_number)==serial_number]
             if len(ports)>1:
                 raise ValueError("Ambiguous application USB identity")
@@ -186,10 +286,15 @@ def supervise(link,serial_number,seconds):
             raise TimeoutError("Supervised application did not enumerate")
         started=time.monotonic()
         print(json.dumps({"type":"progress","message":"Supervising application USB; missed heartbeats return to held rescue"}),flush=True)
-        while seconds==0 or time.monotonic()-started<seconds:
-            application.application_request("recovery-ping")
-            time.sleep(1)
-        application.application_request("reboot rescue")
+        rebooting=False
+        if stdio:
+            rebooting=supervise_stdio(application,seconds,allow_sd_write)
+        else:
+            while seconds==0 or time.monotonic()-started<seconds:
+                application.application_request("recovery-ping")
+                time.sleep(1)
+        if not rebooting:
+            application.application_request("reboot rescue")
     finally:
         if application:
             application.close()
@@ -204,13 +309,12 @@ def supervise(link,serial_number,seconds):
 
 def connect(serial_number,timeout,enter):
     import serial
-    from serial.tools import list_ports
     deadline=time.monotonic()+timeout
     entered=False
     reset_native=False
     while time.monotonic()<deadline:
         ports=[]
-        for port in list_ports.comports():
+        for port in available_serial_ports():
             if port.vid!=0x303a or not port.serial_number:
                 continue
             try:
@@ -230,8 +334,8 @@ def connect(serial_number,timeout,enter):
                 # Composite application identity has its own protocol. Request
                 # a safe reset once; never send esptool/raw ROM commands.
                 if ports[0].pid==0x4002 and enter and not entered:
-                    link.serial.write(APPLICATION_RESCUE_REQUEST)
                     entered=True
+                    link.application_request("reboot rescue")
                 elif ports[0].pid==0x1001:
                     response=link.request("hold")
                     if response.get("protocol")!="sc-rescue-1" or not response.get("held"):
@@ -267,6 +371,8 @@ def main():
     parser.add_argument("--image",type=Path)
     parser.add_argument("--sha256",help="Required trusted SHA256 for an update")
     parser.add_argument("--seconds",type=float,default=60,help="Supervision duration; zero runs until interrupted")
+    parser.add_argument("--stdio",action="store_true",help="Forward framed debug commands from stdin while renewing the supervision lease")
+    parser.add_argument("--allow-sd-write",action="store_true",help="Allow explicit writable SD handoff in supervised stdio mode")
     args=parser.parse_args()
     data=None
     if args.command=="update":
@@ -283,10 +389,14 @@ def main():
         parser.error("timeout must be positive and at most 600 seconds")
     if not 0<=args.seconds<=86400:
         parser.error("seconds must be between zero and 86400")
+    if args.stdio and args.command!="supervise":
+        parser.error("stdio applies only to supervise")
+    if args.allow_sd_write and (args.command!="supervise" or not args.stdio):
+        parser.error("allow-sd-write requires supervise --stdio")
     link=connect(serial_number,args.timeout,args.enter)
     try:
         if args.command=="supervise":
-            supervise(link,serial_number,args.seconds)
+            supervise(link,serial_number,args.seconds,args.stdio,args.allow_sd_write)
             return
         def progress(received,total):
             print(json.dumps({"type":"progress","message":"Writing verified application to inactive OTA slot","received":received,"total":total}),flush=True)

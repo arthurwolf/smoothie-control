@@ -3,6 +3,23 @@
 #include <iostream>
 using namespace smoothie_control::platform;
 int main(){
+ // Nine pixels require only two coverage bytes; guards catch byte-per-pixel writes.
+ DebugProtocol packed;uint16_t packed_live[9]{},packed_frozen[9]{},row[3]{1,2,3};
+ uint8_t guarded[11];std::memset(guarded,0xa5,sizeof guarded);
+ packed.attach(3,3,packed_live,packed_frozen,guarded+1);
+ assert(guarded[0]==0xa5&&guarded[3]==0xa5);
+ packed.flush(0,0,2,0,reinterpret_cast<uint8_t*>(row));
+ packed.flush(0,0,2,0,reinterpret_cast<uint8_t*>(row)); // overlaps do not count twice
+ packed.flush(0,1,2,1,reinterpret_cast<uint8_t*>(row));
+ packed.flush(0,2,1,2,reinterpret_cast<uint8_t*>(row));packed.complete(true);
+ assert(packed.command("1 snapshot").find("not_ready")!=std::string::npos);
+ packed.flush(2,2,2,2,reinterpret_cast<uint8_t*>(row+2));packed.complete(true);
+ assert(packed.command("2 snapshot").find("OK 1 3 3")!=std::string::npos);
+ packed.fail_frame();packed.flush(2,2,2,2,reinterpret_cast<uint8_t*>(row));packed.complete(true);
+ assert(packed.command("3 snapshot").find("not_ready")!=std::string::npos);
+ packed.flush(0,0,2,2,reinterpret_cast<uint8_t*>(packed_live));packed.complete(true);
+ assert(packed.command("4 snapshot").find("OK 2 3 3")!=std::string::npos);
+ assert(guarded[0]==0xa5&&guarded[3]==0xa5);
  DebugProtocol d; unsigned calls=0; d.input=[&](const DebugInput&){++calls;return true;};
  assert(d.command("1 hello").find("SCDBG1 1 OK") == 0);
  assert(d.command("2 input activate").find("disabled") != std::string::npos);
@@ -90,6 +107,7 @@ int main(){
  DebugProtocol nav;
  assert(nav.command("1 trace navigation").find("OK")!=std::string::npos);
  for(unsigned i=0;i<1000;++i)nav.record(i,"scheduler",1);
+ for(unsigned i=0;i<1000;++i){nav.record(i,"nav_heap_int",100,50);nav.record(i,"nav_heap_psram",200,100);}
  nav.record(1001,"frame_scene",7,10);
  nav.record(1002,"frame_assets",0,10);
  nav.record(1003,"frame_submit",5,10);
@@ -110,5 +128,7 @@ int main(){
  assert(nav.command("4 trace 1").find("OK")!=std::string::npos);
  nav.record(1006,"scheduler",1);
  assert(nav.command("5 log 6").find("scheduler")!=std::string::npos);
+ nav.record(1007,"nav_heap_int",100,50);
+ assert(nav.command("7 log 7").find("nav_heap_int 100 50")!=std::string::npos);
  std::cout<<"debug protocol regression cases passed\n";
 }
