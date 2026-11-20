@@ -163,12 +163,13 @@ config SC_DISPLAY_TEXT_CACHE_ENTRIES
         Bounded least-recently-used memo of text layouts (texts up to 512 bytes). A hit
         yields exactly the layout a fresh measurement would; 0 disables the memo.
 config SC_USB_COMPOSITE
-    bool "Composite USB debug console and SD/default-content storage"
+    bool "Composite USB debug console and MTP file access (SD card, interface flash)"
     depends on IDF_TARGET_ESP32S3 && !ESP_CONSOLE_USB_SERIAL_JTAG && !ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG && !ESP_CONSOLE_USB_CDC
     default y
     help
-        Owns the shared native USB PHY with CDC ACM and two MSC LUNs.
-        Storage starts application-owned; host access needs an explicit command.
+        Owns the shared native USB PHY with CDC ACM plus an MTP interface that
+        serves the SD card and interface flash through ContentFiles while the
+        panel runs (uploads are atomic; no volume handoff).
 config SC_DEBUG_USB
     bool "Developer USB Serial/JTAG control, screenshots and trace retrieval"
     depends on IDF_TARGET_ESP32S3 && !ESP_CONSOLE_USB_SERIAL_JTAG && !ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG && !ESP_CONSOLE_USB_CDC

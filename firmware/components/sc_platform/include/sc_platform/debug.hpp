@@ -33,6 +33,9 @@ void debug_status_providers(std::function<std::string()> network_json,std::funct
                             std::function<std::string()> boot_status={});
 /** Provider of the `buttons` debug command body; runs on the debug poll, so it must only read atomics and GPIO levels. */
 void debug_button_status(std::function<std::string()> provider);
+/** Provider of the `storage` reply (interface flash mount and MTP state, also appended to `info`); runs on the
+ *  scheduler turn, so it must only read atomics or lock-protected state. */
+void debug_storage_status(std::function<std::string()> provider);
 void debug_flush(int,int,int,int,const uint8_t*,bool last,uint64_t revision=0);
 void debug_present();
 void debug_complete();
@@ -58,6 +61,7 @@ inline bool debug_recovery_usable(bool){return false;}
 inline void debug_status_providers(std::function<std::string()>,std::function<std::string()>,
                                    std::function<std::string()> = {}){}
 inline void debug_button_status(std::function<std::string()>){}
+inline void debug_storage_status(std::function<std::string()>){}
 inline void debug_flush(int,int,int,int,const uint8_t*,bool,uint64_t=0){}
 inline void debug_present(){}
 inline void debug_complete(){}

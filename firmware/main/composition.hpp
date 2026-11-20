@@ -25,6 +25,10 @@
 #include <sc_platform/interface_trial.hpp>
 #include <sc_platform/interface_catalogue.hpp>
 #include <sc_platform/content_files.hpp>
+#include <sdkconfig.h>
+#if CONFIG_SC_USB_COMPOSITE
+#include <sc_platform/mtp_responder.hpp>
+#endif
 #include <smoothie_control/core.hpp>
 #include <smoothie_control/machine.hpp>
 #include <smoothie_control/plugins.hpp>
@@ -67,6 +71,10 @@ class Application {
     Board board_;Diagnostics diagnostics_;Volume store_;Settings settings_;
     // Reads (and later writes) of the SD and interface-flash roots by plain path; created before mount.
     std::unique_ptr<ContentFiles> files_;
+#if CONFIG_SC_USB_COMPOSITE
+    // MTP protocol over files_ (declared after it: destroyed first, unsubscribing from files_).
+    std::unique_ptr<MtpResponder> mtp_;
+#endif
     Executor storage_worker_,transport_worker_,audio_worker_,plugin_worker_,update_worker_;
     bool web_console_up_=false;uint64_t web_console_checked_ms_=0;
     Network network_;AssetCache assets_;Renderer renderer_;Power power_;Inputs inputs_;Audio audio_;FirmwareUpdate firmware_;

@@ -7,7 +7,6 @@
 #if CONFIG_SC_USB_COMPOSITE
 #include "sc_platform/usb_device.hpp"
 #include "sc_platform/debug_maintenance.hpp"
-#include "sc_platform/usb_storage.hpp"
 #include <atomic>
 #include <esp_system.h>
 #include <esp_app_desc.h>
@@ -89,8 +88,9 @@ void schedule_restart(Session& owner,unsigned mode){
     owner.reboot_discard_epoch=usb_device_output_discard_epoch();
 }
 #endif
-struct StatusProviders {std::function<std::string()> network,settings,boot;};
+struct StatusProviders {std::function<std::string()> network,settings,boot,storage;};
 StatusProviders status_providers;
+[[maybe_unused]] std::string storage_status(){return status_providers.storage?status_providers.storage():std::string("storage=unavailable");}
 std::function<std::string()> button_status_provider;
 std::function<std::string(const std::vector<std::string>&)> console_extension;
 #if CONFIG_SC_USB_COMPOSITE
@@ -254,7 +254,7 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
             std::string result="OK firmware="+std::string(esp_app_get_description()->version)+
                 " uptime_us="+std::to_string(esp_timer_get_time())+" stage="+
                 std::string(boot_stage)+" prev_stage=["+boot_trace_previous_stage()+"] prev_catalogue_unverified=["+boot_trace_previous_catalogue()+"] prev_selection_unverified=["+boot_trace_previous_selection()+"] catalogue_write_failed="+std::to_string(boot_trace_catalogue_write_failed())+" maintenance="+std::to_string(owner->maintenance)+
-                " "+usb_storage_info();
+                " "+storage_status();
             // DIAG(wifi-2026-11-07): internal-RAM budget and per-task stack headroom (words*4 = bytes never used).
             result+=" int8_free="+std::to_string(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT))+
                 " int8_largest="+std::to_string(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT))+
@@ -267,16 +267,10 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
             result+=owner->capture_info();
             return result;
         }
-        if(op=="storage"&&args.size()==2)return "OK "+usb_storage_info();
+        if(op=="storage"&&args.size()==2)return "OK "+storage_status();
         if(op=="network"&&args.size()==2&&status_providers.network)return "OK "+status_providers.network();
         if(op=="settings"&&args.size()==2&&status_providers.settings)return "OK "+status_providers.settings();
-        if(op=="storage"&&args.size()==4&&(args[2]=="sd"||args[2]=="flash")&&(args[3]=="host"||args[3]=="host-readonly"||args[3]=="app")){
-            if(!owner->maintenance)return "ERR maintenance_required";
-            const auto result=args[3]=="host-readonly"?usb_storage_claim_mode(args[2]=="sd"?0:1,true,usb_blocks::HostMode::read_only):usb_storage_claim(args[2]=="sd"?0:1,args[3]=="host");
-            return result.ok()?"OK "+usb_storage_info():"ERR "+result.code;
-        }
         if(op=="maintenance"&&args.size()==3&&(args[2]=="0"||args[2]=="1")){
-            if(usb_storage_ready(0)||usb_storage_ready(1))return "ERR eject_host_drives_first";
             nvs_handle_t handle=0;auto status=nvs_open("sc_debug",NVS_READWRITE,&handle);
             if(status!=ESP_OK)return "ERR settings_unavailable";
             status=nvs_set_u8(handle,"maintenance",args[2]=="1");
@@ -288,11 +282,9 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
         }
         if(op=="reboot"&&args.size()==3&&args[2]=="download"){
             if(!owner->maintenance)return "ERR maintenance_required";
-            if(usb_storage_ready(0)||usb_storage_ready(1))return "ERR eject_host_drives_first";
             schedule_restart(*owner,2);return "OK entering_rom_download";
         }
         if(op=="reboot"&&args.size()==3&&args[2]=="rescue"){
-            if(usb_storage_ready(0)||usb_storage_ready(1))return "ERR eject_host_drives_first";
             schedule_restart(*owner,1);return "OK entering_rescue";
         }
         return "";
@@ -367,9 +359,12 @@ void debug_console_extension(std::function<std::string(const std::vector<std::st
 void debug_status_providers(std::function<std::string()> network_json,
                             std::function<std::string()> settings_dump,
                             std::function<std::string()> boot_status){
-    status_providers={std::move(network_json),std::move(settings_dump),std::move(boot_status)};
+    status_providers.network=std::move(network_json);
+    status_providers.settings=std::move(settings_dump);
+    status_providers.boot=std::move(boot_status);
 }
 void debug_button_status(std::function<std::string()> provider){button_status_provider=std::move(provider);}
+void debug_storage_status(std::function<std::string()> provider){status_providers.storage=std::move(provider);}
 void debug_poll(){
     if(!session)return;
     auto& s=*session;

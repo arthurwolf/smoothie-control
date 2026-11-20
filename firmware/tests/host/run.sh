@@ -16,6 +16,13 @@ if [[ "${1:-all}" == all || "${1:-all}" == content-files ]]; then
     ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/content-files
     if [[ "${1:-all}" == content-files ]]; then exit; fi
 fi
+if [[ "${1:-all}" == all || "${1:-all}" == mtp ]]; then
+    # MTP responder over ContentFiles (plan Task 7.2).
+    mkdir -p host-output
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/mtp_responder.test.cpp firmware/components/sc_platform/storage/mtp_responder.cpp firmware/components/sc_platform/storage/content_files.cpp -o host-output/mtp
+    ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/mtp
+    if [[ "${1:-all}" == mtp ]]; then exit; fi
+fi
 if [[ "${1:-all}" == all || "${1:-all}" == catalogue ]]; then
     # Interfaces as plain folders + v2 selection (plan Task 1.4).
     mkdir -p host-output
@@ -208,10 +215,10 @@ python3 firmware/tools/embed_demo.py demos/3d-printer host-output/builtin_demo.g
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/builtin-demo
 
 # The complete host suite includes the same storage gate as the debug suite.
-bash firmware/tests/host/usb_storage.sh
+bash firmware/tests/host/interface_flash.sh
 
 # Existing canonical conformance and activation/rollback/cancellation cases.
-/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Wpedantic -Wno-misleading-indentation -fsanitize=address,undefined -fno-omit-frame-pointer -Icontracts/native/include -Inative/core/include -Inative/core/src native/core/src/*.cpp native/core/qualification/conformance.cpp native/core/qualification/runtime_cases.cpp native/core/qualification/limits_cases.cpp native/core/qualification/component_cases.cpp native/core/qualification/trace.cpp native/core/qualification/change_trigger_cases.cpp native/core/qualification/adaptive_variant_cases.cpp native/core/qualification/prefetch_cases.cpp native/core/qualification/scene_cache_cases.cpp native/core/qualification/gesture_cases.cpp native/core/qualification/screen_customization_cases.cpp native/core/qualification/package_metadata_cases.cpp native/core/qualification/registry_binary_cases.cpp -o host-output/core-conformance
+/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Wpedantic -Wno-misleading-indentation -fsanitize=address,undefined -fno-omit-frame-pointer -Icontracts/native/include -Inative/core/include -Inative/core/src native/core/src/*.cpp native/core/qualification/conformance.cpp native/core/qualification/runtime_cases.cpp native/core/qualification/limits_cases.cpp native/core/qualification/component_cases.cpp native/core/qualification/trace.cpp native/core/qualification/change_trigger_cases.cpp native/core/qualification/adaptive_variant_cases.cpp native/core/qualification/prefetch_cases.cpp native/core/qualification/scene_cache_cases.cpp native/core/qualification/gesture_cases.cpp native/core/qualification/screen_customization_cases.cpp native/core/qualification/package_metadata_cases.cpp native/core/qualification/registry_binary_cases.cpp native/core/qualification/screen_pack_cases.cpp -o host-output/core-conformance
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/core-conformance "$PWD"
 
 # OTA state transitions against an explicit SDK flash double, real SHA256.

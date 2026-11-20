@@ -12,6 +12,8 @@ measure  Home -> Settings (first visit) -> Wi-Fi (first visit) -> Scan: Wi-Fi ne
          to the renderer) and the `nav_heap_int` / `nav_heap_psram` free-heap samples (4 Hz, scheduler
          turns) between the input and the frame. Tracing is never paused while a navigation is measured,
          because the firmware drops records while tracing is off.
+measure-full  the same with the unfiltered trace (`trace 1`): current firmware drops nav_heap_* from the
+         navigation trace, so this keeps the free-heap samples at the cost of more records to read.
 persist  Settings -> Choose interface -> the second listed interface ("interface.select" from the shared
          chooser screen; the firmware saves the choice and restarts), then a QEMU monitor `system_reset`,
          checking after each boot which entry screen is shown.
@@ -21,8 +23,25 @@ events on stdout (the receipt keeps those even when outputs are not fetched). A 
 and the scenario continues or stops without raising, so the outputs of a partial run are still returned.
 """
 import json
+import os
+import select
 import socket
 import time
+
+
+
+def debug_client_parse(line, request_id):
+    """Same reply format as debug_client.parse_reply (kept local: the scenario is loaded by path)."""
+    prefix = f"SCDBG1 {request_id} ".encode()
+    reply = line[line.find(prefix) + len(prefix):].decode("ascii").rstrip("\r\n")
+    if reply.startswith("ERR "):
+        raise RuntimeError(reply[4:])
+    if reply == "OK":
+        return ""
+    if reply.startswith("OK "):
+        return reply[3:]
+    raise RuntimeError("invalid protocol response")
+
 
 TRACE_KINDS_KEPT = ("nav_", "input_", "frame_complete", "frame_submit", "content_decode", "core_decode", "storage_read", "activate")
 
@@ -33,6 +52,9 @@ class Scenario:
         self.steps = steps
         self.client = ctx.client
         self.cursor = None
+        # `trace navigation` keeps nav_*/frame_*/input_* records; since 4039a562 it drops nav_heap_*, so the
+        # `measure-full` step uses the unfiltered `trace 1` to keep the heap samples (more records to read).
+        self.trace_mode = "trace 1" if "measure-full" in steps else "trace navigation"
         self.trace_file = (ctx.out / "scenario-trace.jsonl").open("a")
         self.result = {"steps": steps, "measurements": [], "navigation": [], "persist": {}, "errors": [], "lost_records": []}
 
@@ -53,33 +75,95 @@ class Scenario:
     def request(self, command):
         return self.client.request(command)
 
+    LOG_BATCH = 4  # 4 x ~24-byte `log` requests stay inside QEMU's 128-byte UART receive FIFO (no flow control)
+
+    def pipelined(self, commands, timeout=60):
+        """Send several requests in one write and return their replies in order (RuntimeError on an ERR reply).
+
+        One `log` request returns one trace record, so a request-reply round trip per record is slower than the
+        pre-plan firmware writes records (it redraws continuously); a short pipeline keeps the reader ahead."""
+        client = self.client
+        if not hasattr(client, "fd"):  # test doubles without a descriptor
+            return [self.request(command) for command in commands]
+        ids = []
+        message = b""
+        for command in commands:
+            client.request_id += 1
+            ids.append(client.request_id)
+            message += b"\x02" + f"{client.request_id} {command}".encode("ascii") + b"\n"
+        deadline = time.monotonic() + timeout
+        sent = 0
+        while sent < len(message):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or not select.select([], [client.fd], [], remaining)[1]:
+                raise TimeoutError("write timeout during pipelined log read")
+            try:
+                sent += os.write(client.fd, message[sent:])
+            except BlockingIOError:
+                continue
+        replies = {}
+        while len(replies) < len(ids):
+            while b"\n" in client.pending:
+                line, _, rest = client.pending.partition(b"\n")
+                client.pending = bytearray(rest)
+                for request_id in ids:
+                    if request_id not in replies and f"SCDBG1 {request_id} ".encode() in line:
+                        replies[request_id] = line
+            if len(replies) == len(ids):
+                break
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or not select.select([client.fd], [], [], remaining)[0]:
+                raise TimeoutError("reply timeout during pipelined log read")
+            chunk = os.read(client.fd, 4096)
+            if not chunk:
+                raise ConnectionError("debug link disconnected")
+            client.pending.extend(chunk)
+        return [debug_client_parse(replies[request_id], request_id) for request_id in ids]
+
     def read_records(self, limit=2000):
         """Drain the trace ring from the cursor to its end without pausing tracing."""
         records = []
         for _ in range(limit):
-            response = self.request(f"log {self.cursor}")
-            fields = response.split()
-            if fields[0] == "end":
-                self.cursor = int(fields[1])
-                return records
-            if fields[0] == "lost":
-                self.result["lost_records"].append({"from": self.cursor, "to": int(fields[1]), "host_time": time.time()})
-                records.append({"kind": "lost", "from": self.cursor, "to": int(fields[1])})
-                self.cursor = int(fields[1])
-                continue
-            sequence, at, kind, duration, value = int(fields[0]), int(fields[1]), fields[2], int(fields[3]), int(fields[4])
-            self.cursor = sequence + 1
-            record = {"seq": sequence, "at_us": at, "kind": kind, "duration": duration, "value": value}
-            records.append(record)
-            if kind.startswith(TRACE_KINDS_KEPT):
-                self.trace_file.write(json.dumps(record) + "\n")
+            batch = self.pipelined([f"log {self.cursor + offset}" for offset in range(self.LOG_BATCH)])
+            for response in batch:
+                fields = response.split()
+                if fields[0] == "end":
+                    self.cursor = int(fields[1])
+                    self.trace_file.flush()
+                    return records
+                if fields[0] == "lost":
+                    # Skip ahead rather than restarting at the oldest record, which would stay a ring behind.
+                    oldest = int(fields[1])
+                    self.cursor = max(oldest, self.newest_end() - self.RESYNC_BACKLOG)
+                    self.result["lost_records"].append({"from": records[-1]["seq"] + 1 if records and "seq" in records[-1] else None,
+                                                        "to": self.cursor, "host_time": time.time()})
+                    records.append({"kind": "lost", "to": self.cursor})
+                    break
+                sequence, at, kind, duration, value = int(fields[0]), int(fields[1]), fields[2], int(fields[3]), int(fields[4])
+                if sequence != self.cursor:
+                    break  # overwritten between the requests of this batch: re-read from the cursor
+                self.cursor = sequence + 1
+                record = {"seq": sequence, "at_us": at, "kind": kind, "duration": duration, "value": value}
+                records.append(record)
+                if kind.startswith(TRACE_KINDS_KEPT):
+                    self.trace_file.write(json.dumps(record) + "\n")
         self.trace_file.flush()
         return records
 
+    RESYNC_BACKLOG = 6  # about two scheduler turns of nav_turn_gap / nav_heap_int / nav_heap_psram
+
+    def newest_end(self):
+        """The sequence number the next record will get (a cursor beyond the end answers `end N`)."""
+        fields = self.request("log 999999999999").split()
+        if fields[0] != "end":
+            raise RuntimeError(f"unexpected log reply {fields}")
+        return int(fields[1])
+
     def sync_cursor(self):
-        self.request("trace navigation")
-        if self.cursor is None:
-            self.cursor = 0
+        """Start reading at the newest few records, so the idle heap samples just before the input are kept."""
+        self.request(self.trace_mode)
+        end = self.newest_end()
+        self.cursor = max(1, end - self.RESYNC_BACKLOG)
         return self.read_records()
 
     def screen(self):
@@ -115,7 +199,7 @@ class Scenario:
     # ---- one navigation ----
     def navigate(self, label, action, expected_screen, measure=True, timeout=600):
         """Inject one input and follow its trace until the expected screen's first frame was presented."""
-        before = [r for r in self.sync_cursor() + self.read_records() if r.get("kind") != "lost"]
+        before = [r for r in self.sync_cursor() if r.get("kind") != "lost"]
         host_start = time.monotonic()
         action()
         records = list(before)
@@ -125,6 +209,8 @@ class Scenario:
         settle_until = None
         while time.monotonic() < deadline:
             fresh = self.read_records()
+            for record in fresh:
+                record["after_action"] = True
             records.extend(fresh)
             for record in fresh:
                 if record.get("kind") == "nav_origin" and origin is None:
@@ -168,7 +254,11 @@ class Scenario:
                    "nav_lcd_us": lcd["duration"] if lcd else None,
                    **stages}
         window_end = (present["at_us"] if present else None)
-        window_start = (origin["at_us"] if origin else None)
+        if origin is not None:
+            window_start = origin["at_us"]
+        else:  # nav_origin lost: the first input record after the action stands in for it
+            inputs = [r for r in records if r.get("kind", "").startswith("input_") and r.get("after_action")]
+            window_start = inputs[0]["at_us"] if inputs else None
         lost = any(record.get("kind") == "lost" for record in records)
         for kind, name in (("nav_heap_int", "internal"), ("nav_heap_psram", "psram")):
             samples = [r for r in records if r.get("kind") == kind]
@@ -206,18 +296,38 @@ class Scenario:
         self.navigate("settings second visit", lambda: self.tap(250, 270), "settings")
         self.navigate("home (from settings)", lambda: self.tap(225, 310), "home")
 
+    def traffic_tail(self, count=16):
+        """The SD/debug multiplexer's last debug-link transfers (both directions), for diagnosing a silent link."""
+        traffic = getattr(self.ctx, "debug_traffic", lambda: [])()
+        now = time.monotonic()
+        return [{"direction": t["direction"], "bytes": t["bytes"], "age_s": round(now - t["time"], 1), "sample": t["sample"][:120]}
+                for t in traffic[-count:]]
+
     def wait_for_boot(self, label, expected, mark, timeout=900):
-        """After a restart, reconnect and wait until the debug link answers with a loaded screen."""
+        """After a restart, wait until the debug link answers with a loaded screen.
+
+        One client is kept while the guest boots (a slow reply is not a dead link); it is replaced only after a
+        socket error or three consecutive reply timeouts."""
         deadline = time.monotonic() + timeout
         seen = []
         other_since = None
+        timeouts = 0
         while time.monotonic() < deadline:
             time.sleep(5)
             try:
-                self.reconnect(30)
+                if self.client is None or timeouts >= 3:
+                    self.reconnect(60)
+                    timeouts = 0
+                self.request("hello")
+                timeouts = 0
                 screen = self.screen()
-            except (OSError, RuntimeError, ValueError, TimeoutError) as error:
-                seen.append(f"no reply: {type(error).__name__}")
+            except TimeoutError as error:
+                timeouts += 1
+                seen.append(f"no reply: {error}"[:80])
+                continue
+            except (OSError, RuntimeError, ValueError) as error:
+                seen.append(f"link error: {type(error).__name__}: {error}"[:80])
+                timeouts = 3
                 continue
             if not seen or seen[-1] != screen:
                 seen.append(screen)
@@ -233,8 +343,20 @@ class Scenario:
                 break
         self.cursor = None
         entry = {"label": label, "expected_screen": expected, "screens_seen": seen[-12:], "reached_screen": seen[-1] if seen else None}
+        if entry["reached_screen"] != expected:
+            entry["debug_traffic_tail"] = self.traffic_tail()
         self.event("boot", **entry)
         return entry
+
+    def reconnect_probe(self):
+        """A fresh client on the running guest must answer: separates a broken reconnect from a guest problem."""
+        started = time.monotonic()
+        try:
+            self.reconnect(60)
+            hello = self.request("hello")
+            return {"ok": True, "hello": hello[:120], "screen": self.screen(), "seconds": round(time.monotonic() - started, 1)}
+        except (OSError, RuntimeError, ValueError, TimeoutError) as error:
+            return {"ok": False, "error": f"{type(error).__name__}: {error}", "traffic": self.traffic_tail()}
 
     def boot_marker(self, start):
         text = "".join(self.ctx.transcript[start:])
@@ -242,11 +364,17 @@ class Scenario:
 
     def persist(self):
         result = self.result["persist"]
+        result["reconnect_probe"] = self.reconnect_probe()
+        self.save()
         self.navigate("open settings (selection)", lambda: self.tap(250, 270), "settings", measure=False)
         self.navigate("open interface chooser", lambda: self.tap(180, 93), "shared-interfaces", measure=False)
         result["chooser_capture"] = self.capture("interface-chooser")
         mark = len(self.ctx.transcript)
-        self.tap(180, 183)  # second entry: the "Universal / small panel" title button (interface.select)
+        try:
+            self.tap(180, 183)  # second entry: the "Universal / small panel" title button (interface.select)
+        except (OSError, RuntimeError, TimeoutError) as error:
+            # Expected: the firmware saves the choice and restarts, so the last request of the tap gets no reply.
+            result["select_tap_reply"] = f"{type(error).__name__}: {error}"
         result["after_select"] = self.wait_for_boot("boot after interface.select", "universal-small-home", mark)
         result["after_select"].update(self.boot_marker(mark))
         result["after_select_capture"] = self.capture("after-select")
@@ -266,7 +394,7 @@ class Scenario:
         for step in self.steps:
             started = time.monotonic()
             try:
-                getattr(self, step)()
+                getattr(self, step.replace("-full", ""))()
                 self.event("step", scenario_step=step, status="done", seconds=round(time.monotonic() - started, 1))
             except (OSError, RuntimeError, ValueError, TimeoutError) as error:
                 self.result["errors"].append({"step": step, "error": f"{type(error).__name__}: {error}"})
@@ -274,11 +402,16 @@ class Scenario:
                 self.save()
                 break
         transcript = "".join(line for line in self.ctx.transcript if not line.startswith(("MONITOR", "GDB")))
-        self.result["guest_log_keyword_lines"] = [line.strip()[:300] for line in transcript.splitlines()
-                                                  if any(word in line.lower() for word in ("revision", "manifest", "digest"))][:50]
+        lines = [line.strip()[:300] for line in transcript.splitlines()
+                 if any(word in line.lower() for word in ("revision", "manifest", "digest"))]
+        self.result["guest_log_keyword_lines"] = lines[:50]
+        # ESP-IDF's bootloader ("boot: chip revision") and esptool ("SHA digest in image updated") use these words too;
+        # the application's own lines are the ones that matter for the removed revision machinery.
+        self.result["application_keyword_lines"] = [line for line in lines
+                                                    if " boot: " not in line and "SHA digest in image" not in line][:50]
         self.save()
         self.trace_file.close()
-        self.event("result", errors=len(self.result["errors"]), keyword_lines=len(self.result["guest_log_keyword_lines"]),
+        self.event("result", errors=len(self.result["errors"]), application_keyword_lines=len(self.result["application_keyword_lines"]),
                    persisted=self.result["persist"].get("selection_persisted"))
         return self.client
 
@@ -286,6 +419,6 @@ class Scenario:
 def run(ctx, argument):
     steps = [step for step in (argument or "measure").split(",") if step]
     for step in steps:
-        if step not in ("measure", "persist"):
+        if step not in ("measure", "measure-full", "persist"):
             raise ValueError(f"unknown scenario step {step}")
     return Scenario(ctx, steps).run()

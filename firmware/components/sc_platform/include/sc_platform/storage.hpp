@@ -5,7 +5,6 @@
 #include <sdmmc_cmd.h>
 #include <map>
 namespace smoothie_control::platform {
-namespace usb_blocks { enum class HostMode; }
 class ContentFiles;
 enum class ContentRoot : uint8_t;
 enum class StorageState { absent, mounting, ready, read_only, failed, removed };
@@ -25,13 +24,11 @@ public:
     Status replace_if_equal(const std::string& key, const std::vector<uint8_t>& expected,
                             const std::vector<uint8_t>& replacement, bool secret=false);
 };
-// Owns the SD mount (and USB handoff of SD/interface flash). Reads and writes of content go
+// Owns the SD mount (the interface flash mount lives in interface_flash.cpp). Reads and writes of content go
 // through ContentFiles (make_content_files); the embedded interface is read by builtin_content.hpp.
 class Volume {
-    friend Status usb_storage_initialize(Volume&);
-    friend Status usb_storage_claim(uint8_t,bool);
-    friend Status usb_storage_claim_mode(uint8_t,bool,usb_blocks::HostMode);
-    friend Status usb_storage_shutdown();
+    friend Status interface_flash_mount(Volume&);
+    friend Status interface_flash_unmount(Volume&);
     Board& board_;
     const std::string mount_path_;
     sdmmc_card_t* card_=nullptr;
@@ -40,11 +37,10 @@ class Volume {
     mutable std::atomic<StorageState> state_{StorageState::absent};
     mutable std::atomic<uint64_t> mount_generation_{0};
     mutable std::mutex mutex_;
-    bool usb_sd_owned_=false,usb_flash_owned_=false;
     Status note(Status)const;
     Status io_failure(const char*)const;
     std::string flash_path_="/flash";
-    bool flash_mounted_=false;  // set by usb_storage_initialize; /flash is absent without USB composite
+    bool flash_mounted_=false;  // set by interface_flash_mount; /flash is absent without USB composite
     std::function<void()> reset_listener_;
     std::function<bool()> busy_probe_;
     Status mount_volume();
@@ -67,14 +63,15 @@ public:
         {reset_listener_=std::move(reset_listener);busy_probe_=std::move(busy_probe);}
     // Host tests: a plain directory acting as the mounted interface-flash root.
     void set_flash_path(std::string path){std::lock_guard<std::mutex> lock(mutex_);flash_path_=std::move(path);flash_mounted_=true;}
-    // Runs work with the SD mount path (or the interface-flash mount path) while USB handoff
-    // and unmount are excluded. Write access requires a ready (not read-only) SD.
+    bool flash_mounted() const {std::lock_guard<std::mutex> lock(mutex_);return flash_mounted_;}
+    // Runs work with the SD mount path (or the interface-flash mount path) while unmount is
+    // excluded. Write access requires a ready (not read-only) SD.
     Status with_root(bool write,const std::function<Status(const std::string&)>& work);
     Status with_flash_root(bool write,const std::function<Status(const std::string&)>& work);
     // Physical SD card identity from its CID register (card-swap detection without card-detect pins).
     Status volume_serial(ContentRoot root,uint32_t& out);
     uint64_t identity() const {return mount_generation_.load();}
-    // The callback must not re-enter this store. USB handoff and unmount wait
+    // The callback must not re-enter this store. Unmount waits
     // until it returns; its argument identifies the protected mount generation.
     Status with_readable_sd(const std::function<Status(uint64_t)>& read);
     // The callback may write only within this mount and must not re-enter the

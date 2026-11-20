@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace smoothie_control::platform::usb_storage_mount_policy {
+namespace smoothie_control::platform::interface_flash_mount_policy {
 
 inline constexpr size_t erased_scan_chunk_bytes = 4096;
 
@@ -42,4 +42,4 @@ MountOutcome<Result> mount_existing_or_format_pristine(
     return {mounted, pristine && mounted == success};
 }
 
-} // namespace smoothie_control::platform::usb_storage_mount_policy
+} // namespace smoothie_control::platform::interface_flash_mount_policy

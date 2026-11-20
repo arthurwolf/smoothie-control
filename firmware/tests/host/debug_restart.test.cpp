@@ -1,6 +1,5 @@
 #include "sc_platform/debug.hpp"
 #include "sc_platform/usb_device.hpp"
-#include "sc_platform/usb_storage.hpp"
 #include <esp_timer.h>
 #include <nvs.h>
 #include <cassert>
@@ -13,7 +12,7 @@ namespace {
 std::deque<uint8_t> receive;
 std::string sent;
 size_t write_limit=4096;
-bool drained=false,fail_prepare=false,host_owned=false,connected=true;
+bool drained=false,fail_prepare=false,connected=true;
 unsigned prepared=0,restarted=0,forced=0;
 uint32_t output_epoch=0,discard_epoch=0;
 std::vector<std::string> order;
@@ -32,10 +31,6 @@ bool usb_device_output_drained(){return drained;}
 uint32_t usb_device_output_epoch(){return output_epoch;}
 uint32_t usb_device_output_discard_epoch(){return discard_epoch;}
 Status usb_device_prepare_restart(){++prepared;order.push_back("prepare");return fail_prepare?Status::failure("usb_detach_failed","test detach failure"):Status{};}
-bool usb_storage_ready(uint8_t){return host_owned;}
-Status usb_storage_claim(uint8_t,bool){return {};}
-Status usb_storage_claim_mode(uint8_t,bool,usb_blocks::HostMode){return {};}
-std::string usb_storage_info(){return "/sd=application /flash=absent";}
 void recovery_host_heartbeat(){}
 bool recovery_usb_heartbeat_recent(){return true;}
 }
@@ -55,6 +50,21 @@ int main(int argc,char** argv){
     fail_prepare=scenario=="maintenance-error"||scenario=="download-error";
     nvs_double::records["1:maintenance"]={uint8_t(download||leaving)};
     debug_start(0,0,[](smoothie_control::InputEvent){return true;});
+    if(scenario=="storage"){
+        // `storage` reports the composition's provider (interface flash + MTP); without one it says so. No
+        // volume handoff subcommands remain (USB file access is MTP).
+        feed("storage");
+        assert(sent.find("SCDBG1 1 OK storage=unavailable")!=std::string::npos);
+        debug_storage_status([]{return std::string("flash=mounted mtp=idle mtp_session=0");});
+        sent.clear();feed("storage");
+        assert(sent.find("SCDBG1 1 OK flash=mounted mtp=idle mtp_session=0")!=std::string::npos);
+        sent.clear();feed("storage sd host");
+        assert(sent.find("SCDBG1 1 OK")==std::string::npos);
+        sent.clear();feed("info");
+        assert(sent.find(" flash=mounted mtp=idle mtp_session=0")!=std::string::npos);
+        debug_stop();std::cout<<"storage status reply passed\n";
+        return 0;
+    }
     const std::string command=download?"reboot download":rescue?"reboot rescue":leaving?"maintenance 0":"maintenance 1";
     if(partial)write_limit=scenario=="zero-missed-disconnect"?0:2;
     feed(command);

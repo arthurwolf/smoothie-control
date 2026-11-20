@@ -10,7 +10,9 @@
 #include "sc_platform/frame_admission.hpp"
 #include "sc_platform/gesture_preferences.hpp"
 #if CONFIG_SC_USB_COMPOSITE
-#include "sc_platform/usb_storage.hpp"
+#include "sc_platform/interface_flash.hpp"
+#include "sc_platform/mtp_responder.hpp"
+#include "sc_platform/usb_device.hpp"
 #endif
 #include "accounting.hpp"
 #include "sdkconfig.h"
@@ -507,10 +509,10 @@ Status Application::initialize() try {
             diagnostic(canonical(mounted), "sd_mount");
     }
 #if CONFIG_SC_USB_COMPOSITE
-    debug_stage("usb_storage_initialize");
-    if(hardware_ready_){renderer_.recovery("Preparing USB storage.",{});renderer_.tick();}
-    if(hardware_ready_){const auto mounted=usb_storage_initialize(store_);if(!mounted.ok())diagnostic(canonical(mounted),"usb_storage");}
-    debug_stage("usb_storage_ready");
+    debug_stage("interface_flash_mount");
+    if(hardware_ready_){renderer_.recovery("Preparing interface storage.",{});renderer_.tick();}
+    if(hardware_ready_){const auto mounted=interface_flash_mount(store_);if(!mounted.ok())diagnostic(canonical(mounted),"interface_flash");}
+    debug_stage("interface_flash_ready");
     if(hardware_ready_){renderer_.recovery("Starting USB connection.",{});renderer_.tick();}
 #endif
     debug_stage("debug_start");
@@ -526,6 +528,27 @@ Status Application::initialize() try {
         if(stopping_||debug_maintenance_mode())return false;
         return inputs_.inject_button(name,pressed,now_ms());
     },[this]{renderer_.request_repaint();});
+#if CONFIG_SC_USB_COMPOSITE
+    // USB file access (plan §3.10): the composite device's MTP interface serves the SD card and interface flash
+    // through ContentFiles, so every host write takes the same atomic, hooked path as the editor and the shell.
+    if(files_ && !mtp_) {
+        MtpVolumes volumes;
+        volumes.available=[this](ContentRoot root){
+            if(root==ContentRoot::flash)return store_.flash_mounted();
+            const auto state=store_.state();
+            return root==ContentRoot::sd && (state==StorageState::ready||state==StorageState::read_only);
+        };
+        volumes.space=[this](ContentRoot root,uint64_t& total,uint64_t& free){
+            return content_root_space(store_,root,total,free).ok();
+        };
+        MtpIdentity identity;
+        identity.version=esp_app_get_description()->version;
+        if(!usb_device_serial(identity.serial))identity.serial="0";
+        mtp_=std::make_unique<MtpResponder>(*files_,std::move(volumes),std::move(identity));
+        usb_device_set_mtp(mtp_.get());
+    }
+    debug_storage_status([]{return interface_flash_info()+" "+usb_device_mtp_status();});
+#endif
 #if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
     debug_console_extension([this](const std::vector<std::string>& args) {
         // `scan`: RGB scan-out health (vsyncs, frames, long frames = stalls that make the picture glitch); only on the RGB panel.
@@ -651,7 +674,7 @@ Status Application::initialize() try {
         Bytes document(theme->data,theme->data+theme->bytes);
 #if CONFIG_SC_USB_COMPOSITE
         Bytes flash_document;
-        if(usb_storage_flash_read("themes/material-dark.yaml",262144,flash_document).ok()){
+        if(files_ && files_->read(ContentPath{ContentRoot::flash,"themes/material-dark.yaml"},262144,flash_document).ok()){
             auto flash_theme=decode_theme(flash_document,limits,"themes/material-dark.yaml");
             if(flash_theme.ok)document=std::move(flash_document);
         }
@@ -3006,7 +3029,9 @@ void Application::shutdown() {
         return;
     assets_.clear();
 #if CONFIG_SC_USB_COMPOSITE
-    if (!detach(usb_storage_shutdown(), "shutdown_usb_storage_retained"))
+    // debug_stop() above already stopped USB; detach the responder before its files go away.
+    usb_device_set_mtp(nullptr);
+    if (!detach(interface_flash_unmount(store_), "shutdown_interface_flash_retained"))
         return;
 #endif
     auto unmounted = store_.unmount();

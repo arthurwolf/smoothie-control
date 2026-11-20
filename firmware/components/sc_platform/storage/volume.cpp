@@ -145,14 +145,12 @@ void Volume::removed() {
 }
 Status Volume::with_root(bool write, const std::function<Status(const std::string&)>& work) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (usb_sd_owned_) return {"storage_busy", "Volume is owned by USB host"};
     if (state_ != StorageState::ready && (write || state_ != StorageState::read_only))
         return {"storage_unavailable", write ? "SD not writable by firmware" : "SD not available to firmware"};
     return note(work(mount_path_));
 }
 Status Volume::with_flash_root(bool write, const std::function<Status(const std::string&)>& work) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (usb_flash_owned_) return {"storage_busy", "Interface flash is owned by USB host"};
     if (!flash_mounted_) return {"content_root_unavailable", "Interface flash is not mounted"};
     (void)write;
     return work(flash_path_);
@@ -188,20 +186,18 @@ Status Volume::volume_serial(ContentRoot root, uint32_t& out) {
 }
 Status Volume::with_readable_sd(const std::function<Status(uint64_t)>& read) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (usb_sd_owned_ || (state_ != StorageState::ready && state_ != StorageState::read_only))
+    if (state_ != StorageState::ready && state_ != StorageState::read_only)
         return {"storage_unavailable", "SD not available to firmware"};
     return read(mount_generation_.load());
 }
 Status Volume::with_writable_sd(const std::function<Status(const std::string&,uint64_t)>& write) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (usb_sd_owned_ || state_ != StorageState::ready)
+    if (state_ != StorageState::ready)
         return {"storage_unavailable", "SD not writable by firmware"};
     return note(write(mount_path_,mount_generation_.load()));
 }
 Status Volume::unmount_volume() {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (usb_sd_owned_ || usb_flash_owned_)
-        return {"storage_busy","USB host owns storage; reclaim both volumes before unmount"};
     if (emulated_mounted_) {
 #if CONFIG_SC_BOARD_EMULATED
         emulated_sd_unmount(mount_path_.c_str());
@@ -241,8 +237,6 @@ Status Volume::read_root_file(const std::string &name, size_t limit, std::vector
     out.clear();
     if (!root_file_name(name))
         return Status::failure("storage_path_invalid", "Root file name");
-    if (usb_sd_owned_)
-        return {"storage_busy", "Volume is owned by USB host"};
     if (state_ != StorageState::ready)
         return Status::failure("storage_unavailable", "SD not ready");
     const auto base = mount_path_ + "/" + name;
