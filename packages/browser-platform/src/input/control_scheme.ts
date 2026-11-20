@@ -114,7 +114,7 @@ export class ControlsInput {
  configure_gestures(value:GestureConfiguration|undefined):boolean {
   if(value!==undefined&&!validate_gesture_configuration(value))return false;
   this.release_all();this.gestures=value?structuredClone(value):undefined;
-  this.recognizer=new PressRecognizer(value);this.config.on_deadline_change?.();return true;
+  this.recognizer.dispose();this.recognizer=new PressRecognizer(value);this.config.on_deadline_change?.();return true;
  }
  tick(timestamp:number):void {this.deliver_gestures(this.recognizer.tick(timestamp));this.config.on_deadline_change?.();}
  deadline():number|undefined {return this.gestures?this.recognizer.deadline():undefined;}

@@ -28,6 +28,16 @@ function node(id: string, kind: RenderNode['kind']): RenderNode {
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 
 describe('input and DOM ownership', () => {
+ it('should mask secret inputs and update their type when secrecy changes', () => {
+  const { document, surface } = environment(); const reconciler = new NodeReconciler(document);
+  const field = node('password', 'text_input');
+  reconciler.reconcile([{ ...field, secret: true }], surface as unknown as HTMLElement);
+  const input = reconciler.nodes.get('password')!.element as HTMLInputElement;
+  expect(input.type).toBe('password');
+  reconciler.reconcile([field], surface as unknown as HTMLElement);
+  expect(input.type).toBe('text');
+  reconciler.dispose();
+ });
  it('should expose unknown progress without a numeric accessibility value', () => {
   const { document } = environment(); const element = document.createElement('div');
   const progress = node('progress', 'progress');

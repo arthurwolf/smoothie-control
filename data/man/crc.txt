@@ -1,0 +1,34 @@
+NAME
+    crc - CRC32 checksum and size of files (same as cksum)
+
+SYNOPSIS
+    crc FILE...
+    cksum FILE...
+    fs crc FILE    (machine form)
+
+DESCRIPTION
+    Reads each FILE and prints its CRC32 (the common zlib/IEEE
+    polynomial, initial value 0, as 8 hex digits) and its size in
+    bytes. This is not the POSIX cksum algorithm. Use it to check an
+    upload against the value computed on the PC.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    crc /config.yaml
+    cksum /fw/update.bin
+
+OUTPUT FORMAT
+    Human: "CRC SIZE NAME", for example
+    1c291ca3 812 /config.yaml
+    Machine: "OK crc=1c291ca3 size=812".
+
+NOTES
+    Errors: "cksum: missing operand"; "cksum: X: No such file or
+    directory"; machine ERR missing, ERR syntax or ERR read. The whole
+    file is read in 512 byte blocks inside one request. Paths are
+    absolute and without spaces. Firmware images need SHA-256, see ota.
+
+SEE ALSO
+    cksum, cat, put, ota, intro

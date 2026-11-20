@@ -1,0 +1,28 @@
+NAME
+    pixels - read raw RGB565 pixels of a snapshot
+
+SYNOPSIS
+    pixels GENERATION OFFSET COUNT
+
+DESCRIPTION
+    Returns COUNT pixels starting at pixel OFFSET of the snapshot with
+    that GENERATION. COUNT is 1 to 128. Each pixel is 4 hex digits of
+    RGB565, most significant nibble first.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    pixels 3 0 8 --machine
+
+OUTPUT FORMAT
+    Machine: "OK" then the hex digits, 4 per pixel. Errors: "ERR range",
+    "ERR stale" (take a new snapshot). Human mode only prints how many
+    characters came back; add --machine to get the data.
+
+NOTES
+    Prefer bmp for whole images; pixels is slow and meant for spot
+    checks.
+
+SEE ALSO
+    snapshot, bmp, capture, intro

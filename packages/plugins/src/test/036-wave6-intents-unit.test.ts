@@ -4,7 +4,7 @@ import { required_capability } from '../policy';
 import type { GuestRequest } from '../abi/codec';
 import { DEFAULT_BUDGETS } from '../limits';
 const key = { session_id: 7, request_id: 42 };
-const scope = (): OperationScope => ({ session_id: 7, plugin_id: 'fixture', package_revision: 'revision', package_id: 'package', dialogs: new Set(['own']), scene_revision: 0 });
+const scope = (): OperationScope => ({ session_id: 7, plugin_id: 'fixture', interface_id: 'revision', package_id: 'package', dialogs: new Set(['own']), scene_revision: 0 });
 const route = (intent: object) => route_operation({ abi_version: 1, request_id: 0, operation: 'machine.request', payload: { intent } } as GuestRequest, key, scope(), { ...DEFAULT_BUDGETS });
 const capability = (intent: object) => required_capability({ abi_version: 1, request_id: 0, operation: 'machine.request', payload: { intent } } as GuestRequest);
 

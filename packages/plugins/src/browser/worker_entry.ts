@@ -25,7 +25,7 @@ function status_request(ptr:number,length:number):number{
   const bytes=span.slice(),request=decode_request(bytes,limits);if(!request.ok)return abi_status(request.error);
   const policy=authorize(request.value,grants);if(!policy.ok)return abi_status(policy.error);
   // Validate syntax synchronously; canonical service rechecks ownership and current policy.
-  const routed=route_operation(request.value,{session_id:identity!.session_id,request_id:1},{session_id:identity!.session_id,plugin_id:'guest',package_revision:'pinned',package_id:'pinned',dialogs:new Set(),scene_revision:0},limits);
+  const routed=route_operation(request.value,{session_id:identity!.session_id,request_id:1},{session_id:identity!.session_id,plugin_id:'guest',interface_id:'pinned',package_id:'pinned',dialogs:new Set(),scene_revision:0},limits);
   // Dialog ownership is authoritative on the main thread, so close is accepted locally for later validation.
   if(request.value.operation==='dialog.close'&&(!fields(request.value.payload,['dialog_id','result'],['dialog_id'])||typeof request.value.payload.dialog_id!=='string'))return -1;
   if(!routed.ok&&request.value.operation!=='dialog.close')return abi_status(routed.error);

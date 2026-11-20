@@ -3,7 +3,7 @@ import { route_operation, type OperationScope } from '../operations';
 import type { GuestRequest } from '../abi/codec';
 import { DEFAULT_BUDGETS } from '../limits';
 const key = { session_id: 7, request_id: 42 };
-const scope = (): OperationScope => ({ session_id: 7, plugin_id: 'fixture', package_revision: 'revision', package_id: 'package', dialogs: new Set(['own']), scene_revision: 0 });
+const scope = (): OperationScope => ({ session_id: 7, plugin_id: 'fixture', interface_id: 'revision', package_id: 'package', dialogs: new Set(['own']), scene_revision: 0 });
 function route(operation: GuestRequest['operation'], payload: GuestRequest['payload']) { return route_operation({ abi_version: 1, request_id: 0, operation, payload }, key, scope(), { ...DEFAULT_BUDGETS }); }
 describe('cross-service operation routes', () => {
   it('should derive machine identity and reject guest authority claims', () => {
@@ -42,7 +42,7 @@ describe('cross-service operation routes', () => {
   it('should preserve asset offset and encoding and cap reads', () => {
     const result = route('asset.read', { path: 'assets/data.txt', offset: 5, length: 8, encoding: 'utf8' });
     expect(result.ok).toBe(true);
-    if (result.ok) expect(result.value.effects[0]).toMatchObject({ kind: 'read_plugin_asset', key, offset: 5, max_bytes: 8, encoding: 'utf8', asset: { package_revision: 'revision', path: 'assets/data.txt' } });
+    if (result.ok) expect(result.value.effects[0]).toMatchObject({ kind: 'read_plugin_asset', key, offset: 5, max_bytes: 8, encoding: 'utf8', asset: { interface_id: 'revision', path: 'assets/data.txt' } });
     expect(route('asset.read', { path: 'data', offset: 0, length: 1025, encoding: 'bytes' }).ok).toBe(false);
     expect(route('asset.read', { path: 'data', offset: Number.MAX_SAFE_INTEGER, length: 1, encoding: 'bytes' }).ok).toBe(false);
   });

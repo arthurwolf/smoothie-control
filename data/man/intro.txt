@@ -1,0 +1,49 @@
+NAME
+    intro - overview of the Smoothie Control console commands
+
+DESCRIPTION
+    The console is a small shell for the SD card and for the debug link
+    of the panel. It is reached from the web page served by the board
+    (port 80, one POST /api/cmd request per command line) and, in the
+    compact machine format, over the serial debug link.
+
+    Command families:
+      files    ls cat cp mv rm mkdir rmdir stat df crc cksum put close
+      system   free uptime info health network settings reboot settime
+      firmware ota ota-status ota-reboot
+      debug    hello enable input snapshot capture pixels bmp trace log
+               buttons asset-status scan
+      help     help man apropos intro
+      terminal cd pwd clear history (page only, see terminal)
+
+    Human versus machine format. By default the reply is formatted for a
+    person, like the real Unix tools. Add --machine anywhere in the line
+    and the reply is the compact "OK ..." or "ERR ..." line that
+    programs parse. The word fs before a command is optional: "fs ls"
+    and "ls" are the same command.
+
+    Every command is a single line. Paths are absolute inside the card,
+    contain no spaces, and may use only letters, digits and / . _ - + ~
+    (no "." or ".." components, at most 120 characters).
+
+CARD LAYOUT
+    /config.yaml    main configuration (edit it in the Config tab)
+    /interfaces     interface sets, one folder per machine type
+    /data           assets and data files such as these man pages
+    /data/man       the pages read by the man command
+    /fw             firmware images (the web page uploads /fw/update.bin)
+
+READING THESE PAGES
+    man intro       this page
+    man -l          list every page with its one line description
+    man -k WORD     search the descriptions (or: apropos WORD)
+    help NAME       one-line usage of a command
+    man NAME        show one page, for example: man ls
+
+NOTES
+    A request runs on the single web-server task and may issue at most
+    36 sub-commands. A bigger job stops with a note; run it again.
+    Page files are plain text of at most 78 columns.
+
+SEE ALSO
+    man, apropos, help, ls, cat, terminal

@@ -1,6 +1,6 @@
 import type { RequestKey, Result } from '@smoothie-control/contracts';
 import { success, failure } from '../result';
-export type ServiceKind='core'|'plugin'|'machine'|'package'|'platform';
+export type ServiceKind='core'|'plugin'|'machine'|'platform';
 export interface RouteRecord { readonly service_kind:ServiceKind; readonly origin_key:RequestKey; readonly child_key:RequestKey; readonly session_generation:number; readonly child_service:ServiceKind; readonly plugin_session_id?:number; terminal:boolean; }
 export function key_id(key:RequestKey):string{return `${key.session_id}:${key.request_id}`;}
 /** Separate child IDs prevent cross-service numeric collisions and duplicate completions. */

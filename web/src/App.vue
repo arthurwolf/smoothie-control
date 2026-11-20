@@ -24,7 +24,7 @@
    <aside v-show="setup_open" id="platform-setup" class="host-tools" aria-label="Platform setup"><div class="inspector-heading"><div><h2>Platform setup</h2><p>Packages, connection & preferences</p></div><button class="icon-button" aria-label="Close setup" @click="setup_open=false"><IconX :size="19"/></button></div><PackagePicker/><ConnectionSetup/><AppearanceSettings/><GestureSettings @opened="setup_open=false"/><FavoriteSettings @opened="setup_open=false"/><DiagnosticsView/></aside>
   </div>
   <ControlsCard/>
-  <footer class="workspace-footer"><span><IconPlugConnected :size="14"/>{{ shell.snapshot?.selected_revision ? 'Panel loaded' : 'Ready to load a panel' }}</span><span>Adaptive content runtime</span></footer>
+  <footer class="workspace-footer"><span><IconPlugConnected :size="14"/>{{ shell.snapshot?.selected_interface_id ? 'Panel loaded' : 'Ready to load a panel' }}</span><span>Adaptive content runtime</span></footer>
  </main>
 </template>
 <script setup lang="ts">

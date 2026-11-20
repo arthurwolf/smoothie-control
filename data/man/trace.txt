@@ -1,0 +1,32 @@
+NAME
+    trace - start or stop the event trace
+
+SYNOPSIS
+    trace 0|1|navigation
+
+DESCRIPTION
+    trace 1 records every trace event into a ring of 256 records, trace 0
+    stops it, and trace navigation records only screen navigation,
+    storage read, asset and input events. Read the records with log.
+    Not all builds include the trace.
+
+OPTIONS
+    0           Stop recording.
+    1           Record all events.
+    navigation  Record navigation related events only.
+
+EXAMPLES
+    trace 1
+    trace navigation
+    trace 0
+
+OUTPUT FORMAT
+    Machine: "OK" or "ERR unavailable" (no trace in this build). Human:
+    "trace recording", "trace stopped" or "navigation trace started".
+
+NOTES
+    Starting a trace keeps the old records; use log 0 to begin at the
+    oldest one.
+
+SEE ALSO
+    log, hello, input, intro

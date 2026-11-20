@@ -1,0 +1,29 @@
+NAME
+    bmp - read a snapshot as a 24-bit BMP in base64 chunks
+
+SYNOPSIS
+    bmp GENERATION OFFSET COUNT
+
+DESCRIPTION
+    Returns COUNT bytes (1 to 1152) of the BMP file of the snapshot,
+    starting at byte OFFSET, as base64. The BMP is top-down, 24 bits per
+    pixel, with a 54 byte header; each chunk decodes on its own. Read
+    chunks until OFFSET reaches the file size, which is
+    54 + stride * HEIGHT, where stride = (WIDTH * 3 + 3) rounded down
+    to a multiple of 4.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    bmp 3 0 1152 --machine
+
+OUTPUT FORMAT
+    Machine: "OK BASE64DATA". Errors: "ERR range", "ERR stale". Human
+    mode only prints the character count; use --machine.
+
+NOTES
+    The Screenshot tab of the web page assembles the file for you.
+
+SEE ALSO
+    snapshot, pixels, capture, intro

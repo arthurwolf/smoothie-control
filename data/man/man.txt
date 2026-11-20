@@ -1,0 +1,54 @@
+NAME
+    man - show a manual page from the SD card
+
+SYNOPSIS
+    man [SECTION] NAME [--from=OFFSET]
+    man -l [--from=N]
+    man -k WORD... [--from=N]
+
+DESCRIPTION
+    man NAME prints /data/man/NAME.txt from the SD card. NAME is turned
+    to lower case; it may hold letters, digits and . _ - (48 characters
+    at most). A leading section number, as in "man 1 ls", is ignored.
+    Without NAME, man tells you what to try and lists the pages.
+
+    A page is shown up to 32768 bytes at a time, cut at a line end. When
+    more follows, the last line says how to continue:
+    -- more: man NAME --from=OFFSET (SIZE bytes in all) --
+
+    Descriptions come from the line after the NAME heading of a page
+    (the first 512 bytes of each file are read).
+
+OPTIONS
+    -l
+        List pages with their descriptions, 24 pages per request.
+    -k WORD...
+        Search names and descriptions (not case sensitive); 10 pages
+        are checked per request. "apropos WORD" is the same.
+    --from=N
+        Continue at page number N (with -l or -k) or at byte offset N
+        of the page text. The footer of a stopped answer prints it.
+    --help
+        Show the usage line.
+
+EXAMPLES
+    man intro
+    man ls
+    man -l
+    man -k firmware
+    man cat --from=3000
+
+OUTPUT FORMAT
+    Plain text. Errors: "No manual entry for NAME", "man: invalid page
+    name 'X'", "man: cannot read /data/man: ...", "man: no pages in
+    /data/man". Without --machine the console formats the output; with
+    --machine the line goes to the board raw, which does not know man.
+
+NOTES
+    Each page read, and each page checked by -l or -k, costs one
+    sub-command of the 36 allowed per request. Pages are plain text of
+    at most 78 columns and 6000 bytes, so cat /data/man/NAME.txt works
+    too. Paths are absolute and without spaces.
+
+SEE ALSO
+    apropos, intro, help, cat, ls

@@ -9,7 +9,7 @@ const server=Bun.serve({hostname:'127.0.0.1',port:18476,async fetch(request){con
 const browser=await chromium.launch({executablePath:'/snap/bin/chromium',headless:true,env:{...process.env,HOME:'/home/arthur'},args:['--disable-dev-shm-usage']});
 const report:unknown[]=[];
 try{
- const page=await (await browser.newContext({viewport:{width:900,height:900}})).newPage();const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ const page=await (await browser.newContext({viewport:{width:900,height:900}})).newPage();const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text()+' '+m.location().url);});
  await page.goto('http://127.0.0.1:18476/?display=esp-round&zoom=actual');await page.getByRole('button',{name:'Printer demo',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.runtime-surface [data-node-id=n2]')?.textContent==='Printer status');
  for(const [step,label] of [[0,'home'],[1,'child'],[2,'grandchild']] as const){

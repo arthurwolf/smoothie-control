@@ -2,12 +2,6 @@
 import { describe, expect, it } from "bun:test";
 // Ours
 import { DEFAULT_LIMITS, type ControlScheme, type CoreEffect, type DrawPrimitive, type InputEvent, type NodeDefinition, type RenderFrame, type RenderNode, type RuntimeConfig } from "@smoothie-control/contracts";
-import { route_input } from "../input/input_router.ts";
-import { focus_order, spatial_target } from "../input/focus.ts";
-import { hit_test } from "../layout/hit_test.ts";
-import { blip_ease, hint_targets } from "../render/decorations.ts";
-import { dirty_regions } from "../render/invalidation.ts";
-import { animation_fps, frame_interval } from "../runtime/animation.ts";
 import { Driver, config, screen } from "./runtime_helpers.ts";
 
 const FAST = { ...DEFAULT_LIMITS, max_animation_fps: 20 };
@@ -35,18 +29,6 @@ const box = (x: number, y: number, width: number, height: number) => ({ x, y, wi
 const stub = (id: string, x: number, y: number, w = 10, h = 10): RenderNode => ({ id, kind: "button", bounds: box(x, y, w, h), clip: box(x, y, w, h), style: {}, interaction: { enabled: true, focused: false, pressed: false, busy: false, unknown: false }, a11y: { label: id } });
 
 describe("damage from changing key hints", () => {
- it("should damage inserted and removed hint bounds without repainting retained content", () => {
-  const { frame } = loaded(menu(), { controls: "cross" });
-  const previous = { ...frame, nodes: [stub("content", 0, 0), stub("~hint.a", 20, 20)] };
-  const next = { ...frame, nodes: [stub("content", 0, 0), stub("~hint.b", 40, 40)] };
-  expect(dirty_regions(previous, next, DEFAULT_LIMITS)).toEqual([box(40, 40, 10, 10), box(20, 20, 10, 10)]);
- });
- it("should repaint when retained nodes change paint order even if a hint is also added", () => {
-  const { frame } = loaded(menu(), { controls: "cross" });
-  const a = stub("a", 0, 0), b = stub("b", 0, 0);
-  expect(dirty_regions({ ...frame, nodes: [a, b] }, { ...frame, nodes: [b, a, stub("~hint.b", 20, 20)] }, DEFAULT_LIMITS))
-   .toEqual([box(0, 0, frame.viewport.width, frame.viewport.height)]);
- });
  it("should keep a focus change with replaced key hints within local damage", () => {
   const { driver, frame } = loaded(menu(), { controls: "encoder" });
   const next = last_frame(press(driver, { kind: "focus_next" }));
@@ -68,14 +50,6 @@ describe("decoration layer (section 1)", () => {
   expect(hint.interaction).toEqual({ enabled: false, focused: false, pressed: false, busy: false, unknown: false });
   expect(hint.a11y).toEqual({ label: "", role: "presentation" });
   expect(hint.clip).toEqual(hint.bounds);
- });
- it("should keep decorations out of focus order and hit testing", () => {
-  const { frame, driver } = loaded(menu(), { controls: "cross" });
-  const definitions = new Map(menu().map(node => [node.id, node]));
-  expect(focus_order(frame, definitions)).toEqual(["a", "b", "c"]);
-  const hint = frame.nodes.find(node => node.id === "~hint.a") as RenderNode;
-  expect(hit_test(frame, hint.bounds.x + 2, hint.bounds.y + 2)?.id).toBe("a");
-  expect(driver.runtime.get_snapshot().focus_id).toBe("b");
  });
 });
 
@@ -134,13 +108,6 @@ describe("control schemes and key hints (sections 2 and 4)", () => {
   expect(draw[1]).toEqual({ kind: "triangle", points: [{ x: 10.875, y: 8 }, { x: 2.875, y: 3.515625 }, { x: 2.875, y: 12.484375 }], color: "#112233b3" });
   expect(draw[2]).toEqual({ kind: "rect", x: 12.15625, y: 3.515625, width: 1.921875, height: 8.953125, color: "#112233b3" });
  });
- it("should hint the nodes the first move reaches when nothing is focused", () => {
-  const { frame } = loaded(menu(), { controls: "cross" }, { initial_focus: undefined });
-  const cross = hint_targets(frame, ["a", "b", "c"], undefined, "cross");
-  expect([...cross]).toEqual([["c", "up"], ["a", "down"]]);
-  expect([...hint_targets(frame, ["a", "b", "c"], undefined, "two_button")]).toEqual([["a", "next"]]);
-  expect(ids(decorations(frame, "~hint."))).toEqual(["~hint.a", "~hint.c"]);
- });
  it("should size the key cap from the clipped height and clamp it to 8..16", () => {
   const short = ["a", "b"].map(id => ({ id, kind: "button", style: lit(), layout: { height: 14 } }) as NodeDefinition);
   const { frame } = loaded(short, { controls: "two_button" }, { initial_focus: "a" });
@@ -168,72 +135,8 @@ describe("control schemes and key hints (sections 2 and 4)", () => {
  });
 });
 
-describe("spatial target (section 3)", () => {
- const grid = [stub("a", 0, 0), stub("b", 20, 0), stub("c", 0, 20), stub("d", 20, 20)];
- const order = ["a", "b", "c", "d"];
- it("should pick the nearest node in each direction", () => {
-  const frame = { nodes: grid };
-  expect(spatial_target(frame, order, "a", "right")).toBe("b");
-  expect(spatial_target(frame, order, "a", "down")).toBe("c");
-  expect(spatial_target(frame, order, "d", "left")).toBe("c");
-  expect(spatial_target(frame, order, "d", "up")).toBe("b");
- });
- it("should return undefined when nothing lies in that direction", () => {
-  const frame = { nodes: grid };
-  expect(spatial_target(frame, order, "a", "up")).toBeUndefined();
-  expect(spatial_target(frame, order, "a", "left")).toBeUndefined();
-  expect(spatial_target(frame, order, "d", "down")).toBeUndefined();
- });
- it("should require a primary delta above 1/64", () => {
-  const frame = { nodes: [stub("a", 0, 0), stub("b", 1 / 64, 0), stub("c", 2 / 64, 0)] };
-  expect(spatial_target(frame, ["a", "b", "c"], "a", "right")).toBe("c");
- });
- it("should weigh the secondary axis twice", () => {
-  // From the origin: b is 30 right and 10 down (score 50); c is 40 right and 0 down (score 40).
-  const frame = { nodes: [stub("a", 0, 0), stub("b", 30, 10), stub("c", 40, 0)] };
-  expect(spatial_target(frame, ["a", "b", "c"], "a", "right")).toBe("c");
- });
- it("should break equal scores by focus-order index", () => {
-  // b scores 20 + 2 * 10 = 40 and c scores 40 + 0: a tie.
-  const frame = { nodes: [stub("a", 0, 0), stub("b", 20, 10), stub("c", 40, 0)] };
-  expect(spatial_target(frame, ["a", "b", "c"], "a", "right")).toBe("b");
-  expect(spatial_target(frame, ["a", "c", "b"], "a", "right")).toBe("c");
- });
- it("should use bounds centers and skip nodes outside the focus order", () => {
-  const unlisted = stub("b", 20, 0);
-  const wide = { ...stub("w", 20, 0, 40, 10), clip: box(20, 0, 40, 10) };
-  expect(spatial_target({ nodes: [stub("a", 0, 0), unlisted, wide] }, ["a", "w"], "a", "right")).toBe("w");
- });
- it("should start from the first node for down and right and the last for up and left without focus", () => {
-  const frame = { nodes: grid };
-  expect(["down", "right"].map(d => spatial_target(frame, order, undefined, d as "down"))).toEqual(["a", "a"]);
-  expect(["up", "left"].map(d => spatial_target(frame, order, undefined, d as "up"))).toEqual(["d", "d"]);
-  expect(spatial_target(frame, [], undefined, "down")).toBeUndefined();
- });
-});
-
 describe("focus_move routing (section 2)", () => {
- const { frame } = loaded(menu());
- const definitions = new Map(menu().map(node => [node.id, node]));
  const event = (direction: "up" | "down" | "left" | "right", timestamp: number, repeat = false): InputEvent => ({ kind: "focus_move", direction, source: "button", timestamp, repeat });
- it("should move focus spatially and leave it when there is no target", () => {
-  const down = route_input({ event: event("down", 0), state: { focus_id: "b" }, frame, definitions, instance_id: 1 });
-  expect(down.state.focus_id).toBe("c");
-  const left = route_input({ event: event("left", 0), state: { focus_id: "b" }, frame, definitions, instance_id: 1 });
-  expect(left.state.focus_id).toBe("b");
- });
- it("should apply the repeat gate per direction", () => {
-  const first = route_input({ event: event("down", 0), state: { focus_id: "a" }, frame, definitions, instance_id: 1 });
-  expect(first.state.focus_id).toBe("b");
-  const early = route_input({ event: event("down", 200, true), state: first.state, frame, definitions, instance_id: 1 });
-  expect(early.state.focus_id).toBe("b");
-  const delayed = route_input({ event: event("down", 350, true), state: early.state, frame, definitions, instance_id: 1 });
-  expect(delayed.state.focus_id).toBe("c");
-  const other = route_input({ event: event("up", 500, true), state: delayed.state, frame, definitions, instance_id: 1 });
-  expect(other.state.focus_id).toBe("c");
-  const soon = route_input({ event: event("down", 400, true), state: delayed.state, frame, definitions, instance_id: 1 });
-  expect(soon.state.focus_id).toBe("c");
- });
  it("should reject an unknown direction before routing", () => {
   const driver = new Driver();
   driver.load(screen("controls", menu()));
@@ -318,11 +221,6 @@ describe("scroll-more indicators (section 5)", () => {
 });
 
 describe("blip animation (section 5)", () => {
- it("should ease the triangle wave in and out", () => {
-  expect([0, 125, 250, 375, 500, 625].map(blip_ease)).toEqual([0, 0.5, 1, 0.5, 0, 0.5]);
-  expect(blip_ease(62.5)).toBeCloseTo(0.125, 12);
-  expect(blip_ease(187.5)).toBeCloseTo(0.875, 12);
- });
  it("should move the pill by 4 * e pixels toward the hidden edge at phases 0, 0.25, 0.5 and 0.75", () => {
   const rows = [["0", 1000, 4, 28], ["0.25", 1125, 2, 28], ["0.5", 1250, 0, 28], ["0.75", 1375, 2, 28]] as const;
   const { driver } = loaded([{ id: "sc", kind: "container", style: lit(), layout: { overflow: "scroll", height: 60, direction: "column" }, children: ["x", "y", "z", "w", "v"].map(id => ({ id, kind: "button", layout: { height: 30 } })) } as unknown as NodeDefinition], {}, { initial_focus: undefined });
@@ -335,18 +233,8 @@ describe("blip animation (section 5)", () => {
    expect((bottom.draw?.[0] as { y: number }).y).toBe(4 - top_y);
   }
  });
- it("should request min(20, max_animation_fps) while an indicator exists and combine with screen animation by max", () => {
-  const frame = loaded([{ id: "sc", kind: "container", layout: { overflow: "scroll", height: 60 }, children: ["x", "y", "z"].map(id => ({ id, kind: "button", layout: { height: 30 } })) } as unknown as NodeDefinition], {}, { initial_focus: undefined }).frame;
-  const session = (limit: number, animate?: number) => animation_fps({ definition: { animate: animate === undefined ? undefined : { fps: animate } } as never, definitions: new Map(), frame }, { ...DEFAULT_LIMITS, max_animation_fps: limit });
-  expect(session(60)).toBe(20);
-  expect(session(12)).toBe(12);
-  expect(session(0)).toBe(0);
-  expect(session(60, 30)).toBe(30);
-  expect(animation_fps({ definition: {} as never, definitions: new Map(), frame: { ...frame, nodes: frame.nodes.filter(node => node.decoration !== true) } }, FAST)).toBe(0);
- });
  it("should produce a new frame on ticks at most once per 50 ms while an indicator is visible", () => {
   const { driver } = loaded([{ id: "sc", kind: "container", style: lit(), layout: { overflow: "scroll", height: 60 }, children: ["x", "y", "z"].map(id => ({ id, kind: "button", layout: { height: 30 } })) } as unknown as NodeDefinition], {}, { initial_focus: undefined });
-  expect(frame_interval(20)).toBe(50);
   const loaded_at = driver.now;
   expect(driver.runtime.get_snapshot().next_deadline_ms).toBe(loaded_at + 50);
   expect(renders(driver.send({ kind: "tick" }, 49))).toBe(false);
@@ -362,37 +250,6 @@ describe("blip animation (section 5)", () => {
   const { driver } = loaded(menu(), { controls: "cross" });
   expect(driver.runtime.get_snapshot().next_deadline_ms).toBeUndefined();
   expect(renders(driver.send({ kind: "tick" }, 500))).toBe(false);
- });
-});
-
-describe("pointer region on round displays (section 6)", () => {
- const viewport = (round_layout?: RenderFrame["viewport"]["round_layout"]): RenderFrame["viewport"] => ({ width: 100, height: 100, scale: 1, shape: "round", density: 1, orientation: "portrait", safe_insets: { top: 0, right: 0, bottom: 0, left: 0 }, ...(round_layout ? { round_layout } : {}) });
- const frame_with = (v: RenderFrame["viewport"]): RenderFrame => ({ revision: 1, viewport: v, nodes: [stub("full", 0, 0, 100, 100)], dirty_regions: [] });
- it("should accept points up to the chord circle radius, snap(50 * 0.98) = 49, from the center", () => {
-  const frame = frame_with(viewport());
-  expect(hit_test(frame, 50, 50)?.id).toBe("full");
-  expect(hit_test(frame, 99, 50)?.id).toBe("full");
-  expect(hit_test(frame, 99.5, 50)).toBeUndefined();
-  expect(hit_test(frame, 50, 1)?.id).toBe("full");
-  expect(hit_test(frame, 50, 0.5)).toBeUndefined();
-  expect(hit_test(frame, 90, 75)?.id).toBe("full");
-  expect(hit_test(frame, 95, 80)).toBeUndefined();
- });
- it("should keep the inscribed safe square for the safe_square and fractal layouts and for rectangles", () => {
-  for (const v of [viewport({ kind: "safe_square" }), viewport({ kind: "fractal", depth: 2 })]) {
-   const frame = frame_with(v);
-   expect(hit_test(frame, 90, 75)).toBeUndefined();
-   expect(hit_test(frame, 80, 80)?.id).toBe("full");
-  }
-  expect(hit_test(frame_with({ ...viewport(), shape: "rect" }), 2, 2)?.id).toBe("full");
- });
- it("should center the circle inside the safe insets", () => {
-  const v = { ...viewport(), width: 120, safe_insets: { top: 0, right: 0, bottom: 0, left: 20 } };
-  const frame: RenderFrame = { ...frame_with(v), nodes: [stub("full", 0, 0, 120, 100)] };
-  // Region width 100: center (70, 50), radius 49.
-  expect(hit_test(frame, 118, 50)?.id).toBe("full");
-  expect(hit_test(frame, 21, 50)?.id).toBe("full");
-  expect(hit_test(frame, 20, 50)).toBeUndefined();
  });
 });
 

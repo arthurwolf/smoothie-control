@@ -1,0 +1,27 @@
+NAME
+    ota-status - show progress of a firmware install
+
+SYNOPSIS
+    ota-status
+
+DESCRIPTION
+    Shows the state of the last ota job and the firmware state number.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    ota-status
+
+OUTPUT FORMAT
+    Machine: "OK STATUS fw_state=N". STATUS is one of: starting,
+    copying DONE/TOTAL, verifying, selecting, "ready reboot_pending",
+    or "failed REASON". Human mode prints the same text (the key
+    fw_state is shown as a table when every word is name=value).
+
+NOTES
+    Poll no faster than once a second; each call is a sub-command and
+    runs on the single web-server task.
+
+SEE ALSO
+    ota, ota-reboot, intro

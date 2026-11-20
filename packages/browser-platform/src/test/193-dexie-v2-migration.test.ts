@@ -1,0 +1,47 @@
+// External
+import { indexedDB, IDBKeyRange } from 'fake-indexeddb';
+import Dexie from 'dexie';
+import { afterEach, expect, it } from 'bun:test';
+// Ours
+import { BrowserDatabase } from '../storage/browser_database';
+
+const original_dependencies = { ...Dexie.dependencies };
+const names: string[] = [];
+afterEach(async () => { for (const name of names.splice(0)) await Dexie.delete(name); Object.assign(Dexie.dependencies, original_dependencies); });
+
+/** Write a database exactly as the removed revision store did (schema version 1) and return its name. */
+async function legacy_database(): Promise<string> {
+ Dexie.dependencies.indexedDB = indexedDB; Dexie.dependencies.IDBKeyRange = IDBKeyRange;
+ const name = `migration-${crypto.randomUUID()}`; names.push(name);
+ const legacy = new Dexie(name);
+ legacy.version(1).stores({ packages: 'package_id', revisions: 'revision,state', files: '[revision+path],revision', activations: 'slot', settings: 'key', diagnostics: '++id,now_ms' });
+ await legacy.table('revisions').add({ revision: 'r1', state: 'active', manifest_bytes: new Uint8Array([1]) });
+ await legacy.table('files').add({ revision: 'r1', path: 'home.yaml', sha256: 'aa', bytes: new Uint8Array([2]) });
+ await legacy.table('activations').put({ slot: 'current', revision: 'r1', generation: 1 });
+ await legacy.table('packages').put({ package_id: 'legacy.package', selected_revision: 'r1' });
+ await legacy.table('settings').put({ key: 'appearance.v1', version: 1, value: '{"theme":"light"}' });
+ legacy.close();
+ return name;
+}
+
+it('should open a version 1 database with revision rows as version 2 with an empty content file map', async () => {
+ const name = await legacy_database();
+ const database = new BrowserDatabase(name, () => undefined);
+ await database.open();
+ expect(database.verno).toBe(2);
+ expect(await database.content_files.count()).toBe(0);
+ expect(database.tables.map(table => table.name).sort()).toEqual(['content_files', 'diagnostics', 'settings']);
+ // Unrelated preferences survive the migration.
+ expect((await database.settings.get('appearance.v1'))?.value).toBe('{"theme":"light"}');
+ database.close();
+});
+
+it('should store content files by interface and path after migration', async () => {
+ const name = await legacy_database();
+ const database = new BrowserDatabase(name, () => undefined);
+ await database.content_files.put({ interface_id: 'sd:cnc', path: 'home.yaml', bytes: new Uint8Array([7]), updated_at: 1 });
+ database.close(); await database.open();
+ expect((await database.content_files.get(['sd:cnc', 'home.yaml']))?.bytes).toEqual(new Uint8Array([7]));
+ expect(await database.content_files.where('interface_id').equals('sd:cnc').count()).toBe(1);
+ database.close();
+});

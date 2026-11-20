@@ -12,7 +12,7 @@ function harness(hard_interruption_supported = true) {
   const dispatch = (event: PluginEvent): readonly PluginEffect[] => { const result = service.dispatch(event); expect(result.ok).toBe(true); if (!result.ok) throw new Error(result.error.message); return result.value; };
   const request = (value: PluginRequest, key: RequestKey = { session_id: 99, request_id: 1 }): readonly PluginEffect[] => dispatch({ kind: 'request', now_ms: 0, key, request: value });
   const load = (trusted = false): readonly PluginEffect[] => {
-    request({ kind: 'load', plugin_id: 'fixture', asset: { package_revision: 'revision', path: 'fixture.wasm' }, permissions: ['state', 'assets'] });
+    request({ kind: 'load', plugin_id: 'fixture', asset: { interface_id: 'revision', path: 'fixture.wasm' }, permissions: ['state', 'assets'] });
     return request({ kind: 'host_response', key: { session_id: 99, request_id: 1 }, result: { ok: true, value: null }, bytes: fixture_module(), integrity_verified: true, trusted });
   };
   const ready = (): void => { load(); dispatch({ kind: 'execution_finished', now_ms: 0, key: loads[0]!.key, result: { ok: true, value: null } }); expect(service.set_grants(1, { active: true, revision: 1, declared: ['state', 'assets'], host: ['state', 'assets'], user: ['state', 'assets'], machine: ['state', 'assets'] }).ok).toBe(true); request({ kind: 'start', plugin_id: 'fixture', entry: 'main' }, { session_id: 99, request_id: 2 }); };

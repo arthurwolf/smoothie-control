@@ -36,7 +36,7 @@ export class SceneRenderer {
    // Monochrome icons consume only a validated raster's alpha channel. The
    // same cached bytes can follow foreground/theme changes without reloading.
    if(node.kind==='icon'&&node.asset)element.style.backgroundColor=style.foreground??this.theme.colors.foreground??'currentColor';
-   if(node.asset){const asset_key=node.asset.package_revision+'\0'+node.asset.path;if(resource.asset_key!==asset_key){resource.generation++;resource.release_assets();resource.image?.remove();resource.image=undefined;element.style.maskImage=node.kind==='icon'?'linear-gradient(transparent,transparent)':'';resource.asset_key=asset_key;const generation=resource.generation;
+   if(node.asset){const asset_key=node.asset.interface_id+'\0'+node.asset.path;if(resource.asset_key!==asset_key){resource.generation++;resource.release_assets();resource.image?.remove();resource.image=undefined;element.style.maskImage=node.kind==='icon'?'linear-gradient(transparent,transparent)':'';resource.asset_key=asset_key;const generation=resource.generation;
     void this.assets.acquire(node.asset).then(result=>{
      if(!result.ok){if(!this.disposed&&generation===resource.generation){resource.asset_key=undefined;this.report(result.error);}return;}
      if(this.disposed||generation!==resource.generation){result.value.release();return;}
@@ -93,15 +93,15 @@ export class SceneRenderer {
   context.setTransform(css_width>0?pixel_width/css_width:ratio,0,0,css_height>0?pixel_height/css_height:ratio,0,0);context.clearRect(0,0,css_width,css_height);
   const images=new Map<string,DecodedAsset>();const releases:(()=>void)[]=[];const generation=frame.revision;
   const paint=():void=>{if(this.disposed||this.frame?.revision!==generation)return;context.clearRect(0,0,css_width,css_height);const result=draw_primitives({context,primitives,theme:this.theme,max_primitives:this.max_draw,image:path=>images.get(path)?.image});if(!result.ok)this.report(result.error);};paint();
-  const revision=node.asset?.package_revision; // draw images are scoped by the active frame package, supplied below by set_package_revision.
-  const package_revision=revision??this.package_revision;
+  const revision=node.asset?.interface_id; // draw images are scoped by the active frame package, supplied below by set_interface_id.
+  const interface_id=revision??this.interface_id;
   const paths=[...new Set(primitives.flatMap(primitive=>primitive.kind==='image'?[primitive.asset]:[]))];
-  if(!package_revision||!paths.length)return;
+  if(!interface_id||!paths.length)return;
   resource.release_draw_assets=()=>{for(const release of releases)release();releases.length=0;images.clear();};
-  for(const path of paths)void this.assets.acquire({package_revision,path}).then(result=>{if(!result.ok){this.report(result.error);return;}if(this.disposed||this.frame?.revision!==generation||resource.draw_generation!==owned_generation){result.value.release();return;}releases.push(result.value.release);images.set(path,result.value.asset);paint();}).catch(()=>this.report({code:'canvas_asset',message:'Canvas image could not be decoded.',retryable:true}));
+  for(const path of paths)void this.assets.acquire({interface_id,path}).then(result=>{if(!result.ok){this.report(result.error);return;}if(this.disposed||this.frame?.revision!==generation||resource.draw_generation!==owned_generation){result.value.release();return;}releases.push(result.value.release);images.set(path,result.value.asset);paint();}).catch(()=>this.report({code:'canvas_asset',message:'Canvas image could not be decoded.',retryable:true}));
  }
- private package_revision?:string;
- set_package_revision(revision:string):void{this.package_revision=revision;}
+ private interface_id?:string;
+ set_interface_id(revision:string):void{this.interface_id=revision;}
  current_frame():RenderFrame|undefined{return this.frame;}
  dispose():void{if(this.disposed)return;this.disposed=true;this.reconciler.dispose();this.frame=undefined;this.surface.removeAttribute('aria-label');}
 }

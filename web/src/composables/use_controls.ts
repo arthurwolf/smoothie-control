@@ -220,7 +220,7 @@ export function use_controls(): ControlsState {
   preference_signature=signature;input.configure_gestures(value);
  },{immediate:true});
  // A pending click belongs to the screen where it began, never a newly loaded screen.
- watch(()=>`${shell.snapshot?.runtime.package_revision??''}:${shell.snapshot?.runtime.screen_instance_id??''}`,reset_held);
+ watch(()=>`${shell.snapshot?.runtime.interface_id??''}:${shell.snapshot?.runtime.screen_instance_id??''}`,reset_held);
 
 
  onMounted(() => {

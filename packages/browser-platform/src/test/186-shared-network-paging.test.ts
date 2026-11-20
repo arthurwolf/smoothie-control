@@ -27,7 +27,8 @@ function harness(root:ScreenDefinition['root']){
  const send=(next:readonly CoreEffect[])=>{effects=next;for(const item of next){expect(item.kind).not.toBe('machine_request');if(item.kind==='render')frame=item.frame;}};
  send(driver.load(screen('wifi',[]),'wifi.yaml'));
  send(driver.load({...definition,root,variants:[]},'networks.yaml'));
- const network=(networks:JsonValue|undefined,scanning=false)=>send(driver.send({kind:'host_root_changed',root:'network',value:{...(networks===undefined?{}:{networks}),scanning}}));
+ const network=(networks:JsonValue|undefined,scanning=false,scan_error='')=>send(driver.send({kind:'host_root_changed',root:'network',value:{...(networks===undefined?{}:{networks}),scanning,scan_error}}));
+ const settings=(ssid:string)=>send(driver.send({kind:'host_root_changed',root:'settings',value:{wifi:{ssid}}}));
  const labels=()=>frame!.nodes.filter(node=>node.id.startsWith('network_slot_')).map(node=>node.text!.split('  ')[0]!);
  const more=()=>frame!.nodes.some(node=>node.id==='networks_more');
  const activate=(id:string)=>{
@@ -37,44 +38,32 @@ function harness(root:ScreenDefinition['root']){
   }
   throw new Error('Cannot focus '+id+' '+JSON.stringify({snapshot:driver.runtime.get_snapshot(),nodes:frame?.nodes.map(n=>({id:n.id,kind:n.kind,enabled:n.interaction.enabled,focused:n.interaction.focused}))}));
  };
- return {driver,network,labels,more,activate,frame:()=>frame!};
+ return {driver,network,settings,labels,more,activate,frame:()=>frame!};
 }
 
-for(const [variant,root] of roots.entries())for(let count=0;count<=16;count++)it(`should page ${count} scan results without repeated or empty trailing networks in shared root${variant}`,()=>{
-  const h=harness(root);const entries=Array.from({length:count},(_,index)=>({ssid:`SSID${index}`,rssi:-40-index,secure:index%2===0}));h.network(entries);
-  const first=h.labels();const seen=[...first];
-  if(h.more()){
-   for(let page=0;page<16;page++){
-    h.activate('networks_more');const labels=h.labels();expect(labels.length).toBeGreaterThan(0);
-    if(JSON.stringify(labels)===JSON.stringify(first))break;
-    seen.push(...labels);
-   }
-  }
-  expect(seen).toEqual(entries.map(entry=>entry.ssid));
-  expect(new Set(seen).size).toBe(count);
-  h.driver.runtime.dispose();
-});
-
-for(const [variant,root] of roots.entries())it(`should clamp changing, missing and partial scan pages in shared root${variant}`,()=>{
- const h=harness(root);h.network(Array.from({length:16},(_,i)=>({ssid:`SSID${i}`,rssi:-45,secure:false})));
- for(let i=0;i<7;i++)if(h.more())h.activate('networks_more');
- h.network([{ssid:'Only',secure:false}]);expect(h.labels()).toEqual(['Only']);expect(h.more()).toBe(false);
- h.network(Array.from({length:16},(_,index)=>index===8?{ssid:'Partial',rssi:-50}:index===15?{ssid:'Last',secure:true}:index%2===0?{}:null),true);
- const seen=[...h.labels()];if(h.more()){h.activate('networks_more');seen.push(...h.labels());}
- expect(seen).toEqual(['Partial','Last']);
- expect(h.frame().nodes.some(node=>node.id==='networks_header')).toBe(true);
- h.network(undefined);expect(h.labels()).toEqual([]);expect(h.more()).toBe(false);
- expect(h.frame().nodes.some(node=>node.id==='networks_empty')).toBe(true);
+for(const [variant,root] of roots.entries())for(let count=0;count<=16;count++)it(`should list ${count} scan results without pagination in shared root${variant}`,()=>{
+ const h=harness(root);const entries=Array.from({length:count},(_,index)=>({ssid:`SSID${index}`,rssi:-40-index,secure:index%2===0}));h.network(entries);
+ expect(h.labels()).toEqual(entries.map(entry=>entry.ssid));expect(h.more()).toBe(false);
  h.driver.runtime.dispose();
 });
 
-for(const [variant,root] of roots.entries())it(`should preserve network selection, open-network password clearing and Back in shared root${variant}`,()=>{
+for(const [variant,root] of roots.entries())it(`should update missing and partial scan results and request a rescan in shared root${variant}`,()=>{
+ const h=harness(root);h.network([{ssid:'Only',secure:false}]);expect(h.labels()).toEqual(['Only']);
+ h.network(Array.from({length:16},(_,index)=>index===8?{ssid:'Partial',rssi:-50}:index===15?{ssid:'Last',secure:true}:index%2===0?{}:null),true);
+ expect(h.labels()).toEqual(['Partial','Last']);expect(h.frame().nodes.some(node=>node.id==='networks_header')).toBe(true);
+ h.network(undefined);expect(h.labels()).toEqual([]);expect(h.frame().nodes.some(node=>node.id==='networks_empty')).toBe(true);
+ h.network([],false,'driver error');expect(h.frame().nodes.some(node=>node.id==='networks_error'&&node.text?.includes('driver error'))).toBe(true);expect(h.frame().nodes.some(node=>node.id==='networks_empty')).toBe(false);
+ expect(h.activate('networks_rescan').some(effect=>effect.kind==='setting_write'&&effect.key==='network.scan'&&effect.value===true)).toBe(true);
+ h.driver.runtime.dispose();
+});
+
+for(const [variant,root] of roots.entries())it(`should clear stale credentials when selecting another network and navigate Back in shared root${variant}`,()=>{
  for(const secure of [true,false])for(const index of [0,15]){
   const h=harness(root);h.network(Array.from({length:index+1},(_,position)=>position===index?{ssid:'Chosen',rssi:-48,secure}:null));
   const effects=h.activate(`network_slot_${index}`);
   const writes=effects.filter(effect=>effect.kind==='setting_write');
   expect(writes.some(effect=>effect.key==='wifi.ssid'&&effect.value==='Chosen')).toBe(true);
-  expect(writes.some(effect=>effect.key==='wifi.password'&&effect.value==='')).toBe(!secure);
+  expect(writes.some(effect=>effect.key==='wifi.password'&&effect.value==='')).toBe(true);
   expect(h.driver.runtime.get_snapshot().screen_path).toBe('wifi.yaml');
   expect(h.driver.runtime.get_snapshot().stack_depth).toBe(1);
   h.driver.runtime.dispose();
@@ -83,5 +72,11 @@ for(const [variant,root] of roots.entries())it(`should preserve network selectio
  expect(h.labels()).toEqual([]);expect(h.more()).toBe(false);
  expect(h.frame().nodes.some(node=>node.id==='networks_header')).toBe(true);
  expect(h.frame().nodes.some(node=>node.id==='networks_empty')).toBe(false);
+ h.driver.runtime.dispose();
+});
+
+for(const [variant,root] of roots.entries())it(`should retain the saved password when reselecting its secured network in shared root${variant}`,()=>{
+ const h=harness(root);h.settings('Chosen');h.network([{ssid:'Chosen',rssi:-48,secure:true}]);
+ const effects=h.activate('network_slot_0');expect(effects.some(effect=>effect.kind==='setting_write'&&effect.key==='wifi.password')).toBe(false);
  h.driver.runtime.dispose();
 });

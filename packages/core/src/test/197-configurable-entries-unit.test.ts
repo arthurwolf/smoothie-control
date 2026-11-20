@@ -34,7 +34,7 @@ it('runs a configurable entry change action when its row is selected',()=>{
 });
 it('renders the reusable configurable entry component through the ordinary registry',async()=>{
  const {COMPONENT_REGISTRY}=await import('@smoothie-control/contracts');const driver=new Driver({registry:COMPONENT_REGISTRY});
- const request=driver.send({kind:'start',package_revision:'fixture',entry_screen:'favorites.yaml'}).find(effect=>effect.kind==='read_content');if(!request||request.kind!=='read_content')throw Error('No content request');
+ const request=driver.send({kind:'start',interface_id:'fixture',entry_screen:'favorites.yaml'}).find(effect=>effect.kind==='read_content');if(!request||request.kind!=='read_content')throw Error('No content request');
  const effects=driver.send({kind:'content_loaded',key:request.key,path:request.path,bytes:encode(JSON.stringify({schema_version:'0.1',id:'favorites',session_defaults:{favorite_entries:entries},root:{id:'favorites',kind:'configurable_entry_list',bindings:{source:'session.favorite_entries'}}}))});
  expect(effects.filter(effect=>effect.kind==='diagnostic')).toEqual([]);
  expect(frame(effects).nodes.some(node=>node.kind==='list'&&node.list_items?.length===2)).toBe(true);

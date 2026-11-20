@@ -40,7 +40,7 @@ export async function qualify_sdk_guests(worker_url:string,directory:string):Pro
     try{
       require(engine.load({session_id:1,key:{session_id:1,request_id:request_id++},bytes:new Uint8Array(await response.arrayBuffer()),limits:{...DEFAULT_BUDGETS,deadline_ms:5000},grants:{declared:capabilities,host:capabilities,user:capabilities,machine:capabilities,active:true,revision:1},delivery_mode}).ok,'load admission');
       const loaded=await next();require(loaded.kind==='execution_finished'&&loaded.result.ok,`readiness ${JSON.stringify(loaded)}`);
-      require(engine.call({session_id:1,key:{session_id:1,request_id:request_id++},method:'sc_init',envelope:{abi_version:1,instance_id:1,session_id:1,package_revision:'fixture',locale:null,theme_id:null,viewport:null,entry:'test',payload:null,capabilities,limits:{...DEFAULT_BUDGETS},delivery_mode}}).ok,'initialization admission');
+      require(engine.call({session_id:1,key:{session_id:1,request_id:request_id++},method:'sc_init',envelope:{abi_version:1,instance_id:1,session_id:1,interface_id:'fixture',locale:null,theme_id:null,viewport:null,entry:'test',payload:null,capabilities,limits:{...DEFAULT_BUDGETS},delivery_mode}}).ok,'initialization admission');
       const accepted:number[]=[];
       for(;;){
         const event=await next();

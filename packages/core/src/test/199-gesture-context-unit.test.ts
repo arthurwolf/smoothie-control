@@ -22,7 +22,8 @@ it('rejects an invalid configured entry without emitting a machine request',()=>
  const driver=new Driver();driver.load(screen('bad',[{id:'entries',kind:'list',layout:{width:200,height:100},items:[{key:'bad',text:'Bad command',value:{kind:'machine_request'}}],events:{activate:[{kind:'invoke_entry'}],change:[{kind:'invoke_entry'}]}}],{initial_focus:'entries'}));
  driver.send({kind:'gesture_action',action:{kind:'first'}});
  const result=driver.runtime.dispatch({kind:'input',event:{kind:'activate',source:'button',timestamp:driver.now+1,repeat:false},now_ms:driver.now+1});
- expect(result.ok).toBe(false);if(!result.ok)expect(result.error.code).toBe('action_unavailable');
+ // The engine rejects the malformed entry while validating it, before any action runs.
+ expect(result.ok).toBe(false);if(!result.ok)expect(result.error.code).toBe('invalid_content');
 });
 it('offers a YAML reorder action for ordered child groups and omits it for a numeric control',async()=>{
  const driver=new Driver({registry:COMPONENT_REGISTRY});
@@ -47,16 +48,16 @@ it('reorders an authored list in the YAML utility and emits one screen-edit tran
  let effects=await load_template('context.yaml',driver.send({kind:'gesture_action',action:{kind:'context_menu'}}));
  const focus=(node_id:string)=>driver.send({kind:'input',event:{kind:'focus',node_id,source:'button',timestamp:driver.now+1,repeat:false}});
  const select=(node_id:string,item_key:string):readonly import('@smoothie-control/contracts').CoreEffect[]=>driver.send({kind:'input',event:{kind:'select_item',node_id,item_key,source:'button',timestamp:driver.now+1,repeat:false}});
- const activate=(node_id:string)=>driver.send({kind:'input',event:{kind:'activate',node_id,source:'button',timestamp:driver.now+1,repeat:false}});
+ const activate=()=>driver.send({kind:'input',event:{kind:'activate',source:'button',timestamp:driver.now+1,repeat:false}});
  focus('context_entries');effects=select('context_entries','reorder');effects=await load_template('reorder.yaml',effects);
  const ordered=()=>frame(effects).nodes.find(node=>node.id==='reorder_entries')?.list_items?.map(item=>item.key);
  expect(ordered()).toEqual(['first','second']);
  expect(frame(effects).nodes.find(node=>node.id==='reorder_entries')?.bounds.height).toBeGreaterThan(0);
  focus('reorder_entries');expect(driver.runtime.get_snapshot().focus_id).toBe('reorder_entries');effects=select('reorder_entries','second');
  expect(frame(effects).nodes.find(node=>node.id==='reorder_entries')?.list_items?.[1]?.text).toContain('● Second');
- focus('reorder_move_up');expect(driver.runtime.get_snapshot().focus_id).toBe('reorder_move_up');effects=activate('reorder_move_up');
+ focus('reorder_move_up');expect(driver.runtime.get_snapshot().focus_id).toBe('reorder_move_up');effects=activate();
  expect(ordered()).toEqual(['second','first']);
- focus('reorder_save');effects=activate('reorder_save');
+ focus('reorder_save');effects=activate();
  const edit=effects.find(effect=>effect.kind==='screen_edit');expect(edit).toMatchObject({kind:'screen_edit',path:'menu.yaml',customization:{screen_id:'menu',node_id:'entries',change:{kind:'reorder',ids:['second','first']}}});
  expect(driver.runtime.get_snapshot().screen_path).toBe('menu.yaml');expect(effects.some(effect=>effect.kind==='machine_request')).toBe(false);
 });
@@ -105,17 +106,17 @@ it('reorders sibling menu buttons from a focused button without crossing group b
  let effects=await load_template('context.yaml',driver.send({kind:'gesture_action',action:{kind:'context_menu'}}));
  const focus=(node_id:string)=>driver.send({kind:'input',event:{kind:'focus',node_id,source:'button',timestamp:driver.now+1,repeat:false}});
  const select=(node_id:string,item_key:string):readonly import('@smoothie-control/contracts').CoreEffect[]=>driver.send({kind:'input',event:{kind:'select_item',node_id,item_key,source:'button',timestamp:driver.now+1,repeat:false}});
- const activate=(node_id:string)=>driver.send({kind:'input',event:{kind:'activate',node_id,source:'button',timestamp:driver.now+1,repeat:false}});
+ const activate=()=>driver.send({kind:'input',event:{kind:'activate',source:'button',timestamp:driver.now+1,repeat:false}});
  focus('context_entries');effects=select('context_entries','reorder');effects=await load_template('reorder.yaml',effects);
  const ordered=()=>frame(effects).nodes.find(node=>node.id==='reorder_entries')?.list_items?.map(item=>item.key);
  expect(ordered()).toEqual(['first','second']);
  expect(frame(effects).nodes.find(node=>node.id==='reorder_entries')?.bounds.height).toBeGreaterThan(0);
  focus('reorder_entries');expect(driver.runtime.get_snapshot().focus_id).toBe('reorder_entries');effects=select('reorder_entries','second');
  expect(frame(effects).nodes.find(node=>node.id==='reorder_entries')?.list_items?.[1]?.text).toContain('● Second');
- focus('reorder_move_up');expect(driver.runtime.get_snapshot().focus_id).toBe('reorder_move_up');effects=activate('reorder_move_up');
+ focus('reorder_move_up');expect(driver.runtime.get_snapshot().focus_id).toBe('reorder_move_up');effects=activate();
  expect(ordered()).toEqual(['second','first']);
  expect(frame(effects).nodes.find(node=>node.id==='reorder_entries')?.list_items?.[0]?.text).toContain('from 2');
- focus('reorder_save');effects=activate('reorder_save');
+ focus('reorder_save');effects=activate();
  const edit=effects.find(effect=>effect.kind==='screen_edit');expect(edit).toMatchObject({kind:'screen_edit',path:'menu.yaml',customization:{screen_id:'menu',node_id:'entries',change:{kind:'reorder',ids:['second','first']}}});
  expect(driver.runtime.get_snapshot().screen_path).toBe('menu.yaml');expect(effects.some(effect=>effect.kind==='machine_request')).toBe(false);
 });

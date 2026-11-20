@@ -1,0 +1,32 @@
+NAME
+    info - show firmware, memory and task diagnostics
+
+SYNOPSIS
+    info
+
+DESCRIPTION
+    Read-only status of the board: uptime, internal RAM and PSRAM
+    budget, and the unused stack bytes of each task. Fields depend on
+    the build. A composite USB build also reports firmware, boot stage,
+    maintenance and storage fields.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    info
+    info --machine
+
+OUTPUT FORMAT
+    Human: a two column table of name and value. Machine, shortened:
+    OK uptime_us=2543000 int8_free=182348 int8_largest=65536
+    int8_min=90112 ext8_free=7340032 ext8_largest=7208960 hw_main=2310
+    Fields: int8_* internal RAM, ext8_* PSRAM (bytes), hw_TASK stack
+    bytes never used. The reply is one line.
+
+NOTES
+    Errors: "info: command not found (type help)" when the build has no
+    info provider. Used by free and uptime. 36 sub-command cap applies.
+
+SEE ALSO
+    free, uptime, health, network, settings, intro

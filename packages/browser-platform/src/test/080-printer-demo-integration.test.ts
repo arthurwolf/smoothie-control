@@ -1,19 +1,21 @@
 import { it, expect } from 'bun:test';
-import { decode_manifest, decode_screen } from '@smoothie-control/core';
+import { decode_package_metadata, decode_screen } from '@smoothie-control/core';
+import { folder_inventory } from './support/folder_inventory';
 import { COMPONENT_REGISTRY, DEFAULT_LIMITS, type NodeDefinition } from '@smoothie-control/contracts';
 const root = new URL('../../../../demos/3d-printer/', import.meta.url);
-it('should validate all thirty-four printer screens, digests and reachable routes without machine actions', async () => {
- const manifest = decode_manifest(new Uint8Array(await Bun.file(new URL('package.yaml', root)).arrayBuffer()), DEFAULT_LIMITS);
+const shared = new URL('../../../../examples/shared-screens/', import.meta.url);
+it('should validate all thirty-four printer screens and reachable routes without machine actions', async () => {
+ const files = await folder_inventory(root, shared);
+ const manifest = decode_package_metadata(files.get('package.yaml')!, DEFAULT_LIMITS);
  if (!manifest.ok) throw new Error(JSON.stringify(manifest.error));
- const authored_screens=manifest.value.files.filter(file=>file.path.endsWith('.yaml')&&file.path!=='interface.yaml'&&!file.path.startsWith('shared/'));
+ const authored_screens=[...files.keys()].filter(path=>path.endsWith('.yaml')&&path!=='interface.yaml'&&path!=='package.yaml'&&!path.startsWith('shared/')).map(path=>({path}));
  expect(authored_screens.length).toBe(34);
  const graph = new Map<string, string[]>();
- for (const record of manifest.value.files) {
-  const bytes = new Uint8Array(await Bun.file(new URL(record.path, root)).arrayBuffer());
-  expect(bytes.length).toBe(record.byte_length);
-  expect(new Bun.CryptoHasher('sha256').update(bytes).digest('hex')).toBe(record.sha256);
-  if(!record.path.endsWith('.yaml')||record.path==='interface.yaml')continue;
-  if(record.path.startsWith('shared/gestures-v1/'))continue;
+ for (const [path, bytes] of files) {
+  const record = { path };
+  if(!record.path.endsWith('.yaml')||record.path==='interface.yaml'||record.path==='package.yaml')continue;
+  // Shared gesture screens use host-only actions; they are reachable leaves for this demo's route check.
+  if(record.path.startsWith('shared/gestures-v1/')){graph.set(record.path,[]);continue;}
   const screen = decode_screen(bytes, DEFAULT_LIMITS, record.path, {registry:COMPONENT_REGISTRY});
   if (!screen.ok) throw new Error(JSON.stringify(screen.error));
   const demo_screen=!record.path.startsWith('shared/');
@@ -33,16 +35,15 @@ it('should validate all thirty-four printer screens, digests and reachable route
  const reached = new Set<string>(); const queue = [manifest.value.entry_screen];
  while (queue.length) {
   const path = queue.shift()!; if (reached.has(path)) continue;
-  expect(graph.has(path)).toBe(true); reached.add(path); queue.push(...graph.get(path)!);
+  expect(graph.has(path) ? path : `missing ${path}`).toBe(path); reached.add(path); queue.push(...graph.get(path)!);
  }
  for(const screen of authored_screens)expect(reached.has(screen.path)).toBe(true);
 });
 
 it('should define adaptive roots for every demo page and preserve each action in portable content', async () => {
- const manifest=decode_manifest(new Uint8Array(await Bun.file(new URL('package.yaml',root)).arrayBuffer()),DEFAULT_LIMITS);
- if(!manifest.ok)throw new Error(manifest.error.message);
- const files=manifest.value.files;
- for(const file of files.filter(file=>file.path.endsWith('.yaml')&&file.path!=='interface.yaml'&&!file.path.startsWith('shared/'))){
+ const inventory=await folder_inventory(root);
+ const files=[...inventory.keys()].map(path=>({path,media_type:path.endsWith('.png')?'image/png':'application/yaml'}));
+ for(const file of files.filter(file=>file.path.endsWith('.yaml')&&file.path!=='interface.yaml'&&file.path!=='package.yaml')){
   const result=decode_screen(new Uint8Array(await Bun.file(new URL(file.path,root)).arrayBuffer()),DEFAULT_LIMITS,file.path,{registry:COMPONENT_REGISTRY});
   if(!result.ok)throw new Error(JSON.stringify(result.error));
   const variants=result.value.variants??[];

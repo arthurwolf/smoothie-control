@@ -177,7 +177,7 @@ const root = new URL('../../../../demos/3d-printer/', import.meta.url);
 async function demo_driver(path: string, h: ReturnType<typeof harness>) {
  const driver = new Driver();
  const bytes = new Uint8Array(await Bun.file(new URL(path, root)).arrayBuffer());
- const effects: CoreEffect[] = [...driver.send({kind: 'start', package_revision: 'demo', entry_screen: path})];
+ const effects: CoreEffect[] = [...driver.send({kind: 'start', interface_id: 'demo', entry_screen: path})];
  const read = effects.find(effect => effect.kind === 'read_content');
  if (!read || read.kind !== 'read_content') throw new Error('Expected content read');
  for (const item of h.emitted) driver.send({kind: 'host_root_changed', root: item.root as 'settings', value: item.value});
@@ -236,17 +236,18 @@ it('should ask the host to scan from the Scan button before opening the list', a
  expect(effects.find(effect => effect.kind === 'setting_write')).toMatchObject({key: 'network.scan', value: true});
 });
 
-it('should write the chosen network name from the scan list screen and page through the list', async () => {
+it('should write the chosen network name from the scan list screen, one row per network', async () => {
  const h = harness();
  await online_fixture(h);
  const {driver} = await demo_driver('wifi-networks.yaml', h);
- // The compact variant lists two networks per page; an open network also clears the stored password.
+ // An open network also clears the stored password.
  const second = activate(driver, 'network_slot_1');
- expect(second.filter(effect => effect.kind === 'setting_write')).toMatchObject([{key: 'wifi.ssid', value: PREVIEW_NETWORKS[1]!.ssid}, {key: 'wifi.password', value: ''}]);
- const paged = await demo_driver('wifi-networks.yaml', h);
- const turned = activate(paged.driver, 'networks_more');
- expect(texts(turned)['network_slot_0']).toContain(PREVIEW_NETWORKS[2]!.ssid);
- const third = activate(paged.driver, 'network_slot_0');
+ // The two writes are independent settings; their order is not part of the contract.
+ expect([...second.filter(effect => effect.kind === 'setting_write')].sort((a, b) => String((a as {key: string}).key).localeCompare(String((b as {key: string}).key)))).toMatchObject([{key: 'wifi.password', value: ''}, {key: 'wifi.ssid', value: PREVIEW_NETWORKS[1]!.ssid}]);
+ // The list scrolls continuously (one row per network, no page buttons): the third network has its own row.
+ const scrolled = await demo_driver('wifi-networks.yaml', h);
+ expect(texts(scrolled.loaded)['network_slot_2']).toContain(PREVIEW_NETWORKS[2]!.ssid);
+ const third = activate(scrolled.driver, 'network_slot_2');
  expect(third.find(effect => effect.kind === 'setting_write' && effect.key === 'wifi.ssid')).toMatchObject({value: PREVIEW_NETWORKS[2]!.ssid});
 });
 

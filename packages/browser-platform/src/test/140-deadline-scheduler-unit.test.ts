@@ -122,7 +122,7 @@ describe('deadline scheduler driving the real core runtime', () => {
   const send = (event: Record<string, unknown>): readonly CoreEffect[] => apply(required(runtime.dispatch({ ...event, now_ms: host.now } as never)));
   host = new VirtualHost(() => { state.ticks++; send({ kind: 'tick' }); }, { frame_ms: 10 });
   host.now = 1;
-  const started = send({ kind: 'start', package_revision: 'r', entry_screen: 't.yaml' });
+  const started = send({ kind: 'start', interface_id: 'r', entry_screen: 't.yaml' });
   const read = started.find(effect => effect.kind === 'read_content');
   if (!read || read.kind !== 'read_content') throw new Error('Expected content read');
   send({ kind: 'content_loaded', key: read.key, path: read.path, bytes: encode(JSON.stringify(definition)) });

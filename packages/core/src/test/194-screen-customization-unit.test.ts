@@ -1,7 +1,6 @@
 import { expect, it } from 'bun:test';
 import { DEFAULT_LIMITS } from '@smoothie-control/contracts';
-import { customize_screen_yaml } from '../content/screen_customization';
-import { read_restricted_yaml } from '../content/yaml_reader';
+import { customize_screen_yaml, read_restricted_yaml } from '../index.ts';
 
 const source=`# Keep this header
 schema_version: "0.1"

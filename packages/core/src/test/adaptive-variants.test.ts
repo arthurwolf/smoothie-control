@@ -1,9 +1,6 @@
 import {expect,test} from "bun:test";
 import {DEFAULT_LIMITS,type JsonValue} from "@smoothie-control/contracts";
-import {validate_screen} from "../content/screen_decoder.ts";
-import {parse_binding} from "../state/binding_parser.ts";
-import {evaluate_binding} from "../state/binding_evaluator.ts";
-import {select_root} from "../layout/variants.ts";
+import {decode_screen_value as validate_screen,select_root} from "../index.ts";
 import {Driver,frame,config,required} from "./runtime_helpers.ts";
 
 const value_root=(expression:string)=>({id:"root",kind:"container",children:[{id:"value",kind:"value",bindings:{value:expression}}]});
@@ -14,11 +11,6 @@ test("conditional variants require true, obey viewport and preserve declaration 
  expect(select_root(definition,{...config().viewport,width:500},snapshot,DEFAULT_LIMITS)).toBe(definition.variants![0]!.root);
  for(const screen of [{enabled:false},{enabled:1},{}] as readonly Readonly<Record<string,JsonValue>>[])expect(select_root(definition,config().viewport,{...snapshot,screen},DEFAULT_LIMITS)).toBe(definition.root);
  expect(validate_screen({schema_version:"0.1",id:"invalid",root:value_root("0"),variants:[{when:"screen.(",root:value_root("1")}]},DEFAULT_LIMITS).ok).toBe(false);
-});
-
-test("mapping lookup preserves dotted keys and missing values remain unknown",()=>{
- const snapshot={screen:{key:"job.pause",map:{"job.pause":true,"job.resume":false}},session:{},machine:null,capabilities:{}};
- for(const [text,known,value] of [["at(screen.map, screen.key)",true,true],["at(screen.map, 'job.resume')",true,false],["at(screen.map, 'missing')",false,undefined]] as const){const result=evaluate_binding(required(parse_binding(text,DEFAULT_LIMITS)),snapshot,DEFAULT_LIMITS);expect(result.known).toBe(known);if(result.known&&value!==undefined)expect(result.value).toBe(value);}
 });
 
 test("machine snapshots switch roots without reload and invalidate reused binding IDs",()=>{

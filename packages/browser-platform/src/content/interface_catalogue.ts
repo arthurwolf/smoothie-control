@@ -1,60 +1,111 @@
-import {decode_interface_metadata,decode_manifest,decode_screen,valid_interface_settings,INTERFACE_SELECTOR_PATH,normalize_content_path} from '@smoothie-control/core';
-import {DEFAULT_LIMITS,type InterfaceMetadata,type Result} from '@smoothie-control/contracts';
-import {success,failure,boundary_error} from '../result';
-import {directory_source,type DirectoryHandle} from './directory_source';
-import {bounded_stream,DEFAULT_PACKAGE_LIMITS,type PackageSource} from './source';
-export interface InstalledInterface {readonly metadata:InterfaceMetadata;readonly source:()=>PackageSource}
-export interface InterfaceCatalogue {readonly interfaces:readonly InstalledInterface[];readonly rejected:readonly {id:string;message:string}[]}
-/** Read one bounded file from an explicitly granted SD root; the browser cannot follow filesystem symlinks. */
-async function read_file(root:DirectoryHandle,path:string,max:number,signal:AbortSignal):Promise<Result<Uint8Array>>{
- const checked=normalize_content_path(path);if(!checked.ok)return checked;
- try{const parts=checked.value.split('/');let directory=root;for(const part of parts.slice(0,-1))directory=await directory.getDirectoryHandle(part);const file=await(await directory.getFileHandle(parts.at(-1)!)).getFile();return bounded_stream(file.stream(),max,signal);}catch(error){return {ok:false,error:boundary_error(error,'Read SD interface file')};}
+// Interfaces as plain folders under data/screens/src/ (plan §3.2, Task 1.10). Mirrors the firmware
+// InterfaceCatalogue (firmware/components/sc_platform/storage/interface_folders.cpp): it reads only package.yaml
+// (metadata, any legacy `files:` list ignored), interface.yaml and the entry screen's existence. No hashes, no screen
+// decoding: screens are checked when they are opened.
+// External
+import { decode_interface_metadata, decode_package_metadata } from '@smoothie-control/core';
+import { DEFAULT_LIMITS, type InterfaceMetadata, type PackageMetadata, type Result } from '@smoothie-control/contracts';
+// Ours
+import { success, failure, boundary_error } from '../result';
+import { directory_source, type DirectoryHandle } from './directory_source';
+import { bounded_stream, DEFAULT_PACKAGE_LIMITS, type PackageSource } from './source';
+import { interface_content_path, interface_id_for, is_catalogue_folder, MAX_INTERFACES, SHARED_FOLDER, SOURCE_PREFIX, valid_interface_folder } from './interface_ids';
+
+const METADATA_LIMIT = 262144;
+const INTERFACE_YAML_LIMIT = 4096;
+const MAX_ENTRIES_PER_ROOT = 256;
+
+/** A valid, selectable interface folder. `metadata.id` is the folder name; `interface_id` adds the root (`sd:cnc`). */
+export interface InstalledInterface {readonly interface_id:string;readonly folder:string;readonly metadata:InterfaceMetadata;readonly package:PackageMetadata;readonly source:()=>PackageSource}
+/** A listed folder that cannot be selected, with its reason (shown by the chooser, never auto-selected). */
+export interface RejectedInterface {readonly id:string;readonly interface_id:string;readonly message:string}
+export interface InterfaceCatalogue {readonly interfaces:readonly InstalledInterface[];readonly rejected:readonly RejectedInterface[]}
+
+/** Resolve a directory below the granted root; undefined when any segment is missing or is a file. */
+async function directory_at(root:DirectoryHandle,segments:readonly string[]):Promise<DirectoryHandle|undefined>{
+ let directory=root;
+ for(const segment of segments){
+  let found:DirectoryHandle|undefined;
+  for await(const [name,handle] of directory.entries())if(name===segment){found=handle.kind==='directory'?handle:undefined;break;}
+  if(!found)return undefined;directory=found;
+ }
+ return directory;
 }
-/** Discover installation folders once per explicit grant/refresh; malformed entries remain visible as diagnostics. */
-export async function discover_sd_interfaces(root:DirectoryHandle,crypto:Crypto):Promise<Result<InterfaceCatalogue>>{
- const interfaces:InstalledInterface[]=[];const rejected:{id:string;message:string}[]=[];const signal=new AbortController().signal;
+/** Read one bounded file below `directory` by a normalized relative path. */
+async function read_below(directory:DirectoryHandle,relative:string,max:number,signal:AbortSignal):Promise<Result<Uint8Array>>{
  try{
-  const directory=await root.getDirectoryHandle('interfaces');const folders:[string,DirectoryHandle][]=[];
-  let count=0;const folded_counts=new Map<string,number>();
-  for await(const [id,handle] of directory.entries()){
-   folded_counts.set(id.toLowerCase(),(folded_counts.get(id.toLowerCase())??0)+1);
-   if(++count>256)return failure('interface_catalogue_limit','SD interfaces directory has more than 256 entries.',false);
+  const parts=relative.split('/');let current=directory;
+  for(const part of parts.slice(0,-1))current=await current.getDirectoryHandle(part);
+  const file=await(await current.getFileHandle(parts.at(-1)!)).getFile();
+  if(file.size>max)return failure('byte_limit',`${relative} exceeds its read limit.`,false);
+  return bounded_stream(file.stream(),max,signal);
+ }catch(error){return {ok:false,error:boundary_error(error,`Read SD interface file ${relative}`)};}
+}
+/** True when a file exists at the relative path. */
+async function file_exists(directory:DirectoryHandle,relative:string):Promise<boolean>{
+ try{const parts=relative.split('/');let current=directory;for(const part of parts.slice(0,-1))current=await current.getDirectoryHandle(part);await current.getFileHandle(parts.at(-1)!);return true;}catch{return false;}
+}
+
+/**
+ * The PackageSource of one interface folder: its own files plus the card-wide shared library as `shared/<rest>`
+ * (firmware `interface_content_path`). A local `shared/` subfolder is unreachable on the device and is not listed.
+ */
+function folder_source(input:{interface_id:string;title:string;folder:DirectoryHandle;shared?:DirectoryHandle}):PackageSource{
+ const local=directory_source(input.folder,DEFAULT_PACKAGE_LIMITS);const shared=input.shared?directory_source(input.shared,DEFAULT_PACKAGE_LIMITS):undefined;let disposed=false;
+ const prefix=`${SHARED_FOLDER}/`;
+ return {label:input.title,inventory:'complete',interface_id:input.interface_id,
+  async paths(signal){
+   if(disposed)return failure('disposed','SD source closed.',false);
+   const own=await local.paths(signal);if(!own.ok)return own;
+   const library=shared?await shared.paths(signal):success<readonly string[]>([]);if(!library.ok)return library;
+   return success([...own.value.filter(path=>!path.startsWith(prefix)),...library.value.map(path=>prefix+path)]);
+  },
+  async read(path,max_bytes,signal){
+   if(disposed||signal.aborted)return failure('cancelled','SD source closed or cancelled.');
+   const mapped=interface_content_path(input.interface_id,path);if(!mapped)return failure('invalid_path',`Invalid interface path ${path}.`,false);
+   if(mapped.startsWith(SOURCE_PREFIX+prefix))return shared?shared.read(path.slice(prefix.length),max_bytes,signal):failure('content_missing','The SD card has no shared library.',false);
+   return local.read(path,max_bytes,signal);
+  },
+  dispose(){disposed=true;local.dispose();shared?.dispose();}};
+}
+
+/**
+ * Discover interface folders under `data/screens/src/` of an explicitly granted SD (or flash) root, once per grant or
+ * refresh. Sorted by folder name; names starting with `.` and the reserved `shared` are ignored; invalid folders are
+ * returned in `rejected` with their error.
+ */
+export async function discover_sd_interfaces(root:DirectoryHandle,content_root:'sd'|'flash'='sd'):Promise<Result<InterfaceCatalogue>>{
+ const interfaces:InstalledInterface[]=[];const rejected:RejectedInterface[]=[];const signal=new AbortController().signal;
+ try{
+  const source_root=await directory_at(root,SOURCE_PREFIX.slice(0,-1).split('/'));
+  if(!source_root)return failure('interface_catalogue_root',`The ${content_root} root has no ${SOURCE_PREFIX} folder.`,false);
+  const folders:[string,DirectoryHandle][]=[];let shared:DirectoryHandle|undefined;let count=0;const folded=new Map<string,number>();
+  for await(const [name,handle] of source_root.entries()){
+   if(++count>MAX_ENTRIES_PER_ROOT)return failure('interface_catalogue_limit',`${SOURCE_PREFIX} has more than ${MAX_ENTRIES_PER_ROOT} entries.`,false);
    if(handle.kind!=='directory')continue;
-   if(!/^[a-z][a-z0-9_-]{0,47}$/u.test(id)){rejected.push({id,message:'Invalid interface folder name'});continue;}
-   folders.push([id,handle]);
+   if(name===SHARED_FOLDER){shared=handle;continue;}
+   if(!is_catalogue_folder(name))continue;
+   folded.set(name.toLowerCase(),(folded.get(name.toLowerCase())??0)+1);folders.push([name,handle]);
   }
-  if(folders.length>64)return failure('interface_catalogue_limit','Install at most 64 interface folders.',false);
-  for(const [id,folder] of folders.sort(([a],[b])=>a<b?-1:a>b?1:0)){
-   if(folded_counts.get(id)!==1){rejected.push({id,message:'Case-colliding installation folder'});continue;}
-   const manifest_bytes=await read_file(root,`interfaces/${id}/package.yaml`,262144,signal);
-   const metadata_bytes=await read_file(root,`interfaces/${id}/interface.yaml`,4096,signal);
-   const manifest=manifest_bytes.ok?decode_manifest(manifest_bytes.value,DEFAULT_LIMITS):manifest_bytes;
-   const metadata=metadata_bytes.ok?decode_interface_metadata(metadata_bytes.value,id,DEFAULT_LIMITS):metadata_bytes;
-   if(!manifest.ok||!metadata.ok){rejected.push({id,message:!manifest.ok?manifest.error.message:!metadata.ok?metadata.error.message:'Invalid metadata'});continue;}
-   const pinned=manifest.value.files.find(file=>file.path==='interface.yaml');
-   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',Uint8Array.from(metadata_bytes.ok?metadata_bytes.value:new Uint8Array())))).map(byte=>byte.toString(16).padStart(2,'0')).join('');
-   if(!pinned||!metadata_bytes.ok||pinned.byte_length!==metadata_bytes.value.length||pinned.sha256!==digest){rejected.push({id,message:'interface.yaml is not hash-pinned by package.yaml'});continue;}
-   let settings_ok=true;
-   for(const path of ['settings.yaml',INTERFACE_SELECTOR_PATH,manifest.value.entry_screen]){
-    const record=manifest.value.files.find(file=>file.path===path);
-    const bytes=record?await read_file(root,path.startsWith('shared/')?path:`interfaces/${id}/${path}`,record.byte_length,signal):undefined;
-    if(!record||!bytes?.ok||bytes.value.length!==record.byte_length){settings_ok=false;break;}
-    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',Uint8Array.from(bytes.value)))).map(byte=>byte.toString(16).padStart(2,'0')).join('');
-    const screen=decode_screen(bytes.value,DEFAULT_LIMITS,path);
-    if(hash!==record.sha256||!screen.ok||(path==='settings.yaml'&&!valid_interface_settings(screen.value))||(path===manifest.value.entry_screen&&!valid_interface_settings(screen.value,'settings.yaml'))){settings_ok=false;break;}
-   }
-   if(!settings_ok){rejected.push({id,message:'Missing, invalid or unreachable Settings selector contract'});continue;}
-   const paths=['package.yaml',...manifest.value.files.map(file=>file.path)];
-   const manifest_snapshot=manifest_bytes.ok?manifest_bytes.value.slice():new Uint8Array();
-   interfaces.push({metadata:metadata.value,source:()=>{
-    let disposed=false;const local=directory_source(folder,DEFAULT_PACKAGE_LIMITS);
-    return {label:metadata.value.title,inventory:'complete',paths:async signal=>{if(disposed)return failure('disposed','SD source closed',false);const found=await local.paths(signal);return found.ok?success([...found.value,...paths.filter(path=>path.startsWith('shared/'))]):found;},read:async(path,max,read_signal)=>{
-     if(disposed||read_signal.aborted)return failure('cancelled','SD source closed or cancelled');
-     if(!paths.includes(path))return failure('content_path_missing','File is not declared by this interface',false);
-     if(path==='package.yaml')return manifest_snapshot.byteLength<=max?success(manifest_snapshot.slice()):failure('byte_limit','Manifest exceeds read limit',false);
-     return read_file(root,path.startsWith('shared/')?path:`interfaces/${id}/${path}`,Math.min(max,DEFAULT_PACKAGE_LIMITS.max_file_bytes),read_signal);
-    },dispose(){disposed=true;local.dispose();}};
-   }});
+  if(folders.length>MAX_INTERFACES)return failure('interface_limit',`At most ${MAX_INTERFACES} interface folders are supported.`,false);
+  for(const [folder,handle] of folders.sort(([a],[b])=>a<b?-1:a>b?1:0)){
+   const interface_id=interface_id_for(content_root,folder);
+   const reject=(message:string):void=>{rejected.push({id:folder,interface_id,message});};
+   if(!valid_interface_folder(folder)){reject("Folder names start with a-z and use up to 48 of a-z, 0-9, '_' or '-'.");continue;}
+   if(folded.get(folder.toLowerCase())!==1){reject('Case-colliding interface folder.');continue;}
+   const package_bytes=await read_below(handle,'package.yaml',METADATA_LIMIT,signal);
+   if(!package_bytes.ok){reject(`package.yaml: ${package_bytes.error.message}`);continue;}
+   const package_metadata=decode_package_metadata(package_bytes.value,DEFAULT_LIMITS);
+   if(!package_metadata.ok){reject(`package.yaml: ${package_metadata.error.message}`);continue;}
+   const interface_bytes=await read_below(handle,'interface.yaml',INTERFACE_YAML_LIMIT,signal);
+   if(!interface_bytes.ok){reject(`interface.yaml: ${interface_bytes.error.message}`);continue;}
+   const metadata=decode_interface_metadata(interface_bytes.value,folder,DEFAULT_LIMITS);
+   if(!metadata.ok){reject(`interface.yaml: ${metadata.error.message}`);continue;}
+   const entry=package_metadata.value.entry_screen;const mapped=interface_content_path(interface_id,entry);
+   const entry_exists=mapped!==undefined&&(entry.startsWith(`${SHARED_FOLDER}/`)?shared!==undefined&&await file_exists(shared,entry.slice(SHARED_FOLDER.length+1)):await file_exists(handle,entry));
+   if(!entry_exists){reject(`Entry screen ${entry} not found.`);continue;}
+   const folder_handle=handle;const shared_handle=shared;
+   interfaces.push({interface_id,folder,metadata:metadata.value,package:package_metadata.value,source:()=>folder_source({interface_id,title:metadata.value.title,folder:folder_handle,...(shared_handle?{shared:shared_handle}:{})})});
   }
   return success({interfaces,rejected});
  }catch(error){return {ok:false,error:boundary_error(error,'Discover SD interfaces')};}

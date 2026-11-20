@@ -1,6 +1,6 @@
-import type { CoreEffect, CoreEvent, MachineEffect, MachineEvent, PluginEffect, PluginEvent, PackageEffect, PackageEvent, Result, JsonValue, Origin, MachineIntent, RequestKey, RuntimeSnapshot, PackageManifest, PluginRequest, ScError, DeliveryState } from '@smoothie-control/contracts';
+import type { CoreEffect, CoreEvent, MachineEffect, MachineEvent, PluginEffect, PluginEvent, Result, JsonValue, Origin, MachineIntent, RequestKey, RuntimeSnapshot, PackageMetadata, PluginRequest, ScError, DeliveryState } from '@smoothie-control/contracts';
 import { ReadGate } from '../content/read_gate';
-import { decode_manifest, normalize_content_path } from '@smoothie-control/core';
+import { decode_package_metadata, normalize_content_path } from '@smoothie-control/core';
 import { success, failure, boundary_error } from '../result';
 import { key_id, SessionRegistry, type ServiceKind } from './session_registry';
 import type { ServiceEvent } from './event_pump';
@@ -9,17 +9,27 @@ import type { BrowserAuthorizationPolicy } from './authorization_policy';
 import type { TransportRegistry } from '../transport/transport_registry';
 import type { AudioService } from '../platform/audio_service';
 import type { DialogService } from '../platform/dialog_service';
-import type { ActivationStore } from '../content/activation_store';
 import type { ScreenEditService } from '../content/screen_edit_service';
-import type { ActivationRecord } from '../storage/browser_database';
 import type { PackageSource } from '../content/source';
-interface Candidate {key:RequestKey;revision:string;generation:number;source?:PackageSource;controller:AbortController;resolve:(result:Result<void>)=>void;manifest?:PackageManifest;recovering:boolean;previous?:ActivationRecord;previous_snapshot:RuntimeSnapshot;}
+import type { ContentFileWrite } from '../content/content_files';
+import { browser_interface_id, parse_interface_id } from '../content/interface_ids';
+/** What `select` admits: an interface to (re)import from a source, or one already in content storage. */
+export type InterfaceSelection={readonly source:PackageSource;readonly interface_id?:string}|{readonly source?:undefined;readonly interface_id:string};
+/**
+ * Aggregate bound on copying one interface into content storage. Supported bundled interfaces measured 31 seconds
+ * in headless mobile qualification; two minutes is about four times that, independent of per-request deadlines.
+ */
+const IMPORT_TIMEOUT_MS=120000;
+/** An interface admitted for activation; `keep_source` is true when the source stays attached for read-through. */
+interface AdmittedInterface {readonly interface_id:string;readonly metadata:PackageMetadata;readonly keep_source:boolean}
 export interface EffectRouterPorts {
- readonly config:BrowserApplicationConfig;readonly registry:SessionRegistry;readonly authorization:BrowserAuthorizationPolicy;readonly transport:TransportRegistry;readonly audio:AudioService;readonly dialogs:DialogService;readonly activations:ActivationStore;readonly screen_edits:ScreenEditService;
+ readonly config:BrowserApplicationConfig;readonly registry:SessionRegistry;readonly authorization:BrowserAuthorizationPolicy;readonly transport:TransportRegistry;readonly audio:AudioService;readonly dialogs:DialogService;readonly screen_edits:ScreenEditService;
  readonly enqueue:(value:ServiceEvent,replace_key?:string)=>Result<void>;readonly snapshot:()=>RuntimeSnapshot;readonly report:(service:string,operation:string,error:ScError,key?:RequestKey)=>void;
- readonly render:(effect:Extract<CoreEffect,{kind:'render'}>)=>void;readonly machine_changed:(effect:Extract<MachineEffect,{kind:'snapshot_changed'}>)=>void;readonly activated:(revision:string,manifest:PackageManifest,signal:AbortSignal)=>Promise<void>;
- readonly prepare_assets?:(revision:string,manifest:PackageManifest)=>Promise<Result<void>>;
- readonly committed?:(revision:string,manifest:PackageManifest)=>void;
+ readonly render:(effect:Extract<CoreEffect,{kind:'render'}>)=>void;readonly machine_changed:(effect:Extract<MachineEffect,{kind:'snapshot_changed'}>)=>void;readonly activated:(interface_id:string,metadata:PackageMetadata,signal:AbortSignal)=>Promise<void>;
+ readonly prepare_assets?:(interface_id:string,metadata:PackageMetadata)=>Promise<Result<void>>;
+ readonly committed?:(interface_id:string,metadata:PackageMetadata)=>void;
+ /** Stored files of an interface changed outside selection (a committed screen edit). */
+ readonly content_changed?:(interface_id:string)=>void;
  readonly host_completed:(key:RequestKey,result:Result<JsonValue>)=>void;readonly allowed_intents:()=>readonly MachineIntent['kind'][];
  readonly plugin_retired:(session_id:number)=>void;
  /** Host handler for the `set_setting` effect; the browser preview simulates config.yaml persistence here. */
@@ -33,8 +43,8 @@ export class EffectRouter {
   return new Promise(resolve=>{const timer=this.ports.config.window.setTimeout(()=>{if(this.home_wait?.revision===revision){this.home_wait=undefined;resolve(failure('activation_timeout','Selected home did not render.'));}},this.ports.config.limits.request_timeout_ms);this.home_wait={revision,path,resolve:result=>{this.ports.config.window.clearTimeout(timer);this.home_wait=undefined;resolve(result);}};});
  }
  private snapshot_boundary?:string;private snapshot_group=0;
- private manifests=new Map<string,PackageManifest>();private unloading=new Set<string>();private unload_keys=new Map<string,string>();
- private start_owners=new Map<string,string>();private reads=new ReadGate();private active_revision?:string;private pending_starts=new Map<string,{key:RequestKey;request:Extract<PluginRequest,{kind:'start'}>}>();private plugin_dialogs=new Map<string,{key:RequestKey;session_id:number;action_key:RequestKey}>();private deferred_dialog_actions=new Set<string>();private selection_controller?:AbortController;private selection_source?:PackageSource;private candidate?:Candidate;private jobs=new Set<Promise<void>>();private controllers=new Map<string,AbortController>();private closed=false;private plugin_sessions=new Map<number,{plugin_id:string;package_revision:string;permissions:readonly string[];release:()=>void}>();private plugin_loads=new Map<string,{plugin_id:string;package_revision:string;permissions:readonly string[]}>();
+ private metadata=new Map<string,PackageMetadata>();private remote?:{interface_id:string;source:PackageSource;detach:()=>void};private unloading=new Set<string>();private unload_keys=new Map<string,string>();
+ private start_owners=new Map<string,string>();private reads=new ReadGate();private active_revision?:string;private pending_starts=new Map<string,{key:RequestKey;request:Extract<PluginRequest,{kind:'start'}>}>();private plugin_dialogs=new Map<string,{key:RequestKey;session_id:number;action_key:RequestKey}>();private deferred_dialog_actions=new Set<string>();private selection_controller?:AbortController;private selection_source?:PackageSource;private selecting=false;private selection_deadline?:{expires_ms:number;expire:()=>void};private jobs=new Set<Promise<void>>();private controllers=new Map<string,AbortController>();private closed=false;private plugin_sessions=new Map<number,{plugin_id:string;interface_id:string;permissions:readonly string[]}>();private plugin_loads=new Map<string,{plugin_id:string;interface_id:string;permissions:readonly string[]}>();
  constructor(private readonly ports:EffectRouterPorts){}
  private now():number{return this.ports.config.now_ms();}
  private enqueue(value:ServiceEvent,replace_key?:string):void{const result=this.ports.enqueue(value,replace_key);if(!result.ok)this.ports.report(value.service,'enqueue',result.error,'key'in value.event?value.event.key:undefined);}
@@ -55,28 +65,28 @@ export class EffectRouter {
  private core_effect(effect:CoreEffect):void{
   const p=this.ports;
   switch(effect.kind){
-   case 'diagnostic':{p.report('core','dispatch',effect.error);const waiting=this.home_wait;if(waiting&&p.snapshot().package_revision===waiting.revision)waiting.resolve({ok:false,error:effect.error});return;}
-   case 'render':{const snapshot=p.snapshot();const revision=snapshot.package_revision;if(revision&&revision!==this.active_revision)this.adopt_revision(revision);p.render(effect);const waiting=this.home_wait;if(waiting&&waiting.revision===revision&&waiting.path===snapshot.screen_path)waiting.resolve(success(undefined));return;}
-   case 'read_content':{const controller=this.controller('core',effect.key);const release=p.config.repository.pin(effect.package_revision);this.task('read_content',effect.key,async()=>{try{const result=await p.config.repository.read(effect.package_revision,effect.path,effect.max_bytes,controller.signal);if(controller.signal.aborted||this.closed)return;if(!result.ok&&this.home_wait?.revision===effect.package_revision)this.home_wait.resolve(result);this.enqueue({service:'core',event:result.ok?{kind:'content_loaded',key:effect.key,path:effect.path,bytes:result.value,now_ms:this.now()}:{kind:'content_failed',key:effect.key,error:result.error,now_ms:this.now()}});}finally{release();this.release_controller('core',effect.key);}},error=>this.enqueue({service:'core',event:{kind:'content_failed',key:effect.key,error,now_ms:this.now()}}));return;}
-   case 'screen_edit':{const controller=this.controller('core',effect.key);this.task('screen_edit',effect.key,async()=>{try{const result=await p.screen_edits.apply({base_revision:effect.base_revision,path:effect.path,customization:effect.customization});if(controller.signal.aborted||this.closed)return;this.enqueue({service:'core',event:{kind:'screen_edit_completed',key:effect.key,result,now_ms:this.now()}});}finally{this.release_controller('core',effect.key);}},error=>this.enqueue({service:'core',event:{kind:'screen_edit_completed',key:effect.key,result:{ok:false,error},now_ms:this.now()}}));return;}
+   case 'diagnostic':{p.report('core','dispatch',effect.error);const waiting=this.home_wait;if(waiting&&p.snapshot().interface_id===waiting.revision)waiting.resolve({ok:false,error:effect.error});return;}
+   case 'render':{const snapshot=p.snapshot();const revision=snapshot.interface_id;if(revision&&revision!==this.active_revision)this.adopt_revision(revision);p.render(effect);const waiting=this.home_wait;if(waiting&&waiting.revision===revision&&waiting.path===snapshot.screen_path)waiting.resolve(success(undefined));return;}
+   case 'read_content':{const controller=this.controller('core',effect.key);this.task('read_content',effect.key,async()=>{try{const result=await p.config.content_files.read(effect.interface_id,effect.path,effect.max_bytes,controller.signal);if(controller.signal.aborted||this.closed)return;if(!result.ok&&this.home_wait?.revision===effect.interface_id)this.home_wait.resolve(result);this.enqueue({service:'core',event:result.ok?{kind:'content_loaded',key:effect.key,path:effect.path,bytes:result.value,now_ms:this.now()}:{kind:'content_failed',key:effect.key,error:result.error,now_ms:this.now()}});}finally{this.release_controller('core',effect.key);}},error=>this.enqueue({service:'core',event:{kind:'content_failed',key:effect.key,error,now_ms:this.now()}}));return;}
+   case 'screen_edit':{const controller=this.controller('core',effect.key);this.task('screen_edit',effect.key,async()=>{try{const result=await p.screen_edits.apply({interface_id:effect.base_interface_id,path:effect.path,customization:effect.customization});if(controller.signal.aborted||this.closed)return;if(result.ok&&result.value.changed)p.content_changed?.(result.value.interface_id);this.enqueue({service:'core',event:{kind:'screen_edit_completed',key:effect.key,result,now_ms:this.now()}});}finally{this.release_controller('core',effect.key);}},error=>this.enqueue({service:'core',event:{kind:'screen_edit_completed',key:effect.key,result:{ok:false,error},now_ms:this.now()}}));return;}
    case 'machine_request':this.machine_request('core',effect.key,effect.intent);return;
    case 'plugin_request':{
     const request=effect.request;
     if(request.kind==='event'&&request.event&&typeof request.event==='object'&&!Array.isArray(request.event)&&'kind'in request.event&&request.event.kind==='retire'){this.retire_plugin(request.session_id);return;}
     const child=p.registry.route('core',effect.key,'plugin');if(!child.ok){this.enqueue({service:'core',event:{kind:'plugin_finished',key:effect.key,result:child,now_ms:this.now()}});return;}
     if(request.kind==='start')this.start_owners.set(key_id(child.value),request.plugin_id);
-    if(request.kind==='start'&&![...this.plugin_sessions.values()].some(owner=>owner.plugin_id===request.plugin_id&&owner.package_revision===p.snapshot().package_revision)){
+    if(request.kind==='start'&&![...this.plugin_sessions.values()].some(owner=>owner.plugin_id===request.plugin_id&&owner.interface_id===p.snapshot().interface_id)){
      if([...this.plugin_loads.values()].some(owner=>owner.plugin_id===request.plugin_id)){this.plugin({kind:'request_completed',key:child.value,result:failure('plugin_busy','This declared plugin is already loading. Retry explicitly after its current request finishes.')});return;}
-     const revision=p.snapshot().package_revision;const manifest=revision?this.manifests.get(revision):undefined;const declaration=manifest?.plugins?.find(plugin=>plugin.id===request.plugin_id);
+     const revision=p.snapshot().interface_id;const metadata=revision?this.metadata.get(revision):undefined;const declaration=metadata?.plugins.find(plugin=>plugin.id===request.plugin_id);
      if(!declaration||!revision){this.plugin({kind:'request_completed',key:child.value,result:failure('undeclared_plugin','Selected package does not declare this plugin.',false)});return;}
      const load_key=p.registry.allocate();if(!load_key.ok){this.plugin({kind:'request_completed',key:child.value,result:load_key});return;}
-     this.pending_starts.set(key_id(load_key.value),{key:child.value,request:request});this.plugin_loads.set(key_id(load_key.value),{plugin_id:declaration.id,package_revision:revision,permissions:declaration.permissions});
-     this.enqueue({service:'plugin',event:{kind:'request',key:load_key.value,request:{kind:'load',plugin_id:declaration.id,asset:{package_revision:revision,path:declaration.wasm_path},permissions:declaration.permissions,declared_limits:declaration.limits,manifest_digest:manifest?.files.find(file=>file.path===declaration.wasm_path)?.sha256,byte_length:manifest?.files.find(file=>file.path===declaration.wasm_path)?.byte_length,package_id:manifest?.package_id,trusted:false},now_ms:this.now()}});return;
+     this.pending_starts.set(key_id(load_key.value),{key:child.value,request:request});this.plugin_loads.set(key_id(load_key.value),{plugin_id:declaration.id,interface_id:revision,permissions:declaration.permissions});
+     this.enqueue({service:'plugin',event:{kind:'request',key:load_key.value,request:{kind:'load',plugin_id:declaration.id,asset:{interface_id:revision,path:declaration.wasm_path},permissions:declaration.permissions,declared_limits:declaration.limits,package_id:metadata?.package_id,trusted:false},now_ms:this.now()}});return;
     }
-    if(request.kind==='load')this.plugin_loads.set(key_id(child.value),{plugin_id:request.plugin_id,package_revision:request.asset.package_revision,permissions:request.permissions});
+    if(request.kind==='load')this.plugin_loads.set(key_id(child.value),{plugin_id:request.plugin_id,interface_id:request.asset.interface_id,permissions:request.permissions});
     this.enqueue({service:'plugin',event:{kind:'request',key:child.value,request:request,now_ms:this.now()}});return;
    }
-   case 'sound_request':this.sound('core',effect.key,effect.request.asset?{package_revision:effect.request.package_revision,path:effect.request.asset}:undefined,effect.request.tone);return;
+   case 'sound_request':this.sound('core',effect.key,effect.request.asset?{interface_id:effect.request.interface_id,path:effect.request.asset}:undefined,effect.request.tone);return;
    case 'platform_dialog':{const plugin_dialog=this.plugin_dialogs.get(effect.dialog.id);if(plugin_dialog){const attached=p.registry.attach('plugin',plugin_dialog.key,'core',effect.key,plugin_dialog.session_id);if(!attached.ok){this.plugin_response(plugin_dialog.key,attached);this.enqueue({service:'core',event:{kind:'dialog_failed',key:effect.key,dialog_id:effect.dialog.id,error:attached.error,now_ms:this.now()}});return;}}const controller=this.controller('core',effect.key);const abort=():void=>p.dialogs.cancel(effect.key);controller.signal.addEventListener('abort',abort,{once:true});this.task('dialog',effect.key,async()=>{try{const result=await p.dialogs.show(effect.key,effect.dialog);if(this.closed||controller.signal.aborted)return;this.enqueue({service:'core',event:result.ok?{kind:'dialog_result',key:effect.key,dialog_id:effect.dialog.id,result:result.value,now_ms:this.now()}:{kind:'dialog_failed',key:effect.key,dialog_id:effect.dialog.id,error:result.error,now_ms:this.now()}});}finally{controller.signal.removeEventListener('abort',abort);this.release_controller('core',effect.key);}},error=>{this.enqueue({service:'core',event:{kind:'dialog_failed',key:effect.key,dialog_id:effect.dialog.id,error,now_ms:this.now()}});});return;}
    case 'cancel':this.cancel('core',effect.key);return;
    case 'setting_write':{if(p.setting_write)p.setting_write(effect.key,effect.value);else p.report('platform','setting_write',{code:'unsupported',message:'This host does not persist settings; the value is kept for this session only.',retryable:false});return;}
@@ -111,7 +121,7 @@ export class EffectRouter {
    case 'sound_request':this.sound('plugin',effect.key,effect.asset,effect.tone);return;
    case 'dialog_request':this.plugin_core(effect.key,effect.key.session_id,{kind:'plugin_action',key:effect.key,plugin_session_id:effect.key.session_id,action:{kind:'show_dialog',dialog:effect.dialog},now_ms:this.now()});return;
    case 'retire_scope':{
-    const owner=this.plugin_sessions.get(effect.session_id);owner?.release();this.plugin_sessions.delete(effect.session_id);p.plugin_retired(effect.session_id);if(owner)this.unload(owner.plugin_id);p.authorization.revoke_session('plugin',effect.session_id);p.dialogs.cancel_ids(effect.dialog_ids);
+    const owner=this.plugin_sessions.get(effect.session_id);this.plugin_sessions.delete(effect.session_id);p.plugin_retired(effect.session_id);if(owner)this.unload(owner.plugin_id);p.authorization.revoke_session('plugin',effect.session_id);p.dialogs.cancel_ids(effect.dialog_ids);
     for(const key of effect.pending_keys)this.cancel('plugin',key);
     for(const route of p.registry.retire_plugin(effect.session_id))if(route.child_service==='machine')this.enqueue({service:'machine',event:{kind:'cancel_request',key:route.child_key,now_ms:this.now()}});
     this.enqueue({service:'core',event:{kind:'plugin_scope_retired',plugin_session_id:effect.session_id,reason:'Plugin owner retired',now_ms:this.now()}});return;
@@ -120,7 +130,7 @@ export class EffectRouter {
     const unloaded=this.unload_keys.get(key_id(effect.key));if(unloaded){this.unload_keys.delete(key_id(effect.key));this.unloading.delete(unloaded);if(!effect.result.ok)p.report('plugin','unload',effect.result.error,effect.key);return;}
     const pending_start=this.pending_starts.get(key_id(effect.key));this.pending_starts.delete(key_id(effect.key));
     const loading=this.plugin_loads.get(key_id(effect.key));
-    if(loading){this.plugin_loads.delete(key_id(effect.key));if(!effect.result.ok&&!([...this.plugin_sessions.values()].some(owner=>owner.plugin_id===loading.plugin_id)))this.unload(loading.plugin_id);if(effect.result.ok&&effect.result.value&&typeof effect.result.value==='object'&&!Array.isArray(effect.result.value)){const session_id=(effect.result.value as Readonly<Record<string,JsonValue>>).session_id;if(typeof session_id==='number'){this.plugin_sessions.set(session_id,{...loading,release:p.config.repository.pin(loading.package_revision)});p.plugin_capabilities(session_id,loading.permissions);}}}
+    if(loading){this.plugin_loads.delete(key_id(effect.key));if(!effect.result.ok&&!([...this.plugin_sessions.values()].some(owner=>owner.plugin_id===loading.plugin_id)))this.unload(loading.plugin_id);if(effect.result.ok&&effect.result.value&&typeof effect.result.value==='object'&&!Array.isArray(effect.result.value)){const session_id=(effect.result.value as Readonly<Record<string,JsonValue>>).session_id;if(typeof session_id==='number'){this.plugin_sessions.set(session_id,{...loading});p.plugin_capabilities(session_id,loading.permissions);}}}
     if(pending_start){if(effect.result.ok)this.enqueue({service:'plugin',event:{kind:'request',key:pending_start.key,request:pending_start.request,now_ms:this.now()}});else this.plugin({kind:'request_completed',key:pending_start.key,result:effect.result});return;}
     this.start_owners.delete(key_id(effect.key));const route=p.registry.settle('plugin',effect.key);if(route?.service_kind==='core')this.enqueue({service:'core',event:{kind:'plugin_finished',key:route.origin_key,result:effect.result,now_ms:this.now()}});return;
    }
@@ -149,15 +159,15 @@ export class EffectRouter {
   const controller=this.controller(service,key);this.task('sound',key,async()=>{try{const result=await this.ports.audio.play({id:service+':'+key_id(key),asset,tone,signal:controller.signal});if(this.closed||controller.signal.aborted)return;if(service==='core')this.enqueue({service:'core',event:{kind:'sound_completed',key,result,now_ms:this.now()}});else this.plugin_response(key,result);}finally{this.release_controller(service,key);}},error=>{if(service==='core')this.enqueue({service:'core',event:{kind:'sound_completed',key,result:{ok:false,error},now_ms:this.now()}});else this.plugin_response(key,{ok:false,error});});
  }
  private read_plugin_asset(effect:Extract<PluginEffect,{kind:'read_plugin_asset'}>):void{
-  const controller=this.controller('plugin',effect.key);const release=this.ports.config.repository.pin(effect.asset.package_revision);
+  const controller=this.controller('plugin',effect.key);
   this.task('plugin_asset',effect.key,async()=>{let release_slot:(()=>void)|undefined;try{const slot=await this.reads.enter(controller.signal);if(!slot.ok){if(!controller.signal.aborted)this.plugin_response(effect.key,slot);return;}release_slot=slot.value;
-   const result=effect.offset!==undefined?await this.ports.config.repository.read_slice(effect.asset.package_revision,effect.asset.path,effect.offset,effect.max_bytes,controller.signal):await this.ports.config.repository.read(effect.asset.package_revision,effect.asset.path,effect.max_bytes,controller.signal);if(controller.signal.aborted||this.closed)return;
-   const metadata=await this.ports.config.repository.revision(effect.asset.package_revision);if(!result.ok){this.plugin_response(effect.key,result);return;}if(!metadata.ok){this.plugin_response(effect.key,metadata);return;}
+   const result=effect.offset!==undefined?await this.ports.config.content_files.read_slice(effect.asset.interface_id,effect.asset.path,effect.offset,effect.max_bytes,controller.signal):await this.ports.config.content_files.read(effect.asset.interface_id,effect.asset.path,effect.max_bytes,controller.signal);if(controller.signal.aborted||this.closed)return;
+   if(!result.ok){this.plugin_response(effect.key,result);return;}
    const event_key=this.ports.registry.allocate();if(!event_key.ok){this.plugin_response(effect.key,event_key);return;}
-   // Bytes stay outside JsonValue. Integrity is local verification, never publisher trust.
-   const request={kind:'host_response' as const,key:effect.key,result:success<JsonValue>(null),bytes:result.value,integrity_verified:true,trusted:false,package_id:metadata.value.plan?.package_id??effect.asset.package_revision};
+   // Bytes stay outside JsonValue. `integrity_verified` means bytes from local content storage, never publisher trust.
+   const request={kind:'host_response' as const,key:effect.key,result:success<JsonValue>(null),bytes:result.value,integrity_verified:true,trusted:false,package_id:this.metadata.get(effect.asset.interface_id)?.package_id??effect.asset.interface_id};
    this.enqueue({service:'plugin',event:{kind:'request',key:event_key.value,request,now_ms:this.now()}});
-  }finally{release_slot?.();release();this.release_controller('plugin',effect.key);}},error=>this.plugin_response(effect.key,{ok:false,error}));
+  }finally{release_slot?.();this.release_controller('plugin',effect.key);}},error=>this.plugin_response(effect.key,{ok:false,error}));
  }
  private broadcast_machine(snapshot:Extract<MachineEffect,{kind:'snapshot_changed'}>['snapshot'],replace_key:string):void{
   const measurement=(value:Extract<MachineEffect,{kind:'snapshot_changed'}>['snapshot']['axes'][string]):JsonValue=>({value:value.value,unit:value.unit,observed_at:value.observed_at,validity:value.validity});
@@ -165,65 +175,111 @@ export class EffectRouter {
   const event:JsonValue={kind:'machine_snapshot',session_id:snapshot.session_id,connection_state:snapshot.connection_state,machine_state:snapshot.machine_state,timestamp:snapshot.timestamp,capabilities:{...snapshot.capabilities},axes:measurements(snapshot.axes),...(snapshot.machine_axes?{machine_axes:measurements(snapshot.machine_axes)}:{}),...(snapshot.work_axes?{work_axes:measurements(snapshot.work_axes)}:{}),...(snapshot.homed?{homed:{...snapshot.homed}}:{}),...(snapshot.endstops?{endstops:{...snapshot.endstops}}:{}),outputs:measurements(snapshot.outputs),temperatures:measurements(snapshot.temperatures),job:{state:snapshot.job.state,...(snapshot.job.path?{path:snapshot.job.path}:{}),...(snapshot.job.progress?{progress:measurement(snapshot.job.progress)}:{})},alarms:snapshot.alarms.map(alarm=>({code:alarm.code,message:alarm.message}))};
   for(const [session_id,owner]of this.plugin_sessions){this.ports.plugin_capabilities(session_id,owner.permissions);if(!owner.permissions.includes('machine.observe'))continue;const key=this.ports.registry.allocate();if(!key.ok){this.ports.report('plugin','snapshot',key.error);return;}this.enqueue({service:'plugin',event:{kind:'request',key:key.value,request:{kind:'event',session_id,event},now_ms:this.now()}},replace_key+':plugin:'+session_id);}
  }
- package(effect:PackageEffect):void{
-  const candidate=this.candidate;const p=this.ports;if(effect.kind==='diagnostic'){p.report('package','dispatch',effect.error);return;}if(!candidate||key_id(candidate.key)!==key_id(effect.key))return;
-  switch(effect.kind){
-   case 'inspect_file':this.task('inspect_file',effect.key,async()=>{const slot=await this.reads.enter(candidate.controller.signal);if(!slot.ok){if(!candidate.controller.signal.aborted)this.enqueue({service:'package',event:{kind:'inspection_failed',key:effect.key,path:effect.path,error:slot.error,now_ms:this.now()}});return;}try{let result:Result<Uint8Array>;if(candidate.recovering)result=await p.config.repository.read(candidate.revision,effect.path,effect.max_bytes,candidate.controller.signal);else if(candidate.source)result=await candidate.source.read(effect.path,effect.max_bytes,candidate.controller.signal);else result=failure('missing_source','Package source is unavailable.',false);
-    if(candidate.controller.signal.aborted||this.candidate!==candidate)return;
-    if(!result.ok){this.enqueue({service:'package',event:{kind:'inspection_failed',key:effect.key,path:effect.path,error:result.error,now_ms:this.now()}});return;}
-    const stored=candidate.recovering?success({bytes:result.value,sha256:await p.config.repository.digest(result.value)}):await p.config.repository.store_file(candidate.revision,effect.path,result.value);
-    if(!stored.ok){this.enqueue({service:'package',event:{kind:'inspection_failed',key:effect.key,path:effect.path,error:stored.error,now_ms:this.now()}});return;}
-    this.enqueue({service:'package',event:{kind:'file_inspected',key:effect.key,path:effect.path,byte_length:stored.value.bytes.byteLength,sha256:stored.value.sha256,...(effect.include_document_bytes?{document_bytes:stored.value.bytes}:{}),now_ms:this.now()}});
-   }finally{slot.value();}},error=>this.enqueue({service:'package',event:{kind:'inspection_failed',key:effect.key,path:effect.path,error,now_ms:this.now()}}));return;
-   case 'publish':this.task('publish',effect.key,async()=>{const result=candidate.recovering?success(undefined):await p.activations.publish(effect.plan,candidate.generation);if(candidate.controller.signal.aborted||this.candidate!==candidate)return;this.enqueue({service:'package',event:{kind:'publication_result',key:effect.key,result,now_ms:this.now()}});},error=>this.enqueue({service:'package',event:{kind:'publication_result',key:effect.key,result:{ok:false,error},now_ms:this.now()}}));return;
-   case 'activation_completed':{
-    const finish=(result:Result<void>):void=>{candidate.controller.abort();if(this.candidate===candidate)this.candidate=undefined;this.selection_controller=undefined;this.selection_source=undefined;candidate.source?.dispose();candidate.resolve(result);};
-    if(!effect.result.ok){finish(effect.result);return;}const manifest=candidate.manifest;if(!manifest){finish(failure('missing_manifest','Activation has no decoded manifest.',false));return;}
-    const rollback=async(error:ScError):Promise<void>=>{
-     const restored=await p.activations.restore_selection(candidate.revision,candidate.previous,candidate.previous?.revision===candidate.revision?candidate.generation:candidate.generation+1);
-     if(!restored.ok){finish(restored);return;}
-     if(this.closed){finish({ok:false,error});return;}
-     const old_revision=candidate.previous_snapshot.package_revision;const old_manifest=old_revision?this.manifests.get(old_revision):undefined;
-     if(old_revision&&old_manifest){await p.activated(old_revision,old_manifest,new AbortController().signal);const home=this.wait_for_home(old_revision,candidate.previous_snapshot.screen_path??old_manifest.entry_screen);const queued=p.enqueue({service:'core',event:{kind:'start',package_revision:old_revision,entry_screen:candidate.previous_snapshot.screen_path??old_manifest.entry_screen,now_ms:this.now()}});if(!queued.ok)this.home_wait?.resolve(queued);const visible=await home;if(!visible.ok){finish(visible);return;}}
-     finish({ok:false,error});
-    };
-    this.task('activate_runtime',effect.key,async()=>{
-     if(candidate.recovering){const selected=await p.activations.select_existing(candidate.revision,candidate.generation);if(!selected.ok){finish(selected);return;}}
-     const assets=await p.prepare_assets?.(candidate.revision,manifest);if(assets&&!assets.ok){await rollback(assets.error);return;}
-     await p.activated(candidate.revision,manifest,candidate.controller.signal);
-     if(this.closed||candidate.controller.signal.aborted){await rollback({code:'cancelled',message:'Runtime activation retired.',retryable:true});return;}
-     this.manifests.set(candidate.revision,manifest);
-     const home=this.wait_for_home(candidate.revision,manifest.entry_screen);
-     const accepted=p.enqueue({service:'core',event:{kind:'start',package_revision:candidate.revision,entry_screen:manifest.entry_screen,now_ms:this.now()}});
-     if(!accepted.ok)this.home_wait?.resolve(accepted);
-     const visible=await home;if(!visible.ok){await rollback(visible.error);return;}
-     for(const revision of this.manifests.keys())if(revision!==candidate.revision)this.manifests.delete(revision);
-     p.committed?.(candidate.revision,manifest);finish(success(undefined));
-    },error=>{this.task('rollback_activation',effect.key,()=>rollback(error),rollback_error=>finish({ok:false,error:rollback_error}));});return;
-   }
+ /**
+  * Make one interface the running interface (plan A9: plain files, no revisions). A source is first copied into
+  * content storage under its interface id (all files for a complete listing; package.yaml plus read-through for an
+  * HTTP directory). The runtime then starts at the entry screen; when the home screen does not render, the previously
+  * running interface is restarted and the error returned. Resolves with the selected interface id.
+  */
+ async select(selection:InterfaceSelection):Promise<Result<string>>{
+  if(this.closed){selection.source?.dispose();return failure('disposed','Browser application is closed.',false);}
+  if(this.selecting){selection.source?.dispose();return failure('package_busy','Another interface selection is in progress.');}
+  this.selecting=true;const controller=new AbortController();this.selection_controller=controller;this.selection_source=selection.source;const previous=this.ports.snapshot();
+  let keep_source=false;
+  // Bound the whole copy (not each read) on the host clock; a late read after expiry is aborted and never stored.
+  let expire!:()=>void;const expired=new Promise<Result<never>>(resolve=>{expire=()=>{controller.abort();resolve(failure('timeout','Interface import exceeded its two-minute bound. The current interface is unchanged.'));};});
+  const deadline={expires_ms:this.now()+IMPORT_TIMEOUT_MS,expire};this.selection_deadline=deadline;
+  try{
+   const admitted=await Promise.race([selection.source?this.import_source(selection.source,selection.interface_id,controller.signal):this.read_stored(selection.interface_id,controller.signal),expired]);
+   if(this.selection_deadline===deadline)this.selection_deadline=undefined;
+   if(!admitted.ok)return admitted;
+   if(controller.signal.aborted||this.closed)return failure('cancelled','Interface selection retired.');
+   keep_source=admitted.value.keep_source;
+   const activated=await this.activate(admitted.value.interface_id,admitted.value.metadata,previous,controller.signal);
+   if(!activated.ok){if(keep_source)this.drop_remote(admitted.value.interface_id);keep_source=false;return activated;}
+   return success(admitted.value.interface_id);
+  }catch(error){return {ok:false,error:boundary_error(error,'Select interface')};}
+  finally{
+   if(this.selection_deadline===deadline)this.selection_deadline=undefined;
+   this.selecting=false;if(this.selection_controller===controller){this.selection_controller=undefined;this.selection_source=undefined;}
+   if(!keep_source)selection.source?.dispose();
   }
  }
- async select(selection:{source?:PackageSource;revision:string;stored:boolean}):Promise<Result<void>>{
-  if(this.closed)return failure('disposed','Browser application is closed.',false);if(this.candidate)return failure('package_busy','Another package selection is being validated.');
-  const key=this.ports.registry.allocate();if(!key.ok)return key;const current=await this.ports.activations.current();if(!current.ok)return current;const controller=new AbortController();this.selection_controller=controller;this.selection_source=selection.source;
-  const reject=(result:Result<void>):Result<void>=>{controller.abort();if(this.selection_controller===controller){this.selection_controller=undefined;this.selection_source=undefined;}selection.source?.dispose();return result;};
-  try{
-  let selected_paths:Set<string>|undefined;
-  if(selection.source){const listed=await selection.source.paths(controller.signal);if(!listed.ok)return reject(listed);if(listed.value.length>this.ports.config.package_limits.max_files)return reject(failure('file_limit','Selected package inventory exceeds host limits.',false));const folded=new Set<string>();selected_paths=new Set();for(const path of listed.value){const normalized=normalize_content_path(path);if(!normalized.ok)return reject(normalized);const key=normalized.value.toLocaleLowerCase('en-US');if(folded.has(key))return reject(failure('path_collision','Selected inventory has duplicate or case-colliding paths.',false));folded.add(key);selected_paths.add(normalized.value);}if(!selected_paths.has('package.yaml'))return reject(failure('missing_manifest','Selected package must include package.yaml at its root.',false));}
-  const manifest=selection.stored?await this.ports.config.repository.revision(selection.revision):undefined;
-  const bytes:Result<Uint8Array>=selection.stored?(manifest?.ok?success(manifest.value.manifest_bytes):failure('missing_revision','Stored revision is missing.',false)):selection.source?await selection.source.read('package.yaml',this.ports.config.limits.max_document_bytes,controller.signal):failure('missing_source','Package source missing.',false);
-  if(controller.signal.aborted||this.closed)return reject(failure('cancelled','Package selection retired.'));
-  if(!bytes.ok)return reject(bytes);const decoded=decode_manifest(bytes.value,this.ports.config.limits);if(!decoded.ok)return reject(decoded);
-  if(selection.source?.inventory==='complete'&&selected_paths&&decoded.value.files.some(file=>!selected_paths.has(file.path)))return reject(failure('missing_file','Manifest lists a file outside the selected inventory.',false));
-  if(!selection.stored){const staged=await this.ports.config.repository.stage(selection.revision,bytes.value);if(!staged.ok)return reject(staged);}
-  let complete_selection!:(result:Result<void>)=>void;const result=new Promise<Result<void>>(resolve=>{complete_selection=resolve;});const candidate={key:key.value,revision:selection.revision,generation:current.value?.generation??0,source:selection.source,controller,resolve:complete_selection,manifest:decoded.value,recovering:selection.stored,previous:current.value,previous_snapshot:this.ports.snapshot()};this.candidate=candidate;
-  const event:PackageEvent=selection.stored?{kind:'recover',key:key.value,revision:selection.revision,manifest_bytes:bytes.value,publication_verified:manifest?.ok===true&&manifest.value.state==='active',now_ms:this.now()}:{kind:'begin',key:key.value,revision:selection.revision,previous_revision:current.value?.revision,manifest_bytes:bytes.value,now_ms:this.now()};
-  const accepted=this.ports.enqueue({service:'package',event});if(!accepted.ok){candidate.resolve(accepted);this.candidate=undefined;reject(accepted);}return result;
-  }catch(error){return reject({ok:false,error:boundary_error(error,'Select package source')});}
+ /** Validate a source listing, decode package.yaml (any legacy `files:` list is ignored) and copy the interface into content storage. */
+ private async import_source(source:PackageSource,requested_id:string|undefined,signal:AbortSignal):Promise<Result<AdmittedInterface>>{
+  const limits=this.ports.config.package_limits;
+  const listed=await source.paths(signal);if(!listed.ok)return listed;
+  if(listed.value.length>limits.max_files)return failure('file_limit','Selected interface has more files than the host limit.',false);
+  const folded=new Set<string>();const paths:string[]=[];
+  for(const path of listed.value){
+   const normalized=normalize_content_path(path);if(!normalized.ok)return normalized;
+   const lower=normalized.value.toLocaleLowerCase('en-US');if(folded.has(lower))return failure('path_collision','Selected inventory has duplicate or case-colliding paths.',false);
+   folded.add(lower);paths.push(normalized.value);
+  }
+  if(!paths.includes('package.yaml'))return failure('missing_manifest','Selected interface must include package.yaml at its root.',false);
+  const package_bytes=await source.read('package.yaml',this.ports.config.limits.max_document_bytes,signal);if(!package_bytes.ok)return package_bytes;
+  const metadata=decode_package_metadata(package_bytes.value,this.ports.config.limits);if(!metadata.ok)return metadata;
+  if(source.inventory==='complete'&&!paths.includes(metadata.value.entry_screen))return failure('missing_file',`Entry screen ${metadata.value.entry_screen} is not in the selected interface.`,false);
+  const interface_id=requested_id??source.interface_id??browser_interface_id(metadata.value.package_id);
+  if(!parse_interface_id(interface_id))return failure('invalid_interface_id',`Invalid interface id ${interface_id}.`,false);
+  // Read every byte before the storage transaction: IndexedDB transactions close across unrelated awaits.
+  const files:ContentFileWrite[]=[{path:'package.yaml',bytes:package_bytes.value}];let total=package_bytes.value.byteLength;
+  if(source.inventory==='complete')for(const path of paths){
+   if(path==='package.yaml')continue;
+   const bytes=await source.read(path,limits.max_file_bytes,signal);if(!bytes.ok)return bytes;
+   if(signal.aborted||this.closed)return failure('cancelled','Interface import retired.');
+   total+=bytes.value.byteLength;if(total>limits.max_package_bytes)return failure('byte_limit','Selected interface exceeds the host byte limit.',false);
+   files.push({path,bytes:bytes.value});
+  }
+  if(signal.aborted||this.closed)return failure('cancelled','Interface import retired.');
+  const stored=await this.ports.config.content_files.replace_interface(interface_id,files);if(!stored.ok)return stored;
+  const keep_source=source.inventory!=='complete';
+  if(keep_source){this.drop_remote();this.remote={interface_id,source,detach:this.ports.config.content_files.attach_remote(interface_id,(path,max,read_signal)=>source.read(path,max,read_signal))};}
+  return success({interface_id,metadata:metadata.value,keep_source});
  }
+ /** Reopen an interface already in content storage (restart recovery, explicit stored selection). */
+ private async read_stored(interface_id:string,signal:AbortSignal):Promise<Result<AdmittedInterface>>{
+  const bytes=await this.ports.config.content_files.read(interface_id,'package.yaml',this.ports.config.limits.max_document_bytes,signal);if(!bytes.ok)return bytes;
+  const metadata=decode_package_metadata(bytes.value,this.ports.config.limits);if(!metadata.ok)return metadata;
+  return success({interface_id,metadata:metadata.value,keep_source:false});
+ }
+ /** Start the runtime on the interface and wait for its home screen; restart the previous interface on failure. */
+ private async activate(interface_id:string,metadata:PackageMetadata,previous:RuntimeSnapshot,signal:AbortSignal):Promise<Result<void>>{
+  const p=this.ports;const prior_metadata=this.metadata.get(interface_id);
+  const rollback=async(error:ScError):Promise<Result<void>>=>{
+   if(prior_metadata)this.metadata.set(interface_id,prior_metadata);else if(previous.interface_id!==interface_id)this.metadata.delete(interface_id);
+   if(this.closed)return {ok:false,error};
+   const old_id=previous.interface_id;const old_metadata=old_id?this.metadata.get(old_id):undefined;
+   if(old_id&&old_metadata){
+    await p.activated(old_id,old_metadata,new AbortController().signal);const entry=previous.screen_path??old_metadata.entry_screen;
+    const home=this.wait_for_home(old_id,entry);const queued=p.enqueue({service:'core',event:{kind:'start',interface_id:old_id,entry_screen:entry,now_ms:this.now()}});if(!queued.ok)this.home_wait?.resolve(queued);
+    const visible=await home;if(!visible.ok)return visible;
+   }
+   return {ok:false,error};
+  };
+  try{
+   const assets=await p.prepare_assets?.(interface_id,metadata);if(assets&&!assets.ok)return await rollback(assets.error);
+   await p.activated(interface_id,metadata,signal);
+   if(this.closed||signal.aborted)return await rollback({code:'cancelled',message:'Runtime activation retired.',retryable:true});
+   this.metadata.set(interface_id,metadata);
+   const home=this.wait_for_home(interface_id,metadata.entry_screen);
+   const accepted=p.enqueue({service:'core',event:{kind:'start',interface_id,entry_screen:metadata.entry_screen,now_ms:this.now()}});
+   if(!accepted.ok)this.home_wait?.resolve(accepted);
+   const visible=await home;if(!visible.ok)return await rollback(visible.error);
+   for(const id of this.metadata.keys())if(id!==interface_id)this.metadata.delete(id);
+   if(this.remote&&this.remote.interface_id!==interface_id)this.drop_remote();
+   p.committed?.(interface_id,metadata);return success(undefined);
+  }catch(error){return rollback(boundary_error(error,'Activate interface'));}
+ }
+ /** Detach the HTTP read-through source (only when it belongs to `interface_id`, if given). */
+ private drop_remote(interface_id?:string):void{const remote=this.remote;if(!remote||(interface_id!==undefined&&remote.interface_id!==interface_id))return;this.remote=undefined;remote.detach();remote.source.dispose();}
+ /** Host clock tick: expire an interface import that exceeded its aggregate bound. */
+ tick(now_ms:number):void{const deadline=this.selection_deadline;if(deadline&&now_ms>=deadline.expires_ms){this.selection_deadline=undefined;deadline.expire();}}
+ /** Package metadata of the running interface (plugin declarations, entry screen, theme). */
+ metadata_for(interface_id:string):PackageMetadata|undefined{return this.metadata.get(interface_id);}
  private adopt_revision(revision:string):void{
-  for(const [session_id,owner]of this.plugin_sessions)if(owner.package_revision!==revision)this.retire_plugin(session_id);
-  for(const [id,owner]of this.plugin_loads){if(owner.package_revision===revision)continue;const pending=this.pending_starts.get(id);this.pending_starts.delete(id);this.plugin_loads.delete(id);this.controllers.get('plugin:'+id)?.abort();this.unload(owner.plugin_id);if(pending)this.plugin({kind:'request_completed',key:pending.key,result:failure('retired_package','Plugin package owner retired.',false)});}
+  for(const [session_id,owner]of this.plugin_sessions)if(owner.interface_id!==revision)this.retire_plugin(session_id);
+  for(const [id,owner]of this.plugin_loads){if(owner.interface_id===revision)continue;const pending=this.pending_starts.get(id);this.pending_starts.delete(id);this.plugin_loads.delete(id);this.controllers.get('plugin:'+id)?.abort();this.unload(owner.plugin_id);if(pending)this.plugin({kind:'request_completed',key:pending.key,result:failure('retired_package','Plugin package owner retired.',false)});}
   this.active_revision=revision;
  }
  private unload(plugin_id:string):void{
@@ -245,10 +301,9 @@ export class EffectRouter {
  }
  dispatch_failed(value:ServiceEvent,error:ScError):void{
   this.ports.report(value.service,'dispatch',error,'key'in value.event?value.event.key:undefined);
-  if(value.service==='package'&&this.candidate){this.candidate.controller.abort();this.candidate.resolve({ok:false,error});this.candidate.source?.dispose();const failed_key=this.candidate.key;this.candidate=undefined;this.selection_controller=undefined;this.selection_source=undefined;this.enqueue({service:'package',event:{kind:'abort',key:failed_key,now_ms:this.now()}});}
   if(value.service==='machine'&&value.event.kind==='request')this.machine({kind:'request_completed',key:value.event.request.key,result:{ok:false,error},delivery_state:'not_sent'});
   if(value.service==='plugin'&&value.event.kind==='request'&&value.event.request.kind!=='host_response')this.plugin({kind:'request_completed',key:value.event.key,result:{ok:false,error}});
   if(value.service==='core'&&'key'in value.event&&value.event.key)this.core({kind:'request_completed',key:value.event.key,result:{ok:false,error}});
  }
- async dispose():Promise<void>{this.closed=true;this.home_wait?.resolve(failure('cancelled','Application closed before home presentation.'));this.reads.dispose();this.selection_controller?.abort();this.selection_source?.dispose();this.selection_controller=undefined;this.selection_source=undefined;const candidate=this.candidate;this.candidate=undefined;if(candidate){candidate.controller.abort();candidate.source?.dispose();candidate.resolve(failure('cancelled','Package selection cancelled on shutdown.'));}for(const controller of this.controllers.values())controller.abort();this.controllers.clear();for(const owner of this.plugin_sessions.values())owner.release();this.plugin_sessions.clear();this.plugin_loads.clear();this.manifests.clear();this.unloading.clear();this.unload_keys.clear();this.pending_starts.clear();this.start_owners.clear();this.plugin_dialogs.clear();this.deferred_dialog_actions.clear();await Promise.allSettled([...this.jobs]);}
+ async dispose():Promise<void>{this.closed=true;this.home_wait?.resolve(failure('cancelled','Application closed before home presentation.'));this.reads.dispose();this.selection_controller?.abort();this.selection_source?.dispose();this.selection_controller=undefined;this.selection_source=undefined;this.drop_remote();for(const controller of this.controllers.values())controller.abort();this.controllers.clear();this.plugin_sessions.clear();this.plugin_loads.clear();this.metadata.clear();this.unloading.clear();this.unload_keys.clear();this.pending_starts.clear();this.start_owners.clear();this.plugin_dialogs.clear();this.deferred_dialog_actions.clear();await Promise.allSettled([...this.jobs]);}
 }

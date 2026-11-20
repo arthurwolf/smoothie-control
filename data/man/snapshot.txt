@@ -1,0 +1,28 @@
+NAME
+    snapshot - freeze a copy of the screen for reading
+
+SYNOPSIS
+    snapshot
+
+DESCRIPTION
+    Copies the current complete frame into a frozen buffer and returns
+    its generation number and size. Read it with bmp or pixels using that
+    generation; a newer snapshot makes older generations stale.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    snapshot
+    snapshot --machine
+
+OUTPUT FORMAT
+    Machine: "OK GEN WIDTH HEIGHT", for example "OK 3 800 480".
+    Human: "snapshot 3: 800x480 pixels captured (read it with bmp ...)".
+    Error "ERR not_ready" (no complete frame yet, try again).
+
+NOTES
+    The web page has a Screenshot tab that does this for you.
+
+SEE ALSO
+    bmp, pixels, capture, intro

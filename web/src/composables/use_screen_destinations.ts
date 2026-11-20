@@ -9,12 +9,12 @@ export function use_screen_destinations():{screens:ComputedRef<readonly {path:st
  let generation=0,disposed=false;
 
  async function load():Promise<void>{
-  const application=shell.application,revision=shell.snapshot?.selected_revision,runtime_revision=shell.snapshot?.runtime.package_revision,phase=shell.snapshot?.phase,request=++generation;
+  const application=shell.application,selected=shell.snapshot?.selected_interface_id,runtime_interface=shell.snapshot?.runtime.interface_id,phase=shell.snapshot?.phase,request=++generation;
   available_screens.value=[];
-  if(!application||!revision||phase!=='ready'||runtime_revision!==revision)return;
+  if(!application||!selected||phase!=='ready'||runtime_interface!==selected)return;
   try{
    const result=await application.get_interface_graph();
-   if(disposed||request!==generation||application!==shell.application||revision!==shell.snapshot?.selected_revision||!result.ok||result.value.revision!==revision)return;
+   if(disposed||request!==generation||application!==shell.application||selected!==shell.snapshot?.selected_interface_id||!result.ok||result.value.interface_id!==selected)return;
    const destinations=new Map<string,{path:string;title:string}>();
    for(const screen of result.value.nodes){
     if(!screen.path.startsWith('shared/gestures-v1/')&&!destinations.has(screen.path))destinations.set(screen.path,screen);
@@ -23,10 +23,9 @@ export function use_screen_destinations():{screens:ComputedRef<readonly {path:st
   }catch{/* Existing saved destinations remain editable if graph loading is unavailable. */}
  }
 
- // Selection metadata is committed before the core snapshot can expose the new
- // package revision. Wait for both views of activation, including reselects where
- // the selected revision itself does not change.
- const stop=watch([()=>shell.application,()=>shell.snapshot?.selected_revision,()=>shell.snapshot?.runtime.package_revision,()=>shell.snapshot?.phase],()=>{void load();},{immediate:true});
+ // Selection is committed before the core snapshot can expose the new interface. Wait for both views of
+ // activation, and reload when the stored files change (a re-import or screen edit keeps the same id).
+ const stop=watch([()=>shell.application,()=>shell.snapshot?.selected_interface_id,()=>shell.snapshot?.runtime.interface_id,()=>shell.snapshot?.phase,()=>shell.snapshot?.content_generation],()=>{void load();},{immediate:true});
  onBeforeUnmount(()=>{disposed=true;generation++;stop();});
  return {screens:computed(()=>available_screens.value)};
 }

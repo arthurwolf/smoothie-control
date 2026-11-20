@@ -1,5 +1,6 @@
 import { expect, it } from 'bun:test';
-import { decode_manifest, decode_theme } from '@smoothie-control/core';
+import { decode_theme } from '@smoothie-control/core';
+import { folder_inventory } from './support/folder_inventory';
 import { DEFAULT_LIMITS, type CoreEffect, type CoreEvent, type RenderFrame } from '@smoothie-control/contracts';
 import { Driver, required } from '../../../core/src/test/runtime_helpers';
 import { HostPreview } from '../composition/host_preview';
@@ -7,19 +8,9 @@ import { HostPreview } from '../composition/host_preview';
 const root=new URL('../../../../examples/',import.meta.url);
 const wifi='shared/device-v1/responsive/wifi.yaml';
 const networks='shared/device-v1/responsive/wifi-networks.yaml';
-/** Inventory only manifest members; shared references resolve to the one SD-root tree. */
+/** Plain-folder inventory: the family folder plus the one shared SD library under `shared/`. */
 async function inventory(family:string):Promise<Map<string,Uint8Array>>{
- const prefix=`interface-sets/${family}/`;
- const manifest=required(decode_manifest(new Uint8Array(await Bun.file(new URL(`${prefix}package.yaml`,root)).arrayBuffer()),DEFAULT_LIMITS));
- const files=new Map<string,Uint8Array>();
- for(const member of manifest.files){
-  const location=member.path.startsWith('shared/')?member.path.replace(/^shared\//,'shared-screens/'):prefix+member.path;
-  const bytes=new Uint8Array(await Bun.file(new URL(location,root)).arrayBuffer());
-  expect(bytes.length).toBe(member.byte_length);
-  expect(new Bun.CryptoHasher('sha256').update(bytes).digest('hex')).toBe(member.sha256);
-  files.set(member.path,bytes);
- }
- return files;
+ return folder_inventory(new URL(`interface-sets/${family}/`,root),new URL('shared-screens/',root));
 }
 
 for(const family of ['printer','cnc'])it(`should return from shared Wi-Fi scanning to the ${family} caller with inherited theme and no machine requests`,async()=>{
@@ -57,7 +48,7 @@ for(const family of ['printer','cnc'])it(`should return from shared Wi-Fi scanni
   throw new Error(`No focusable ${label} in ${driver.runtime.get_snapshot().screen_path}`);
  }
  host.start();
- settle(driver.send({kind:'start',package_revision:`shared-${family}`,entry_screen:'settings.yaml'}));
+ settle(driver.send({kind:'start',interface_id:`shared-${family}`,entry_screen:'settings.yaml'}));
  expect(driver.runtime.get_snapshot().screen_path).toBe('settings.yaml');
  activate('Wi-Fi setup');
  expect(driver.runtime.get_snapshot().screen_path).toBe(wifi);

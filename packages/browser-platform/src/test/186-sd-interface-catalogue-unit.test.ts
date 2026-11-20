@@ -1,38 +1,93 @@
+// External
 import {expect,it} from 'bun:test';
+// Ours
 import {discover_sd_interfaces} from '../content/interface_catalogue';
+import {browser_interface_id,choose_interface,interface_content_path,parse_interface_id} from '../content/interface_ids';
 import type {DirectoryHandle,FileHandle} from '../content/directory_source';
+
+type Node=DirectoryHandle|FileHandle;
 /** In-memory directory grants exercise discovery without filesystem or real SD writes. */
-function directory(name:string,children:Record<string,DirectoryHandle|FileHandle>):DirectoryHandle{if(name==='sd')children.shared=directory('shared',{'device-v1':directory('device-v1',{responsive:directory('responsive',{'interfaces.yaml':file(JSON.stringify({schema_version:'0.1',id:'home',root:{kind:'button',id:'title',text:'Home',events:{activate:[{kind:'navigate',target:'settings.yaml',mode:'push'}]}}}))})})});return {kind:'directory',name,async *entries(){for(const entry of Object.entries(children))yield entry;},async getDirectoryHandle(key){const child=children[key];if(!child||child.kind!=='directory')throw new Error('Missing directory');return child;},async getFileHandle(key){const child=children[key];if(!child||child.kind!=='file')throw new Error('Missing file');return child;}};}
+function directory(name:string,children:Record<string,Node>):DirectoryHandle{return {kind:'directory',name,async *entries(){for(const entry of Object.entries(children))yield entry;},async getDirectoryHandle(key){const child=children[key];if(!child||child.kind!=='directory')throw new Error('Missing directory');return child;},async getFileHandle(key){const child=children[key];if(!child||child.kind!=='file')throw new Error('Missing file');return child;}};}
 const file=(text:string):FileHandle=>({kind:'file',getFile:async()=>new File([text],'fixture')});
-function installation(id:string,change:(value:Record<string,unknown>)=>void=()=>undefined):DirectoryHandle{
- const metadata:Record<string,unknown>={schema_version:'0.1',id,title:'Custom workshop',description:'Installed independently of built-in families.'};change(metadata);
- const text=JSON.stringify(metadata);const home=JSON.stringify({schema_version:'0.1',id:'home',root:{kind:'button',id:'title',text:'Home',events:{activate:[{kind:'navigate',target:'settings.yaml',mode:'push'}]}}});
- const member=(path:string,data:string)=>({path,byte_length:new TextEncoder().encode(data).length,sha256:new Bun.CryptoHasher('sha256').update(data).digest('hex'),media_type:'application/yaml'});
- const settings=JSON.stringify({schema_version:'0.1',id:'settings',root:{kind:'button',id:'switch',events:{activate:[{kind:'navigate',target:'shared/device-v1/responsive/interfaces.yaml',mode:'push'}]}}});
- const manifest={schema_version:'0.1',package_id:'custom.vendor.package',package_version:'1',entry_screen:'home.yaml',files:[member('interface.yaml',text),member('home.yaml',home),member('settings.yaml',settings),member('shared/device-v1/responsive/interfaces.yaml',home)]};
- return directory(id,{'interface.yaml':file(text),'package.yaml':file(JSON.stringify(manifest)),'home.yaml':file(home),'settings.yaml':file(settings)});
+const home=JSON.stringify({schema_version:'0.1',id:'home',root:{kind:'button',id:'title',text:'Home',events:{activate:[{kind:'navigate',target:'shared/device-v1/responsive/interfaces.yaml',mode:'push'}]}}});
+const selector=JSON.stringify({schema_version:'0.1',id:'interfaces',root:{kind:'label',id:'title',text:'Interfaces'}});
+/** One interface folder: metadata-only package.yaml (optionally with a legacy `files:` list), interface.yaml and home. */
+function interface_folder(id:string,options:{metadata?:(value:Record<string,unknown>)=>void;legacy_files?:boolean;omit?:string}={}):DirectoryHandle{
+ const metadata:Record<string,unknown>={schema_version:'0.1',id,title:`Workshop ${id}`,description:'Installed independently of built-in families.'};options.metadata?.(metadata);
+ const package_yaml:Record<string,unknown>={schema_version:'0.1',package_id:`custom.${id}`,package_version:'1',entry_screen:'home.yaml'};
+ if(options.legacy_files)package_yaml.files=[{path:'home.yaml',byte_length:1,sha256:'00'.repeat(32),media_type:'application/yaml'}];
+ const files:Record<string,Node>={'package.yaml':file(JSON.stringify(package_yaml)),'interface.yaml':file(JSON.stringify(metadata)),'home.yaml':file(home)};
+ if(options.omit)delete files[options.omit];
+ return directory(id,files);
 }
-it('should discover an arbitrary installation and resolve only its declared members',async()=>{
- const result=await discover_sd_interfaces(directory('sd',{interfaces:directory('interfaces',{'workshop':installation('workshop')})}),crypto);
+const shared=():DirectoryHandle=>directory('shared',{'device-v1':directory('device-v1',{responsive:directory('responsive',{'interfaces.yaml':file(selector)})})});
+/** An SD root with `data/screens/src/<children>`. */
+const card=(children:Record<string,Node>):DirectoryHandle=>directory('sd',{data:directory('data',{screens:directory('screens',{src:directory('src',children)})})});
+
+it('should list only interface folders: shared and dot-prefixed folders are not interfaces',async()=>{
+ const result=await discover_sd_interfaces(card({cnc:interface_folder('cnc'),shared:shared(),'.incoming-x':interface_folder('x')}));
  expect(result.ok).toBe(true);if(!result.ok)return;
- expect(result.value.interfaces.map(item=>item.metadata.id)).toEqual(['workshop']);
+ expect(result.value.interfaces.map(item=>item.interface_id)).toEqual(['sd:cnc']);
+ expect(result.value.interfaces[0]!.metadata.id).toBe('cnc');
+ expect(result.value.rejected).toEqual([]);
+});
+it('should read the folder files and the shared library by interface path, and nothing outside them',async()=>{
+ const result=await discover_sd_interfaces(card({cnc:interface_folder('cnc'),shared:shared()}));
+ expect(result.ok).toBe(true);if(!result.ok)return;
  const source=result.value.interfaces[0]!.source();const signal=new AbortController().signal;
- expect((await source.read('home.yaml',1000,signal)).ok).toBe(true);
+ expect(source.interface_id).toBe('sd:cnc');
+ const paths=await source.paths(signal);expect(paths.ok&&[...paths.value].sort()).toEqual(['home.yaml','interface.yaml','package.yaml','shared/device-v1/responsive/interfaces.yaml']);
+ const read=await source.read('shared/device-v1/responsive/interfaces.yaml',4096,signal);
+ expect(read.ok&&new TextDecoder().decode(read.value)).toBe(selector);
+ expect((await source.read('home.yaml',4096,signal)).ok).toBe(true);
  expect((await source.read('../outside',1000,signal)).ok).toBe(false);
  source.dispose();expect((await source.read('home.yaml',1000,signal)).ok).toBe(false);
 });
-it('should omit malformed metadata and report its installation name',async()=>{
- const result=await discover_sd_interfaces(directory('sd',{interfaces:directory('interfaces',{'broken':installation('broken',value=>{value.description='';})})}),crypto);
- expect(result.ok).toBe(true);if(!result.ok)return;expect(result.value.interfaces).toHaveLength(0);expect(result.value.rejected[0]?.id).toBe('broken');
+it('should accept a package.yaml that still carries a legacy files list',async()=>{
+ const result=await discover_sd_interfaces(card({laser:interface_folder('laser',{legacy_files:true})}));
+ expect(result.ok&&result.value.interfaces.map(item=>item.interface_id)).toEqual(['sd:laser']);
+ if(result.ok)expect(result.value.interfaces[0]!.package.warnings.length).toBeGreaterThan(0);
 });
-it('should omit missing, tampered and case-colliding installations',async()=>{
- const valid=installation('alpha');const original=valid.getFileHandle.bind(valid);
- const tampered:DirectoryHandle={...valid,getFileHandle:async name=>name==='interface.yaml'?file('{"schema_version":"0.1","id":"alpha","title":"tampered","description":"Changed after manifest"}'):original(name)};
- const result=await discover_sd_interfaces(directory('sd',{interfaces:directory('interfaces',{alpha:tampered,missing:directory('missing',{}),beta:installation('beta'),Beta:installation('beta')})}),crypto);
- expect(result.ok).toBe(true);if(!result.ok)return;expect(result.value.interfaces).toHaveLength(0);expect(result.value.rejected.map(item=>item.id)).toContain('alpha');expect(result.value.rejected.map(item=>item.id)).toContain('missing');
+it('should list invalid folders with their error and never as selectable interfaces',async()=>{
+ const result=await discover_sd_interfaces(card({
+  broken:interface_folder('broken',{metadata:value=>{value.description='';}}),
+  renamed:interface_folder('other'),
+  nopackage:interface_folder('nopackage',{omit:'package.yaml'}),
+  nohome:interface_folder('nohome',{omit:'home.yaml'}),
+  Upper:interface_folder('upper'),
+  good:interface_folder('good'),
+ }));
+ expect(result.ok).toBe(true);if(!result.ok)return;
+ expect(result.value.interfaces.map(item=>item.interface_id)).toEqual(['sd:good']);
+ expect(result.value.rejected.map(item=>item.id).sort()).toEqual(['Upper','broken','nohome','nopackage','renamed']);
+ expect(result.value.rejected.find(item=>item.id==='nohome')?.message).toContain('Entry screen');
+ expect(result.value.rejected.find(item=>item.id==='nopackage')?.interface_id).toBe('sd:nopackage');
 });
-it('should reject a missing interface root and bound the installation count',async()=>{
- expect((await discover_sd_interfaces(directory('sd',{}),crypto)).ok).toBe(false);
- const folders=Object.fromEntries(Array.from({length:65},(_,index)=>[`panel${index}`,installation(`panel${index}`)]));
- expect((await discover_sd_interfaces(directory('sd',{interfaces:directory('interfaces',folders)}),crypto)).ok).toBe(false);
+it('should reject a card without data/screens/src and bound the interface count',async()=>{
+ expect((await discover_sd_interfaces(directory('sd',{interfaces:directory('interfaces',{cnc:interface_folder('cnc')})}))).ok).toBe(false);
+ const folders=Object.fromEntries(Array.from({length:65},(_,index)=>[`panel${index}`,interface_folder(`panel${index}`)]));
+ expect((await discover_sd_interfaces(card(folders))).ok).toBe(false);
+});
+it('should use the flash root name in interface ids when scanning the interface flash',async()=>{
+ const result=await discover_sd_interfaces(card({cnc:interface_folder('cnc')}),'flash');
+ expect(result.ok&&result.value.interfaces.map(item=>item.interface_id)).toEqual(['flash:cnc']);
+});
+it('should map interface paths, parse ids and choose the boot interface like the firmware',()=>{
+ expect(interface_content_path('sd:cnc','home.yaml')).toBe('data/screens/src/cnc/home.yaml');
+ expect(interface_content_path('sd:cnc','shared/device-v1/a.yaml')).toBe('data/screens/src/shared/device-v1/a.yaml');
+ expect(interface_content_path('sd:cnc','shared/')).toBeUndefined();
+ expect(interface_content_path('builtin:demo','home.yaml')).toBeUndefined();
+ expect(interface_content_path('sd:cnc','../x.yaml')).toBeUndefined();
+ expect(parse_interface_id('sd:cnc')).toEqual({root:'sd',folder:'cnc'});
+ expect(parse_interface_id('usb:cnc')).toBeUndefined();
+ expect(parse_interface_id('sd:Cnc')).toBeUndefined();
+ const entries=[{interface_id:'flash:a',root:'flash' as const,valid:true},{interface_id:'sd:b',root:'sd' as const,valid:false},{interface_id:'sd:c',root:'sd' as const,valid:true}];
+ expect(choose_interface(entries,'flash:a')).toBe('flash:a');
+ expect(choose_interface(entries,'sd:b')).toBe('sd:c');
+ expect(choose_interface(entries,undefined)).toBe('sd:c');
+ expect(choose_interface([entries[0]!],undefined)).toBe('flash:a');
+ expect(choose_interface([],'builtin:demo')).toBe('builtin:demo');
+ expect(choose_interface([],undefined)).toBe('builtin:demo');
+ expect(browser_interface_id('smoothie-control.demo.fdm')).toBe('browser:smoothie-control-demo-fdm');
+ expect(browser_interface_id('3D.Printer')).toBe('browser:p-3d-printer');
 });

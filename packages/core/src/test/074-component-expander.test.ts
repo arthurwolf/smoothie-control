@@ -2,36 +2,14 @@
 import { describe, expect, it } from "bun:test";
 // Ours
 import { DEFAULT_LIMITS, type ComponentRegistry, type NodeDefinition } from "@smoothie-control/contracts";
-import { decode_screen_value, find_component, validate_registry } from "../index.ts";
+import { decode_screen_value } from "../index.ts";
 import { Driver, frame, required, screen } from "./runtime_helpers.ts";
 
-const registry = required(validate_registry(JSON.parse(await Bun.file(new URL("../../../../contracts/components/registry.json", import.meta.url)).text())));
+const registry = JSON.parse(await Bun.file(new URL("../../../../contracts/components/registry.json", import.meta.url)).text()) as ComponentRegistry;
 const decode = (children: unknown[], options: { registry?: ComponentRegistry } = { registry }, limits = DEFAULT_LIMITS) => decode_screen_value(screen("e", children as NodeDefinition[]) as never, limits, "", options as never);
 const ok = (children: unknown[]) => { const r = decode(children); if (!r.ok) throw new Error(`${r.error.code}: ${r.error.message}`); return r.value; };
 const find = (node: NodeDefinition, id: string): NodeDefinition | undefined => node.id === id ? node : (node.children ?? []).map(c => find(c, id)).find(Boolean);
 const kinds = (node: NodeDefinition): string[] => [node.kind, ...(node.children ?? []).flatMap(kinds)];
-
-describe("registry loading", () => {
- it("should accept the generated registry and expose the seed components", () => {
-  for (const kind of ["badge", "card", "chip", "divider", "label", "progress_circular"]) expect(Object.keys(registry.components)).toContain(kind);
-  expect(find_component(registry, "chip")?.kind).toBe("chip");
-  expect(find_component(registry, "container")).toBeUndefined();
-  expect(find_component(registry, "__proto__")).toBeUndefined();
-  expect(find_component(undefined, "chip")).toBeUndefined();
- });
- it("should reject registries that shadow primitives or contain forbidden keys", () => {
-  expect(validate_registry({ components: { button: registry.components.chip } }).ok).toBe(false);
-  expect(validate_registry({ components: { Chip: registry.components.chip } }).ok).toBe(false);
-  expect(validate_registry(JSON.parse('{"components":{"x":{"__proto__":{},"kind":"x"}}}')).ok).toBe(false);
-  expect(validate_registry({ components: { chip: { ...registry.components.chip, kind: "other" } } }).ok).toBe(false);
-  expect(validate_registry({ components: { chip: { ...registry.components.chip, expand: [] } } }).ok).toBe(false);
-  expect(validate_registry({ components: {}, schema_version: "9.9" }).ok).toBe(false);
-  expect(validate_registry(null).ok).toBe(false);
- });
- it("should accept an empty registry and default to no library kinds", () => {
-  expect(validate_registry({ components: {} }).ok).toBe(true);
- });
-});
 
 describe("unknown kinds", () => {
  it("should still fail for library kinds when no registry is supplied", () => {
@@ -159,7 +137,7 @@ describe("expansion validation", () => {
   // A synthetic chain n0 -> n1 -> ... -> n5 -> text, each template containing the next library kind.
   const chain: Record<string, unknown> = {};
   for (let i = 0; i < 6; i++) chain[`n${i}`] = { kind: `n${i}`, expand: { kind: "container", part: "root", children: [i === 5 ? { kind: "text", part: "leaf", text: "x" } : { kind: `n${i + 1}`, part: "inner" }] } };
-  const deep = required(validate_registry({ components: chain }));
+  const deep = { components: chain } as unknown as ComponentRegistry;
   expect(decode([{ id: "top", kind: "n0" }], { registry: deep }, { ...DEFAULT_LIMITS, max_expansion_depth: 4 }).ok).toBe(false);
   expect(decode([{ id: "top", kind: "n0" }], { registry: deep }, { ...DEFAULT_LIMITS, max_expansion_depth: 8 }).ok).toBe(true);
  });

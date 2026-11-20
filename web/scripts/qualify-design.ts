@@ -1,7 +1,13 @@
 import {chromium} from 'playwright-core';
 import {resolve,sep} from 'node:path';
-import {decode_manifest,decode_screen} from '@smoothie-control/core';
-import {DEFAULT_LIMITS,type NodeDefinition} from '@smoothie-control/contracts';
+import {decode_screen} from '@smoothie-control/core';
+/** Plain-folder listing (plan A9: package.yaml has no `files:`): demo YAML screens plus the shared library as `shared/<rest>`. */
+async function demo_yaml_paths():Promise<string[]>{const local=[...new Bun.Glob('*.yaml').scanSync('demos/3d-printer')].filter(path=>path!=='package.yaml'&&path!=='interface.yaml');const shared=[...new Bun.Glob('**/*.yaml').scanSync('examples/shared-screens')].map(path=>'shared/'+path);return [...local,...shared].sort();}
+import {COMPONENT_REGISTRY,DEFAULT_LIMITS,type NodeDefinition} from '@smoothie-control/contracts';
+/** Manifest members under shared/ come from the shared screen library, as the browser's SD import maps them. */
+/** Visible heading: shared-library screens show their `shared_title` node, demo screens show their title. */
+const heading=(screen:{title?:string;root:NodeDefinition}):string=>{const find=(node:NodeDefinition):string|undefined=>node.id==='shared_title'?node.text:(node.children??[]).map(find).find(Boolean);return find(screen.root)??screen.title!;};
+const demo_file=(path:string):string=>path.startsWith('shared/')?'examples/shared-screens/'+path.slice(7):'demos/3d-printer/'+path;
 import {DISPLAY_PRESETS} from '../src/display_presets';
 if(!process.env.NI_BUILD_REMOTE_JOB)throw new Error('Use the remote whole-job runner.');
 const root=resolve('web/dist');
@@ -12,13 +18,16 @@ try{
  const context=await browser.newContext({viewport:{width:1600,height:1100}});page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
  const view=page;
  const surface=view.locator('.runtime-surface');
- const title=async(value:string):Promise<void>=>{await view.waitForFunction(expected=>document.querySelector('.runtime-surface [data-node-id=n2]')?.textContent===expected,value);};
+ const title=async(value:string):Promise<void>=>{await view.waitForFunction(expected=>[...document.querySelectorAll('.runtime-surface [data-node-id]')].some(node=>node.textContent===expected),value);};
  const click=async(label:string):Promise<void>=>{await surface.scrollIntoViewIfNeeded();const button=surface.getByRole('button',{name:label,exact:true}).last();await button.waitFor();for(let attempt=0;attempt<8;attempt++){if(await button.evaluate(element=>{const r=element.getBoundingClientRect();return element.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})){await button.click();return;}const content=await surface.locator('[data-node-id=n4]').boundingBox();const target=await button.boundingBox();if(!content||!target)throw new Error('Missing control geometry '+label);const old=target.y;const id=await button.getAttribute('data-node-id');await view.mouse.move(content.x+content.width/2,content.y+content.height/2);await view.mouse.wheel(0,target.y+target.height/2-content.y-content.height/2);await view.waitForFunction(({id,old})=>document.querySelector('.runtime-surface [data-node-id="'+id+'"]')?.getBoundingClientRect().y!==old,{id,old});}throw new Error('Control cannot be reached '+label);};
- const decoded=decode_manifest(new Uint8Array(await Bun.file('demos/3d-printer/package.yaml').arrayBuffer()),DEFAULT_LIMITS);if(!decoded.ok)throw new Error(decoded.error.message);
+ /** Back to the printer home; shared-library screens have Back instead of Home. */
+ const go_home=async():Promise<void>=>{for(let step=0;step<4;step++){if(await view.evaluate(()=>[...document.querySelectorAll('.runtime-surface [data-node-id=n2]')].some(node=>node.textContent==='Printer status')))return;const home=surface.getByRole('button',{name:'Home',exact:true});await click(await home.last().isVisible()?'Home':'Back');await view.waitForTimeout(600);/* let the screen transition finish */}await title('Printer status');};
  const graph=new Map<string,{title:string;edges:{label:string;target:string}[]}>();
- for(const file of decoded.value.files.filter(file=>file.path.endsWith('.yaml'))){const screen=decode_screen(new Uint8Array(await Bun.file('demos/3d-printer/'+file.path).arrayBuffer()),DEFAULT_LIMITS);if(!screen.ok)throw new Error(screen.error.message);const edges:{label:string;target:string}[]=[];function visit(n:NodeDefinition):void{for(const action of n.events?.activate??[])if(action.kind==='navigate')edges.push({label:n.a11y?.label??n.text!,target:action.target});for(const child of n.children??[])visit(child);}visit(screen.value.root);graph.set(file.path,{title:screen.value.title!,edges});}
- const routes=new Map<string,string[]>([['home.yaml',[]]]);for(const [path,route] of routes)for(const edge of graph.get(path)!.edges)if(!routes.has(edge.target))routes.set(edge.target,[...route,edge.label]);
+ for(const file of (await demo_yaml_paths()).map(path=>({path}))){const screen=decode_screen(new Uint8Array(await Bun.file(demo_file(file.path)).arrayBuffer()),DEFAULT_LIMITS,file.path,{registry:COMPONENT_REGISTRY});if(!screen.ok)throw new Error(screen.error.message);const edges:{label:string;target:string}[]=[];function visit(n:NodeDefinition):void{for(const action of n.events?.activate??[])if(action.kind==='navigate')edges.push({label:n.a11y?.label??n.text!,target:action.target});for(const child of n.children??[])visit(child);}visit(screen.value.root);graph.set(file.path,{title:heading(screen.value),edges});}
+ const routes=new Map<string,string[]>([['home.yaml',[]]]);/* Edges out of shared-library screens are not followed: their buttons depend on host capabilities the demo lacks. */for(const [path,route] of routes)if(!path.startsWith('shared/'))for(const edge of graph.get(path)!.edges)if(!routes.has(edge.target))routes.set(edge.target,[...route,edge.label]);
  await page.goto('http://127.0.0.1:18475/');await page.getByRole('button',{name:'Printer demo',exact:true}).click();
+ // The floating simulated-controls card would cover panel controls on wide presets; collapse it for the geometry checks.
+ if(await page.locator('.controls-header').getAttribute('aria-expanded')==='true')await page.locator('.controls-header').click();
  await page.waitForFunction(()=>document.querySelector('.runtime-surface [data-node-id=n2]')?.textContent==='Printer status');
  for(const theme of ['Light','Material','Cyberpunk','Blueprint']){
   await page.getByRole('button',{name:theme,exact:true}).click();
@@ -40,12 +49,12 @@ try{
    if(['esp-round','esp-square','720p','1080p','wide','144p','vga'].includes(preset.id))await page.screenshot({path:`design-${theme.toLowerCase()}-${preset.id}.png`,fullPage:true});
    if(['esp-round','esp-square','720p','wide','144p'].includes(preset.id)){
     for(const [path,route] of routes){
-     if(await surface.locator('[data-node-id=n2]').textContent()!=='Printer status'){await click('Home');await title('Printer status');}
+     await go_home();
      let current='home.yaml';for(const label of route){const edge=graph.get(current)!.edges.find(item=>item.label===label)!;await click(label);await title(graph.get(edge.target)!.title);current=edge.target;}
      await title(graph.get(path)!.title);checks++;
      if(['prepare.yaml','temperature.yaml','printing.yaml','file-details.yaml'].includes(path)&&['esp-round','720p'].includes(preset.id))await page.screenshot({path:`design-${theme.toLowerCase()}-${preset.id}-${path.slice(0,-5)}.png`,fullPage:true});
     }
-    await click('Home');await title('Printer status');
+    await go_home();
    }
   }
  }

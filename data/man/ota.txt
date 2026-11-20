@@ -1,0 +1,36 @@
+NAME
+    ota - install a firmware image from the SD card
+
+SYNOPSIS
+    ota PATH SHA256
+    fs ota PATH SHA256
+
+DESCRIPTION
+    Starts a background install of the image at PATH, which must match
+    the 64 digit lower case hex SHA256. The image is copied to the idle
+    application slot, verified, and selected for the next boot. The
+    command returns at once; follow it with ota-status. When the status
+    is "ready reboot_pending", run ota-reboot. The job gives up after
+    300 seconds.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    ota /fw/update.bin \
+        0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    ota-status
+    ota-reboot
+
+OUTPUT FORMAT
+    Machine: "OK started" on start, "ERR syntax" for a bad path or
+    digest, "ERR busy" when an install already runs. Failures show up
+    in ota-status as "failed REASON".
+
+NOTES
+    Paths are absolute and without spaces. Upload the image first with
+    the Files tab (it uses /fw/update.bin). Upper case hex digits are
+    rejected.
+
+SEE ALSO
+    ota-status, ota-reboot, crc, reboot, intro

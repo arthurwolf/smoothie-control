@@ -1,0 +1,34 @@
+NAME
+    stat - show size, type and modification date
+
+SYNOPSIS
+    stat PATH...
+    fs stat PATH    (machine form)
+
+DESCRIPTION
+    Prints the type, size and modification time of each PATH. Dates are
+    shown in UTC; the board has no clock until the web page sets it
+    once with settime, and a file with no valid date shows "unknown".
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    stat /config.yaml
+    stat /interfaces /fw
+
+OUTPUT FORMAT
+    Human:
+      File: /config.yaml
+      Size: 812  Type: regular file
+    Modify: 2026-11-20 10:41:03 UTC
+    Machine: "OK f 812 1763635263" for a file, "OK d 0 1763635263" for
+    a folder. The last number is Unix time in seconds.
+
+NOTES
+    Errors: "stat: missing operand"; "stat: cannot stat 'X': No such
+    file or directory"; machine "ERR missing" or "ERR syntax". Paths are
+    absolute and without spaces. One sub-command per operand.
+
+SEE ALSO
+    ls, df, settime, intro

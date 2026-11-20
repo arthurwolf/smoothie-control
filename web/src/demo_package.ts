@@ -1,4 +1,4 @@
-import { file_list_source, DEFAULT_PACKAGE_LIMITS } from '@smoothie-control/browser-platform';
+import { file_list_source, DEFAULT_PACKAGE_LIMITS, BUILTIN_INTERFACE_ID } from '@smoothie-control/browser-platform';
 
 // Canonical authored files are bundled directly; no second generated package
 // tree or cross-origin fetch is needed for the built-in demonstration.
@@ -24,5 +24,7 @@ export function printer_demo_source(): ReturnType<typeof file_list_source> {
   }
   for(const [path,license]of Object.entries(licenses))files.push(new File([license],'icons/'+path.slice(path.lastIndexOf('/')+1),{type:'text/plain'}));
  }catch{return {ok:false,error:{code:'demo_asset_encoding',message:'A bundled demo icon could not be decoded.',retryable:false}};}
- return file_list_source(files, DEFAULT_PACKAGE_LIMITS);
+ const source = file_list_source(files, DEFAULT_PACKAGE_LIMITS);
+ // Stored under one stable id so reselecting the demo replaces its files instead of adding a copy.
+ return source.ok ? { ok: true, value: { ...source.value, label: 'Built-in demo', interface_id: BUILTIN_INTERFACE_ID } } : source;
 }

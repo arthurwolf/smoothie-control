@@ -1,0 +1,37 @@
+NAME
+    cat - show a text file
+
+SYNOPSIS
+    cat [-n] FILE...
+    fs cat FILE OFFSET LENGTH    (machine form)
+
+DESCRIPTION
+    Prints the contents of each FILE. Files are joined with a newline,
+    with no headers. Trailing newlines are removed. A file larger than
+    32 KiB, or one that looks binary, is refused: download it from the
+    Files tab instead.
+
+OPTIONS
+    -n
+        Number the output lines.
+
+EXAMPLES
+    cat /config.yaml
+    cat -n /interfaces/cnc/package.yaml
+    cat /data/man/ls.txt
+
+OUTPUT FORMAT
+    Human mode reads the file in chunks of 1152 bytes. Machine form
+    reads one chunk, LENGTH at most 1536 bytes:
+    OK 11 aGVsbG8gd29ybGQ=
+    The reply is "OK COUNT BASE64". A COUNT of 0 marks the end. Offset
+    and length are decimal numbers.
+
+NOTES
+    Errors: "cat: missing file operand"; "cat: X: No such file or
+    directory"; "cat: X: Is a directory"; "cat: X: larger than 32 KiB;
+    download it from the Files tab". The 32 KiB cat cap and the 36
+    sub-command cap per request apply. Paths are absolute, no spaces.
+
+SEE ALSO
+    ls, crc, put, stat, intro

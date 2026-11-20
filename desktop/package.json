@@ -1,0 +1,65 @@
+{
+  "name": "@smoothie-control/desktop",
+  "productName": "Smoothie Control",
+  "version": "0.1.0",
+  "description": "Desktop shell for the Smoothie Control adaptive panel",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "bundle": "bun build src/main/main.ts --target=node --format=cjs --external electron --outfile dist/main.cjs && bun build src/preload/preload.ts --target=node --format=cjs --external electron --outfile dist/preload.cjs",
+    "start": "bun run bundle && electron . --no-sandbox",
+    "dist": "bun run bundle && electron-builder",
+    "dist:dir": "bun run bundle && electron-builder --dir",
+    "check": "bun ../node_modules/typescript/bin/tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "electron": "42.0.0",
+    "electron-builder": "26.8.1",
+    "@types/node": "24.10.1"
+  },
+  "build": {
+    "appId": "org.smoothieware.control",
+    "productName": "Smoothie Control",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/dist",
+        "to": "renderer"
+      }
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "icon": "build/icon.png"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.png"
+    }
+  },
+  "trustedDependencies": [
+    "electron"
+  ]
+}

@@ -5,6 +5,9 @@ YAML output uses a deterministic restricted subset; manifest digests follow byte
 from pathlib import Path
 from copy import deepcopy
 import json, hashlib, shutil, re
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'examples'))
+from yaml_scalars import can_fold, scalar_lines
 ROOT=Path(__file__).resolve().parent.parent
 CONTENT=json.loads((ROOT/'source/content.json').read_text())
 
@@ -75,11 +78,12 @@ def printer_visual():
  drawing=[{'kind':'line','points':[{'x':30,'y':140},{'x':30,'y':30},{'x':225,'y':30},{'x':225,'y':140}],'color':'diagram','width':2}, {'kind':'line','points':[{'x':20,'y':140},{'x':235,'y':140}],'color':'muted','width':2}, {'kind':'line','points':[{'x':30,'y':60},{'x':225,'y':60}],'color':'diagram','width':2}, {'kind':'rounded_rect','x':112,'y':48,'width':25,'height':28,'radius':5,'color':'accent'}, {'kind':'line','points':[{'x':124,'y':76},{'x':124,'y':90}],'color':'accent','width':2}, {'kind':'polyline','points':[{'x':91,'y':112},{'x':123,'y':95},{'x':158,'y':112},{'x':123,'y':130},{'x':91,'y':112}],'color':'accent','width':2}, {'kind':'polyline','points':[{'x':91,'y':112},{'x':91,'y':129},{'x':123,'y':147},{'x':158,'y':129},{'x':158,'y':112}],'color':'diagram','width':2}, {'kind':'line','points':[{'x':123,'y':130},{'x':123,'y':147}],'color':'diagram','width':2}]
  return node('canvas',layout={'width':260,'height':160,'shrink':0},draw=drawing,style={'background':'transparent'},a11y={'label':'Illustrative printer build volume'})
 
-def home_body(compact=False,tiny=False):
+def home_body(compact=False,tiny=False,narrow=False):
  if compact:
   buttons=[button(label,target,height=28 if tiny else 44,role='tiny_button' if tiny else 'label',primary=target=='files') for label,target in [('Print','files'),('Prepare','prepare'),('Tune','tune'),('Settings','settings')]]
-  for n in buttons:n['layout']['basis']={'percent':48}
-  grid=box(buttons,'row',wrap=True,gap=4 if tiny else 6,height=60 if tiny else 94,shrink=0)
+  if not narrow:
+   for n in buttons:n['layout']['basis']={'percent':48}
+  grid=box(buttons,'column' if narrow else 'row',wrap=not narrow,gap=4 if tiny else 6,height=194 if narrow else 60 if tiny else 94,shrink=0)
   return [grid] if tiny else [temperatures(True),text('Ready to print','caption',20,'muted','session.status ?? "Ready to print"'),grid]
  visual=box([text('Demo printer','caption',20,'muted'),printer_visual(),text('Ready to print','section',32,'foreground','session.status ?? "Ready to print"')],basis=0,grow=1,align='center',justify='center',padding=16,gap=10)
  visual['style']={'background':'surface','radius':14}
@@ -164,7 +168,7 @@ def hx_pair(id,first,second,compact,tiny):
  return r
 
 NETWORK_STATE_COLOR="(network.state ?? 'off') == 'connected' ? 'success' : (network.state ?? 'off') == 'connecting' ? 'warning' : (network.state ?? 'off') == 'failed' ? 'error' : (network.state ?? 'off') == 'no_credentials' ? 'warning' : 'disabled'"
-NETWORK_STATE_TEXT='(network.state ?? "off") == "connected" ? "Connected" : (network.state ?? "off") == "connecting" ? "Connecting..." : (network.state ?? "off") == "failed" ? "Connection failed" : (network.state ?? "off") == "no_credentials" ? "No network chosen" : "Wi-Fi is off"'
+NETWORK_STATE_TEXT='(network.state ?? "off") == "connected" ? "Connected" : (network.state ?? "off") == "connecting" ? "Connecting..." : (network.state ?? "off") == "failed" ? "Connection failed" : (network.state ?? "off") == "disconnected" ? "Disconnected" : (network.state ?? "off") == "no_credentials" ? "No network chosen" : "Radio off"'
 INTERNET_COLOR="(network.internet ?? 'unknown') == 'online' ? 'success' : (network.internet ?? 'unknown') == 'checking' ? 'warning' : (network.internet ?? 'unknown') == 'offline' ? 'error' : 'disabled'"
 INTERNET_TEXT='(network.internet ?? "unknown") == "online" ? "Internet: online" : (network.internet ?? "unknown") == "checking" ? "Internet: checking..." : (network.internet ?? "unknown") == "offline" ? "Internet: offline" : "Internet: unknown"'
 INTERNET_NOT_ONLINE='(network.internet ?? "unknown") != "online"'
@@ -181,44 +185,40 @@ def wifi_body(compact,tiny):
   hx_text('wifi_ip_text','IP address: -',compact,tiny,'concat("IP address: ", network.ip ?? "-")'),
   hx_text('wifi_signal_text','Signal: -',compact,tiny,'(network.rssi ?? 0) == 0 ? "Signal: -" : concat("Signal: ", fmt(network.rssi, 0), " dBm")'),
   internet,
+  hx_text('wifi_test_result','',compact,tiny,'(live.ip_test ?? "idle") == "checking" ? "Testing internet..." : (live.ip_test ?? "idle") == "success" ? concat("Public IP: ", live.public_ip ?? "") : (live.ip_test ?? "idle") == "failure" ? concat("Test failed: ", live.ip_test_error ?? "Unknown error") : ""',visible='(live.ip_test ?? "idle") != "idle"'),
+  hx_text('wifi_persistence_error','',compact,tiny,'settings.wifi_persistence_error ?? ""',visible='(settings.wifi_persistence_error ?? "") != ""'),
   hx_text('wifi_error_text','',compact,tiny,'network.error ?? ""',visible='(network.error ?? "") != ""')],compact,tiny)
  ssid=hx_text_input('wifi_ssid','Network name','wifi.ssid',compact,tiny,32,'ssid',placeholder='Network name')
  password=hx_text_input('wifi_password','Password','wifi.password',compact,tiny,63,'password',secret=True,placeholder='Password')
+ def command(id,label,key):
+  b=hx_button(id,label,'wifi',compact,tiny);b['events']={'activate':[{'kind':'set_setting','key':key,'value':True}]};return b
+ forget=command('wifi_forget','Forget','network.forget')
+ forget['events']['activate']=[{'kind':'set_setting','key':'wifi.password','value':''},{'kind':'set_setting','key':'wifi.ssid','value':''}]
  return [state,hx_pair('wifi_entry_row',ssid,password,compact,tiny),
-  hx_pair('wifi_action_row',hx_switch('wifi_enabled','Wi-Fi','wifi.enabled','true','wifi',compact,tiny),hx_scan_button(compact,tiny),compact,tiny),card]
+  hx_pair('wifi_action_row',hx_switch('wifi_enabled','Wi-Fi','wifi.enabled','true','wifi',compact,tiny),hx_scan_button(compact,tiny),compact,tiny),
+  hx_pair('wifi_connection_row',command('wifi_connect','Connect','network.connect'),command('wifi_disconnect','Disconnect','network.disconnect'),compact,tiny),
+  hx_pair('wifi_test_row',command('wifi_test','Test Wi-Fi','network.test'),forget,compact,tiny),card]
 
 def networks_body(compact,tiny):
- # Focus only reaches controls that are visible and never scrolls the page, so the scan list is paged: K networks per
- # page (K sized to the panel) and one button that steps through the pages of the 8 strongest networks.
- per_page=2 if compact else 3;pages=(8+per_page-1)//per_page
- def pick(index,field,default):
-  parts=[]
-  for page in range(pages):
-   at=page*per_page+index
-   if at<8:parts.append((page,'(network.networks.%d.%s ?? %s)'%(at,field,default)))
-  result=parts[-1][1]
-  for page,text in reversed(parts[:-1]):result='(screen.page ?? 0) == %d ? %s : %s'%(page,text,result)
-  return '(%s)'%result
- z=host_sizes(compact,tiny)
+ # All supported scan entries belong to the same scrolling region.
+ z=host_sizes(compact,tiny);height=28 if tiny else 32 if compact else 44
+ empty=' && '.join('(network.networks.%d.ssid ?? "") == ""'%i for i in range(16))
+ rescan=button('Rescan','wifi-networks',height=height,role=z['button_role']);rescan['id']='networks_rescan'
+ rescan['events']={'activate':[{'kind':'set_setting','key':'network.scan','value':True}]}
  nodes=[hx_text('networks_header','Scanning for networks...',compact,tiny,visible='network.scanning ?? false'),
-  hx_text('networks_empty','No networks found yet',compact,tiny,visible='(network.scanning ?? false) == false && (network.networks.0.ssid ?? "") == ""')]
- height=28 if tiny else 32 if compact else 44
- for i in range(per_page):
-  ssid=pick(i,'ssid','""');rssi=pick(i,'rssi','0');secure=pick(i,'secure','false')
-  slot=button('Network','wifi',height=height,role=z['button_role']);slot['id']='network_slot_%d'%i
+  hx_text('networks_security_legend','* = secured network',compact,tiny),
+  hx_text('networks_error','',compact,tiny,'concat("Scan failed: ", network.scan_error ?? "")',visible='(network.scan_error ?? "") != ""'),
+  hx_text('networks_empty','No networks found',compact,tiny,visible='(network.scanning ?? false) == false && (network.scan_error ?? "") == "" && '+empty),rescan]
+ for i in range(16):
+  ssid='(network.networks.%d.ssid ?? "")'%i;rssi='(network.networks.%d.rssi ?? 0)'%i;secure='(network.networks.%d.secure ?? false)'%i
+  # A network name may occupy 32 bytes; leave room for the wrapped name,
+  # signal and security marker alongside the icon on narrow panels.
+  slot=button('Network','wifi',height=112 if compact else 76,role=z['button_role']);slot['id']='network_slot_%d'%i;slot['wrap']='char'
   slot['bindings']={'text':'concat(%s, "  ", fmt(%s, 0), " dBm", %s ? " *" : "")'%(ssid,rssi,secure)}
-  slot['visible_when']='(%s) != ""'%ssid
-  slot['a11y']={'label':'Use this network'}
-  slot['events']={'activate':[{'kind':'set_setting','key':'wifi.ssid','value_expr':ssid},{'kind':'set_setting','key':'wifi.password','value':'','if':'%s == false'%secure},{'kind':'navigate','target':'wifi.yaml','mode':'replace'}]}
+  slot['visible_when']='%s != ""'%ssid;slot['a11y']={'label':'Use this network'}
+  slot['events']={'activate':[{'kind':'set_setting','key':'wifi.password','value':'','if':'%s != (settings.wifi.ssid ?? "") || %s == false'%(ssid,secure)},{'kind':'set_setting','key':'wifi.ssid','value_expr':ssid},{'kind':'navigate','target':'wifi.yaml','mode':'replace'}]}
   if not compact:slot['layout']['max_width']=640
   nodes.append(slot)
- more=button('More networks','wifi-networks',height=height,role=z['button_role']);more['id']='networks_more'
- more['bindings']={'text':'concat("More networks ", fmt(mod(screen.page ?? 0, %d) + 1, 0), "/%d  (* = password)")'%(pages,pages)}
- more['a11y']={'label':'Show more networks'}
- more['visible_when']='(network.networks.%d.ssid ?? "") != ""'%per_page
- more['events']={'activate':[{'kind':'set_state','scope':'screen','key':'page','value':{'expr':'mod((screen.page ?? 0) + 1, %d)'%pages}}]}
- if not compact:more['layout']['max_width']=640
- nodes.append(more)
  return nodes
 
 def display_body(compact,tiny):
@@ -261,8 +261,8 @@ def live_body(compact,tiny):
 def host_body(name,compact,tiny):
  return {'wifi':wifi_body,'wifi-networks':networks_body,'display-settings':display_body,'live-iss':live_body}[name](compact,tiny)
 
-def body(name,compact=False,tiny=False):
- if name=='home':return home_body(compact,tiny)
+def body(name,compact=False,tiny=False,narrow=False):
+ if name=='home':return home_body(compact,tiny,narrow)
  if name in HOST_SCREENS:return host_body(name,compact,tiny)
  nodes=[configure(n,compact,tiny) for n in CONTENT[name]['nodes']]
  if name=='settings':nodes.insert(0,configure(button('Choose interface','shared/device-v1/responsive/interfaces',mode='push'),compact,tiny))
@@ -299,14 +299,14 @@ def body(name,compact=False,tiny=False):
   content.append(box(buttons,'row',wrap=True,gap=12,height=((len(buttons)+1)//2)*72-12,shrink=0))
  return content
 
-def root(name,compact=False,tiny=False,wide=False):
+def root(name,compact=False,tiny=False,wide=False,narrow=False):
  title=CONTENT[name]['title'];gap=4 if tiny else 6 if compact else 18;padding=4 if tiny else 6 if compact else 24
  title_node=text(title,'tiny_title' if tiny else 'compact_title' if compact else 'title',20 if tiny else 26 if compact else 38);title_node['id']='n2'
  warning=text('DEMO · No machine commands','micro' if tiny else 'caption',10 if tiny else 16 if compact else 18,'muted');warning['id']='n3'
  title_node['layout'].update(grow=1,basis=0)
  title_row=box([icon(PAGE_ICONS[name],12 if tiny else 18 if compact else 26),title_node],'row',align='center',gap=4 if tiny else 8,height=20 if tiny else 26 if compact else 38,shrink=0)
  heading=box([title_row,warning],gap=0 if compact else 3,shrink=0)
- content=box(body(name,compact,tiny),grow=1,gap=4 if tiny else 6 if compact else 16,overflow='scroll');content['id']='n4'
+ content=box(body(name,compact,tiny,narrow),grow=1,gap=4 if tiny else 6 if compact else 16,overflow='scroll');content['id']='n4'
  if name=='home' and compact:content['layout']['justify']='center'
  if not compact:
   content['layout'].update(padding=20);content['style']={'background':'surface','radius':14}
@@ -369,6 +369,7 @@ def flow(value):
  if isinstance(value,list):
   parts=[flow(item) for item in value]
   return None if None in parts else '['+', '.join(parts)+']'
+ if can_fold(value):return None
  return json.dumps(value,ensure_ascii=False)
 def yaml(value,indent=0,compact=False):
  """Restricted-YAML block style. compact=True writes every small subtree as a flow map or sequence, which removes the
@@ -384,38 +385,43 @@ def yaml(value,indent=0,compact=False):
     line=inline(key+': ',item)
     if line is not None:out.append(line);continue
     out.append(pad+key+':');out.extend(yaml(item,indent+2,compact))
-   else:out.append(pad+key+': '+json.dumps(item,ensure_ascii=False))
+   else:out.extend(scalar_lines(pad+key+': ',item,indent+2))
  else:
   for item in value:
    if isinstance(item,(dict,list)):
     line=inline('- ',item) if item else None
     if line is not None:out.append(line);continue
     out.append(pad+'-');out.extend(yaml(item,indent+2,compact))
-   else:out.append(pad+'- '+json.dumps(item,ensure_ascii=False))
+   else:out.extend(scalar_lines(pad+'- ',item,indent+2))
  return out
-files=[]
+
+def fit_narrow_wifi_controls(node):
+ if node.get('id') in {'wifi_entry_row','wifi_action_row','wifi_connection_row','wifi_test_row'}:
+  node['layout']['wrap']=True
+  for child in node['children']:child['layout']['min_width']=120
+ for child in node.get('children',[]):fit_narrow_wifi_controls(child)
+
+written=[]
 for name,screen in CONTENT.items():
  variants=[{'priority':10,'min_width':1100,'min_height':420,'root':root(name,wide=True)}]
  if has_upscaled_variants(name):variants+=[{'priority':12,'min_width':1800,'min_height':420,'root':upscale(root(name,wide=True),1.4,'medium')},{'priority':15,'min_width':1800,'min_height':900,'root':upscale(root(name,wide=True),1.8,'large')},{'priority':17,'min_width':3000,'min_height':1200,'root':upscale(root(name,wide=True),2.5,'huge')}]
  variants+=[{'priority':20,'max_width':799,'root':root(name,compact=True)},{'priority':30,'shape':'round','root':root(name,compact=True)},{'priority':40,'max_height':200,'root':root(name,compact=True,tiny=True)}]
+ if name=='wifi':fit_narrow_wifi_controls(variants[-3]['root'])
+ if name=='home':variants.append({'priority':35,'max_width':200,'min_height':201,'root':root(name,compact=True,narrow=True)})
  document={'schema_version':'0.1','id':name,'title':screen['title'],'root':root(name),'variants':variants}
- data=('\n'.join(yaml(document,compact=name in HOST_SCREENS and COMPACT_YAML_FOR_HOST_SCREENS or name not in HOST_SCREENS and COMPACT_YAML_FOR_EXISTING_SCREENS))+'\n').encode();path=name+'.yaml';(ROOT/path).write_bytes(data);files.append({'path':path,'byte_length':len(data),'sha256':hashlib.sha256(data).hexdigest(),'media_type':'application/yaml'})
+ data=('\n'.join(yaml(document,compact=name in HOST_SCREENS and COMPACT_YAML_FOR_HOST_SCREENS or name not in HOST_SCREENS and COMPACT_YAML_FOR_EXISTING_SCREENS))+'\n').encode();path=name+'.yaml';(ROOT/path).write_bytes(data);written.append(path)
 # Package-contained raster assets keep offline/SD loading independent of the
-# authoring repository. Every licensed byte participates in the manifest.
+# authoring repository. The folder itself is the inventory (no manifest list).
 (ROOT/'icons').mkdir(exist_ok=True)
 for source in sorted((ICON_ROOT/'png').glob('*.png')):
  destination=ROOT/'icons'/source.name;shutil.copyfile(source,destination)
- data=destination.read_bytes();files.append({'path':'icons/'+source.name,'byte_length':len(data),'sha256':hashlib.sha256(data).hexdigest(),'media_type':'image/png'})
-license_bytes=(ICON_ROOT/'LICENSE').read_bytes();(ROOT/'icons/LICENSE.txt').write_bytes(license_bytes);files.append({'path':'icons/LICENSE.txt','byte_length':len(license_bytes),'sha256':hashlib.sha256(license_bytes).hexdigest(),'media_type':'text/plain'})
-# Standard installation metadata and one physical shared selector library.
+ written.append('icons/'+source.name)
+license_bytes=(ICON_ROOT/'LICENSE').read_bytes();(ROOT/'icons/LICENSE.txt').write_bytes(license_bytes);written.append('icons/LICENSE.txt')
+# Standard installation metadata. Shared screens are referenced as shared/... and live once in examples/shared-screens.
 metadata={'schema_version':'0.1','id':'demo','title':'3D printer demonstration','description':'Illustrative printer workflows and device settings.'}
 metadata_bytes=('\n'.join(yaml(metadata))+'\n').encode();(ROOT/'interface.yaml').write_bytes(metadata_bytes)
-files.append({'path':'interface.yaml','byte_length':len(metadata_bytes),'sha256':hashlib.sha256(metadata_bytes).hexdigest(),'media_type':'application/vnd.smoothie-control.interface+yaml'})
-import importlib.util
-_shared_spec=importlib.util.spec_from_file_location('shared_screens',ROOT.parents[1]/'examples/shared-screens/author.py')
-_shared=importlib.util.module_from_spec(_shared_spec);_shared_spec.loader.exec_module(_shared)
-for path,data in sorted(_shared.build_library(ROOT.parents[1]).items()):
- files.append({'path':path,'byte_length':len(data),'sha256':hashlib.sha256(data).hexdigest(),'media_type':'image/png' if path.endswith('.png') else 'text/plain' if path.endswith('.txt') else 'application/yaml'})
-manifest={'schema_version':'0.1','package_id':'smoothie-control.demo.fdm','package_version':'2.1.0','entry_screen':'home.yaml','files':files}
+written.append('interface.yaml')
+# package.yaml is metadata only (plan U9): no files list, no hashes; files are read by path.
+manifest={'schema_version':'0.1','package_id':'smoothie-control.demo.fdm','package_version':'2.1.0','entry_screen':'home.yaml'}
 (ROOT/'package.yaml').write_text('\n'.join(yaml(manifest))+'\n')
-print(json.dumps({'type':'result','screens':len(CONTENT),'files':len(files),'variants_per_screen':7,'host_root_screens':sorted(HOST_SCREENS),'host_root_variants_per_screen':7 if UPSCALED_FOR_HOST_SCREENS else 5}))
+print(json.dumps({'type':'result','screens':len(CONTENT),'files':len(written)+1,'variants_per_screen':7,'home_variants':8,'host_root_screens':sorted(HOST_SCREENS),'host_root_variants_per_screen':7 if UPSCALED_FOR_HOST_SCREENS else 5}))

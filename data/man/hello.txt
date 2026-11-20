@@ -1,0 +1,32 @@
+NAME
+    hello - check the debug link and show its capabilities
+
+SYNOPSIS
+    hello
+
+DESCRIPTION
+    Handshake of the debug link. Reports whether simulated input is
+    enabled, whether the trace is recording or available, and whether
+    screenshots (pixels) are available.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    hello
+    hello --machine
+
+OUTPUT FORMAT
+    Machine: "OK 1 input=0 trace=0 trace_available=1 pixels=1". On the
+    serial link every reply is framed "SCDBG1 ID OK ..." and each request
+    starts with a decimal request id. Human:
+    debug link ok
+    simulated input   off
+    trace             off (available)
+    screenshots       available
+
+NOTES
+    Errors: "hello: ..." from the board. One sub-command.
+
+SEE ALSO
+    enable, trace, snapshot, intro

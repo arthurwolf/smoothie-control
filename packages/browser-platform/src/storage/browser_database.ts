@@ -1,19 +1,23 @@
 // External
 import Dexie, { type Table } from 'dexie';
-// Ours
-import type { ActivationPlan } from '@smoothie-control/contracts';
-export interface PackageRecord { package_id: string; selected_revision: string; }
-export interface RevisionRecord { revision: string; state: 'staging' | 'ready' | 'active'; manifest_bytes: Uint8Array; plan?: ActivationPlan; }
-export interface FileRecord { revision: string; path: string; sha256: string; bytes: Uint8Array; }
-export interface ActivationRecord { slot: 'current'; revision: string; previous_revision?: string; generation: number; }
+/**
+ * One file of an interface folder, keyed by `(interface_id, path)` (plan decision A9). The browser mirrors the device's
+ * plain `data/screens/src/<folder>/` tree: no revisions, manifests, hashes or activation pointers. `bytes` is always a
+ * private copy; `updated_at` is the host clock in milliseconds at the last write.
+ */
+export interface ContentFileRecord { interface_id: string; path: string; bytes: Uint8Array; updated_at: number; }
 export interface SettingRecord { key: string; version: 1; value: string; }
 export interface DiagnosticRecord { id?: number; component: string; operation: string; code: string; severity: 'info' | 'warning' | 'error'; message: string; now_ms: number; session_id?: number; request_id?: number; path?: string; count: number; last_ms: number; }
 /** All persisted byte buffers are copies; no FileSystem/serial/plugin handles persist. */
 export class BrowserDatabase extends Dexie {
- packages!: Table<PackageRecord, string>; revisions!: Table<RevisionRecord, string>; files!: Table<FileRecord, [string, string]>;
- activations!: Table<ActivationRecord, string>; settings!: Table<SettingRecord, string>; diagnostics!: Table<DiagnosticRecord, number>;
+ content_files!: Table<ContentFileRecord, [string, string]>; settings!: Table<SettingRecord, string>; diagnostics!: Table<DiagnosticRecord, number>;
  constructor(name: string, on_blocked: () => void) {
-  super(name); this.version(1).stores({ packages: 'package_id', revisions: 'revision,state', files: '[revision+path],revision', activations: 'slot', settings: 'key', diagnostics: '++id,now_ms' });
+  super(name);
+  // Version 1 is kept so Dexie can upgrade databases written before the revision store was removed.
+  this.version(1).stores({ packages: 'package_id', revisions: 'revision,state', files: '[revision+path],revision', activations: 'slot', settings: 'key', diagnostics: '++id,now_ms' });
+  // Version 2 drops every revision table (their rows are discarded, not converted: interfaces are imported again as
+  // plain folders) and adds the plain file map. settings and diagnostics are inherited unchanged.
+  this.version(2).stores({ packages: null, revisions: null, files: null, activations: null, content_files: '[interface_id+path],interface_id' });
   this.on('blocked', on_blocked); this.on('versionchange', () => { this.close(); on_blocked(); });
  }
 }

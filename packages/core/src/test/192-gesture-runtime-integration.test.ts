@@ -54,34 +54,34 @@ it('persists a selected numeric input increment against the latest same-package 
  expect(driver.runtime.get_snapshot().focus_id).toBe('feed_rate');
  const effects=driver.send({kind:'gesture_action',action:{kind:'increment',value:5}});
  const edit=effects.find(effect=>effect.kind==='screen_edit');
- expect(edit).toMatchObject({kind:'screen_edit',base_revision:'fixture-revision',path:'screens/tuning.yaml',customization:{screen_id:'tuning',node_id:'feed_rate',change:{kind:'increment',step:5}}});
+ expect(edit).toMatchObject({kind:'screen_edit',base_interface_id:'fixture-revision',path:'screens/tuning.yaml',customization:{screen_id:'tuning',node_id:'feed_rate',change:{kind:'increment',step:5}}});
  expect(edit&&'key'in edit&&edit.key.request_id).toBeGreaterThan(0);
  if(!edit||edit.kind!=='screen_edit')return;
- const completion=driver.send({kind:'screen_edit_completed',key:edit.key,result:{ok:true,value:{revision:'fixture-revision-edited',base_revision:'fixture-revision',previous_revision:'fixture-revision',path:'screens/tuning.yaml',bytes:new Uint8Array(),changed:true}}});
- expect(completion.find(effect=>effect.kind==='read_content')).toMatchObject({kind:'read_content',path:'screens/tuning.yaml',package_revision:'fixture-revision-edited'});
+ const completion=driver.send({kind:'screen_edit_completed',key:edit.key,result:{ok:true,value:{interface_id:'fixture-revision-edited',path:'screens/tuning.yaml',bytes:new Uint8Array(),changed:true}}});
+ expect(completion.find(effect=>effect.kind==='read_content')).toMatchObject({kind:'read_content',path:'screens/tuning.yaml',interface_id:'fixture-revision-edited'});
 });
-it('rejects an edit commit if the selected revision moved after the service read it',()=>{
+it('rejects an edit commit for another screen path',()=>{
  const driver=new Driver();driver.load(tuning_screen(),'screens/tuning.yaml');
  driver.send({kind:'input',event:{kind:'focus',node_id:'feed_rate',timestamp:driver.now+1,source:'button',repeat:false}});
  const edit=driver.send({kind:'gesture_action',action:{kind:'increment',value:5}}).find(effect=>effect.kind==='screen_edit');
  if(!edit||edit.kind!=='screen_edit')throw new Error('screen edit request was not emitted');
- const result=driver.runtime.dispatch({kind:'screen_edit_completed',key:edit.key,result:{ok:true,value:{revision:'edited-revision',base_revision:'fixture-revision',previous_revision:'intermediate-revision',path:'screens/tuning.yaml',bytes:new Uint8Array(),changed:true}},now_ms:driver.now+1});
- expect(result.ok).toBe(false);if(!result.ok)expect(result.error.code).toBe('stale_completion');expect(driver.runtime.get_snapshot().package_revision).toBe('fixture-revision');
+ const result=driver.runtime.dispatch({kind:'screen_edit_completed',key:edit.key,result:{ok:true,value:{interface_id:'fixture-revision',path:'screens/other.yaml',bytes:new Uint8Array(),changed:true}},now_ms:driver.now+1});
+ expect(result.ok).toBe(false);if(!result.ok)expect(result.error.code).toBe('stale_completion');expect(driver.runtime.get_snapshot().interface_id).toBe('fixture-revision');
 });
-it('refreshes a no-op edit from a newer same-package revision without writing YAML',()=>{
+it('keeps the screen for a no-op edit without reloading it',()=>{
  const driver=new Driver();driver.load(tuning_screen(),'screens/tuning.yaml');
  driver.send({kind:'input',event:{kind:'focus',node_id:'feed_rate',timestamp:driver.now+1,source:'button',repeat:false}});
  const edit=driver.send({kind:'gesture_action',action:{kind:'increment',value:5}}).find(effect=>effect.kind==='screen_edit');
  if(!edit||edit.kind!=='screen_edit')throw new Error('screen edit request was not emitted');
- const effects=driver.send({kind:'screen_edit_completed',key:edit.key,result:{ok:true,value:{revision:'newer-active-revision',base_revision:'fixture-revision',previous_revision:'newer-active-revision',path:'screens/tuning.yaml',bytes:new Uint8Array(),changed:false}}});
- expect(effects.find(effect=>effect.kind==='read_content')).toMatchObject({kind:'read_content',package_revision:'newer-active-revision',path:'screens/tuning.yaml'});
+ const effects=driver.send({kind:'screen_edit_completed',key:edit.key,result:{ok:true,value:{interface_id:'fixture-revision',path:'screens/tuning.yaml',bytes:new Uint8Array(),changed:false}}});
+ expect(effects.some(effect=>effect.kind==='read_content')).toBe(false);expect(driver.runtime.get_snapshot().interface_id).toBe('fixture-revision');
 });
 it('rejects stale screen edit completions without changing the active package revision',()=>{
  const driver=new Driver();driver.load(tuning_screen(),'screens/tuning.yaml');
  driver.send({kind:'input',event:{kind:'focus',node_id:'feed_rate',timestamp:driver.now+1,source:'button',repeat:false}});
  const edit=driver.send({kind:'gesture_action',action:{kind:'increment',value:5}}).find(effect=>effect.kind==='screen_edit');
  if(!edit||edit.kind!=='screen_edit')throw new Error('screen edit request was not emitted');
- const stale=driver.send({kind:'screen_edit_completed',key:{...edit.key,request_id:edit.key.request_id+1},result:{ok:true,value:{revision:'other-revision',base_revision:'fixture-revision',previous_revision:'fixture-revision',path:'screens/tuning.yaml',bytes:new Uint8Array(),changed:true}}});
+ const stale=driver.send({kind:'screen_edit_completed',key:{...edit.key,request_id:edit.key.request_id+1},result:{ok:true,value:{interface_id:'other-revision',path:'screens/tuning.yaml',bytes:new Uint8Array(),changed:true}}});
  expect(stale.some(effect=>effect.kind==='read_content')).toBe(false);
- expect(driver.runtime.get_snapshot().package_revision).toBe('fixture-revision');
+ expect(driver.runtime.get_snapshot().interface_id).toBe('fixture-revision');
 });

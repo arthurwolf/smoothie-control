@@ -5,7 +5,7 @@ import { scene_preflight } from '../scene_bridge';
 import { DEFAULT_BUDGETS } from '../limits';
 import { Driver, frame, screen } from '../../../core/src/test/runtime_helpers';
 const key = { session_id: 5, request_id: 1 };
-const scope = (): OperationScope => ({ session_id: 5, plugin_id: 'fixture', package_revision: 'revision', package_id: 'package', dialogs: new Set(), scene_revision: 0 });
+const scope = (): OperationScope => ({ session_id: 5, plugin_id: 'fixture', interface_id: 'revision', package_id: 'package', dialogs: new Set(), scene_revision: 0 });
 const library_screen = { schema_version: '0.1', id: 'plugin-scene', root: { id: 'root', kind: 'container', children: [{ id: 'count', kind: 'badge', value: '3' }] } };
 const route = (value: unknown, registry?: typeof COMPONENT_REGISTRY) => route_operation({ abi_version: 1, request_id: 0, operation: 'scene.present', payload: { screen: value } } as never, key, scope(), { ...DEFAULT_BUDGETS }, registry);
 describe('plugin scenes with library components', () => {

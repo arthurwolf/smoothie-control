@@ -54,7 +54,12 @@ root:
               text: "Loading ISS data..."
               layout: {height: "auto", min_height: 34, shrink: 0}
               style: {background: "transparent", foreground: "foreground", text_role: "section"}
-              bindings: {text: "(live.status ?? \"idle\") == \"ok\" ? \"International Space Station\" : (live.status ?? \"idle\") == \"error\" ? \"Could not load ISS data\" : (settings.live.enabled ?? true) == false ? \"Live data is off\" : \"Loading ISS data...\""}
+              bindings:
+                text: >-
+                  (live.status ?? "idle") == "ok" ? "International Space
+                  Station" : (live.status ?? "idle") == "error" ? "Could not
+                  load ISS data" : (settings.live.enabled ?? true) == false ?
+                  "Live data is off" : "Loading ISS data..."
             - {kind: "text", id: "iss_latitude", text: "Latitude: -", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Latitude: \", fmt(live.iss_lat ?? 0, 2), \"°\")"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
             - {kind: "text", id: "iss_longitude", text: "Longitude: -", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Longitude: \", fmt(live.iss_lon ?? 0, 2), \"°\")"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
             - {kind: "text", id: "iss_people", text: "People in space: -", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"People in space: \", fmt(live.people_in_space ?? 0, 0))"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
@@ -64,13 +69,29 @@ root:
               text: "Position time: -"
               layout: {height: "auto", min_height: 26, shrink: 0}
               style: {background: "transparent", foreground: "muted", text_role: "body"}
-              bindings: {text: "concat(\"Position time: \", fmt(mod(floor((live.iss_time ?? 0) / 3600), 24), 0), \":\", mod(floor((live.iss_time ?? 0) / 60), 60) < 10 ? \"0\" : \"\", fmt(mod(floor((live.iss_time ?? 0) / 60), 60), 0), \" UTC\")"}
+              bindings:
+                text: >-
+                  concat("Position time: ", fmt(mod(floor((live.iss_time ?? 0) /
+                  3600), 24), 0), ":", mod(floor((live.iss_time ?? 0) / 60), 60)
+                  < 10 ? "0" : "", fmt(mod(floor((live.iss_time ?? 0) / 60),
+                  60), 0), " UTC")
               visible_when: "(live.status ?? \"idle\") == \"ok\""
             -
               kind: "canvas"
               id: "iss_age"
               layout: {width: {percent: 100}, height: 28, shrink: 0}
-              draw: [{kind: "text", x: "=0", y: "=h / 2", baseline: "middle", text_role: "body", fill: "='muted'", text: "=concat(\"Updated \", fmt(floor(((time.ms ?? 0) - (live.updated_ms ?? 0)) / 1000), 0), \" s ago\")", if: "=(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)"}]
+              draw:
+                -
+                  kind: "text"
+                  x: "=0"
+                  y: "=h / 2"
+                  baseline: "middle"
+                  text_role: "body"
+                  fill: "='muted'"
+                  text: >-
+                    =concat("Updated ", fmt(floor(((time.ms ?? 0) -
+                    (live.updated_ms ?? 0)) / 1000), 0), " s ago")
+                  if: "=(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)"
               style: {background: "transparent"}
               a11y: {label: "Seconds since the last update"}
               visible_when: "(live.status ?? \"idle\") == \"ok\""
@@ -112,7 +133,11 @@ root:
           text: "Simplified map, not to scale. Data: open-notify.org"
           layout: {height: "auto", min_height: 26, shrink: 0}
           style: {background: "transparent", foreground: "muted", text_role: "body"}
-          bindings: {text: "(live.source ?? \"\") == \"preview-mock\" ? \"PREVIEW MOCK data. Simplified map, not to scale.\" : \"Simplified map, not to scale. Data: open-notify.org\""}
+          bindings:
+            text: >-
+              (live.source ?? "") == "preview-mock" ? "PREVIEW MOCK data.
+              Simplified map, not to scale." : "Simplified map, not to scale.
+              Data: open-notify.org"
           visible_when: "(live.status ?? \"idle\") == \"ok\""
       layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
       style: {background: "surface", radius: 14}
@@ -204,7 +229,12 @@ variants:
                       text: "Loading ISS data..."
                       layout: {height: "auto", min_height: 34, shrink: 0}
                       style: {background: "transparent", foreground: "foreground", text_role: "section"}
-                      bindings: {text: "(live.status ?? \"idle\") == \"ok\" ? \"International Space Station\" : (live.status ?? \"idle\") == \"error\" ? \"Could not load ISS data\" : (settings.live.enabled ?? true) == false ? \"Live data is off\" : \"Loading ISS data...\""}
+                      bindings:
+                        text: >-
+                          (live.status ?? "idle") == "ok" ? "International Space
+                          Station" : (live.status ?? "idle") == "error" ? "Could
+                          not load ISS data" : (settings.live.enabled ?? true)
+                          == false ? "Live data is off" : "Loading ISS data..."
                     - {kind: "text", id: "iss_latitude", text: "Latitude: -", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Latitude: \", fmt(live.iss_lat ?? 0, 2), \"°\")"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
                     - {kind: "text", id: "iss_longitude", text: "Longitude: -", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Longitude: \", fmt(live.iss_lon ?? 0, 2), \"°\")"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
                     - {kind: "text", id: "iss_people", text: "People in space: -", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"People in space: \", fmt(live.people_in_space ?? 0, 0))"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
@@ -214,13 +244,30 @@ variants:
                       text: "Position time: -"
                       layout: {height: "auto", min_height: 26, shrink: 0}
                       style: {background: "transparent", foreground: "muted", text_role: "body"}
-                      bindings: {text: "concat(\"Position time: \", fmt(mod(floor((live.iss_time ?? 0) / 3600), 24), 0), \":\", mod(floor((live.iss_time ?? 0) / 60), 60) < 10 ? \"0\" : \"\", fmt(mod(floor((live.iss_time ?? 0) / 60), 60), 0), \" UTC\")"}
+                      bindings:
+                        text: >-
+                          concat("Position time: ", fmt(mod(floor((live.iss_time
+                          ?? 0) / 3600), 24), 0), ":", mod(floor((live.iss_time
+                          ?? 0) / 60), 60) < 10 ? "0" : "",
+                          fmt(mod(floor((live.iss_time ?? 0) / 60), 60), 0), "
+                          UTC")
                       visible_when: "(live.status ?? \"idle\") == \"ok\""
                     -
                       kind: "canvas"
                       id: "iss_age"
                       layout: {width: {percent: 100}, height: 28, shrink: 0}
-                      draw: [{kind: "text", x: "=0", y: "=h / 2", baseline: "middle", text_role: "body", fill: "='muted'", text: "=concat(\"Updated \", fmt(floor(((time.ms ?? 0) - (live.updated_ms ?? 0)) / 1000), 0), \" s ago\")", if: "=(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)"}]
+                      draw:
+                        -
+                          kind: "text"
+                          x: "=0"
+                          y: "=h / 2"
+                          baseline: "middle"
+                          text_role: "body"
+                          fill: "='muted'"
+                          text: >-
+                            =concat("Updated ", fmt(floor(((time.ms ?? 0) -
+                            (live.updated_ms ?? 0)) / 1000), 0), " s ago")
+                          if: "=(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)"
                       style: {background: "transparent"}
                       a11y: {label: "Seconds since the last update"}
                       visible_when: "(live.status ?? \"idle\") == \"ok\""
@@ -262,7 +309,11 @@ variants:
                   text: "Simplified map, not to scale. Data: open-notify.org"
                   layout: {height: "auto", min_height: 26, shrink: 0}
                   style: {background: "transparent", foreground: "muted", text_role: "body"}
-                  bindings: {text: "(live.source ?? \"\") == \"preview-mock\" ? \"PREVIEW MOCK data. Simplified map, not to scale.\" : \"Simplified map, not to scale. Data: open-notify.org\""}
+                  bindings:
+                    text: >-
+                      (live.source ?? "") == "preview-mock" ? "PREVIEW MOCK
+                      data. Simplified map, not to scale." : "Simplified map,
+                      not to scale. Data: open-notify.org"
                   visible_when: "(live.status ?? \"idle\") == \"ok\""
               layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
               style: {background: "surface", radius: 14}
@@ -339,7 +390,12 @@ variants:
                   text: "Loading ISS data..."
                   layout: {height: "auto", min_height: 22, shrink: 0}
                   style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}
-                  bindings: {text: "(live.status ?? \"idle\") == \"ok\" ? \"International Space Station\" : (live.status ?? \"idle\") == \"error\" ? \"Could not load ISS data\" : (settings.live.enabled ?? true) == false ? \"Live data is off\" : \"Loading ISS data...\""}
+                  bindings:
+                    text: >-
+                      (live.status ?? "idle") == "ok" ? "International Space
+                      Station" : (live.status ?? "idle") == "error" ? "Could not
+                      load ISS data" : (settings.live.enabled ?? true) == false
+                      ? "Live data is off" : "Loading ISS data..."
                 - {kind: "text", id: "iss_latitude", text: "Latitude: -", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"Latitude: \", fmt(live.iss_lat ?? 0, 2), \"°\")"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
                 - {kind: "text", id: "iss_longitude", text: "Longitude: -", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"Longitude: \", fmt(live.iss_lon ?? 0, 2), \"°\")"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
                 - {kind: "text", id: "iss_people", text: "People in space: -", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"People in space: \", fmt(live.people_in_space ?? 0, 0))"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
@@ -349,13 +405,29 @@ variants:
                   text: "Position time: -"
                   layout: {height: "auto", min_height: 16, shrink: 0}
                   style: {background: "transparent", foreground: "muted", text_role: "caption"}
-                  bindings: {text: "concat(\"Position time: \", fmt(mod(floor((live.iss_time ?? 0) / 3600), 24), 0), \":\", mod(floor((live.iss_time ?? 0) / 60), 60) < 10 ? \"0\" : \"\", fmt(mod(floor((live.iss_time ?? 0) / 60), 60), 0), \" UTC\")"}
+                  bindings:
+                    text: >-
+                      concat("Position time: ", fmt(mod(floor((live.iss_time ??
+                      0) / 3600), 24), 0), ":", mod(floor((live.iss_time ?? 0) /
+                      60), 60) < 10 ? "0" : "", fmt(mod(floor((live.iss_time ??
+                      0) / 60), 60), 0), " UTC")
                   visible_when: "(live.status ?? \"idle\") == \"ok\""
                 -
                   kind: "canvas"
                   id: "iss_age"
                   layout: {width: {percent: 100}, height: 18, shrink: 0}
-                  draw: [{kind: "text", x: "=0", y: "=h / 2", baseline: "middle", text_role: "caption", fill: "='muted'", text: "=concat(\"Updated \", fmt(floor(((time.ms ?? 0) - (live.updated_ms ?? 0)) / 1000), 0), \" s ago\")", if: "=(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)"}]
+                  draw:
+                    -
+                      kind: "text"
+                      x: "=0"
+                      y: "=h / 2"
+                      baseline: "middle"
+                      text_role: "caption"
+                      fill: "='muted'"
+                      text: >-
+                        =concat("Updated ", fmt(floor(((time.ms ?? 0) -
+                        (live.updated_ms ?? 0)) / 1000), 0), " s ago")
+                      if: "=(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)"
                   style: {background: "transparent"}
                   a11y: {label: "Seconds since the last update"}
                   visible_when: "(live.status ?? \"idle\") == \"ok\""
@@ -397,7 +469,11 @@ variants:
               text: "Simplified map, not to scale. Data: open-notify.org"
               layout: {height: "auto", min_height: 16, shrink: 0}
               style: {background: "transparent", foreground: "muted", text_role: "caption"}
-              bindings: {text: "(live.source ?? \"\") == \"preview-mock\" ? \"PREVIEW MOCK data. Simplified map, not to scale.\" : \"Simplified map, not to scale. Data: open-notify.org\""}
+              bindings:
+                text: >-
+                  (live.source ?? "") == "preview-mock" ? "PREVIEW MOCK data.
+                  Simplified map, not to scale." : "Simplified map, not to
+                  scale. Data: open-notify.org"
               visible_when: "(live.status ?? \"idle\") == \"ok\""
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -477,7 +553,12 @@ variants:
                   text: "Loading ISS data..."
                   layout: {height: "auto", min_height: 22, shrink: 0}
                   style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}
-                  bindings: {text: "(live.status ?? \"idle\") == \"ok\" ? \"International Space Station\" : (live.status ?? \"idle\") == \"error\" ? \"Could not load ISS data\" : (settings.live.enabled ?? true) == false ? \"Live data is off\" : \"Loading ISS data...\""}
+                  bindings:
+                    text: >-
+                      (live.status ?? "idle") == "ok" ? "International Space
+                      Station" : (live.status ?? "idle") == "error" ? "Could not
+                      load ISS data" : (settings.live.enabled ?? true) == false
+                      ? "Live data is off" : "Loading ISS data..."
                 - {kind: "text", id: "iss_latitude", text: "Latitude: -", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"Latitude: \", fmt(live.iss_lat ?? 0, 2), \"°\")"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
                 - {kind: "text", id: "iss_longitude", text: "Longitude: -", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"Longitude: \", fmt(live.iss_lon ?? 0, 2), \"°\")"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
                 - {kind: "text", id: "iss_people", text: "People in space: -", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"People in space: \", fmt(live.people_in_space ?? 0, 0))"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
@@ -487,13 +568,29 @@ variants:
                   text: "Position time: -"
                   layout: {height: "auto", min_height: 16, shrink: 0}
                   style: {background: "transparent", foreground: "muted", text_role: "caption"}
-                  bindings: {text: "concat(\"Position time: \", fmt(mod(floor((live.iss_time ?? 0) / 3600), 24), 0), \":\", mod(floor((live.iss_time ?? 0) / 60), 60) < 10 ? \"0\" : \"\", fmt(mod(floor((live.iss_time ?? 0) / 60), 60), 0), \" UTC\")"}
+                  bindings:
+                    text: >-
+                      concat("Position time: ", fmt(mod(floor((live.iss_time ??
+                      0) / 3600), 24), 0), ":", mod(floor((live.iss_time ?? 0) /
+                      60), 60) < 10 ? "0" : "", fmt(mod(floor((live.iss_time ??
+                      0) / 60), 60), 0), " UTC")
                   visible_when: "(live.status ?? \"idle\") == \"ok\""
                 -
                   kind: "canvas"
                   id: "iss_age"
                   layout: {width: {percent: 100}, height: 18, shrink: 0}
-                  draw: [{kind: "text", x: "=0", y: "=h / 2", baseline: "middle", text_role: "caption", fill: "='muted'", text: "=concat(\"Updated \", fmt(floor(((time.ms ?? 0) - (live.updated_ms ?? 0)) / 1000), 0), \" s ago\")", if: "=(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)"}]
+                  draw:
+                    -
+                      kind: "text"
+                      x: "=0"
+                      y: "=h / 2"
+                      baseline: "middle"
+                      text_role: "caption"
+                      fill: "='muted'"
+                      text: >-
+                        =concat("Updated ", fmt(floor(((time.ms ?? 0) -
+                        (live.updated_ms ?? 0)) / 1000), 0), " s ago")
+                      if: "=(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)"
                   style: {background: "transparent"}
                   a11y: {label: "Seconds since the last update"}
                   visible_when: "(live.status ?? \"idle\") == \"ok\""
@@ -535,7 +632,11 @@ variants:
               text: "Simplified map, not to scale. Data: open-notify.org"
               layout: {height: "auto", min_height: 16, shrink: 0}
               style: {background: "transparent", foreground: "muted", text_role: "caption"}
-              bindings: {text: "(live.source ?? \"\") == \"preview-mock\" ? \"PREVIEW MOCK data. Simplified map, not to scale.\" : \"Simplified map, not to scale. Data: open-notify.org\""}
+              bindings:
+                text: >-
+                  (live.source ?? "") == "preview-mock" ? "PREVIEW MOCK data.
+                  Simplified map, not to scale." : "Simplified map, not to
+                  scale. Data: open-notify.org"
               visible_when: "(live.status ?? \"idle\") == \"ok\""
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -613,7 +714,12 @@ variants:
                   text: "Loading ISS data..."
                   layout: {height: "auto", min_height: 16, shrink: 0}
                   style: {background: "transparent", foreground: "foreground", text_role: "label"}
-                  bindings: {text: "(live.status ?? \"idle\") == \"ok\" ? \"International Space Station\" : (live.status ?? \"idle\") == \"error\" ? \"Could not load ISS data\" : (settings.live.enabled ?? true) == false ? \"Live data is off\" : \"Loading ISS data...\""}
+                  bindings:
+                    text: >-
+                      (live.status ?? "idle") == "ok" ? "International Space
+                      Station" : (live.status ?? "idle") == "error" ? "Could not
+                      load ISS data" : (settings.live.enabled ?? true) == false
+                      ? "Live data is off" : "Loading ISS data..."
                 - {kind: "text", id: "iss_latitude", text: "Latitude: -", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "concat(\"Latitude: \", fmt(live.iss_lat ?? 0, 2), \"°\")"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
                 - {kind: "text", id: "iss_longitude", text: "Longitude: -", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "concat(\"Longitude: \", fmt(live.iss_lon ?? 0, 2), \"°\")"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
                 - {kind: "text", id: "iss_people", text: "People in space: -", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "concat(\"People in space: \", fmt(live.people_in_space ?? 0, 0))"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
@@ -623,13 +729,29 @@ variants:
                   text: "Position time: -"
                   layout: {height: "auto", min_height: 14, shrink: 0}
                   style: {background: "transparent", foreground: "muted", text_role: "micro"}
-                  bindings: {text: "concat(\"Position time: \", fmt(mod(floor((live.iss_time ?? 0) / 3600), 24), 0), \":\", mod(floor((live.iss_time ?? 0) / 60), 60) < 10 ? \"0\" : \"\", fmt(mod(floor((live.iss_time ?? 0) / 60), 60), 0), \" UTC\")"}
+                  bindings:
+                    text: >-
+                      concat("Position time: ", fmt(mod(floor((live.iss_time ??
+                      0) / 3600), 24), 0), ":", mod(floor((live.iss_time ?? 0) /
+                      60), 60) < 10 ? "0" : "", fmt(mod(floor((live.iss_time ??
+                      0) / 60), 60), 0), " UTC")
                   visible_when: "(live.status ?? \"idle\") == \"ok\""
                 -
                   kind: "canvas"
                   id: "iss_age"
                   layout: {width: {percent: 100}, height: 16, shrink: 0}
-                  draw: [{kind: "text", x: "=0", y: "=h / 2", baseline: "middle", text_role: "micro", fill: "='muted'", text: "=concat(\"Updated \", fmt(floor(((time.ms ?? 0) - (live.updated_ms ?? 0)) / 1000), 0), \" s ago\")", if: "=(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)"}]
+                  draw:
+                    -
+                      kind: "text"
+                      x: "=0"
+                      y: "=h / 2"
+                      baseline: "middle"
+                      text_role: "micro"
+                      fill: "='muted'"
+                      text: >-
+                        =concat("Updated ", fmt(floor(((time.ms ?? 0) -
+                        (live.updated_ms ?? 0)) / 1000), 0), " s ago")
+                      if: "=(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)"
                   style: {background: "transparent"}
                   a11y: {label: "Seconds since the last update"}
                   visible_when: "(live.status ?? \"idle\") == \"ok\""
@@ -671,7 +793,11 @@ variants:
               text: "Simplified map, not to scale. Data: open-notify.org"
               layout: {height: "auto", min_height: 14, shrink: 0}
               style: {background: "transparent", foreground: "muted", text_role: "micro"}
-              bindings: {text: "(live.source ?? \"\") == \"preview-mock\" ? \"PREVIEW MOCK data. Simplified map, not to scale.\" : \"Simplified map, not to scale. Data: open-notify.org\""}
+              bindings:
+                text: >-
+                  (live.source ?? "") == "preview-mock" ? "PREVIEW MOCK data.
+                  Simplified map, not to scale." : "Simplified map, not to
+                  scale. Data: open-notify.org"
               visible_when: "(live.status ?? \"idle\") == \"ok\""
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}

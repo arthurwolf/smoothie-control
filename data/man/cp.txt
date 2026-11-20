@@ -1,0 +1,38 @@
+NAME
+    cp - copy a file or folder tree
+
+SYNOPSIS
+    cp [-r] SOURCE DEST
+    fs cp SOURCE DEST OFFSET LENGTH    (machine form)
+
+DESCRIPTION
+    Copies SOURCE to DEST. If DEST is an existing folder the copy goes
+    inside it under the same name. A folder needs -r. A copy of a
+    folder into itself, or of a file onto itself, is refused. One
+    command may copy at most 1 MiB in at most 200 files; for more, use
+    the Files tab.
+
+OPTIONS
+    -r, -R
+        Copy folders recursively.
+
+EXAMPLES
+    cp /config.yaml /data/config.bak
+    cp -r /interfaces/cnc /data/cnc-copy
+
+OUTPUT FORMAT
+    Silent on success. Machine form copies one slice per request:
+    fs cp /a.bin /b.bin 0 32768
+    OK copied=32768 size=70000
+    OFFSET 0 creates or truncates DEST; a later OFFSET continues it.
+    LENGTH is at most 65536. Repeat with OFFSET += copied until the
+    offset reaches size. Errors: ERR syntax, ERR same_file, ERR missing,
+    ERR not_a_file, "ERR open errno=N", "ERR copy errno=N".
+
+NOTES
+    Human mode uses slices of 32768 bytes, each one sub-command, so the
+    36 sub-command cap per request applies; rerun a stopped copy.
+    Paths are absolute and without spaces.
+
+SEE ALSO
+    mv, rm, mkdir, crc, intro

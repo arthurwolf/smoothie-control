@@ -1,6 +1,9 @@
 import {expect,it} from 'bun:test';
 import {DEFAULT_LIMITS} from '@smoothie-control/contracts';
-import {decode_interface_metadata,valid_interface_settings} from '../content/interface_decoder';
+import {decode_interface_metadata,decode_screen_value,valid_interface_settings as valid_decoded} from '../index.ts';
+import type {JsonValue} from '@smoothie-control/contracts';
+/** The engine checks screens it decoded itself; a screen the engine rejects is not a valid Settings screen either. */
+const valid_interface_settings=(screen:unknown):boolean=>{const decoded=decode_screen_value(screen as JsonValue,DEFAULT_LIMITS);return decoded.ok&&valid_decoded(decoded.value);};
 const bytes=(value:unknown)=>new TextEncoder().encode(JSON.stringify(value));
 const valid={schema_version:'0.1' as const,id:'custom-panel',title:'Workshop panel',description:'A custom interface installed on SD.'};
 it('should decode metadata independently from executable package manifests',()=>{expect(decode_interface_metadata(bytes(valid),'custom-panel',DEFAULT_LIMITS)).toEqual({ok:true,value:valid});});

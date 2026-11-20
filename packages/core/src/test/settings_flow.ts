@@ -33,7 +33,7 @@ export function run_settings_flow(input:string):Result<JsonValue> {
   }
   return projected;
  };
- const started = send({kind:"start",package_revision:"flow-revision",entry_screen:"flow.yaml"});
+ const started = send({kind:"start",interface_id:"flow-revision",entry_screen:"flow.yaml"});
  if (!started.ok) return started;
  const read = started.value.find(effect => effect.kind === "read_content");
  if (!read || read.kind !== "read_content") return fail("Expected content read");

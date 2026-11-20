@@ -1,0 +1,29 @@
+NAME
+    rmdir - remove empty folders
+
+SYNOPSIS
+    rmdir DIR...
+    fs rmdir DIR    (machine form)
+
+DESCRIPTION
+    Removes each DIR if it is empty. A folder with content gives an
+    error; use rm -r for that. The root / is refused.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    rmdir /data/empty
+    rmdir /a /b
+
+OUTPUT FORMAT
+    Silent on success. Machine: "OK", "ERR missing", "ERR syntax" or
+    "ERR remove errno=N" (errno 39 means the folder is not empty).
+
+NOTES
+    Error: "rmdir: missing operand" or "rmdir: cannot rmdir 'X': ...".
+    Paths are absolute and without spaces. Each folder costs one
+    sub-command of the 36 allowed per request.
+
+SEE ALSO
+    mkdir, rm, ls, intro

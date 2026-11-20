@@ -1,41 +1,40 @@
 import { describe, expect, it } from 'bun:test';
-import type { ActivationPlan } from '@smoothie-control/contracts';
 import { AssetCache } from '../render/asset_cache';
 import { AudioService } from '../platform/audio_service';
-import { PackageRepository } from '../content/package_repository';
+import { ContentFiles } from '../content/content_files';
 import { BrowserDatabase } from '../storage/browser_database';
 import { DEFAULT_PACKAGE_LIMITS } from '../content/source';
 
-async function image_repository(width: number, height: number): Promise<PackageRepository> {
- const repository = new PackageRepository(new BrowserDatabase(`unused-ephemeral-${crypto.randomUUID()}`, () => undefined), DEFAULT_PACKAGE_LIMITS, crypto); repository.use_ephemeral();
+/** Explicit temporary content storage holding one synthetic PNG header of the given dimensions. */
+async function image_repository(width: number, height: number): Promise<ContentFiles> {
+ const repository = new ContentFiles(new BrowserDatabase(`unused-ephemeral-${crypto.randomUUID()}`, () => undefined), DEFAULT_PACKAGE_LIMITS); repository.use_ephemeral();
  const bytes = new Uint8Array(24); const view = new DataView(bytes.buffer); view.setUint32(0, 0x89504e47); view.setUint32(16, width); view.setUint32(20, height);
- await repository.stage('test-image', new Uint8Array()); const stored = await repository.store_file('test-image', 'test.png', bytes); if (!stored.ok) throw new Error(stored.error.code);
- const plan: ActivationPlan = { revision: 'test-image', package_id: 'synthetic-asset-test', package_version: '1.0.0', manifest_digest: await repository.digest(new Uint8Array()), files: [{ path: 'test.png', byte_length: bytes.length, sha256: stored.value.sha256, media_type: 'image/png' }] };
- await repository.mark_ephemeral(plan); return repository;
+ const stored = await repository.replace_interface('browser:test-image', [{ path: 'test.png', bytes }]); if (!stored.ok) throw new Error(stored.error.code);
+ return repository;
 }
 describe('image and audio resource budgets', () => {
  it('should refuse a compressed pixel bomb before entering the native decoder', async () => {
   const repository = await image_repository(10000, 10000); let decodes = 0;
   const cache = new AssetCache(repository, async () => { decodes++; throw new Error('Unexpected decode'); }, { createObjectURL: () => 'blob:test', revokeObjectURL() {} }, 1024, () => undefined);
-  const acquired = await cache.acquire({ package_revision: 'test-image', path: 'test.png' });
-  expect(acquired.ok).toBe(false); expect(decodes).toBe(0); expect(repository.is_pinned('test-image')).toBe(false); cache.dispose(); repository.dispose();
+  const acquired = await cache.acquire({ interface_id: 'browser:test-image', path: 'test.png' });
+  expect(acquired.ok).toBe(false); expect(decodes).toBe(0); cache.dispose(); repository.dispose();
  });
- it('should share decodes and release bitmap, URL and revision pin exactly once', async () => {
+ it('should share decodes and release bitmap and URL exactly once', async () => {
   const repository = await image_repository(2, 2); let decodes = 0; let closed = 0; const revoked: string[] = [];
   const bitmap = { width: 2, height: 2, close() { closed++; } } as ImageBitmap;
   const cache = new AssetCache(repository, async () => { decodes++; return bitmap; }, { createObjectURL: () => 'blob:test', revokeObjectURL: url => { revoked.push(url); } }, 1024, () => undefined);
-  const reference = { package_revision: 'test-image', path: 'test.png' }; const [first, second] = await Promise.all([cache.acquire(reference), cache.acquire(reference)]);
-  expect(first.ok && second.ok).toBe(true); expect(decodes).toBe(1); expect(repository.is_pinned('test-image')).toBe(true);
+  const reference = { interface_id: 'browser:test-image', path: 'test.png' }; const [first, second] = await Promise.all([cache.acquire(reference), cache.acquire(reference)]);
+  expect(first.ok && second.ok).toBe(true); expect(decodes).toBe(1);
   if (first.ok) { first.value.release(); first.value.release(); } if (second.ok) second.value.release();
-  cache.dispose(); cache.dispose(); expect(closed).toBe(1); expect(revoked).toEqual(['blob:test']); expect(repository.is_pinned('test-image')).toBe(false); repository.dispose();
+  cache.dispose(); cache.dispose(); expect(closed).toBe(1); expect(revoked).toEqual(['blob:test']); repository.dispose();
  });
  it('should close a late decoded bitmap without creating a URL after disposal', async () => {
   const repository = await image_repository(2, 2); let finish: ((bitmap: ImageBitmap) => void) | undefined; let started: (() => void) | undefined;
   const ready = new Promise<void>(resolve => { started = resolve; }); let closed = 0; let urls = 0;
   const cache = new AssetCache(repository, async () => { started!(); return await new Promise<ImageBitmap>(resolve => { finish = resolve; }); }, { createObjectURL: () => { urls++; return 'blob:late'; }, revokeObjectURL() {} }, 1024, () => undefined);
-  const pending = cache.acquire({ package_revision: 'test-image', path: 'test.png' }); await ready; cache.dispose();
+  const pending = cache.acquire({ interface_id: 'browser:test-image', path: 'test.png' }); await ready; cache.dispose();
   finish!({ width: 2, height: 2, close() { closed++; } } as ImageBitmap);
-  expect((await pending).ok).toBe(false); expect(closed).toBe(1); expect(urls).toBe(0); expect(repository.is_pinned('test-image')).toBe(false); repository.dispose();
+  expect((await pending).ok).toBe(false); expect(closed).toBe(1); expect(urls).toBe(0); repository.dispose();
  });
  it('should remain silent without permission and refuse playback after disposal', async () => {
   const repository = await image_repository(2, 2); let contexts = 0;

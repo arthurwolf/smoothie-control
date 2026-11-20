@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import type { ButtonTransition, RecognizedPress } from '@smoothie-control/contracts';
 import { readFileSync } from 'node:fs';
-import { PressRecognizer, default_gesture_bindings, validate_gesture_configuration } from '../input/press_recognizer';
+import { PressRecognizer, default_gesture_bindings, validate_gesture_configuration } from '../index.ts';
 
 describe('shared browser/native gesture corpus',()=>{
  const corpus=readFileSync(new URL('../../../../contracts/fixtures/button-gestures-v1.jsonl',import.meta.url),'utf8').trim().split('\n');
@@ -110,11 +110,11 @@ describe('gesture configuration',()=>{
  });
  it('provides the exact two-button defaults and dedicated-back defaults',()=>{
   const two=default_gesture_bindings(false); const back=default_gesture_bindings(true);
-  expect(two.enter.long).toEqual({kind:'context_menu'}); expect(two.enter.double).toEqual({kind:'history_back'});
+  expect(two.enter?.long).toEqual({kind:'context_menu'}); expect(two.enter?.double).toEqual({kind:'history_back'});
   expect(two.next?.long).toEqual({kind:'home'}); expect(two.next?.double).toEqual({kind:'parent',levels:1});
-  expect(back.enter.double).toEqual({kind:'previous_screen'}); expect(back.back?.long).toEqual({kind:'home'});
+  expect(back.enter?.double).toEqual({kind:'previous_screen'}); expect(back.back?.long).toEqual({kind:'home'});
   expect(back.back?.double).toEqual({kind:'parent',levels:1});
-  for(const bindings of [two,back]) {expect(bindings.enter.triple).toEqual({kind:'gesture_help'}); expect((bindings.next??bindings.back)?.triple).toEqual({kind:'gesture_help'});}
+  for(const bindings of [two,back]) {expect(bindings.enter?.triple).toEqual({kind:'gesture_help'}); expect((bindings.next??bindings.back)?.triple).toEqual({kind:'gesture_help'});}
  });
  it('validates timing, action parameters, roles, versions and preserves no-action',()=>{
   const base={version:1,long_ms:650,gap_ms:300,bindings:default_gesture_bindings(false)};

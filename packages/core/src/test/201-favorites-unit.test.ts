@@ -1,5 +1,5 @@
 import {expect,it} from 'bun:test';
-import {validate_favorite_configuration} from '../input/favorites';
+import {validate_favorite_configuration} from '../index.ts';
 import {COMPONENT_REGISTRY} from '@smoothie-control/contracts';
 import {Driver,frame,screen} from './runtime_helpers';
 it('accepts bounded stable favorites and rejects ambiguous identifiers, unsafe paths and executable payloads',()=>{

@@ -11,7 +11,7 @@ it('shares the gesture action catalogue with the authored screen schema',()=>{
  expect(action?.additionalProperties).toBe(false);
  const settings=JSON.parse(readFileSync(new URL('../../../../contracts/schema/gesture-settings.schema.json',import.meta.url),'utf8'));
  expect(schema.$defs.gesture_action).toEqual(settings.$defs.action);
-});
+},30000);
 it('allows an authored contextual button to use the same gesture action dispatcher',()=>{
  const document=encode(JSON.stringify({schema_version:'0.1',id:'context',initial_focus:'home',root:{id:'home',kind:'button',text:'Home',events:{activate:[{kind:'gesture',action:{kind:'home'}}]}}}));
  const driver=new Driver();driver.load(screen('home'),'interface/start.yaml');

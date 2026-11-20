@@ -1,5 +1,5 @@
 import {expect,it} from 'bun:test';
-import {GestureTester} from '../input/gesture_tester';
+import {GestureTester} from '../index.ts';
 import type {GestureConfiguration} from '@smoothie-control/contracts';
 const configuration:GestureConfiguration={version:1,long_ms:650,gap_ms:300,bindings:{enter:{double:{kind:'run_macro',macro_id:'dangerous'},triple:{kind:'gesture_help'}}}};
 it('previews the recognized binding as data without any executable callback',()=>{

@@ -1,0 +1,67 @@
+NAME
+    ls - list files and folders on the SD card
+
+SYNOPSIS
+    ls [-1alhSrtdFR] [--color] [PATH...]
+    fs ls PATH [START [BUDGET]]    (machine form)
+
+DESCRIPTION
+    Lists PATH (default /). "fs ls" is the same as "ls", and "dir" is an
+    alias. A file operand is listed as itself. Several operands print
+    one block each, with a header "PATH:". Names are sorted without
+    regard to case. Entries whose name starts with . are hidden unless
+    -a or -A is given. Short listings are laid out in columns for an
+    80 column screen.
+
+OPTIONS
+    -1
+        One name per line.
+    -a, -A
+        Show names starting with a dot.
+    -l
+        Long format: a "total" line in 1 KiB blocks, then
+        "drwxr-xr-x SIZE DATE NAME". Mode is fixed, there is no owner.
+    -h
+        With -l, sizes like 4.2K or 13M.
+    -S
+        Sort by size, largest first.
+    -t
+        Sort by modification time, newest first.
+    -r
+        Reverse the order.
+    -d
+        List a folder itself rather than its contents.
+    -F
+        Append / to folder names.
+    -R
+        Recurse into sub-folders, with a header for each. At most 400
+        folders are shown, then "ls: output truncated".
+    --color
+        Colour names with ANSI codes: folders blue, images magenta,
+        yaml and json cyan, archives and bins red.
+
+EXAMPLES
+    ls
+    ls -lh /interfaces
+    ls -1aS /data /fw
+    ls -R /interfaces/cnc
+
+OUTPUT FORMAT
+    Human, with -l (dates are UTC; a file with no date shows blanks):
+    total 2
+    drwxr-xr-x    0 Nov 20 10:41 cnc
+    -rwxr-xr-x 1190 Nov 20 10:41 package.yaml
+    Machine form, one reply per page of entries:
+    OK total=2 cnc:d:0:1763635260;package.yaml:f:1190:1763635260;
+    Fields per entry are NAME:d|f:SIZE:MTIME. When the reply is full it
+    carries next=N; ask again with START=N. BUDGET (100 to 3600) sets
+    the reply size. Entries that cannot be read show as NAME:?:0:0.
+
+NOTES
+    Errors: "ls: cannot access 'X': No such file or directory". A
+    machine error is "ERR missing" or "ERR syntax". Each folder costs
+    several sub-commands of the 36 per request. Paths are absolute and
+    without spaces.
+
+SEE ALSO
+    stat, cat, df, intro

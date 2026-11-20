@@ -5,7 +5,7 @@ import type { FavoriteConfiguration,GestureAction,GestureConfiguration } from '@
 import type { ComponentRegistry, InterfaceMetadata, ControlScheme, CoreEffect, InputEvent, JsonValue, Limits, MachineIntent, MachineProfile, MachineSnapshot, PluginConfig, RequestKey, Result, RuntimeSnapshot, ScError, ThemeTokens, TransportLimits, Viewport } from '@smoothie-control/contracts';
 import type { BrowserEngineOptions } from '@smoothie-control/plugins';
 import type { PackageSource, PackageReadLimits } from '../content/source';
-import type { PackageRepository } from '../content/package_repository';
+import type { ContentFiles } from '../content/content_files';
 import type { BrowserDatabase, DiagnosticRecord } from '../storage/browser_database';
 import type { BrowserSettings } from '../storage/settings_repository';
 import type { BrowserTransportEnvironment } from '../transport/types';
@@ -17,14 +17,15 @@ export interface BrowserApplicationConfig {
  readonly interface_catalogue?:readonly InterfaceMetadata[];
  readonly interface_source?:(family:string)=>Promise<Result<PackageSource>>;
  readonly window:Window;readonly document:Document;readonly now_ms:()=>number;readonly crypto:Crypto;readonly environment:BrowserTransportEnvironment;
- readonly database:BrowserDatabase;readonly repository:PackageRepository;readonly limits:Limits;readonly package_limits:PackageReadLimits;readonly transport_limits:TransportLimits;
+ readonly database:BrowserDatabase;readonly content_files:ContentFiles;readonly limits:Limits;readonly package_limits:PackageReadLimits;readonly transport_limits:TransportLimits;
  readonly plugin_config:PluginConfig;readonly plugin_worker_url:URL;readonly worker_factory?:BrowserEngineOptions['worker_factory'];
  readonly themes?:Readonly<Record<string,ThemeTokens>>;readonly create_resize_observer:(callback:()=>void)=>Pick<ResizeObserver,'observe'|'disconnect'>;readonly initial_theme:ThemeTokens;readonly viewport:Viewport;readonly capabilities:CapabilityInventory;readonly create_audio_context:()=>AudioContext;
  readonly decode_image:(blob:Blob)=>Promise<ImageBitmap>;readonly object_urls:Pick<typeof URL,'createObjectURL'|'revokeObjectURL'>;
 }
-export type PackageSelection={readonly kind:'source';readonly source:PackageSource}|{readonly kind:'stored';readonly revision:string};
+/** Import an interface from a source (optionally under an explicit id such as `sd:cnc`), or reopen one already stored. */
+export type PackageSelection={readonly kind:'source';readonly source:PackageSource;readonly interface_id?:string}|{readonly kind:'stored';readonly interface_id:string};
 export interface ConnectionSelection {readonly profile:MachineProfile;readonly allowed_intents:readonly MachineIntent['kind'][];}
-export interface HostSnapshot {readonly favorites?:FavoriteConfiguration;readonly gesture_preferences?:Readonly<Partial<Record<ControlScheme,GestureConfiguration>>>;/** PREVIEW-ONLY simulated settings, network and live data; absent before the host services start. */readonly host_preview?:HostPreviewState;readonly machine_preview:MachinePreview;readonly phase:'idle'|'importing'|'ready'|'failed'|'disposing'|'disposed';readonly storage_mode:'persistent'|'ephemeral';readonly runtime:RuntimeSnapshot;readonly machine?:MachineSnapshot;readonly pending_revision?:string;readonly previous_revision?:string;readonly selected_revision?:string;readonly selected_package_id?:string;readonly error?:ScError;readonly diagnostics:readonly DiagnosticRecord[];readonly capabilities:CapabilityInventory;readonly settings:BrowserSettings;readonly saving:boolean;readonly prior_outcome_unknown:boolean;}
+export interface HostSnapshot {readonly favorites?:FavoriteConfiguration;readonly gesture_preferences?:Readonly<Partial<Record<ControlScheme,GestureConfiguration>>>;/** PREVIEW-ONLY simulated settings, network and live data; absent before the host services start. */readonly host_preview?:HostPreviewState;readonly machine_preview:MachinePreview;readonly phase:'idle'|'importing'|'ready'|'failed'|'disposing'|'disposed';readonly storage_mode:'persistent'|'ephemeral';readonly runtime:RuntimeSnapshot;readonly machine?:MachineSnapshot;/** Interface id (`sd:cnc`, `builtin:universal`, `browser:<package>`) of the committed selection. */readonly selected_interface_id?:string;readonly selected_package_id?:string;/** Interface remembered in settings and present in content storage, offered for explicit reopening when nothing is selected. */readonly stored_interface_id?:string;/** Increases whenever the selected interface's stored files change (re-import or screen edit); watchers reload derived views. */readonly content_generation:number;readonly error?:ScError;readonly diagnostics:readonly DiagnosticRecord[];readonly capabilities:CapabilityInventory;readonly settings:BrowserSettings;readonly saving:boolean;readonly prior_outcome_unknown:boolean;}
 export interface BrowserApplication {
  /** Replace the available installations after an explicit SD directory grant; selection still uses transactional admission. */
  set_interface_catalogue(entries:readonly InterfaceMetadata[],resolve:(id:string)=>Promise<Result<PackageSource>>):Result<void>;
@@ -48,9 +49,9 @@ export interface BrowserApplication {
  /** Select the simulated control scheme (key hints). Remembered and re-sent after each viewport mount and package activation. */
  set_controls(scheme:ControlScheme):Result<void>;
  get_interface_graph():Promise<Result<InterfaceGraph>>;
- /** Read exact admitted YAML bytes for an authored screen in the active package revision. */
- read_interface_screen_yaml(path:string,expected_revision:string):Promise<Result<Uint8Array>>;
- navigate_interface_screen(path:string,expected_revision:string):Result<void>;
+ /** Read the stored YAML bytes of an authored screen of the selected interface. */
+ read_interface_screen_yaml(path:string,expected_interface_id:string):Promise<Result<Uint8Array>>;
+ navigate_interface_screen(path:string,expected_interface_id:string):Result<void>;
  get_host_snapshot():HostSnapshot;subscribe(listener:(snapshot:HostSnapshot)=>void):()=>void;
  update_settings(settings:BrowserSettings,theme?:ThemeTokens):Promise<Result<void>>;unlock_audio():Promise<Result<void>>;recover_storage():Promise<Result<void>>;use_ephemeral_storage():Result<void>;dispose():Promise<Result<void>>;
 }

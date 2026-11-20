@@ -1,8 +1,9 @@
 export { create_browser_application } from './composition/create_browser_application';
 export type { BrowserApplication, BrowserApplicationConfig, HostSnapshot, PackageSelection, ConnectionSelection } from './composition/types';
 export { BrowserDatabase } from './storage/browser_database';
-export { PackageRepository } from './content/package_repository';
-export { ActivationStore } from './content/activation_store';
+export { ContentFiles, type ContentFileWrite } from './content/content_files';
+export { interface_content_path, interface_id_for, parse_interface_id, choose_interface, browser_interface_id, valid_interface_folder, BUILTIN_INTERFACE_ID, type InterfaceRoot } from './content/interface_ids';
+export { media_type_for } from './content/media_types';
 export { file_list_source } from './content/file_list_source';
 export { directory_source } from './content/directory_source';
 export type { DirectoryHandle } from './content/directory_source';
@@ -24,4 +25,4 @@ export { HostPreview, NETWORK_OVERRIDES, SETTINGS_REGISTRY, PREVIEW_NETWORKS } f
 export type { HostPreviewState, HostPreviewPorts, NetworkOverride, LiveSource, SettingRejection } from './composition/host_preview';
 export { MACHINE_PREVIEW_FLAGS, EMPTY_PREVIEW_FLAGS } from './composition/machine_preview';
 export type { MachinePreview, MachinePreviewFlags, MachinePreviewFlag } from './composition/machine_preview';
-export {discover_sd_interfaces,type InterfaceCatalogue,type InstalledInterface} from './content/interface_catalogue';
+export {discover_sd_interfaces,type InterfaceCatalogue,type InstalledInterface,type RejectedInterface} from './content/interface_catalogue';

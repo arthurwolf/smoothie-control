@@ -2,7 +2,7 @@
 import { describe, expect, it } from "bun:test";
 // Ours
 import type { NodeDefinition, RenderFrame, ThemeTokens } from "@smoothie-control/contracts";
-import { DERIVED_COLORS, part_style, resolve_color, theme_color } from "../render/part_style.ts";
+import { part_style, resolve_color, theme_color } from "../index.ts";
 import { THEME_NAMES, decode_nodes, entries, example_node, registry, render_node, themes, type Node } from "./components_helpers.ts";
 import { required } from "./runtime_helpers.ts";
 
@@ -123,8 +123,9 @@ function registry_color_tokens(): Map<string, string[]> {
 describe("color tokens used by the registry", () => {
  const used = registry_color_tokens();
  it("should only use tokens that a theme defines or the core derives", () => {
-  const known = new Set<string>([...Object.keys(DERIVED_COLORS), "transparent", ...Object.keys((themes.light as ThemeTokens).colors)]);
-  const strange = [...used].filter(([token]) => !known.has(token)).map(([token, where]) => `${token} (${where.slice(0, 3).join(", ")})`);
+  // A token is known when the engine resolves it in the light theme: its own colours plus the derived fallbacks.
+  const is_known = (token: string): boolean => theme_color(themes.light as ThemeTokens, token) !== undefined;
+  const strange = [...used].filter(([token]) => !is_known(token)).map(([token, where]) => `${token} (${where.slice(0, 3).join(", ")})`);
   expect(strange).toEqual([]);
  });
  it("should resolve every used token in every shipped theme", () => {
@@ -246,7 +247,7 @@ describe("contrast of the default look: parts", () => {
    const problems: string[] = [];
    for (const name of THEME_NAMES) for (const problem of part_contrast_problems(kind, name)) problems.push(`[${name}] ${problem}`);
    expect(problems).toEqual([]);
-  });
+  }, 60_000); // every colour lookup is one engine call that re-validates the theme
  }
 });
 

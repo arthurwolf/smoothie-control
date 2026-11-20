@@ -3,7 +3,7 @@ import { fields, is_record, type GuestRequest, type Json } from './abi/codec';
 import { failure } from './abi/errors';
 import { scene_preflight, valid_asset_path } from './scene_bridge';
 import type { Budgets } from './limits';
-export interface OperationScope { session_id: number; plugin_id: string; package_revision: string; package_id: string; dialogs: Set<string>; used_dialogs?:Set<string>; scene_revision: number; }
+export interface OperationScope { session_id: number; plugin_id: string; interface_id: string; package_id: string; dialogs: Set<string>; used_dialogs?:Set<string>; scene_revision: number; }
 export interface RoutedOperation { effects: PluginEffect[]; finish?: JsonValue; scene_revision?: number; opened_dialog?: string; closed_dialog?: string; }
 const text_bytes=(value:string):number=>new TextEncoder().encode(value).length;
 /** Validate machine payload as a closed canonical intent, including rejection of claimed authority. */
@@ -75,12 +75,12 @@ export function route_operation(request: GuestRequest, key: RequestKey, scope: O
       if (!allowed(['asset','tone'], []) || (payload.asset === undefined) === (payload.tone === undefined)) return failure('invalid_payload', 'Exactly one sound source');
       if (payload.asset !== undefined && !valid_asset_path(payload.asset)) return failure('invalid_path', 'Invalid sound asset');
       if (payload.tone !== undefined && (!is_record(payload.tone) || !fields(payload.tone,['frequency_hz','duration_ms'],['frequency_hz','duration_ms']) || typeof payload.tone.frequency_hz !== 'number' || payload.tone.frequency_hz < 20 || payload.tone.frequency_hz > 20000 || typeof payload.tone.duration_ms !== 'number' || payload.tone.duration_ms < 1 || payload.tone.duration_ms > 10000)) return failure('invalid_payload', 'Invalid bounded tone');
-      effects.push({ kind: 'sound_request', key, ...(payload.asset ? { asset: { package_revision: scope.package_revision, path: payload.asset as string } as AssetReference } : { tone: payload.tone as unknown as Tone }) }); break;
+      effects.push({ kind: 'sound_request', key, ...(payload.asset ? { asset: { interface_id: scope.interface_id, path: payload.asset as string } as AssetReference } : { tone: payload.tone as unknown as Tone }) }); break;
     }
     case 'asset.read': {
       if (!allowed(['path','offset','length','encoding']) || !valid_asset_path(payload.path) || !Number.isSafeInteger(payload.offset) || (payload.offset as number) < 0 || !Number.isSafeInteger(payload.length) || (payload.length as number) < 1 || (payload.length as number) > limits.asset_bytes || (payload.offset as number)>Number.MAX_SAFE_INTEGER-(payload.length as number) || !['bytes','utf8'].includes(String(payload.encoding))) return failure('invalid_payload', 'Invalid asset slice');
       // Canonical extension carries offset/encoding; the platform must not read an entire asset for a slice.
-      effects.push({ kind: 'read_plugin_asset', key, asset: { package_revision: scope.package_revision, path: payload.path }, max_bytes: payload.length as number, offset: payload.offset as number, encoding: payload.encoding as 'bytes'|'utf8' }); break;
+      effects.push({ kind: 'read_plugin_asset', key, asset: { interface_id: scope.interface_id, path: payload.path }, max_bytes: payload.length as number, offset: payload.offset as number, encoding: payload.encoding as 'bytes'|'utf8' }); break;
     }
     case 'lifecycle.finish': {
       if (!allowed(['result'], [])) return failure('invalid_payload', 'Finish fields');

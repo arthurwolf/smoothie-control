@@ -9,13 +9,13 @@ export function package_url(base: URL, path: string): Result<URL> {
  if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return failure('package_root', 'Package URL escaped its root.', false);
  return success(url);
 }
-/** No directory guessing: the coordinator requests only manifest-listed paths. */
+/** No directory listing over HTTP: only package.yaml is listed; the content store reads other files on demand. */
 export function http_package_source(input: { base: URL; fetch: typeof fetch; origin: string; max_ms: number }): Result<PackageSource> {
  if (!['http:', 'https:'].includes(input.base.protocol) || input.base.username || input.base.password || input.base.search || input.base.hash) return failure('invalid_url', 'Choose an HTTP(S) package directory without credentials or query.', false);
  if (!input.base.pathname.endsWith('/')) return failure('package_root', 'Package directory URL must end with a slash.', false);
  if (input.origin.startsWith('https:') && input.base.protocol !== 'https:') return failure('mixed_content', 'An HTTPS page cannot fetch this HTTP package.', false);
  const active = new Set<AbortController>(); let disposed = false;
- return success({ label: input.base.origin, inventory:'manifest', async paths() { return success(['package.yaml']); }, async read(path, max_bytes, signal) {
+ return success({ label: input.base.origin, inventory:'partial', async paths() { return success(['package.yaml']); }, async read(path, max_bytes, signal) {
   if (disposed || signal.aborted) return failure('cancelled', 'HTTP package source closed.');
   const url = package_url(input.base, path); if (!url.ok) return url;
   const controller = new AbortController(); active.add(controller); const abort = (): void => controller.abort(); signal.addEventListener('abort', abort, { once: true });

@@ -1,0 +1,28 @@
+NAME
+    settime - set the clock once so new files get real dates
+
+SYNOPSIS
+    settime UNIXTIME
+    fs settime UNIXTIME
+
+DESCRIPTION
+    The board has no battery clock. The web page sends the browser time
+    once after loading. settime sets the system clock only when it is
+    still unset, so a running clock is never changed. UNIXTIME is in
+    seconds and must lie between 1700000000 and 4000000000.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    settime 1763635263
+
+OUTPUT FORMAT
+    Machine: "OK set", "OK already_set", "ERR syntax", or
+    "ERR settime errno=N". Human mode prints the status word.
+
+NOTES
+    There is no date command; read file dates with ls -l or stat (UTC).
+
+SEE ALSO
+    stat, ls, uptime, intro

@@ -1,6 +1,6 @@
-import type { CoreEvent, MachineEvent, PluginEvent, PackageEvent, Result, ScError } from '@smoothie-control/contracts';
+import type { CoreEvent, MachineEvent, PluginEvent,Result, ScError } from '@smoothie-control/contracts';
 import { success, failure, boundary_error } from '../result';
-export type ServiceEvent = {service:'core';event:CoreEvent}|{service:'machine';event:MachineEvent}|{service:'plugin';event:PluginEvent}|{service:'package';event:PackageEvent};
+export type ServiceEvent = {service:'core';event:CoreEvent}|{service:'machine';event:MachineEvent}|{service:'plugin';event:PluginEvent};
 interface Queued { value:ServiceEvent; replace_key?:string; }
 /** Serial dispatch; effects finish routing before callbacks can enqueue another dispatch. */
 export class EventPump {

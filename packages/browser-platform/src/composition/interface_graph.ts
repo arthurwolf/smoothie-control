@@ -1,18 +1,23 @@
-import type { Action, ComponentRegistry, Limits, NodeDefinition, PackageManifest, Result } from '@smoothie-control/contracts';
+import type { Action, ComponentRegistry, Limits, NodeDefinition, PackageMetadata, Result } from '@smoothie-control/contracts';
 import { decode_screen, decode_theme, normalize_content_path } from '@smoothie-control/core';
-import type { PackageRepository } from '../content/package_repository';
+import type { ContentFiles } from '../content/content_files';
+import { is_yaml_path } from '../content/media_types';
 import { success } from '../result';
 export interface InterfaceGraphNode { readonly path:string;readonly screen_id:string;readonly title:string }
 export interface InterfaceGraphEdge { readonly id:string;readonly from:string;readonly to?:string;readonly kind:'navigate'|'back';readonly label:string;readonly mode?:'push'|'replace';readonly conditions:readonly string[] }
-export interface InterfaceGraph { readonly revision:string;readonly package_id:string;readonly entry_screen:string;readonly nodes:readonly InterfaceGraphNode[];readonly edges:readonly InterfaceGraphEdge[];readonly warnings:readonly string[] }
-/** Inspect immutable admitted content without dispatching screen lifecycle or machine actions. */
-export async function read_interface_graph(repository:PackageRepository,revision:string,manifest:PackageManifest,limits:Limits,registry:ComponentRegistry):Promise<Result<InterfaceGraph>> {
+export interface InterfaceGraph { readonly interface_id:string;readonly generation:number;readonly package_id:string;readonly entry_screen:string;readonly nodes:readonly InterfaceGraphNode[];readonly edges:readonly InterfaceGraphEdge[];readonly warnings:readonly string[] }
+/**
+ * Inspect the stored YAML files of one interface (screens only: package/interface metadata and themes are skipped)
+ * without dispatching screen lifecycle or machine actions. `generation` is the content generation that was read.
+ */
+export async function read_interface_graph(content_files:ContentFiles,interface_id:string,metadata:PackageMetadata,limits:Limits,registry:ComponentRegistry):Promise<Result<InterfaceGraph>> {
  const nodes:InterfaceGraphNode[]=[];const edges:InterfaceGraphEdge[]=[];const warnings:string[]=[];
- const release=repository.pin(revision);
- try {
-  for(const file of manifest.files){
-   if(!(file.media_type.includes('yaml')||file.path.endsWith('.yaml')||file.path.endsWith('.yml'))||file.path===manifest.theme||file.media_type==='application/vnd.smoothie-control.theme+yaml')continue;
-   const bytes=await repository.read(revision,file.path,limits.max_document_bytes);if(!bytes.ok){warnings.push(`${file.path}: ${bytes.error.message}`);continue;}
+ const generation=content_files.generation(interface_id);
+ const listed=await content_files.paths(interface_id);if(!listed.ok)return listed;
+ {
+  for(const file of listed.value.map(path=>({path}))){
+   if(!is_yaml_path(file.path)||file.path===metadata.theme||file.path==='package.yaml'||file.path==='interface.yaml')continue;
+   const bytes=await content_files.read(interface_id,file.path,limits.max_document_bytes);if(!bytes.ok){warnings.push(`${file.path}: ${bytes.error.message}`);continue;}
    const decoded=decode_screen(bytes.value,limits,file.path,{registry});if(!decoded.ok){if(!decode_theme(bytes.value,limits,file.path).ok)warnings.push(`${file.path}: ${decoded.error.message}`);continue;}
    const screen=decoded.value;nodes.push({path:file.path,screen_id:screen.id,title:screen.title??screen.id});
    function actions(items:readonly Action[]|undefined,label:string,conditions:readonly string[]):void {
@@ -36,6 +41,6 @@ export async function read_interface_graph(repository:PackageRepository,revision
    for(const [index,variant] of (screen.variants??[]).entries())tree(variant.root,[`page variant ${index+1}`,...(variant.when?[variant.when]:[])]);
   }
   const paths=new Set(nodes.map(node=>node.path));for(const edge of edges)if(edge.to&&!paths.has(edge.to))warnings.push(`${edge.from}: navigation target ${edge.to} is not an available decoded screen.`);
-  return success({revision,package_id:manifest.package_id,entry_screen:manifest.entry_screen,nodes,edges,warnings});
- } finally {release();}
+  return success({interface_id,generation,package_id:metadata.package_id,entry_screen:metadata.entry_screen,nodes,edges,warnings});
+ }
 }

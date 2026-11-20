@@ -1,0 +1,39 @@
+NAME
+    put - write a file in base64 chunks (machine format only)
+
+SYNOPSIS
+    fs put PATH OFFSET BASE64 --machine
+    fs close --machine
+
+DESCRIPTION
+    Writes decoded data into PATH at byte OFFSET. OFFSET 0 creates or
+    truncates the file; a later OFFSET continues it, normally at the end
+    of the previous chunk. Without --machine the console only prints a
+    note and tells you to use the Files tab.
+
+    Upload sequence: put at 0, put at each next offset, then close (or
+    any other fs command, which closes the open file by itself). Check
+    the result with crc.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    fs put /data/hello.txt 0 aGVsbG8K --machine
+    fs close --machine
+
+OUTPUT FORMAT
+    Reply "OK NEWPOS" where NEWPOS is OFFSET plus the decoded size:
+    OK 6
+    Errors: ERR syntax, ERR base64 (bad data or a chunk over 1536
+    bytes), "ERR open errno=N", "ERR seek errno=N", "ERR write errno=N".
+    close replies "OK".
+
+NOTES
+    The serial link accepts a 256 character line, about 180 data bytes
+    per chunk; the web console accepts a body of 4000 characters. Only
+    one file is open for writing at a time. Paths are absolute and
+    without spaces.
+
+SEE ALSO
+    crc, cat, cp, close, intro

@@ -2,6 +2,8 @@
 import { DEFAULT_LIMITS, success, type CoreEffect, type CoreEvent, type NodeDefinition, type RenderFrame, type Result, type Runtime, type RuntimeConfig, type ScreenDefinition } from "@smoothie-control/contracts";
 import { create_runtime, decode_theme } from "../index.ts";
 
+/** Behaviour tests drive the public engine: the C++ core compiled to Wasm. */
+
 export const encode = (text:string):Uint8Array => new TextEncoder().encode(text);
 export const theme = required(decode_theme(new Uint8Array(await Bun.file(new URL("../../../../themes/light.yaml",import.meta.url)).arrayBuffer()),DEFAULT_LIMITS));
 /** Surface actual service failures at the calling test assertion. */
@@ -24,7 +26,7 @@ export class Driver {
  constructor(overrides:Partial<RuntimeConfig>={}) {this.runtime=required(create_runtime(config(overrides)));}
  send(event:CoreEvent extends infer E?E extends CoreEvent?Omit<E,"now_ms">:never:never,elapsed=1):readonly CoreEffect[] {this.now+=elapsed;return required(this.runtime.dispatch({...event,now_ms:this.now} as CoreEvent));}
  load(definition:ScreenDefinition,path=`${definition.id}.yaml`):readonly CoreEffect[] {
-  const effects=this.runtime.get_snapshot().stack_depth?this.send({kind:"navigate",target:path,mode:"push"}):this.send({kind:"start",package_revision:"fixture-revision",entry_screen:path});
+  const effects=this.runtime.get_snapshot().stack_depth?this.send({kind:"navigate",target:path,mode:"push"}):this.send({kind:"start",interface_id:"fixture-revision",entry_screen:path});
   const read=effects.find(effect=>effect.kind==="read_content");if(!read||read.kind!=="read_content")throw new Error("Expected content read");return this.send({kind:"content_loaded",key:read.key,path:read.path,bytes:encode(JSON.stringify(definition))});
  }
 }

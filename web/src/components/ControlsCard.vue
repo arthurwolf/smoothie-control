@@ -1,10 +1,10 @@
 <template>
- <aside class="controls-card" :class="{'is-collapsed':collapsed}" aria-label="Simulated panel controls">
-  <button type="button" class="controls-header" :aria-expanded="!collapsed" aria-controls="controls-body" @click="toggle_collapsed">
+ <aside class="controls-card" :class="{'is-collapsed':is_collapsed,'is-windowed':windowed}" aria-label="Simulated panel controls">
+  <button type="button" class="controls-header" :aria-expanded="!is_collapsed" aria-controls="controls-body" :disabled="windowed" @click="toggle_collapsed">
    <IconDeviceGamepad2 :size="18" aria-hidden="true"/><span class="controls-title">Controls</span><span class="controls-current">{{ current_label }}</span>
-   <IconChevronUp v-if="collapsed" :size="17" aria-hidden="true"/><IconChevronDown v-else :size="17" aria-hidden="true"/>
+   <template v-if="!windowed"><IconChevronUp v-if="collapsed" :size="17" aria-hidden="true"/><IconChevronDown v-else :size="17" aria-hidden="true"/></template>
   </button>
-  <div v-show="!collapsed" id="controls-body" class="controls-body">
+  <div v-show="!is_collapsed" id="controls-body" class="controls-body">
    <div class="scheme-switch" role="group" aria-label="Control scheme">
     <button v-for="option in SCHEME_OPTIONS" :key="option.id" type="button" :aria-pressed="scheme===option.id" :title="option.detail" @click="select_scheme(option.id)"><component :is="option.icon" :size="16" aria-hidden="true"/>{{ option.label }}</button>
    </div>
@@ -57,7 +57,9 @@ const NOTES: Readonly<Record<ControlScheme, string>> = {
  none: 'Touch and pointer only. Key hints are hidden.',
 };
 
+const props = defineProps<{ windowed?: boolean }>();
 const { scheme, collapsed, lit, chord_lit, dial_angle, select_scheme, toggle_collapsed, pointer_down, pointer_up, chord_down, chord_up, detent, tap, tap_chord } = use_controls();
+const is_collapsed = computed(() => collapsed.value && !props.windowed);
 const shortcuts = computed(() => is_active_scheme(scheme.value) ? BUTTON_SHORTCUTS[scheme.value] : {});
 const note = computed(() => NOTES[scheme.value]);
 const current_label = computed(() => SCHEME_OPTIONS.find(option => option.id === scheme.value)?.label ?? '');

@@ -1,0 +1,29 @@
+NAME
+    stages - show how long each boot stage took (milliseconds since reset)
+
+SYNOPSIS
+    stages
+
+DESCRIPTION
+    Lists the first 64 named boot stages (application_initialize,
+    sd_mount, debug_start, services_ready, ...) with the time at which
+    each one started, in milliseconds since reset. Use it after a slow
+    start to see which stage held the board up. The list only grows
+    while the board boots; it is empty on boards without the debug link.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    stages
+    stages --machine
+
+OUTPUT FORMAT
+    Machine: "OK stage=ms stage=ms ...". Human: a stage and time table.
+
+NOTES
+    One sub-command. The first stage is app_main; the interval between
+    two neighbours is the time spent in the earlier one.
+
+SEE ALSO
+    info, health, scan, intro

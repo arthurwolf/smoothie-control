@@ -1,87 +1,80 @@
+// External
 import {indexedDB,IDBKeyRange} from 'fake-indexeddb';
 import Dexie from 'dexie';
 import {afterEach,expect,it} from 'bun:test';
 import {DEFAULT_LIMITS,type Result} from '@smoothie-control/contracts';
+// Ours
 import {BrowserDatabase} from '../storage/browser_database';
-import {PackageRepository} from '../content/package_repository';
-import {ActivationStore} from '../content/activation_store';
+import {ContentFiles} from '../content/content_files';
 import {DEFAULT_PACKAGE_LIMITS} from '../content/source';
 import {ScreenEditService} from '../content/screen_edit_service';
+
 const databases:BrowserDatabase[]=[];const original={...Dexie.dependencies};
 const encode=(text:string)=>new TextEncoder().encode(text);
+const decode=(bytes:Uint8Array)=>new TextDecoder().decode(bytes);
 const source=`# Authored source\nschema_version: "0.1"\nid: home\nroot:\n  id: amount\n  kind: number_input\n  value: 10\n  step: 1 # preserve comment\n`;
 const required=<T>(result:Result<T>):T=>{if(!result.ok)throw Error(result.error.message);return result.value;};
+const INTERFACE='browser:edit-fixture';
 async function fixture(authored=source){
  Dexie.dependencies.indexedDB=indexedDB;Dexie.dependencies.IDBKeyRange=IDBKeyRange;
  const database=new BrowserDatabase(`screen-edit-${crypto.randomUUID()}`,()=>undefined);databases.push(database);
- const repository=new PackageRepository(database,DEFAULT_PACKAGE_LIMITS,crypto),activation=new ActivationStore(repository);
- const files=[{path:'home.yaml',bytes:encode(authored),media_type:'application/yaml'},{path:'unchanged.bin',bytes:new Uint8Array([0,7,255]),media_type:'application/octet-stream'}];
- const inventory=await Promise.all(files.map(async file=>({path:file.path,byte_length:file.bytes.length,sha256:await repository.digest(file.bytes),media_type:file.media_type})));
- const manifest=encode(JSON.stringify({schema_version:'0.1',package_id:'isolated-edit-fixture',package_version:'1',entry_screen:'home.yaml',files:inventory}));
- required(await repository.stage('original',manifest));for(const file of files)required(await repository.store_file('original',file.path,file.bytes));
- required(await activation.publish({revision:'original',package_id:'isolated-edit-fixture',package_version:'1',manifest_digest:await repository.digest(manifest),files:inventory},0));
- return {database,repository,activation,service:new ScreenEditService(repository,activation,{limits:DEFAULT_LIMITS,available_capabilities:[],new_revision:()=>`working-${crypto.randomUUID()}`})};
+ const content_files=new ContentFiles(database,DEFAULT_PACKAGE_LIMITS);
+ required(await content_files.replace_interface(INTERFACE,[{path:'package.yaml',bytes:encode('schema_version: "0.1"\npackage_id: edit.fixture\npackage_version: "1"\nentry_screen: home.yaml\n')},{path:'home.yaml',bytes:encode(authored)},{path:'unchanged.bin',bytes:new Uint8Array([0,7,255])}]));
+ return {database,content_files,service:new ScreenEditService(content_files,{limits:DEFAULT_LIMITS})};
 }
 afterEach(async()=>{for(const database of databases.splice(0)){database.close();await database.delete();}Object.assign(Dexie.dependencies,original);});
-const request={base_revision:'original',path:'home.yaml',customization:{screen_id:'home',node_id:'amount',change:{kind:'increment' as const,step:0.25}}};
-it('publishes actual edited bytes in a validated working revision and recovers them after reopening',async()=>{
- const {database,repository,activation,service}=await fixture();const saved=required(await service.apply(request));
- expect(saved.changed).toBe(true);expect(saved.revision).not.toBe('original');expect(saved.base_revision).toBe('original');expect(saved.previous_revision).toBe('original');
- expect(new TextDecoder().decode(required(await repository.read(saved.revision,'home.yaml',10000)))).toBe(source.replace('step: 1 #','step: 0.25 #'));
- expect(required(await repository.read('original','home.yaml',10000))).toEqual(encode(source));
- expect(required(await repository.read(saved.revision,'unchanged.bin',10000))).toEqual(new Uint8Array([0,7,255]));
- database.close();await database.open();expect(required(await activation.recover()).verified).toBe(true);
- expect(required(await activation.current())?.revision).toBe(saved.revision);
+const request={interface_id:INTERFACE,path:'home.yaml',customization:{screen_id:'home',node_id:'amount',change:{kind:'increment' as const,step:0.25}}};
+
+it('writes the edited bytes into the content_files row of the same interface and creates no revision rows',async()=>{
+ const {database,content_files,service}=await fixture();
+ const rows_before=await database.content_files.count();
+ const saved=required(await service.apply(request));
+ expect(saved).toMatchObject({interface_id:INTERFACE,path:'home.yaml',changed:true});
+ const expected=source.replace('step: 1 #','step: 0.25 #');
+ expect(decode(saved.bytes)).toBe(expected);
+ const row=await database.content_files.get([INTERFACE,'home.yaml']);
+ expect(row&&decode(row.bytes)).toBe(expected);
+ expect(await database.content_files.count()).toBe(rows_before);
+ expect(database.tables.map(table=>table.name).sort()).toEqual(['content_files','diagnostics','settings']);
+ expect(required(await content_files.read(INTERFACE,'unchanged.bin',100))).toEqual(new Uint8Array([0,7,255]));
+ database.close();await database.open();
+ expect(decode(required(await content_files.read(INTERFACE,'home.yaml',10000)))).toBe(expected);
 });
-it('commits reordered authored YAML blocks and recovers the exact order after reopening',async()=>{
+it('commits reordered authored YAML blocks and keeps the exact order after reopening',async()=>{
  const authored=`schema_version: "0.1"\nid: home\nroot:\n  id: actions\n  kind: container\n  children:\n    - id: first\n      kind: button\n      text: First # keep this note\n    - id: second\n      kind: button\n      text: Second\n    - id: third\n      kind: button\n      text: Third\n`;
- const {database,repository,activation,service}=await fixture(authored);
- const saved=required(await service.apply({base_revision:'original',path:'home.yaml',customization:{screen_id:'home',node_id:'actions',change:{kind:'reorder',ids:['third','first','second']}}}));
+ const {database,content_files,service}=await fixture(authored);
+ const saved=required(await service.apply({interface_id:INTERFACE,path:'home.yaml',customization:{screen_id:'home',node_id:'actions',change:{kind:'reorder',ids:['third','first','second']}}}));
  const expected=`schema_version: "0.1"\nid: home\nroot:\n  id: actions\n  kind: container\n  children:\n    - id: third\n      kind: button\n      text: Third\n    - id: first\n      kind: button\n      text: First # keep this note\n    - id: second\n      kind: button\n      text: Second\n`;
  expect(saved.changed).toBe(true);
- expect(new TextDecoder().decode(required(await repository.read(saved.revision,'home.yaml',10000)))).toBe(expected);
- expect(required(await repository.read('original','home.yaml',10000))).toEqual(encode(authored));
- database.close();await database.open();expect(required(await activation.recover()).verified).toBe(true);
- expect(required(await activation.current())?.revision).toBe(saved.revision);
- expect(new TextDecoder().decode(required(await repository.read(saved.revision,'home.yaml',10000)))).toBe(expected);
+ database.close();await database.open();
+ expect(decode(required(await content_files.read(INTERFACE,'home.yaml',10000)))).toBe(expected);
 });
-it('rejects a conflicting increment and treats an already committed request as an idempotent retry',async()=>{
- const {repository,activation,service}=await fixture();const saved=required(await service.apply(request));
- const conflict=await service.apply({...request,customization:{...request.customization,change:{kind:'increment',step:0.5}}});
- expect(conflict.ok).toBe(false);expect(required(await activation.current())?.revision).toBe(saved.revision);
- expect(required(await repository.read(saved.revision,'home.yaml',10000))).toEqual(encode(source.replace('step: 1 #','step: 0.25 #')));
- const retry=required(await service.apply(request));expect(retry.changed).toBe(false);expect(retry.revision).toBe(saved.revision);expect(retry.base_revision).toBe('original');expect(retry.previous_revision).toBe(saved.revision);
+it('applies successive edits to the stored file and leaves a repeated edit unwritten',async()=>{
+ const {content_files,service}=await fixture();
+ required(await service.apply(request));
+ const second=required(await service.apply({...request,customization:{...request.customization,change:{kind:'increment',step:0.5}}}));
+ expect(second.changed).toBe(true);expect(decode(second.bytes)).toBe(source.replace('step: 1 #','step: 0.5 #'));
+ const generation=content_files.generation(INTERFACE);
+ const repeated=required(await service.apply({...request,customization:{...request.customization,change:{kind:'increment',step:0.5}}}));
+ expect(repeated.changed).toBe(false);expect(content_files.generation(INTERFACE)).toBe(generation);
 });
-it('publishes only one concurrent edit and preserves a recoverable revision on storage failure',async()=>{
- const {database,repository,activation,service}=await fixture();
+it('serializes concurrent edits of one file: both commit in order against the stored bytes',async()=>{
+ const {content_files,service}=await fixture();
  const results=await Promise.all([service.apply(request),service.apply({...request,customization:{...request.customization,change:{kind:'increment',step:0.5}}})]);
- expect(results.filter(result=>result.ok)).toHaveLength(1);expect(required(await activation.current())?.generation).toBe(2);
- expect(required(await activation.recover()).verified).toBe(true);
- const active=required(await activation.current())!;
- const failed=new ScreenEditService(repository,activation,{limits:DEFAULT_LIMITS,available_capabilities:[],new_revision:()=> 'quota-failure'});
+ expect(results.every(result=>result.ok&&result.value.changed)).toBe(true);
+ const stored=decode(required(await content_files.read(INTERFACE,'home.yaml',10000)));
+ expect(results.some(result=>result.ok&&decode(result.value.bytes)===stored)).toBe(true);
+});
+it('keeps the stored file on a storage failure and refuses metadata, missing files and temporary storage',async()=>{
+ const {database,content_files,service}=await fixture();
  const reject_write=()=>{throw new DOMException('Simulated full storage','QuotaExceededError');};
- database.files.hook('creating',reject_write);
- const unavailable=await failed.apply({...request,base_revision:active.revision,customization:{...request.customization,change:{kind:'increment',step:0.75}}});
- database.files.hook('creating').unsubscribe(reject_write);
- expect(unavailable.ok).toBe(false);expect(required(await activation.current())).toEqual(active);expect(required(await activation.recover()).verified).toBe(true);
-});
-it('keeps the original active if publication is interrupted and refuses temporary-only storage',async()=>{
- const {repository,activation}=await fixture();
- const interrupted=new ScreenEditService(repository,{current:()=>activation.current(),publish:async()=>({ok:false,error:{code:'injected_write_failure',message:'Simulated interruption before publication',retryable:true}})},{limits:DEFAULT_LIMITS,available_capabilities:[],new_revision:()=>`interrupted-${crypto.randomUUID()}`});
- expect((await interrupted.apply(request)).ok).toBe(false);expect(required(await activation.current())?.revision).toBe('original');
- expect(required(await activation.recover()).verified).toBe(true);
- repository.use_ephemeral();expect((await interrupted.apply(request)).ok).toBe(false);
-});
-it('keeps the original active when candidate readback fails at the publication boundary',async()=>{
- const {repository,activation,service}=await fixture();
- const read=repository.read.bind(repository);let candidate_reads=0;
- repository.read=async(revision,path,max_bytes)=>{
-  if(revision!=='original'&&path==='home.yaml'&&++candidate_reads===3)return {ok:false,error:{code:'injected_read_failure',message:'Candidate readback interrupted',retryable:true}};
-  return read(revision,path,max_bytes);
- };
- const result=await service.apply(request);
- repository.read=read;
- expect(result.ok).toBe(false);expect(candidate_reads).toBe(3);
- expect(required(await activation.current())?.revision).toBe('original');
- expect(required(await activation.recover()).verified).toBe(true);
+ database.content_files.hook('updating',reject_write);
+ const failed=await service.apply(request);
+ database.content_files.hook('updating').unsubscribe(reject_write);
+ expect(failed.ok).toBe(false);
+ expect(decode(required(await content_files.read(INTERFACE,'home.yaml',10000)))).toBe(source);
+ expect((await service.apply({...request,path:'package.yaml'})).ok).toBe(false);
+ expect((await service.apply({...request,path:'absent.yaml'})).ok).toBe(false);
+ expect((await service.apply({...request,path:'unchanged.bin'})).ok).toBe(false);
+ content_files.use_ephemeral();expect((await service.apply(request)).ok).toBe(false);
 });

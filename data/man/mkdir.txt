@@ -1,0 +1,31 @@
+NAME
+    mkdir - create folders
+
+SYNOPSIS
+    mkdir [-p] DIR...
+    fs mkdir DIR    (machine form)
+
+DESCRIPTION
+    Creates each DIR, and any missing parent folders, like mkdir -p. A
+    folder that already exists is not an error. The option -p is
+    accepted and has no extra effect because parents are always made.
+
+OPTIONS
+    -p
+        Accepted for compatibility (behaviour is always -p).
+
+EXAMPLES
+    mkdir /data/man
+    mkdir -p /interfaces/test/screens
+
+OUTPUT FORMAT
+    Silent on success. Machine: "OK", "ERR syntax" or
+    "ERR mkdir errno=N".
+
+NOTES
+    Error: "mkdir: missing operand" or "mkdir: cannot mkdir 'X': ...".
+    Paths are absolute, no spaces, at most 120 characters. One
+    sub-command per folder, within the 36 per request.
+
+SEE ALSO
+    rmdir, rm, cp, ls, intro

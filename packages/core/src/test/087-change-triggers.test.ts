@@ -1,13 +1,13 @@
 import {describe,expect,test} from "bun:test";
 import {DEFAULT_LIMITS,type JsonValue} from "@smoothie-control/contracts";
-import {validate_screen} from "../content/screen_decoder.ts";
+import {decode_screen_value as validate_screen} from "../index.ts";
 import {Driver,frame,config,encode,required} from "./runtime_helpers.ts";
 const assignment=(key:string,value:JsonValue)=>({kind:"set_state",scope:"screen",key,value});
 const fixture=(triggers:JsonValue,defaults:Record<string,JsonValue>={}):Record<string,JsonValue>=>({schema_version:"0.1",id:"triggers",root:{id:"root",kind:"container",children:[{id:"value",kind:"value",bindings:{value:"screen.count"}}]},state_defaults:{count:0,...defaults},on_change:triggers});
 /** Validate authored JSON, then feed the original author representation through the public loader. */
 function load_fixture(driver:Driver,authored:JsonValue){
  const definition=required(validate_screen(authored,DEFAULT_LIMITS));const path=`${definition.id}.yaml`;
- const effects=driver.send({kind:"start",package_revision:"fixture-revision",entry_screen:path});const read=effects.find(effect=>effect.kind==="read_content");
+ const effects=driver.send({kind:"start",interface_id:"fixture-revision",entry_screen:path});const read=effects.find(effect=>effect.kind==="read_content");
  if(!read||read.kind!=="read_content")throw new Error("Expected content read");return driver.send({kind:"content_loaded",key:read.key,path:read.path,bytes:encode(JSON.stringify(authored))});
 }
 describe("bounded authored change triggers",()=>{

@@ -23,6 +23,7 @@ export class NodeReconciler {
     if(resource){this.nodes.delete(node.id);this.retire(resource);}
     resource=this.create(node);this.nodes.set(node.id,resource);
    }
+   if(node.kind==='text_input')(resource.element as HTMLInputElement).type=node.secret?'password':'text';
    const positioned=surface.children.item(index);
    // Moving an already positioned focused input can blur it in some engines.
    if(positioned!==resource.element)surface.insertBefore(resource.element,positioned);
@@ -32,7 +33,7 @@ export class NodeReconciler {
   const tag=node.kind==='button'||node.kind==='toggle'?'button':node.kind==='text_input'||node.kind==='number_input'?'input':node.kind==='canvas'||node.kind==='svg'?'canvas':node.kind==='image'?'img':'div';
   const element=this.document.createElement(tag);element.dataset.nodeId=node.id;
   if(tag==='button')(element as HTMLButtonElement).type='button';
-  if(tag==='input')(element as HTMLInputElement).type=node.kind==='number_input'?'number':'text';
+  if(tag==='input')(element as HTMLInputElement).type=node.kind==='number_input'?'number':node.secret?'password':'text';
   return {kind:node.kind,element,generation:0,draw_generation:0,release_draw_assets:()=>undefined,release_assets:()=>undefined};
  }
  dispose():void{const resources=[...this.nodes.values()];this.nodes.clear();for(const resource of resources)this.retire(resource);}

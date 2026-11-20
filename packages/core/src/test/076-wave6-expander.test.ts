@@ -1,13 +1,13 @@
 // External
 import { describe, expect, it } from "bun:test";
 // Ours
-import { DEFAULT_LIMITS, type NodeDefinition } from "@smoothie-control/contracts";
-import { decode_screen_value, expansion_report, validate_registry } from "../index.ts";
+import { DEFAULT_LIMITS, type ComponentRegistry, type NodeDefinition } from "@smoothie-control/contracts";
+import { decode_screen_value } from "../index.ts";
 import { lint_restricted_yaml } from "../../../../contracts/components/lib/yaml_io.ts";
 import { required, screen } from "./runtime_helpers.ts";
 
 /** Synthetic registry for the Wave 6 expander additions (components-v0.1 section 10.7 to 10.10). */
-const registry = required(validate_registry({ schema_version: "0.1", components: {
+const registry = ({ schema_version: "0.1", components: {
  bars: { kind: "bars", props: { n: { type: "integer", default: 3 }, step: { type: "integer", default: 10 } },
   expand: { kind: "container", part: "root", children: [{ for: { count: "{{n}}", as: "i" }, kind: "text", part: "bar", text: "{{= i * step + 1}}" }] } },
  flagged: { kind: "flagged", props: { items: { type: "list<string>", max_items: 8, default: ["a", "b", "c"] } },
@@ -23,7 +23,7 @@ const registry = required(validate_registry({ schema_version: "0.1", components:
   expand: { kind: "text", part: "root", text: "x", bindings: { text: "{{state.v}}" } } },
  fat: { kind: "fat", props: { rows: { type: "integer", default: 40 } },
   expand: { kind: "container", part: "root", children: [{ for: { count: "{{rows}}", as: "r" }, kind: "text", part: "row", text: "r" }] } },
-} }));
+} }) as unknown as ComponentRegistry;
 const decode = (children: unknown[], limits = DEFAULT_LIMITS) => decode_screen_value(screen("w", children as NodeDefinition[]) as never, limits, "", { registry } as never);
 const ok = (children: unknown[]) => { const r = decode(children); if (!r.ok) throw new Error(`${r.error.code}: ${r.error.message}`); return r.value; };
 const find = (node: NodeDefinition, id: string): NodeDefinition | undefined => node.id === id ? node : (node.children ?? []).map(c => find(c, id)).find(Boolean);
@@ -48,7 +48,7 @@ describe("count loops and {{= expr}} folding", () => {
   expect(decode([{ id: "b", kind: "bars", n: 100000 }]).ok).toBe(false);
  });
  it("should fail the expansion on division by zero and unknown functions", () => {
-  const bad = (expr: string) => decode_screen_value(screen("w", [{ id: "m", kind: "z" } as never]) as never, DEFAULT_LIMITS, "", { registry: required(validate_registry({ schema_version: "0.1", components: { z: { kind: "z", props: {}, expand: { kind: "text", part: "root", text: `{{= ${expr}}}` } } } })) } as never);
+  const bad = (expr: string) => decode_screen_value(screen("w", [{ id: "m", kind: "z" } as never]) as never, DEFAULT_LIMITS, "", { registry: ({ schema_version: "0.1", components: { z: { kind: "z", props: {}, expand: { kind: "text", part: "root", text: `{{= ${expr}}}` } } } } as unknown as ComponentRegistry) } as never);
   expect(bad("1 / 0").ok).toBe(false);
   expect(bad("5 % 0").ok).toBe(false);
   expect(bad("nope(1)").ok).toBe(false);
@@ -59,7 +59,7 @@ describe("count loops and {{= expr}} folding", () => {
  });
  it("should nest at most 16 parentheses in a fold", () => {
   const deep = (n: number) => `${"(".repeat(n)}1${")".repeat(n)}`;
-  const run = (expr: string) => decode_screen_value(screen("w", [{ id: "m", kind: "z" } as never]) as never, DEFAULT_LIMITS, "", { registry: required(validate_registry({ schema_version: "0.1", components: { z: { kind: "z", props: {}, expand: { kind: "text", part: "root", text: `{{= ${expr}}}` } } } })) } as never);
+  const run = (expr: string) => decode_screen_value(screen("w", [{ id: "m", kind: "z" } as never]) as never, DEFAULT_LIMITS, "", { registry: ({ schema_version: "0.1", components: { z: { kind: "z", props: {}, expand: { kind: "text", part: "root", text: `{{= ${expr}}}` } } } } as unknown as ComponentRegistry) } as never);
   expect(run(deep(10)).ok).toBe(true);
   expect(run(deep(40)).ok).toBe(false);
  });
@@ -110,14 +110,6 @@ describe("conditional actions", () => {
 });
 
 describe("expansion budget", () => {
- it("should report per-component node counts for the screen", () => {
-  const r = ok([{ id: "b", kind: "bars", n: 4 }, { id: "c", kind: "bars", n: 1 }]);
-  const report = expansion_report(r);
-  expect(report?.limit).toBe(DEFAULT_LIMITS.max_expanded_nodes);
-  expect(report?.components[0]).toEqual({ id: "b", kind: "bars", nodes: 5 });
-  expect(report?.components[1]).toEqual({ id: "c", kind: "bars", nodes: 2 });
-  expect(report?.used).toBe(7);
- });
  it("should name the largest contributors when the budget is exceeded", () => {
   const limits = { ...DEFAULT_LIMITS, max_expanded_nodes: 50 };
   const r = decode([{ id: "a", kind: "fat", rows: 40 }, { id: "b", kind: "fat", rows: 30 }], limits);

@@ -1,0 +1,30 @@
+NAME
+    log - read one trace record
+
+SYNOPSIS
+    log CURSOR
+
+DESCRIPTION
+    Returns the trace record with sequence number CURSOR. Start with
+    log 0 for the oldest record, then use the sequence number plus one.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    log 0 --machine
+    log 18 --machine
+
+OUTPUT FORMAT
+    Machine, a record: "OK SEQ TIME_US KIND DURATION VALUE", for
+    example "OK 18 2543210 activate 0 7". Other replies: "OK lost N"
+    (older records were overwritten, continue at N) and "OK end N" (no
+    newer record yet; N is the next number). "ERR unavailable" when
+    the build has no trace. Human mode prints "#18  t=2543210 us
+    activate  duration=0  value=7" and plain sentences for lost and end.
+
+NOTES
+    One record per request; poll slowly.
+
+SEE ALSO
+    trace, hello, intro

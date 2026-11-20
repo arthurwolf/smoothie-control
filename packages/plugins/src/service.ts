@@ -14,7 +14,7 @@ type State = 'unloaded'|'loading'|'validated'|'initializing'|'running'|'stopping
 interface Pending { request: GuestRequest; key: RequestKey; bytes:number; }
 interface Instance extends OperationScope {
   limits:Budgets;used_dialogs:Set<string>;pending_bytes:number; context?:PluginHostContext; state: State; permissions: readonly string[]; parent?: RequestKey; load_settled:boolean;expected_bytes?:number; loading_key: RequestKey;
-  asset: { package_revision: string; path: string }; bytes?: Uint8Array;
+  asset: { interface_id: string; path: string }; bytes?: Uint8Array;
   staged: {id:number;request:GuestRequest}[]; staged_bytes:number; grants: GrantSnapshot; pending: Map<number, Pending>; events: Json[]; event_bytes: number;
   call?: { key: RequestKey; method: 'load'|'sc_init'|'sc_on_event'|'sc_shutdown'; delivered_id?: number };
   next_event: number; last_request: number; scene_candidate?: number; finish_after_delivery?: { id: number; result: JsonValue }; unload_requested?: boolean; fatal?:ScError; next_call: number;
@@ -140,7 +140,7 @@ export class SerialPluginService implements PluginService {
   }
   private request(key: RequestKey, request: PluginRequest, effects: PluginEffect[]): Result<void> {
     if (request.kind === 'load') {
-      if(!/^[a-zA-Z0-9_.-]{1,128}$/.test(request.plugin_id)||!request.asset.package_revision||!valid_asset_path(request.asset.path)||request.permissions.length>32||request.permissions.some(cap=>!CAPABILITIES.includes(cap)))return failure('invalid_payload','Invalid plugin identity, path or declared capability');
+      if(!/^[a-zA-Z0-9_.-]{1,128}$/.test(request.plugin_id)||!request.asset.interface_id||!valid_asset_path(request.asset.path)||request.permissions.length>32||request.permissions.some(cap=>!CAPABILITIES.includes(cap)))return failure('invalid_payload','Invalid plugin identity, path or declared capability');
       if(request.byte_length!==undefined&&(!Number.isSafeInteger(request.byte_length)||request.byte_length<8||request.byte_length>this.budgets.module_bytes))return failure('invalid_payload','Invalid manifest byte count');
       const admitted=intersect_declared_limits(this.budgets,request.declared_limits);if(!admitted.ok)return admitted;
       if(request.byte_length!==undefined&&request.byte_length>admitted.value.module_bytes)return failure('invalid_limits','Module exceeds declared byte limit');
@@ -150,7 +150,7 @@ export class SerialPluginService implements PluginService {
       const session_id = this.next_session++;
       const caps = Object.keys(this.config.capability_policy).filter(cap => this.config.capability_policy[cap]);
       const grants: GrantSnapshot = { declared: request.permissions.slice(), host: caps, user: [], machine: [], active: true, revision: 0 };
-      const instance: Instance = { limits:admitted.value, session_id, plugin_id: request.plugin_id, package_revision: request.asset.package_revision, package_id: request.asset.package_revision, asset: request.asset, permissions: request.permissions.slice(), state:'loading',load_settled:false,expected_bytes:request.byte_length, loading_key:key, grants, pending:new Map(), staged:[],staged_bytes:0, events:[], event_bytes:0, next_call:0x80000000, next_event:1, last_request:0, deadline:0, delivery_mode:'push', trusted:false, retired:false, dialogs:new Set(),used_dialogs:new Set(),pending_bytes:0, scene_revision:0 };
+      const instance: Instance = { limits:admitted.value, session_id, plugin_id: request.plugin_id, interface_id: request.asset.interface_id, package_id: request.asset.interface_id, asset: request.asset, permissions: request.permissions.slice(), state:'loading',load_settled:false,expected_bytes:request.byte_length, loading_key:key, grants, pending:new Map(), staged:[],staged_bytes:0, events:[], event_bytes:0, next_call:0x80000000, next_event:1, last_request:0, deadline:0, delivery_mode:'push', trusted:false, retired:false, dialogs:new Set(),used_dialogs:new Set(),pending_bytes:0, scene_revision:0 };
       this.instances.set(session_id,instance);
       effects.push({kind:'read_plugin_asset',key,asset:request.asset,max_bytes:admitted.value.module_bytes});
       return {ok:true,value:undefined};
@@ -181,7 +181,7 @@ export class SerialPluginService implements PluginService {
       if(!request.entry||new TextEncoder().encode(request.entry).length>128)return failure('invalid_payload','Invalid plugin entry');
       if (!this.engine || (!this.engine.hard_interruption_supported && !instance.trusted)) return failure('containment_unavailable','Untrusted execution requires hard interruption');
       
-      const envelope: Json = { abi_version:1, instance_id:instance.session_id, session_id:instance.session_id, package_revision:instance.package_revision, locale:instance.context?.locale??null,theme_id:instance.context?.theme_id??null,viewport:instance.context?.viewport as unknown as Json??null,entry:request.entry, payload:request.payload as Json ?? null, capabilities:instance.grants.host.filter(c=>instance.grants.user.includes(c)&&instance.grants.machine.includes(c)&&instance.permissions.includes(c)), limits:{...instance.limits}, delivery_mode:instance.delivery_mode };
+      const envelope: Json = { abi_version:1, instance_id:instance.session_id, session_id:instance.session_id, interface_id:instance.interface_id, locale:instance.context?.locale??null,theme_id:instance.context?.theme_id??null,viewport:instance.context?.viewport as unknown as Json??null,entry:request.entry, payload:request.payload as Json ?? null, capabilities:instance.grants.host.filter(c=>instance.grants.user.includes(c)&&instance.grants.machine.includes(c)&&instance.permissions.includes(c)), limits:{...instance.limits}, delivery_mode:instance.delivery_mode };
       const scheduled=this.call(instance,'sc_init',envelope);if(!scheduled.ok)return scheduled;instance.parent=key;instance.state='initializing';return scheduled;
     }
     if (request.kind === 'stop' || request.kind === 'unload') {
@@ -201,7 +201,7 @@ export class SerialPluginService implements PluginService {
     const inspected=inspect_module(record.bytes,instance.limits); if (!inspected.ok) {this.finish(instance,inspected,effects);return {ok:true,value:undefined};}
     instance.trusted=record.trusted === true;
     if (!instance.trusted && (!this.engine!.hard_interruption_supported || !this.config.engine_options.allow_untrusted)) { const error=failure<JsonValue>('containment_unavailable','Embedded cooperative-only admission requires explicit trusted policy'); this.finish(instance,error,effects);return {ok:true,value:undefined}; }
-    instance.package_id=record.package_id ?? instance.package_revision; instance.delivery_mode=record.delivery_mode ?? 'push'; instance.bytes=record.bytes.slice();
+    instance.package_id=record.package_id ?? instance.interface_id; instance.delivery_mode=record.delivery_mode ?? 'push'; instance.bytes=record.bytes.slice();
     const engine_key={session_id:instance.session_id,request_id:instance.next_call++};
     instance.call={key:engine_key,method:'load'};instance.deadline=this.clock+instance.limits.deadline_ms;
     const loaded=this.engine!.load({session_id:instance.session_id,key:engine_key,bytes:instance.bytes,limits:instance.limits,grants:instance.grants,delivery_mode:instance.delivery_mode});

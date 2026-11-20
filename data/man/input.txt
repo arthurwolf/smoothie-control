@@ -1,0 +1,42 @@
+NAME
+    input - inject simulated user input
+
+SYNOPSIS
+    input activate|back|next|previous|cancel|up|down-direction|left|right
+    input down|move|up-pointer X Y
+    input scroll DX DY
+    input adjust N
+    input joystick X Y
+    input key NAME
+    input text WORDS
+    input button-down|button-up boot|pwr
+
+DESCRIPTION
+    Sends one input event as if the user made it. Needs enable 1. The
+    pointer forms use screen pixels (X and Y inside the display), and a
+    press is down, then move, then up-pointer. joystick takes values
+    from -1 to 1 per axis. scroll and adjust take numbers. text sends
+    the rest of the line, spaces kept. key sends one key NAME.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    enable 1
+    input down 120 80
+    input up-pointer 120 80
+    input next
+    input text hello world
+    input button-down boot
+
+OUTPUT FORMAT
+    Machine: "OK" or an error: "ERR disabled" (run enable 1),
+    "ERR syntax", "ERR range", "ERR busy" (input queue full) or
+    "ERR unsupported" (unknown kind). Human: "input sent", or the
+    matching message and usage text.
+
+NOTES
+    No text from input text is kept in the trace.
+
+SEE ALSO
+    enable, snapshot, buttons, trace, intro

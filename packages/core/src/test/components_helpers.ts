@@ -3,7 +3,7 @@
 // with the real scene builder at several viewports and themes.
 // Ours
 import { DEFAULT_LIMITS, type ComponentRegistry, type CoreEffect, type DrawPrimitive, type NodeDefinition, type RenderFrame, type RenderNode, type ScError, type ThemeTokens, type Viewport } from "@smoothie-control/contracts";
-import { decode_screen_value, decode_theme, validate_registry } from "../index.ts";
+import { decode_screen_value, decode_theme } from "../index.ts";
 import { load_registry_sources } from "../../../../contracts/components/lib/load.ts";
 import { build_bundle, runtime_components } from "../../../../contracts/components/lib/model.ts";
 import { validate_entries } from "../../../../contracts/components/lib/validate.ts";
@@ -22,8 +22,8 @@ const CHECKED = validate_entries(LOADED.entries, { entry_schema: await read_json
 export const entries: ReadonlyMap<string, RegistryEntry> = CHECKED.valid_entries;
 /** Problems of the registry sources (an author sees the ones of its own files). */
 export const registry_issues: readonly Issue[] = [...LOADED.issues, ...CHECKED.issues];
-/** The runtime projection the cores consume, built in memory so it never depends on generated files being fresh. */
-export const registry: ComponentRegistry = required(validate_registry({ schema_version: "0.1", components: runtime_components(build_bundle(entries)) }));
+/** The runtime projection the engine consumes, built in memory so it never depends on generated files being fresh (the engine validates it on first use). */
+export const registry: ComponentRegistry = { schema_version: "0.1", components: runtime_components(build_bundle(entries)) } as unknown as ComponentRegistry;
 
 /** The four shipped themes, decoded from themes/*.yaml. */
 export const THEME_NAMES = ["light", "material-dark", "cyberpunk-dark", "blueprint-dark"] as const;

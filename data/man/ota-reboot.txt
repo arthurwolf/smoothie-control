@@ -1,0 +1,27 @@
+NAME
+    ota-reboot - restart into the newly installed firmware
+
+SYNOPSIS
+    ota-reboot
+
+DESCRIPTION
+    Restarts the board half a second after the reply, but only when an
+    ota job finished and the new image is selected (state
+    reboot_pending). Otherwise it refuses.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    ota-reboot
+
+OUTPUT FORMAT
+    Machine: "OK rebooting" or "ERR firmware_not_selected". Human mode
+    prints "rebooting" or "ota-reboot: firmware_not_selected".
+
+NOTES
+    The new image must confirm itself after boot, otherwise the next
+    launch may roll back. Check with health after the restart.
+
+SEE ALSO
+    ota, ota-status, reboot, health, intro

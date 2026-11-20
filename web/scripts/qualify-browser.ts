@@ -18,7 +18,7 @@ function check(condition: boolean, message: string): void { checks++; if (!condi
 try {
  browser = await launch();
  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
- const page = await context.newPage(); active_page = page; page.on('pageerror', error => failures.push(error.message));
+ const page = await context.newPage(); active_page = page; page.on('pageerror', error => failures.push(error.message)); page.on('console', message => { if (message.type() === 'error') failures.push(`console: ${message.text()} ${message.location().url}`); });
  const requests: string[] = []; page.on('request', request => requests.push(request.url()));
  await page.goto('http://127.0.0.1:18473/'); await page.getByRole('button',{name:'Setup',exact:true}).click(); await page.getByRole('heading', { name: 'Package setup' }).waitFor();
  check(await page.getByText('Your panel, any display.', { exact: true }).isVisible(), 'Empty package state missing');

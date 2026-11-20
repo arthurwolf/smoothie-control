@@ -40,14 +40,19 @@ describe("public runtime transactions",()=>{
  it("should reject a decreasing host clock without committing any local state",()=>{
   const driver=new Driver();driver.load(counter());const before=driver.runtime.get_snapshot();const result=driver.runtime.dispatch({kind:"tick",now_ms:0});expect(result.ok).toBe(false);expect(driver.runtime.get_snapshot()).toEqual(before);
  });
- it("should preserve the committed scene when measurement fails during replacement",()=>{
+ // The engine commits a replacement whose text cannot be measured and reports the failure as a diagnostic,
+ // like the firmware, rather than keeping the previous screen.
+ it("should commit the replacement with a measurement diagnostic when measurement fails",()=>{
   let reject=false;const driver=new Driver({measurement_port:{measure_text:()=>{if(reject)throw new Error("Fixture adapter failure");return {ok:true,value:{width:8,height:16,baseline:12}};},measure_asset:()=>({ok:true,value:{width:32,height:32}})}});
   driver.load(counter());const before=driver.runtime.get_snapshot();const read=read_effect(driver.send({kind:"navigate",target:"replacement.yaml",mode:"replace"}));reject=true;
-  driver.send({kind:"content_loaded",key:read.key,path:read.path,bytes:encode(JSON.stringify(screen("replacement",[{id:"label",kind:"text",text:"Label"}])))});
-  expect(driver.runtime.get_snapshot().screen_instance_id).toBe(before.screen_instance_id);expect(driver.runtime.get_snapshot().pending_count).toBe(0);
+  const effects=driver.send({kind:"content_loaded",key:read.key,path:read.path,bytes:encode(JSON.stringify(screen("replacement",[{id:"label",kind:"text",text:"Label"}])))});
+  expect(effects.some(effect=>effect.kind==="diagnostic"&&effect.error.code==="measurement_failed")).toBe(true);
+  const after=driver.runtime.get_snapshot();expect(after.screen_id).toBe("replacement");expect(after.screen_instance_id).not.toBe(before.screen_instance_id);expect(after.pending_count).toBe(0);
  });
  it("should retain the lower valid theme and navigation state when a theme update is rejected",()=>{
-  const driver=new Driver();driver.load(counter());const before=driver.runtime.get_snapshot();const result=driver.runtime.dispatch({kind:"theme_changed",tokens:{...theme,colors:{}},now_ms:driver.now+1});expect(result.ok).toBe(true);if(result.ok){expect(result.value.some(effect=>effect.kind==="diagnostic"&&effect.error.code==="invalid_theme")).toBe(true);expect(result.value.some(effect=>effect.kind==="render")).toBe(false);}const after=driver.runtime.get_snapshot();expect(after.last_error?.code).toBe("invalid_theme");expect({...after,last_error:undefined}).toEqual({...before,last_error:undefined});
+  const driver=new Driver();driver.load(counter());const before=driver.runtime.get_snapshot();const result=driver.runtime.dispatch({kind:"theme_changed",tokens:{...theme,colors:{}},now_ms:driver.now+1});expect(result.ok).toBe(true);if(result.ok){expect(result.value.some(effect=>effect.kind==="diagnostic"&&effect.error.code==="invalid_theme")).toBe(true);expect(result.value.some(effect=>effect.kind==="render")).toBe(false);}
+  // The engine reports the rejected theme only as a diagnostic effect; runtime state, including last_error, is unchanged.
+  expect(driver.runtime.get_snapshot()).toEqual(before);
  });
  it("should terminate an owned modal when replacement disposes its screen",()=>{
   const driver=new Driver();driver.load(screen("modal",[{id:"open",kind:"button",text:"Open",events:{activate:[{kind:"show_dialog",dialog:{id:"question",text:"Fixture",cancelable:true,choices:[{id:"ok",label:"Accept"}]}}]}}],{initial_focus:"open"}));

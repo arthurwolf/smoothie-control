@@ -1,0 +1,31 @@
+NAME
+    mv - move or rename a file or folder
+
+SYNOPSIS
+    mv SOURCE DEST
+    fs mv SOURCE DEST    (machine form)
+
+DESCRIPTION
+    Renames SOURCE to DEST. If DEST is an existing folder, SOURCE is
+    moved inside it keeping its name. Exactly two operands are needed.
+    The root folder cannot be moved. Whether an existing DEST is
+    replaced is decided by the card's rename.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    mv /data/old.yaml /data/new.yaml
+    mv /fw/update.bin /data
+
+OUTPUT FORMAT
+    Silent on success. Machine form replies "OK", "ERR missing",
+    "ERR syntax" or "ERR rename errno=N".
+
+NOTES
+    Errors: "mv: usage: mv SOURCE DEST" or "mv: cannot move 'X': No
+    such file or directory". Paths are absolute, no spaces. One
+    request may issue at most 36 sub-commands.
+
+SEE ALSO
+    cp, rm, mkdir, intro

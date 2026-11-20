@@ -1,0 +1,36 @@
+NAME
+    rm - delete files, or folders with -r
+
+SYNOPSIS
+    rm [-rf] PATH...
+    fs rm PATH    (machine form, files only)
+
+DESCRIPTION
+    Deletes each PATH. A folder is refused unless -r (or -R) is given,
+    and then it is emptied and removed. A tree of more than 500 entries
+    stops with a note; delete in parts, or just run it again. The root
+    / cannot be removed.
+
+OPTIONS
+    -r, -R
+        Remove folders and their contents.
+    -f
+        Do not complain about names that do not exist.
+
+EXAMPLES
+    rm /data/old.yaml
+    rm -rf /data/cnc-copy
+
+OUTPUT FORMAT
+    Silent on success. Machine replies: "OK", "ERR missing",
+    "ERR syntax", "ERR remove errno=N". The machine rm removes one file;
+    rmdir removes one empty folder.
+
+NOTES
+    Errors: "rm: cannot remove 'X': No such file or directory" and
+    "rm: cannot remove 'X': Is a directory (use -r)". Large -r jobs hit
+    the 36 sub-command cap per request and resume when rerun. Paths are
+    absolute and without spaces. Deletion cannot be undone.
+
+SEE ALSO
+    rmdir, mv, cp, ls, intro

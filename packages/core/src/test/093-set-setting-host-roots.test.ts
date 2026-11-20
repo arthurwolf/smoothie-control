@@ -75,6 +75,15 @@ describe("set_setting action and host-owned roots", () => {
 });
 
 describe("text_input secret and charset", () => {
+  it("should not expose an unlabeled secret value as its accessibility label", () => {
+    const driver = new Driver();
+    const nodes = frame(driver.load(screen("s", [
+      {id:"secret",kind:"text_input",secret:true,value:"sensitive-value"} as never,
+      {id:"plain",kind:"text_input",value:"visible-value"} as never,
+    ]))).nodes;
+    expect(nodes.find(node => node.id === "secret")?.a11y.label).toBe("secret");
+    expect(nodes.find(node => node.id === "plain")?.a11y.label).toBe("visible-value");
+  });
   it("should expose secret, charset and the entry-screen label on the rendered node", () => {
     const driver = new Driver();
     const effects = driver.load(screen("s", [{id:"pw",kind:"text_input",secret:true,charset:"password",a11y:{label:"Wi-Fi password"},placeholder:"Password"} as never,{id:"plain",kind:"text_input"} as never]));
