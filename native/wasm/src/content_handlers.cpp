@@ -21,6 +21,7 @@ JsonValue package_metadata_json(const PackageMetadata& metadata) {
                {"entry_screen", metadata.entry_screen}, {"required_capabilities", strings_json(metadata.required_capabilities)},
                {"plugins", std::move(plugins)}, {"warnings", strings_json(metadata.warnings)}};
     put_optional(out, "theme", metadata.theme);
+    put_optional(out, "frame", metadata.frame);
     return out;
 }
 

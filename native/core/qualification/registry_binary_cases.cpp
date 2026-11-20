@@ -91,6 +91,41 @@ void corrupt_offsets_fail_closed(){
   if(registry.valid())lookup_all_safely(registry);
  }}
 
+/** Little-endian u32 append. */
+void put_u32(std::vector<std::uint8_t>& out,std::uint32_t value){for(int k=0;k<4;k++)out.push_back(std::uint8_t(value>>(8*k)));}
+
+/** A one-kind SCRG registry whose only record is `record` (layout of contracts/components/lib/registry_binary.ts). */
+std::vector<std::uint8_t> single_record_registry(const std::string& kind,const std::vector<std::uint8_t>& record){
+ std::vector<std::uint8_t> out={'S','C','R','G',1,0,0,0};
+ const std::uint32_t string_table=32,kind_index=string_table+4+std::uint32_t(kind.size()),records=kind_index+12;
+ for(std::uint32_t value:{1u,1u,string_table,kind_index,records,records+std::uint32_t(record.size())})put_u32(out,value);
+ put_u32(out,std::uint32_t(kind.size()));out.insert(out.end(),kind.begin(),kind.end());
+ put_u32(out,0);put_u32(out,0);put_u32(out,std::uint32_t(record.size()));
+ out.insert(out.end(),record.begin(),record.end());
+ return out;}
+
+/** Follow-up to Task 2.1: an array count is bounded by the bytes left, but reserving that many elements at every nesting
+ *  level multiplied a corrupt record (1 MiB here: about 97 x 1 Mi x sizeof(JsonValue), several GiB, which exhausts the
+ *  32-bit Wasm heap). The reservation is now capped and the record still fails closed. */
+void corrupt_array_count_reserves_bounded(){
+ check(bounded_reserve(0)==0&&bounded_reserve(5)==5&&bounded_reserve(64)==64&&bounded_reserve(1u<<20)==64&&bounded_reserve(~std::uint64_t(0))==64,"bounded_reserve does not cap the reservation");
+ check(bounded_reserve(1000,8)==8,"bounded_reserve ignores its cap");
+ constexpr std::size_t record_bytes=1u<<20;
+ std::vector<std::uint8_t> record;record.reserve(record_bytes);
+ // 97 nested arrays (one more than the depth limit), each claiming as many items as bytes remain, then invalid tags.
+ for(int level=0;level<97;level++){record.push_back(6);write_varint(record,record_bytes-record.size()-3);}
+ record.resize(record_bytes,0xFF);
+ const auto bytes=single_record_registry("deep_arrays",record);
+ BinaryComponentRegistry registry(bytes.data(),bytes.size());
+ check(registry.valid()&&registry.contains("deep_arrays"),"crafted registry layout rejected");
+ const auto found=registry.lookup("deep_arrays");
+ check(found.definition==nullptr&&!found.problem.empty(),"corrupt nested array counts were not refused");
+ // A wide (not deep) corrupt count: one array claiming every remaining byte (all nulls but an invalid last tag).
+ std::vector<std::uint8_t> wide={6};write_varint(wide,record_bytes-4);wide.resize(record_bytes,0);wide.back()=0xEE;
+ const auto wide_bytes=single_record_registry("wide_array",wide);
+ BinaryComponentRegistry wide_registry(wide_bytes.data(),wide_bytes.size());
+ check(wide_registry.valid()&&wide_registry.lookup("wide_array").definition==nullptr,"corrupt wide array count was not refused");}
+
 void kind_decoded_once_across_two_screen_decodes(){
  const auto bytes=generated_bytes();
  BinaryComponentRegistry registry(bytes.data(),bytes.size());
@@ -132,6 +167,7 @@ int run_registry_binary_cases(){
   {"corrupt_offsets_fail_closed",corrupt_offsets_fail_closed},
   {"kind_decoded_once_across_two_screen_decodes",kind_decoded_once_across_two_screen_decodes},
   {"cache_evicts_least_recently_used",cache_evicts_least_recently_used},
+  {"corrupt_array_count_reserves_bounded",corrupt_array_count_reserves_bounded},
  };
  for(const auto& [name,run]:cases){
   try{run();++passed;}

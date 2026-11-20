@@ -73,6 +73,8 @@ Result<std::vector<Action>> decode_actions(const JsonValue*,const Limits&,std::s
 Result<MachineIntent> decode_intent(const JsonValue&,const Limits&);
 Result<DialogDefinition> decode_dialog(const JsonValue&,const Limits&);
 std::string sha256(const Bytes&);
+/** Hex digest of [data, data+size) (no copy; used by the screen pack digest). */
+std::string sha256(const std::uint8_t* data,std::size_t size);
 Result<void> preflight_screen(const ScreenDefinition&,const Limits&);
 Result<void> preflight_action(const Action&,const Limits&);
 Result<void> preflight_theme(const ThemeTokens&,const Limits&);
