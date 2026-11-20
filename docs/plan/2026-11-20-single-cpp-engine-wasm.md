@@ -94,3 +94,11 @@ editor, preview painting and host ports. One engine source, so no TS/C++ parity 
 - Web qualifications 7-9: the demo passes all 36 routes at 1440 px on the round ESP32 preset plus numeric-entry Cancel/Done interactions, then stops at the stored-package reload step (pre-existing app behaviour, same as the committed-HEAD baseline). Design passes the round route walk and several presets; the remaining failures vary between runs (transition timing).
 - Not done: task 1 (generated contract types), a clean end-to-end web qualification, the 390 px demo route walk (blocked behind the reload step), Wasm under 600 KB, commit.
 - Scratch under the task's build folder left for the reaper (recursive delete outside the repo is blocked by the safety hook).
+
+## Remaining work (2026-11-20, after the user committed everything on main)
+- [ ] R1 Contract types from one source: one definition under contracts/ generates contracts.hpp, packages/contracts TS types and plugin SDK types; start with types crossing the Wasm boundary; hand copies removed; native qualification + TS tests pass.
+- [ ] R2 Stored package must not start by itself after a page reload (qualify-browser "Reload silently started stored content"/"Select stored package" step); then the qualify-demo 390 px pass runs.
+- [ ] R3 qualify-design transition flakiness (Home/Back waits); qualify-remote result.json all zero except known pre-existing type errors, which are fixed too (3 test-typecheck, 2 Blob tools-typecheck).
+- [ ] R4 Wasm size: trim toward 600 KB or record an accepted size with attribution in documentation/engine.md.
+- [ ] R5 Engine handlers for test 010's skipped ops (binding, number, sha256) or explicit documented gap; CMake target for native/wasm or documented reason build.sh replaces it.
+- [ ] R6 Final: docs/CHANGELOG, ni-build receipts in this log, firmware size delta if native/core changed.

@@ -6,6 +6,14 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 
 ### Added
 
+- Screen packs in the C++ engine (`screen_pack.hpp`, `screen_pack.cpp`, `frame_compose.hpp`): embedded screens and screen frames decoded and composed once for the ESP32 and the Wasm build, with qualification cases and a fuzz run.
+
+### Changed
+
+- ESP32 interface storage: the USB mass-storage backend is replaced by an interface-flash volume (`interface_flash.cpp`) exposed over MTP, with OUT-transfer handling (`mtp_out_transfer.hpp`) and host tests; the rescue client and remote validation tools were updated to match.
+
+### Added
+
 - Web console on the CrowPanel 5.0: Monaco editor (pinned jsDelivr copy, textarea fallback offline) with syntax colouring for the file editor and the Config tab; file viewer with image, video, audio, PDF, font and hex views and an "Open as web page" link for HTML; download / copy path / open raw for every file; file filter, sort, rename, new file, breadcrumbs, multi-select download, light/dark theme; screenshot download, copy and auto-refresh.
 - `GET /f?p=PATH[&dl=1]` streams a raw SD file with Content-Type, Content-Length and single-range support (video seeking). Pure helpers and tests in `http_file.hpp` and `http_file.test.cpp`.
 - `stages` console command lists the boot stages with milliseconds since reset (`stages --machine` for programs), with a man page; it showed that the firmware itself finishes starting in about 1 s.

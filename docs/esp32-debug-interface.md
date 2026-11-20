@@ -1,6 +1,6 @@
 # ESP32 USB console, screenshots and storage
 
-The ESP32-S3 application exposes a composite native USB device: a CDC ACM serial console and one mass-storage function with two logical volumes. The volumes correspond to device filesystem paths `/sd` and `/flash`; the computer chooses its own mount paths. The console supports normal panel input injection, rendered screenshots, bounded RAM timing records, storage ownership and recovery commands. It is a local developer interface, not authentication or a machine-authorization bypass.
+The ESP32-S3 application exposes a composite native USB device: a CDC ACM serial console and an MTP (Media Transfer Protocol) function with two storages, **SD card** (device path `/sd`) and **Interface flash** (`/flash`). The panel keeps running while a computer browses, copies, renames and deletes files. The console supports normal panel input injection, rendered screenshots, bounded RAM timing records, storage status and recovery commands. It is a local developer interface, not authentication or a machine-authorization bypass.
 
 Input injection is off after boot and requires `enable 1`. Tracing requires compiled support and then `trace 1`. Injected events use the normal scheduler, dialogs, editors, wake handling and machine authorization. Use an isolated machine setup when exercising actionable screens. An `OK` input reply means admitted, not completed; never automatically retry an input after an ambiguous timeout.
 
@@ -10,7 +10,7 @@ Input injection is off after boot and requires `enable 1`. Tracing requires comp
 
 Select UART or no ESP-IDF console. Neither the primary nor secondary console may claim USB Serial/JTAG, and the USB CDC console must be disabled. Composite USB owns the shared native USB PHY; it cannot coexist with another application owner of that PHY. Application USB identity differs from the ESP32 ROM downloader, so the serial path can change across reboot or recovery. `/dev/ttyACM0` below is an example: identify the actual device explicitly. The host baud setting is nominal for native USB.
 
-With composite mode disabled, the legacy optional `CONFIG_SC_DEBUG_USB` transport uses USB Serial/JTAG and does not expose mass storage or the composite console's maintenance commands. It refuses to replace an installed Serial/JTAG driver. Do not run a terminal monitor and the client on the same port.
+With composite mode disabled, the legacy optional `CONFIG_SC_DEBUG_USB` transport uses USB Serial/JTAG and does not expose MTP or the composite console's maintenance commands. It refuses to replace an installed Serial/JTAG driver. Do not run a terminal monitor and the client on the same port.
 
 Legacy USB and UART debug transports also provide read-only `network`, `health` and `settings` commands when their application status providers are available. The newly exposed `settings` response includes masked settings and recent diagnostic summaries; host debug receipt `472711e9351c4e3db1f1e74e0dd2cace` passes, while target and physical checks remain pending. These report Wi-Fi scan/connection state and boot-health flags without exposing a password or modifying settings. The host debug regression passed, including missing providers, extra arguments, input opt-in and legacy maintenance rejection (receipt `d77c408fdd2b41399bbc9ea4c48b02a6`). The network and health commands were physically verified over legacy USB on the 3.49-inch long-bar display, including a confirmed reboot and saved Wi-Fi reconnection; other boards and the UART transport remain to be verified.
 
@@ -40,15 +40,13 @@ The start-of-text byte resets an interrupted request without executing its prefi
 | `log CURSOR` | One timing record, oldest retained cursor/loss indication, or end cursor |
 | `network` | Read-only Wi-Fi status JSON: `state`, `ssid`, `ip`, `rssi`, `internet`, `error`, `scanning` and the strongest scan results; never contains the password |
 | `settings` | Read-only `config.yaml` settings dump, one `key=value` per registry entry with ` (default)` on values that are not stored explicitly; `wifi.password` is shown only as `<N chars>` |
-| `storage` | Report ownership/availability of both volumes |
+| `storage` | Interface-flash mount state and MTP state: `flash=mounted` or `flash=absent flash_reason=<reason>`, then `mtp=mounted\|idle mtp_session=0\|1 mtp_transactions=N mtp_errors=N` (also appended to composite `info`) |
 | `sd-import begin TRANSFER SEQ FOLDER TOTAL` | Start uploading one interface folder (`[a-z][a-z0-9_-]{0,47}`, or `shared` for the shared library) of `TOTAL` bytes into `data/screens/src/.incoming-FOLDER/`; the existing folder is untouched until `publish` |
 | `sd-import path-begin` / `path-fragment` / `chunk` | Declare the next file's relative path in hex fragments, then send its bytes in contiguous hex chunks (`chunk TRANSFER SEQ OFFSET LAST HEX`, `-` for an empty file) |
 | `sd-import publish TRANSFER SEQ` / `sd-import abort TRANSFER SEQ` | Publish: check `package.yaml` and `interface.yaml` (id = folder; not for `shared`), move any existing `data/screens/src/FOLDER` to `.trash-FOLDER-N`, rename the upload into place, then delete the old copy and refresh the interface list. Abort: delete the incoming folder |
 | `sd-import state` | After `sd-import enable`, report the last completed and active transfer IDs for this firmware session; the values reset on reboot and do not establish a restart-safe identity |
-| `storage sd host` / `storage sd app` | Hand SD to the host / return SD to the application; maintenance required |
-| `storage flash host` / `storage flash app` | Hand flash to the host / return flash to the application; maintenance required |
-| `maintenance 1` / `maintenance 0` | Persist maintenance/normal mode and reboot; host-owned volumes must be returned first |
-| `reboot download` | Enter ROM download mode from maintenance; host-owned volumes must be returned first |
+| `maintenance 1` / `maintenance 0` | Persist maintenance (console only, no panel UI) / normal mode and reboot |
+| `reboot download` | Enter ROM download mode from maintenance |
 
 The screenshot client uses `snapshot` followed by `bmp` chunks, with a 900-second total transfer deadline for slower serial links and a separate per-request timeout. BMP offsets/counts are bytes; `pixels` offsets/counts are pixel indices. A new snapshot invalidates the previous generation. `not_ready` means no complete successful raster has been captured, not a black image. `pixels` remains available to compatible readers; the current screenshot client does not automatically fall back to it.
 
@@ -97,70 +95,20 @@ python3 firmware/tools/debug_client.py --port /dev/ttyACM0 sequence 'enable 1' '
 
 `input cancel` cancels a gesture. A `busy` reply means admission failed. After an ambiguous timeout, inspect state before considering another action.
 
-## Exclusive storage ownership
+## USB file access (MTP)
 
-Composite S3 builds process at most one TinyUSB event before servicing the application CDC receive/transmit queues. The packaged TinyUSB default is sixteen events. This limits queued event work between console pumps, not elapsed time: an individual synchronous SD operation or a descheduled host can still interrupt supervision. The focused source-bound busy/idle host regression and original-S3 target compilation with 25 SDK checks pass; physical qualification of this limit is pending. Do not treat it as proof that mass-storage handoff or sustained writable publication is reliable.
+Composite S3 builds (round 1.85-inch, 3.49-inch long-bar and 2.41-inch AMOLED; not the CrowPanel, which has no native USB) present an MTP interface beside the CDC console: USB class 6/1/1 (still image, PIMA 15740), the same VID/PID `303a:4002`, CDC still on interfaces 0/1 and MTP on interface 2. The protocol logic is `MtpResponder` (`firmware/components/sc_platform/storage/mtp_responder.cpp`, host suite `mtp`); `firmware/components/sc_platform/system/usb_device.cpp` moves its bytes through TinyUSB's MTP class driver. Every operation goes through `ContentFiles` with origin `mtp`:
 
-Maintenance mode intentionally runs only the console: the panel UI does not run and the display can remain black while USB works. A black panel in this mode is not by itself a crash. To resume the panel, safely unmount both host filesystems, return any host-owned volumes with `storage sd app` and `storage flash app`, then send `maintenance 0`. Confirm `info` reports `maintenance=0` after reboot. Normal panel operation requires application ownership; do not leave maintenance enabled after storage work unless the user wants continued host editing.
+- Uploads stream into a temporary `.<name>.sc-tmp-N` file and are renamed into place after the last byte, so a cancelled, short or failed copy publishes nothing. Temporary names, and dot names under `data/screens/compiled/`, are not listed.
+- Writes, deletes, renames and new folders fire the same write hook (compiled packs removed before their source changes) and change events as the editor and shell. Changes made by the panel while a session is open become MTP `ObjectAdded`, `ObjectRemoved` and `ObjectInfoChanged` events; an SD remount or card swap invalidates that storage's handles (`StorageInfoChanged`).
+- There is no volume ownership handoff and no maintenance requirement: FAT stays mounted by the firmware. Files of 4 GiB or more are refused (`Object_Too_Large`); MTP replaces a changed file as a whole.
+- Handles are assigned per listed folder and never reused while the responder lives; they are forgotten when a session opens or a volume resets.
 
-Both volumes start application-owned. They appear as unavailable media to the host until explicitly handed over. Firmware-mounted FAT filesystems are never simultaneously exposed for host writes. Handoff refuses with `storage_busy` while a content write session is open, and detaches FAT before raw host access; `ContentFiles` is notified of the ownership change. Reclaim remounts FAT; a failure retains handles and is reported rather than allowing teardown underneath USB callbacks. An absent SD card does not make boot depend on SD availability.
+Linux: GNOME Files lists the panel under its `Smoothie Control` name through gvfs (`gio mount -li`, `mtp://` URIs); `mtp-detect`/`mtp-files` from libmtp also work. MTP and a FAT mount of the same card can never coexist, so the panel never appears as a block device.
 
-`storage` and composite-console `info` include `sd_reason`: `ready`, `not_initialized`, `no_mounted_card`, `unsupported_geometry`, `drive_unregistered`, or `fat_lookup_failed`. This identifies the USB storage initialization stage; `no_mounted_card` means no mounted card handle was supplied and does not prove physical absence. The existing `/sd` field reports ownership or unavailability. One round-display trial reported the missing handle in normal and maintenance modes; other values and displays remain physically unverified. The reason does not diagnose the underlying mount error or later I/O failures.
+The `sc_usb` task runs FAT and wear-levelling I/O inside TinyUSB callbacks (8 KiB stack). TinyUSB processes one event per pump before servicing the CDC queues; a long synchronous SD operation can still delay the console.
 
-An experimental `storage sd host-readonly` command requests a read-only handoff and reports `/sd=host-readonly`; host reload retains the selected mode, and changing mode while the host owns the volume is rejected in host tests. The supervisor accepts this command, `storage sd app`, `storage`, and `maintenance 0`/`maintenance 1`, returning to held rescue after an acknowledged maintenance reboot. On the original round panel, the card enumerated read-only in Linux, mounted read-only, and was unmounted and reclaimed before maintenance was cleared. This did not test actual rejected USB writes or compare the entire card before and after; physical card protection remains unqualified. Do not rely on this mode to protect a card until those checks pass.
-
-The supervisor also accepts `storage flash host-readonly` and `storage flash app` for inspecting the flash volume and returning it to the application. It continues to reject writable flash handoff. On the round panel an initial flash read timed out and USB reset; its cause remains unknown. A later supervised read-only handoff successfully read and hash-verified all 85 manifest members (2,731,012 bytes), then unmounted and reclaimed the volume and cleared maintenance. One successful inspection does not establish reliable handoff. Unmount the host filesystem before returning ownership.
-
-For supervised, explicitly authorized SD edits, `rescue_client.py supervise --serial 80B54ED7B8E8 --seconds 0 --stdio --allow-sd-write` additionally permits `storage sd host`. The option is restricted to supervised stdio and does not hand off the card by itself. On the original round panel (with the old revision-based firmware), a writable handoff, a verified host copy of a package, host unmount and application reclaim succeeded. Safely unmount and return ownership before exiting maintenance; other boards and power-loss behavior remain unverified.
-
-Enter maintenance to release application content safely. `maintenance 1` persists the mode and reboots into the console-only path. Reidentify the serial device after reboot, then hand over only the volumes needed:
-
-```sh
-python3 firmware/tools/debug_client.py --port /dev/ttyACM0 command maintenance 1
-# After the device re-enumerates, confirm its actual serial path.
-python3 firmware/tools/debug_client.py --port /dev/ttyACM0 command info
-python3 firmware/tools/debug_client.py --port /dev/ttyACM0 command storage flash host
-python3 firmware/tools/debug_client.py --port /dev/ttyACM0 command storage sd host
-```
-
-### Nautilus and GNOME Disks: disks present but no mount button
-
-The qualified board's on-media FAT labels are `SC-SDCARD` for the SD filesystem and `SC-FLASH` for internal flash. These labels travel with the media to other computers; no host-specific naming configuration is used. Linux mounts them under `/run/media/<user>/SC-SDCARD` and `/run/media/<user>/SC-FLASH` when those paths are available. Labels persist in the filesystems, rather than being rewritten by firmware; replacing or formatting media can remove them.
-
-In normal panel mode, the two USB disks can enumerate with a size of 0 bytes and Linux can report `Media removed, stopped polling`. This means the application owns the filesystems. Nautilus cannot mount them until the maintenance/host handoff above succeeds. Installing another USB driver or formatting the disks does not perform that handoff.
-
-Insert the SD card **before** the maintenance reboot: storage is initialized at boot, and inserting a card into an already running application does not initialize that card for USB export. Run `info` and `storage` after reboot; both volumes must report `host` before mounting them on the computer. If SD still reports `absent` or `usb_storage_unavailable`, inspect card initialization and filesystem compatibility without formatting existing data.
-
-Linux processes the media insertion asynchronously after each `storage ... host` command. Wait for the filesystem to appear in Disks/Nautilus. Identify the exact board and each logical volume using its stable `/dev/disk/by-id/` links, rather than assuming `/dev/sdl` or `/dev/sdm` always refers to this board. On the currently qualified board the serial number is `80B54ED7B8E8`:
-
-```sh
-udisksctl info -b /dev/disk/by-id/usb-SMOOTHIE_SD_content_80B54ED7B8E8-0:0
-udisksctl info -b /dev/disk/by-id/usb-SMOOTHIE_Default_content_80B54ED7B8E8-0:1
-# Mount the filesystem device identified above; an SD partition may have a -part1 suffix.
-udisksctl mount -b /dev/disk/by-id/usb-SMOOTHIE_SD_content_80B54ED7B8E8-0:0-part1
-udisksctl mount -b /dev/disk/by-id/usb-SMOOTHIE_Default_content_80B54ED7B8E8-0:1
-```
-
-An unpartitioned FAT SD card uses the disk link without `-part1`; a partitioned card uses the filesystem partition reported by Disks or `lsblk -f`. `udisksctl mount` prints the actual host directory; open that directory in Nautilus. Device `/sd` and `/flash` are firmware paths, not Linux mount directories. If desktop automount has already mounted a volume, use its existing mount directory.
-
-Unmount each actual filesystem device with `udisksctl unmount -b <filesystem-device>` before running `storage sd app` or `storage flash app`. Leave the board in maintenance with both volumes host-owned while editing them. Rebooting resets ownership to the application, so repeat the explicit host claims after a reboot. Returning to `maintenance 0` restores the panel interface after both volumes are safely returned.
-
-Flush and unmount/eject the host filesystems before returning ownership. A successful host eject can return a volume automatically; the explicit `app` commands are idempotent. Do not send them while the computer still has pending writes. Both volume claims are independent; a missing SD can fail without preventing flash access.
-
-```sh
-python3 firmware/tools/debug_client.py --port /dev/ttyACM0 command storage sd app
-python3 firmware/tools/debug_client.py --port /dev/ttyACM0 command storage flash app
-python3 firmware/tools/debug_client.py --port /dev/ttyACM0 command storage
-python3 firmware/tools/debug_client.py --port /dev/ttyACM0 command maintenance 0
-```
-
-Normal mode scans the interface folders under `data/screens/src/` after reboot and decodes each screen when it opens. There is no file inventory, so extra files an operating system creates on removable media do not cause admission failure; they are simply not referenced by any screen.
-
-### Verified Linux mount result (2026-10-15)
-
-With a card inserted, both filesystems were verified simultaneously host-owned and mounted through UDisks. The SD disk contained a FAT partition: 15,927,345,152 bytes, filesystem UUID `3130-3138`, mounted from its `-part1` device. Default flash was an unpartitioned FAT filesystem: 4,022,272 bytes, UUID `0021-03D6`. Directory enumeration and file reads passed on both; both mounts were registered by the GIO UDisks volume monitor used by Nautilus. Existing contents were not formatted or edited.
-
-The missing mount controls were resolved by `maintenance 1`, then `storage sd host` and `storage flash host`, allowing Linux media detection to finish, then mounting the SD **partition** and flash **disk**. No firmware or host driver change was required. SD/default volumes remain host-owned while mounted; the panel remains in maintenance until safe unmount and application reclaim. Mount paths and USB device letters can change on another machine or session.
+History: before 2026-11-20 this interface was a USB mass-storage function with two LUNs that were handed to the computer (`storage sd|flash host|host-readonly|app`) in maintenance mode, with FAT detached from the firmware while the computer owned it. Those commands, `rescue_client.py --allow-sd-write` and the `usb_storage` backend are removed; mass-storage results recorded in older reports (for example the 2026-10-15 UDisks mount of both volumes on the round panel) describe that removed function.
 
 ## SD content and the embedded fallback
 
@@ -168,7 +116,7 @@ ESP32-S3 and ESP32-C6 builds embed an immutable authored demo in the firmware (i
 
 - `data/screens/src/<folder>/` is one interface (`interface.yaml` with `id` equal to the folder name, `package.yaml` with metadata only, and its screens, theme and icons). `demo` is the 3D-printer demo; the others are `universal`, `universal-small`, `universal-large`, `printer`, `cnc`, `plotter`, `laser`, `lathe`, `marlin`, `smoothie-glcd` and `prusa`. `data/screens/src/shared/` is the shared screen library (`shared/...` paths in screens). The panel names interfaces `sd:<folder>`, `flash:<folder>` and `builtin:demo`. Old cards (`interfaces/`, `revisions/`) are converted with `firmware/tools/migrate_sd_layout.py`; see `documentation/interface-installation.md`.
 - `data/fonts/montserrat-<size>.bin` (sizes 12, 14, 16, 18, 20, 22, 24, 28, 32) are the LVGL binary fonts used for SD-hosted interfaces. `firmware/tools/generate_sd_fonts.py` generates them. Compiled faces remain available for recovery when SD fonts are unavailable. The current loader change and its memory use, card-replacement behavior and physical rendering are still under qualification.
-- `firmware/tools/build_sd_content.py` stages this whole tree (folder by folder, leaving out generator and test material) so it can be copied to the SD card through `maintenance 1`, `storage sd host`.
+- `firmware/tools/build_sd_content.py` stages this whole tree (folder by folder, leaving out generator and test material) so it can be copied to the SD card over MTP or with a card reader.
 - A shared `data/icons/` folder does not exist: every icon belongs to an interface folder (or to `data/screens/src/shared/`) and travels inside it.
 
 When the SD volume is unavailable, firmware with an embedded demo can use that explicitly identified fallback and retain the storage failure for diagnostics. On a readable card the boot order is: the stored interface when valid, other valid SD folders by name, valid flash folders, then `builtin:demo`; each attempt succeeds when its home screen is displayed, and a failure or 10 seconds without display tries the next. When every attempt fails the panel shows the recovery screen. Invalid folders are listed with their error and never chosen automatically. (A round-panel reboot test of the older revision-based selection restored a selected SD demo with a repair warning; it was measured with the old revision-based firmware and the new boot order has not been physically qualified.) The chooser can offer valid discovered interfaces; see `documentation/interface-installation.md` for the current limits and qualification status. No fallback repairs or overwrites SD files. Targets without an embedded demo may show the full-screen data-copy message (`kSdDataDocumentationUrl` in `main/composition.cpp`).
@@ -209,7 +157,7 @@ Packed coverage update (qualification in progress): the five-inch diagnostic tri
 
 ## Serial SD file shell and firmware update from SD (CrowPanel 5-inch, UART only)
 
-The CrowPanel Advance 5.0 has only a CH340 UART bridge (no native USB, so no mass-storage handoff). Its debug link runs on UART0 at 460800 baud (`CONFIG_SC_DEBUG_UART_BAUD_460800`, ESP-IDF console off). Files on the SD card are managed over the same framed console with `fs` commands (`firmware/components/sc_platform/include/sc_platform/sd_shell.hpp`) and the host client `firmware/tools/sd_shell_client.py`.
+The CrowPanel Advance 5.0 has only a CH340 UART bridge (no native USB, so no MTP file access). Its debug link runs on UART0 at 460800 baud (`CONFIG_SC_DEBUG_UART_BAUD_460800`, ESP-IDF console off). Files on the SD card are managed over the same framed console with `fs` commands (`firmware/components/sc_platform/include/sc_platform/sd_shell.hpp`) and the host client `firmware/tools/sd_shell_client.py`.
 
 ```sh
 P=/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
