@@ -32,7 +32,7 @@ The build uses Emscripten with `-Oz`, link-time optimisation, `emmalloc`, `-ffp-
 
 ### Size
 
-Measured 2026-11-20 (Emscripten 7.0.0): the WebAssembly is **748,300 bytes** (331,697 gzip; the single-file ES module is 837,914 bytes), above the 600 KB goal. Code is 676,915 bytes in 2,164 functions, data 64,717 bytes. Attribution of the code by function name:
+Measured 2026-11-20 (Emscripten 7.0.0): the WebAssembly is **749,196 bytes** (332,009 gzip; the single-file ES module is 837,914 bytes), above the 600 KB goal. Code is 676,915 bytes in 2,164 functions, data 64,717 bytes. Attribution of the code by function name:
 
 | Part | Bytes | Share |
 | --- | ---: | ---: |
