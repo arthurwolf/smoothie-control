@@ -554,6 +554,7 @@ Status Application::initialize() try {
         // `scan`: RGB scan-out health (vsyncs, frames, long frames = stalls that make the picture glitch); only on the RGB panel.
         // `stages`: boot timeline, stage=milliseconds since reset (where a slow start spends its time).
         if (args.size() == 2 && args[1] == "stages") return "OK " + debug_stage_timeline();
+        if (args.size() == 2 && args[1] == "netstat") return "OK " + network_tcp_diagnostics();
         if (args.size() == 2 && args[1] == "scan") {
             const auto line = renderer_.scan_stats_line();
             return line.empty() ? std::string("ERR unsupported") : "OK " + line;
@@ -1325,13 +1326,46 @@ void Application::host_response(RequestKey request, Result<JsonValue> result, st
     event(PluginEvent{now_ms(), PluginRequestEvent{request, std::move(response)}});
 }
 void Application::plugin_start(const CorePluginRequest &effect) {
-    if (std::holds_alternative<PluginStart>(effect.request)) {
-        // Starting a guest module needs a pinned module digest and length (trust and integrity). Plain-folder
-        // interfaces have no inventory, so plugin starts stay refused until compiled packs supply one (Phase 4).
-        // This is the behaviour the removed revision pipeline already had for every folder interface.
-        event(CoreEvent{now_ms(), PluginFinished{effect.key, Result<JsonValue>::failure(sc_error(
-                                                                 "package_unavailable",
-                                                                 "Plugins need a compiled interface pack"))}});
+    if (auto start = std::get_if<PluginStart>(&effect.request)) {
+        // Plain-folder interfaces have no file inventory. The loaded interface's package metadata declares its
+        // plugins; trust is decided by the SHA-256 of the module bytes actually read (read_plugin), which must
+        // match the configured trusted_plugins allowlist. No digest or length is pinned before the read.
+        const auto fail = [&](const char *code, const char *message) {
+            event(CoreEvent{now_ms(), PluginFinished{effect.key, Result<JsonValue>::failure(sc_error(code, message))}});
+        };
+        if (metadata_.empty())
+            return fail("package_unavailable", "No interface is loaded");
+        const auto &revision = metadata_.begin()->first;
+        const auto &package = metadata_.begin()->second;
+        auto declaration = std::find_if(package.plugins.begin(), package.plugins.end(),
+                                        [&](const auto &p) { return p.id == start->plugin_id; });
+        if (declaration == package.plugins.end())
+            return fail("plugin_undeclared", "Plugin is not declared by the loaded interface");
+        auto record = plugin_records_.find(revision + "\n" + start->plugin_id);
+        if (record != plugin_records_.end() && record->second.loaded && !record->second.retired) {
+            pending_core_plugins_.insert(effect.key);
+            event(PluginEvent{now_ms(), PluginRequestEvent{effect.key, effect.request}});
+            return;
+        }
+        if (record != plugin_records_.end() && record->second.pending_start)
+            return fail("plugin_busy", "Module is already loading");
+        if (plugin_scopes_.size() >= 64 || plugin_records_.size() >= 64 || load_starts_.size() >= 16)
+            return fail("resource_limit", "Retained plugin scope/module ownership ceiling; orderly restart required");
+        auto child = key();
+        PluginLoad load;
+        load.plugin_id = start->plugin_id;
+        load.asset = {revision, declaration->wasm_path};
+        load.permissions = declaration->permissions;
+        load.package_id = package.package_id;
+        load.declared_limits = declaration->limits;
+        load.delivery_mode = "push";
+        load_starts_[child] = effect;
+        PluginRecord pending;
+        pending.revision = revision;
+        pending.plugin_id = start->plugin_id;
+        pending.pending_start = effect;
+        plugin_records_[revision + "\n" + start->plugin_id] = std::move(pending);
+        event(PluginEvent{now_ms(), PluginRequestEvent{child, std::move(load)}});
         return;
     }
     if (auto input = std::get_if<PluginInput>(&effect.request)) {

@@ -527,6 +527,7 @@ private:
             {"asset-status", "asset-status", "show background asset loading state"},
             {"scan", "scan", "scan for Wi-Fi networks"},
             {"stages", "stages", "show how long each boot stage took"},
+            {"netstat", "netstat", "show the lwIP TCP connections the board holds"},
             {"ota", "ota PATH SHA256", "install firmware from the card"},
             {"ota-status", "ota-status", "show the firmware update state"},
             {"ota-reboot", "ota-reboot", "reboot into the new firmware"},
@@ -691,7 +692,7 @@ private:
         return out;
     }
     std::pair<bool, std::string> device(const std::string& cmd, const std::vector<std::string>& t) {
-        static const char* const known[] = {"stages", "scan", "hello", "enable", "trace", "log", "capture", "snapshot", "pixels", "bmp", "input", "buttons", "settings", "asset-status"};
+        static const char* const known[] = {"netstat", "stages", "scan", "hello", "enable", "trace", "log", "capture", "snapshot", "pixels", "bmp", "input", "buttons", "settings", "asset-status"};
         bool is = false; for (const char* k : known) if (cmd == k) is = true;
         if (!is) return {false, ""};
         std::string full = cmd; for (const auto& w : t) full += " " + w;
@@ -712,7 +713,7 @@ private:
             for (const auto& x : w) { if (starts(x, "input=")) in = x.substr(6); else if (starts(x, "trace=")) tr = x.substr(6); else if (starts(x, "trace_available=")) av = x.substr(16); else if (starts(x, "pixels=")) px = x.substr(7); }
             return {true, std::string("debug link ok\n") + "simulated input   " + (in == "1" ? "on" : "off") + "\ntrace             " + (tr == "1" ? "recording" : "off") + (av == "1" ? " (available)" : " (not in this build)") + "\nscreenshots       " + (px == "1" ? "available" : "not available")};
         }
-        if (cmd == "scan" || cmd == "stages") return {true, table(kvrows(body))};
+        if (cmd == "scan" || cmd == "stages" || cmd == "netstat") return {true, table(kvrows(body))};
         if (cmd == "enable") return {true, t.size() && t[0] == "1" ? "simulated input is on" : "simulated input is off"};
         if (cmd == "trace") return {true, t.size() && t[0] == "1" ? "trace recording" : t.size() && t[0] == "0" ? "trace stopped" : "navigation trace started"};
         if (cmd == "capture") return {true, t.size() && t[0] == "1" ? "display held for capture" : "display released"};

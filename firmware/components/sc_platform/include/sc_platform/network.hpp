@@ -103,4 +103,7 @@ class Network {
     // Scheduler-turn housekeeping: due reconnects, finished scans, signal strength.
     void tick(uint64_t now);
 };
+// Read-only dump of lwIP TCP connection state ("netstat"), for diagnosing stalled connections.
+std::string network_tcp_diagnostics();
+
 } // namespace smoothie_control::platform

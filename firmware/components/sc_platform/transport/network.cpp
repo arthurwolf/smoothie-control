@@ -2,6 +2,7 @@
 #include <esp_log.h>
 #include "sc_platform/network.hpp"
 #include "sc_platform/boot_trace.hpp"
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 namespace smoothie_control::platform {
@@ -690,3 +691,38 @@ void Network::tick(uint64_t now) {
     }
 }
 } // namespace smoothie_control::platform
+
+#if defined(ESP_PLATFORM) && __has_include("lwip/priv/tcp_priv.h")
+#include "lwip/tcp.h"
+#include "lwip/priv/tcp_priv.h"
+#include "lwip/ip_addr.h"
+namespace smoothie_control::platform {
+namespace {
+const char* tcp_state_name(int st) {
+    static const char* const n[] = {"CLOSED","LISTEN","SYN_SENT","SYN_RCVD","ESTABLISHED","FIN_WAIT_1","FIN_WAIT_2","CLOSE_WAIT","CLOSING","LAST_ACK","TIME_WAIT"};
+    return st >= 0 && st <= 10 ? n[st] : "?";
+}
+}
+std::string network_tcp_diagnostics() {
+    std::string out; char b[200]; int i = 0;
+    for (const tcp_pcb_listen* l = tcp_listen_pcbs.listen_pcbs; l && i < 12; l = l->next, ++i) {
+        std::snprintf(b, sizeof b, "listen%d=port%u ", i, (unsigned)l->local_port);
+        out += b;
+    }
+    i = 0;
+    for (const tcp_pcb* p = tcp_active_pcbs; p && i < 12; p = p->next, ++i) {
+        std::snprintf(b, sizeof b, "tcp%d=%s:%u<%s:%u:wnd%u:sndbuf%u:unacked%d:unsent%d:nrtx%u:rto%d:flags%x ", i, tcp_state_name(p->state), (unsigned)p->local_port,
+                      ipaddr_ntoa(&p->remote_ip), (unsigned)p->remote_port, (unsigned)p->rcv_wnd, (unsigned)p->snd_buf, p->unacked ? 1 : 0, p->unsent ? 1 : 0,
+                      (unsigned)p->nrtx, (int)p->rto, (unsigned)p->flags);
+        out += b;
+    }
+    int tw = 0; for (const tcp_pcb* p = tcp_tw_pcbs; p; p = p->next) ++tw;
+    std::snprintf(b, sizeof b, "timewait=%d", tw); out += b;
+    return out;
+}
+} // namespace smoothie_control::platform
+#else
+namespace smoothie_control::platform {
+std::string network_tcp_diagnostics() { return "unavailable"; }
+}
+#endif
