@@ -1,0 +1,22 @@
+id: browser
+title: Browser (web app, engine as Wasm)
+platform: web
+device: any
+distribution: web-bundle
+status: existing
+capabilities:
+  serial_usb: supported
+  serial_uart: unsupported
+  http: supported
+  websocket: supported
+  plugins: browser-wasm
+  audio: optional
+  storage: browser-storage
+  inputs: [pointer, keyboard, gamepad, touch]
+build:
+  route: ni-build
+  command: bun run web:build
+  artifact: web/dist
+qualification:
+  engine_parity: host-tested
+  hardware: not-assessed

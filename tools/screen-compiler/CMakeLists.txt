@@ -1,0 +1,28 @@
+# sc-compile: the native screen compiler CLI (plan Task 3.4). Links only the compiler half of the core (sc_compiler, see
+# native/core/CMakeLists.txt) plus the embedded generated registry. ni-vm has no CMake, so build.sh (the ni-build route)
+# compiles the same lists with g++ directly; this file is for local IDE/CMake users.
+cmake_minimum_required(VERSION 3.16)
+project(smoothie_screen_compiler LANGUAGES CXX)
+option(SC_SANITIZE "Enable address and undefined-behavior sanitizers" OFF)
+if(SC_SANITIZE)
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+set(SC_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../..")
+add_subdirectory("${SC_ROOT}/contracts/native" contracts)
+add_subdirectory("${SC_ROOT}/native/core" core)
+# --all-board-targets: the target keys of targets.txt (written by firmware/tools/list_targets.py), baked in at build time.
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/targets.txt" target_lines REGEX "^[a-z]")
+set(board_targets "")
+foreach(line IN LISTS target_lines)
+  string(REGEX REPLACE " .*$" "" key "${line}")
+  list(APPEND board_targets "${key}")
+endforeach()
+list(JOIN board_targets "," board_targets)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/targets.txt")
+# The embedded registry (SC_GENERATED_REGISTRY_SOURCES in native/core/CMakeLists.txt; subdirectory variables do not reach here).
+add_executable(sc-compile main.cpp "${SC_ROOT}/native/core/src/generated_registry.cpp" "${SC_ROOT}/native/core/src/registry_binary.cpp")
+target_include_directories(sc-compile PRIVATE "${SC_ROOT}/native/core/src")
+target_link_libraries(sc-compile PRIVATE sc_compiler)
+target_compile_definitions(sc-compile PRIVATE "SC_BOARD_TARGETS=\"${board_targets}\"")
+target_compile_options(sc-compile PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)

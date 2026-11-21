@@ -1,0 +1,23 @@
+id: esp32-s3-qemu-virtual-360
+title: QEMU virtual ESP32-S3 board (emulator, no hardware)
+platform: esp32-idf
+device: board-qemu-virtual-360
+distribution: esp32-image
+status: existing
+esp32:
+  board_id: qemu-virtual-360
+capabilities:
+  serial_usb: unverified
+  serial_uart: supported
+  http: supported
+  websocket: supported
+  plugins: wamr-interpreter
+  audio: board-profile
+  storage: board-profile
+  inputs: [touch, buttons, board-profile]
+build:
+  route: remote_validate
+  command: python3 firmware/tools/remote_validate.py target
+qualification:
+  engine_parity: host-tested
+  hardware: unverified

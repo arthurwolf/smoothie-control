@@ -1,0 +1,24 @@
+id: esp32-s3-waveshare-original-touch-185
+title: Waveshare ESP32-S3 1.85 inch round touch (original)
+platform: esp32-idf
+device: board-waveshare-original-touch-185
+distribution: esp32-image
+status: existing
+esp32:
+  board_id: waveshare-original-touch-185
+capabilities:
+  serial_usb: unverified
+  serial_uart: supported
+  http: supported
+  websocket: supported
+  plugins: wamr-interpreter
+  audio: board-profile
+  storage: board-profile
+  inputs: [touch, buttons, board-profile]
+build:
+  route: remote_validate
+  command: python3 firmware/tools/remote_validate.py target
+qualification:
+  engine_parity: host-tested
+  hardware: hardware-tested
+  evidence: "CLAUDE.md USB recovery qualification 2026-10-24"

@@ -1,0 +1,23 @@
+id: esp32-s3-waveshare-touch-185b
+title: Waveshare ESP32-S3 1.85B touch (not interchangeable with original)
+platform: esp32-idf
+device: board-waveshare-touch-185b
+distribution: esp32-image
+status: existing
+esp32:
+  board_id: waveshare-touch-185b
+capabilities:
+  serial_usb: unverified
+  serial_uart: supported
+  http: supported
+  websocket: supported
+  plugins: wamr-interpreter
+  audio: board-profile
+  storage: board-profile
+  inputs: [touch, buttons, board-profile]
+build:
+  route: remote_validate
+  command: python3 firmware/tools/remote_validate.py target
+qualification:
+  engine_parity: host-tested
+  hardware: not-assessed

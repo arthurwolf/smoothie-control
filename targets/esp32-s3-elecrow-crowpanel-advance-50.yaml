@@ -1,0 +1,23 @@
+id: esp32-s3-elecrow-crowpanel-advance-50
+title: Elecrow CrowPanel Advance 5 inch
+platform: esp32-idf
+device: board-elecrow-crowpanel-advance-50
+distribution: esp32-image
+status: existing
+esp32:
+  board_id: elecrow-crowpanel-advance-50
+capabilities:
+  serial_usb: unverified
+  serial_uart: supported
+  http: supported
+  websocket: supported
+  plugins: wamr-interpreter
+  audio: board-profile
+  storage: board-profile
+  inputs: [touch, buttons, board-profile]
+build:
+  route: remote_validate
+  command: python3 firmware/tools/remote_validate.py target
+qualification:
+  engine_parity: host-tested
+  hardware: not-assessed
