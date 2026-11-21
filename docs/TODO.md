@@ -259,3 +259,7 @@ Owner: this goal. Item 6 (shared variant subtrees, a content-format change) was 
 - [x] 2. Opt-in viewport variant filtering: impossible variants are validated then kept as empty placeholders (indices unchanged); prune viewport fixed per runtime (not in the cache key); ViewportChanged altering size/shape/density refused while pruning; firmware enables it.
 - [x] 5. Compact NodeDefinition: rare fields out of line (host sizeof 1,760 -> 1,312 B; static default widget costs 304 B DRAM on the S3).
 - [x] Qualification (run_remote.py, check_native, TS parity), heap probe before/after, firmware size before/after, CHANGELOG.
+
+## Screen frames and embedded screens (2026-11-20)
+Plan: docs/plan/2026-11-20-screen-frames-and-embedded-screens.md (progress ledger at its top). Owner: /goal in this checkout.
+- [ ] IN PROGRESS: Task 1-2 compile check through ni-build of the frame data model and decoder edits, then composition wiring (Tasks 4-5). Nothing built or tested yet.

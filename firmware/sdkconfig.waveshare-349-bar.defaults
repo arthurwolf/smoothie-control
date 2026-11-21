@@ -3,24 +3,27 @@
 CONFIG_SC_BOARD_UNCONFIGURED=n
 CONFIG_SC_BOARD_WS_349_BAR=y
 CONFIG_SC_PROFILE_CONFIRMED=y
-# Bring-up over USB-serial only: no rescue application, composite USB or debug USB until the USB wiring is confirmed.
-CONFIG_SC_USB_COMPOSITE=n
-CONFIG_SC_DEBUG_USB=n
+# Native USB is the composite device (2026-11-20, compiled-screens plan Task 7.3): CDC debug console plus MTP file
+# access to the SD card and interface flash. There is still no rescue application: a firmware that never starts USB
+# needs the BOOT/RESET buttons (ROM download mode) to be reflashed.
+CONFIG_SC_USB_COMPOSITE=y
+CONFIG_SC_DEBUG_USB=y
 CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC=n
 # Two OTA slots plus the interface FAT; no rescue partition (same family as the CrowPanel layout).
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/waveshare-349-16mb-ota.csv"
 # No rescue application hands the bootloader's hardware watchdog over, so IDF must disable it itself.
 CONFIG_BOOTLOADER_WDT_DISABLE_IN_USER_CODE=n
-# The board exposes only its native USB port (303a:1001 USB-Serial/JTAG) and UART0 has no bridge. The console is the
-# native USB port from the first byte, so bootloader and start-up logs reach the host (bring-up diagnostics).
-CONFIG_ESP_CONSOLE_UART=n
-CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
-# Bring-up diagnostics: INFO logs from start-up, and a panic that prints its backtrace and halts instead of looping.
+# The board exposes only its native USB port and UART0 has no bridge. The composite device owns that port, which
+# Kconfig only allows with the ESP console elsewhere: the console is UART0 (no bridge), so bootloader and early
+# start-up logs are not visible on the host; the debug console (CDC, `info`) is available once USB starts.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=n
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+# INFO logs from start-up (UART0 only). A panic reboots: with no visible console, halting would only freeze the board.
 CONFIG_LOG_DEFAULT_LEVEL_WARN=n
 CONFIG_LOG_DEFAULT_LEVEL_INFO=y
 CONFIG_LOG_DEFAULT_LEVEL=3
-CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=n
-CONFIG_ESP_SYSTEM_PANIC_PRINT_HALT=y
+CONFIG_ESP_SYSTEM_PANIC_PRINT_HALT=n
+CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y
 CONFIG_ESP_PANIC_HANDLER_IRAM=y
 # Screen-navigation memory bound. Measured on this board with tools/bar_navigation_depth.py: free PSRAM fell from 3.4 MB
 # at boot to 2.2 MB after the second newly visited screen and to 1.07 MB by the fifth, after which the debug channel

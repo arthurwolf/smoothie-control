@@ -1,7 +1,7 @@
 #pragma once
 // MTP (Media Transfer Protocol) responder over ContentFiles: the protocol logic of USB file access on the boards with
 // native USB (plan docs/plan/2026-11-20-compiled-screens-plain-folders.md §3.10, Task 7.2). Pure C++ without TinyUSB
-// types, so the host suite drives it directly; firmware/components/sc_platform/system/mtp_usb.cpp moves the bytes.
+// types, so the host suite drives it directly; firmware/components/sc_platform/system/usb_device.cpp moves the bytes.
 //
 // One transaction = handle(command) -> optional data phase -> response:
 //   phase response        : the reply carries the response.
@@ -21,6 +21,7 @@
 #include <deque>
 #include <functional>
 #include <map>
+#include <mutex>
 #include <optional>
 #include <set>
 #include <unordered_map>
@@ -44,7 +45,7 @@ enum : uint16_t {
     access_denied = 0x200F, partial_deletion = 0x2012, store_not_available = 0x2013,
     no_valid_object_info = 0x2015, device_busy = 0x2019, invalid_parent_object = 0x201A, invalid_parameter = 0x201D,
     session_already_open = 0x201E, transaction_cancelled = 0x201F, invalid_object_prop_code = 0xA801,
-    invalid_object_prop_value = 0xA803,
+    invalid_object_prop_value = 0xA803, object_too_large = 0xA809,
 };
 enum : uint16_t {
     event_object_added = 0x4002, event_object_removed = 0x4003, event_object_info_changed = 0x4007,
@@ -75,7 +76,9 @@ struct MtpResponse {
 enum class MtpPhase : uint8_t { response, data_to_host, data_from_host };
 struct MtpReply {
     MtpPhase phase = MtpPhase::response;
-    uint64_t data_length = 0;  // data_to_host only: exact payload bytes data_out() will produce
+    // data_to_host: exact payload bytes data_out() will produce. data_from_host: payload bytes the host announced
+    // (SendObject), which ends the USB data phase; 0 = one dataset transfer (ObjectInfo, property value, refusals).
+    uint64_t data_length = 0;
     MtpResponse response;      // phase response only
 };
 struct MtpEvent {
@@ -118,6 +121,7 @@ public:
     std::vector<MtpEvent> drain_events();
 
     bool session_open() const { return session_id_ != 0; }
+    uint32_t session_id() const { return session_id_; }
     size_t handle_count() const { return objects_.size(); }
     // One-line state for the debug console `storage` reply.
     std::string status() const;
@@ -152,6 +156,7 @@ private:
 
     // SendObjectInfo -> SendObject.
     std::optional<uint32_t> send_handle_;
+    uint32_t send_parent_param_ = 0;
     uint64_t send_size_ = 0;
     ContentWriteSession upload_;
 
@@ -159,6 +164,8 @@ private:
     std::mutex queue_mutex_;
     std::deque<ChangeEvent> queue_;
     bool queue_overflow_ = false;
+    std::deque<MtpEvent> out_events_;  // translated, waiting for drain_events()
+    size_t events_dropped_ = 0;
 
     MtpReply respond(uint16_t code, std::initializer_list<uint32_t> params = {});
     MtpReply send_buffer();
@@ -195,6 +202,8 @@ private:
     MtpResponse finish_prop_value();
     uint16_t rename_object(uint32_t handle, const ContentPath& to);
     void on_change(const ChangeEvent& event);
+    void drain_events_into_pending();
+    void push_event(uint16_t code, uint32_t param);
 };
 
 namespace mtp_codec {

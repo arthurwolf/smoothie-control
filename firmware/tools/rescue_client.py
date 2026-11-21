@@ -188,16 +188,14 @@ class Link:
         raise TimeoutError("Application did not acknowledge host supervision")
 
 
-def supervised_debug_command(application,command,allow_sd_write=False):
+def supervised_debug_command(application,command):
     """Forward a bounded debug command without ever returning entered text."""
     allowed={"hello","info","network","settings","enable","input","snapshot","bmp","pixels","trace","log","buttons","asset-status"}
     if not isinstance(command,str) or not command or len(command)>254 or any(ord(c)<32 or ord(c)>126 for c in command):
         raise ValueError("Invalid supervised debug command")
     operation=command.split(" ",1)[0]
-    inspection_commands={"storage","storage sd host-readonly","storage sd app",
-                         "storage flash host-readonly","storage flash app","maintenance 1","maintenance 0"}
-    if allow_sd_write:
-        inspection_commands.add("storage sd host")
+    # USB file access is the composite device's MTP interface; `storage` only reports volume and MTP state.
+    inspection_commands={"storage","maintenance 1","maintenance 0"}
     if operation not in allowed and command not in inspection_commands:
         raise ValueError("Unsupported supervised debug command")
     reply=application.application_request(command)
@@ -207,7 +205,7 @@ def supervised_debug_command(application,command,allow_sd_write=False):
     return result
 
 
-def supervise_stdio(application,seconds,allow_sd_write=False):
+def supervise_stdio(application,seconds):
     """One serial owner renews the lease and forwards commands from stdin."""
     started=time.monotonic();next_heartbeat=started;pending=bytearray()
     while seconds==0 or time.monotonic()-started<seconds:
@@ -231,7 +229,7 @@ def supervise_stdio(application,seconds,allow_sd_write=False):
         command=""
         try:
             command=pending.decode("ascii")
-            result=supervised_debug_command(application,command,allow_sd_write)
+            result=supervised_debug_command(application,command)
         except (UnicodeDecodeError,ValueError) as error:
             # Return only fixed protocol codes, never arbitrary device text or input.
             message=str(error)
@@ -258,7 +256,7 @@ def available_serial_ports():
         return ()
 
 
-def supervise(link,serial_number,seconds,stdio=False,allow_sd_write=False):
+def supervise(link,serial_number,seconds,stdio=False):
     """Run only while the host can renew a lease; always leave held rescue."""
     link.boot(supervised=True)
     link.close()
@@ -288,7 +286,7 @@ def supervise(link,serial_number,seconds,stdio=False,allow_sd_write=False):
         print(json.dumps({"type":"progress","message":"Supervising application USB; missed heartbeats return to held rescue"}),flush=True)
         rebooting=False
         if stdio:
-            rebooting=supervise_stdio(application,seconds,allow_sd_write)
+            rebooting=supervise_stdio(application,seconds)
         else:
             while seconds==0 or time.monotonic()-started<seconds:
                 application.application_request("recovery-ping")
@@ -372,7 +370,6 @@ def main():
     parser.add_argument("--sha256",help="Required trusted SHA256 for an update")
     parser.add_argument("--seconds",type=float,default=60,help="Supervision duration; zero runs until interrupted")
     parser.add_argument("--stdio",action="store_true",help="Forward framed debug commands from stdin while renewing the supervision lease")
-    parser.add_argument("--allow-sd-write",action="store_true",help="Allow explicit writable SD handoff in supervised stdio mode")
     args=parser.parse_args()
     data=None
     if args.command=="update":
@@ -391,12 +388,10 @@ def main():
         parser.error("seconds must be between zero and 86400")
     if args.stdio and args.command!="supervise":
         parser.error("stdio applies only to supervise")
-    if args.allow_sd_write and (args.command!="supervise" or not args.stdio):
-        parser.error("allow-sd-write requires supervise --stdio")
     link=connect(serial_number,args.timeout,args.enter)
     try:
         if args.command=="supervise":
-            supervise(link,serial_number,args.seconds,args.stdio,args.allow_sd_write)
+            supervise(link,serial_number,args.seconds,args.stdio)
             return
         def progress(received,total):
             print(json.dumps({"type":"progress","message":"Writing verified application to inactive OTA slot","received":received,"total":total}),flush=True)

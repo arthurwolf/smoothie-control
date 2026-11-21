@@ -233,7 +233,9 @@ public:
             record(clock(),"input_admitted",0,id);return ok();
         }
         // Bare file-shell verbs ("ls /", "df") are accepted as shorthand for "fs ls /", "fs df".
-        if(args.size()>=2&&args[1]!="fs"){
+        // `reboot rescue` and `reboot download` are the composite console's own recovery commands, never file-shell verbs.
+        const bool console_reboot=args.size()==3&&args[1]=="reboot"&&(args[2]=="rescue"||args[2]=="download");
+        if(args.size()>=2&&args[1]!="fs"&&!console_reboot){
             static const char* const verbs[]={"ls","stat","df","cat","put","mkdir","rm","rmdir","mv","cp","crc","close","settime","ota","ota-status","ota-reboot","reboot"};
             for(const char* v:verbs)if(args[1]==v){args.insert(args.begin()+1,"fs");break;}
         }

@@ -1,6 +1,7 @@
 // Host tests for the MTP responder (plan Task 7.2): USB file access through ContentFiles with origin mtp.
 // The tests play the host: they send commands, feed or collect data-phase payloads, and read responses.
 #include "sc_platform/mtp_responder.hpp"
+#include "sc_platform/mtp_out_transfer.hpp"
 #include <sys/stat.h>
 #include <unistd.h>
 #include <cstdlib>
@@ -170,6 +171,7 @@ struct Fixture {
 
 void device_info_and_storages() {
     Fixture f;
+    CHECK(f.responder.session_id() == 1);  // events carry the session id the host opened
     const auto info = f.host.run(mtp::op_get_device_info);
     CHECK(info.response.code == mtp::ok);
     CHECK(rd16(info.data, 0) == 100 && rd32(info.data, 2) == 6);  // libmtp requires vendor extension id 6
@@ -261,7 +263,10 @@ void cancelled_send_object_publishes_nothing() {
     CHECK(f.host.run(mtp::op_send_object_info, {mtp::storage_sd, mtp::all}, &dataset).response.code == mtp::ok);
     MtpCommand command;
     command.code = mtp::op_send_object;
-    CHECK(f.responder.handle(command).phase == MtpPhase::data_from_host);
+    const auto upload = f.responder.handle(command);
+    CHECK(upload.phase == MtpPhase::data_from_host);
+    // The transport ends a host-to-device phase at the announced size: SendObject reports it.
+    CHECK(upload.data_length == text.size());
     f.responder.data_in(reinterpret_cast<const uint8_t*>(text.data()), 4000);
     f.responder.cancel();
     CHECK(!present(f.sd_root + "/big.bin"));
@@ -276,6 +281,15 @@ void cancelled_send_object_publishes_nothing() {
     CHECK(!present(f.sd_root + "/big.bin"));
     // The responder accepts the next transaction normally.
     CHECK(f.host.run(mtp::op_get_storage_ids).response.code == mtp::ok);
+    // An unknown size (0xFFFFFFFF: objects of 4 GiB or more) cannot end a USB data phase and cannot fit FAT.
+    const auto huge = object_info_dataset(mtp::storage_sd, mtp::format_undefined, 0xFFFFFFFFu, mtp::all, "huge.bin");
+    CHECK(f.host.run(mtp::op_send_object_info, {mtp::storage_sd, mtp::all}, &huge).response.code == mtp::object_too_large);
+    // Without a valid ObjectInfo the payload length is unknown: the phase is one dataset transfer (0).
+    MtpCommand orphan;
+    orphan.code = mtp::op_send_object;
+    const auto refused = f.responder.handle(orphan);
+    CHECK(refused.phase == MtpPhase::data_from_host && refused.data_length == 0);
+    CHECK(f.responder.finish_data_in().code == mtp::no_valid_object_info);
 }
 
 void folders_create_and_delete_folder_emits_directory_removed() {
@@ -471,9 +485,89 @@ void codec_strings() {
     CHECK(!mtp_codec::get_string(truncated, offset, back));
     CHECK(mtp_codec::date_text(0) == "19700101T000000");
 }
+
+// TinyUSB reports OUT data per endpoint transfer (up to 4096 bytes). A final transfer that fills the whole buffer
+// is not reported on its own: the driver waits for the host's zero-length packet and reports both together,
+// payload_bytes 0, the data still in the buffer and, when it was the first transfer, the header in front of it.
+void put_header(std::vector<uint8_t>& buffer, uint32_t length) {
+    for (int i = 0; i < 4; ++i) buffer[size_t(i)] = uint8_t(length >> (8 * i));
+}
+void out_transfer_bookkeeping() {
+    std::vector<uint8_t> buffer(4096, 0xAB);
+    // A short upload: one headered transfer, 12 + 10 bytes.
+    {
+        MtpOutTransfer t{10};
+        put_header(buffer, 22);
+        const auto chunk = t.next(22, buffer.data());
+        CHECK(chunk.data == buffer.data() + 12 && chunk.bytes == 10 && chunk.complete && !t.header_mismatch);
+    }
+    // 4084 bytes: 12 + 4084 fills the buffer exactly; reported only with the zero-length packet (the observed bug).
+    {
+        MtpOutTransfer t{4084};
+        put_header(buffer, 4096);
+        const auto chunk = t.next(4096, buffer.data());
+        CHECK(chunk.data == buffer.data() + 12 && chunk.bytes == 4084 && chunk.complete && !t.header_mismatch);
+    }
+    // 8180 bytes: a reported first buffer, then a full second buffer reported with the zero-length packet.
+    {
+        MtpOutTransfer t{8180};
+        put_header(buffer, 8192);
+        auto chunk = t.next(4096, buffer.data());
+        CHECK(chunk.data == buffer.data() + 12 && chunk.bytes == 4084 && !chunk.complete);
+        chunk = t.next(8192, buffer.data());
+        CHECK(chunk.data == buffer.data() && chunk.bytes == 4096 && chunk.complete);
+    }
+    // 5000 bytes: a full first buffer, then a short second one.
+    {
+        MtpOutTransfer t{5000};
+        put_header(buffer, 5012);
+        auto chunk = t.next(4096, buffer.data());
+        CHECK(chunk.bytes == 4084 && !chunk.complete);
+        chunk = t.next(5012, buffer.data());
+        CHECK(chunk.data == buffer.data() && chunk.bytes == 916 && chunk.complete);
+    }
+    // An early zero-length packet ends the phase with nothing new; the size check then fails the upload.
+    {
+        MtpOutTransfer t{8180};
+        put_header(buffer, 8192);
+        auto chunk = t.next(4096, buffer.data());
+        chunk = t.next(4096, buffer.data());
+        CHECK(chunk.bytes == 0 && chunk.complete && t.consumed() == 4084);
+    }
+    // The host announces another size than SendObjectInfo did.
+    {
+        MtpOutTransfer t{10};
+        put_header(buffer, 112);
+        const auto chunk = t.next(112, buffer.data());
+        CHECK(t.header_mismatch && chunk.bytes == 10 && chunk.complete);
+    }
+    // A dataset (size 0: the container header gives it) is bounded by the header length.
+    {
+        MtpOutTransfer t{0};
+        put_header(buffer, 40);
+        const auto chunk = t.next(40, buffer.data());
+        CHECK(chunk.data == buffer.data() + 12 && chunk.bytes == 28 && chunk.complete && !t.header_mismatch);
+    }
+    // A host that sends the header as its own short packet: the data follows headerless.
+    {
+        MtpOutTransfer t{10};
+        put_header(buffer, 22);
+        auto chunk = t.next(12, buffer.data());
+        CHECK(chunk.bytes == 0 && !chunk.complete && t.started() && !t.header_mismatch);
+        chunk = t.next(22, buffer.data());
+        CHECK(chunk.data == buffer.data() && chunk.bytes == 10 && chunk.complete);
+    }
+    // A first transfer shorter than the header carries no data and is a mismatch.
+    {
+        MtpOutTransfer t{10};
+        const auto chunk = t.next(8, buffer.data());
+        CHECK(chunk.bytes == 0 && t.header_mismatch);
+    }
+}
 } // namespace
 
 int main() {
+    out_transfer_bookkeeping();
     codec_strings();
     device_info_and_storages();
     listing_and_reading();

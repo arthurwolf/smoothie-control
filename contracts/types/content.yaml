@@ -37,6 +37,7 @@ types:
       - "package_version:string"
       - "entry_screen:path"
       - "theme?:path"
+      - "cpp:frame?:path // Default frame (screen-frames plan section 3.1): a screen-shaped document with one outlet container."
       - "required_capabilities:string[]"
       - "plugins:PluginDeclaration[]"
       - "warnings:string[]"
@@ -261,7 +262,7 @@ types:
     only: cpp
     cpp: |-
       /** The out-of-line part of NodeDefinition. */
-      struct NodeWidget {std::optional<std::string> placeholder;std::optional<JsonValue> value;std::optional<double> min,max,step;std::optional<std::size_t> max_length;/** text_input only: masked draft and entry-screen key page (`text|ssid|password|hostname|number`). */std::optional<bool> secret;std::optional<std::string> charset;/** `animate: {fps}` (section 10.1). */std::optional<double> animate_fps;std::vector<ListItem> items;std::size_t window_start=0,window_size=32;std::optional<std::string> selected_key;std::shared_ptr<const JsonValue> draw;std::optional<std::array<double,4>> view_box;std::optional<std::string> fit;JsonValue::Object extensions;};
+      struct NodeWidget {/** Container only, frame documents only: the one place the composed screen appears. */bool outlet=false;std::optional<std::string> placeholder;std::optional<JsonValue> value;std::optional<double> min,max,step;std::optional<std::size_t> max_length;/** text_input only: masked draft and entry-screen key page (`text|ssid|password|hostname|number`). */std::optional<bool> secret;std::optional<std::string> charset;/** `animate: {fps}` (section 10.1). */std::optional<double> animate_fps;std::vector<ListItem> items;std::size_t window_start=0,window_size=32;std::optional<std::string> selected_key;std::shared_ptr<const JsonValue> draw;std::optional<std::array<double,4>> view_box;std::optional<std::string> fit;JsonValue::Object extensions;};
   - name: ListItem
     fields:
       - "key:string"
@@ -334,6 +335,7 @@ types:
       - "root:NodeDefinition"
       - "title?:string"
       - "theme?:path"
+      - "cpp:frame?:string // Frame path, or the literal \"none\" to opt out; absent selects the package frame."
       - "variants?:ScreenVariant[]"
       - "initial_focus?:string"
       - "state_defaults?:JsonValue::Object@cpp(JsonValue::Object)@ts(Readonly<Record<string,JsonValue>>)"

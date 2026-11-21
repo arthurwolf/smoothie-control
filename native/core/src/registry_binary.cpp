@@ -56,7 +56,9 @@ struct RecordReader {
    case tag_string:{std::string text;if(!string(text))return false;out=JsonValue(std::move(text));return true;}
    case tag_array:{
     std::uint64_t count=0;if(!detail::read_varint(cursor,end,count)||count>std::uint64_t(end-cursor))return false;
-    JsonValue::Array items;items.reserve(std::size_t(count));cost+=std::size_t(count)*sizeof(JsonValue);
+    // The count is at most the bytes left (every element takes one byte or more), but a reservation of that many
+    // elements at each of kMaxDepth levels would still multiply a corrupt record's size; grow as elements decode.
+    JsonValue::Array items;items.reserve(detail::bounded_reserve(count));cost+=std::size_t(count)*sizeof(JsonValue);
     for(std::uint64_t k=0;k<count;k++){items.emplace_back();if(!value(items.back(),depth+1))return false;}
     out=JsonValue(std::move(items));return true;}
    case tag_object:{

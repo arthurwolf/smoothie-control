@@ -1,5 +1,6 @@
 #pragma once
 #include "base.hpp"
+#include <string>
 namespace smoothie_control::platform {
 Status usb_device_start();
 // Stop waits for the USB task to detach before releasing stack/PHY resources.
@@ -20,4 +21,13 @@ uint32_t usb_device_output_discard_epoch();
 // software restart. Caller must restart immediately after successful return;
 // only an explicit download request sets the ROM download boot register.
 Status usb_device_prepare_restart();
+
+class MtpResponder;
+// USB serial number string (Wi-Fi station MAC as 12 hex digits), also the MTP device serial.
+bool usb_device_serial(std::string& out);
+// Attaches the MTP responder the composite device's MTP interface serves (nullptr detaches: the interface then
+// answers Device_Busy). The responder must outlive its attachment; detaching waits for any running callback.
+void usb_device_set_mtp(MtpResponder* responder);
+// "mtp=mounted|idle mtp_session=0|1 mtp_transactions=N mtp_errors=N"; safe from any task.
+std::string usb_device_mtp_status();
 }

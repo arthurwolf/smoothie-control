@@ -7,6 +7,14 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 ### Added
 
 - Contract types are now written once in `contracts/types/*.yaml`. `bun run contracts:types` generates the C++ headers (`contracts.hpp`, `gestures.hpp`, `plugin_abi.hpp`), the `@smoothie-control/contracts` TypeScript modules and the plugin ABI constants for the C, AssemblyScript, Rust and TypeScript SDKs. `bun run contracts:types:check`, a bun test and native qualification fail when a generated file is stale.
+- Screen packs in the C++ engine (`screen_pack.hpp`, `screen_pack.cpp`, `frame_compose.hpp`): embedded screens and screen frames decoded and composed once for the ESP32 and the Wasm build, with qualification cases and a fuzz run.
+
+### Changed
+
+- ESP32 interface storage: the USB mass-storage backend is replaced by an interface-flash volume (`interface_flash.cpp`) exposed over MTP, with OUT-transfer handling (`mtp_out_transfer.hpp`) and host tests; the rescue client and remote validation tools were updated to match.
+
+### Added
+
 - Web console on the CrowPanel 5.0: Monaco editor (pinned jsDelivr copy, textarea fallback offline) with syntax colouring for the file editor and the Config tab; file viewer with image, video, audio, PDF, font and hex views and an "Open as web page" link for HTML; download / copy path / open raw for every file; file filter, sort, rename, new file, breadcrumbs, multi-select download, light/dark theme; screenshot download, copy and auto-refresh.
 - `GET /f?p=PATH[&dl=1]` streams a raw SD file with Content-Type, Content-Length and single-range support (video seeking). Pure helpers and tests in `http_file.hpp` and `http_file.test.cpp`.
 - `stages` console command lists the boot stages with milliseconds since reset (`stages --machine` for programs), with a man page; it showed that the firmware itself finishes starting in about 1 s.
@@ -114,7 +122,6 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 ### Fixed
 
 - The design qualification no longer relies on timeouts around Home/Back transitions (it waits on the runtime surface's lifecycle and pending state), and its draft-edit check turns the simulated control scheme off first, because with a control scheme active Enter opens the on-screen entry editor instead of committing in place.
-
 - Reloading the web app no longer starts the remembered interface by itself: the stored interface is offered under Setup ("Select stored interface") and starts only when chosen. The desktop app still reopens its interface.
 - The design qualification waits for the committed screen (exposed as `data-screen-instance`, `data-lifecycle` and `data-pending` on the display surface) instead of a fixed delay after Home and Back. Fixed type errors in the web test and tools typechecks.
 - Web console freeze: abandoned requests (browser timeout, closed tab, `curl -m`) were still executed by the single web-server task, so a few seconds of impatient clients froze the API for 45 s, and a steady stream froze it for 14 minutes (reproduced). The board now drops a request whose client has gone before running it, and the page waits 60 s and never retries on its own. The same flood now recovers in about 7 s.

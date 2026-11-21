@@ -2,12 +2,15 @@
 #if CONFIG_SC_USB_COMPOSITE
 #include <sc_platform/usb_device.hpp>
 #include <sc_platform/debug.hpp>
-#include <sc_platform/usb_storage.hpp>
+#include <sc_platform/mtp_responder.hpp>
+#include <sc_platform/mtp_out_transfer.hpp>
 #include <esp_private/usb_phy.h>
 #include <esp_mac.h>
 #include <freertos/semphr.h>
 #include <tusb.h>
 #include <cstring>
+#include <deque>
+#include <string>
 
 namespace smoothie_control::platform {
 namespace {
@@ -38,11 +41,74 @@ bool payload_completed=true,payload_in_flight=false;
 SemaphoreHandle_t stopped=nullptr;
 usb_phy_handle_t phy=nullptr,download_phy=nullptr;
 char serial_number[13]{};
+
+// ------------------------------------------------------------------------------------------------- MTP transport
+// The responder (protocol and files) is owned by the application; mtp_mutex excludes detaching it while a TinyUSB
+// callback (USB task) uses it. The transfer state below is touched only by the USB task.
+std::mutex mtp_mutex;
+MtpResponder* responder_ptr=nullptr;
+struct MtpTransfer {
+    bool out=false;          // host-to-device data phase
+    bool cancelled=false;    // host Cancel request: drain the phase, answer Transaction_Cancelled
+    bool failed=false;       // container length differs from the announced object size
+    uint64_t length=0;       // IN: payload bytes promised; OUT: payload bytes expected (0 = one dataset packet)
+    uint64_t moved=0;        // payload bytes produced (IN) or consumed (OUT)
+    MtpOutTransfer received; // OUT: which endpoint-buffer bytes each TinyUSB report carries
+};
+MtpTransfer transfer;
+constexpr size_t mtp_header=sizeof(mtp_container_header_t);
+std::atomic<uint32_t> mtp_transactions{0},mtp_failures{0};
+std::atomic<bool> mtp_session_open{false};
+// Device events wait here until the interrupt endpoint is free.
+std::deque<MtpEvent> mtp_events;
+
+void mtp_respond(mtp_container_info_t* io,const MtpResponse& response) {
+    io->header->len=mtp_header;
+    io->header->code=response.code;
+    for(uint8_t i=0;i<response.param_count;++i)mtp_container_add_uint32(io,response.params[i]);
+    if(response.code!=mtp::ok)mtp_failures.fetch_add(1);
+    if(responder_ptr)mtp_session_open.store(responder_ptr->session_open());
+    tud_mtp_response_send(io);
+}
+// Fills count payload bytes from the responder (or zeros after a cancel or read failure).
+void mtp_fill(uint8_t* destination,size_t count) {
+    size_t produced=0;
+    if(responder_ptr && !transfer.cancelled)
+        while(produced<count) {
+            const size_t n=responder_ptr->data_out(destination+produced,count-produced);
+            if(!n)break;
+            produced+=n;
+        }
+    if(produced<count)memset(destination+produced,0,count-produced);
+    transfer.moved+=count;
+}
+void mtp_consume(const uint8_t* bytes,size_t count) {
+    if(responder_ptr && count && !transfer.cancelled && !transfer.failed)responder_ptr->data_in(bytes,count);
+    transfer.moved+=count;
+}
+void mtp_pump_events() {
+    if(!tud_mtp_mounted())return;
+    std::unique_lock<std::mutex> lock(mtp_mutex,std::try_to_lock);
+    if(!lock.owns_lock()||!responder_ptr)return;
+    if(mtp_events.empty())
+        for(auto& event:responder_ptr->drain_events())
+            if(mtp_events.size()<64)mtp_events.push_back(event);
+    if(mtp_events.empty())return;
+    mtp_event_t event{};
+    event.code=mtp_events.front().code;
+    event.session_id=responder_ptr->session_id();
+    event.transaction_id=0;
+    for(uint8_t i=0;i<3;++i)event.params[i]=mtp_events.front().params[i];
+    // tud_mtp_event_send fails while the previous event is still on the interrupt endpoint; retry next turn.
+    if(tud_mtp_event_send(&event))mtp_events.pop_front();
+}
+
 void usb_task(void*) {
     uint8_t buffer[512];
     bool session_online=false;
     while(running.load()) {
         tud_task_ext(1,false);
+        mtp_pump_events();
         const bool online=tud_cdc_connected();
         if(!online)connected.store(false);
         std::unique_lock<std::mutex> lock(queue_mutex,std::try_to_lock);
@@ -105,15 +171,14 @@ Status usb_device_start() {
     if(running.load())return {};
     if(phy)return Status::failure("usb_detach_failed","USB stack did not detach; restart required");
     if(download_phy)return Status::failure("usb_download_pending","Serial/JTAG PHY reserved for ROM recovery");
-    uint8_t mac[6]{};
-    auto result=esp_read_mac(mac,ESP_MAC_WIFI_STA);
-    if(result!=ESP_OK)return idf_status(result,"USB serial identity");
-    snprintf(serial_number,sizeof(serial_number),"%02X%02X%02X%02X%02X%02X",mac[0],mac[1],mac[2],mac[3],mac[4],mac[5]);
+    std::string serial;
+    if(!usb_device_serial(serial))return Status::failure("usb_identity","USB serial identity unavailable");
+    snprintf(serial_number,sizeof(serial_number),"%s",serial.c_str());
     usb_phy_config_t config{};
     config.controller=USB_PHY_CTRL_OTG;config.target=USB_PHY_TARGET_INT;
     config.otg_mode=USB_OTG_MODE_DEVICE;config.otg_speed=USB_PHY_SPEED_FULL;
     debug_stage("usb_phy_create");
-    result=usb_new_phy(&config,&phy);
+    auto result=usb_new_phy(&config,&phy);
     if(result!=ESP_OK)return idf_status(result,"USB OTG PHY");
     stopped=xSemaphoreCreateBinary();
     if(!stopped){usb_del_phy(phy);phy=nullptr;return Status::failure("out_of_memory","USB stop semaphore");}
@@ -125,7 +190,8 @@ Status usb_device_start() {
     stack_detached.store(false);
     running.store(true);
     debug_stage("usb_task_create");
-    if(xTaskCreate(usb_task,"sc_usb",6144,nullptr,5,nullptr)!=pdPASS) {
+    // MTP runs ContentFiles (FAT, wear levelling) inside TinyUSB callbacks on this task: 8 KiB internal stack.
+    if(xTaskCreate(usb_task,"sc_usb",8192,nullptr,5,nullptr)!=pdPASS) {
         running.store(false);stack_detached.store(tusb_deinit(0));vSemaphoreDelete(stopped);stopped=nullptr;
         if(stack_detached.load()){usb_del_phy(phy);phy=nullptr;}
         return Status::failure("out_of_memory","USB task");
@@ -134,6 +200,26 @@ Status usb_device_start() {
     return {};
 }
 void usb_device_stop(){std::lock_guard<std::mutex> lock(lifecycle_mutex);stop_locked();}
+bool usb_device_serial(std::string& out) {
+    uint8_t mac[6]{};
+    if(esp_read_mac(mac,ESP_MAC_WIFI_STA)!=ESP_OK)return false;
+    char text[13];
+    snprintf(text,sizeof(text),"%02X%02X%02X%02X%02X%02X",mac[0],mac[1],mac[2],mac[3],mac[4],mac[5]);
+    out=text;
+    return true;
+}
+void usb_device_set_mtp(MtpResponder* responder) {
+    std::lock_guard<std::mutex> lock(mtp_mutex);
+    if(responder_ptr && responder_ptr!=responder)responder_ptr->reset();
+    responder_ptr=responder;
+    mtp_session_open.store(false);
+}
+std::string usb_device_mtp_status() {
+    return "mtp="+std::string(running.load()&&tud_mtp_mounted()?"mounted":"idle")+
+        " mtp_session="+std::to_string(mtp_session_open.load()?1:0)+
+        " mtp_transactions="+std::to_string(mtp_transactions.load())+
+        " mtp_errors="+std::to_string(mtp_failures.load());
+}
 int usb_device_read(uint8_t* bytes,size_t capacity) {
     std::unique_lock<std::mutex> lock(queue_mutex,std::try_to_lock);
     if(!running.load())return -1;
@@ -165,8 +251,9 @@ Status usb_device_prepare_restart() {
 }
 }
 
-// Composite CDC ACM + two independent mass-storage LUNs. Interface association
-// gives desktop hosts an unambiguous CDC function inside the composite device.
+// Composite CDC ACM + MTP (SD card and interface flash as two MTP storages). Interface association gives desktop
+// hosts an unambiguous CDC function inside the composite device; the MTP interface is class 6/1/1 (still image,
+// PIMA 15740), which Linux (libmtp/gvfs), Windows and macOS MTP clients recognize without drivers.
 extern "C" {
 void tud_cdc_tx_complete_cb(uint8_t interface) {
     using namespace smoothie_control::platform;
@@ -181,6 +268,10 @@ void tud_mount_cb(){smoothie_control::platform::reset_queues.store(true);}
 void tud_umount_cb(){
     smoothie_control::platform::connected.store(false);
     smoothie_control::platform::reset_queues.store(true);
+    using namespace smoothie_control::platform;
+    std::lock_guard<std::mutex> lock(mtp_mutex);
+    if(responder_ptr)responder_ptr->reset();
+    transfer={};mtp_events.clear();mtp_session_open.store(false);
 }
 void tud_cdc_line_state_cb(uint8_t,bool dtr,bool){
     if(dtr)return;
@@ -196,15 +287,16 @@ const uint8_t* tud_descriptor_device_cb() {
 }
 const uint8_t* tud_descriptor_configuration_cb(uint8_t) {
     static const uint8_t descriptor[]={
-        TUD_CONFIG_DESCRIPTOR(1,3,0,TUD_CONFIG_DESC_LEN+TUD_CDC_DESC_LEN+TUD_MSC_DESC_LEN,0,250),
+        TUD_CONFIG_DESCRIPTOR(1,3,0,TUD_CONFIG_DESC_LEN+TUD_CDC_DESC_LEN+TUD_MTP_DESC_LEN,0,250),
         TUD_CDC_DESCRIPTOR(0,4,0x81,8,0x02,0x82,64),
-        TUD_MSC_DESCRIPTOR(2,5,0x03,0x83,64)};
+        // Four IN endpoints besides EP0 (CDC notify/data, MTP event/data): the S3 OTG controller has five.
+        TUD_MTP_DESCRIPTOR(2,5,0x83,sizeof(mtp_event_t),16,0x03,0x84,64)};
     return descriptor;
 }
 const uint16_t* tud_descriptor_string_cb(uint8_t index,uint16_t) {
     static uint16_t descriptor[64];
     const char* strings[]={"","Smoothie Control","Smoothie Control Console + Storage",
-        smoothie_control::platform::serial_number,"Debug console","SD and default content"};
+        smoothie_control::platform::serial_number,"Debug console","MTP"};
     if(index==0){descriptor[0]=(TUSB_DESC_STRING<<8)|4;descriptor[1]=0x0409;return descriptor;}
     if(index>=sizeof(strings)/sizeof(strings[0]))return nullptr;
     const size_t size=std::min(size_t(63),strlen(strings[index]));
@@ -212,48 +304,103 @@ const uint16_t* tud_descriptor_string_cb(uint8_t index,uint16_t) {
     for(size_t i=0;i<size;++i)descriptor[i+1]=uint8_t(strings[index][i]);
     return descriptor;
 }
-uint8_t tud_msc_get_maxlun_cb(){return 2;} // TinyUSB expects a count, not highest index.
-void tud_msc_inquiry_cb(uint8_t lun,uint8_t vendor[8],uint8_t product[16],uint8_t revision[4]) {
-    memcpy(vendor,"SMOOTHIE",8);memcpy(product,lun==0?"SD content      ":"Default content ",16);memcpy(revision,"0001",4);
+// MTP bulk-only transport: commands, data phases and responses move between TinyUSB and the responder.
+int32_t tud_mtp_command_received_cb(tud_mtp_cb_data_t* cb_data) {
+    using namespace smoothie_control::platform;
+    auto* io=&cb_data->io_container;
+    const auto* container=cb_data->command_container;
+    std::lock_guard<std::mutex> lock(mtp_mutex);
+    transfer={};
+    io->header->len=mtp_header;  // discard the driver's partial DeviceInfo: the responder writes the whole dataset
+    MtpCommand command;
+    command.code=container->header.code;
+    command.transaction_id=container->header.transaction_id;
+    const uint32_t parameter_bytes=container->header.len>mtp_header?container->header.len-mtp_header:0;
+    command.param_count=uint8_t(std::min<uint32_t>(parameter_bytes/4,5));
+    for(uint8_t i=0;i<command.param_count;++i)command.params[i]=container->params[i];
+    mtp_transactions.fetch_add(1);
+    if(!responder_ptr){mtp_respond(io,MtpResponse{mtp::device_busy,{},0});return 0;}
+    const auto reply=responder_ptr->handle(command);
+    mtp_session_open.store(responder_ptr->session_open());
+    if(reply.phase==MtpPhase::response){mtp_respond(io,reply.response);return 0;}
+    if(reply.phase==MtpPhase::data_to_host) {
+        if(reply.data_length>UINT32_MAX-mtp_header){responder_ptr->cancel();mtp_respond(io,MtpResponse{mtp::general_error,{},0});return 0;}
+        transfer.length=reply.data_length;
+        io->header->len=uint32_t(mtp_header+reply.data_length);
+        mtp_fill(io->payload,size_t(std::min<uint64_t>(reply.data_length,CFG_TUD_MTP_EP_BUFSIZE-mtp_header)));
+        tud_mtp_data_send(io);
+        return 0;
+    }
+    // Host-to-device data. TinyUSB ends the phase when the container reaches header->len or on a zero-length
+    // packet, never on a short packet. SendObject announces the object size (refused at SendObjectInfo when
+    // unknown); a dataset (ObjectInfo, property value) is one short transfer, so header-only length ends it.
+    if(reply.data_length>UINT32_MAX-mtp_header){responder_ptr->cancel();mtp_respond(io,MtpResponse{mtp::object_too_large,{},0});return 0;}
+    transfer.out=true;
+    transfer.length=reply.data_length;
+    transfer.received=MtpOutTransfer{transfer.length};
+    io->header->len=uint32_t(mtp_header+transfer.length);
+    tud_mtp_data_receive(io);
+    return 0;
 }
-bool tud_msc_test_unit_ready_cb(uint8_t lun) {
-    if(smoothie_control::platform::usb_storage_ready(lun))return true;
-    tud_msc_set_sense(lun,SCSI_SENSE_NOT_READY,0x3a,0);return false;
+int32_t tud_mtp_data_xfer_cb(tud_mtp_cb_data_t* cb_data) {
+    using namespace smoothie_control::platform;
+    auto* io=&cb_data->io_container;
+    std::lock_guard<std::mutex> lock(mtp_mutex);
+    if(!transfer.out) {
+        const size_t count=size_t(std::min<uint64_t>(transfer.length-transfer.moved,CFG_TUD_MTP_EP_BUFSIZE));
+        mtp_fill(io->payload,count);
+        tud_mtp_data_send(io);
+        return 0;
+    }
+    // MtpOutTransfer mirrors mtpd_xfer_cb (see its header). TinyUSB passes the endpoint buffer as io->payload,
+    // except on a first transfer it reports on its own, where the header sits in front: io->payload is buffer + 12.
+    const uint32_t total=cb_data->total_xferred_bytes;
+    const bool headered=!transfer.received.started() && total==io->payload_bytes+mtp_header;
+    const uint8_t* buffer=headered?io->payload-mtp_header:io->payload;
+    const MtpOutChunk chunk=transfer.received.next(total,buffer);
+    if(transfer.received.header_mismatch)transfer.failed=true;  // the host announced another size than SendObjectInfo did
+    if(chunk.bytes)mtp_consume(chunk.data,chunk.bytes);
+    const bool complete=chunk.complete;
+    if(!complete)tud_mtp_data_receive(io);
+    return 0;
 }
-void tud_msc_capacity_cb(uint8_t lun,uint32_t* blocks,uint16_t* size){smoothie_control::platform::usb_storage_capacity(lun,*blocks,*size);}
-bool tud_msc_is_writable_cb(uint8_t lun){return smoothie_control::platform::usb_storage_writable(lun);}
-bool tud_msc_start_stop_cb(uint8_t lun,uint8_t,bool start,bool eject) {
-    if(!eject)return tud_msc_test_unit_ready_cb(lun);
-    if(smoothie_control::platform::usb_storage_eject(lun,start))return true;
-    tud_msc_set_sense(lun,SCSI_SENSE_NOT_READY,0x53,0x02);return false;
+int32_t tud_mtp_data_complete_cb(tud_mtp_cb_data_t* cb_data) {
+    using namespace smoothie_control::platform;
+    auto* io=&cb_data->io_container;
+    std::lock_guard<std::mutex> lock(mtp_mutex);
+    MtpResponse response{mtp::device_busy,{},0};
+    if(responder_ptr) {
+        if(transfer.cancelled){responder_ptr->cancel();response=MtpResponse{mtp::transaction_cancelled,{},0};}
+        else if(transfer.failed){responder_ptr->cancel();response=MtpResponse{mtp::incomplete_transfer,{},0};}
+        else if(cb_data->xfer_result!=XFER_RESULT_SUCCESS){responder_ptr->cancel();response=MtpResponse{mtp::incomplete_transfer,{},0};}
+        else response=transfer.out?responder_ptr->finish_data_in():responder_ptr->finish_data_out();
+    }
+    transfer={};
+    mtp_respond(io,response);
+    return 0;
 }
-static bool storage_range_valid(uint8_t lun,uint32_t lba,uint32_t offset,uint32_t bytes) {
-    uint32_t blocks=0;uint16_t block_size=0;
-    smoothie_control::platform::usb_storage_capacity(lun,blocks,block_size);
-    const uint64_t start=uint64_t(lba)*block_size+offset;
-    const uint64_t capacity=uint64_t(blocks)*block_size;
-    if(block_size && start<=capacity && bytes<=capacity-start)return true;
-    tud_msc_set_sense(lun,SCSI_SENSE_ILLEGAL_REQUEST,0x21,0);return false;
+int32_t tud_mtp_response_complete_cb(tud_mtp_cb_data_t*){return 0;}
+// Cancel: abandon the transaction (an unfinished upload publishes nothing); the data phase drains and the
+// response reports Transaction_Cancelled.
+bool tud_mtp_request_cancel_cb(tud_mtp_request_cb_data_t*) {
+    using namespace smoothie_control::platform;
+    std::lock_guard<std::mutex> lock(mtp_mutex);
+    transfer.cancelled=true;
+    if(responder_ptr)responder_ptr->cancel();
+    return true;
 }
-int32_t tud_msc_read10_cb(uint8_t lun,uint32_t lba,uint32_t offset,void* buffer,uint32_t bytes) {
-    if(!tud_msc_test_unit_ready_cb(lun))return -1;
-    if(!storage_range_valid(lun,lba,offset,bytes))return -1;
-    const auto result=smoothie_control::platform::usb_storage_read(lun,lba,offset,buffer,bytes);
-    if(result<0)tud_msc_set_sense(lun,SCSI_SENSE_MEDIUM_ERROR,0x11,0);
-    return result;
+bool tud_mtp_request_device_reset_cb(tud_mtp_request_cb_data_t*) {
+    using namespace smoothie_control::platform;
+    std::lock_guard<std::mutex> lock(mtp_mutex);
+    if(responder_ptr)responder_ptr->cancel();
+    transfer={};
+    return true;
 }
-int32_t tud_msc_write10_cb(uint8_t lun,uint32_t lba,uint32_t offset,uint8_t* buffer,uint32_t bytes) {
-    if(!tud_msc_test_unit_ready_cb(lun))return -1;
-    if(!tud_msc_is_writable_cb(lun)){tud_msc_set_sense(lun,SCSI_SENSE_DATA_PROTECT,0x27,0);return -1;}
-    if(!storage_range_valid(lun,lba,offset,bytes))return -1;
-    const auto result=smoothie_control::platform::usb_storage_write(lun,lba,offset,buffer,bytes);
-    if(result<0)tud_msc_set_sense(lun,SCSI_SENSE_MEDIUM_ERROR,0x0c,0);
-    return result;
-}
-int32_t tud_msc_scsi_cb(uint8_t lun,const uint8_t command[16],void*,uint16_t) {
-    // Block writes are synchronous; no additional write-back cache to flush.
-    if(command[0]==0x35)return tud_msc_test_unit_ready_cb(lun)?0:-1;
-    tud_msc_set_sense(lun,SCSI_SENSE_ILLEGAL_REQUEST,0x20,0);return -1;
+int32_t tud_mtp_request_get_device_status_cb(tud_mtp_request_cb_data_t* cb_data) {
+    auto* words=reinterpret_cast<uint16_t*>(cb_data->buf);
+    words[0]=4;
+    words[1]=smoothie_control::platform::mtp::ok;
+    return 4;
 }
 }
 

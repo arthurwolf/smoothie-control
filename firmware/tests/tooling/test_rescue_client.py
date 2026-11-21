@@ -83,33 +83,25 @@ class RescueClientTests(unittest.TestCase):
                          {"type":"reply","ok":True,"value":"1 123 nav_storage_read 42 7"})
         application.application_request.assert_called_once_with("log 1")
 
-    def test_supervised_card_inspection_excludes_writable_handoffs(self):
+    def test_supervised_storage_status_and_maintenance_are_allowed(self):
         application=Mock();application.application_request.return_value="SCDBG1 1 OK accepted"
-        for command in ("storage", "storage sd host-readonly", "storage sd app", "storage flash host-readonly", "storage flash app", "maintenance 1", "maintenance 0"):
+        for command in ("storage", "maintenance 1", "maintenance 0"):
             with self.subTest(command=command):
-                try:
-                    result=client.supervised_debug_command(application,command)
-                except ValueError as error:
-                    self.fail(f"Read-only inspection command was rejected: {error}")
-                self.assertTrue(result["ok"])
-        for command in ("storage sd host", "storage flash host", "maintenance 2", "maintenance 1 extra"):
+                self.assertTrue(client.supervised_debug_command(application,command)["ok"])
+
+    def test_mass_storage_handoff_commands_were_removed(self):
+        # USB file access is MTP (plan Task 7.4): there is no host handoff of a volume left to request.
+        application=Mock();application.application_request.return_value="SCDBG1 1 OK accepted"
+        for command in ("storage sd host", "storage sd host-readonly", "storage sd app", "storage flash host",
+                        "storage flash host-readonly", "storage flash app", "maintenance 2", "maintenance 1 extra"):
             with self.subTest(command=command),self.assertRaises(ValueError):
                 client.supervised_debug_command(application,command)
+        application.application_request.assert_not_called()
 
-    def test_supervised_writable_sd_handoff_requires_explicit_opt_in(self):
-        application=Mock();application.application_request.return_value="SCDBG1 1 OK accepted"
-        self.assertTrue(client.supervised_debug_command(application,"storage sd host",allow_sd_write=True)["ok"])
-        for command in ("storage flash host", "storage sd host extra"):
-            with self.subTest(command=command),self.assertRaises(ValueError):
-                client.supervised_debug_command(application,command,allow_sd_write=True)
-
-    def test_supervised_stdio_forwards_opted_in_sd_handoff(self):
-        read_fd,write_fd=os.pipe();os.write(write_fd,b"storage sd host\n");os.close(write_fd)
-        application=Mock();application.application_request.return_value="SCDBG1 1 OK accepted"
-        output=io.StringIO()
-        with os.fdopen(read_fd,"r") as source,patch.object(client.sys,"stdin",source),contextlib.redirect_stdout(output):
-            client.supervise_stdio(application,0,allow_sd_write=True)
-        self.assertEqual(json.loads(output.getvalue()),{"type":"reply","ok":True,"value":"accepted"})
+    def test_allow_sd_write_option_was_removed(self):
+        with patch.object(client.sys,"argv",["rescue_client.py","supervise","--serial","80B54ED7B8E8","--stdio","--allow-sd-write"]), \
+             contextlib.redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):
+            client.main()
 
     def test_supervised_maintenance_acknowledgement_ends_session_for_rescue(self):
         read_fd,write_fd=os.pipe();os.write(write_fd,b"maintenance 1\n");os.close(write_fd)

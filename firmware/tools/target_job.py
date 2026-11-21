@@ -786,7 +786,8 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                     spec.loader.exec_module(module)
                     ctx = types.SimpleNamespace(client=client, out=out, event=event, transcript=transcript, monitor_port=monitor_port,
                                                 capture_bmp=debug_client.capture_bmp, bmp_to_png=bmp_to_png,
-                                                connect=lambda timeout: debug_client.Client(f"tcp:127.0.0.1:{sd_port if sd_root else port}", timeout))
+                                                connect=lambda timeout: debug_client.Client(f"tcp:127.0.0.1:{sd_port if sd_root else port}", timeout),
+                                                debug_traffic=lambda: list(sd_hosts[0].recent_debug) if sd_hosts else [])
                     client = module.run(ctx, argument)
                     continue
                 navigation_deadline = time.monotonic() + 1800

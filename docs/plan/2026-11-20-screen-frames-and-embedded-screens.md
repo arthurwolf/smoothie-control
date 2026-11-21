@@ -2,9 +2,30 @@
 
 > **For agentic workers:** Use `superpowers:executing-plans` to implement this plan task by task. Follow applicable repository instructions and authorization boundaries. Independent workers are optional only when permitted. This file is the combined feature specification and implementation plan; no chat scrollback is needed.
 
-**Status:** Plan written 2026-11-20. Nothing implemented. Every claim about the current code below was read from the repository on 2026-11-20; items marked **[verify in Task 0]** were not confirmed and must be checked by the spike before the dependent task starts.
+**Status:** Plan written 2026-11-20 and corrected the same day for the single C++ engine (see CORRECTION below). Nothing implemented; Tasks 0 to 23 all open. Every claim about the current code below was read from the repository on 2026-11-20; items marked **[verify in Task 0]** were not confirmed and must be checked by the spike before the dependent task starts.
 
-**Goal:** Add two content-format features, implemented identically in the TypeScript core (`packages/core`) and the C++ core (`native/core`):
+> **CORRECTION (2026-11-20, supersedes anything below that contradicts it).** `CLAUDE.md` now states there is **one C++ engine**: `native/core` runs natively on the ESP32 and, compiled to WebAssembly (`native/wasm`, built through ni-build by `native/wasm/build.sh`, output `packages/core/generated/engine.mjs`), in the browser and desktop app. `packages/core/src` is only a thin wrapper (`engine/*`, `frame_reader.ts`, `gesture_tester.ts`, `index.ts`, tests); the TypeScript decoder, expander, layout, runtime and validator files named in this plan (`expander.ts`, `screen_decoder.ts`, `layout/*`, `runtime/*`, `package_validator.ts`, `scene_builder.ts` and so on) **no longer exist**. Therefore:
+> - Implement every feature **once, in C++** (`native/core/src`: `content_decode.cpp`, `components.cpp`/`template.cpp`, `layout.cpp`, `runtime.cpp`, `packages.cpp`, `navigation_graph.cpp`, `scene_cache.cpp`, `definition_cache.cpp`, `input.cpp`, `screen_customization.cpp`, `generated_registry.cpp`). Read each "TypeScript twin" or "both cores" instruction as: change the C++ file, then rebuild the Wasm module and commit the regenerated `packages/core/generated/engine.*`.
+> - The TypeScript side only gets: contract types (`packages/contracts/src`), the wire codec (`packages/core/src/engine/wire_codec.ts`, `native/wasm/src/wire.cpp`), host effect routing for the new `embed` request owner (`packages/browser-platform`), and tests.
+> - "Parity" means native output equals the Wasm build's output (`native/core/qualification` parity tests), not TypeScript versus C++. No TypeScript layout code is added.
+> - Task 0 must re-map every "[verify in Task 0]" item to the C++ files above and record the real function names.
+
+## Progress ledger (updated 2026-11-20; read this first when resuming)
+
+- **Done and verified (read-only):** Task 0 spike, answers in section 11 (checked).
+- **Written, NOT compiled, NOT tested (no box checked):**
+  - `contracts/native/include/smoothie_control/contracts.hpp`: `PackageMetadata::frame`, `ScreenDefinition::frame` (path or `"none"`), `NodeWidget::outlet`.
+  - `native/core/src/content_decode.cpp`: container accepts `outlet: true`; screen accepts `frame`; `package.yaml` accepts `frame`. (A bad outlet value reports `frame_invalid`.)
+  - `native/core/src/content_encode.cpp` and `native/wasm/src/content_handlers.cpp`: serialize `outlet`, screen `frame`, package `frame`.
+  - `native/core/src/frame_compose.hpp` (new, header-only so no source list changes): `count_outlets`, `screen_has_outlet`, `validate_frame_document`, `validate_screen_document_has_no_outlet`, `compose_frame_root` (rejects duplicate ids with `frame_conflict`).
+- **Next, in order (design decided, nothing else written yet):**
+  1. Compile and run the existing native qualification through ni-build to prove the edits above do not break anything (`native/core/qualification/run_remote.py --out /media/arthur/build/smoothie-control-qualification-<name>`; needs an `ilium progress` monitor, read `~/.claude/docs/goal-monitor-details.md` and `progress-probes.md` first). Fix any compile errors.
+  2. Wiring (Tasks 4 and 5): add `frame_definition`, `composed_definition` and the two cached variant indexes to `ScreenSession` (`internal.hpp`); in `build_scene` (`layout.cpp` ~288) select the frame root with `select_screen_variant`, call `compose_frame_root`, and build a cached composed `ScreenDefinition` that temporarily replaces `screen.definition` during the build (the builder aliases node pointers into `screen.definition`, `layout.cpp` `shared_ptr<const NodeDefinition>(screen.definition,&n)`, so the composed tree must be owned by a `shared_ptr` kept alive by the session). Load the frame in the `ContentLoaded` chain in `runtime.cpp` (~256-258) after the screen and before the theme: add `frame` to `CoreStart` (`contracts.hpp:265`, `wasm/src/runtime_wire.cpp:566`, `packages/contracts/src/core.ts`) for the package default; merge frame `state_defaults` in `activate` (`runtime.cpp:130`); run frame `on_enter` before the screen's. Add `page` as a core-owned binding root (`bindings.cpp:9,65`).
+  3. Tests: add cases to `native/core/qualification/` (decoder accept/reject fixtures, composed geometry on rectangular, narrow and round viewports, id collision, `frame: none`), then Wasm rebuild and parity.
+  4. Then Tasks 3, 6 to 8 and Phase 2 (scopes by key prefix, see section 11 (b)), integration, docs, final verification as listed in section 6.
+- **Known gaps to remember:** the navigation walker and package validator (Task 7) do not yet include frame nodes; `validate_frame_document` and `validate_screen_document_has_no_outlet` are not yet called anywhere.
+
+**Goal:** Add two content-format features, implemented once in the C++ engine (`native/core`, shared by the ESP32 firmware and the browser Wasm build):
 
 1. **Frames.** One shared "wrapper" YAML file in which every screen is displayed: a persistent toolbar, status bar, Back button or footer, defined once, with a placeholder (the *outlet*) where the screen's own content appears.
 2. **Embedded screens.** An iframe-like region (`screen_host`) inside one screen that displays another screen file, selected by a state key. Typical use: a Settings screen with a category list on the left and a content area on the right that changes when a category is chosen.
@@ -264,7 +285,7 @@ Each task: write the failing test first, implement, run it, check the box only a
 
 ### Phase 0 — Spike and decisions
 
-- [ ] **Task 0: Verify the assumptions marked [verify in Task 0].** Read-only. Produce a short addendum at the end of this file (section 11) answering: (a) can `page` be a core-owned root; (b) how state, binding cache, triggers, input and scroll are keyed, and the smallest change that adds scopes; (c) does `round.ts` compute chord insets from absolute geometry; (d) scene/definition cache key structure; (e) which structs cross the wasm wire; (f) whether `clone_screen` copies child scopes; (g) how `screen_customization.ts` addresses source nodes. Change the design sections only where an answer contradicts them.
+- [x] **Task 0: Verify the assumptions marked [verify in Task 0].** Read-only. Produce a short addendum at the end of this file (section 11) answering: (a) can `page` be a core-owned root; (b) how state, binding cache, triggers, input and scroll are keyed, and the smallest change that adds scopes; (c) does `round.ts` compute chord insets from absolute geometry; (d) scene/definition cache key structure; (e) which structs cross the wasm wire; (f) whether `clone_screen` copies child scopes; (g) how `screen_customization.ts` addresses source nodes. Change the design sections only where an answer contradicts them.
 
 ### Phase 1 — Frames
 
@@ -412,7 +433,16 @@ Assumptions recorded: frames are chosen by path, not by screen category; embedde
 
 ## 11. Task 0 addendum (fill in)
 
-_To be written by the Task 0 spike: answers (a) to (g), with `file:line` evidence, and any change to sections 3 to 5._
+Spike run 2026-11-20 against the single C++ engine. Evidence is from `native/core/src` and `native/wasm/src`.
+
+- **(a) `page` root.** Binding roots are a fixed allow-list in `bindings.cpp:9` (`root_allowed`: screen, session, machine, settings, network, live, capabilities, time) and resolved in `bindings.cpp:65-68` from `BindingSnapshot` (`internal.hpp:92`). Host roots arrive through `HostRootChanged` (`runtime.cpp:264`); `time` and `capabilities` are already core-supplied. **Decision:** add `page` as a core-owned root like `time`: a new `std::optional<PageInfo>`/object field on `BindingSnapshot` filled when the snapshot is built, added to `root_allowed`, rejected by `HostRootChanged` (it already fails for unknown roots).
+- **(b) State, cache, triggers, input keying.** A session has ONE flat `Object state` (`ScreenSession`, `internal.hpp:136-142`); `screen.<key>` is a flat dotted lookup (`bindings.cpp:65`). Bindings are cached per node id (`BindingCache.entries`), timers per key, triggers per trigger key, drafts/text edits/scroll per node id. **Decision (simpler than separate stores): a scope is a key prefix on the one flat state object.** Composed child nodes carry a runtime-only `scope` string (the host id). Binding evaluation and `set_state`/timer/trigger keys for a node with a scope resolve `screen.k` to the flat key `<scope>.k`; child `state_defaults` are inserted prefixed; disposing a child erases the prefix. Ids are already prefixed `<host>.`, so node-keyed maps need no change. `clone_screen`-style copies copy the single `state` object, so scopes are copied for free.
+- **(c) Round layout.** `layout.cpp:299` decides `chord` from the resolved root and viewport, and `place_round(measured, vp, ...)` works from the absolute viewport. A composed frame+screen tree is one root, so the chord applies once to the whole tree, exactly like a hand-written screen. No double application. Composition must therefore happen **before** `builder.resolve(*root)` (`layout.cpp:291-293`), by building a composed root `NodeDefinition` there.
+- **(d) Caches.** `scene_cache` is keyed by interaction stamps and scene artifacts per session (`scene_cache.hpp`); `definition_cache.cpp` caches decoded definitions per path. A frame is a second definition looked up by its path; the composed root is rebuilt when the screen, the frame or a host selection changes. Frame must be part of the invalidation (new field on the session recording the frame revision).
+- **(e) Wire.** Metadata crosses in `wasm/src/content_handlers.cpp:21` (`entry_screen`, ...) and `packages/contracts/src/content.ts:10`; start events in `runtime_wire.cpp:566`; screens are serialized by `screen_wire.cpp`. New manifest `frame`, screen `frame`, container `outlet`/`embed` must be added to `content_handlers.cpp`, `screen_wire.cpp` and the matching TypeScript types.
+- **(f) Clone.** Covered by (b).
+- **(g) Customization.** `screen_customization.cpp` addresses a node by `request.screen_id` + `request.node_id` in the authored JSON of that screen, so a frame node edit must be addressed with the frame's id; composed nodes need an origin tag (`frame` | `screen` | `embedded`) so the host UI can send the right `screen_id`.
+- **TypeScript side.** `packages/core/src` has only `engine/*`, `frame_reader.ts`, `gesture_tester.ts`, `index.ts`; every TypeScript file named elsewhere in this plan is gone, so tasks that say "both cores" mean the C++ files above plus the wire/types files in (e).
 
 ---
 

@@ -1,5 +1,6 @@
 #include "compiled_document.hpp"
 #include "document_stream.hpp"
+#include "varint.hpp"
 #include <cstring>
 
 namespace smoothie_control::detail {
@@ -11,13 +12,7 @@ constexpr std::uint8_t format_version = 1;
 enum Tag : std::uint8_t { tag_null, tag_false, tag_true, tag_number, tag_string, tag_array, tag_object };
 enum EndFlag : std::uint8_t { has_end_byte_offset = 1, has_end_line = 2, has_end_column = 4 };
 
-void put_varint(Bytes &out, std::uint64_t value) {
-    while (value >= 0x80) {
-        out.push_back(std::uint8_t((value & 0x7f) | 0x80));
-        value >>= 7;
-    }
-    out.push_back(std::uint8_t(value));
-}
+void put_varint(Bytes &out, std::uint64_t value) { write_varint(out, value); }
 
 void put_text(Bytes &out, const std::string &text) {
     put_varint(out, text.size());
@@ -80,17 +75,13 @@ class Reader {
         return true;
     }
 
+    /** Shared LEB128 reader (varint.hpp): also rejects a tenth byte carrying more than the last bit. */
     bool varint(std::uint64_t &out) {
-        out = 0;
-        for (int shift = 0; shift < 64; shift += 7) {
-            std::uint8_t next;
-            if (!byte(next))
-                return false;
-            out |= std::uint64_t(next & 0x7f) << shift;
-            if (!(next & 0x80))
-                return true;
-        }
-        return false;
+        const std::uint8_t *cursor = bytes_.data() + position_;
+        if (!read_varint(cursor, bytes_.data() + bytes_.size(), out))
+            return false;
+        position_ = std::size_t(cursor - bytes_.data());
+        return true;
     }
 
     bool number(double &out) {
