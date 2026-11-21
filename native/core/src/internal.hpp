@@ -65,7 +65,7 @@ Result<ScreenDefinition> stream_screen(DocumentStream& source,const Limits&,cons
 /** Screen bytes to a definition: streamed, and on failure decoded as a whole tree with source locations for the error. */
 Result<ScreenDefinition> decode_screen_bytes(const Bytes&,const Limits&,const ContentPath& path,const ComponentRegistry* registry,const Viewport* prune=nullptr);
 /** True unless the variant's size, shape or density conditions exclude `viewport` (its `when` is not considered). */
-bool variant_fits(const ScreenVariant&,const Viewport&);
+inline bool variant_fits(const ScreenVariant& v,const Viewport& vp){return !((v.min_width&&vp.width<*v.min_width)||(v.max_width&&vp.width>*v.max_width)||(v.min_height&&vp.height<*v.min_height)||(v.max_height&&vp.height>*v.max_height)||(v.shape&&vp.shape!=*v.shape)||(v.density&&vp.density!=*v.density));}
 /** Change triggers declared in a node tree. */
 std::size_t count_tree_triggers(const NodeDefinition&);
 /** `depth` is the start_timer.then nesting level (components-v0.1 section 10.1 allows two). */
@@ -144,6 +144,8 @@ struct ScreenSession {
  std::shared_ptr<const SceneArtifacts> scene;
 };
 Result<std::vector<ChangeTrigger>> decode_change_triggers(const JsonValue*,const Limits&);
+/** A trigger `watch` (require_dependency) or guard expression: parsed, with no `time` dependency (change_trigger_decode.cpp). */
+Result<BindingExpression> trigger_expression(const std::string& text,const Limits& limits,bool require_dependency);
 Result<void> validate_trigger_counts(const ScreenDefinition&);
 JsonValue change_triggers_json(const std::vector<ChangeTrigger>&);
 std::optional<ScError> settle_change_triggers(ScreenSession&,const RuntimeConfig&,const std::function<BindingSnapshot()>&,const std::function<Result<void>(Action::Scope,const std::string&,const JsonValue&)>&,const std::function<bool()>&);

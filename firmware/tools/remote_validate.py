@@ -146,6 +146,7 @@ def main():
                          "firmware/components/sc_platform/storage/screen_cache_files.cpp"])
         includes.append("native/core")
         includes.append("contracts/fixtures")
+        includes.append("tools/screen-compiler/targets.txt")  # screen_compiler_cases.cpp compiles the demo for every board target
     includes.append("demos/3d-printer")
     if args.mode == "host":
         includes.append("firmware/recovery/include/sc_recovery_policy.h")

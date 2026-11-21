@@ -4,6 +4,7 @@ set -euo pipefail
 test -n "${NI_BUILD_REMOTE_JOB:-}" || { echo 'Remote ni-build job required' >&2; exit 64; }
 if [[ "${1:-all}" == recovery ]]; then exec bash firmware/tests/host/recovery_health.sh; fi
 if [[ "${1:-all}" == rescue-client ]]; then exec python3 -B -m unittest firmware.tests.tooling.test_rescue_client; fi
+if [[ "${1:-all}" == targets ]]; then exec python3 -B -m unittest firmware.tests.tooling.test_targets firmware.tests.tooling.test_dependency_check firmware.tests.tooling.test_list_targets; fi
 if [[ "${1:-all}" == all || "${1:-all}" == sd-select ]]; then
     mkdir -p host-output
     /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/sd_select.test.cpp firmware/components/sc_platform/storage/sd_select.cpp -o host-output/sd-select
@@ -218,7 +219,7 @@ ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-o
 bash firmware/tests/host/interface_flash.sh
 
 # Existing canonical conformance and activation/rollback/cancellation cases.
-/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Wpedantic -Wno-misleading-indentation -fsanitize=address,undefined -fno-omit-frame-pointer -Icontracts/native/include -Inative/core/include -Inative/core/src native/core/src/*.cpp native/core/qualification/conformance.cpp native/core/qualification/runtime_cases.cpp native/core/qualification/limits_cases.cpp native/core/qualification/component_cases.cpp native/core/qualification/trace.cpp native/core/qualification/change_trigger_cases.cpp native/core/qualification/adaptive_variant_cases.cpp native/core/qualification/prefetch_cases.cpp native/core/qualification/scene_cache_cases.cpp native/core/qualification/gesture_cases.cpp native/core/qualification/screen_customization_cases.cpp native/core/qualification/package_metadata_cases.cpp native/core/qualification/registry_binary_cases.cpp native/core/qualification/screen_pack_cases.cpp -o host-output/core-conformance
+/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Wpedantic -Wno-misleading-indentation -fsanitize=address,undefined -fno-omit-frame-pointer -Icontracts/native/include -Inative/core/include -Inative/core/src native/core/src/*.cpp native/core/qualification/conformance.cpp native/core/qualification/runtime_cases.cpp native/core/qualification/limits_cases.cpp native/core/qualification/component_cases.cpp native/core/qualification/trace.cpp native/core/qualification/change_trigger_cases.cpp native/core/qualification/adaptive_variant_cases.cpp native/core/qualification/prefetch_cases.cpp native/core/qualification/scene_cache_cases.cpp native/core/qualification/gesture_cases.cpp native/core/qualification/screen_customization_cases.cpp native/core/qualification/package_metadata_cases.cpp native/core/qualification/registry_binary_cases.cpp native/core/qualification/screen_pack_cases.cpp native/core/qualification/screen_compiler_cases.cpp -o host-output/core-conformance
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/core-conformance "$PWD"
 
 # OTA state transitions against an explicit SDK flash double, real SHA256.

@@ -7,7 +7,22 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 ### Added
 
 - Contract types are now written once in `contracts/types/*.yaml`. `bun run contracts:types` generates the C++ headers (`contracts.hpp`, `gestures.hpp`, `plugin_abi.hpp`), the `@smoothie-control/contracts` TypeScript modules and the plugin ABI constants for the C, AssemblyScript, Rust and TypeScript SDKs. `bun run contracts:types:check`, a bun test and native qualification fail when a generated file is stale.
+- Dependency-direction check (`tools/targets/check_dependencies.py`): fails when `native/core`, `native/machine`, `native/plugins` or `contracts/native` include a platform header or test a platform macro; known violations live in `tools/targets/dependency-allowlist.json` with a reason and expiry.
+- Shared host-capability vocabulary (`contracts/capabilities/host-capabilities.json`) with generated `targets/schema.json`, `packages/contracts/src/host_capabilities.ts` and `contracts/native/include/smoothie_control/host_capabilities.hpp` (`tools/targets/capabilities.py`, `--check` for staleness).
+- Target manifests: one `targets/<id>.yaml` per platform + device + distribution (nine targets: the six ESP32-S3 boards, browser, Electron on Linux and the planned Raspberry Pi), a JSON schema, `tools/targets/targets.py` (validation, board cross-check against `profiles.cpp`, generated support table; `--check` fails when stale) and `documentation/targets.md` with the vocabulary. Manifests carry no display geometry.
 - Screen packs in the C++ engine (`screen_pack.hpp`, `screen_pack.cpp`, `frame_compose.hpp`): embedded screens and screen frames decoded and composed once for the ESP32 and the Wasm build, with qualification cases and a fuzz run.
+
+### Removed
+
+- USB mass storage, the `storage sd|flash host|host-readonly|app` console commands and the `rescue_client.py --allow-sd-write` option; USB file access is MTP.
+
+### Fixed
+
+- The design qualification no longer relies on timeouts around Home/Back transitions (it waits on the runtime surface's lifecycle and pending state), and its draft-edit check turns the simulated control scheme off first, because with a control scheme active Enter opens the on-screen entry editor instead of committing in place.
+- Reloading the web app no longer starts the remembered interface by itself: the stored interface is offered under Setup ("Select stored interface") and starts only when chosen. The desktop app still reopens its interface.
+- The design qualification waits for the committed screen (exposed as `data-screen-instance`, `data-lifecycle` and `data-pending` on the display surface) instead of a fixed delay after Home and Back. Fixed type errors in the web test and tools typechecks.
+- The debug console treated `reboot rescue` and `reboot download` as file-shell commands, which broke `rescue_client.py supervise`.
+- MTP uploads whose size plus 12-byte header exactly fill the 4096-byte USB buffer (for example 4,084 bytes) no longer lose data.
 
 ### Changed
 
@@ -121,9 +136,6 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 
 ### Fixed
 
-- The design qualification no longer relies on timeouts around Home/Back transitions (it waits on the runtime surface's lifecycle and pending state), and its draft-edit check turns the simulated control scheme off first, because with a control scheme active Enter opens the on-screen entry editor instead of committing in place.
-- Reloading the web app no longer starts the remembered interface by itself: the stored interface is offered under Setup ("Select stored interface") and starts only when chosen. The desktop app still reopens its interface.
-- The design qualification waits for the committed screen (exposed as `data-screen-instance`, `data-lifecycle` and `data-pending` on the display surface) instead of a fixed delay after Home and Back. Fixed type errors in the web test and tools typechecks.
 - Web console freeze: abandoned requests (browser timeout, closed tab, `curl -m`) were still executed by the single web-server task, so a few seconds of impatient clients froze the API for 45 s, and a steady stream froze it for 14 minutes (reproduced). The board now drops a request whose client has gone before running it, and the page waits 60 s and never retries on its own. The same flood now recovers in about 7 s.
 - Web console screenshot was upside down since the progressive painter was added: it assumed bottom-up rows while the board sends a top-down BMP. The BMP header is now honoured (both row orders, 16/24/32 bit).
 

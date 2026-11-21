@@ -96,9 +96,14 @@ editor, preview painting and host ports. One engine source, so no TS/C++ parity 
 - Scratch under the task's build folder left for the reaper (recursive delete outside the repo is blocked by the safety hook).
 
 ## Remaining work (2026-11-20, after the user committed everything on main)
-- [ ] R1 Contract types from one source: one definition under contracts/ generates contracts.hpp, packages/contracts TS types and plugin SDK types; start with types crossing the Wasm boundary; hand copies removed; native qualification + TS tests pass.
-- [ ] R2 Stored package must not start by itself after a page reload (qualify-browser "Reload silently started stored content"/"Select stored package" step); then the qualify-demo 390 px pass runs.
-- [ ] R3 qualify-design transition flakiness (Home/Back waits); qualify-remote result.json all zero except known pre-existing type errors, which are fixed too (3 test-typecheck, 2 Blob tools-typecheck).
-- [ ] R4 Wasm size: trim toward 600 KB or record an accepted size with attribution in documentation/engine.md.
-- [ ] R5 Engine handlers for test 010's skipped ops (binding, number, sha256) or explicit documented gap; CMake target for native/wasm or documented reason build.sh replaces it.
-- [ ] R6 Final: docs/CHANGELOG, ni-build receipts in this log, firmware size delta if native/core changed.
+- [x] R1 Contract types from one source: one definition under contracts/ generates contracts.hpp, packages/contracts TS types and plugin SDK types; start with types crossing the Wasm boundary; hand copies removed; native qualification + TS tests pass.
+- [x] R2 Stored package must not start by itself after a page reload (qualify-browser "Reload silently started stored content"/"Select stored package" step); then the qualify-demo 390 px pass runs.
+- [x] R3 qualify-design transition flakiness (Home/Back waits); qualify-remote result.json all zero except known pre-existing type errors, which are fixed too (3 test-typecheck, 2 Blob tools-typecheck).
+- [x] R4 Wasm size: trim toward 600 KB or record an accepted size with attribution in documentation/engine.md.
+- [x] R5 Engine handlers for test 010's skipped ops (binding, number, sha256) or explicit documented gap; CMake target for native/wasm or documented reason build.sh replaces it.
+- [x] R6 Final: docs/CHANGELOG, ni-build receipts in this log, firmware size delta if native/core changed.
+
+## Progress log 2026-11-21 (branch wasm-engine-finish, commit f47a1984)
+- R1 contract types generated from contracts/types/*.yaml, staleness check in native qualification run.sh and package.json. R2 reload no longer auto-starts stored package. R3 design pass deterministic (waits on lifecycle/pending); the draft check failed only because a control scheme was active (Enter opens the entry editor), now scheme is switched Off first. R4 Wasm 748,300 bytes vs 600 KB target, attribution in documentation/engine.md. R5 documented. R6 done.
+- Receipts: native qualification 4e53071b48aa4f88bc477c3367f7bc77; final full web qualification 88f5ffd62ef14be7b5cafe5568b7213e (all *_exit 0, 792 design checks, 88 demo, 14 browser).
+- Firmware delta: native/core unchanged, so inferred 0 bytes; not built.

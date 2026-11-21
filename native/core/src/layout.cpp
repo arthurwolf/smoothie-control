@@ -272,7 +272,6 @@ struct Builder {
   for(auto child:absolute){Measured settled=measure(*child->node,full.width,full.height);const Rect assigned=absolute_rect(settled,full);if(child->node->layout.wrap)settled=measure(*child->node,full.width,full.height,assigned.width,assigned.height);place(settled,assigned,full,busy);}}
 };
 }
-bool variant_fits(const ScreenVariant& v,const Viewport& vp){return !((v.min_width&&vp.width<*v.min_width)||(v.max_width&&vp.width>*v.max_width)||(v.min_height&&vp.height<*v.min_height)||(v.max_height&&vp.height>*v.max_height)||(v.shape&&vp.shape!=*v.shape)||(v.density&&vp.density!=*v.density));}
 std::size_t select_screen_variant(const ScreenDefinition& screen,const Viewport& vp,const BindingSnapshot& snapshot,const Limits& limits){
  std::size_t selected=0;int priority=std::numeric_limits<int>::min();
  for(std::size_t i=0;i<screen.variants.size();i++){

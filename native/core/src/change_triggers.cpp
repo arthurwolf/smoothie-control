@@ -2,28 +2,13 @@
 namespace smoothie_control::detail {
 namespace {
 bool equal(const BoundValue& a,const BoundValue& b){return a.known==b.known&&(!a.known||a.value==b.value);}
-Result<BindingExpression> trigger_expression(const std::string& text,const Limits& limits,bool require_dependency){
- auto parsed=parse_binding(text,limits);if(!parsed.ok)return parsed;
- auto paths=dependencies(parsed.value);if(require_dependency&&paths.empty())return Result<BindingExpression>::failure(sc_error("invalid_binding","Change trigger watch requires a state, machine or capability dependency"));
- for(const auto& path:paths)if(path=="time"||path.rfind("time.",0)==0)return Result<BindingExpression>::failure(sc_error("invalid_binding","Change trigger expressions cannot depend on time"));
- return parsed;
-}
 struct Entry {std::string key,owner;const ChangeTrigger* trigger;};
 std::vector<Entry> collect(const ScreenSession& screen,const RuntimeConfig& config,const BindingSnapshot& snapshot){
  std::vector<Entry> entries;for(const auto& t:screen.definition->on_change)entries.push_back({"screen/"+t.id,"$screen",&t});
  const auto variant=select_screen_variant(*screen.definition,config.viewport,snapshot,config.limits);const NodeDefinition* root=variant?&screen.definition->variants[variant-1].root:&screen.definition->root;
  std::function<void(const NodeDefinition&)> visit=[&](const NodeDefinition& node){bool visible=true;auto test=[&](const std::string& text){auto parsed=parse_binding(text,config.limits);if(!parsed.ok)return false;auto value=evaluate_binding(parsed.value,snapshot,config.limits);return value.known&&std::holds_alternative<bool>(value.value.data)&&std::get<bool>(value.value.data);};if(node.visible_when)visible=test(*node.visible_when);auto bound=node.bindings.find("visible");if(bound!=node.bindings.end())visible=test(bound->second);if(!visible)return;for(const auto& t:node.on_change)entries.push_back({"node/"+std::to_string(node.id.size())+":"+node.id+"/"+t.id,"node:"+node.id,&t});for(const auto& child:node.children)visit(child);};visit(*root);return entries;
 }
-std::size_t count(const NodeDefinition& node){std::size_t total=node.on_change.size();for(const auto& child:node.children)total+=count(child);return total;}
 }
-std::size_t count_tree_triggers(const NodeDefinition& node){return count(node);}
-Result<std::vector<ChangeTrigger>> decode_change_triggers(const JsonValue* value,const Limits& limits){
- using Output=Result<std::vector<ChangeTrigger>>;if(!value)return Output::success({});auto list=array(*value);if(!list||list->size()>32)return Output::failure(sc_error("limit_exceeded","on_change must contain at most 32 triggers"));std::vector<ChangeTrigger> out;std::set<std::string> ids;
- for(const auto& item:*list){Fields fields(item,{"id","watch","initial","then"},"on_change");ChangeTrigger trigger;trigger.id=fields.text("id",true);trigger.watch=fields.text("watch",true);trigger.initial=fields.flag("initial");if(!ids.insert(trigger.id).second)fields.reject("invalid_content","Duplicate change trigger id "+trigger.id);auto parsed=trigger_expression(trigger.watch,limits,true);if(!parsed.ok)return Output::failure(parsed.error);if(!fields.get("then"))fields.reject("invalid_content","Change trigger requires then actions");auto actions=decode_actions(fields.get("then"),limits);if(!actions.ok)return Output::failure(actions.error);if(actions.value.size()>16)return Output::failure(sc_error("limit_exceeded","Change trigger allows at most 16 actions"));for(const auto& a:actions.value){if(a.kind!=Action::Kind::set_state)return Output::failure(sc_error("permission_denied","Change triggers allow only local set_state actions"));for(const auto& expression:{a.condition,a.value_expr})if(expression){auto valid=trigger_expression(*expression,limits,false);if(!valid.ok)return Output::failure(valid.error);}}trigger.then=std::move(actions.value);if(fields.error())return Output::failure(*fields.error());out.push_back(std::move(trigger));}
- return Output::success(std::move(out));
-}
-Result<void> validate_trigger_counts(const ScreenDefinition& screen){if(screen.on_change.size()+count(screen.root)>32)return Result<void>::failure(sc_error("limit_exceeded","Screen and selected tree allow at most 32 change triggers"));for(const auto& variant:screen.variants)if(screen.on_change.size()+count(variant.root)>32)return Result<void>::failure(sc_error("limit_exceeded","Screen and variant tree allow at most 32 change triggers"));return Result<void>::success();}
-JsonValue change_triggers_json(const std::vector<ChangeTrigger>& list){Array out;for(const auto& trigger:list){Array actions;for(const auto& action:trigger.then)actions.push_back(action_json(action));out.emplace_back(Object{{"id",trigger.id},{"watch",trigger.watch},{"initial",trigger.initial},{"then",std::move(actions)}});}return out;}
 std::optional<ScError> settle_change_triggers(ScreenSession& screen,const RuntimeConfig& config,const std::function<BindingSnapshot()>& snapshot,const std::function<Result<void>(Action::Scope,const std::string&,const JsonValue&)>& write,const std::function<bool()>& admit_action){
  if(screen.triggers.quarantined||screen.plugin_session_id)return {};
  std::size_t evaluations=0,firings=0,actions=0,waves=0;std::string owner="$screen",id,watch;

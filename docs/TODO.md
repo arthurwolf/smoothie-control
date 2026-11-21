@@ -263,3 +263,14 @@ Owner: this goal. Item 6 (shared variant subtrees, a content-format change) was 
 ## Screen frames and embedded screens (2026-11-20)
 Plan: docs/plan/2026-11-20-screen-frames-and-embedded-screens.md (progress ledger at its top). Owner: /goal in this checkout.
 - [ ] IN PROGRESS: Task 1-2 compile check through ni-build of the frame data model and decoder edits, then composition wiring (Tasks 4-5). Nothing built or tested yet.
+
+## Targets and Raspberry Pi (2026-11-21)
+Plan: docs/plan/2026-11-21-targets-manifest-and-raspberry-pi.md (steps and gates are in its section 10).
+- [x] 1. Glossary, targets/ schema, nine manifests, tools/targets/targets.py (--write/--check), documentation/targets.md, firmware/tests/tooling/test_targets.py (8 tooling tests pass with test_list_targets).
+- [x] 2. Dependency-direction check tools/targets/check_dependencies.py (one allow-listed violation: native/core/src/internal.hpp debug hook, expires 2026-12-31, fixed in step 4); 4 tests.
+- [x] 3. Host-capability vocabulary + generated schema, TypeScript and C++ header; C++ test passed on ni-vm (job b0363989627c4b9586b825b57b53535c), bun test 2 pass.
+- [ ] IN PROGRESS: 4. Compat-layer approach decided (plan 14.1): native/host-linux/compat + Linux panel + headless dump backend; spike passed (plan 14.2); next: fix lv_conf pickup, link a headless harness, dump frames. Linux host skeleton (x86_64, SDL, folder storage, WAMR port) with engine parity.
+- [ ] 5. Linux transports (USB serial, header UART, HTTP, V2 WebSocket), contract tests, sanitizer run.
+- [ ] 6. DRM/KMS backend, evdev input, aarch64 build through ni-build.
+- [ ] 7. Pi image with rpi-image-gen (read-only root, services, exit to desktop, power-cut test).
+- [ ] 8. Measured results in documentation/targets.md, changelog entries, CLAUDE.md glossary pointer.

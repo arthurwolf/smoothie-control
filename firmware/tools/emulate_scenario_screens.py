@@ -14,6 +14,9 @@ measure  Home -> Settings (first visit) -> Wi-Fi (first visit) -> Scan: Wi-Fi ne
          because the firmware drops records while tracing is off.
 measure-full  the same with the unfiltered trace (`trace 1`): current firmware drops nav_heap_* from the
          navigation trace, so this keeps the free-heap samples at the cost of more records to read.
+measure-freeze  the same, but each measured navigation waits for the title band to change, freezes the trace
+         ring (`trace 0`) and reads it back: for firmware that writes records faster than the link reads them.
+measure-freeze-full  measure-freeze with the unfiltered trace, to keep the current firmware's heap samples.
 persist  Settings -> Choose interface -> the second listed interface ("interface.select" from the shared
          chooser screen; the firmware saves the choice and restarts), then a QEMU monitor `system_reset`,
          checking after each boot which entry screen is shown.
@@ -54,7 +57,10 @@ class Scenario:
         self.cursor = None
         # `trace navigation` keeps nav_*/frame_*/input_* records; since 4039a562 it drops nav_heap_*, so the
         # `measure-full` step uses the unfiltered `trace 1` to keep the heap samples (more records to read).
-        self.trace_mode = "trace 1" if "measure-full" in steps else "trace navigation"
+        self.trace_mode = "trace 1" if any(step.endswith("-full") for step in steps) else "trace navigation"
+        # `measure-freeze`: the pre-plan firmware writes ~48 records/s while the emulated link answers ~16 requests/s,
+        # so instead of streaming, each measured navigation freezes the ring once the screen changed and reads it back.
+        self.freeze = any(step.startswith("measure-freeze") for step in steps)
         self.trace_file = (ctx.out / "scenario-trace.jsonl").open("a")
         self.result = {"steps": steps, "measurements": [], "navigation": [], "persist": {}, "errors": [], "lost_records": []}
 
@@ -196,16 +202,132 @@ class Scenario:
             self.result["errors"].append({"capture": name, "error": str(error)})
             return None
 
+    # ---- freeze-and-read-back measurement (firmware that writes trace records faster than the link reads) ----
+    def signature(self):
+        """Two 128-pixel rows through the centred title band; None while no complete frame is available."""
+        captured = False
+        try:
+            self.request("capture 1")
+            captured = True
+        except RuntimeError as error:
+            if str(error) != "unsupported":
+                raise
+        try:
+            for _ in range(60):
+                try:
+                    metadata = self.request("snapshot")
+                    break
+                except RuntimeError as error:
+                    if str(error) != "not_ready":
+                        raise
+                    time.sleep(0.05)
+            else:
+                return None
+            generation, width, _height = map(int, metadata.split())
+            return tuple(self.request(f"pixels {generation} {y * width + width // 2 - 64} 128") for y in self.TITLE_ROWS)
+        finally:
+            if captured:
+                self.request("capture 0")
+
+    TITLE_ROWS = (36, 42)
+
+    def read_back(self, stop_seq):
+        """Read the frozen ring from its newest record down to `stop_seq` (or the oldest record still held)."""
+        end = self.newest_end()
+        records = []
+        cursor = end - 1
+        floor = max(1, stop_seq, end - 256)
+        while cursor >= floor:
+            cursors = [c for c in range(cursor, max(floor, cursor - self.LOG_BATCH + 1) - 1, -1)]
+            done = False
+            for response in self.pipelined([f"log {c}" for c in cursors]):
+                fields = response.split()
+                if fields[0] in ("lost", "end"):
+                    done = True
+                    break
+                record = {"seq": int(fields[0]), "at_us": int(fields[1]), "kind": fields[2], "duration": int(fields[3]),
+                          "value": int(fields[4])}
+                records.append(record)
+                if record["kind"].startswith(TRACE_KINDS_KEPT):
+                    self.trace_file.write(json.dumps(record) + "\n")
+            if done:
+                break
+            cursor = cursors[-1] - 1
+        self.trace_file.flush()
+        records.reverse()
+        return records, end
+
+    STABLE_SIGNATURES = 4
+    STABLE_SECONDS = 1.5
+
+    def navigate_frozen(self, action, timeout):
+        """Act, wait until the title band has changed and then stayed identical for STABLE_SIGNATURES reads and
+        STABLE_SECONDS, freeze
+        tracing at once and read the ring back.
+
+        The ring keeps the newest 256 records (about 5 s of the pre-plan firmware's trace). The firmware drops records
+        while tracing is frozen, so the freeze must come after the request's nav_present/nav_lcd: freezing on the first
+        change (a pressed highlight or a partly drawn frame) lost them. nav_present and nav_lcd carry their duration
+        since the request, so the evicted nav_origin is not needed. A read-back without the request's nav_present
+        resumes tracing and waits for the next stable change."""
+        self.request(self.trace_mode)
+        start_seq = self.newest_end() - self.RESYNC_BACKLOG
+        reference = self.signature()
+        action()
+        deadline = time.monotonic() + timeout
+        records, freezes = [], 0
+        origin = present = lcd = None
+        candidate, same, since = None, 0, 0.0
+        while time.monotonic() < deadline:
+            current = self.signature()
+            if reference is None:
+                reference = current
+            if current is None or current == reference:
+                candidate, same = None, 0
+                time.sleep(0.1)
+                continue
+            if current != candidate:
+                candidate, same, since = current, 1, time.monotonic()
+                continue
+            same += 1
+            if same < self.STABLE_SIGNATURES or time.monotonic() - since < self.STABLE_SECONDS:
+                continue
+            self.request("trace 0")
+            freezes += 1
+            window, end = self.read_back(start_seq)
+            self.request(self.trace_mode)
+            for record in window:
+                if record["seq"] >= start_seq + self.RESYNC_BACKLOG:
+                    record["after_action"] = True
+            records.extend(window)
+            for record in window:
+                if record["kind"] == "nav_origin" and origin is None and record.get("after_action"):
+                    origin = record
+                elif record["kind"] == "nav_present" and present is None and record.get("after_action") and (
+                        origin is None or record["value"] == origin["duration"]):
+                    present = record
+            if present is not None:
+                lcd = next((record for record in records if record["kind"] == "nav_lcd" and record["value"] == present["value"]), None)
+                break
+            reference, candidate, same = current, None, 0
+            start_seq = end - self.RESYNC_BACKLOG
+        return records, origin, present, lcd, freezes
+
     # ---- one navigation ----
     def navigate(self, label, action, expected_screen, measure=True, timeout=600):
         """Inject one input and follow its trace until the expected screen's first frame was presented."""
-        before = [r for r in self.sync_cursor() if r.get("kind") != "lost"]
         host_start = time.monotonic()
-        action()
-        records = list(before)
-        origin = present = lcd = None
         reached = None
-        deadline = host_start + timeout
+        freezes = None
+        if self.freeze and measure:
+            records, origin, present, lcd, freezes = self.navigate_frozen(action, timeout)
+            deadline = host_start  # skip the streaming loop
+        else:
+            before = [r for r in self.sync_cursor() if r.get("kind") != "lost"]
+            action()
+            records = list(before)
+            origin = present = lcd = None
+            deadline = host_start + timeout
         settle_until = None
         while time.monotonic() < deadline:
             fresh = self.read_records()
@@ -231,6 +353,8 @@ class Scenario:
             reached = self.screen()
         entry = {"label": label, "expected_screen": expected_screen, "reached_screen": reached,
                  "host_seconds": round(time.monotonic() - host_start, 2)}
+        if freezes is not None:
+            entry["method"] = f"freeze-and-read-back ({freezes} freeze(s))"
         if measure:
             entry.update(self.summarise(records, origin, present, lcd))
             self.result["measurements"].append(entry)
@@ -394,7 +518,7 @@ class Scenario:
         for step in self.steps:
             started = time.monotonic()
             try:
-                getattr(self, step.replace("-full", ""))()
+                getattr(self, step.replace("-full", "").replace("-freeze", ""))()
                 self.event("step", scenario_step=step, status="done", seconds=round(time.monotonic() - started, 1))
             except (OSError, RuntimeError, ValueError, TimeoutError) as error:
                 self.result["errors"].append({"step": step, "error": f"{type(error).__name__}: {error}"})
@@ -419,6 +543,6 @@ class Scenario:
 def run(ctx, argument):
     steps = [step for step in (argument or "measure").split(",") if step]
     for step in steps:
-        if step not in ("measure", "measure-full", "persist"):
+        if step not in ("measure", "measure-full", "measure-freeze", "measure-freeze-full", "persist"):
             raise ValueError(f"unknown scenario step {step}")
     return Scenario(ctx, steps).run()

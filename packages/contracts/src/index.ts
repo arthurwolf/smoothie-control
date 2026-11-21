@@ -9,5 +9,6 @@ export * from "./core.ts";
 export * from "./machine.ts";
 export * from "./plugins.ts";
 export * from "./platform.ts";
+export * from "./host_capabilities.ts";
 
 export * from "./content_edit.ts";
