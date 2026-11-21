@@ -1,0 +1,10 @@
+#!/bin/sh
+# ExecCondition for the two exclusive full-screen services. Exit 0 = may start.
+# Allowed when the persistent boot default (/data/boot-default) names this unit, or when a switch command
+# left a one-shot flag in /run. A missing or unreadable setting falls back to smoothie-control.
+unit="$1"
+[ -e "/run/smoothie-force-$unit" ] && exit 0
+default=$(cat /data/boot-default 2>/dev/null)
+[ -n "$default" ] || default=smoothie-control
+[ "$default" = "$unit" ] && [ ! -e /run/smoothie-force-other ] && exit 0
+exit 1

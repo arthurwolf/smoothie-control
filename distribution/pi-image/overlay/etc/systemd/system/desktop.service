@@ -1,0 +1,18 @@
+[Unit]
+Description=Desktop (labwc) started on request; stops Smoothie Control
+After=local-fs.target data.mount
+Conflicts=smoothie-control.service
+
+[Service]
+User=smoothie
+Group=smoothie
+SupplementaryGroups=video render input
+PAMName=login
+TTYPath=/dev/tty7
+StandardInput=tty
+ExecCondition=/usr/libexec/smoothie-boot-gate desktop
+ExecStart=/usr/bin/labwc
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

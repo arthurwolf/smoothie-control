@@ -1,0 +1,19 @@
+[Unit]
+Description=Smoothie Control (full-screen machine interface)
+After=local-fs.target data.mount systemd-udev-settle.service
+Requires=data.mount
+Conflicts=desktop.service
+
+[Service]
+User=smoothie
+Group=smoothie
+SupplementaryGroups=video render input dialout
+EnvironmentFile=-/etc/smoothie-control/host.env
+ExecCondition=/usr/libexec/smoothie-boot-gate smoothie-control
+ExecStart=/usr/bin/smoothie-control --run ${SC_INTERFACE_DIR} ${SC_ENTRY} "" 0 0 --drm ${SC_DRM_DEVICE} --touch ${SC_TOUCH_DEVICE}
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+
+[Install]
+WantedBy=multi-user.target

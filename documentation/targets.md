@@ -48,3 +48,19 @@ python3 tools/targets/targets.py --check    # fail when the table is stale
 | `pi` | native | pi-linux | pi-image | planned | planned | planned | planned | planned | unverified | unverified | unverified |
 
 <!-- targets:end -->
+
+## Raspberry Pi: measured results (2026-11-21)
+
+The `pi` target is a native Linux host (`native/host-linux`) packaged as an image (`distribution/pi-image`).
+
+| Item | Result |
+| --- | --- |
+| Engine and renderer on x86_64 (headless, ASan and UBSan, LVGL 9.2.2) | 25 fixtures paint; the 3d-printer demo renders at 800x480 with icons, and a tap navigates to the next screen |
+| Cross-build | Arm GNU 11.3.rel1 aarch64 through ni-build; host binary and three transport and display tests link as ARM aarch64 ELF; not executed (no Pi, no qemu-user) |
+| Transports | USB serial, header UART pacing, HTTP and V2 WebSocket pass contract tests and a machine-service replay against a pseudo-terminal Smoothieboard, sanitizer-clean |
+| Image | Raspberry Pi OS Lite arm64 (2026-10-06) with read-only root, FAT boot, a 256 MiB writable `scdata` partition, `smoothie-control.service` as the boot default, `desktop.service` (labwc) that conflicts with it; compressed size 687,361,480 bytes; assembled without root on ni-vm by `distribution/pi-image/build_image.sh` |
+| Hardware (not verified: no Pi, display or Smoothieboard available) | Boot into the UI, DRM/KMS output, touch and encoder input, exit to desktop and back, 20 power-cut cycles, boot time, serial and UART to a real board |
+
+Boot default: `smoothie-boot-default smoothie-control|desktop` writes `/data/boot-default`. `smoothie-exit-to-desktop` and `smoothie-return` switch the two services through a narrow sudoers rule. The in-UI "Exit to desktop" button is not wired yet; the command is the hook for it.
+
+Manual test on a Pi 4 or 5: flash the image with Raspberry Pi Imager ("Use custom"), boot with the official 7" display, expect the demo home screen; tap Print and Back; run `smoothie-exit-to-desktop` over SSH, expect the labwc desktop; `smoothie-return`, expect the UI; pull power 20 times during a screen change and check `fsck -n /dev/disk/by-label/scdata`.

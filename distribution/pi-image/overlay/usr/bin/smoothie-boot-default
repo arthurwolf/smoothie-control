@@ -1,0 +1,3 @@
+#!/bin/sh
+# Usage: smoothie-boot-default smoothie-control|desktop   (persistent, stored on the writable data partition)
+case "$1" in smoothie-control|desktop) echo "$1" | sudo -n /usr/bin/tee /data/boot-default >/dev/null ;; *) echo "usage: $0 smoothie-control|desktop" >&2; exit 2 ;; esac
