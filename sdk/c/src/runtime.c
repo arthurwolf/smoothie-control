@@ -37,7 +37,7 @@ void sc_cancel_pending(int32_t reason){for(uint32_t n=0;n<SC_MAX_PENDING;n++){if
 int32_t sc_log(uint32_t level,sc_text text){if(level>4||text.len>1024||!sc_utf8((const uint8_t*)text.data,text.len))return SC_INVALID;return sc_host_log(level,(uint32_t)(uintptr_t)text.data,text.len);}
 int32_t sc_request(sc_text operation,sc_json payload,sc_callback completion){
  if(!running)return SC_RETIRED;if(sc_validate_json(payload)<0||operation.len>64||!operation.len)return SC_INVALID;uint32_t payload_start=0;while(payload_start<payload.len&&(payload.data[payload_start]==' '||payload.data[payload_start]=='\t'||payload.data[payload_start]=='\r'||payload.data[payload_start]=='\n'))payload_start++;if(payload_start==payload.len||payload.data[payload_start]!='{')return SC_INVALID;
- static const char* allowed[]={"scene.present","navigation.request","dialog.open","dialog.close","state.get","state.set","machine.request","sound.play","asset.read","lifecycle.finish"};int known=0;
+ static const char* allowed[]={SC_OPERATION_NAMES};int known=0;
  for(uint32_t n=0;n<10;n++){uint32_t len=sc_cstrlen(allowed[n]);if(len!=operation.len)continue;uint32_t j=0;while(j<len&&operation.data[j]==allowed[n][j])j++;if(j==len)known=1;}if(!known)return SC_UNSUPPORTED;
  uint32_t slot=SC_MAX_PENDING;for(uint32_t n=0;n<SC_MAX_PENDING;n++)if(!requests[n].id&&!requests[n].reserved){slot=n;break;}if(slot==SC_MAX_PENDING)return SC_EXHAUSTED;
  const char* prefix="{\"abi_version\":1,\"request_id\":0,\"operation\":\"";const char* middle="\",\"payload\":";

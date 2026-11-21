@@ -1,4 +1,5 @@
 #include "wamr_internal.hpp"
+#include <smoothie_control/plugin_abi.hpp>
 namespace smoothie_control::plugins {
 namespace {
 WamrInstance* owner(wasm_exec_env_t environment){auto instance=wasm_runtime_get_module_inst(environment);return static_cast<WamrInstance*>(wasm_runtime_get_custom_data(instance));}
@@ -48,10 +49,10 @@ double time_boundary(wasm_exec_env_t env){
 #endif
 }
 NativeSymbol symbols[]={
- {"host_request",reinterpret_cast<void*>(request_boundary),"(ii)i",nullptr},
- {"host_read_event",reinterpret_cast<void*>(event_boundary),"(ii)i",nullptr},
- {"host_log",reinterpret_cast<void*>(log_boundary),"(iii)i",nullptr},
- {"host_now_ms",reinterpret_cast<void*>(time_boundary),"()F",nullptr}
+ {"host_request",reinterpret_cast<void*>(request_boundary),plugin_abi::host_request_signature,nullptr},
+ {"host_read_event",reinterpret_cast<void*>(event_boundary),plugin_abi::host_read_event_signature,nullptr},
+ {"host_log",reinterpret_cast<void*>(log_boundary),plugin_abi::host_log_signature,nullptr},
+ {"host_now_ms",reinterpret_cast<void*>(time_boundary),plugin_abi::host_now_ms_signature,nullptr}
 };
 }
 NativeSymbol* native_symbols(){return symbols;}

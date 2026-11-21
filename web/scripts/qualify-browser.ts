@@ -55,9 +55,9 @@ try {
  await page.waitForFunction(() => document.documentElement.scrollWidth <= 390);
  check(await page.getByText('Synthetic browser qualification', { exact: true }).isVisible(), 'Narrow viewport lost selected content');
  await page.screenshot({ path: 'browser-narrow.png', fullPage: true });
- await page.reload(); await page.getByRole('button',{name:'Setup',exact:true}).click(); await page.getByRole('button', { name: 'Select stored package', exact: true }).waitFor();
+ await page.reload(); await page.getByRole('button',{name:'Setup',exact:true}).click(); await page.getByRole('button', { name: 'Select stored interface', exact: true }).waitFor();
  check(await page.getByText('Your panel, any display.', { exact: true }).isVisible(), 'Reload silently started stored content');
- await page.getByRole('button', { name: 'Select stored package', exact: true }).click();
+ await page.getByRole('button', { name: 'Select stored interface', exact: true }).click();
  await page.getByText('Synthetic browser qualification', { exact: true }).waitFor(); checks++;
  check(requests.every(url => url.startsWith('http://127.0.0.1:18473/')), 'Application made an unsolicited external request');
  check(failures.length === 0, `Unhandled browser errors: ${failures.join('; ')}`);

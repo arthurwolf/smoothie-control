@@ -1,0 +1,46 @@
+module: platform
+types:
+  - name: TransportConfig
+    cpp: |-
+      struct TransportConfig {enum class Kind{serial,http,websocket};Kind kind=Kind::serial;unsigned baud_rate=115200;std::optional<std::string> port_id;std::string base_url,url;};
+    ts: |-
+      export type TransportConfig = {readonly kind:"serial";readonly baud_rate:number;readonly port_id?:string} | {readonly kind:"http";readonly base_url:string} | {readonly kind:"websocket";readonly url:string};
+  - name: TransportLimits
+    fields:
+      - "max_receive_bytes:size=65536"
+      - "max_write_bytes:size=65536"
+      - "max_queue_depth:size=64"
+      - "max_receive_work_per_turn:size=4096"
+      - "connect_timeout_ms:u64=10000"
+      - "read_timeout_ms:u64=10000"
+      - "write_timeout_ms:u64=10000"
+      - "cpp:max_commands_per_request:size@cpp(std::optional<std::size_t>)"
+      - "cpp:max_response_bytes:size@cpp(std::optional<std::size_t>)"
+      - "cpp:max_listing_entries:size@cpp(std::optional<std::size_t>)"
+      - "cpp:max_telemetry_fields:size@cpp(std::optional<std::size_t>)"
+      - "cpp:max_effects:size@cpp(std::optional<std::size_t>)"
+      - "cpp:max_line_bytes:size@cpp(std::optional<std::size_t>)"
+      - "cpp:max_axes:size@cpp(std::optional<std::size_t>)"
+      - "cpp:max_outputs:size@cpp(std::optional<std::size_t>)"
+      - "cpp:max_errors:size@cpp(std::optional<std::size_t>)"
+  - name: TransportResponse
+    fields:
+      - "status:json=0@cpp(unsigned)@ts(number)"
+      - "headers:map<string>"
+      - "body:bytes"
+      - "delivery_state:DeliveryState=DeliveryState::outcome_unknown"
+  - name: MeasurementPort
+    cpp: |-
+      class MeasurementPort {public:virtual ~MeasurementPort()=default;virtual Result<TextMetrics> measure_text(const TextMeasureRequest&)=0;virtual Result<AssetMetrics> measure_asset(const AssetReference&)=0;};
+    ts: |-
+      export interface MeasurementPort {measure_text(request:TextMeasureRequest):Result<TextMetrics>;measure_asset(reference:AssetReference):Result<AssetMetrics>}
+  - name: ClockPort
+    cpp: "class ClockPort {public:virtual ~ClockPort()=default;virtual std::uint64_t now_ms() const=0;};"
+    ts: "export interface ClockPort {now_ms():number}"
+  - name: Correlation
+    fields:
+      - "source_service:string@ts(\"core\"|\"plugin\"|\"machine\"|\"package\")"
+      - "source_key:RequestKey"
+      - "child_service:string@ts(\"core\"|\"plugin\"|\"machine\"|\"platform\")"
+      - "child_key:RequestKey"
+      - "terminal:bool=false"

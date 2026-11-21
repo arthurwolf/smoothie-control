@@ -37,6 +37,11 @@ else
   status=$?
 fi
 /home/arthur/.bun/bin/bun --version
+if /home/arthur/.bun/bin/bun contracts/types/generate.ts --check; then
+  echo 'Generated contract files match contracts/types'
+else
+  status=$?
+fi
 # Link only this snapshot's canonical dependency; avoid root workspace installation.
 mkdir -p node_modules/@smoothie-control
 ln -s ../../packages/contracts node_modules/@smoothie-control/contracts

@@ -1,0 +1,243 @@
+module: machine
+types:
+  - name: MachineIntent
+    cpp: |-
+      struct MachineIntent {
+       enum class Kind{connect,disconnect,refresh_status,query,home,jog,set_output,job_list,job_select,job_start,job_pause,job_resume,job_cancel,stop,console_command,set_override,set_babystep,set_z_offset,set_tool,set_work_offset};
+       Kind kind=Kind::refresh_status;std::string query_kind,axis,output_id,unit,path,text;std::vector<std::string> axes,zero_axes;double delta=0,feed_rate=0,value=0,percent=0,tool=0,index=1;std::string target;bool zero_axes_present=false;
+      };
+    ts: |-
+      export type MachineIntent = {readonly kind:"connect"|"disconnect"|"refresh_status"|"job_list"|"job_start"|"job_pause"|"job_resume"|"job_cancel"|"stop"} | {readonly kind:"query";readonly query_kind:string} | {readonly kind:"home";readonly axes:readonly string[]} | {readonly kind:"jog";readonly axis:string;readonly delta:number;readonly feed_rate:number} | {readonly kind:"set_output";readonly output_id:string;readonly value:number;readonly unit:string} | {readonly kind:"job_select";readonly path:string} | {readonly kind:"console_command";readonly text:string} | {readonly kind:"set_override";readonly target:"feed"|"speed"|"flow";readonly percent:number} | {readonly kind:"set_babystep";readonly axis:string;readonly delta:number} | {readonly kind:"set_z_offset";readonly value:number} | {readonly kind:"set_tool";readonly tool:number} | {readonly kind:"set_work_offset";readonly index:number;readonly zero_axes?:readonly string[]};
+  - name: MachineRequest
+    fields:
+      - "key:RequestKey"
+      - "intent:MachineIntent"
+      - "origin:Origin"
+      - "grant_ref:HostGrantRef"
+  - name: Measurement
+    fields:
+      - "value:f64@cpp(std::optional<double>)@ts(number|null)"
+      - "unit:string"
+      - "observed_at:u64=0"
+      - "validity:enum Validity(known|unknown|stale)=unknown"
+  - name: MachineInterfaceProfile
+    doc: "Presentation discovery is independent from configured command authority."
+    fields:
+      - "status:string=\"unknown\"@ts('unknown'|'loading'|'ready'|'error')"
+      - "source:string"
+      - "printer:bool=false"
+      - "cnc:bool=false"
+      - "laser:bool=false"
+      - "plotter:bool=false"
+      - "lathe:bool=false"
+      - "extruder:bool=false"
+      - "heated_bed:bool=false"
+      - "spindle:bool=false"
+      - "probe:bool=false"
+      - "fan:bool=false"
+      - "hotend_output:string"
+      - "bed_output:string"
+      - "fan_output:string"
+      - "spindle_output:string"
+      - "hotend_unit:string"
+      - "bed_unit:string"
+      - "fan_unit:string"
+      - "spindle_unit:string"
+  - name: interface_profile_json
+    only: cpp
+    cpp: |-
+      inline JsonValue interface_profile_json(const MachineInterfaceProfile& p){return JsonValue::Object{{"status",p.status},{"source",p.source},{"printer",p.printer},{"cnc",p.cnc},{"laser",p.laser},{"plotter",p.plotter},{"lathe",p.lathe},{"extruder",p.extruder},{"heated_bed",p.heated_bed},{"spindle",p.spindle},{"probe",p.probe},{"fan",p.fan},{"hotend_output",p.hotend_output},{"bed_output",p.bed_output},{"fan_output",p.fan_output},{"spindle_output",p.spindle_output},{"hotend_unit",p.hotend_unit},{"bed_unit",p.bed_unit},{"fan_unit",p.fan_unit},{"spindle_unit",p.spindle_unit}};}
+  - name: MachineJobListing
+    doc: "Bounded root SD listing; false completeness means entries may be omitted."
+    fields:
+      - "entries:MachineJobFile[]@ts(readonly {readonly path:string;readonly kind:\"directory\"|\"unknown\";readonly selectable:boolean}[])"
+      - "complete:bool=false"
+  - name: job_listing_json
+    only: cpp
+    cpp: |-
+      inline JsonValue job_listing_json(const MachineJobListing& listing){JsonValue::Array entries;for(const auto& entry:listing.entries)entries.emplace_back(JsonValue::Object{{"path",entry.path},{"kind",entry.kind},{"selectable",entry.selectable}});return JsonValue::Object{{"entries",std::move(entries)},{"complete",listing.complete}};}
+  - name: MachineSnapshot
+    fields:
+      - "session_id:u32=0"
+      - "connection_state:enum ConnectionState(disconnected|connecting|connected|closing|error)=disconnected"
+      - "machine_state:string=\"unknown\""
+      - "timestamp:u64=0"
+      - "capabilities:map<bool>"
+      - "axes:map<Measurement>"
+      - "outputs:map<Measurement>"
+      - "temperatures:map<Measurement>"
+      - "machine_axes?:map<Measurement>"
+      - "work_axes?:map<Measurement>"
+      - "homed?:map<string>@ts(Readonly<Record<string,\"known_homed\"|\"known_unhomed\"|\"unknown\">>)"
+      - "endstops?:map<string>@ts(Readonly<Record<string,\"triggered\"|\"open\"|\"unknown\">>)"
+      - "job:MachineJob"
+      - "alarms:MachineAlarm[]@ts(readonly {readonly code:string;readonly message:string}[])"
+      - "interface_profile?:MachineInterfaceProfile@cpp(MachineInterfaceProfile)"
+      - "job_listing?:MachineJobListing=MachineJobListing{}@cpp(std::optional<MachineJobListing>)"
+      - "targets?:map<Measurement>"
+      - "overrides?:MachineOverrides"
+      - "spindle?:MachineSpindle@ts({readonly speed?:Measurement})"
+      - "laser?:MachineLaser@ts({readonly power?:Measurement})"
+      - "tool?:Measurement"
+      - "work_offset?:Measurement"
+      - "probe?:string@ts(\"triggered\"|\"open\"|\"unknown\")"
+      - "door?:string@ts(\"open\"|\"closed\"|\"unknown\")"
+      - "coolant?:string@ts(\"on\"|\"off\"|\"unknown\")"
+      - "light?:string@ts(\"on\"|\"off\"|\"unknown\")"
+      - "sd_present?:json@cpp(std::optional<std::optional<bool>>)@ts(boolean|null)"
+      - "power?:MachinePower@ts({readonly state:\"on\"|\"off\"|\"unknown\";readonly voltage?:Measurement;readonly current?:Measurement})"
+      - "network?:MachineNetwork@ts({readonly connected:boolean|null;readonly ssid?:string;readonly ip?:string;readonly rssi?:Measurement})"
+      - "fans?:MachineFan[]@cpp(std::optional<std::vector<MachineFan>>)@ts(readonly {readonly id:string;readonly percent:Measurement;readonly rpm?:Measurement}[])"
+  - name: MachineJob
+    doc: "Optional job extras are present only once observed; `percent` derives from bytes when both counters are fresh."
+    fields:
+      - "state:string=\"unknown\""
+      - "path?:string"
+      - "progress?:Measurement"
+      - "total?:Measurement"
+      - "percent?:Measurement"
+      - "elapsed_s?:Measurement"
+      - "remaining_s?:Measurement"
+      - "layer?:Measurement"
+      - "layer_count?:Measurement"
+  - name: MachineAlarm
+    only: cpp
+    cpp: "struct MachineAlarm {std::string code,message;};"
+  - name: MachineOverrides
+    fields:
+      - "feed?:Measurement"
+      - "speed?:Measurement"
+      - "flow?:Measurement"
+  - name: MachineSpindle
+    only: cpp
+    cpp: "struct MachineSpindle {std::optional<Measurement> speed;};"
+  - name: MachineLaser
+    only: cpp
+    cpp: "struct MachineLaser {std::optional<Measurement> power;};"
+  - name: MachinePower
+    only: cpp
+    cpp: "struct MachinePower {std::string state=\"unknown\";std::optional<Measurement> voltage,current;};"
+  - name: MachineNetwork
+    only: cpp
+    cpp: "struct MachineNetwork {std::optional<bool> connected;std::optional<std::string> ssid,ip;std::optional<Measurement> rssi;};"
+  - name: MachineFan
+    only: cpp
+    cpp: "struct MachineFan {std::string id;Measurement percent;std::optional<Measurement> rpm;};"
+  - name: MachineJobFile
+    only: cpp
+    cpp: "struct MachineJobFile {std::string path,kind=\"unknown\";bool selectable=false;};"
+  - name: HostObservation
+    doc: |-
+      Host-side facts that no evidenced Smoothie wire reply carries (ESP32 wifi, SD slot, door switch, power rail). Each key is optional; present keys replace the previous observation, stamped with the event time.
+    fields:
+      - "cpp:observation:json"
+      - "ts:probe?:json@ts(\"triggered\"|\"open\")"
+      - "ts:door?:json@ts(\"open\"|\"closed\")"
+      - "ts:sd_present?:json@ts(boolean)"
+      - "ts:power?:json@ts({readonly state:\"on\"|\"off\";readonly voltage?:number;readonly current?:number})"
+      - "ts:network?:json@ts({readonly connected:boolean;readonly ssid?:string;readonly ip?:string;readonly rssi?:number})"
+      - "ts:overrides?:json@ts({readonly feed?:number;readonly speed?:number;readonly flow?:number})"
+      - "ts:spindle_rpm?:json@ts(number)"
+      - "ts:laser_power?:json@ts(number)"
+      - "ts:tool?:json@ts(number)"
+      - "ts:work_offset?:json@ts(number)"
+      - "ts:coolant?:json@ts(\"on\"|\"off\")"
+      - "ts:light?:json@ts(\"on\"|\"off\")"
+      - "ts:fans?:json@ts(readonly {readonly id:string;readonly percent:number;readonly rpm?:number}[])"
+      - "ts:layer?:json@ts(number)"
+      - "ts:layer_count?:json@ts(number)"
+      - "ts:elapsed_s?:json@ts(number)"
+      - "ts:remaining_s?:json@ts(number)"
+  - name: AxisLimits
+    fields:
+      - "min?:f64"
+      - "max?:f64"
+      - "max_feed_rate?:f64"
+  - name: OutputWrite
+    only: cpp
+    cpp: "struct OutputWrite {std::string on_code;std::optional<std::string> off_code;std::string parameter=\"S\";};"
+  - name: OutputMapping
+    fields:
+      - "id:string"
+      - "kind:enum Kind(spindle|heater|fan)=spindle"
+      - "unit:string"
+      - "min:f64=0"
+      - "max:f64=0"
+      - "write:OutputWrite@ts({readonly on_code:string;readonly off_code?:string;readonly parameter:\"S\"})"
+      - "readable?:bool=false"
+  - name: OverrideLimits
+    only: cpp
+    cpp: "struct OverrideLimits {std::optional<double> min,max;};"
+  - name: MachineResourceLimits
+    only: ts
+    ts: |-
+      export interface MachineResourceLimits {readonly max_commands_per_request?:number;readonly max_response_bytes?:number;readonly max_listing_entries?:number;readonly max_telemetry_fields?:number;readonly max_effects?:number;readonly max_line_bytes?:number;readonly max_axes?:number;readonly max_outputs?:number;readonly max_errors?:number}
+  - name: MachineProfile
+    fields:
+      - "id:string"
+      - "family:string=\"smoothieware\"@ts(\"smoothieware\")"
+      - "firmware_generation:enum Generation(v1|v2|unknown)=unknown"
+      - "firmware_version?:string"
+      - "transport:TransportConfig"
+      - "capabilities:map<bool>"
+      - "axis_map:map<string>"
+      - "units:map<string>"
+      - "axis_limits?:map<AxisLimits>"
+      - "output_map?:OutputMapping[]"
+      - "override_limits?:map<OverrideLimits>@ts(Readonly<Partial<Record<\"feed\"|\"speed\"|\"flow\",{readonly min?:number;readonly max?:number}>>>)"
+  - name: AuthorizationDecision
+    fields:
+      - "allowed:bool=false"
+      - "reason?:string"
+      - "expires_at?:u64"
+  - name: AuthorizationPort
+    cpp: |-
+      class AuthorizationPort {public:virtual ~AuthorizationPort()=default;virtual Result<AuthorizationDecision> authorize(const HostGrantRef&,const Origin&,const MachineIntent&,std::uint64_t)=0;};
+    ts: |-
+      export interface AuthorizationPort {authorize(grant_ref:HostGrantRef,origin:Origin,intent:MachineIntent,now_ms:number):Result<AuthorizationDecision>}
+  - name: TelemetryPolicy
+    only: cpp
+    cpp: |-
+      struct TelemetryPolicy {std::uint64_t stale_after_ms=3000,poll_interval_ms=1000;std::optional<std::uint64_t> idle_poll_interval_ms,running_poll_interval_ms;};
+  - name: MachineConfig
+    fields:
+      - "profile:MachineProfile"
+      - "limits:TransportLimits@ts(TransportLimits & MachineResourceLimits)"
+      - "telemetry_policy:TelemetryPolicy@ts({readonly stale_after_ms:number;readonly poll_interval_ms:number;readonly idle_poll_interval_ms?:number;readonly running_poll_interval_ms?:number})"
+      - "authorization_port:json=nullptr@cpp(AuthorizationPort*)@ts(AuthorizationPort)"
+  - name: MachineEvent
+    cpp: |-
+      struct MachineEvent {std::uint64_t now_ms=0;std::variant<MachineRequestEvent,CancelRequest,HostObservation,TransportOpened,TransportData,TransportWriteCompleted,TransportResponseEvent,TransportClosed,TransportError,Tick,Shutdown> data;};
+    ts: |-
+      export type MachineEvent = Timed & ({readonly kind:"request";readonly request:MachineRequest} | {readonly kind:"cancel_request";readonly key:RequestKey} | {readonly kind:"host_observation";readonly observation:HostObservation} | {readonly kind:"transport_opened";readonly key:RequestKey} | {readonly kind:"transport_data";readonly key:RequestKey;readonly bytes:Bytes} | {readonly kind:"transport_write_completed";readonly key:RequestKey;readonly accepted_bytes:number;readonly delivery_state:DeliveryState} | {readonly kind:"transport_response";readonly key:RequestKey;readonly response:TransportResponse} | {readonly kind:"transport_closed";readonly key:RequestKey} | {readonly kind:"transport_error";readonly key:RequestKey;readonly error:ScError;readonly delivery_state:DeliveryState} | {readonly kind:"tick"|"shutdown"});
+  - name: OpenTransport
+    only: cpp
+    cpp: "struct OpenTransport {RequestKey key;TransportConfig config;};"
+  - name: WriteBytes
+    only: cpp
+    cpp: "struct WriteBytes {RequestKey key;Bytes bytes;};"
+  - name: WebsocketSend
+    only: cpp
+    cpp: "struct WebsocketSend {RequestKey key;Bytes bytes;};"
+  - name: HttpRequest
+    only: cpp
+    cpp: "struct HttpRequest {RequestKey key;std::string method,path;std::map<std::string,std::string> headers;Bytes body;};"
+  - name: CloseTransport
+    only: cpp
+    cpp: "struct CloseTransport {RequestKey key;};"
+  - name: MachineRequestCompleted
+    only: cpp
+    cpp: |-
+      struct MachineRequestCompleted {RequestKey key;Result<JsonValue> result;DeliveryState delivery_state=DeliveryState::outcome_unknown;std::optional<std::string> acknowledged_meaning;};
+  - name: SnapshotChanged
+    only: cpp
+    cpp: "struct SnapshotChanged {MachineSnapshot snapshot;};"
+  - name: MachineEffect
+    cpp: |-
+      using MachineEffect=std::variant<OpenTransport,WriteBytes,HttpRequest,WebsocketSend,CloseTransport,MachineRequestCompleted,SnapshotChanged,Diagnostic>;
+    ts: |-
+      export type MachineEffect = {readonly kind:"open_transport";readonly key:RequestKey;readonly config:TransportConfig} | {readonly kind:"write_bytes"|"websocket_send";readonly key:RequestKey;readonly bytes:Bytes} | {readonly kind:"http_request";readonly key:RequestKey;readonly method:"GET"|"POST";readonly path:string;readonly headers:Readonly<Record<string,string>>;readonly body:Bytes} | {readonly kind:"close_transport";readonly key:RequestKey} | {readonly kind:"request_completed";readonly key:RequestKey;readonly result:Result<JsonValue>;readonly delivery_state:DeliveryState;readonly acknowledged_meaning?:string} | {readonly kind:"snapshot_changed";readonly snapshot:MachineSnapshot} | {readonly kind:"diagnostic";readonly error:ScError};
+  - name: MachineService
+    cpp: |-
+      class MachineService {public:virtual ~MachineService()=default;virtual Result<std::vector<MachineEffect>> dispatch(const MachineEvent&)=0;virtual void dispose()=0;};
+    ts: "export interface MachineService {dispatch(event:MachineEvent):Result<readonly MachineEffect[]>;dispose():void}"

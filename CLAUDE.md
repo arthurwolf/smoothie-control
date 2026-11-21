@@ -61,6 +61,7 @@ All layout, geometry, flex flow, round-display placement (chord, safe-square and
 - A layout, geometry or behaviour feature is implemented once, in C++. After changing `native/core` or `native/wasm`, rebuild the Wasm module through ni-build and commit the regenerated `packages/core/generated/engine.*`.
 - Native qualification (`native/core/qualification/run.sh`) checks the compiled C++ engine against the fixtures, and its parity tests compare native output with the Wasm build.
 - Do not special-case a host in engine code; use the shared contracts (`contracts/`) for any new viewport or node field, and keep the build flags that make results identical (1/64 snapping, `-ffp-contract=off`).
+- Shared contract types and the plugin ABI constants are generated: edit `contracts/types/*.yaml`, never the generated `contracts.hpp`, `gestures.hpp`, `plugin_abi.hpp`, `packages/contracts/src/*.ts` (except `index.ts` and `component_registry.ts`), `packages/plugins/src/abi/abi.ts` or the SDK `abi` files; run `bun run contracts:types` and commit the output (`contracts/types/README.md`).
 - Round displays default to the exact-chord layout (`Viewport.round_layout` absent means `chord`); `safe_square` and `fractal` are explicit choices.
 
 ## Rebooting the original ESP32-S3 panel (installed 2026-10-21)

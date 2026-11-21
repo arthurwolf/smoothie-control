@@ -1,0 +1,36 @@
+# Plugin guest ABI v1 (sdk/abi-v1.md): the one definition of the constants, status codes, operations and
+# import/export signatures shared by the guest SDKs (C/C++, AssemblyScript, Rust), the TypeScript plugin host
+# and the native WAMR host. contracts/types/generate.ts writes every language's copy.
+version: 1
+import_module: smoothie_control_v1
+limits:
+  max_json: {value: 65536, doc: "Largest JSON envelope, request or event in bytes; also the bound on JSON nodes."}
+  max_pending: {value: 32, doc: "Requests a guest may have in flight (and SDK allocation slots)."}
+  max_depth: {value: 24, doc: "Deepest JSON nesting accepted by the guest codecs."}
+# Synchronous import/export status codes. c: C enum suffix (SC_<c>); short: TS host key; AssemblyScript capitalises short.
+status:
+  - {c: INVALID, short: invalid, value: -1}
+  - {c: BUFFER_SMALL, short: small, value: -2}
+  - {c: UNSUPPORTED, short: unsupported, value: -3}
+  - {c: DENIED, short: denied, value: -4}
+  - {c: EXHAUSTED, short: exhausted, value: -5}
+  - {c: INVALID_STATE, short: state, value: -6}
+  - {c: IDENTITY, short: identity, value: -7}
+  - {c: RETIRED, short: retired, value: -8}
+  - {c: UNAVAILABLE, short: unavailable, value: -9}
+  - {c: INTERNAL, short: internal, value: -10}
+operations: [scene.present, navigation.request, dialog.open, dialog.close, state.get, state.set, machine.request, sound.play, asset.read, lifecycle.finish]
+# Host functions the guest imports from `import_module` (i32 = u32 pointer/length/level on the guest side).
+imports:
+  - {name: host_request, params: [ptr, len], result: i32}
+  - {name: host_read_event, params: [ptr, capacity], result: i32}
+  - {name: host_log, params: [level, ptr, len], result: i32}
+  - {name: host_now_ms, params: [], result: f64}
+# Guest exports the host requires.
+exports:
+  - {name: sc_abi_version, params: [], result: i32}
+  - {name: sc_alloc, params: [size], result: i32}
+  - {name: sc_free, params: [ptr, size], result: void}
+  - {name: sc_init, params: [ptr, len], result: i32}
+  - {name: sc_on_event, params: [ptr, len], result: i32}
+  - {name: sc_shutdown, params: [], result: i32}

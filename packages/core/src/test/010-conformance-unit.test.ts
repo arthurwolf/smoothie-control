@@ -19,7 +19,9 @@ async function execute(fixture:Fixture):Promise<Result<JsonValue>> {
     case "theme": {const theme=decode_theme(new Uint8Array(await Bun.file(new URL(fixture.input,root)).arrayBuffer()),DEFAULT_LIMITS,fixture.input);return theme.ok?success(theme.value.id):theme;}
     case "settings_flow": return run_settings_flow(fixture.input);
     case "package_metadata": {const m=decode_package_metadata(encode(fixture.input),DEFAULT_LIMITS);return m.ok?success(`${m.value.package_id}|${m.value.entry_screen}|${m.value.plugins.length}|${m.value.warnings.length}`):m;}
-    // binding, number and sha256 exercise TypeScript-only internals with no public equivalent; they are skipped.
+    // binding, number and sha256 exercise engine internals the shipped module does not export (exporting them would
+    // only grow the download). The same C++ cases run compiled to WebAssembly in native/wasm/conformance.sh and
+    // natively in native/core/qualification/run.sh, so they are skipped here.
     default: throw new Error(`Unknown fixture operation ${fixture.op}`);
   }
 }

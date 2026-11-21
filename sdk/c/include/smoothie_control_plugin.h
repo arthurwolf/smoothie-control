@@ -5,17 +5,8 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#define SC_ABI_VERSION 1
-#define SC_MAX_JSON 65536u
-#define SC_MAX_PENDING 32u
-#define SC_MAX_DEPTH 24u
-#define SC_IMPORT(name) __attribute__((import_module("smoothie_control_v1"),import_name(name)))
+#include "smoothie_control_abi.h"
 #define SC_EXPORT(name) __attribute__((export_name(name)))
-enum sc_status {SC_INVALID=-1,SC_BUFFER_SMALL=-2,SC_UNSUPPORTED=-3,SC_DENIED=-4,SC_EXHAUSTED=-5,SC_INVALID_STATE=-6,SC_IDENTITY=-7,SC_RETIRED=-8,SC_UNAVAILABLE=-9,SC_INTERNAL=-10};
-SC_IMPORT("host_request") int32_t sc_host_request(uint32_t ptr,uint32_t len);
-SC_IMPORT("host_read_event") int32_t sc_host_read_event(uint32_t ptr,uint32_t capacity);
-SC_IMPORT("host_log") int32_t sc_host_log(uint32_t level,uint32_t ptr,uint32_t len);
-SC_IMPORT("host_now_ms") double sc_host_now_ms(void);
 typedef struct {const uint8_t* data;uint32_t len;} sc_json;
 typedef struct {uint8_t* data;uint32_t len;} sc_owned_bytes;
 /** status=0 carries the complete terminal envelope (including ok/error); negative is a local terminal SDK error. */

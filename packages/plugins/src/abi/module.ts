@@ -1,10 +1,7 @@
 import type { Result } from '@smoothie-control/contracts';
 import type { Budgets } from '../limits';
 import { failure } from './errors';
-interface FunctionType { parameters: number[]; results: number[]; }
-const I32 = 0x7f, F64 = 0x7c;
-const IMPORTS: Record<string, FunctionType> = { host_request: { parameters: [I32,I32], results: [I32] }, host_read_event: { parameters: [I32,I32], results: [I32] }, host_log: { parameters: [I32,I32,I32], results: [I32] }, host_now_ms: { parameters: [], results: [F64] } };
-const EXPORTS: Record<string, FunctionType> = { sc_abi_version: { parameters: [], results: [I32] }, sc_alloc: { parameters: [I32], results: [I32] }, sc_free: { parameters: [I32,I32], results: [] }, sc_init: { parameters: [I32,I32], results: [I32] }, sc_on_event: { parameters: [I32,I32], results: [I32] }, sc_shutdown: { parameters: [], results: [I32] } };
+import { EXPORTS, IMPORTS, IMPORT_MODULE, type FunctionType } from './abi';
 /** Admission inspector, not a replacement for engine bytecode validation. No instantiation occurs here. */
 export function inspect_module(bytes: Uint8Array, limits: Budgets): Result<void> {
   if (bytes.length > limits.module_bytes) return failure('resource_exhausted', 'Wasm module bytes');
@@ -48,7 +45,7 @@ export function inspect_module(bytes: Uint8Array, limits: Budgets): Result<void>
         const count = u32(); if (count > 4) throw new Error('Import count'); const names = new Set<string>();
         for (let n = 0; n < count; n++) {
           const module = name(), field = name(), kind = byte();
-          if (module !== 'smoothie_control_v1' || kind !== 0 || names.has(field) || !Object.hasOwn(IMPORTS, field)) throw new Error('Unsupported import');
+          if (module !== IMPORT_MODULE || kind !== 0 || names.has(field) || !Object.hasOwn(IMPORTS, field)) throw new Error('Unsupported import');
           names.add(field); const type = u32(),expected=IMPORTS[field]; if (!expected||!match(types[type], expected)) throw new Error('Import signature'); functions.push(type);
         }
       } else if (section === 3) { const count = u32(); defined_functions = count; if (count > 16384) throw new Error('Function count'); for (let n = 0; n < count; n++) functions.push(u32()); }

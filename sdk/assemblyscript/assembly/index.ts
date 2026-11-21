@@ -1,11 +1,8 @@
 import {Json,parse_utf8,stringify,valid_utf8} from './json';
 import './abort';
 export {Json} from './json';
-@external('smoothie_control_v1','host_request') declare function host_request(ptr:u32,len:u32):i32;
-@external('smoothie_control_v1','host_read_event') declare function host_read_event(ptr:u32,capacity:u32):i32;
-@external('smoothie_control_v1','host_log') declare function host_log(level:u32,ptr:u32,len:u32):i32;
-@external('smoothie_control_v1','host_now_ms') declare function host_now_ms():f64;
-export enum Status {Invalid=-1,Small=-2,Unsupported=-3,Denied=-4,Exhausted=-5,State=-6,Identity=-7,Retired=-8,Unavailable=-9,Internal=-10}
+import {ABI_VERSION,MAX_JSON,MAX_PENDING,host_log,host_now_ms,host_read_event,host_request,is_operation} from './abi';
+export {Status} from './abi';
 export class HostError {constructor(public code:string,public message:string,public retryable:bool,public details:Json|null){}}
 export class Terminal {
  constructor(public request_id:u32,public status:i32,public envelope:Json|null){}
@@ -29,9 +26,9 @@ let active:bool=false,pull:bool=false,entered:bool=false;
 let event_budget:i32=8;
 /** Application source calls this from its own explicit initialization hook, never a host import. */
 export function set_application(application:Application):void{if(app!==null)unreachable();app=application;}
-export function sc_abi_version():i32{return 1;}
+export function sc_abi_version():i32{return ABI_VERSION;}
 export function sc_alloc(size:u32):u32{
- if(size==0||size>65536)return 0;if(allocations===null)allocations=new Map<u32,ArrayBuffer>();const table=allocations!;if(table.size>=32)return 0;
+ if(size==0||size>MAX_JSON)return 0;if(allocations===null)allocations=new Map<u32,ArrayBuffer>();const table=allocations!;if(table.size>=32)return 0;
  const buffer=new ArrayBuffer(size);const ptr=<u32>changetype<usize>(buffer);__pin(ptr);table.set(ptr,buffer);return ptr;
 }
 export function sc_free(ptr:u32,size:u32):void{
@@ -42,10 +39,10 @@ export function now_ms():f64{return host_now_ms();}
 export function log(level:u32,text:string):i32{if(level>4)return -1;const bytes=String.UTF8.encode(text,false);if(bytes.byteLength>1024)return -5;return host_log(level,<u32>changetype<usize>(bytes),bytes.byteLength);}
 /** Positive IDs mean local acceptance. Completion arrives in Application.completed. */
 export function request(operation:string,payload:Json):i32{
- if(!active||pending===null)return -8;if(pending!.size>=32)return -5;
- if(operation!='scene.present'&&operation!='navigation.request'&&operation!='dialog.open'&&operation!='dialog.close'&&operation!='state.get'&&operation!='state.set'&&operation!='machine.request'&&operation!='sound.play'&&operation!='asset.read'&&operation!='lifecycle.finish')return -3;
+ if(!active||pending===null)return -8;if(<u32>pending!.size>=MAX_PENDING)return -5;
+ if(!is_operation(operation))return -3;
  if(payload.kind!=5)return -1;const envelope=Json.map().set('abi_version',Json.num(1)).set('request_id',Json.num(0)).set('operation',Json.str(operation)).set('payload',payload);
- const bytes=String.UTF8.encode(stringify(envelope),false);if(bytes.byteLength>65536)return -5;const id=host_request(<u32>changetype<usize>(bytes),bytes.byteLength);if(id>0){if(pending!.has(<u32>id))return -7;pending!.add(<u32>id);}return id;
+ const bytes=String.UTF8.encode(stringify(envelope),false);if(<u32>bytes.byteLength>MAX_JSON)return -5;const id=host_request(<u32>changetype<usize>(bytes),bytes.byteLength);if(id>0){if(pending!.has(<u32>id))return -7;pending!.add(<u32>id);}return id;
 }
 export function scene_present(screen:Json):i32{return request('scene.present',Json.map().set('screen',screen));}
 export function navigate(target:string,replace:bool=false):i32{return request('navigation.request',Json.map().set('action',Json.map().set('kind',Json.str('navigate')).set('target',Json.str(target)).set('mode',Json.str(replace?'replace':'push'))));}
@@ -79,7 +76,7 @@ export function sc_on_event(ptr:u32,len:u32):i32{
  if(!active||entered||app===null)return -6;entered=true;let status:i32=0;
  if(!pull)status=ptr==0||len==0?-1:receive(ptr,len);
  else if(ptr!=0||len!=0)status=-1;
- else for(let n=0;n<event_budget;n++){const size=host_read_event(0,0);if(size<=0){status=size;break;}if(size>65536){status=-5;break;}const buffer=sc_alloc(size);if(buffer==0){status=-5;break;}const read=host_read_event(buffer,size);status=read>0?receive(buffer,read):read;sc_free(buffer,size);if(status<0)break;}
+ else for(let n=0;n<event_budget;n++){const size=host_read_event(0,0);if(size<=0){status=size;break;}if(<u32>size>MAX_JSON){status=-5;break;}const buffer=sc_alloc(size);if(buffer==0){status=-5;break;}const read=host_read_event(buffer,size);status=read>0?receive(buffer,read):read;sc_free(buffer,size);if(status<0)break;}
  entered=false;return status;
 }
 export function sc_shutdown():i32{

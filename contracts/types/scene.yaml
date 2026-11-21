@@ -1,0 +1,87 @@
+module: scene
+types:
+  - name: Rect
+    fields:
+      - "x:f64=0"
+      - "y:f64=0"
+      - "width:f64=0"
+      - "height:f64=0"
+  - name: RoundLayout
+    only: ts
+    ts: |-
+      /** How content is placed on round displays: the inscribed safe square, float-style fractal corner exclusions (depth 1-4), or exact circle chords. Round viewports that omit it use `chord`. */
+      export type RoundLayout = {readonly kind:"safe_square"} | {readonly kind:"fractal";readonly depth:1|2|3|4} | {readonly kind:"chord"};
+  - name: Viewport
+    fields:
+      - "width:f64=0"
+      - "height:f64=0"
+      - "scale:f64=1"
+      - "shape:enum Shape(rect|round)=rect"
+      - "safe_insets:Insets"
+      - "density:f64=1"
+      - "orientation:enum Orientation(portrait|landscape)=portrait"
+      - "round_layout?:enum RoundLayout(chord|safe_square|fractal)=chord@ts(RoundLayout)"
+      - "cpp:round_depth:u8=1"
+  - name: RenderNode
+    fields:
+      - "id:string"
+      - "kind:PrimitiveKind=PrimitiveKind::container"
+      - "bounds:Rect"
+      - "clip:Rect"
+      - "style:NodeStyle"
+      - "text?:string"
+      - "value?:json"
+      - "asset?:AssetReference"
+      - "draw?:DrawPrimitive[]"
+      - "interaction:InteractionState@ts({readonly enabled:boolean;readonly focused:boolean;readonly pressed:boolean;readonly busy:boolean;readonly unknown:boolean;readonly disabled_reason?:string;readonly error_reason?:string})"
+      - "a11y:A11y@ts({readonly label:string;readonly description?:string;readonly role?:string})"
+      - "list_keys?:string[]"
+      - "list_items?:ListItem[]"
+      - "selected_key?:string"
+      - "placeholder?:string"
+      - "min?:f64"
+      - "max?:f64"
+      - "step?:f64"
+      - "max_length?:size"
+      - "secret?:bool=false // text_input only: render the draft masked; charset selects the host entry-screen key page when authored."
+      - "charset?:string@ts(TextCharset)"
+      - "text_wrap?:string@ts(\"none\"|\"word\"|\"char\") // Text layout the platform measured (section 10.2); present only when authored. A renderer breaks, clamps, ellipsizes and aligns exactly like its measurement port."
+      - "text_overflow?:string@ts(\"clip\"|\"ellipsis\")"
+      - "text_align?:string@ts(\"start\"|\"center\"|\"end\")"
+      - "text_max_lines?:size"
+      - "interactive?:bool=false // components-v0.1: true for svg nodes that declare events (canvas and the control kinds are always interactive)."
+      - "decoration?:bool=false@ts(true) // controls-and-indicators-v0.1 section 1: engine-generated key hint / scroll indicator canvas (id starts with `~`); never focusable, skipped by screen readers."
+      - "content_inset_right?:f64=0 // controls-and-indicators-v0.1 section 2.1: px kept free at the right of a focusable button/toggle while a control scheme is active, so a key hint never covers the label; hosts paint text and icon inside the remaining width. Absent = 0."
+  - name: RenderFrame
+    fields:
+      - "revision:u64=0"
+      - "viewport:Viewport"
+      - "nodes:RenderNode[]"
+      - "dirty_regions:Rect[]"
+      - "focus_id?:string"
+      - "screen_instance_id?:u32"
+      - "plugin_session_id?:u32"
+      - "scene_revision?:u64"
+      - "theme_tokens?:json@cpp(std::shared_ptr<const ThemeTokens>)@ts(ThemeTokens) // Shared, not copied: every frame of a screen points at the one resolved theme (a copy per frame exhausts small heaps)."
+  - name: TextMeasureRequest
+    doc: |-
+      Wave 6: `wrap` is absent for the legacy behavior; `max_lines` asks the port to stop after that many lines; `\n` in `text` is a hard line break.
+    fields:
+      - "text:string"
+      - "text_role:string"
+      - "max_width:f64=0"
+      - "theme_id:string"
+      - "generation:u64=0"
+      - "wrap?:string@ts(\"none\"|\"word\"|\"char\") // none/word/char; absent for legacy (non-wrapping) text."
+      - "max_lines?:size"
+  - name: TextMetrics
+    fields:
+      - "width:f64=0"
+      - "height:f64=0"
+      - "baseline:f64=0"
+      - "lines?:f64 // Optional: lines laid out and one line height, used by the core to enforce `max_lines` on ports that ignore the request field."
+      - "line_height?:f64"
+  - name: AssetMetrics
+    fields:
+      - "width:f64=0"
+      - "height:f64=0"

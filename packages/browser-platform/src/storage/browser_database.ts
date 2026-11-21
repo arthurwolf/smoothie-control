@@ -6,7 +6,8 @@ import Dexie, { type Table } from 'dexie';
  * private copy; `updated_at` is the host clock in milliseconds at the last write.
  */
 export interface ContentFileRecord { interface_id: string; path: string; bytes: Uint8Array; updated_at: number; }
-export interface SettingRecord { key: string; version: 1; value: string; }
+/** `version` is whatever was stored (older or newer builds); every reader validates it before use. */
+export interface SettingRecord { key: string; version: number; value: string; }
 export interface DiagnosticRecord { id?: number; component: string; operation: string; code: string; severity: 'info' | 'warning' | 'error'; message: string; now_ms: number; session_id?: number; request_id?: number; path?: string; count: number; last_ms: number; }
 /** All persisted byte buffers are copies; no FileSystem/serial/plugin handles persist. */
 export class BrowserDatabase extends Dexie {

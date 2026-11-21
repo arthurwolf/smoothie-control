@@ -1,5 +1,6 @@
 #pragma once
 #include <smoothie_control/plugins.hpp>
+#include <smoothie_control/plugin_abi.hpp>
 #include <deque>
 #include <set>
 #include <mutex>
@@ -16,7 +17,7 @@ template<class T,class Function> Result<T> guarded_result(Function&& function,bo
 #endif
 }
 struct Budgets {
- std::size_t module_bytes=524288,memory_pages=32,stack_bytes=32768,json_bytes=65536,queue_depth=32,pending_requests=32,queue_bytes=262144,json_depth=24,scene_nodes=256,handles=128,asset_bytes=1024,calls_per_turn=8;
+ std::size_t module_bytes=524288,memory_pages=32,stack_bytes=32768,json_bytes=plugin_abi::max_json,queue_depth=32,pending_requests=plugin_abi::max_pending,queue_bytes=262144,json_depth=plugin_abi::max_depth,scene_nodes=256,handles=128,asset_bytes=1024,calls_per_turn=8;
  std::uint64_t deadline_ms=1000;
 };
 Result<Budgets> budgets(const PluginConfig&);

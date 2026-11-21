@@ -1,5 +1,5 @@
 import type { Result, ScError } from '@smoothie-control/contracts';
-export const ABI_STATUS = Object.freeze({ invalid: -1, small: -2, unsupported: -3, denied: -4, exhausted: -5, state: -6, identity: -7, retired: -8, unavailable: -9, internal: -10 });
+export { ABI_STATUS } from './abi';
 /** Construct a bounded canonical failure without engine objects or addresses. */
 export function failure<T>(code: string, message: string): Result<T> {
   return { ok: false, error: { code, message: bounded_message(message), retryable: false } };

@@ -1,0 +1,203 @@
+module: plugins
+types:
+  - name: PluginLimits
+    fields:
+      - "max_module_bytes:size=524288"
+      - "max_memory_pages:size=32"
+      - "max_stack_bytes:size=32768"
+      - "max_guest_calls:size=8"
+      - "max_event_bytes:size=65536"
+      - "max_queue_depth:size=32"
+      - "max_handles:size=128"
+      - "max_asset_bytes:size=1024"
+      - "max_scene_nodes:size=256"
+      - "execution_timeout_ms:u64=1000"
+  - name: PluginConfig
+    cpp: |-
+      struct PluginConfig {PluginLimits limits;std::map<std::string,bool> capability_policy;struct EngineOptions{bool allow_untrusted=false,hard_interrupt_available=false;}engine_options;};
+    ts: |-
+      /** `registry`: component registry plugin scenes are validated against (defaults to the generated COMPONENT_REGISTRY). */
+      export interface PluginConfig {readonly registry?:ComponentRegistry;readonly limits:PluginLimits;readonly capability_policy:Readonly<Record<string,boolean>>;readonly engine_options:{readonly allow_untrusted:boolean;readonly hard_interrupt_available:boolean}}
+  - name: PluginLoad
+    only: cpp
+    cpp: |-
+      struct PluginLoad {std::string plugin_id;AssetReference asset;std::vector<std::string> permissions;std::optional<std::string> manifest_digest,package_id;std::optional<std::uint64_t> byte_length;std::optional<bool> trusted;std::optional<std::string> delivery_mode;std::map<std::string,double> declared_limits;};
+  - name: PluginStart
+    only: cpp
+    cpp: "struct PluginStart {std::string plugin_id,entry;std::optional<JsonValue> payload;};"
+  - name: PluginInput
+    only: cpp
+    cpp: "struct PluginInput {U32 session_id=0;std::variant<JsonValue,InputEvent> event;std::optional<std::uint64_t> scene_revision;};"
+  - name: PluginStop
+    only: cpp
+    cpp: "struct PluginStop {std::string plugin_id;};"
+  - name: PluginUnload
+    only: cpp
+    cpp: "struct PluginUnload {std::string plugin_id;};"
+  - name: PluginHostResponse
+    only: cpp
+    cpp: |-
+      struct PluginHostResponse {RequestKey key;Result<JsonValue> result;std::optional<Bytes> bytes;std::optional<bool> integrity_verified,trusted;std::optional<std::string> package_id,delivery_mode;std::optional<DeliveryState> delivery_state;};
+  - name: PluginRequest
+    cpp: "using PluginRequest=std::variant<PluginLoad,PluginStart,PluginInput,PluginStop,PluginUnload,PluginHostResponse>;"
+    ts: |-
+      export type PluginRequest = {readonly kind:"load";readonly declared_limits?:Readonly<Record<string,number>>;readonly plugin_id:string;readonly asset:AssetReference;readonly permissions:readonly string[];readonly manifest_digest?:string;readonly byte_length?:number;readonly package_id?:string;readonly trusted?:boolean;readonly delivery_mode?:"push"|"pull"} | {readonly kind:"start";readonly plugin_id:string;readonly entry:string;readonly payload?:JsonValue} | {readonly kind:"event";readonly session_id:number;readonly event:JsonValue|InputEvent;readonly scene_revision?:number} | {readonly kind:"stop"|"unload";readonly plugin_id:string} | {readonly kind:"host_response";readonly key:RequestKey;readonly result:Result<JsonValue>;readonly bytes?:Bytes;readonly integrity_verified?:boolean;readonly trusted?:boolean;readonly package_id?:string;readonly delivery_mode?:"push"|"pull";readonly delivery_state?:DeliveryState};
+  - name: GuestScenePayload
+    only: cpp
+    cpp: |-
+      // Semantic payload records; the guest adapter owns closed JSON decoding.
+      struct GuestScenePayload {ScreenDefinition screen;};
+  - name: GuestNavigationPayload
+    only: cpp
+    cpp: "struct GuestNavigationPayload {Action action;}; // Only navigate/back are admitted."
+  - name: GuestDialogOpenPayload
+    only: cpp
+    cpp: "struct GuestDialogOpenPayload {DialogDefinition dialog;};"
+  - name: GuestDialogClosePayload
+    only: cpp
+    cpp: "struct GuestDialogClosePayload {std::string dialog_id;std::optional<JsonValue> result;};"
+  - name: GuestStateGetPayload
+    only: cpp
+    cpp: "struct GuestStateGetPayload {std::string key;};"
+  - name: GuestStateSetPayload
+    only: cpp
+    cpp: "struct GuestStateSetPayload {std::string key;JsonValue value;};"
+  - name: GuestMachinePayload
+    only: cpp
+    cpp: "struct GuestMachinePayload {MachineIntent intent;};"
+  - name: GuestSoundPayload
+    only: cpp
+    cpp: "struct GuestSoundPayload {std::variant<ContentPath,Tone> sound;};"
+  - name: GuestAssetPayload
+    only: cpp
+    cpp: |-
+      struct GuestAssetPayload {ContentPath path;std::uint64_t offset=0;std::size_t length=0;enum class Encoding{bytes,utf8};Encoding encoding=Encoding::bytes;};
+  - name: GuestFinishPayload
+    only: cpp
+    cpp: "struct GuestFinishPayload {std::optional<JsonValue> result;};"
+  - name: GuestPayload
+    only: cpp
+    cpp: |-
+      using GuestPayload=std::variant<GuestScenePayload,GuestNavigationPayload,GuestDialogOpenPayload,GuestDialogClosePayload,GuestStateGetPayload,GuestStateSetPayload,GuestMachinePayload,GuestSoundPayload,GuestAssetPayload,GuestFinishPayload>;
+  - name: GuestPayloads
+    only: ts
+    ts: |-
+      /** Semantic operation payloads. Task 04 validates the closed JSON wire mapping. */
+      export interface GuestPayloads {
+       readonly "scene.present":{readonly screen:ScreenDefinition};
+       readonly "navigation.request":{readonly action:Extract<Action,{readonly kind:"navigate"|"back"}>};
+       readonly "dialog.open":{readonly dialog:DialogDefinition};
+       readonly "dialog.close":{readonly dialog_id:string;readonly result?:JsonValue};
+       readonly "state.get":{readonly key:string};
+       readonly "state.set":{readonly key:string;readonly value:JsonValue};
+       readonly "machine.request":{readonly intent:MachineIntent};
+       readonly "sound.play":{readonly asset:string;readonly tone?:never}|{readonly tone:Tone;readonly asset?:never};
+       readonly "asset.read":{readonly path:string;readonly offset:number;readonly length:number;readonly encoding:"bytes"|"utf8"};
+       readonly "lifecycle.finish":{readonly result?:JsonValue};
+      }
+  - name: SemanticGuestRequest
+    only: ts
+    ts: |-
+      export type SemanticGuestRequest = {[K in keyof GuestPayloads]:{readonly operation:K;readonly request_id:number;readonly payload:GuestPayloads[K]}}[keyof GuestPayloads];
+  - name: GuestRequest
+    fields:
+      - "operation:string@ts(\"scene.present\"|\"navigation.request\"|\"dialog.open\"|\"dialog.close\"|\"state.get\"|\"state.set\"|\"machine.request\"|\"sound.play\"|\"asset.read\"|\"lifecycle.finish\")"
+      - "request_id:u32=0"
+      - "payload:json"
+  - name: PluginRequestEvent
+    only: cpp
+    cpp: "struct PluginRequestEvent {RequestKey key;PluginRequest request;};"
+  - name: PluginGuestRequest
+    only: cpp
+    cpp: "struct PluginGuestRequest {U32 session_id=0;GuestRequest request;};"
+  - name: PluginExecutionFinished
+    only: cpp
+    cpp: "struct PluginExecutionFinished {RequestKey key;Result<JsonValue> result;};"
+  - name: PluginExecutionTrapped
+    only: cpp
+    cpp: "struct PluginExecutionTrapped {RequestKey key;ScError error;};"
+  - name: DeadlineExpired
+    only: cpp
+    cpp: "struct DeadlineExpired {RequestKey key;};"
+  - name: Tick
+    only: cpp
+    cpp: "struct Tick {};"
+  - name: Shutdown
+    only: cpp
+    cpp: "struct Shutdown {};"
+  - name: PluginEvent
+    cpp: |-
+      struct PluginEvent {std::uint64_t now_ms=0;std::variant<PluginRequestEvent,PluginGuestRequest,PluginExecutionFinished,PluginExecutionTrapped,DeadlineExpired,Tick,Shutdown> data;};
+    ts: |-
+      export type PluginEvent = Timed & ({readonly kind:"request";readonly key:RequestKey;readonly request:PluginRequest} | {readonly kind:"guest_request";readonly session_id:number;readonly request:GuestRequest} | {readonly kind:"execution_finished";readonly key:RequestKey;readonly result:Result<JsonValue>} | {readonly kind:"execution_trapped";readonly key:RequestKey;readonly error:ScError} | {readonly kind:"deadline_expired";readonly key:RequestKey} | {readonly kind:"tick"|"shutdown"});
+  - name: ReadPluginAsset
+    only: cpp
+    cpp: |-
+      struct ReadPluginAsset {RequestKey key;AssetReference asset;std::size_t max_bytes=0;std::optional<std::size_t> offset;std::optional<std::string> encoding;};
+  - name: ExecuteGuest
+    only: cpp
+    cpp: "struct ExecuteGuest {RequestKey key;U32 session_id=0;std::string entry;JsonValue payload;std::optional<Bytes> module_bytes;};"
+  - name: TerminateGuest
+    only: cpp
+    cpp: "struct TerminateGuest {U32 session_id=0;std::string reason;};"
+  - name: SceneChanged
+    only: cpp
+    cpp: "struct SceneChanged {U32 session_id=0;ScreenDefinition screen;std::optional<RequestKey> key;std::optional<std::uint64_t> scene_revision;};"
+  - name: PluginCoreAction
+    only: cpp
+    cpp: "struct PluginCoreAction {RequestKey key;U32 session_id=0;Action action;};"
+  - name: PluginStateRequest
+    only: cpp
+    cpp: |-
+      struct PluginStateRequest {RequestKey key;U32 session_id=0;enum class Operation{get,set};Operation operation=Operation::get;std::string state_key;std::optional<JsonValue> value;};
+  - name: MachineRequestEffect
+    only: cpp
+    cpp: "struct MachineRequestEffect {RequestKey key;MachineIntent intent;Origin origin;};"
+  - name: PluginSoundRequest
+    only: cpp
+    cpp: "struct PluginSoundRequest {RequestKey key;std::optional<AssetReference> asset;std::optional<Tone> tone;};"
+  - name: DialogRequest
+    only: cpp
+    cpp: "struct DialogRequest {RequestKey key;DialogDefinition dialog;};"
+  - name: RetireScope
+    only: cpp
+    cpp: "struct RetireScope {U32 session_id=0;std::vector<RequestKey> pending_keys;std::vector<std::string> dialog_ids;};"
+  - name: RequestCompleted
+    only: cpp
+    cpp: "struct RequestCompleted {RequestKey key;Result<JsonValue> result;};"
+  - name: Diagnostic
+    only: cpp
+    cpp: "struct Diagnostic {ScError error;};"
+  - name: PluginEffect
+    cpp: |-
+      using PluginEffect=std::variant<ReadPluginAsset,ExecuteGuest,TerminateGuest,SceneChanged,PluginCoreAction,PluginStateRequest,MachineRequestEffect,PluginSoundRequest,DialogRequest,RetireScope,RequestCompleted,Diagnostic>;
+    ts: |-
+      export type PluginEffect = {readonly kind:"read_plugin_asset";readonly key:RequestKey;readonly asset:AssetReference;readonly max_bytes:number;readonly offset?:number;readonly encoding?:"bytes"|"utf8"} | {readonly kind:"execute_guest";readonly key:RequestKey;readonly session_id:number;readonly entry:string;readonly payload:JsonValue;readonly module_bytes?:Bytes} | {readonly kind:"terminate_guest";readonly session_id:number;readonly reason:string} | {readonly kind:"scene_changed";readonly session_id:number;readonly screen:ScreenDefinition;readonly key?:RequestKey;readonly scene_revision?:number} | {readonly kind:"core_action";readonly key:RequestKey;readonly session_id:number;readonly action:Action} | {readonly kind:"state_request";readonly key:RequestKey;readonly session_id:number;readonly operation:"get"|"set";readonly state_key:string;readonly value?:JsonValue} | {readonly kind:"machine_request";readonly key:RequestKey;readonly intent:MachineIntent;readonly origin:Origin} | {readonly kind:"sound_request";readonly key:RequestKey;readonly asset?:AssetReference;readonly tone?:Tone} | {readonly kind:"dialog_request";readonly key:RequestKey;readonly dialog:DialogDefinition} | {readonly kind:"retire_scope";readonly session_id:number;readonly pending_keys:readonly RequestKey[];readonly dialog_ids:readonly string[]} | {readonly kind:"request_completed";readonly key:RequestKey;readonly result:Result<JsonValue>} | {readonly kind:"diagnostic";readonly error:ScError};
+  - name: MachineRequestEvent
+    only: cpp
+    cpp: "struct MachineRequestEvent {MachineRequest request;};"
+  - name: CancelRequest
+    only: cpp
+    cpp: "struct CancelRequest {RequestKey key;};"
+  - name: TransportOpened
+    only: cpp
+    cpp: "struct TransportOpened {RequestKey key;};"
+  - name: TransportData
+    only: cpp
+    cpp: "struct TransportData {RequestKey key;Bytes bytes;};"
+  - name: TransportWriteCompleted
+    only: cpp
+    cpp: "struct TransportWriteCompleted {RequestKey key;std::size_t accepted_bytes=0;DeliveryState delivery_state=DeliveryState::outcome_unknown;};"
+  - name: TransportResponseEvent
+    only: cpp
+    cpp: "struct TransportResponseEvent {RequestKey key;TransportResponse response;};"
+  - name: TransportClosed
+    only: cpp
+    cpp: "struct TransportClosed {RequestKey key;};"
+  - name: TransportError
+    only: cpp
+    cpp: "struct TransportError {RequestKey key;ScError error;DeliveryState delivery_state=DeliveryState::outcome_unknown;};"
+  - name: PluginService
+    cpp: |-
+      class PluginService {public:virtual ~PluginService()=default;virtual Result<std::vector<PluginEffect>> dispatch(const PluginEvent&)=0;virtual void dispose()=0;};
+    ts: "export interface PluginService {dispatch(event:PluginEvent):Result<readonly PluginEffect[]>;dispose():void}"

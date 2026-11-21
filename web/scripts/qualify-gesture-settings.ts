@@ -54,7 +54,7 @@ try{
  check(await destination.inputValue()==='temperature.yaml','Screen destination picker did not retain its selected path');checks++;
  await page.getByRole('button',{name:'Screen graph',exact:true}).click();
  const graph=page.getByRole('dialog',{name:'Interface screen graph'});await graph.waitFor();
- await page.evaluate(()=>{const create_url=URL.createObjectURL.bind(URL);URL.createObjectURL=(blob)=>{(window as Window & {gesture_export_blob?:Blob}).gesture_export_blob=blob;return create_url(blob);};});
+ await page.evaluate(()=>{const create_url=URL.createObjectURL.bind(URL);URL.createObjectURL=(blob)=>{if(blob instanceof Blob)(window as Window & {gesture_export_blob?:Blob}).gesture_export_blob=blob;return create_url(blob);};});
  const download_ready=page.waitForEvent('download');
  await graph.getByRole('button',{name:'Download YAML for temperature.yaml',exact:true}).click();
  const screen_download=await download_ready;

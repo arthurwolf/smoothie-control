@@ -63,6 +63,6 @@ watch(()=>shell.snapshot?.settings.theme,theme=>{if(theme)document.documentEleme
 let feedback_timer:ReturnType<typeof setTimeout>|undefined;
 watch(()=>shell.message,message=>{if(feedback_timer)clearTimeout(feedback_timer);if(message)feedback_timer=setTimeout(()=>{if(shell.message===message)shell.message=undefined;},5000);});
 const blocked=():void=>{storage_blocked.value=true;};
-onMounted(()=>{window.addEventListener('smoothie-storage-blocked',blocked);const created=make_application();if(!created.ok){construction_error.value=created.error.message;return;}shell.attach(created.value);void shell.perform(()=>created.value.recover_storage()).catch(()=>undefined);});
+onMounted(()=>{window.addEventListener('smoothie-storage-blocked',blocked);const created=make_application();if(!created.ok){construction_error.value=created.error.message;return;}shell.attach(created.value);void shell.perform(()=>created.value.recover_storage({restore_selection:false})).catch(()=>undefined);});
 onBeforeUnmount(()=>{if(feedback_timer)clearTimeout(feedback_timer);window.removeEventListener('smoothie-storage-blocked',blocked);const application=shell.application;void shell.flush_preferences().finally(()=>{shell.detach();return application?.dispose();}).catch(()=>undefined);});
 </script>

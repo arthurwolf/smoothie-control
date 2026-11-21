@@ -1,3 +1,4 @@
+import {MAX_DEPTH,MAX_JSON} from './abi';
 /** Bounded JSON tree; no JavaScript JSON global, DOM or npm runtime is assumed. */
 export class Json {
   kind:i32=0; boolean:bool=false; number:f64=0; text:string='';
@@ -27,7 +28,7 @@ class Reader {
   }this.status=-1;return '';
  }
  value(depth:i32):Json{
-  this.ws();if(depth>24||++this.nodes>65536){this.status=-5;return Json.nil();}if(this.at>=this.source.length)return this.fail();const c=this.source.charCodeAt(this.at);
+  this.ws();if(depth><i32>MAX_DEPTH||++this.nodes><i32>MAX_JSON){this.status=-5;return Json.nil();}if(this.at>=this.source.length)return this.fail();const c=this.source.charCodeAt(this.at);
   if(c==34)return Json.str(this.string());
   if(c==123){this.at++;const object=Json.map();if(this.take(125))return object;for(;;){const key=this.string();if(this.status<0||object.object.has(key)||object.object.size>=256||!this.take(58))return this.fail();object.set(key,this.value(depth+1));if(this.status<0)return object;if(this.take(125))return object;if(!this.take(44))return this.fail();}}
   if(c==91){this.at++;const items=new Array<Json>();if(this.take(93))return Json.list(items);for(;;){items.push(this.value(depth+1));if(this.status<0)return Json.list(items);if(this.take(93))return Json.list(items);if(!this.take(44))return this.fail();}}
@@ -44,13 +45,13 @@ export function valid_utf8(ptr:usize,len:u32):bool{
  let at:u32=0;while(at<len){let cp:u32=load<u8>(ptr+at++);if(cp<128)continue;const count:u32=cp>=0xc2&&cp<=0xdf?1:cp>=0xe0&&cp<=0xef?2:cp>=0xf0&&cp<=0xf4?3:0;if(count==0||count>len-at)return false;const minimum:u32=count==1?128:count==2?2048:65536;cp&=count==1?31:count==2?15:7;for(let n:u32=0;n<count;n++){const next:u32=load<u8>(ptr+at++);if((next&192)!=128)return false;cp=(cp<<6)|(next&63);}if(cp<minimum||cp>0x10ffff||(cp>=0xd800&&cp<=0xdfff))return false;}return true;
 }
 export function parse_utf8(ptr:usize,len:u32):Parsed{
- const size:u64=<u64>memory.size()<<16;if(ptr==0||len==0||len>65536||<u64>ptr>size||<u64>len>size-<u64>ptr||!valid_utf8(ptr,len))return new Parsed(null,-1);
+ const size:u64=<u64>memory.size()<<16;if(ptr==0||len==0||len>MAX_JSON||<u64>ptr>size||<u64>len>size-<u64>ptr||!valid_utf8(ptr,len))return new Parsed(null,-1);
  const reader=new Reader(String.UTF8.decodeUnsafe(ptr,len,false));const value=reader.value(0);reader.ws();if(reader.at!=reader.source.length||reader.status<0)return new Parsed(null,reader.status<0?reader.status:-1);return new Parsed(value,0);
 }
-function quote(s:string):string{if(s.length>65536)unreachable();let out='"';for(let n=0;n<s.length;n++){const c=s.charCodeAt(n);if(c==34||c==92)out+='\\'+String.fromCharCode(c);else if(c<32)out+='\\u'+c.toString(16).padStart(4,'0');else{if(c>=0xd800&&c<=0xdbff){if(n+1>=s.length)unreachable();const low=s.charCodeAt(++n);if(low<0xdc00||low>0xdfff)unreachable();out+=String.fromCharCode(c,low);}else if(c>=0xdc00&&c<=0xdfff)unreachable();else out+=String.fromCharCode(c);}}return out+'"';}
+function quote(s:string):string{if(<u32>s.length>MAX_JSON)unreachable();let out='"';for(let n=0;n<s.length;n++){const c=s.charCodeAt(n);if(c==34||c==92)out+='\\'+String.fromCharCode(c);else if(c<32)out+='\\u'+c.toString(16).padStart(4,'0');else{if(c>=0xd800&&c<=0xdbff){if(n+1>=s.length)unreachable();const low=s.charCodeAt(++n);if(low<0xdc00||low>0xdfff)unreachable();out+=String.fromCharCode(c,low);}else if(c>=0xdc00&&c<=0xdfff)unreachable();else out+=String.fromCharCode(c);}}return out+'"';}
 export function stringify(value:Json,depth:i32=0):string{
- if(depth>24)unreachable();let out='';
+ if(depth><i32>MAX_DEPTH)unreachable();let out='';
  if(value.kind==0)return 'null';if(value.kind==1)return value.boolean?'true':'false';if(value.kind==2){if(!isFinite(value.number)||(Math.floor(value.number)==value.number&&Math.abs(value.number)>9007199254740991.0))unreachable();return value.number.toString();}if(value.kind==3)return quote(value.text);
- if(value.kind==4){out='[';for(let n=0;n<value.array.length;n++){if(n)out+=',';out+=stringify(value.array[n],depth+1);if(out.length>65536)unreachable();}return out+']';}
- if(value.kind!=5||value.object.size>256)unreachable();out='{';const keys=value.object.keys();for(let n=0;n<keys.length;n++){if(n)out+=',';out+=quote(keys[n])+':'+stringify(value.object.get(keys[n]),depth+1);if(out.length>65536)unreachable();}return out+'}';
+ if(value.kind==4){out='[';for(let n=0;n<value.array.length;n++){if(n)out+=',';out+=stringify(value.array[n],depth+1);if(<u32>out.length>MAX_JSON)unreachable();}return out+']';}
+ if(value.kind!=5||value.object.size>256)unreachable();out='{';const keys=value.object.keys();for(let n=0;n<keys.length;n++){if(n)out+=',';out+=quote(keys[n])+':'+stringify(value.object.get(keys[n]),depth+1);if(<u32>out.length>MAX_JSON)unreachable();}return out+'}';
 }

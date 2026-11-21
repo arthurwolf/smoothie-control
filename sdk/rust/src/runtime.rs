@@ -11,7 +11,7 @@ impl<A:Application> Plugin<A>{
  pub fn on_event(&mut self,ptr:u32,len:u32)->Result<(),Error>{
   match self.client.mode {
    DeliveryMode::Push=>{let bytes=raw::copy(ptr,len)?;let event=self.client.receive(&bytes)?;self.application.event(&mut self.client,event)},
-   DeliveryMode::Pull=>{if ptr!=0||len!=0{return Err(Error::Invalid);}for _ in 0..self.client.work_budget{match raw::next_event(65536)?{Some(bytes)=>{let event=self.client.receive(&bytes)?;self.application.event(&mut self.client,event)?;},None=>break}}Ok(())}
+   DeliveryMode::Pull=>{if ptr!=0||len!=0{return Err(Error::Invalid);}for _ in 0..self.client.work_budget{match raw::next_event(crate::abi::MAX_JSON)?{Some(bytes)=>{let event=self.client.receive(&bytes)?;self.application.event(&mut self.client,event)?;},None=>break}}Ok(())}
   }
  }
  pub fn shutdown(&mut self)->Result<(),Error>{let mut failure=None;for event in self.client.retire(){if let Err(error)=self.application.event(&mut self.client,event){if failure.is_none(){failure=Some(error);}}}if let Err(error)=self.application.shutdown(&mut self.client){if failure.is_none(){failure=Some(error);}}match failure{Some(error)=>Err(error),None=>Ok(())}}

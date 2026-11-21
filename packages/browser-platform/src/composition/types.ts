@@ -25,6 +25,8 @@ export interface BrowserApplicationConfig {
 /** Import an interface from a source (optionally under an explicit id such as `sd:cnc`), or reopen one already stored. */
 export type PackageSelection={readonly kind:'source';readonly source:PackageSource;readonly interface_id?:string}|{readonly kind:'stored';readonly interface_id:string};
 export interface ConnectionSelection {readonly profile:MachineProfile;readonly allowed_intents:readonly MachineIntent['kind'][];}
+/** `restore_selection: false` reopens storage without starting the remembered interface; it is then offered through `stored_interface_id`. Default true. */
+export interface RecoverStorageOptions {readonly restore_selection?:boolean}
 export interface HostSnapshot {readonly favorites?:FavoriteConfiguration;readonly gesture_preferences?:Readonly<Partial<Record<ControlScheme,GestureConfiguration>>>;/** PREVIEW-ONLY simulated settings, network and live data; absent before the host services start. */readonly host_preview?:HostPreviewState;readonly machine_preview:MachinePreview;readonly phase:'idle'|'importing'|'ready'|'failed'|'disposing'|'disposed';readonly storage_mode:'persistent'|'ephemeral';readonly runtime:RuntimeSnapshot;readonly machine?:MachineSnapshot;/** Interface id (`sd:cnc`, `builtin:universal`, `browser:<package>`) of the committed selection. */readonly selected_interface_id?:string;readonly selected_package_id?:string;/** Interface remembered in settings and present in content storage, offered for explicit reopening when nothing is selected. */readonly stored_interface_id?:string;/** Increases whenever the selected interface's stored files change (re-import or screen edit); watchers reload derived views. */readonly content_generation:number;readonly error?:ScError;readonly diagnostics:readonly DiagnosticRecord[];readonly capabilities:CapabilityInventory;readonly settings:BrowserSettings;readonly saving:boolean;readonly prior_outcome_unknown:boolean;}
 export interface BrowserApplication {
  /** Replace the available installations after an explicit SD directory grant; selection still uses transactional admission. */
@@ -53,7 +55,7 @@ export interface BrowserApplication {
  read_interface_screen_yaml(path:string,expected_interface_id:string):Promise<Result<Uint8Array>>;
  navigate_interface_screen(path:string,expected_interface_id:string):Result<void>;
  get_host_snapshot():HostSnapshot;subscribe(listener:(snapshot:HostSnapshot)=>void):()=>void;
- update_settings(settings:BrowserSettings,theme?:ThemeTokens):Promise<Result<void>>;unlock_audio():Promise<Result<void>>;recover_storage():Promise<Result<void>>;use_ephemeral_storage():Result<void>;dispose():Promise<Result<void>>;
+ update_settings(settings:BrowserSettings,theme?:ThemeTokens):Promise<Result<void>>;unlock_audio():Promise<Result<void>>;recover_storage(options?:RecoverStorageOptions):Promise<Result<void>>;use_ephemeral_storage():Result<void>;dispose():Promise<Result<void>>;
 }
 export type CoreSoundEffect=Extract<CoreEffect,{kind:'sound_request'}>;
 export interface PendingHostOperation {readonly key:RequestKey;readonly resolve:(result:Result<JsonValue>)=>void;}

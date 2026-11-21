@@ -125,7 +125,7 @@ try {
   await wait_title('Prepare');checks++;
   await click_button('Home');
   await page.screenshot({path:`demo-home-${width}.png`,fullPage:true});
-  await page.reload();await page.getByRole('button',{name:'Setup',exact:true}).click();await page.getByRole('button',{name:'Select stored package',exact:true}).click();
+  await page.reload();await page.getByRole('button',{name:'Setup',exact:true}).click();await page.getByRole('button',{name:'Select stored interface',exact:true}).click();
   await wait_title('Printer status');checks++;
   if(errors.length)throw new Error(errors.join('; '));
   await context.close();

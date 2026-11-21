@@ -1,0 +1,216 @@
+module: core
+types:
+  - name: ControlScheme
+    doc: "Physical control scheme the hosts map to events (controls-and-indicators-v0.1 section 2). `none` = touch/pointer only, no key hints."
+    enum:
+      - none
+      - encoder
+      - cross
+      - two_button
+  - name: DefinitionCacheLimits
+    only: cpp
+    cpp: |-
+      /**
+       * Memory budget of the native decoded-screen cache (native-only, behaviour preserving: it never changes what
+       * a dispatch returns, only how long a screen load takes; the TypeScript core has no equivalent).
+       * `max_source_bytes` charges each entry its document size, an estimate of the decoded size; either bound at 0 disables the cache.
+       */
+      /** `max_compiled_bytes` bounds the compact binary form of parsed documents kept for screens the decoded-screen cache evicted (0 disables it). */
+      struct DefinitionCacheLimits {std::size_t max_entries=6,max_source_bytes=1048576,max_compiled_bytes=524288;};
+  - name: DefinitionCacheStats
+    only: cpp
+    cpp: |-
+      /** Counters of the decoded-screen cache; `entries`, `source_bytes`, `compiled_entries` and `compiled_bytes` are current occupancy, the rest are monotonic. */
+      struct DefinitionCacheStats {std::uint64_t hits=0,misses=0,inserts=0,evictions=0,compiled_hits=0;std::size_t entries=0,source_bytes=0,compiled_entries=0,compiled_bytes=0;};
+  - name: RuntimeConfig
+    fields:
+      - "limits:Limits"
+      - "viewport:Viewport"
+      - "theme:ThemeTokens"
+      - "measurement_port:json=nullptr@cpp(MeasurementPort*)@ts(MeasurementPort)"
+      - "capabilities:map<bool>"
+      - "initial_session_id?:u32=1"
+      - "registry?:json=nullptr@cpp(const ComponentRegistry*)@ts(ComponentRegistry) // Library component registry (components-v0.1). Omitted = empty registry."
+      - "controls?:ControlScheme=ControlScheme::none // Control scheme for key hints (controls-and-indicators-v0.1). Omitted = `none`."
+      - "cpp:definition_cache:DefinitionCacheLimits"
+      - "cpp:prune_unreachable_variants:bool=false // For hosts whose viewport never changes (the ESP32 panels): screen variants whose size, shape or density conditions exclude `viewport` are validated, then kept with an empty root, saving their memory. A ViewportChanged that alters width, height, shape or density is then refused, because the loaded definitions no longer hold those variants. Off by default."
+  - name: CoreStart
+    only: cpp
+    cpp: "struct CoreStart {std::string interface_id;ContentPath entry_screen;};"
+  - name: ContentLoaded
+    only: cpp
+    cpp: "struct ContentLoaded {RequestKey key;ContentPath path;Bytes bytes;};"
+  - name: ContentFailed
+    only: cpp
+    cpp: "struct ContentFailed {RequestKey key;ScError error;};"
+  - name: CoreNavigate
+    only: cpp
+    cpp: "struct CoreNavigate {ContentPath target;Action::NavigationMode mode=Action::NavigationMode::push;std::optional<RequestKey> key;};"
+  - name: CoreGesture
+    only: cpp
+    cpp: |-
+      struct CoreGesture {GestureAction action;std::optional<GestureConfiguration> configuration={};std::optional<FavoriteConfiguration> favorites={};};
+  - name: CoreScreenEditCompleted
+    only: cpp
+    cpp: "struct CoreScreenEditCompleted {RequestKey key;Result<ScreenEditCommit> result;};"
+  - name: CoreInput
+    only: cpp
+    cpp: "struct CoreInput {InputEvent event;};"
+  - name: ViewportChanged
+    only: cpp
+    cpp: "struct ViewportChanged {Viewport viewport;};"
+  - name: ThemeChanged
+    only: cpp
+    cpp: "struct ThemeChanged {ThemeTokens tokens;};"
+  - name: ControlsChanged
+    only: cpp
+    cpp: "struct ControlsChanged {ControlScheme scheme=ControlScheme::none;};"
+  - name: CoreMachineSnapshot
+    only: cpp
+    cpp: "struct CoreMachineSnapshot {MachineSnapshot snapshot;};"
+  - name: CoreMachineCompleted
+    only: cpp
+    cpp: "struct CoreMachineCompleted {RequestKey key;Result<JsonValue> result;DeliveryState delivery_state=DeliveryState::outcome_unknown;};"
+  - name: PluginScene
+    only: cpp
+    cpp: "struct PluginScene {U32 session_id=0;ScreenDefinition screen;std::optional<RequestKey> key;std::optional<std::uint64_t> scene_revision;};"
+  - name: PluginFinished
+    only: cpp
+    cpp: "struct PluginFinished {RequestKey key;Result<JsonValue> result;};"
+  - name: CorePluginAction
+    only: cpp
+    cpp: "struct CorePluginAction {RequestKey key;U32 plugin_session_id=0;Action action;};"
+  - name: CorePluginStateRequest
+    only: cpp
+    cpp: |-
+      struct CorePluginStateRequest {RequestKey key;U32 plugin_session_id=0;PluginStateRequest::Operation operation=PluginStateRequest::Operation::get;std::string state_key;std::optional<JsonValue> value;};
+  - name: PluginScopeRetired
+    only: cpp
+    cpp: "struct PluginScopeRetired {U32 plugin_session_id=0;std::string reason;};"
+  - name: SoundCompleted
+    only: cpp
+    cpp: "struct SoundCompleted {RequestKey key;Result<JsonValue> result;};"
+  - name: MeasurementsChanged
+    only: cpp
+    cpp: "struct MeasurementsChanged {std::uint64_t generation=0;};"
+  - name: DialogFailed
+    only: cpp
+    cpp: "struct DialogFailed {RequestKey key;std::string dialog_id;ScError error;};"
+  - name: DialogResult
+    only: cpp
+    cpp: "struct DialogResult {RequestKey key;std::string dialog_id;JsonValue result;};"
+  - name: SettingRejection
+    only: cpp
+    cpp: |-
+      /** Host-owned binding root replaced wholesale (`root` is `settings`, `network` or `live`); `rejected` lists writes the host refused, each reported as a `setting_rejected` diagnostic. */
+      struct SettingRejection {std::string key,message;};
+  - name: HostRootChanged
+    only: cpp
+    cpp: "struct HostRootChanged {std::string root;JsonValue value;std::vector<SettingRejection> rejected;};"
+  - name: HostRoot
+    only: ts
+    ts: |-
+      /** Host-owned binding roots filled through `host_root_changed` (machine, capabilities and time have dedicated inputs). */
+      export type HostRoot = "settings"|"network"|"live";
+  - name: ScreenEditCommit
+    doc: |-
+      interface_id: the interface now holding the edited screen (the same folder on a device; a new working revision in the browser until it stores folders).
+    fields:
+      - "interface_id:string"
+      - "path:path"
+      - "bytes:bytes"
+      - "changed:bool=false"
+  - name: CoreEvent
+    cpp: |-
+      struct CoreEvent {std::uint64_t now_ms=0;std::variant<CoreStart,CoreNavigate,ContentLoaded,ContentFailed,CoreInput,ViewportChanged,ThemeChanged,ControlsChanged,CoreMachineSnapshot,CoreMachineCompleted,CoreScreenEditCompleted,PluginScene,PluginFinished,CorePluginAction,CorePluginStateRequest,PluginScopeRetired,SoundCompleted,MeasurementsChanged,DialogResult,DialogFailed,Tick,Shutdown,HostRootChanged,CoreGesture> data;};
+    ts: |-
+      export type CoreEvent = Timed & ({readonly kind:"gesture_action";readonly action:GestureAction;readonly configuration?:GestureConfiguration;readonly favorites?:FavoriteConfiguration} | {readonly kind:"start";readonly interface_id:string;readonly entry_screen:ContentPath} | {readonly kind:"navigate";readonly target:ContentPath;readonly mode:"push"|"replace";readonly key?:RequestKey} | {readonly kind:"content_loaded";readonly key:RequestKey;readonly path:ContentPath;readonly bytes:Bytes} | {readonly kind:"content_failed";readonly key:RequestKey;readonly error:ScError} | {readonly kind:"input";readonly event:InputEvent} | {readonly kind:"viewport_changed";readonly viewport:Viewport} | {readonly kind:"theme_changed";readonly tokens:ThemeTokens} | {readonly kind:"controls_changed";readonly scheme:ControlScheme} | {readonly kind:"machine_snapshot";readonly snapshot:MachineSnapshot} | {readonly kind:"host_root_changed";readonly root:HostRoot;readonly value:JsonValue;/** Optional host report of writes it refused; each becomes a `setting_rejected` diagnostic. */readonly rejected?:readonly {readonly key:string;readonly message:string}[]} | {readonly kind:"machine_completed";readonly key:RequestKey;readonly result:Result<JsonValue>;readonly delivery_state:DeliveryState} | {readonly kind:"screen_edit_completed";readonly key:RequestKey;readonly result:Result<ScreenEditCommit>} | {readonly kind:"plugin_scene";readonly session_id:number;readonly screen:ScreenDefinition;readonly key?:RequestKey;readonly scene_revision?:number} | {readonly kind:"plugin_finished";readonly key:RequestKey;readonly result:Result<JsonValue>} | {readonly kind:"plugin_action";readonly key:RequestKey;readonly plugin_session_id:number;readonly action:Action} | {readonly kind:"plugin_state_request";readonly key:RequestKey;readonly plugin_session_id:number;readonly operation:"get"|"set";readonly state_key:string;readonly value?:JsonValue} | {readonly kind:"plugin_scope_retired";readonly plugin_session_id:number;readonly reason:string} | {readonly kind:"sound_completed";readonly key:RequestKey;readonly result:Result<JsonValue>} | {readonly kind:"measurements_changed";readonly generation:number} | {readonly kind:"dialog_failed";readonly key:RequestKey;readonly dialog_id:string;readonly error:ScError} | {readonly kind:"dialog_result";readonly key:RequestKey;readonly dialog_id:string;readonly result:JsonValue} | {readonly kind:"tick"|"shutdown"});
+  - name: ReadContent
+    only: cpp
+    cpp: "struct ReadContent {RequestKey key;ContentPath path;std::size_t max_bytes=0;std::string interface_id;};"
+  - name: Render
+    only: cpp
+    cpp: "struct Render {RenderFrame frame;};"
+  - name: CorePluginRequest
+    only: cpp
+    cpp: "struct CorePluginRequest {RequestKey key;PluginRequest request;};"
+  - name: SoundRequest
+    only: cpp
+    cpp: "struct SoundRequest {RequestKey key;std::optional<ContentPath> asset;std::optional<Tone> tone;std::string interface_id;};"
+  - name: PlatformDialog
+    only: cpp
+    cpp: "struct PlatformDialog {RequestKey key;DialogDefinition dialog;};"
+  - name: Cancel
+    only: cpp
+    cpp: "struct Cancel {RequestKey key;};"
+  - name: CorePluginInput
+    only: cpp
+    cpp: "struct CorePluginInput {U32 plugin_session_id=0;std::uint64_t scene_revision=0;InputEvent event;};"
+  - name: SettingWrite
+    only: cpp
+    cpp: |-
+      /** Host effect of a `set_setting` action: persist `key` (dotted path) = `value`; the host replies with an authoritative `HostRootChanged`. */
+      struct SettingWrite {std::string key;JsonValue value;};
+  - name: ScreenEdit
+    only: cpp
+    cpp: "struct ScreenEdit {RequestKey key;std::string base_interface_id;ContentPath path;ScreenCustomization customization;};"
+  - name: CoreEffect
+    cpp: |-
+      using CoreEffect=std::variant<ReadContent,ScreenEdit,Render,MachineRequestEffect,CorePluginRequest,SoundRequest,PlatformDialog,Cancel,RequestCompleted,CorePluginInput,Diagnostic,SettingWrite>;
+    ts: |-
+      export type CoreEffect = {readonly kind:"read_content";readonly key:RequestKey;readonly path:ContentPath;readonly max_bytes:number;readonly interface_id:string} | {readonly kind:"screen_edit";readonly key:RequestKey;readonly base_interface_id:string;readonly path:ContentPath;readonly customization:ScreenCustomization} | {readonly kind:"render";readonly frame:RenderFrame} | {readonly kind:"machine_request";readonly key:RequestKey;readonly intent:MachineIntent;readonly origin:Origin} | {readonly kind:"plugin_request";readonly key:RequestKey;readonly request:PluginRequest} | {readonly kind:"sound_request";readonly key:RequestKey;readonly request:{readonly asset?:ContentPath;readonly tone?:Tone;readonly interface_id:string}} | {readonly kind:"platform_dialog";readonly key:RequestKey;readonly dialog:DialogDefinition} | {readonly kind:"setting_write";readonly key:string;readonly value:JsonValue} | {readonly kind:"cancel";readonly key:RequestKey} | {readonly kind:"request_completed";readonly key:RequestKey;readonly result:Result<JsonValue>} | {readonly kind:"plugin_input";readonly plugin_session_id:number;readonly scene_revision:number;readonly event:InputEvent} | {readonly kind:"diagnostic";readonly error:ScError};
+  - name: ScreenLifecycle
+    enum:
+      - created
+      - loading
+      - ready
+      - visible
+      - suspended
+      - closing
+      - disposed
+      - failed
+  - name: RuntimeSnapshot
+    fields:
+      - "session_id:u32=0"
+      - "revision:u64=0"
+      - "interface_id?:string"
+      - "screen_id?:string"
+      - "screen_path?:path"
+      - "screen_instance_id?:u32"
+      - "stack_depth:size=0"
+      - "focus_id?:string"
+      - "lifecycle:ScreenLifecycle=ScreenLifecycle::created"
+      - "shutdown:bool=false"
+      - "pending_count:size=0"
+      - "last_error?:ScError"
+      - "next_deadline_ms?:u64 // Wave 6: the earliest time (runtime clock milliseconds) at which a `tick` event would change anything: next animation frame or timer. Absent when nothing is scheduled."
+  - name: ScreenPreparation
+    only: cpp
+    cpp: |-
+      /**
+       * Native-only screen preparation (idle-time prefetch). None of these calls changes observable behaviour or the
+       * transactional model; they only warm or inspect the decoded-screen cache. Call them from the thread that
+       * dispatches, never while a dispatch runs. Defaults make a runtime without a cache behave as "nothing known".
+       */
+      class ScreenPreparation {public:virtual ~ScreenPreparation()=default;
+       /** Literal navigate targets of the visible screen (static superset; see navigation_graph.hpp). Empty when no screen is visible. */
+       virtual std::vector<ContentPath> reachable_screens() const {return {};}
+       /** Same for a screen of the current package revision that is in the cache; empty when it is not cached. */
+       virtual std::vector<ContentPath> reachable_screens_of_cached(const ContentPath&) const {return {};}
+       /** True when `path` of the current package revision was decoded and is cached (any digest). */
+       virtual bool is_screen_cached(const ContentPath&) const {return false;}
+       /** Decodes `bytes` for `path` of the current package revision into the cache. Fails on invalid content; a disabled cache is a successful no-op. */
+       virtual Result<void> prepare_screen(const ContentPath&,const Bytes&) {return Result<void>::success();}
+       /** Import/export an optional persistent parsed document for an explicitly verified revision, path and source bytes.
+        * Call only on the dispatch thread; caller must verify the source bytes against the file it read for this revision and path.
+        * Caller must also authenticate persisted bytes before import; the envelope checksum is not authentication.
+        * Import is a cache hint, not screen validation. Invalid envelopes are misses and normal loading validates or reparses. */
+       virtual bool import_persistent_screen(const std::string&,const ContentPath&,const Bytes&,const std::string&,const Bytes&) {return false;}
+       virtual std::optional<Bytes> export_persistent_screen(const std::string&,const ContentPath&,const Bytes&,const std::string&) {return {};}
+       /** Lays out a decoded, cached screen as a fresh instance would be, so opening it later skips the layout pass. A screen that cannot be prepared ahead is a successful no-op; a screen that is not cached fails. */
+       virtual Result<void> prepare_scene(const ContentPath&) {return Result<void>::success();}
+       virtual DefinitionCacheStats definition_cache_stats() const {return {};}};
+  - name: Runtime
+    cpp: |-
+      class Runtime : public ScreenPreparation {public:virtual ~Runtime()=default;virtual Result<std::vector<CoreEffect>> dispatch(const CoreEvent&)=0;virtual RuntimeSnapshot get_snapshot() const=0;virtual void dispose()=0;};
+    ts: "export interface Runtime {dispatch(event:CoreEvent):Result<readonly CoreEffect[]>;get_snapshot():RuntimeSnapshot;dispose():void}"

@@ -1,13 +1,7 @@
 use alloc::{alloc::{alloc,dealloc,Layout},vec::Vec};
 use crate::client::Error;
-#[link(wasm_import_module="smoothie_control_v1")]
-extern "C" {
- #[link_name="host_request"] fn request_import(ptr:u32,len:u32)->i32;
- #[link_name="host_read_event"] fn event_import(ptr:u32,capacity:u32)->i32;
- #[link_name="host_log"] fn log_import(level:u32,ptr:u32,len:u32)->i32;
- #[link_name="host_now_ms"] fn now_import()->f64;
-}
-static mut ALLOCATIONS: [(u32,u32);32] = [(0,0);32];
+use crate::abi::{host_request as request_import,host_read_event as event_import,host_log as log_import,host_now_ms as now_import,MAX_JSON,MAX_PENDING};
+static mut ALLOCATIONS: [(u32,u32);MAX_PENDING] = [(0,0);MAX_PENDING];
 /// Narrow raw-memory boundary; the host may retain no Rust pointer after the import returns.
 pub(crate) fn request(bytes:&[u8])->i32 { unsafe {request_import(bytes.as_ptr() as u32,bytes.len() as u32)} }
 pub(crate) fn log(level:u32,bytes:&[u8])->i32 { unsafe {log_import(level,bytes.as_ptr() as u32,bytes.len() as u32)} }
@@ -19,7 +13,7 @@ pub(crate) fn next_event(maximum:usize)->Result<Option<Vec<u8>>,Error> {
 }
 /// Copy only live wasm32 linear memory. A zero span is allowed solely for the separately handled pull wake-up.
 pub(crate) fn copy(ptr:u32,len:u32)->Result<Vec<u8>,Error> {
- if ptr==0||len==0||len>65536{return Err(Error::Invalid);}
+ if ptr==0||len==0||len as usize>MAX_JSON{return Err(Error::Invalid);}
  #[cfg(target_arch="wasm32")]
  let maximum=core::arch::wasm32::memory_size::<0>().checked_mul(65536).ok_or(Error::Invalid)?;
  #[cfg(not(target_arch="wasm32"))]
@@ -30,7 +24,7 @@ pub(crate) fn copy(ptr:u32,len:u32)->Result<Vec<u8>,Error> {
 }
 /// Allocation ledger prevents mismatched host frees from corrupting the guest allocator.
 pub fn export_alloc(size:u32)->u32 {
- if size==0||size>65536{return 0;}let layout=match Layout::from_size_align(size as usize,8){Ok(v)=>v,Err(_)=>return 0};
+ if size==0||size as usize>MAX_JSON{return 0;}let layout=match Layout::from_size_align(size as usize,8){Ok(v)=>v,Err(_)=>return 0};
  unsafe {
   let mut slot=None;for n in 0..32 {if ALLOCATIONS[n].0==0{slot=Some(n);break;}}let n=match slot{Some(n)=>n,None=>return 0};
   let ptr=alloc(layout);if ptr.is_null(){return 0;}let address=ptr as u32;ALLOCATIONS[n]=(address,size);address

@@ -3,7 +3,7 @@ use serde_json::{json,Value};
 use crate::{codec,raw};
 #[derive(Debug,Clone,PartialEq)]
 pub enum Error {Invalid,Unsupported,Denied,Exhausted,State,Identity,Retired,Unavailable,Internal,Immediate(i32),Host{code:String,message:String,retryable:bool,details:Value}}
-impl Error{pub fn status(&self)->i32{match self{Self::Invalid=>-1,Self::Unsupported=>-3,Self::Denied=>-4,Self::Exhausted=>-5,Self::State=>-6,Self::Identity=>-7,Self::Retired=>-8,Self::Unavailable=>-9,Self::Internal=>-10,Self::Immediate(n)=>*n,Self::Host{..}=>-10}}}
+impl Error{pub fn status(&self)->i32{use crate::abi::*;match self{Self::Invalid=>STATUS_INVALID,Self::Unsupported=>STATUS_UNSUPPORTED,Self::Denied=>STATUS_DENIED,Self::Exhausted=>STATUS_EXHAUSTED,Self::State=>STATUS_INVALID_STATE,Self::Identity=>STATUS_IDENTITY,Self::Retired=>STATUS_RETIRED,Self::Unavailable=>STATUS_UNAVAILABLE,Self::Internal=>STATUS_INTERNAL,Self::Immediate(n)=>*n,Self::Host{..}=>STATUS_INTERNAL}}}
 #[derive(Debug,Clone,Copy,PartialEq,Eq)]pub struct PendingRequest(pub u32);
 #[derive(Debug,Clone,Copy,PartialEq,Eq)]pub enum DeliveryMode{Push,Pull}
 #[derive(Debug,Clone,Copy)]pub enum AssetEncoding{Bytes,Utf8}
@@ -20,8 +20,8 @@ impl Client{
  }
  pub fn has_capability(&self,name:&str)->bool{self.active&&self.authorization_active&&self.capabilities.contains(name)}
  pub fn request(&mut self,operation:&str,payload:Value)->Result<PendingRequest,Error>{
-  if !self.active{return Err(Error::Retired);}if self.pending.len()>=32{return Err(Error::Exhausted);}if !payload.is_object(){return Err(Error::Invalid);}
-  if !matches!(operation,"scene.present"|"navigation.request"|"dialog.open"|"dialog.close"|"state.get"|"state.set"|"machine.request"|"sound.play"|"asset.read"|"lifecycle.finish"){return Err(Error::Unsupported);}
+  if !self.active{return Err(Error::Retired);}if self.pending.len()>=crate::abi::MAX_PENDING{return Err(Error::Exhausted);}if !payload.is_object(){return Err(Error::Invalid);}
+  if !crate::abi::is_operation(operation){return Err(Error::Unsupported);}
   let bytes=codec::encode(&json!({"abi_version":1,"request_id":0,"operation":operation,"payload":payload}))?;
   let id=raw::request(&bytes);if id<=0{return Err(Error::Immediate(if id==0{-10}else{id}));}if !self.pending.insert(id as u32){return Err(Error::Identity);}Ok(PendingRequest(id as u32))
  }

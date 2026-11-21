@@ -5,7 +5,8 @@ set -euo pipefail
 source_root=$PWD;work_root="$(dirname "$source_root")/round-work";mkdir "$work_root";cp -R "$source_root/." "$work_root/";cd "$work_root"
 export PATH="/home/arthur/.bun/bin:$PATH" BUN_INSTALL_CACHE_DIR="$work_root/.bun-cache"
 bun install --ignore-scripts --frozen-lockfile
-st=0;bun test packages/core/src/test packages/browser-platform/src/test > tests.log 2>&1 || st=$?;tail -25 tests.log
+# packages/core tests, including the native-vs-Wasm parity cases that need the compiled native binary, run in native/core/qualification/run.sh.
+st=0;bun test packages/browser-platform/src/test > tests.log 2>&1 || st=$?;tail -25 tests.log
 ty=0;bun ./node_modules/vue-tsc/bin/vue-tsc.js --noEmit > types.log 2>&1 || ty=$?;cat types.log
 tt=0;bun ./node_modules/typescript/bin/tsc --noEmit -p web/tsconfig.tools.json > tools.log 2>&1 || tt=$?;cat tools.log
 bs=0;(cd web && bun run build) > build.log 2>&1 || bs=$?;tail -5 build.log

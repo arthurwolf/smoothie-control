@@ -12,7 +12,7 @@ import { EventPump, type ServiceEvent } from './event_pump';
 import { SessionRegistry, key_id } from './session_registry';
 import { BrowserAuthorizationPolicy } from './authorization_policy';
 import { EffectRouter } from './effect_router';
-import type { BrowserApplicationConfig, BrowserApplication, ConnectionSelection, HostSnapshot, PackageSelection } from './types';
+import type { BrowserApplicationConfig, BrowserApplication, ConnectionSelection, HostSnapshot, PackageSelection, RecoverStorageOptions } from './types';
 import { load_package_theme } from '../content/package_theme';
 import { media_type_for } from '../content/media_types';
 import { ScreenEditService } from '../content/screen_edit_service';
@@ -291,11 +291,11 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
     const created_machine=create_machine_service({profile:{...selection.profile,capabilities:{...selection.profile.capabilities,'query.machine_config':selection.profile.firmware_generation!=='unknown'}},limits:config.transport_limits,telemetry_policy:{stale_after_ms:5000,poll_interval_ms:1000},authorization_port:authorization});if(!created_machine.ok){report('machine','configuration',created_machine.error);return created_machine;}machine=created_machine.value;try{await config.database.settings.put({key:'prior-session.v1',version:1,value:'outcome_unknown'});}catch(error){report('storage','session_receipt',boundary_error(error,'Save prior-session uncertainty marker'));}if(is_closed())return failure('disposed','Connection change retired.',false);return await host_machine({kind:'connect'});
    }catch(error){const result={ok:false as const,error:boundary_error(error,'Configure machine connection')};report('machine','connection',result.error);return result;}finally{connection_changing=false;notify();}
   }
-  function recover_storage():Promise<Result<void>>{
+  function recover_storage(options:RecoverStorageOptions={}):Promise<Result<void>>{
    if(recovery_promise)return recovery_promise;
-   recovery_promise=recover_storage_once().finally(()=>{recovery_promise=undefined;});return recovery_promise;
+   recovery_promise=recover_storage_once(options.restore_selection!==false).finally(()=>{recovery_promise=undefined;});return recovery_promise;
   }
-  async function recover_storage_once():Promise<Result<void>>{
+  async function recover_storage_once(restore_selection:boolean):Promise<Result<void>>{
    if(is_closed())return failure('disposed','Browser storage owner is closed.',false);
    try{await config.database.open();if(is_closed())return failure('disposed','Browser storage owner retired.',false);const restored_favorites=await read_favorites();if(!restored_favorites.ok)report('settings','favorites_restore',restored_favorites.error);const restored=await settings_repository.read();if(restored.ok){settings=restored.value;audio.configure(settings.sound,settings.volume);}else report('settings','restore',restored.error);
     const prior=await config.database.settings.get('prior-session.v1');prior_outcome_unknown=prior?.value==='outcome_unknown';const restored_theme=config.themes?.[settings.theme];if(restored_theme){const applied=await update_settings(settings,restored_theme);if(!applied.ok)report('settings','restore_theme',applied.error);}
@@ -303,7 +303,8 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
     const remembered=settings.selected_interface_id;if(!remembered||selected_interface_id||selecting){notify();return success(undefined);}
     const stored=await config.content_files.paths(remembered);if(is_closed())return failure('disposed','Storage recovery retired.',false);
     if(!stored.ok||!stored.value.includes('package.yaml')){notify();return success(undefined);}
-    stored_interface_id=remembered;notify();return select_package({kind:'stored',interface_id:remembered});
+    // Without restore_selection the stored interface is only offered (stored_interface_id); the user starts it.
+    stored_interface_id=remembered;notify();return restore_selection?select_package({kind:'stored',interface_id:remembered}):success(undefined);
    }catch(error){const result={ok:false as const,error:boundary_error(error,'Open browser storage; close other tabs if an upgrade is blocked')};phase=selected_interface_id?'ready':'failed';report('storage','open',result.error);return result;}
   }
   function profile_operation<T>(operation:()=>Promise<Result<T>>):Promise<Result<T>>{

@@ -1,4 +1,5 @@
 #include "wamr_internal.hpp"
+#include <smoothie_control/plugin_abi.hpp>
 #include <algorithm>
 namespace smoothie_control::plugins {
 namespace {std::mutex runtime_mutex;bool runtime_owned=false;}
@@ -19,7 +20,7 @@ class WamrEngine final:public Engine,public std::enable_shared_from_this<WamrEng
   if(!options_.runtime_arena||options_.runtime_arena_bytes<65536||!options_.enqueue||!options_.now_ms)return Result<void>::failure(sc_error("invalid_config","WAMR requires admitted arena and FIFO callbacks"));
   std::lock_guard<std::mutex> lock(runtime_mutex);if(runtime_owned)return Result<void>::failure(sc_error("unavailable","WAMR global runtime already owned"));
   RuntimeInitArgs args{};args.mem_alloc_type=Alloc_With_Pool;args.mem_alloc_option.pool.heap_buf=options_.runtime_arena;args.mem_alloc_option.pool.heap_size=options_.runtime_arena_bytes;args.running_mode=Mode_Interp;
-  args.native_module_name="smoothie_control_v1";args.native_symbols=native_symbols();args.n_native_symbols=native_symbol_count();
+  args.native_module_name=plugin_abi::import_module;args.native_symbols=native_symbols();args.n_native_symbols=native_symbol_count();
   if(!wasm_runtime_full_init(&args))return Result<void>::failure(sc_error("resource_exhausted","WAMR runtime arena admission failed"));
   runtime_owned=true;
   owns_runtime_=true;

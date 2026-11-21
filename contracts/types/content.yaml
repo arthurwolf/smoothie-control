@@ -1,0 +1,360 @@
+module: content
+types:
+  - name: InterfaceMetadata
+    only: ts
+    ts: |-
+      /** Human-readable SD installation metadata, independent of executable package admission. */
+      export interface InterfaceMetadata {readonly schema_version:"0.1";readonly id:string;readonly title:string;readonly description:string}
+  - name: ContentPath
+    cpp: "using ContentPath=std::string;"
+    ts: "export type ContentPath = string;"
+  - name: AssetReference
+    fields:
+      - "interface_id:string"
+      - "path:path"
+  - name: FileRecord
+    only: cpp
+    cpp: |-
+      /** Legacy declared-file record; kept only for the firmware prefetcher/screen-cache headers until compiled-screens plan Task 4.7 deletes them. */
+      struct FileRecord {ContentPath path;std::uint64_t byte_length=0;std::string sha256,media_type;};
+  - name: PluginDeclaration
+    fields:
+      - "id:string"
+      - "wasm_path:path"
+      - "permissions:string[]"
+      - "limits:map<f64>"
+  - name: PackageManifest
+    only: cpp
+    cpp: |-
+      /** Legacy manifest shape; the engine no longer decodes it. Kept only for firmware/main/accounting.hpp `accounting::manifest` (no callers); delete both together. */
+      struct PackageManifest {std::string schema_version="0.1",package_id,package_version;ContentPath entry_screen;std::vector<FileRecord> files;std::optional<ContentPath> theme;std::vector<std::string> required_capabilities;std::vector<PluginDeclaration> plugins;};
+  - name: PackageMetadata
+    doc: |-
+      package.yaml read as plain metadata (compiled-screens plan Task 1.4): no file inventory or hashes. A legacy `files:` list is accepted and ignored with one warning.
+    fields:
+      - "schema_version:string=\"0.1\"@ts(\"0.1\")"
+      - "package_id:string"
+      - "package_version:string"
+      - "entry_screen:path"
+      - "theme?:path"
+      - "required_capabilities:string[]"
+      - "plugins:PluginDeclaration[]"
+      - "warnings:string[]"
+  - name: Length
+    cpp: |-
+      struct Length {enum class Kind{automatic,fixed,percent};Kind kind=Kind::automatic;double value=0;static Length fixed(double v){return {Kind::fixed,v};}static Length percent(double v){return {Kind::percent,v};}};
+    ts: "export type Length = number | { readonly percent: number } | \"auto\";"
+  - name: Insets
+    fields:
+      - "top:f64=0"
+      - "right:f64=0"
+      - "bottom:f64=0"
+      - "left:f64=0"
+  - name: LayoutDefinition
+    fields:
+      - "direction?:enum Direction(row|column)=column"
+      - "width?:Length@cpp(Length)"
+      - "height?:Length@cpp(Length)"
+      - "basis?:Length@cpp(Length)"
+      - "grow?:f64=0"
+      - "shrink?:f64=1"
+      - "min_width?:f64=0@ts(Inset)"
+      - "min_height?:f64=0@ts(Inset)"
+      - "cpp:shrink_explicit:bool=false"
+      - "max_width?:f64@ts(Inset)"
+      - "max_height?:f64@ts(Inset)"
+      - "cpp:min_width_percent:f64@cpp(std::optional<double>) // Percent-of-parent bounds (components-v0.1 section 10.3); the plain min/max fields stay 0/absent when a percent is authored."
+      - "cpp:max_width_percent:f64@cpp(std::optional<double>)"
+      - "cpp:min_height_percent:f64@cpp(std::optional<double>)"
+      - "cpp:max_height_percent:f64@cpp(std::optional<double>)"
+      - "padding?:Insets@cpp(Insets)@ts(number|Insets)"
+      - "margin?:Insets@cpp(Insets)@ts(number|Insets) // Wave 6 (components-v0.1 section 10): outer spacing around the node and a width / height ratio."
+      - "aspect_ratio?:f64"
+      - "gap?:f64=0"
+      - "align?:enum Align(start|center|end|stretch)=stretch"
+      - "justify?:enum Justify(start|center|end|space_between)=start"
+      - "wrap?:bool=false // Greedy child lines; distinct from node text wrap. See flex-wrap-v0.1.md."
+      - "overflow?:enum Overflow(clip|scroll)=clip"
+      - "outer_circle?:bool=false"
+      - "focus_order?:f64"
+      - "position?:enum Position(relative|absolute)=relative // components-v0.1 section 7: absolute positioning, paint order and overlays."
+      - "top?:Inset"
+      - "right?:Inset"
+      - "bottom?:Inset"
+      - "left?:Inset"
+      - "z?:f64=0"
+      - "overlay?:bool=false"
+  - name: PartLength
+    only: cpp
+    cpp: |-
+      /** Pixel count or theme token name (components-v0.1 section 5). */
+      struct PartLength {bool is_token=false;double value=0;std::string token;bool operator==(const PartLength& o)const{return is_token==o.is_token&&value==o.value&&token==o.token;}};
+  - name: PartStyle
+    only: cpp
+    cpp: |-
+      struct PartStyle {std::optional<std::string> background,foreground,border_color,text_role;std::optional<PartLength> border_width,radius;std::optional<double> opacity;};
+  - name: Inset
+    cpp: |-
+      /** Absolute-position inset: pixels or percent of the parent (components-v0.1 section 7). */
+      struct Inset {bool is_percent=false;double value=0;};
+    ts: "export type Inset = number | { readonly percent:number };"
+  - name: NodeStyle
+    fields:
+      - "foreground?:string"
+      - "background?:string"
+      - "border_color?:string"
+      - "text_role?:string"
+      - "border_width?:f64"
+      - "radius?:f64"
+      - "opacity?:f64"
+  - name: A11y
+    fields:
+      - "label?:string"
+      - "description?:string"
+      - "disabled_reason?:string"
+      - "role?:string // Accessibility role hint; written by component expansion from the registry (a11y.role)."
+  - name: BindingExpression
+    cpp: |-
+      /** ternary: left=condition, right=then, third=otherwise. call: operation=function name, args. ident: operation=name. */
+      struct BindingExpression {enum class Kind{literal,lookup,unary,binary,format,ternary,call,ident,member};Kind kind=Kind::literal;JsonValue value;std::vector<std::string> path;std::string operation;std::shared_ptr<const BindingExpression> left,right,third;std::vector<std::shared_ptr<const BindingExpression>> args;std::optional<unsigned> precision;std::string unit,locale;};
+    ts: |-
+      export type BindingExpression = { readonly kind:"literal"; readonly value:JsonValue } | { readonly kind:"lookup"; readonly path:readonly string[] } | { readonly kind:"unary"; readonly operator:"!"|"-"; readonly operand:BindingExpression } | { readonly kind:"ternary"; readonly condition:BindingExpression; readonly then:BindingExpression; readonly otherwise:BindingExpression } | { readonly kind:"call"; readonly name:string; readonly args:readonly BindingExpression[] } | { readonly kind:"ident"; readonly name:string } | { readonly kind:"member"; readonly object:BindingExpression; readonly name:string } | { readonly kind:"binary"; readonly operator:string; readonly left:BindingExpression; readonly right:BindingExpression } | { readonly kind:"format"; readonly formatter:"number"|"text"|"unit"; readonly value:BindingExpression; readonly precision?:number; readonly unit?:string; readonly locale?:string };
+  - name: DialogChoice
+    fields:
+      - "id:string"
+      - "label:string"
+  - name: DialogInput
+    only: cpp
+    cpp: |-
+      struct DialogInput {enum class Kind{text,number};Kind kind=Kind::text;std::optional<std::size_t> max_length;std::optional<double> min,max;};
+  - name: DialogDefinition
+    fields:
+      - "id:string"
+      - "text:string"
+      - "choices:DialogChoice[]"
+      - "cancelable:bool=false"
+      - "input?:DialogInput@ts({readonly kind:\"text\"|\"number\";readonly max_length?:number;readonly min?:number;readonly max?:number})"
+  - name: Tone
+    fields:
+      - "frequency_hz:f64=0"
+      - "duration_ms:f64=0"
+  - name: Action
+    cpp: |-
+      struct Action {
+       enum class Kind{navigate,back,set_state,run_plugin,machine_request,play_sound,show_dialog,close_dialog,start_timer,cancel_timer,set_setting,gesture,invoke_entry};Kind kind=Kind::back;
+       GestureAction gesture;
+       ContentPath target;enum class NavigationMode{push,replace};NavigationMode mode=NavigationMode::push;enum class Scope{screen,session};Scope scope=Scope::screen;
+       std::string key,plugin_id,entry,dialog_id;JsonValue value;std::optional<JsonValue> payload,result;std::optional<ContentPath> asset;std::optional<Tone> tone;MachineIntent intent;DialogDefinition dialog;
+       std::optional<std::string> value_expr;std::map<std::string,std::string> expressions; // set_state value_expr / machine_request intent expressions (event scope)
+       /** Event-time guard (`if`, components-v0.1 section 10.5): the action runs only when it evaluates to boolean true. */
+       std::optional<std::string> condition;
+       /** start_timer (key, delay_ms, repeat, then); cancel_timer uses key only (section 10.1). */
+       double delay_ms=0;bool repeat=false;std::vector<Action> then;
+      };
+    ts: |-
+      /** Wave 6: every action may carry an event-time condition (`if`); a false or unknown condition skips the action without a diagnostic. `start_timer.then` lists the actions run when the timer fires. */
+      export type Action = ActionCondition & ActionBody;
+  - name: ActionCondition
+    only: ts
+    ts: "export interface ActionCondition { readonly if?:string }"
+  - name: TextCharset
+    only: ts
+    ts: |-
+      /** Entry-screen character set requested by a `text_input`. */
+      export type TextCharset = "text"|"ssid"|"password"|"hostname"|"number";
+  - name: ActionBody
+    only: ts
+    ts: |-
+      export type ActionBody = {readonly kind:"invoke_entry"} | {readonly kind:"gesture";readonly action:GestureAction} | {readonly kind:"start_timer";readonly key:string;readonly delay_ms:number;readonly repeat?:boolean;readonly then?:readonly Action[]} | {readonly kind:"cancel_timer";readonly key:string} | {readonly kind:"navigate";readonly target:ContentPath;readonly mode:"push"|"replace"} | {readonly kind:"back"} | {readonly kind:"set_state";readonly scope:"screen"|"session";readonly key:string;readonly value:JsonValue;readonly value_expr?:string} | {readonly kind:"set_setting";readonly key:string;readonly value:JsonValue;readonly value_expr?:string} | {readonly kind:"run_plugin";readonly plugin_id:string;readonly entry:string;readonly payload?:JsonValue} | {readonly kind:"machine_request";readonly intent:MachineIntent;readonly expressions?:Readonly<Record<string,string>>} | {readonly kind:"play_sound";readonly asset?:ContentPath;readonly tone?:Tone} | {readonly kind:"show_dialog";readonly dialog:DialogDefinition} | {readonly kind:"close_dialog";readonly dialog_id:string;readonly result?:JsonValue};
+  - name: PrimitiveKind
+    enum:
+      - container
+      - text
+      - image
+      - icon
+      - button
+      - value
+      - progress
+      - toggle
+      - number_input
+      - text_input
+      - list
+      - canvas
+      - svg
+  - name: Point
+    only: cpp
+    cpp: "struct Point {double x=0,y=0;};"
+  - name: DrawPrimitive
+    cpp: |-
+      /** Evaluated output primitive (components-v0.1 section 3). Angles are degrees, 0 = +x, clockwise. Kinds after `image` were appended to keep older ordinals stable.
+       *  rect/rounded_rect: x y width height color [radius]. line/polyline: points color width [closed]. circle: x y radius color. arc: x y radius color start_angle end_angle.
+       *  ring: x y radius thickness color [start_angle end_angle when has_angles]. ellipse: x y rx ry color. triangle: points[3] color. gradient_rect: x y width height from to direction.
+       *  text: x y text color [text_role anchor baseline]. image: x y width height asset. Unused fields keep their defaults. */
+      struct DrawPrimitive {enum class Kind{rect,rounded_rect,line,polyline,circle,arc,text,image,ring,ellipse,triangle,gradient_rect};Kind kind=Kind::rect;double x=0,y=0,width=0,height=0,radius=0,start_angle=0,end_angle=0,thickness=0,rx=0,ry=0;std::string color,text,text_role;ContentPath asset;std::vector<Point> points;bool closed=false,has_angles=false;std::string anchor,baseline,from,to,direction;};
+    ts: |-
+      /** Flat, fully evaluated drawing output (what renderers receive). Angles are degrees, 0 = +x, clockwise. */
+      export type DrawPrimitive = {readonly kind:"rect"|"rounded_rect";readonly x:number;readonly y:number;readonly width:number;readonly height:number;readonly color:string;readonly radius?:number} | {readonly kind:"line"|"polyline";readonly points:readonly {readonly x:number;readonly y:number}[];readonly color:string;readonly width:number;readonly closed?:boolean} | {readonly kind:"circle"|"arc";readonly x:number;readonly y:number;readonly radius:number;readonly color:string;readonly start_angle?:number;readonly end_angle?:number} | {readonly kind:"ring";readonly x:number;readonly y:number;readonly radius:number;readonly thickness:number;readonly color:string;readonly start_angle?:number;readonly end_angle?:number} | {readonly kind:"ellipse";readonly x:number;readonly y:number;readonly rx:number;readonly ry:number;readonly color:string} | {readonly kind:"triangle";readonly points:readonly [{readonly x:number;readonly y:number},{readonly x:number;readonly y:number},{readonly x:number;readonly y:number}];readonly color:string} | {readonly kind:"gradient_rect";readonly x:number;readonly y:number;readonly width:number;readonly height:number;readonly from:string;readonly to:string;readonly direction:"horizontal"|"vertical"} | {readonly kind:"text";readonly x:number;readonly y:number;readonly text:string;readonly text_role?:string;readonly color:string;readonly anchor?:"start"|"middle"|"end";readonly baseline?:"top"|"middle"|"bottom"|"alphabetic"} | {readonly kind:"image";readonly x:number;readonly y:number;readonly width:number;readonly height:number;readonly asset:ContentPath};
+  - name: DrawNumber
+    only: ts
+    ts: |-
+      /** Authored numeric/string draw field: a string beginning with "=" is an expression (components-v0.1 section 4). */
+      export type DrawNumber = number | string;
+  - name: DrawPoint
+    only: ts
+    ts: "export interface DrawPoint { readonly x:DrawNumber; readonly y:DrawNumber }"
+  - name: DrawCommon
+    only: ts
+    ts: |-
+      export interface DrawCommon { readonly if?:boolean|number|string; readonly color?:string; readonly fill?:string; readonly stroke?:string; readonly stroke_width?:DrawNumber; readonly width?:DrawNumber; readonly opacity?:DrawNumber; readonly dash?:readonly [DrawNumber,DrawNumber]; readonly cap?:"butt"|"round"|"square"; readonly join?:"miter"|"round"|"bevel" }
+  - name: DrawTransform
+    only: ts
+    ts: |-
+      export interface DrawTransform { readonly translate?:readonly [DrawNumber,DrawNumber]; readonly rotate?:DrawNumber; readonly scale?:DrawNumber|readonly [DrawNumber,DrawNumber] }
+  - name: DrawClip
+    only: ts
+    ts: "export interface DrawClip { readonly x:DrawNumber; readonly y:DrawNumber; readonly width:DrawNumber; readonly height:DrawNumber }"
+  - name: DrawItem
+    only: ts
+    ts: |-
+      /** Authored draw item (what screens, templates and svg conversion produce). */
+      export type DrawItem = DrawCommon & (
+       { readonly kind:"rect"|"rounded_rect"; readonly x:DrawNumber; readonly y:DrawNumber; readonly width:DrawNumber; readonly height:DrawNumber; readonly radius?:DrawNumber } |
+       { readonly kind:"line"|"polyline"|"polygon"|"triangle"; readonly points:readonly DrawPoint[] } |
+       { readonly kind:"circle"; readonly x:DrawNumber; readonly y:DrawNumber; readonly radius:DrawNumber } |
+       { readonly kind:"ellipse"; readonly x:DrawNumber; readonly y:DrawNumber; readonly rx:DrawNumber; readonly ry:DrawNumber } |
+       { readonly kind:"arc"; readonly x:DrawNumber; readonly y:DrawNumber; readonly radius:DrawNumber; readonly start_angle:DrawNumber; readonly end_angle:DrawNumber } |
+       { readonly kind:"ring"; readonly x:DrawNumber; readonly y:DrawNumber; readonly radius:DrawNumber; readonly thickness:DrawNumber; readonly start_angle?:DrawNumber; readonly end_angle?:DrawNumber } |
+       { readonly kind:"path"; readonly d:string } |
+       { readonly kind:"text"; readonly x:DrawNumber; readonly y:DrawNumber; readonly text:string; readonly text_role?:string; readonly anchor?:"start"|"middle"|"end"; readonly baseline?:"top"|"middle"|"bottom"|"alphabetic" } |
+       { readonly kind:"image"; readonly x:DrawNumber; readonly y:DrawNumber; readonly width:DrawNumber; readonly height:DrawNumber; readonly asset:ContentPath } |
+       { readonly kind:"gradient_rect"; readonly x:DrawNumber; readonly y:DrawNumber; readonly width:DrawNumber; readonly height:DrawNumber; readonly from:string; readonly to:string; readonly direction?:"horizontal"|"vertical" } |
+       { readonly kind:"group"; readonly transform?:DrawTransform; readonly clip?:DrawClip; readonly draw:readonly DrawItem[] } |
+       { readonly kind:"repeat"; readonly var?:"i"|"j"|"k"; readonly count:DrawNumber; readonly items:readonly DrawItem[] }
+      );
+  - name: TextWrap
+    only: ts
+    ts: |-
+      /** `none` (default): current behavior, the measurement port decides; `word` and `char` break lines at word or character boundaries; `false` forces a single unbounded line. */
+      export type TextWrap = boolean|"none"|"word"|"char";
+  - name: AnimateDefinition
+    only: ts
+    ts: "export interface AnimateDefinition { readonly fps:number }"
+  - name: FitMode
+    only: ts
+    ts: "export type FitMode = \"meet\"|\"slice\"|\"stretch\"|\"none\";"
+  - name: ComponentOrigin
+    doc: "Host-derived origin of a node generated from a library component; authored content may not set it."
+    fields:
+      - "kind:string"
+      - "part:string"
+      - "variant?:string"
+      - "parts?:json@cpp(std::shared_ptr<const std::map<std::string,PartStyle>>)@ts(Readonly<Record<string,Omit<ThemePartStyle,\"variants\">>>) // Registry defaults of every part of this instance (variant already merged); shared by reference by all nodes of the instance."
+  - name: OutOfLine
+    only: cpp
+    cpp: |-
+      /** Copyable owning box for rarely set fields. Empty costs one pointer; reading an empty box sees a default `T`; `edit()` allocates on first write. */
+      template<class T> class OutOfLine {std::unique_ptr<T> p_;static const T& empty(){static const T value{};return value;}
+       public:OutOfLine()=default;OutOfLine(const OutOfLine& o):p_(o.p_?std::make_unique<T>(*o.p_):nullptr){}OutOfLine(OutOfLine&&) noexcept=default;
+       OutOfLine& operator=(const OutOfLine& o){if(this!=&o)p_=o.p_?std::make_unique<T>(*o.p_):nullptr;return *this;}OutOfLine& operator=(OutOfLine&&) noexcept=default;
+       const T& operator*() const {return p_?*p_:empty();}const T* operator->() const {return &**this;}T& edit(){if(!p_)p_=std::make_unique<T>();return *p_;}bool allocated() const {return p_!=nullptr;}};
+  - name: NodeWidget
+    only: cpp
+    cpp: |-
+      /** The out-of-line part of NodeDefinition. */
+      struct NodeWidget {std::optional<std::string> placeholder;std::optional<JsonValue> value;std::optional<double> min,max,step;std::optional<std::size_t> max_length;/** text_input only: masked draft and entry-screen key page (`text|ssid|password|hostname|number`). */std::optional<bool> secret;std::optional<std::string> charset;/** `animate: {fps}` (section 10.1). */std::optional<double> animate_fps;std::vector<ListItem> items;std::size_t window_start=0,window_size=32;std::optional<std::string> selected_key;std::shared_ptr<const JsonValue> draw;std::optional<std::array<double,4>> view_box;std::optional<std::string> fit;JsonValue::Object extensions;};
+  - name: ListItem
+    fields:
+      - "key:string"
+      - "text:string"
+      - "value?:json"
+  - name: ChangeTrigger
+    doc: "Bounded local-state reaction; commands and navigation are intentionally excluded."
+    fields:
+      - "id:string"
+      - "watch:string"
+      - "initial?:bool=false"
+      - "then:Action[]"
+  - name: NodeDefinition
+    fields:
+      - "id:string"
+      - "kind:PrimitiveKind=PrimitiveKind::container"
+      - "layout?:LayoutDefinition@cpp(LayoutDefinition)"
+      - "style?:NodeStyle@cpp(NodeStyle)"
+      - "visible_when?:string"
+      - "enabled_when?:string"
+      - "a11y?:A11y@cpp(A11y)"
+      - "bindings?:map<string>"
+      - "events?:map<Action[]>"
+      - "on_change?:ChangeTrigger[]"
+      - "children?:NodeDefinition[]"
+      - "text?:string"
+      - "asset?:path"
+      - "cpp:text_wrap:string@cpp(std::optional<std::string>) // Text layout (section 10.2): wrap is normalized to none/word/char; absent keeps the legacy single measurement."
+      - "overflow?:string@ts(\"clip\"|\"ellipsis\")"
+      - "text_align?:string@ts(\"start\"|\"center\"|\"end\")"
+      - "max_lines?:size"
+      - "component?:json@cpp(std::shared_ptr<const ComponentOrigin>)@ts(ComponentOrigin)"
+      - "cpp:widget:json@cpp(OutOfLine<NodeWidget>) // Fields only some kinds use (inputs, lists, canvases, animation, extensions), held out of line: a node that sets none costs one pointer. Read through `widget->`, write through `widget.edit()`."
+      - "ts:value?:json@ts(JsonValue)"
+      - "ts:min?:json@ts(number)"
+      - "ts:max?:json@ts(number)"
+      - "ts:step?:json@ts(number)"
+      - "ts:max_length?:json@ts(number)"
+      - "ts:placeholder?:json@ts(string)"
+      - "ts:secret?:json@ts(boolean) // text_input only: mask the displayed draft."
+      - "ts:charset?:json@ts(TextCharset) // text_input only: key page selector for host entry screens."
+      - "ts:items?:json@ts(readonly ListItem[])"
+      - "ts:window_start?:json@ts(number)"
+      - "ts:window_size?:json@ts(number)"
+      - "ts:selected_key?:json@ts(string)"
+      - "ts:draw?:json@ts(readonly DrawItem[])"
+      - "ts:view_box?:json@ts(readonly [number,number,number,number])"
+      - "ts:fit?:json@ts(FitMode)"
+      - "ts:markup?:json@ts(string)"
+      - "ts:label?:json@ts(string)"
+      - "ts:wrap?:json@ts(TextWrap) // Wave 6 text layout (components-v0.1 section 10); `wrap` is distinct from `layout.wrap` (flex line wrapping)."
+      - "ts:animate?:json@ts(AnimateDefinition) // Wave 6: animation frame rate request, applied to the node subtree of the screen it appears on."
+      - "ts:extensions?:json@ts(Readonly<Record<string,JsonValue>>)"
+  - name: ScreenVariant
+    doc: "A conditional root; unknown or non-boolean conditions do not match."
+    fields:
+      - "priority?:json=0@cpp(int)@ts(number)"
+      - "min_width?:f64"
+      - "max_width?:f64"
+      - "min_height?:f64"
+      - "max_height?:f64"
+      - "density?:f64"
+      - "shape?:Viewport::Shape@ts(\"rect\"|\"round\")"
+      - "root:NodeDefinition"
+      - "when?:string"
+  - name: ScreenDefinition
+    fields:
+      - "schema_version:string=\"0.1\"@ts(\"0.1\")"
+      - "id:string"
+      - "root:NodeDefinition"
+      - "title?:string"
+      - "theme?:path"
+      - "variants?:ScreenVariant[]"
+      - "initial_focus?:string"
+      - "state_defaults?:JsonValue::Object@cpp(JsonValue::Object)@ts(Readonly<Record<string,JsonValue>>)"
+      - "session_defaults?:JsonValue::Object@cpp(JsonValue::Object)@ts(Readonly<Record<string,JsonValue>>) // Wave 6: session-scope defaults, seeded only for keys the session does not hold yet."
+      - "cpp:animate_fps:f64@cpp(std::optional<double>)"
+      - "on_enter?:Action[]"
+      - "on_leave?:Action[]"
+      - "on_change?:ChangeTrigger[]"
+      - "extensions?:JsonValue::Object@cpp(JsonValue::Object)@ts(Readonly<Record<string,JsonValue>>)"
+      - "source_locations?:map<SourceLocation>@ts(Readonly<Record<string,import(\"./common.ts\").SourceLocation>>)"
+      - "ts:animate?:json@ts(AnimateDefinition)"
+  - name: TextToken
+    only: cpp
+    cpp: "struct TextToken {double size=16,weight=400,line_height=1.25;};"
+  - name: ThemeTokens
+    cpp: |-
+      struct ThemeTokens {std::string schema_version="0.1",id;std::optional<ContentPath> extends;std::map<std::string,std::string> colors;std::map<std::string,TextToken> text;std::map<std::string,double> spacing,radii,borders,sizing;struct Focus{std::string color;double width=2;}focus;struct States{double disabled_opacity=0.5;std::string busy_label="Busy",error_label="Error";}states;struct Sound{bool enabled=false;double volume=0.5;}sound;std::map<std::string,std::map<std::string,ThemePartStyle>> components;std::map<std::string,std::vector<std::string>> ramps;};
+    ts: |-
+      export interface ThemeTokens {readonly schema_version:"0.1";readonly id:string;readonly extends?:ContentPath;readonly colors:Readonly<Record<string,string>>;readonly text:Readonly<Record<string,{readonly size:number;readonly weight:number;readonly line_height:number}>>;readonly spacing:Readonly<Record<string,number>>;readonly radii:Readonly<Record<string,number>>;readonly borders:Readonly<Record<string,number>>;readonly focus:{readonly color:string;readonly width:number};readonly states:{readonly disabled_opacity:number;readonly busy_label:string;readonly error_label:string};readonly sound:{readonly enabled:boolean;readonly volume:number};readonly sizing?:Readonly<Record<string,number>>;readonly components?:Readonly<Record<string,Readonly<Record<string,ThemePartStyle>>>>;readonly ramps?:Readonly<Record<string,readonly string[]>>}
+  - name: ThemePartStyle
+    cpp: "struct ThemePartStyle : PartStyle {std::map<std::string,PartStyle> variants;};"
+    ts: |-
+      /** Theme/registry style of one component part. Colors are tokens or #rrggbb[aa]; border_width/radius are pixels or theme token names. */
+      export interface ThemePartStyle { readonly background?:string; readonly foreground?:string; readonly border_color?:string; readonly border_width?:number|string; readonly radius?:number|string; readonly text_role?:string; readonly opacity?:number; readonly variants?:Readonly<Record<string,Omit<ThemePartStyle,"variants">>> }

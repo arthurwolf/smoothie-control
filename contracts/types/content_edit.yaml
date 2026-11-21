@@ -1,0 +1,20 @@
+module: content_edit
+types:
+  - name: ScreenCustomization
+    cpp: |-
+      /** Stable authored-content edit request. UI indices are never persisted as component identity. */
+      struct ScreenCustomization {enum class Kind{increment,reorder};struct Change{Kind kind=Kind::increment;double step=0;std::vector<std::string> ids;};std::string screen_id,node_id;std::optional<std::size_t> variant;Change change;};
+    ts: |-
+      /** A customization always names an authored screen and stable node, never a rendered array index. */
+      export interface ScreenCustomization {
+       readonly screen_id:string;
+       readonly node_id:string;
+       /** Omitted selects the base root; variants use their authored zero-based index. */
+       readonly variant?:number;
+       readonly change:{readonly kind:'increment';readonly step:number}|{readonly kind:'reorder';readonly ids:readonly string[]};
+      }
+  - name: ScreenCustomizationResult
+    fields:
+      - "bytes:bytes"
+      - "changed:bool=false"
+      - "target_pointer:string"

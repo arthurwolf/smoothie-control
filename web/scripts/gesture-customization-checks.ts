@@ -51,7 +51,7 @@ async function exported_source(page:Page):Promise<string>{
  await page.evaluate(()=>{
   const state=window as Window & {gesture_export_blob?:Blob};delete state.gesture_export_blob;
   const original=URL.createObjectURL.bind(URL);
-  URL.createObjectURL=(blob)=>{state.gesture_export_blob=blob;URL.createObjectURL=original;return original(blob);};
+  URL.createObjectURL=(blob)=>{if(blob instanceof Blob)state.gesture_export_blob=blob;URL.createObjectURL=original;return original(blob);};
  });
  const ready=page.waitForEvent('download');await graph.getByRole('button',{name:'Download YAML for home.yaml',exact:true}).click();await ready;
  const source=await page.evaluate(async()=>{const blob=(window as Window & {gesture_export_blob?:Blob}).gesture_export_blob;if(!blob)throw Error('Missing exported source');return blob.text();});

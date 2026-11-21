@@ -229,6 +229,19 @@ it('should acknowledge successful selection only after a distinct candidate home
  required(await app.select_package({kind:'source',source:source('after-visible','printer','custom-start.yaml')}));
  const snapshot=app.get_host_snapshot();expect(snapshot.selected_package_id).toBe('after-visible');expect(snapshot.runtime.interface_id).toBe(snapshot.selected_interface_id);expect(snapshot.runtime.screen_path).toBe('custom-start.yaml');expect(snapshot.runtime.lifecycle).toBe('visible');
 });
+it('should offer, not start, the remembered interface when storage is reopened without restore_selection (page reload)',async()=>{
+ const name=`test-interface-reload-${crypto.randomUUID()}`;
+ const resolver=async()=>({ok:true as const,value:source('reload-selected')});
+ const first=application(resolver,undefined,undefined,undefined,name);
+ required(await first.select_package({kind:'source',source:source('reload-original')}));await until(first,s=>s.runtime.lifecycle==='visible');
+ const changed=until(first,s=>s.selected_package_id==='reload-selected');activate(first);await changed;const revision=first.get_host_snapshot().selected_interface_id!;
+ await first.dispose();
+ const reopened=application(resolver,undefined,undefined,undefined,name);required(await reopened.recover_storage({restore_selection:false}));
+ expect(reopened.get_host_snapshot().selected_interface_id).toBeUndefined();
+ expect(reopened.get_host_snapshot().stored_interface_id).toBe(revision);
+ required(await reopened.select_package({kind:'stored',interface_id:revision}));await until(reopened,s=>s.runtime.lifecycle==='visible');
+ expect(reopened.get_host_snapshot().selected_package_id).toBe('reload-selected');
+});
 it('should restore the previous selection and home when the stored candidate home fails to load',async()=>{
  let content_files!:ContentFiles;let database!:BrowserDatabase;
  const app=application(async()=>({ok:true,value:source('unused')}),value=>{database=value;},undefined,undefined,undefined,value=>{content_files=value;});

@@ -49,7 +49,7 @@ for(const [variant,root] of roots.entries())for(let count=0;count<=16;count++)it
 
 for(const [variant,root] of roots.entries())it(`should update missing and partial scan results and request a rescan in shared root${variant}`,()=>{
  const h=harness(root);h.network([{ssid:'Only',secure:false}]);expect(h.labels()).toEqual(['Only']);
- h.network(Array.from({length:16},(_,index)=>index===8?{ssid:'Partial',rssi:-50}:index===15?{ssid:'Last',secure:true}:index%2===0?{}:null),true);
+ h.network(Array.from({length:16},(_,index):JsonValue=>index===8?{ssid:'Partial',rssi:-50}:index===15?{ssid:'Last',secure:true}:index%2===0?{}:null),true);
  expect(h.labels()).toEqual(['Partial','Last']);expect(h.frame().nodes.some(node=>node.id==='networks_header')).toBe(true);
  h.network(undefined);expect(h.labels()).toEqual([]);expect(h.frame().nodes.some(node=>node.id==='networks_empty')).toBe(true);
  h.network([],false,'driver error');expect(h.frame().nodes.some(node=>node.id==='networks_error'&&node.text?.includes('driver error'))).toBe(true);expect(h.frame().nodes.some(node=>node.id==='networks_empty')).toBe(false);

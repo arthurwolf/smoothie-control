@@ -1,0 +1,18 @@
+module: input
+types:
+  - name: InputSource
+    only: ts
+    ts: "export type InputSource = \"touch\"|\"pointer\"|\"encoder\"|\"button\"|\"keyboard\"|\"joystick\"|\"platform\";"
+  - name: InputBase
+    only: ts
+    ts: "export interface InputBase {readonly source:InputSource;readonly timestamp:number;readonly repeat:boolean}"
+  - name: InputEvent
+    cpp: |-
+      struct InputEvent {enum class Kind{pointer_down,pointer_move,pointer_up,pointer_cancel,focus_next,focus_previous,activate,back,adjust,key,text,composition_start,composition_update,composition_end,joystick,focus,select_item,scroll,
+       /** Spatial focus move of the cross control scheme (controls-and-indicators-v0.1 section 3); appended last so existing numeric kinds stay stable. */focus_move};Kind kind=Kind::activate;enum class Source{touch,pointer,encoder,button,keyboard,joystick,platform};Source source=Source::platform;std::uint64_t timestamp=0;bool repeat=false;I32 id=0;double x=0,y=0,delta=0;std::string key,text;bool pressed=false;std::vector<std::string> modifiers;enum class EditMode{append,replace};EditMode edit_mode=EditMode::append;std::string node_id,item_key;double dx=0,dy=0;enum class Direction{up,down,left,right};/** Used by focus_move only. */Direction direction=Direction::up;};
+    ts: |-
+      export type InputEvent = InputBase & ({readonly kind:"pointer_down"|"pointer_move"|"pointer_up"|"pointer_cancel";readonly id:number;readonly x:number;readonly y:number} | {readonly kind:"focus_next"|"focus_previous"|"activate"|"back"|"composition_start"} | {readonly kind:"focus_move";readonly direction:"up"|"down"|"left"|"right"} | {readonly kind:"select_item";readonly node_id:string;readonly item_key:string} | {readonly kind:"scroll";readonly node_id:string;readonly dx:number;readonly dy:number} | {readonly kind:"focus";readonly node_id:string} | {readonly kind:"adjust";readonly delta:number} | {readonly kind:"key";readonly key:string;readonly pressed:boolean;readonly modifiers:readonly string[]} | {readonly kind:"text"|"composition_update"|"composition_end";readonly text:string;readonly edit_mode?:"append"|"replace"} | {readonly kind:"joystick";readonly x:number;readonly y:number;readonly pressed:boolean});
+  - name: InteractionState
+    only: cpp
+    cpp: |-
+      struct InteractionState {bool enabled=true,focused=false,pressed=false,busy=false,unknown=false;std::optional<std::string> disabled_reason,error_reason;};

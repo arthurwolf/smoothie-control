@@ -1,5 +1,6 @@
 #![no_std]
 extern crate alloc;
+pub mod abi;
 mod raw;
 mod codec;
 mod client;

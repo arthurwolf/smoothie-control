@@ -3,8 +3,8 @@ import { failure } from './errors';
 import type { Budgets } from '../limits';
 export type Json = JsonValue;
 export interface GuestRequest { abi_version: 1; request_id: 0; operation: Operation; payload: { [key: string]: Json }; }
-export const OPERATIONS = ['scene.present','navigation.request','dialog.open','dialog.close','state.get','state.set','machine.request','sound.play','asset.read','lifecycle.finish'] as const;
-export type Operation = typeof OPERATIONS[number];
+import { OPERATIONS, type Operation } from './abi';
+export { OPERATIONS, type Operation } from './abi';
 /** A small JSON reader rejects duplicate keys and bounds recursion before allocating children. */
 export function decode_json(bytes: Uint8Array, limits: Budgets): Result<Json> {
   if (bytes.length > limits.json_bytes) return failure('resource_exhausted', 'JSON byte limit');
