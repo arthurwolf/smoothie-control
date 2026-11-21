@@ -348,7 +348,7 @@ RequestKey Application::key() {
 void Application::diagnostic(const ScError &error, const char *operation) {
     diagnostics_.record(operation, {error.code, error.message});
     // Messages contain framework codes, not URLs, credentials or payload bytes.
-    ESP_LOGW("sc_platform", "%s: %s", operation, error.code.c_str());
+    ESP_LOGW("sc_platform", "%s: %s %.160s", operation, error.code.c_str(), error.message.c_str());
 }
 BootHealth Application::boot_health() const {
     // Full mode is intentionally identical to the original six checks.
@@ -392,6 +392,21 @@ Status Application::initialize() try {
         configuration_valid_ = true;
     } else if (!configuration.ok)
         diagnostic(configuration.error, "host_configuration");
+#if defined(CONFIG_SC_DEBUG_TRUSTED_PLUGIN_SHA256)
+    // Development images only: trust one module by build-time identity (production leaves these empty). A missing
+    // record means the default machine-disabled configuration; corrupt or future records stay invalid.
+    if (!configuration_valid_ && !configuration.ok && configuration.error.code == "settings_not_found" && settings.ok() &&
+        CONFIG_SC_DEBUG_TRUSTED_PLUGIN_PACKAGE[0]) {
+        configuration_.machine.id = "unconfigured"; // same default the decoder gives a stored record
+        configuration_valid_ = true;
+    }
+    if (configuration_valid_ && CONFIG_SC_DEBUG_TRUSTED_PLUGIN_PACKAGE[0] && CONFIG_SC_DEBUG_TRUSTED_PLUGIN_ID[0] &&
+        sizeof(CONFIG_SC_DEBUG_TRUSTED_PLUGIN_SHA256) == 65) {
+        configuration_.allow_cooperative_trusted_plugins = true;
+        configuration_.trusted_plugins[std::string(CONFIG_SC_DEBUG_TRUSTED_PLUGIN_PACKAGE) + "/" +
+                                       CONFIG_SC_DEBUG_TRUSTED_PLUGIN_ID] = CONFIG_SC_DEBUG_TRUSTED_PLUGIN_SHA256;
+    }
+#endif
     inputs_.calibration(configuration_.touch);
     debug_stage("workers_start");
     auto s = storage_worker_.start("sc_storage",
@@ -418,7 +433,7 @@ Status Application::initialize() try {
     if (!s.ok())
         return s;
 #endif
-    s = plugin_worker_.start("sc_guest", SC_STACK(8192, 4096), 2, true);
+    s = plugin_worker_.start("sc_guest", SC_STACK(20480, 4096), 2, true, true);
     if (!s.ok())
         return s;
     s = update_worker_.start("sc_update",
@@ -735,6 +750,10 @@ Status Application::initialize() try {
     plugin_config.engine_options.allow_untrusted = false;
     plugin_config.engine_options.hard_interrupt_available = false;
     plugin_config.limits = PluginLimits{};
+#if CONFIG_SC_BOARD_EMULATED
+    // QEMU interprets the interpreter: module load alone can exceed the 1 s hardware budget.
+    plugin_config.limits.execution_timeout_ms = 20000;
+#endif
     const bool plugin_machine_allowed=!kS3UsbLocalOnly && configuration_.allow_machine;
     plugin_config.capability_policy = {
         {"scene", true},
@@ -765,6 +784,9 @@ Status Application::initialize() try {
         options.allow_cooperative_trusted = configuration_valid_ && configuration_.allow_cooperative_trusted_plugins;
         options.now_ms = []() { return now_ms(); };
         options.enqueue = [this](PluginEvent e) { enqueue(std::move(e)); };
+        options.log = [](U32 session, U32 level, const std::string &text, U32 dropped) {
+            ESP_LOGW("sc_guest_log", "session=%u level=%u dropped=%u %s", (unsigned)session, (unsigned)level, (unsigned)dropped, text.c_str());
+        };
         auto engine = bind_wamr_engine(*plugins_, options);
         if (engine.ok)
             engine_ = std::move(engine.value);
@@ -1524,6 +1546,11 @@ void Application::read_plugin(const ReadPluginAsset &effect) {
             FileInfo inspected;
             auto s = read_interface(read, loading ? effect.max_bytes : CONFIG_SC_ASSET_BYTES, inspected, op.get());
             const bool trusted = s.ok() && loading && trust(inspected.sha256);
+            if (loading)
+                ESP_LOGW("sc_plugin", "module read %s bytes=%u sha256=%s trusted=%d config_valid=%d cooperative=%d allowlist=%u",
+                         s.ok() ? "ok" : "failed", unsigned(inspected.document.size()), inspected.sha256.c_str(), int(trusted),
+                         int(configuration_valid_), int(configuration_.allow_cooperative_trusted_plugins),
+                         unsigned(configuration_.trusted_plugins.size()));
             if (loading) {
                 PluginAssetCompletion completion;
                 completion.key = effect.key;

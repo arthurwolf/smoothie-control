@@ -269,8 +269,12 @@ Plan: docs/plan/2026-11-21-targets-manifest-and-raspberry-pi.md (steps and gates
 - [x] 1. Glossary, targets/ schema, nine manifests, tools/targets/targets.py (--write/--check), documentation/targets.md, firmware/tests/tooling/test_targets.py (8 tooling tests pass with test_list_targets).
 - [x] 2. Dependency-direction check tools/targets/check_dependencies.py (one allow-listed violation: native/core/src/internal.hpp debug hook, expires 2026-12-31, fixed in step 4); 4 tests.
 - [x] 3. Host-capability vocabulary + generated schema, TypeScript and C++ header; C++ test passed on ni-vm (job b0363989627c4b9586b825b57b53535c), bun test 2 pass.
-- [ ] IN PROGRESS: 4. Compat-layer approach decided (plan 14.1): native/host-linux/compat + Linux panel + headless dump backend; spike passed (plan 14.2); next: fix lv_conf pickup, link a headless harness, dump frames. Linux host skeleton (x86_64, SDL, folder storage, WAMR port) with engine parity.
-- [ ] 5. Linux transports (USB serial, header UART, HTTP, V2 WebSocket), contract tests, sanitizer run.
-- [ ] 6. DRM/KMS backend, evdev input, aarch64 build through ni-build.
-- [ ] 7. Pi image with rpi-image-gen (read-only root, services, exit to desktop, power-cut test).
-- [ ] 8. Measured results in documentation/targets.md, changelog entries, CLAUDE.md glossary pointer.
+- [ ] IN PROGRESS: 4. Linux host: renderer, engine fixtures (14.6) and live engine-driven demo render with assets and tap navigation (14.12) pass on x86_64 headless (SDL substituted). Remaining: WAMR Linux port, then a runnable host app (`--drm/--touch` live loop compiled, unrun) wiring transports.
+- [x] 5. Linux transports: serial/UART, HTTP, V2 WebSocket, machine-service replay over a pty; ASan/UBSan clean (plan 14.8-14.10). Hardware checks unverified.
+- [x] 6. DRM/KMS backend, evdev input, aarch64 build through ni-build (plan 14.11; aarch64 ELF linked, not run; DRM/evdev unverified on hardware: no Pi).
+- [x] 7. Pi image (rootless assembly on ni-vm, plan 14.14): builds; boot, exit-to-desktop and power-cut tests unverified (no Pi), manual steps in documentation/targets.md.
+- [x] 8. Measured results in documentation/targets.md, changelog entries, CLAUDE.md glossary pointer.
+
+## Screen context menu (2026-11-21)
+
+- [x] Implemented and qualified the three entry paths and read-only menu. The [implementation plan](plan/2026-11-21-screen-context-menu.md) records browser, native, WebAssembly, ESP32-S3 build and emulator outcomes, plus the physical verification limits.

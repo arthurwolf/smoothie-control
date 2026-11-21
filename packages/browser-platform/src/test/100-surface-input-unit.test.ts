@@ -76,27 +76,27 @@ describe('canvas pointer capture', () => {
   pointer(window, 'pointermove', plain, { clientX: 10, clientY: 60, pointerType: 'touch' });
   expect(kinds(events)).toEqual(['pointer_down', 'pointer_cancel', 'scroll']);
  });
- it('should open touch context after a stationary long press and suppress the release activation', async () => {
+ it('cancels a touch hold after moving across blank panel space', () => {
   const { window, surface, events, emit, now_ms } = environment(board);
-  const opened: string[] = [];
-  cleanups.push(bind_pointer({ surface, frame: board, now_ms, emit, long_press_ms: () => 1, on_long_press: node_id => opened.push(node_id ?? 'screen') }));
-  const plain = surface.querySelector('[data-node-id="plain"]');
-  pointer(window, 'pointerdown', plain, { clientX: 10, clientY: 10, pointerType: 'touch' });
-  await new Promise<void>(resolve => window.setTimeout(resolve, 5));
-  pointer(window, 'pointerup', plain, { clientX: 10, clientY: 10, pointerType: 'touch' });
-  expect(opened).toEqual(['plain']);
+  cleanups.push(bind_pointer({ surface, frame: board, now_ms, emit }));
+  pointer(window, 'pointerdown', surface, { clientX: 10, clientY: 10, pointerType: 'touch' });
+  pointer(window, 'pointermove', surface, { clientX: 30, clientY: 10, pointerType: 'touch' });
+  pointer(window, 'pointermove', surface, { clientX: 10, clientY: 10, pointerType: 'touch' });
   expect(kinds(events)).toEqual(['pointer_down', 'pointer_cancel']);
  });
- it('should cancel touch context when movement starts scrolling before the deadline', async () => {
+ it('opens screen context only for handled secondary clicks on the panel', () => {
   const { window, surface, events, emit, now_ms } = environment(board);
-  const opened: string[] = [];
-  cleanups.push(bind_pointer({ surface, frame: board, now_ms, emit, long_press_ms: () => 1, on_long_press: node_id => opened.push(node_id ?? 'screen') }));
-  const plain = surface.querySelector('[data-node-id="plain"]');
-  pointer(window, 'pointerdown', plain, { clientX: 10, clientY: 10, pointerType: 'touch' });
-  pointer(window, 'pointermove', plain, { clientX: 10, clientY: 30, pointerType: 'touch' });
-  await new Promise<void>(resolve => window.setTimeout(resolve, 5));
-  expect(opened).toEqual([]);
-  expect(kinds(events)).toEqual(['pointer_down', 'pointer_cancel', 'scroll']);
+  let opened = 0;
+  cleanups.push(bind_pointer({ surface, frame: board, now_ms, emit, open_context_menu: () => ++opened === 1 }));
+  const context = () => new window.MouseEvent('contextmenu', { button: 2, bubbles: true, cancelable: true });
+  expect(surface.dispatchEvent(context())).toBe(false);
+  expect(surface.dispatchEvent(context())).toBe(true);
+  const input = window.document.createElement('input');
+  surface.append(input);
+  expect(input.dispatchEvent(context())).toBe(true);
+  expect(window.document.body.dispatchEvent(context())).toBe(true);
+  expect(opened).toBe(2);
+  expect(events).toEqual([]);
  });
  it('should ignore secondary mouse buttons', () => {
   const { window, surface, events, emit, now_ms } = environment(board);

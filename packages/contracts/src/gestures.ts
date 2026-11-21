@@ -5,7 +5,7 @@ export type PressButton = 'enter'|'next'|'back'|'previous'|'up'|'down'|'left'|'r
 export type PressGesture = 'single'|'long'|'double'|'triple';
 /** Commands remain subject to the host's normal availability and permission checks. */
 export type GestureAction =
- | {readonly kind:'none'|'home'|'history_back'|'previous_screen'|'favorites'|'context_menu'|'item_help'|'gesture_help'|'fine_coarse'|'reset_default'|'revert_edit'|'first'|'last'|'machine_controls'|'brightness'}
+ | {readonly kind:'none'|'home'|'history_back'|'previous_screen'|'favorites'|'context_menu'|'item_help'|'gesture_help'|'fine_coarse'|'reset_default'|'revert_edit'|'first'|'last'|'machine_controls'|'brightness'|'screen_context_menu'}
  | {readonly kind:'parent';readonly levels:number}
  | {readonly kind:'open_screen';readonly path:string}
  | {readonly kind:'run_macro';readonly macro_id:string}

@@ -1,5 +1,7 @@
 # Smoothie Control — agent brief
 
+Terms for targets, platforms, devices, distributions and viewport keys: see `documentation/targets.md` (glossary and generated support table).
+
 ## USB-only unattended recovery of the ESP32-S3
 
 During unattended development, use `python3 firmware/tools/rescue_client.py supervise --serial 80B54ED7B8E8 --seconds 0` from held rescue. This explicitly arms a persistent rescue hold before launching the application. The host renews a fifteen-second USB lease; losing that lease stops feeding the thirty-second task watchdog. A hung or USB-silent cooperative application therefore resets into held rescue within approximately forty-five seconds after the last heartbeat. A bounded `--seconds 60` session requests rescue at the end and verifies reconnection. Ordinary `boot` disables the host lease for standalone operation. Failed startup, shutdown and allocation-failure loops do not feed the watchdog. A responsive recovery screen may remain available even when SD storage is absent; full health is still required to clear the crash count.

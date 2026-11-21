@@ -190,6 +190,23 @@ config SC_DIAG_PROVISION_LOCAL_CONFIGURATION
         a validated machine-disabled host configuration only if the record is
         missing; existing and unreadable records are never replaced. Normal
         full-mode update health checks remain in force.
+config SC_DEBUG_TRUSTED_PLUGIN_PACKAGE
+    string "Debug: package id of one trusted cooperative plugin (empty = none)"
+    depends on SC_DEBUG_USB || SC_DEBUG_UART || SC_BOARD_EMULATED
+    default ""
+    help
+        Development images only. With the plugin id and SHA-256 below, the host
+        configuration trusts exactly that module (package/plugin) and enables
+        cooperative trusted plugins after each configuration load. Production
+        images leave all three empty and use the administrated trusted_plugins map.
+config SC_DEBUG_TRUSTED_PLUGIN_ID
+    string "Debug: plugin id of the trusted cooperative plugin"
+    depends on SC_DEBUG_USB || SC_DEBUG_UART || SC_BOARD_EMULATED
+    default ""
+config SC_DEBUG_TRUSTED_PLUGIN_SHA256
+    string "Debug: lowercase hex SHA-256 of the trusted plugin module"
+    depends on SC_DEBUG_USB || SC_DEBUG_UART || SC_BOARD_EMULATED
+    default ""
 config SC_DIAG_USB_SD_ONLY
     bool "Diagnostic: SD-only USB storage (interface flash unavailable)"
     depends on IDF_TARGET_ESP32S3 && SC_PROFILE_CONFIRMED && SC_USB_COMPOSITE && SC_DEBUG_USB

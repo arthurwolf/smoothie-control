@@ -6,7 +6,11 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 
 ### Added
 
+- Screen-wide context menu with Home, read-only Machine status, and an optional screen shortcut. Open it by touch hold, right-click, or a configured button gesture.
+
 - Contract types are now written once in `contracts/types/*.yaml`. `bun run contracts:types` generates the C++ headers (`contracts.hpp`, `gestures.hpp`, `plugin_abi.hpp`), the `@smoothie-control/contracts` TypeScript modules and the plugin ABI constants for the C, AssemblyScript, Rust and TypeScript SDKs. `bun run contracts:types:check`, a bun test and native qualification fail when a generated file is stale.
+- Raspberry Pi image recipe (`distribution/pi-image`): rootless assembly of a flashable image with a read-only root, writable data partition, Smoothie Control as the boot default, a desktop service that conflicts with it, and switch commands. Built but not booted on hardware.
+- Linux host groundwork (`native/host-linux`): the ESP32 LVGL renderer builds and paints engine frames unchanged on x86_64 through a headless frame-dump backend, plus Linux serial/UART, HTTP and V2 WebSocket machine transports with sanitizer-clean contract tests and a machine-service replay against a pseudo-terminal Smoothieboard. Adds a DRM/KMS display backend, an evdev touch backend, an aarch64 cross-build, and a live demo render (icons and tap navigation) of `demos/3d-printer`. The `--drm`/`--touch` live loop compiles but is untested on hardware.
 - Dependency-direction check (`tools/targets/check_dependencies.py`): fails when `native/core`, `native/machine`, `native/plugins` or `contracts/native` include a platform header or test a platform macro; known violations live in `tools/targets/dependency-allowlist.json` with a reason and expiry.
 - Shared host-capability vocabulary (`contracts/capabilities/host-capabilities.json`) with generated `targets/schema.json`, `packages/contracts/src/host_capabilities.ts` and `contracts/native/include/smoothie_control/host_capabilities.hpp` (`tools/targets/capabilities.py`, `--check` for staleness).
 - Target manifests: one `targets/<id>.yaml` per platform + device + distribution (nine targets: the six ESP32-S3 boards, browser, Electron on Linux and the planned Raspberry Pi), a JSON schema, `tools/targets/targets.py` (validation, board cross-check against `profiles.cpp`, generated support table; `--check` fails when stale) and `documentation/targets.md` with the vocabulary. Manifests carry no display geometry.
@@ -32,6 +36,7 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 
 - Web console on the CrowPanel 5.0: Monaco editor (pinned jsDelivr copy, textarea fallback offline) with syntax colouring for the file editor and the Config tab; file viewer with image, video, audio, PDF, font and hex views and an "Open as web page" link for HTML; download / copy path / open raw for every file; file filter, sort, rename, new file, breadcrumbs, multi-select download, light/dark theme; screenshot download, copy and auto-refresh.
 - `GET /f?p=PATH[&dl=1]` streams a raw SD file with Content-Type, Content-Length and single-range support (video seeking). Pure helpers and tests in `http_file.hpp` and `http_file.test.cpp`.
+- `netstat` console command lists the lwIP TCP connections the board holds (state, windows, unacked/unsent data, retransmissions), with a man page and the board ARP table (arpN=IP/MAC); it showed that the board retransmitted replies the PC never received.
 - `stages` console command lists the boot stages with milliseconds since reset (`stages --machine` for programs), with a man page; it showed that the firmware itself finishes starting in about 1 s.
 - `man`, `man -l`, `man -k`/`apropos` read plain-text pages from `/data/man/NAME.txt` on the card; 41 pages are in `data/man/` in the repository (copy the folder to the card's `/data/man`).
 

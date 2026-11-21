@@ -3,6 +3,40 @@
 #include <cstdio>
 namespace smoothie_control::detail {
 inline bool is_gesture_utility(const std::string& path){return path.rfind("shared/gestures-v1/",0)==0;}
+inline constexpr const char* screen_context_path="shared/gestures-v1/screen-context.yaml";
+inline constexpr const char* machine_status_path="shared/gestures-v1/machine-status.yaml";
+
+struct ScreenShortcut {std::string label;ContentPath path;};
+inline std::optional<ScreenShortcut> screen_shortcut(const ScreenDefinition& definition,const Limits& limits){
+ const auto extension=field(definition.extensions,"smoothie:gestures");
+ const auto settings=extension?object(*extension):nullptr;
+ const auto value=settings?field(*settings,"screen_shortcut"):nullptr;
+ const auto shortcut=value?object(*value):nullptr;
+ if(!shortcut||shortcut->size()!=2)return {};
+ const auto label=string(field(*shortcut,"label"));
+ const auto path=string(field(*shortcut,"path"));
+ auto normalized=normalize_content_path(path);
+ if(label.empty()||label.size()>limits.max_string_bytes||!normalized.ok||normalized.value!=path||is_gesture_utility(path))return {};
+ return ScreenShortcut{label,path};
+}
+
+inline bool passive_context_node(const NodeDefinition& node,bool menu){
+ if(!node.on_change.empty()||!node.widget->extensions.empty()||node.widget->outlet)return false;
+ for(const auto& event:node.events)for(const auto& action:event.second){
+  if(action.kind==Action::Kind::back)continue;
+  if(menu&&node.id=="screen_context_entries"&&action.kind==Action::Kind::invoke_entry)continue;
+  return false;
+ }
+ return std::all_of(node.children.begin(),node.children.end(),[menu](const auto& child){return passive_context_node(child,menu);});
+}
+
+inline bool passive_context_screen(const ScreenDefinition& screen,bool menu){
+ if(screen.frame!=std::optional<std::string>("none")||!screen.on_enter.empty()||
+    !screen.on_leave.empty()||!screen.on_change.empty()||!screen.session_defaults.empty())return false;
+ return passive_context_node(screen.root,menu)&&
+   std::all_of(screen.variants.begin(),screen.variants.end(),[menu](const auto& variant){return passive_context_node(variant.root,menu);});
+}
+
 struct ReorderCollection {const NodeDefinition* node;std::vector<ListItem> items;};
 /** Resolve only a stable authored list or the focused button's immediate sibling group. */
 inline std::optional<ReorderCollection> reorder_collection(const NodeDefinition* focused,const NodeDefinitions& definitions){
@@ -55,7 +89,7 @@ inline Array context_entries(const ScreenDefinition& definition,const NodeDefini
 }
 
 namespace smoothie_control::detail {
-inline constexpr std::array<const char*,21> GESTURE_ACTION_LABELS={"No action","Home","History Back","Switch to previous screen","Favorites","Contextual actions","Help for this item","Special-press help","Toggle fine/coarse adjustment","Reset to authored default","Revert current edit","Jump to first","Jump to last","Machine controls","Brightness adjustment","Parent towards root","Open chosen screen","Run chosen macro","Choose adjustment increment","Cycle brightness presets","Reorder entries"};
+inline constexpr std::array<const char*,22> GESTURE_ACTION_LABELS={"No action","Home","History Back","Switch to previous screen","Favorites","Contextual actions","Help for this item","Special-press help","Toggle fine/coarse adjustment","Reset to authored default","Revert current edit","Jump to first","Jump to last","Machine controls","Brightness adjustment","Parent towards root","Open chosen screen","Run chosen macro","Choose adjustment increment","Cycle brightness presets","Reorder entries","Screen context menu"};
 inline std::string gesture_action_label(const GestureAction& action){
  std::string label=GESTURE_ACTION_LABELS[std::size_t(action.kind)];using K=GestureAction::Kind;
  if(action.kind==K::parent)return label+" ("+std::to_string(action.levels)+")";

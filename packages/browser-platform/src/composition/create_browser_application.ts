@@ -190,7 +190,7 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
     if(last_frame){const rendered=mounted_renderer.render(last_frame);if(!rendered.ok)report('renderer','mount_frame',rendered.error);}
     const mounted_overlay=new EntryOverlay(surface,entry_controller,()=>last_frame);entry_overlay=mounted_overlay;owned.push(()=>{if(entry_overlay===mounted_overlay)entry_overlay=undefined;mounted_overlay.dispose();});
     owned.push(bind_focus({surface:scene,now_ms:config.now_ms,emit:dispatch_input}));
-    owned.push(bind_pointer({surface:scene,frame:()=>last_frame,now_ms:config.now_ms,emit:dispatch_input,long_press_ms:()=>gesture_preferences[controls]?.long_ms??650,on_long_press:()=>{const result=dispatch_gesture({kind:'context_menu'});if(!result.ok)report('input','touch_long_press',result.error);}}));
+    owned.push(bind_pointer({surface:scene,frame:()=>last_frame,now_ms:config.now_ms,emit:dispatch_input,open_context_menu:()=>dispatch_gesture({kind:'screen_context_menu'}).ok}));
     owned.push(bind_scroll({surface:scene,frame:()=>last_frame,now_ms:config.now_ms,emit:dispatch_input}));
     owned.push(bind_keyboard({surface:scene,frame:()=>last_frame,now_ms:config.now_ms,emit:dispatch_input}));
     owned.push(bind_composition({surface:scene,now_ms:config.now_ms,emit:dispatch_input,report:error=>report('input','text',error),max_text_bytes:config.limits.max_string_bytes}));

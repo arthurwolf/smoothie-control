@@ -2,11 +2,15 @@
 #include <freertos/idf_additions.h>
 #include <esp_heap_caps.h>
 #include <type_traits>
+#ifdef ESP_PLATFORM
+#include <pthread.h>
+#include <esp_pthread.h>
+#endif
 namespace smoothie_control::platform {
 #ifndef CONFIG_SC_EXTERNAL_WORKER_STACKS
 #define CONFIG_SC_EXTERNAL_WORKER_STACKS 0
 #endif
-Status Executor::start(const char *name, unsigned stack, unsigned priority, bool external_stack) {
+Status Executor::start(const char *name, unsigned stack, unsigned priority, bool external_stack, bool as_pthread) {
     if (stopping_.load())
         return {"executor_stopped", "Stopped executors cannot reopen their closed queue"};
     if (!queue_.ready())
@@ -19,6 +23,33 @@ Status Executor::start(const char *name, unsigned stack, unsigned priority, bool
         finished_.store(true);
         return Status::failure("resource_limit", "Executor stop semaphore");
     }
+#ifdef ESP_PLATFORM
+    pthread_mode_ = as_pthread;
+    if (as_pthread) {
+        // WAMR's ESP-IDF platform layer calls pthread_self(), which asserts on a plain FreeRTOS task.
+        esp_pthread_cfg_t cfg = esp_pthread_get_default_config();
+        cfg.stack_size = stack;
+        cfg.prio = priority;
+        cfg.thread_name = name;
+        cfg.inherit_cfg = false;
+        if ((CONFIG_SC_EXTERNAL_WORKER_STACKS && external_stack) || (CONFIG_SC_BOARD_EMULATED && stack > 32768))
+            cfg.stack_alloc_caps = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;
+        esp_pthread_set_cfg(&cfg);
+        pthread_t thread;
+        if (pthread_create(&thread, nullptr, pthread_entry, this) != 0) {
+            vSemaphoreDelete(stopped_);
+            stopped_ = nullptr;
+            finished_.store(true);
+            return Status::failure("resource_limit", "Executor pthread");
+        }
+        pthread_detach(thread);
+        while (!task_)
+            vTaskDelay(1);
+        return {};
+    }
+#else
+    (void)as_pthread;
+#endif
 #if CONFIG_SC_BOARD_EMULATED
     // QEMU emulation only: stacks over 32 KiB come from PSRAM (internal RAM is exhausted by the main task); the
     // emulated flash cache never stalls, which is why this is unsafe on hardware.
@@ -174,8 +205,18 @@ void Executor::entry(void *p) {
     }
     self->finished_.store(true);
     xSemaphoreGive(self->stopped_);
+    if (self->pthread_mode_)
+        return;
     vTaskDelete(nullptr);
 }
+#ifdef ESP_PLATFORM
+void *Executor::pthread_entry(void *p) {
+    auto *self = static_cast<Executor *>(p);
+    self->task_ = xTaskGetCurrentTaskHandle();
+    entry(p);
+    return nullptr;
+}
+#endif
 void Executor::request_stop() {
     std::lock_guard<std::mutex> lock(operations_mutex_);
     if (!task_) {

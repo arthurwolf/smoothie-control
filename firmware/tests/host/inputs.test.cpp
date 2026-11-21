@@ -405,6 +405,24 @@ void configured_directional_special_presses_preserve_their_single_action(){
   CHECK(actions.size()==1);CHECK(input.shutdown().ok());
  }
 }
+void configured_double_and_triple_press_open_screen_context(){
+ using namespace smoothie_control;
+ for(unsigned count:{2U,3U}){
+  Board board(fixture());CHECK(board.initialize(true).ok());std::vector<GestureAction> actions;
+  Inputs input(board,[](auto){return true;});ButtonConfig enter;enter.gpio=6;enter.action=InputEvent::Kind::activate;
+  CHECK(input.add_button(enter).ok());input.controls(ControlScheme::encoder);input.set_session(1);
+  GestureConfiguration configuration;GestureAction menu;menu.kind=GestureAction::Kind::screen_context_menu;
+  configuration.bindings[PressButton::enter][count==2?PressGesture::double_click:PressGesture::triple]=menu;
+  CHECK(input.configure_gestures(configuration,[&](auto action){actions.push_back(action);return true;}).ok());
+  input_double::levels[6]=1;poll(input,0);
+  for(unsigned click=0;click<count;++click){
+   const auto start=100+click*100;input_double::levels[6]=0;poll(input,start);poll(input,start+25);
+   input_double::levels[6]=1;poll(input,start+40);
+  }
+  poll(input,700);CHECK(actions.size()==1&&actions.front().kind==GestureAction::Kind::screen_context_menu);
+  CHECK(input.shutdown().ok());
+ }
+}
 void wheel_forward_repeat_keeps_precedence_over_special_presses(){
  Board board(fixture());CHECK(board.initialize(true).ok());std::vector<InputEvent> events;std::vector<GestureAction> actions;
  Inputs input(board,[&](auto event){events.push_back(event);return true;});ButtonConfig next;next.gpio=7;next.action=InputEvent::Kind::focus_next;next.repeat_ms=100;
@@ -470,4 +488,5 @@ void configurable_special_presses_use_debounced_edges_and_exclusive_actions(){
  input_double::levels[6]=0;poll(input,2500);poll(input,2525);input_double::levels[6]=1;poll(input,2540);input.focus_changed();poll(input,3000);CHECK(actions().size()==1);
  CHECK(input.shutdown().ok());
 }
-int main(){axs_idle_filler_arms_and_releases_touch();gesture_button_capabilities_follow_attached_controls_and_repeat_ownership();configured_directional_special_presses_preserve_their_single_action();wheel_forward_repeat_keeps_precedence_over_special_presses();wheel_defaults_follow_attached_back_button_not_the_scheme_name();gesture_tester_observes_without_dispatching_and_cancels_on_exit();configurable_special_presses_use_debounced_edges_and_exclusive_actions();console_buttons_use_real_gestures_without_gpio_changes();injected_navigation_edges_remain_valid_during_scheduler_debounce_polls();short_click_survives_slow_ui_poll();gesture_classification_is_independent_of_poll_cadence();short_tap_inside_one_stalled_poll_is_not_lost();button_held_at_boot_needs_a_release_before_it_navigates();poll_reports_how_many_events_the_sink_accepted();touch_read_failures_back_off_instead_of_blocking_every_turn();release_is_dispatched_at_the_edge_and_the_bounce_after_it_is_absorbed();touch_interrupt_gates_idle_reads_only_after_it_proves_itself();touch_initialization_protocol_and_failures();onboard_power_key_navigation();onboard_navigation_tap_hold_and_session_fences();touch_release_session_cancel_and_backpressure();buttons_debounce_repeat_and_owner_fences();encoder_full_detents_and_impossible_transition();joystick_neutral_rearm_deadzone_and_adc2_gate();two_button_chord_is_back_and_single_taps_stay_next_and_click();derived_control_scheme_follows_attached_hardware();encoder_rotation_and_push_are_focus_and_activate_in_the_encoder_scheme();directional_buttons_and_stick_are_focus_move_in_the_cross_scheme();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_inputs\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+int main(){axs_idle_filler_arms_and_releases_touch();gesture_button_capabilities_follow_attached_controls_and_repeat_ownership();configured_directional_special_presses_preserve_their_single_action();configured_double_and_triple_press_open_screen_context();
+    wheel_forward_repeat_keeps_precedence_over_special_presses();wheel_defaults_follow_attached_back_button_not_the_scheme_name();gesture_tester_observes_without_dispatching_and_cancels_on_exit();configurable_special_presses_use_debounced_edges_and_exclusive_actions();console_buttons_use_real_gestures_without_gpio_changes();injected_navigation_edges_remain_valid_during_scheduler_debounce_polls();short_click_survives_slow_ui_poll();gesture_classification_is_independent_of_poll_cadence();short_tap_inside_one_stalled_poll_is_not_lost();button_held_at_boot_needs_a_release_before_it_navigates();poll_reports_how_many_events_the_sink_accepted();touch_read_failures_back_off_instead_of_blocking_every_turn();release_is_dispatched_at_the_edge_and_the_bounce_after_it_is_absorbed();touch_interrupt_gates_idle_reads_only_after_it_proves_itself();touch_initialization_protocol_and_failures();onboard_power_key_navigation();onboard_navigation_tap_hold_and_session_fences();touch_release_session_cancel_and_backpressure();buttons_debounce_repeat_and_owner_fences();encoder_full_detents_and_impossible_transition();joystick_neutral_rearm_deadzone_and_adc2_gate();two_button_chord_is_back_and_single_taps_stay_next_and_click();derived_control_scheme_follows_attached_hardware();encoder_rotation_and_push_are_focus_and_activate_in_the_encoder_scheme();directional_buttons_and_stick_are_focus_move_in_the_cross_scheme();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_inputs\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

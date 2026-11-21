@@ -120,3 +120,87 @@ it('reorders sibling menu buttons from a focused button without crossing group b
  const edit=effects.find(effect=>effect.kind==='screen_edit');expect(edit).toMatchObject({kind:'screen_edit',path:'menu.yaml',customization:{screen_id:'menu',node_id:'entries',change:{kind:'reorder',ids:['second','first']}}});
  expect(driver.runtime.get_snapshot().screen_path).toBe('menu.yaml');expect(effects.some(effect=>effect.kind==='machine_request')).toBe(false);
 });
+
+const screen_context_action={kind:'gesture_action',action:{kind:'screen_context_menu'}} as const;
+async function context_asset(path:string):Promise<Uint8Array>{
+ return new Uint8Array(await Bun.file(new URL(`../../../../examples/shared-screens/gestures-v1/${path}`,import.meta.url)).arrayBuffer());
+}
+
+it('ignores screen context under a modal and retires stale menu loads on interface change',async()=>{
+ const driver=new Driver({registry:COMPONENT_REGISTRY});
+ driver.load(screen('origin',[{id:'open',kind:'button',text:'Open dialog',events:{activate:[{
+  kind:'show_dialog',dialog:{id:'question',text:'Fixture',cancelable:true,choices:[{id:'ok',label:'Accept'}]},
+ }]}}],{initial_focus:'open'}));
+ const press=(kind:'activate'|'back')=>driver.send({kind:'input',event:{kind,source:'button',timestamp:driver.now+1,repeat:false}});
+ expect(press('activate').some(effect=>effect.kind==='platform_dialog')).toBe(true);
+ expect(driver.send(screen_context_action).some(effect=>effect.kind==='read_content')).toBe(false);
+ press('back');
+ const menu=driver.send(screen_context_action).find(effect=>effect.kind==='read_content');
+ if(!menu)throw Error('Expected menu load');
+ expect(driver.send(screen_context_action).some(effect=>effect.kind==='read_content')).toBe(false);
+ const replacement=driver.send({kind:'start',interface_id:'replacement',entry_screen:'other.yaml'});
+ const read=replacement.find(effect=>effect.kind==='read_content');if(!read)throw Error('Expected replacement read');
+ expect(replacement.some(effect=>effect.kind==='cancel'&&effect.key.request_id===menu.key.request_id)).toBe(true);
+ driver.send({kind:'content_loaded',key:menu.key,path:menu.path,bytes:await context_asset('screen-context.yaml')});
+ driver.send({kind:'content_loaded',key:read.key,path:read.path,bytes:encode(JSON.stringify(screen('other')))});
+ expect(driver.runtime.get_snapshot().screen_id).toBe('other');
+});
+
+it('keeps an uncommitted value and focus when returning from screen-wide Machine status',async()=>{
+ const driver=new Driver({registry:COMPONENT_REGISTRY});
+ const origin=screen('origin',[
+  {id:'amount',kind:'number_input',value:5,min:0,max:20,step:1,layout:{height:40,shrink:0}},
+  {id:'details',kind:'text',text:'Scroll fixture',layout:{height:270,shrink:0}},
+ ],{initial_focus:'amount'});
+ const initial=frame(driver.load({...origin,root:{...origin.root,layout:{height:120,overflow:'scroll'}}}));
+ const scrolled=driver.send({kind:'input',event:{kind:'scroll',node_id:'amount',dx:0,dy:20,source:'touch',timestamp:driver.now+1,repeat:false}});
+ const detail_y=frame(scrolled).nodes.find(node=>node.id==='details')?.bounds.y;
+ expect(detail_y??Infinity).toBeLessThan(initial.nodes.find(node=>node.id==='details')?.bounds.y??0);
+ const adjusted=driver.send({kind:'input',event:{kind:'adjust',delta:3,source:'button',timestamp:driver.now+1,repeat:false}});
+ expect(frame(adjusted).nodes.find(node=>node.id==='amount')?.value).toBe(8);
+ const menu=driver.send(screen_context_action).find(effect=>effect.kind==='read_content');if(!menu)throw Error('Expected menu load');
+ driver.send({kind:'content_loaded',key:menu.key,path:menu.path,bytes:await context_asset('screen-context.yaml')});
+ const status=driver.send({kind:'input',event:{kind:'select_item',node_id:'screen_context_entries',item_key:'machine_status',source:'button',timestamp:driver.now+1,repeat:false}}).find(effect=>effect.kind==='read_content');
+ if(!status)throw Error('Expected machine status load');
+ const opened=driver.send({kind:'content_loaded',key:status.key,path:status.path,bytes:await context_asset('machine-status.yaml')});
+ expect(opened.some(effect=>effect.kind==='machine_request')).toBe(false);
+ const updated=driver.send({kind:'machine_snapshot',snapshot:{session_id:1,connection_state:'connected',machine_state:'Alarm',timestamp:driver.now,
+  capabilities:{},axes:{},outputs:{},temperatures:{},job:{state:'running',path:'test.nc'},alarms:[{code:'A',message:'Fixture alarm'}]}});
+ expect(frame(updated).nodes.find(node=>node.id==='machine_status_alarm')?.text).toBe('Fixture alarm');
+ expect(frame(updated).nodes.find(node=>node.id==='machine_status_job')?.text).toBe('Job: test.nc');
+ const restored=driver.send({kind:'input',event:{kind:'back',source:'button',timestamp:driver.now+1,repeat:false}});
+ expect(frame(restored).nodes.find(node=>node.id==='amount')?.value).toBe(8);
+ expect(driver.runtime.get_snapshot().focus_id).toBe('amount');
+ expect(frame(restored).nodes.find(node=>node.id==='details')?.bounds.y).toBe(detail_y);
+});
+
+it('opens a read-only shortcut and resolves Home to the interface entry screen',async()=>{
+ const driver=new Driver({registry:COMPONENT_REGISTRY});
+ driver.load(screen('home'),'interface/home.yaml');
+ driver.load(screen('origin',[],{extensions:{'smoothie:gestures':{screen_shortcut:{label:'Details',path:'interface/details.yaml'}}}}),'interface/origin.yaml');
+ const open_menu=async()=>{
+  const read=driver.send(screen_context_action).find(effect=>effect.kind==='read_content');
+  if(!read)throw Error('Expected menu load');
+  const effects=driver.send({kind:'content_loaded',key:read.key,path:read.path,bytes:await context_asset('screen-context.yaml')});
+  expect(frame(effects).nodes.find(node=>node.id==='screen_context_entries')?.list_items?.map(row=>row.text)).toEqual(['Home','Machine status','Details']);
+ };
+ const select=(item_key:string)=>driver.send({kind:'input',event:{kind:'select_item',node_id:'screen_context_entries',item_key,source:'button',timestamp:driver.now+1,repeat:false}}).find(effect=>effect.kind==='read_content');
+ await open_menu();
+ const missing=select('shortcut');if(!missing)throw Error('Expected shortcut load');
+ driver.send({kind:'content_failed',key:missing.key,error:{code:'missing_content',message:'Test fixture absent',retryable:false}});
+ expect(driver.runtime.get_snapshot().screen_id).toBe('screen_context');
+ const unsafe=select('shortcut');if(!unsafe)throw Error('Expected shortcut retry');
+ const danger=screen('details',[{id:'danger',kind:'button',text:'Start',events:{activate:[{kind:'machine_request',intent:{kind:'job_start'}}]}}]);
+ const blocked=driver.send({kind:'content_loaded',key:unsafe.key,path:unsafe.path,bytes:encode(JSON.stringify({...danger,frame:'none'}))});
+ expect(blocked.some(effect=>effect.kind==='machine_request')).toBe(false);
+ expect(driver.runtime.get_snapshot().screen_id).toBe('screen_context');
+ const details=select('shortcut');if(!details)throw Error('Expected shortcut load');
+ expect(details.path).toBe('interface/details.yaml');
+ const loaded=driver.send({kind:'content_loaded',key:details.key,path:details.path,bytes:encode(JSON.stringify({...screen('details'),frame:'none'}))});
+ expect(loaded.some(effect=>effect.kind==='machine_request')).toBe(false);
+ expect(driver.runtime.get_snapshot().screen_id).toBe('details');
+ driver.send({kind:'input',event:{kind:'back',source:'button',timestamp:driver.now+1,repeat:false}});
+ expect(driver.runtime.get_snapshot().screen_id).toBe('origin');
+ await open_menu();
+ expect(select('home')?.path).toBe('interface/home.yaml');
+});

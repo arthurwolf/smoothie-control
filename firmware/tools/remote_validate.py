@@ -68,8 +68,8 @@ def main():
     for item in args.extra_config:
         if not _re.fullmatch(r"CONFIG_[A-Z0-9_]+=[A-Za-z0-9_\"\.\-]+", item):
             parser.error("Invalid --extra-config: " + item)
-    if args.extra_config and (args.mode != "target" or not args.confirmed_board_profile):
-        parser.error("--extra-config needs a confirmed-profile target build")
+    if args.extra_config and not ((args.mode == "target" and args.confirmed_board_profile) or args.mode == "emulate"):
+        parser.error("--extra-config needs a confirmed-profile target build or an emulate run")
     task = args.task_dir.resolve(strict=True)
     if not any(task.is_relative_to(Path(root)) for root in ("/media/arthur/build", "/media/arthur/tmp")) or not (task / ".scratch-reaper").is_file():
         parser.error("Use an explicitly marked task-owned scratch directory")
@@ -170,6 +170,8 @@ def main():
         includes.extend(["firmware/tools/target_job.py", "firmware/tests/tooling/test_target_job.py"])
     if args.mode == "emulate" and args.emulate_scenario:
         includes.append(args.emulate_scenario.partition(":")[0])
+        if "emulate_scenario_plugin_hello" in args.emulate_scenario:
+            includes.append("demos/plugin-hello")
     if args.mode == "emulate":
         includes.extend(["firmware/tools/debug_client.py", "firmware/tools/emulated_sd_host.py", "firmware/tools/build_sd_content.py", "firmware/tools/content_tree.py",
                          "firmware/tools/generate_sd_fonts.py", "examples/interface-sets", "examples/shared-screens"])
@@ -248,7 +250,7 @@ def main():
     command = ["ni-build", "arm", "--root", str(source), "--out", str(output)]
     for include in includes:
         command += ["--include", include]
-    command += ["--", "bash", "firmware/tests/host/run.sh", args.suite] if args.mode == "host" else ["--", "bash", "-c", "exec python3 firmware/tools/target_job.py" + (" --sdk-tests-only" if args.mode == "qemu" else "") + (" --network-tests-only" if args.mode == "network" else "") + (" --emulate-display" if args.mode == "emulate" else "") + (" --emulate-internal-content" if args.internal_demo else "") + (" --debug-usb" if args.debug_usb else "") + (" --s3-usb-local-only" if args.s3_usb_local_only else "") + (" --target " + args.target if args.target != "esp32s3" else "") + (" --size-optimized" if args.size_optimized else "") + (" --confirmed-board-profile " + args.confirmed_board_profile if args.confirmed_board_profile else "") + "".join(" --extra-config " + item for item in args.extra_config)]
+    command += ["--", "bash", "firmware/tests/host/run.sh", args.suite] if args.mode == "host" else ["--", "bash", "-c", "exec python3 firmware/tools/target_job.py" + (" --sdk-tests-only" if args.mode == "qemu" else "") + (" --network-tests-only" if args.mode == "network" else "") + (" --emulate-display" if args.mode == "emulate" else "") + (" --emulate-internal-content" if args.internal_demo else "") + (" --debug-usb" if args.debug_usb else "") + (" --s3-usb-local-only" if args.s3_usb_local_only else "") + (" --target " + args.target if args.target != "esp32s3" else "") + (" --size-optimized" if args.size_optimized else "") + (" --confirmed-board-profile " + args.confirmed_board_profile if args.confirmed_board_profile else "") + "".join(" --extra-config " + shlex.quote(item) for item in args.extra_config)]
     if args.rescue_only:
         command[-1] += " --rescue-only"
     if args.diagnostic_image_only:

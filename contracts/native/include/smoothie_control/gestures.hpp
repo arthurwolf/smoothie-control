@@ -12,7 +12,7 @@ enum class PressButton : std::uint8_t {back,down,enter,left,next,previous,right,
 enum class PressGesture : std::uint8_t {single,long_press,double_click,triple};
 /** Parameters are interpreted only by the selected kind and validated before dispatch. */
 struct GestureAction {
- enum class Kind {none,home,history_back,previous_screen,favorites,context_menu,item_help,gesture_help,fine_coarse,reset_default,revert_edit,first,last,machine_controls,brightness,parent,open_screen,run_macro,increment,brightness_presets,reorder};
+ enum class Kind {none,home,history_back,previous_screen,favorites,context_menu,item_help,gesture_help,fine_coarse,reset_default,revert_edit,first,last,machine_controls,brightness,parent,open_screen,run_macro,increment,brightness_presets,reorder,screen_context_menu};
  enum class ReorderOperation {open,select,move_up,move_down,save,cancel};
  Kind kind=Kind::none;unsigned levels=1;std::string path,macro_id,reorder_id;ReorderOperation reorder_operation=ReorderOperation::open;double value=1;std::vector<double> values;
 };
@@ -22,7 +22,7 @@ struct FavoriteEntry {std::string id;std::string label;GestureAction action;};
 struct FavoriteConfiguration {unsigned version=1;std::vector<FavoriteEntry> entries;};
 inline bool validate_gesture_action(const GestureAction& action){
  using K=GestureAction::Kind;
- if(std::size_t(action.kind)>std::size_t(K::reorder))return false;
+ if(std::size_t(action.kind)>std::size_t(K::screen_context_menu))return false;
  if(action.kind==K::parent)return action.levels>=1&&action.levels<=32;
  if(action.kind==K::increment)return std::isfinite(action.value)&&action.value>0&&action.value<=1e9;
  if(action.kind==K::brightness_presets)return !action.values.empty()&&action.values.size()<=16&&std::all_of(action.values.begin(),action.values.end(),[](double value){return std::isfinite(value)&&value>=0&&value<=100;});

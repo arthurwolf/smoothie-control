@@ -605,6 +605,7 @@ unsigned Inputs::poll(uint64_t at) {
                 if(e.kind==InputEvent::Kind::pointer_down)ESP_LOGI("sc_input","Touch press at %.0f,%.0f",x,y);
                 emit(e);
             } else if (fingers != 1 || !inside) {
+                if (fingers > 1) touch_armed_ = false;
                 cancel_touch();
             }
         }

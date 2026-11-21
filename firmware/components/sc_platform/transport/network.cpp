@@ -696,6 +696,7 @@ void Network::tick(uint64_t now) {
 #include "lwip/tcp.h"
 #include "lwip/priv/tcp_priv.h"
 #include "lwip/ip_addr.h"
+#include "lwip/etharp.h"
 namespace smoothie_control::platform {
 namespace {
 const char* tcp_state_name(int st) {
@@ -718,6 +719,13 @@ std::string network_tcp_diagnostics() {
     }
     int tw = 0; for (const tcp_pcb* p = tcp_tw_pcbs; p; p = p->next) ++tw;
     std::snprintf(b, sizeof b, "timewait=%d", tw); out += b;
+    for (size_t i = 0; i < ARP_TABLE_SIZE; ++i) {
+        ip4_addr_t* ip = nullptr; struct netif* nif = nullptr; struct eth_addr* mac = nullptr;
+        if (etharp_get_entry(i, &ip, &nif, &mac) == 0 || !ip || !mac) continue;
+        std::snprintf(b, sizeof b, " arp%u=%s/%02x:%02x:%02x:%02x:%02x:%02x", (unsigned)i, ip4addr_ntoa(ip),
+                      mac->addr[0], mac->addr[1], mac->addr[2], mac->addr[3], mac->addr[4], mac->addr[5]);
+        out += b;
+    }
     return out;
 }
 } // namespace smoothie_control::platform

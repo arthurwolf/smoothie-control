@@ -16,7 +16,7 @@ it('resolves every first-party shared utility reference in the one SD shared lib
  // Plan A9: package.yaml is metadata only; shared screens are not pinned per package but live once under shared/.
  const project=new URL('../../../../',import.meta.url);
  const library=[...new Bun.Glob('*.yaml').scanSync(new URL('examples/shared-screens/gestures-v1/',project).pathname)].map(name=>`shared/gestures-v1/${name}`).sort();
- expect(library).toEqual(['brightness','context','favorite-settings','favorites','gesture-help','item-help','machine-controls','reorder','settings'].map(name=>`shared/gestures-v1/${name}.yaml`).sort());
+ expect(library).toEqual(['brightness','context','favorite-settings','favorites','gesture-help','item-help','machine-controls','machine-status','reorder','screen-context','settings'].map(name=>`shared/gestures-v1/${name}.yaml`).sort());
  const folders=['demos/3d-printer/'];
  for await(const path of new Bun.Glob('*/package.yaml').scan(new URL('examples/interface-sets/',project).pathname))folders.push('examples/interface-sets/'+path.slice(0,-'package.yaml'.length));
  expect(folders.length).toBe(12);

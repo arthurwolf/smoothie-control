@@ -34,7 +34,7 @@ Actions include Home, parent navigation by a positive number of levels, History 
 
 The contextual menu, Favorites and special-press help are ordinary editable YAML screens in `examples/shared-screens/gestures-v1/` (`context.yaml`, `favorites.yaml` and `gesture-help.yaml`). They use reusable configurable-entry components and may be adapted to an interface's layout. Favorites entries are configured separately from their presentation. Screen macros are declared under the `smoothie:gestures.macros` extension and can be exposed in context or Favorites with stable identifiers.
 
-Long-touch opens contextual actions for the touched screen item; moving far enough to scroll cancels the gesture. With keys, a long press opens actions for the focused item. The menu offers only operations that apply to that item, such as input help, reset, fine/coarse adjustment and collection reordering. Machine controls is near the bottom when available. Closing a contextual screen returns to its originating screen and focus.
+The existing Contextual actions binding opens actions for the focused item. With the default key assignments, hold Enter to open it. The menu offers only operations that apply to that item, such as input help, reset, fine/coarse adjustment and collection reordering. Machine controls is near the bottom when available. Closing a contextual screen returns to its originating screen and focus.
 
 Configurable entry lists keep their authored viewport height inside scrolling context, Favorites and reorder screens. The outer screen scrolls when needed, while reorder controls remain reachable outside the list.
 
@@ -50,3 +50,12 @@ Chord gestures and press-and-turn are not supported. Browser rendering, native h
 ### Device destination choices
 
 The authored Special presses and Edit favorites screens offer validated screen and macro lists from the active immutable package revision. Opening an editor loads at most four manifest entries per storage-worker batch; malformed screens, changed hashes and invalid macro action definitions cannot become choices. Choosing a row only changes an inert settings draft. A saved bookmark must name a decoded package screen; a saved macro must have a valid definition in the package. Macro execution remains scoped to the originating screen and follows the normal permission/confirmation pipeline; a macro listed elsewhere in the package can be unavailable in the current context. Existing missing targets remain visible for correction rather than being silently reset. ESP32-S3 target compilation has passed; rendered device acceptance of these editors remains in progress.
+
+
+## Screen context menu
+
+Hold a finger on the panel for two seconds, right-click the panel with a mouse, or assign **Screen context menu** to a button's double or triple press in Special presses. A touch scroll, second contact, or canceled press clears the hold.
+
+**Home** jumps to the active interface's Home. **Machine status** displays available connection, job, and alarm information without issuing machine commands. Close or Back returns to the originating screen.
+
+Authors can add a third row under `extensions.smoothie:gestures.screen_shortcut` with `label` and `path`. The destination uses the current interface's content and must declare `frame: none` with no lifecycle hooks, triggers, session defaults, or actions other than Back. The engine checks the full destination, including its variants, before entering it.

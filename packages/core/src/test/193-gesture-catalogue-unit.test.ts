@@ -9,5 +9,5 @@ it('a single explicit no-action override preserves every other default binding',
  expect(bindings.next?.long).toEqual({kind:'home'});
 });
 it('the action catalogue lists every action once',()=>{
- expect(new Set(GESTURE_ACTION_CATALOGUE.map(action=>action.id)).size).toBe(21);
+ expect(new Set(GESTURE_ACTION_CATALOGUE.map(action=>action.id)).size).toBe(22);
 });

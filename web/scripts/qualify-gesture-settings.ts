@@ -84,11 +84,35 @@ try{
  await page.locator('.runtime-scene [data-node-id="context_title"]').waitFor();await page.mouse.up();
  await page.locator('.runtime-scene').screenshot({path:'gesture-context-round.png'});checks++;
  const context_title=page.locator('.runtime-scene [data-node-id="context_title"]');await controls.locator('.chord-key').click();await context_title.waitFor({state:'detached'});
- const print_button=page.locator('.runtime-scene [aria-label="Print"]');
- if(await print_button.count()===0){const state=await page.locator('.runtime-scene').evaluate(element=>({text:element.textContent,nodes:Array.from(element.querySelectorAll('[data-node-id]')).map(node=>({id:node.getAttribute('data-node-id'),label:node.getAttribute('aria-label'),role:node.getAttribute('role')}))}));throw Error(`Print is missing after closing keyboard context; scene=${JSON.stringify(state)}`);}
- const print_bounds=await print_button.boundingBox();if(!print_bounds)throw Error('Touch context target is not visible');
- await page.evaluate(({x,y})=>{const target=document.querySelector('.runtime-scene [aria-label="Print"]');if(!target)throw Error('Touch context target disappeared');target.dispatchEvent(new PointerEvent('pointerdown',{pointerId:42,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true}));},{x:print_bounds.x+print_bounds.width/2,y:print_bounds.y+print_bounds.height/2});
- await page.locator('.runtime-scene [data-node-id="context_title"]').waitFor();check((await page.locator('.runtime-scene [data-node-id="context_title"]').innerText()).includes('Print'),'Touch long press did not open context for the touched item');checks++;
+ const menu=page.locator('.runtime-scene [data-node-id="screen_context_entries"]');
+ const close_menu=page.locator('.runtime-scene [data-node-id="screen_context_close"]');
+ const assert_rows=async()=>{await menu.waitFor();check((await menu.locator('[data-item-key]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-item-key')))).join(',')==='home,machine_status','Context menu rows or order changed by input method');};
+ const next_group=panel.locator('details').filter({has:page.locator('summary').filter({hasText:'Next'})}).first();
+ const next_double=panel.getByLabel('Next double press',{exact:true});
+ if(!await next_double.isVisible())await next_group.locator('summary').click();
+ const original_next_double=await next_double.inputValue();
+ await next_double.selectOption('screen_context_menu');
+ await panel.getByText('Button preferences save automatically',{exact:true}).waitFor();
+ for(const surface of [{width:390,display:'esp-round'},{width:1440,display:'vga'},{width:390,display:'144p'},{width:1440,display:'esp-round'}]){
+  await page.setViewportSize({width:surface.width,height:1000});await display_size.selectOption(surface.display);
+  const scene=page.locator('.runtime-scene');
+  await scene.click({button:'right'});await assert_rows();await close_menu.click();await menu.waitFor({state:'detached'});
+  const box=await scene.boundingBox();if(!box)throw Error('Panel surface is unavailable');
+  const point={x:box.x+box.width/2,y:box.y+box.height/2};
+  await scene.evaluate((target,{x,y})=>target.dispatchEvent(new PointerEvent('pointerdown',{pointerId:42,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true})),point);
+  await assert_rows();
+  await scene.evaluate((target,{x,y})=>target.dispatchEvent(new PointerEvent('pointerup',{pointerId:42,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true})),point);
+  await close_menu.click();await menu.waitFor({state:'detached'});
+  await controls.locator('.key-next').click({clickCount:2});await assert_rows();
+  await scene.screenshot({path:`gesture-screen-context-${surface.display}-${surface.width}.png`});
+  await menu.locator('[data-item-key="machine_status"]').click();
+  await page.locator('.runtime-scene [data-node-id="machine_status_connection"]').waitFor();
+  await page.locator('.runtime-scene [data-node-id="machine_status_close"]').click();
+  await menu.waitFor({state:'detached'});
+ }
+ await next_double.selectOption(original_next_double);
+ await panel.getByText('Button preferences save automatically',{exact:true}).waitFor();
+ console.log(JSON.stringify({type:'result',suite:'screen_context_live_browser',layouts:4,trigger_paths:3,status:'passed'}));
  await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await page.getByRole('button',{name:'Setup',exact:true}).click();
  await page.getByRole('button',{name:'Load 3D printer demo',exact:true}).click();await wait_for_scene();
  await controls.getByRole('button',{name:'2 buttons',exact:true}).click();await controls.locator('.key-click').click({clickCount:3});

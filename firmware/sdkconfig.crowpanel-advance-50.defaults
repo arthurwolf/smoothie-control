@@ -39,10 +39,6 @@ CONFIG_SC_CROW_SCAN_STATS=y
 CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=4
 CONFIG_ESP_WIFI_STATIC_TX_BUFFER_NUM=4
 CONFIG_ESP_WIFI_RX_BA_WIN=4
-# Experiment (2026-11-21): after a reset the first TCP data on this board was lost in both directions for 40-95 s
-# while ping and serial worked; the board's netstat showed established connections retransmitting. Disable
-# transmit-side aggregation (A-MPDU TX) to test a stale block-ack session at the access point.
-CONFIG_ESP_WIFI_AMPDU_TX_ENABLED=n
 # Keep the Wi-Fi hot path in IRAM (2026-11-20). Running it from flash made every radio burst fetch code through the
 # flash cache while the RGB scan-out DMA read the PSRAM framebuffer through the same cache: the panel glitched again
 # whenever the web console or Wi-Fi was busy. The internal RAM this needs (about 27 KB) comes from the main task

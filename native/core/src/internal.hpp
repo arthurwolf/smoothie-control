@@ -134,6 +134,7 @@ struct ChangeTriggerState {std::map<std::string,TriggerBaseline> entries;bool qu
 using NodeDefinitions=std::map<std::string,std::shared_ptr<const NodeDefinition>>;
 struct SceneArtifacts;struct SceneRecord;
 struct ScreenSession {
+ bool passive_context=false;
  // The last completed scene is immutable. Transactions retain it without
  // copying nodes; a replacement is frozen only after local focus correction.
  ChangeTriggerState triggers;
@@ -185,6 +186,7 @@ inline constexpr double more_fps=20;
 /** Node-local pointer report for canvas and svg nodes (input/input_router.ts PointerRoute). */
 struct PointerRoute {enum class Phase{press,drag,release};std::string node_id;Phase phase=Phase::press;double x=0,y=0,u=0,v=0,dx=0,dy=0;bool pressed=false;double width=0,height=0;};
 struct RoutedInput {InputState state;std::optional<PointerRoute> pointer;std::optional<std::pair<std::string,double>> surface_adjust;std::optional<std::string> activate_id;bool back=false,submit=false;std::optional<std::pair<std::string,double>> adjust;std::optional<std::pair<std::string,InputEvent>> text;std::optional<std::pair<std::string,std::string>> select;struct Scroll{std::string node_id;double dx=0,dy=0;};std::optional<Scroll> scroll;};
+bool allows_context_hold(const InputEvent&,const RenderFrame&,const NodeDefinitions&);
 RoutedInput route_input(const InputEvent&,const InputState&,const RenderFrame&,const NodeDefinitions&,U32);
 Result<JsonValue> adjust_value(const NodeDefinition&,const JsonValue&,double);
 Result<double> commit_number(const std::string&,const NodeDefinition&);

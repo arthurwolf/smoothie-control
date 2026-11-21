@@ -12,12 +12,14 @@ class Executor {
     std::atomic<bool> stopping_{false},finished_{true};
     std::mutex operations_mutex_;std::vector<std::weak_ptr<Operation>> operations_;
     static void entry(void*);
+    bool pthread_mode_=false;
+    static void* pthread_entry(void*);
     bool submit_impl(std::shared_ptr<Operation>,std::function<void()>,std::function<void()>,bool optional);
 public:
     ~Executor(){shutdown();}
     // external_stack: keep the stack in PSRAM (hardware builds with CONFIG_SC_EXTERNAL_WORKER_STACKS only). Only for workers that
     // never run flash or NVS writes: with the cache disabled during a flash write a PSRAM stack cannot be read.
-    Status start(const char* name,unsigned stack=6144,unsigned priority=4,bool external_stack=false);
+    Status start(const char* name,unsigned stack=6144,unsigned priority=4,bool external_stack=false,bool as_pthread=false);
     bool submit(std::shared_ptr<Operation> operation,std::function<void()> work,std::function<void()> allocation_failure={});
     // Prebuild callable captures in a separate optional scope. This method
     // releases its registry-allocation scope before publishing to the worker.

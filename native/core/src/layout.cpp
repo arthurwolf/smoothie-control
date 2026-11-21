@@ -37,7 +37,9 @@ double corner_square(double r,double u,double v,double limit_u,double limit_v){
 }
 /** Guillotine recursion: a square in the open corner, then recurse right of it and below it. */
 void fill_quadrant(double r,double u,double v,double limit_u,double limit_v,int depth,std::vector<Rect>& out){
- if(depth<=0)return;const double side=corner_square(r,u,v,limit_u-u,limit_v-v);if(side<1)return;
+ if(depth<=0)return;
+ const double side=corner_square(r,u,v,limit_u-u,limit_v-v);
+ if(side<1)return;
  out.push_back(Rect{u,v,side,side});
  fill_quadrant(r,u+side,v,limit_u,limit_v,depth-1,out);
  fill_quadrant(r,u,v+side,u+side,limit_v,depth-1,out);

@@ -233,7 +233,7 @@ def board_defaults_with_extra(work, args):
     """board_defaults plus validated diagnostic overrides (only for confirmed-profile builds)."""
     configured = board_defaults(work, args.confirmed_board_profile, args.debug_usb, args.size_optimized, args.emulate_display, args.s3_usb_local_only)
     if args.extra_config:
-        if not args.confirmed_board_profile or configured.name != "sdkconfig.confirmed.defaults":
+        if not args.emulate_display and (not args.confirmed_board_profile or configured.name != "sdkconfig.confirmed.defaults"):
             raise ValueError("--extra-config needs a confirmed-profile overlay")
         for item in args.extra_config:
             if not re.fullmatch(r"CONFIG_[A-Z0-9_]+=[A-Za-z0-9_\".\-]+", item):
@@ -466,7 +466,7 @@ EMULATED_INTERFACES = ("demo", "universal-small", "shared")
 EMULATED_OVERLAY_SUBTREES = ("data",)
 
 
-def stage_sd_content(python, source, build, out, env):
+def stage_sd_content(python, source, build, out, env, interfaces=None, extra_interfaces=()):
     """Stage the real SD content tree (interfaces, shared screens, fonts) for the emulated card; None if unavailable."""
     fonts_src = next(iter(Path("/data").glob("smoothie-control-esp32-validation-deps-*/managed-components-cache/*/lvgl__lvgl_*/src/font")), None)
     if fonts_src is None:
@@ -486,8 +486,11 @@ def stage_sd_content(python, source, build, out, env):
     # name. Emulation keeps only the overlay's interfaces, so "demo" is chosen. Emulation-only; real cards are untouched.
     source_root = sd / "data/screens/src"
     for folder in sorted(source_root.iterdir()):
-        if folder.is_dir() and folder.name not in EMULATED_INTERFACES:
+        if folder.is_dir() and folder.name not in (interfaces or EMULATED_INTERFACES):
             shutil.rmtree(folder)
+    for name in extra_interfaces:
+        # Emulation-only interfaces kept outside the generated catalogue (for example demos/plugin-hello).
+        shutil.copytree(source / "demos" / name, source_root / name)
     overlay = out / "emulated-content.bin"
     subtrees = [item for name in EMULATED_OVERLAY_SUBTREES for item in ("--subtree", name)]
     run([sys.executable, str(source / "firmware/tools/pack_emulated_content.py"), "--root", str(sd), "--out", str(overlay), *subtrees], env)
@@ -1219,7 +1222,7 @@ def main():
         event("configure_and_build", target=args.target, sdk="5.5.2")
         build = job / "idf-build"
         # The overlay image must exist before CMake configures the build (it is flashed into the "content" partition).
-        emulated_sd_root = stage_sd_content(python, work, build, out, env) if args.emulate_display else None
+        emulated_sd_root = (stage_sd_content(python, work, build, out, env, ("plugin-hello", "shared"), ("plugin-hello",)) if (args.emulate_scenario or "").startswith("firmware/tools/emulate_scenario_plugin_hello.py") else stage_sd_content(python, work, build, out, env)) if args.emulate_display else None
         if args.rescue_only:
             run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware/recovery"), "-B", str(build), "-D", "SC_RECOVERY_FIXTURE=" + ("ON" if args.recovery_fixture else "OFF"), "build"], env)
         else:

@@ -117,6 +117,69 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   bool reset=false;for(const auto& node:require_effect<Render>(effects).frame.nodes)for(const auto& item:node.list_items)if(item.key=="reset_default")reset=true;check(reset,"Input reset entry absent");
   action.kind=GestureAction::Kind::reset_default;effects=driver.send(CoreGesture{action});check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("edit"),"Reset did not restore origin");check(driver.runtime->get_snapshot().focus_id==std::optional<std::string>("amount"),"Origin focus lost");check(find_node(require_effect<Render>(effects).frame,"amount").value==std::optional<JsonValue>(JsonValue(5.0)),"Origin default not restored");
  });
+ test("screen context menu is shared and starts with Home and Machine status",[&]{
+  Driver driver(root);driver.load(other,"interface/start.yaml");
+  GestureAction action;auto descriptor=decode_gesture_action(Object{{"kind","screen_context_menu"}});
+  check(descriptor.ok,"Screen context gesture is missing from the catalogue");action=descriptor.value;
+  auto effects=driver.send(CoreGesture{action});const auto read=require_effect<ReadContent>(effects);
+  check(read.path=="shared/gestures-v1/screen-context.yaml","Wrong screen context destination");
+  check(!find_effect<ReadContent>(driver.send(CoreGesture{action})),"Duplicate request started another content load");
+  effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/screen-context.yaml"))});
+  const auto& rows=find_node(require_effect<Render>(effects).frame,"screen_context_entries").list_items;
+  check(rows.size()==2&&rows[0].key=="home"&&rows[1].key=="machine_status","Unexpected screen context row order");
+  driver.input(InputEvent::Kind::back);
+  check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("other"),"Back did not restore screen context origin");
+ });
+ test("touch opens screen context only after a stationary single-contact hold",[&]{
+  using K=InputEvent::Kind;
+  for(const auto interruption:{K::pointer_move,K::pointer_cancel,K::pointer_down,K::scroll,K::pointer_up}){
+   Driver driver(root);driver.load(other);
+   auto touch=[&](K kind,int id,double x){
+    InputEvent event;event.kind=kind;event.source=InputEvent::Source::touch;event.id=id;event.x=x;event.y=25;event.timestamp=driver.now+1;
+    if(kind==K::scroll){event.node_id="root";event.dy=9;}
+    return driver.send(CoreInput{event});
+   };
+   touch(K::pointer_down,1,25);const auto start=driver.now;
+   auto effects=driver.send(Tick{},1999);
+   check(!find_effect<ReadContent>(effects),"Context opened before 2000 ms");
+   if(interruption==K::pointer_up){
+    effects=driver.send(Tick{},1);
+    check(driver.now==start+2000&&require_effect<ReadContent>(effects).path=="shared/gestures-v1/screen-context.yaml","Stationary hold did not open at 2000 ms");
+    check(!find_effect<MachineRequestEffect>(touch(K::pointer_up,1,25)),"Consumed release issued a machine request");
+   }else{
+    touch(interruption,interruption==K::pointer_down?2:1,34);
+    check(!find_effect<ReadContent>(driver.send(Tick{})),"Interrupted touch opened context");
+   }
+  }
+ });
+ test("screen context status and rejected shortcut preserve the origin",[&]{
+  Driver driver(root);
+  const std::string origin=R"({"schema_version":"0.1","id":"origin","extensions":{"smoothie:gestures":{"screen_shortcut":{"label":"Details","path":"details.yaml"}}},"initial_focus":"amount","root":{"id":"amount","kind":"number_input","value":5,"min":0,"max":20,"step":1}})";
+  driver.load(origin,"origin.yaml");
+  GestureAction action;action.kind=GestureAction::Kind::screen_context_menu;
+  auto read=require_effect<ReadContent>(driver.send(CoreGesture{action}));
+  auto effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/screen-context.yaml"))});
+  const auto& rows=find_node(require_effect<Render>(effects).frame,"screen_context_entries").list_items;
+  check(rows.size()==3&&rows[2].key=="shortcut"&&rows[2].text=="Details","Screen shortcut missing");
+  auto select=[&](const std::string& key){
+   InputEvent event;event.kind=InputEvent::Kind::select_item;event.node_id="screen_context_entries";event.item_key=key;event.timestamp=driver.now+1;
+   auto selected=driver.send(CoreInput{event});
+   if(auto pending=find_effect<ReadContent>(selected))return *pending;
+   return require_effect<ReadContent>(driver.input(InputEvent::Kind::activate));
+  };
+  read=select("shortcut");
+  check(read.path=="details.yaml"&&read.interface_id=="fixture-revision","Shortcut resolved outside the interface");
+  const auto unsafe=R"({"schema_version":"0.1","id":"unsafe","frame":"none","on_enter":[{"kind":"machine_request","intent":{"kind":"job_start"}}],"root":{"id":"root","kind":"container"}})";
+  effects=driver.send(ContentLoaded{read.key,read.path,encode(unsafe)});
+  check(find_effect<Diagnostic>(effects)&&!find_effect<MachineRequestEffect>(effects),"Unsafe shortcut issued a machine request");
+  check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("screen_context"),"Failed shortcut dismissed menu");
+  read=select("machine_status");
+  effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/machine-status.yaml"))});
+  check(find_node(require_effect<Render>(effects).frame,"machine_status_alarm").text==std::optional<std::string>("Alarm status unavailable"),"Missing machine snapshot misrepresented alarms");
+  check(!find_effect<MachineRequestEffect>(effects),"Status issued a machine request");
+  driver.input(InputEvent::Kind::back);
+  check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("origin")&&driver.runtime->get_snapshot().focus_id==std::optional<std::string>("amount"),"Status Back did not restore origin and focus");
+ });
  test("configured entry activation uses the validated gesture dispatcher",[&]{
   Driver driver(root);driver.load(other,"interface/start.yaml");driver.load(R"({"schema_version":"0.1","id":"favorites","initial_focus":"entries","session_defaults":{"entries":[{"key":"home","text":"Home","value":{"kind":"home"}}]},"root":{"id":"entries","kind":"list","layout":{"width":200,"height":100},"bindings":{"items":"session.entries"},"events":{"activate":[{"kind":"invoke_entry"}],"change":[{"kind":"invoke_entry"}]}}})","favorites.yaml");
   const auto effects=driver.input(InputEvent::Kind::activate);check(require_effect<ReadContent>(effects).path=="interface/start.yaml","Configured entry bypassed gesture dispatcher");

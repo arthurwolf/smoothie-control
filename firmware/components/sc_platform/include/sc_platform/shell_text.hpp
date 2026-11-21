@@ -45,7 +45,7 @@ public:
         if (cmd == "help" || cmd == "?") return a.words.empty() ? help() : command_help(a.words[0]);
         if (cmd == "man") return a.longs.count("help") ? command_help("man") : man(a);
         if (cmd == "apropos") { Args k = a; k.flags.insert('k'); return a.longs.count("help") ? command_help("apropos") : man(k); }
-        if (a.longs.count("help") || (a.flags.count('h') && t.size() == 1 && cmd != "ls" && cmd != "df")) {
+        if (a.longs.count("help") || (a.flags.count('h') && t.size() == 1 && cmd != "ls" && cmd != "df" && cmd != "free")) {
             if (find_doc(cmd)) return command_help(cmd);
         }
         if (cmd == "ls" || cmd == "dir") return ls(a);
@@ -507,7 +507,7 @@ private:
             {"cp", "cp [-r] SOURCE DEST", "copy files or folders (up to 1 MiB)"},
             {"cksum", "cksum FILE...", "print CRC32 and size"},
             {"put", "put PATH OFFSET BASE64", "upload data (machine form only; use the Files tab)"},
-            {"free", "free", "show internal RAM and PSRAM free"},
+            {"free", "free [-h]", "show internal RAM and PSRAM free (sizes are always human readable)"},
             {"uptime", "uptime", "show time since boot"},
             {"reboot", "reboot", "restart the board"},
             {"info", "info", "show board and firmware information"},

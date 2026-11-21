@@ -6,7 +6,7 @@ namespace smoothie_control {
 namespace {
 using namespace detail;
 const std::array<std::string,8> BUTTON_NAMES={"back","down","enter","left","next","previous","right","up"};
-const std::array<std::string,21> ACTION_NAMES={"none","home","history_back","previous_screen","favorites","context_menu","item_help","gesture_help","fine_coarse","reset_default","revert_edit","first","last","machine_controls","brightness","parent","open_screen","run_macro","increment","brightness_presets","reorder"};
+const std::array<std::string,22> ACTION_NAMES={"none","home","history_back","previous_screen","favorites","context_menu","item_help","gesture_help","fine_coarse","reset_default","revert_edit","first","last","machine_controls","brightness","parent","open_screen","run_macro","increment","brightness_presets","reorder","screen_context_menu"};
 // Only used on the small, validated preference trees constructed below. Never
 // interpolate paths or labels into executable bindings or YAML syntax.
 std::string preference_json(const JsonValue& value){
@@ -28,7 +28,7 @@ bool action(const JsonValue& value,GestureAction& result){
  const auto fields=object(value);if(!fields)return false;
  const auto kind=string(field(*fields,"kind"));const auto found=std::find(ACTION_NAMES.begin(),ACTION_NAMES.end(),kind);if(found==ACTION_NAMES.end())return false;
  result.kind=static_cast<GestureAction::Kind>(found-ACTION_NAMES.begin());
- using K=GestureAction::Kind;if(result.kind<K::parent)return fields->size()==1;
+ using K=GestureAction::Kind;if(result.kind<K::parent||result.kind==K::screen_context_menu)return fields->size()==1;
  if(result.kind==K::reorder){const auto operation=string(field(*fields,"operation"));using O=GestureAction::ReorderOperation;if(operation=="open")result.reorder_operation=O::open;else if(operation=="select")result.reorder_operation=O::select;else if(operation=="move_up")result.reorder_operation=O::move_up;else if(operation=="move_down")result.reorder_operation=O::move_down;else if(operation=="save")result.reorder_operation=O::save;else if(operation=="cancel")result.reorder_operation=O::cancel;else return false;if(result.reorder_operation==O::select){if(fields->size()!=3)return false;result.reorder_id=string(field(*fields,"id"));}else if(fields->size()!=2)return false;return validate_gesture_action(result);}
  if(fields->size()!=2)return false;
  if(result.kind==K::parent){const auto v=field(*fields,"levels");const auto n=v?std::get_if<double>(&v->data):nullptr;if(!n||!std::isfinite(*n)||std::floor(*n)!=*n||*n<1||*n>32)return false;result.levels=unsigned(*n);return true;}

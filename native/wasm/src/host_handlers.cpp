@@ -234,7 +234,7 @@ void register_host_handlers(HandlerTable& table) {
     // catalogue stays in enum order because the firmware's action chooser indexes it by enum value.
     table.add("gesture_action_catalogue", [](const JsonValue&) {
         static constexpr const char* kDisplayOrder[] = {"none", "home", "parent", "history_back", "previous_screen", "open_screen", "favorites",
-                                                        "context_menu", "item_help", "gesture_help", "fine_coarse", "increment", "reorder", "reset_default",
+                                                        "context_menu", "screen_context_menu", "item_help", "gesture_help", "fine_coarse", "increment", "reorder", "reset_default",
                                                         "revert_edit", "first", "last", "machine_controls", "brightness", "brightness_presets", "run_macro"};
         const auto rows = gesture_action_catalogue();
         Array ordered;

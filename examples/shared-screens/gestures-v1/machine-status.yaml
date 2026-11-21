@@ -1,0 +1,33 @@
+schema_version: "0.1"
+id: machine_status
+title: Machine status
+frame: none
+root:
+  id: machine_status_root
+  kind: container
+  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}}
+  children:
+    - id: machine_status_details
+      kind: container
+      layout: {direction: column, gap: 8, grow: 1, min_height: 0, overflow: scroll}
+      children:
+        - id: machine_status_connection
+          kind: text
+          text: Connection unknown
+          wrap: word
+          bindings: {text: 'concat("Connection: ", machine.connection_state ?? "Unknown")'}
+        - id: machine_status_job
+          kind: text
+          text: Job unavailable
+          wrap: word
+          bindings: {text: 'concat("Job: ", machine.job.path ?? machine.job.state ?? "Unavailable")'}
+        - id: machine_status_alarm
+          kind: text
+          text: Alarm status unavailable
+          wrap: word
+          bindings: {text: '(machine.connection_state ?? "") != "connected" ? "Alarm status unavailable" : (len(machine.alarms) ?? -1) == 0 ? "No active alarms" : (machine.alarms.0.message ?? machine.alarms.0.code ?? "Alarm status unavailable")'}
+    - id: machine_status_close
+      kind: button
+      text: Close
+      layout: {height: 44, shrink: 0}
+      events: {activate: [{kind: back}]}
