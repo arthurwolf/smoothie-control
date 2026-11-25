@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoothie-control.invalid/schema/screen-ai-generation.schema.json",
+  "$defs": {
+    "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "request": {
+      "type": "object",
+      "required": ["version", "request_id", "authoring_version", "scope", "parameters", "source", "instruction"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "const": 1 },
+        "request_id": { "$ref": "#/$defs/request_id" },
+        "authoring_version": { "const": "0.1" },
+        "scope": { "enum": ["all_versions", "current_version"] },
+        "parameters": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+          "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "source": { "type": "string", "minLength": 1 },
+        "instruction": { "type": "string", "minLength": 1, "maxLength": 32768 }
+      }
+    },
+    "response": {
+      "type": "object",
+      "required": ["version", "request_id"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "const": 1 },
+        "request_id": { "$ref": "#/$defs/request_id" },
+        "yaml": { "type": "string", "minLength": 1 },
+        "error": {
+          "type": "object",
+          "required": ["code"],
+          "additionalProperties": false,
+          "properties": {
+            "code": { "enum": ["capacity", "unavailable", "invalid_request", "refused", "unauthorized"] }
+          }
+        }
+      },
+      "oneOf": [{ "required": ["yaml"] }, { "required": ["error"] }]
+    }
+  },
+  "oneOf": [{ "$ref": "#/$defs/request" }, { "$ref": "#/$defs/response" }]
+}

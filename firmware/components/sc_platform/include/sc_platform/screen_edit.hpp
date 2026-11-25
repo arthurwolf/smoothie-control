@@ -16,6 +16,24 @@ struct EditOutcome {
     std::optional<Status> compile; // nullopt until the compiler runs on the device (plan Phase 4/6)
 };
 
+struct ScreenOverrideRead {
+    std::optional<Bytes> source;
+    bool stale = false;
+    std::optional<Bytes> stale_record;
+};
+
+struct CapturedScreenEdit {
+    Bytes base;
+    ScreenOverrideRead effective_override;
+    std::map<std::string,std::string> arguments;
+};
+
+struct ScreenEditPreview {
+    Bytes pack;
+    std::vector<std::pair<ContentPath, Bytes>> dependencies;
+    Bytes baseline_pack;
+};
+
 class ContentEditService {
 public:
     // Compiles a just-written source; empty until the device compiler exists.
@@ -29,6 +47,35 @@ public:
     // written back and the compile failure is returned.
     Result<EditOutcome> replace_source(const ContentPath& path, Bytes yaml, ChangeOrigin origin, bool restore_on_failure,
                                        Operation& operation);
+    /** Publish already-admitted base source. The caller supplies a fresh opaque edit ID. */
+    Status publish_base(const ContentPath& path, const Bytes& previous, const Bytes& candidate,
+                        std::string_view edit_id, std::vector<ContentWriteExpectation> dependencies, Operation& operation);
+    /** Restore the previous revision using the durable record for this edit. */
+    Status undo_base(const ContentPath& path, std::string_view edit_id, Operation& operation);
+    /** Resolve local source and check it against the revision of the originating screen. */
+    Result<CapturedScreenEdit> capture(const ContentPath& path, const OpenScreenAiEditor& origin);
+    /** Admit and compile a candidate with local dependency snapshots and no writes. */
+    Result<ScreenEditPreview> preview(const ContentPath& path, const Bytes& original, const Bytes& candidate,
+                                      const Viewport& viewport, const Operation& operation, bool include_baseline = false);
+    /** Resolve an override against the base bytes captured by the screen loader. */
+    Result<ScreenOverrideRead> read_override(const ContentPath& path, const Bytes& base,
+                                             const std::map<std::string,std::string>& arguments,
+                                             bool capture_stale_record = false);
+    /** Publish admitted source for a tuple that has no stored override yet. */
+    Status create_override(const ContentPath& path, const Bytes& base, const Bytes& candidate,
+                           const std::map<std::string,std::string>& arguments,
+                           std::vector<ContentWriteExpectation> dependencies, Operation& operation);
+    /** Swap a current override using the exact source captured at review. Also used for undo. */
+    Status replace_override(const ContentPath& path, const Bytes& base, const Bytes& previous,
+                            const Bytes& candidate, const std::map<std::string,std::string>& arguments,
+                            std::vector<ContentWriteExpectation> dependencies, Operation& operation);
+    /** Replace a captured stale record, or restore that exact record during Undo. */
+    Status swap_stale_override(const ContentPath& path, const Bytes& base, const Bytes& stale_record, const Bytes& candidate,
+        const std::map<std::string,std::string>& arguments, bool undo,
+        std::vector<ContentWriteExpectation> dependencies, Operation& operation);
+    /** Undo a first override only when the published source and its base still match. */
+    Status undo_created_override(const ContentPath& path, const Bytes& base, const Bytes& published,
+                                 const std::map<std::string,std::string>& arguments, Operation& operation);
 
     static std::string backup_relative(const std::string& relative) { return relative + ".bak"; }
 
@@ -38,6 +85,9 @@ private:
     const ComponentRegistry* registry_;
     CompileHook compile_;
     Status check_target(const ContentPath& path) const;
+    Result<ContentPath> base_undo_path(const ContentPath& path, std::string_view edit_id) const;
+    Result<std::pair<ContentPath,Bytes>> prepare_override(const ContentPath& path, const Bytes& base,
+        const Bytes& candidate, const std::map<std::string,std::string>& arguments) const;
     Result<EditOutcome> write(const ContentPath& path, const Bytes& previous, Bytes next, ChangeOrigin origin,
                               bool restore_on_failure, Operation& operation);
 };

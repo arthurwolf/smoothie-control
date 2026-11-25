@@ -24,13 +24,13 @@ async function legacy_database(): Promise<string> {
  return name;
 }
 
-it('should open a version 1 database with revision rows as version 2 with an empty content file map', async () => {
+it('should open a version 1 database with revision rows with an empty content file map and undo store', async () => {
  const name = await legacy_database();
  const database = new BrowserDatabase(name, () => undefined);
  await database.open();
- expect(database.verno).toBe(2);
+ expect(database.verno).toBe(3);
  expect(await database.content_files.count()).toBe(0);
- expect(database.tables.map(table => table.name).sort()).toEqual(['content_files', 'diagnostics', 'settings']);
+ expect(database.tables.map(table => table.name).sort()).toEqual(['content_files', 'diagnostics', 'screen_edit_undo', 'screen_overrides', 'settings']);
  // Unrelated preferences survive the migration.
  expect((await database.settings.get('appearance.v1'))?.value).toBe('{"theme":"light"}');
  database.close();
@@ -44,4 +44,24 @@ it('should store content files by interface and path after migration', async () 
  expect((await database.content_files.get(['sd:cnc', 'home.yaml']))?.bytes).toEqual(new Uint8Array([7]));
  expect(await database.content_files.where('interface_id').equals('sd:cnc').count()).toBe(1);
  database.close();
+});
+
+it('preserves version 2 content while adding an empty undo store', async () => {
+ Dexie.dependencies.indexedDB = indexedDB;
+ Dexie.dependencies.IDBKeyRange = IDBKeyRange;
+ const name = `migration-${crypto.randomUUID()}`;
+ names.push(name);
+ const previous = new Dexie(name);
+ previous.version(2).stores({ content_files: '[interface_id+path],interface_id', settings: 'key', diagnostics: '++id,now_ms' });
+ const key = ['sd:cnc', 'home.yaml'];
+ const bytes = new Uint8Array([9]);
+ await previous.table('content_files').put({ interface_id: key[0], path: key[1], bytes, updated_at: 1 });
+ previous.close();
+ const database = new BrowserDatabase(name, () => undefined);
+ try {
+  expect((await database.content_files.get(['sd:cnc', 'home.yaml']))?.bytes).toEqual(bytes);
+  expect(await database.screen_edit_undo.count()).toBe(0);
+ } finally {
+  database.close();
+ }
 });
