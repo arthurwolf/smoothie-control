@@ -12,10 +12,12 @@ class SerialTransport {
     int fd_ = -1;
     RequestKey key_{};
     std::string device_;
+    std::optional<std::string> expected_usb_serial_;
     void emit(std::variant<TransportOpened, TransportData, TransportWriteCompleted, TransportClosed, TransportError> event);
     void drop(const char* code, const char* message, bool report_error);
 public:
-    SerialTransport(MachineSink sink, TransportLimits limits) : sink_(std::move(sink)), limits_(limits) {}
+    SerialTransport(MachineSink sink, TransportLimits limits, std::optional<std::string> expected_usb_serial = {})
+        : sink_(std::move(sink)), limits_(limits), expected_usb_serial_(std::move(expected_usb_serial)) {}
     ~SerialTransport() { close_now(); }
     SerialTransport(const SerialTransport&) = delete;
     SerialTransport& operator=(const SerialTransport&) = delete;

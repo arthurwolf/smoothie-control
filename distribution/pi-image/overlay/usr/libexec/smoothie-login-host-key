@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+umask 077
+key=/data/login/ssh_host_ed25519_key
+test -s "$key" || /usr/bin/ssh-keygen -q -t ed25519 -N '' -f "$key"

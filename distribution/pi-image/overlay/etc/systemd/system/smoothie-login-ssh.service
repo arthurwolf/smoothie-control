@@ -1,0 +1,14 @@
+[Unit]
+Description=SSH password login for the Smoothie Control account
+Requires=data.mount
+After=data.mount network.target
+
+[Service]
+Type=exec
+RuntimeDirectory=sshd
+ExecCondition=/usr/libexec/smoothie-pi-network --login-enabled
+ExecStartPre=/usr/libexec/smoothie-login-host-key
+ExecStart=/usr/sbin/sshd -D -e -f /etc/smoothie-control/sshd_config
+
+[Install]
+WantedBy=multi-user.target

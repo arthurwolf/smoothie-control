@@ -7,9 +7,10 @@ Conflicts=smoothie-control.service
 User=smoothie
 Group=smoothie
 SupplementaryGroups=video render input
-PAMName=login
-TTYPath=/dev/tty7
-StandardInput=tty
+RuntimeDirectory=smoothie-desktop
+RuntimeDirectoryMode=0700
+Environment=XDG_RUNTIME_DIR=/run/smoothie-desktop
+Environment=LIBSEAT_BACKEND=builtin
 ExecCondition=/usr/libexec/smoothie-boot-gate desktop
 ExecStart=/usr/bin/labwc
 Restart=no

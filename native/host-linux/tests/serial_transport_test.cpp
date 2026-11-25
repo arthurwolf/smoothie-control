@@ -5,6 +5,7 @@
 #include <cstring>
 #include <fcntl.h>
 #include <string>
+#include <sys/file.h>
 #include <unistd.h>
 #include <vector>
 using namespace smoothie_control;
@@ -56,6 +57,18 @@ static void second_open_is_refused_while_first_holds_the_port() {
     CHECK(b.last<TransportError>()->delivery_state == DeliveryState::not_sent);
     first.close_now(); second.open(open_request(pty.slave)); CHECK(second.is_open()); // released: the next owner succeeds
 }
+static void busy_cooperative_lock_leaves_tty_reopenable() {
+    Pty pty; Recorder rec;
+    SerialTransport transport([&](MachineEvent e) { return rec.sink(std::move(e)); }, TransportLimits{});
+    const int owner = ::open(pty.slave.c_str(), O_RDWR | O_NOCTTY);
+    CHECK(owner >= 0 && flock(owner, LOCK_EX | LOCK_NB) == 0);
+    transport.open(open_request(pty.slave));
+    const auto* error = rec.last<TransportError>();
+    CHECK(!transport.is_open() && error && error->error.code == "transport_busy");
+    ::close(owner);
+    transport.open(open_request(pty.slave));
+    CHECK(transport.is_open());
+}
 static void missing_device_reports_unavailable_then_reconnects_when_it_appears() {
     Recorder rec; SerialTransport t([&](MachineEvent e) { return rec.sink(std::move(e)); }, TransportLimits{});
     const std::string link = std::string("/tmp/sc-missing-") + std::to_string(getpid()); unlink(link.c_str());
@@ -87,9 +100,22 @@ static void oversize_write_is_refused_before_any_byte_leaves() {
     CHECK(rec.last<TransportError>() && rec.last<TransportError>()->error.code == "resource_limit");
     usleep(10000); CHECK(pty.read_all().empty());
 }
+static void missing_usb_identity_prevents_connection() {
+    Pty pty;
+    Recorder rec;
+    SerialTransport transport([&](MachineEvent event) { return rec.sink(std::move(event)); },
+                              TransportLimits{}, std::string("expected-board"));
+    transport.open(open_request(pty.slave));
+    CHECK(!transport.is_open() && !rec.last<TransportOpened>());
+    const auto* error = rec.last<TransportError>();
+    CHECK(error && error->error.code == "controller_identity_mismatch");
+    CHECK(error->delivery_state == DeliveryState::not_sent && pty.read_all().empty());
+}
 int main() {
     open_write_read_through_by_id_symlink(); second_open_is_refused_while_first_holds_the_port();
+    busy_cooperative_lock_leaves_tty_reopenable();
     missing_device_reports_unavailable_then_reconnects_when_it_appears(); device_removal_is_reported_as_error_then_closed();
     write_without_open_port_and_bad_baud_are_rejected_without_sending(); oversize_write_is_refused_before_any_byte_leaves();
+    missing_usb_identity_prevents_connection();
     std::printf("Linux serial transport: %d checks passed\n", checks);
 }

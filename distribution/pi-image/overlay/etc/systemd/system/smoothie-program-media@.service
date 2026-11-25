@@ -1,0 +1,11 @@
+[Unit]
+Description=Read-only Smoothie Control program media on %I
+BindsTo=dev-%i.device
+After=dev-%i.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /usr/libexec/smoothie-program-media %I
+ExecStop=/usr/bin/umount --lazy /run/smoothie-media/%I
+ExecStopPost=-/usr/bin/rmdir /run/smoothie-media/%I

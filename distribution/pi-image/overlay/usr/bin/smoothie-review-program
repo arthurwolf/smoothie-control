@@ -1,0 +1,143 @@
+#!/usr/bin/python3
+"""Review explicit units and absolute linear endpoints in a local G-code file."""
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import re
+import stat
+
+WORD = re.compile(r"([A-Z])(-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))", re.ASCII)
+LINEAR_COMMANDS = {("G", "0"), ("G", "00"), ("G", "1"), ("G", "01")}
+LINE_LIMIT = 8192
+
+
+def review(program):
+    units_seen = set()
+    bounds = {}
+    digest = hashlib.sha256()
+    byte_count = 0
+    scale = None
+    absolute = False
+    linear_mode_seen = False
+    unsupported_line = None
+    line_number = 0
+    while raw := program.readline(LINE_LIMIT + 1):
+        line_number += 1
+        digest.update(raw)
+        byte_count += len(raw)
+        if len(raw) > LINE_LIMIT:
+            unsupported_line = line_number
+            break
+        source_line = raw.decode("utf-8")
+        line = source_line.partition(";")[0].strip(" \r\n\t")
+        line = re.sub(r"\([^()]*\)", " ", line).strip(" \t")
+        if not line:
+            continue
+        # Commands in this subset use ASCII code words. A UTF-8 comment is fine.
+        if not line.isascii():
+            unsupported_line = line_number
+            break
+        line = line.upper()
+        if line in {"G20", "G21"}:
+            scale = 25.4 if line == "G20" else 1.0
+            units_seen.add("inch" if line == "G20" else "mm")
+            continue
+        if line == "G90":
+            absolute = True
+            continue
+
+        words = WORD.findall(line)
+        compact = line.replace(" ", "").replace("\t", "")
+        if (not words or "".join(letter + value for letter, value in words) != compact
+                or not absolute or scale is None):
+            unsupported_line = line_number
+            break
+        if words[0] in LINEAR_COMMANDS:
+            linear_mode_seen = True
+            words = words[1:]
+        # V1 recognizes a leading uppercase axis as modal motion. A leading
+        # F is treated differently by V1 and V2, so it is outside this subset.
+        elif not linear_mode_seen or source_line[:1] not in {"X", "Y", "Z"}:
+            unsupported_line = line_number
+            break
+        coordinates = dict(words)
+        if (len(coordinates) != len(words)
+                or not coordinates.keys() <= set("XYZF")
+                or not coordinates.keys() & set("XYZ")):
+            unsupported_line = line_number
+            break
+        endpoints = {axis: float(value) * scale for axis, value in coordinates.items()}
+        if not all(math.isfinite(value) for value in endpoints.values()):
+            unsupported_line = line_number
+            break
+        for axis, value in endpoints.items():
+            if axis != "F":
+                previous = bounds.get(axis, [value, value])
+                bounds[axis] = [min(previous[0], value), max(previous[1], value)]
+
+    if unsupported_line is not None:
+        while chunk := program.read(65536):
+            digest.update(chunk)
+            byte_count += len(chunk)
+    program_sha256 = digest.hexdigest()
+
+    return {
+        "program_sha256": program_sha256,
+        "program_bytes": byte_count,
+        "declared_units_before_unsupported_line": sorted(units_seen),
+        "first_unsupported_line": unsupported_line,
+        "programmed_endpoint_bounds_mm": bounds if unsupported_line is None and bounds else None,
+        "reviewed_sha256": program_sha256 if unsupported_line is None else None,
+        "reviewed_bytes": byte_count if unsupported_line is None else None,
+        "bounds_scope": "explicit absolute linear endpoints only",
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--expect-sha256", help="Require the digest reported by the importer")
+    parser.add_argument("--library", help="Open a single filename inside this program library")
+    parser.add_argument("source")
+    args = parser.parse_args()
+    try:
+        expected = args.expect_sha256
+        if expected is not None and not re.fullmatch(r"[0-9a-fA-F]{64}", expected):
+            raise ValueError("Expected SHA-256 must contain exactly 64 hexadecimal digits")
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+        if args.library is None:
+            fd = os.open(args.source, flags)
+        else:
+            if not args.source or args.source.startswith(".") or "/" in args.source:
+                raise ValueError("Expected a single library filename")
+            library_fd = os.open(args.library, flags | os.O_DIRECTORY)
+            try:
+                fd = os.open(args.source, flags, dir_fd=library_fd)
+            finally:
+                os.close(library_fd)
+        with os.fdopen(fd, "rb") as program:
+            before = os.fstat(fd)
+            if not stat.S_ISREG(before.st_mode) or before.st_size == 0:
+                raise ValueError("Program must be a nonempty regular file")
+            result = review(program)
+            after = os.fstat(fd)
+            if (before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (
+                after.st_size, after.st_mtime_ns, after.st_ctime_ns
+            ) or result["program_bytes"] != before.st_size:
+                raise ValueError("Program changed during review")
+            if expected is not None:
+                if result["reviewed_sha256"] is None:
+                    raise ValueError(f"Cannot verify a partial review at line {result['first_unsupported_line']}")
+                if result["reviewed_sha256"] != expected.lower():
+                    raise ValueError("Program digest does not match the expected SHA-256")
+    except (OSError, ValueError) as error:
+        print(json.dumps({"type": "error", "message": str(error)}))
+        return 1
+    print(json.dumps({"type": "result", **result}, allow_nan=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

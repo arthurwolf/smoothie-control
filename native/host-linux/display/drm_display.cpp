@@ -71,6 +71,10 @@ bool DrmDisplay::open(const std::string& device) {
 void DrmDisplay::present(const std::uint16_t* frame, std::uint32_t x, std::uint32_t y, std::uint32_t w, std::uint32_t h) {
     if (!map_ || x >= width_ || y >= height_) return;
     blit_rect(frame, width_, map_, pitch_, x, y, std::min(w, width_ - x), std::min(h, height_ - y));
+    // Drivers that copy the buffer to the screen on request (virtio-gpu under QEMU, USB and SPI panels) need this; others return ENOSYS.
+    drm_clip_rect clip{std::uint16_t(x), std::uint16_t(y), std::uint16_t(std::min<std::uint32_t>(x + w, width_)), std::uint16_t(std::min<std::uint32_t>(y + h, height_))};
+    drm_mode_fb_dirty_cmd dirty{}; dirty.fb_id = fb_; dirty.num_clips = 1; dirty.clips_ptr = reinterpret_cast<std::uintptr_t>(&clip);
+    ioctl(fd_, DRM_IOCTL_MODE_DIRTYFB, &dirty);
 }
 void DrmDisplay::close() {
     if (map_) { munmap(map_, size_); map_ = nullptr; }

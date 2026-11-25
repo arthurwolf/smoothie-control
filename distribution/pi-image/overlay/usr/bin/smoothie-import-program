@@ -1,0 +1,225 @@
+#!/usr/bin/python3
+"""Stage an externally prepared G-code file on the Raspberry Pi."""
+import argparse
+import codecs
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+
+PROGRAMS = Path("/data/programs")
+MEDIA_ROOT = Path("/run/smoothie-media")
+MEDIA_SCAN_LIMIT = 4096
+MEDIA_ENTRY_LIMIT = 64
+EXTENSIONS = {".gcode", ".gco", ".nc", ".tap"}
+CHUNK_BYTES = 1024 * 1024
+RESERVE_BYTES = 16 * CHUNK_BYTES
+
+
+def selection_fingerprint(descriptor, metadata):
+    with open(f"/proc/self/fdinfo/{descriptor}", encoding="ascii") as info:
+        mount_id = next((line.split()[1] for line in info if line.startswith("mnt_id:")), None)
+    if mount_id is None:
+        raise ValueError("Mount identity is unavailable")
+    identity = (mount_id, metadata.st_dev, metadata.st_ino, metadata.st_size,
+                metadata.st_mtime_ns, metadata.st_ctime_ns)
+    return hashlib.sha256(":".join(map(str, identity)).encode("ascii")).hexdigest()
+
+
+def import_program(source, library, expected_sha256=None, *, source_identity_path=None, expected_selection=None):
+    if expected_sha256 is not None and not re.fullmatch(r"[0-9a-fA-F]{64}", expected_sha256):
+        raise ValueError("Expected SHA-256 must contain exactly 64 hexadecimal digits")
+    target = library / source.name
+    if source.suffix.lower() not in EXTENSIONS:
+        raise ValueError("Expected a .gcode, .gco, .nc, or .tap file")
+    if source.name.startswith(".") or any(ord(char) < 32 or ord(char) == 127 for char in source.name):
+        raise ValueError("Program filename contains hidden or control characters")
+    try:
+        source.name.encode("utf-8")
+    except UnicodeEncodeError as error:
+        raise ValueError("Program filename must use UTF-8") from error
+
+    descriptor = os.open(source, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(descriptor, "rb") as incoming:
+        before = os.fstat(incoming.fileno())
+        if not stat.S_ISREG(before.st_mode) or not before.st_size:
+            raise ValueError("Program must be a nonempty regular file")
+        if expected_selection is not None and selection_fingerprint(incoming.fileno(), before) != expected_selection:
+            raise ValueError("The selected program changed. Refresh Mounted media and select it again.")
+        directory = os.open(library, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC | os.O_NOFOLLOW)
+        try:
+            try:
+                fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as error:
+                raise ValueError("Another program import is in progress") from error
+            capacity = os.fstatvfs(directory)
+            if before.st_size > capacity.f_bavail * capacity.f_frsize - RESERVE_BYTES:
+                raise ValueError("Insufficient space in the program library")
+
+            digest = hashlib.sha256()
+            decoder = codecs.getincrementaldecoder("utf-8")()
+            staging = os.open(".", os.O_WRONLY | os.O_TMPFILE | os.O_CLOEXEC, 0o600, dir_fd=directory)
+            with os.fdopen(staging, "wb") as outgoing:
+                remaining = before.st_size
+                while remaining:
+                    chunk = incoming.read(min(remaining, CHUNK_BYTES))
+                    if not chunk:
+                        raise ValueError("Program changed during import")
+                    if b"\0" in chunk:
+                        raise ValueError("Program contains binary data")
+                    try:
+                        decoder.decode(chunk, final=len(chunk) == remaining)
+                    except UnicodeDecodeError as error:
+                        raise ValueError("Program must contain UTF-8 text") from error
+                    outgoing.write(chunk)
+                    digest.update(chunk)
+                    remaining -= len(chunk)
+                actual_sha256 = digest.hexdigest()
+                if expected_sha256 is not None and actual_sha256 != expected_sha256.lower():
+                    raise ValueError("Program SHA-256 does not match the expected digest")
+                outgoing.flush()
+                os.fsync(outgoing.fileno())
+                try:
+                    current = (source_identity_path or source).stat(follow_symlinks=False)
+                except FileNotFoundError as error:
+                    raise ValueError("Program source was removed during import") from error
+                if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (
+                    current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns, current.st_ctime_ns
+                ):
+                    raise ValueError("Program changed during import")
+                # Link the unnamed inode only after its data is durable. Existing names
+                # are refused, and a process exit before linking reclaims the inode.
+                os.link(f"/proc/self/fd/{outgoing.fileno()}", source.name,
+                        dst_dir_fd=directory, follow_symlinks=True)
+            try:
+                os.fsync(directory)
+            except OSError as error:
+                raise ValueError(
+                    f"Program copied to {target}, but its directory entry could not be "
+                    f"confirmed durable: {error}. Check the library before retrying."
+                ) from error
+        finally:
+            os.close(directory)
+    return target, before.st_size, actual_sha256
+
+
+
+def mounted_programs(root):
+    entries = []
+    inspected = 0
+    pending = [root]
+    truncated = False
+    while pending and not truncated:
+        directory = pending.pop()
+        try:
+            with os.scandir(directory) as children:
+                for entry in children:
+                    inspected += 1
+                    if inspected > MEDIA_SCAN_LIMIT:
+                        truncated = True
+                        break
+                    try:
+                        if entry.name.startswith(".") or not entry.name.isprintable():
+                            continue
+                        if entry.is_dir(follow_symlinks=False):
+                            if directory != root or os.path.ismount(entry.path):
+                                pending.append(Path(entry.path))
+                            continue
+                        if directory == root or Path(entry.name).suffix.lower() not in EXTENSIONS:
+                            continue
+                        relative = Path(entry.path).relative_to(root).as_posix()
+                        if len(relative.encode("utf-8")) > 384:
+                            continue
+                        if not entry.is_file(follow_symlinks=False):
+                            continue
+                        descriptor = os.open(entry.path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+                        try:
+                            metadata = os.fstat(descriptor)
+                            if not stat.S_ISREG(metadata.st_mode) or metadata.st_size == 0:
+                                continue
+                            fingerprint = selection_fingerprint(descriptor, metadata)
+                        finally:
+                            os.close(descriptor)
+                        if len(entries) == MEDIA_ENTRY_LIMIT:
+                            truncated = True
+                            break
+                        entries.append({"key": f"{fingerprint}:{relative}", "text": relative, "bytes": metadata.st_size})
+                    except (OSError, ValueError):
+                        continue
+        except OSError:
+            # Mounts can disappear between discovery and enumeration.
+            continue
+    entries.sort(key=lambda item: item["text"])
+    return {"type": "result", "entries": entries, "truncated": truncated}
+
+
+
+def import_mounted(selection, root, library, expected_sha256=None, *, expected_selection=None):
+    parts = selection.split("/")
+    if (len(parts) < 2 or len(selection.encode("utf-8")) > 384 or
+            any(not part or part.startswith(".") or not part.isprintable() for part in parts)):
+        raise ValueError("Invalid mounted program path")
+    mounted_volume = root / parts[0]
+    if not os.path.ismount(mounted_volume):
+        raise ValueError("The selected volume is no longer mounted")
+
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    directory = os.open(root, flags)
+    try:
+        root_device = os.fstat(directory).st_dev
+        for depth, part in enumerate(parts[:-1]):
+            child = os.open(part, flags, dir_fd=directory)
+            os.close(directory)
+            directory = child
+            if depth == 0 and os.fstat(directory).st_dev == root_device:
+                # An unmount can expose the underlying directory after ismount().
+                raise ValueError("The selected volume is no longer mounted")
+        pinned = Path(f"/proc/self/fd/{directory}") / parts[-1]
+        return import_program(pinned, library, expected_sha256, source_identity_path=root / selection,
+                              expected_selection=expected_selection)
+    finally:
+        os.close(directory)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, nargs="?")
+    parser.add_argument("--list-mounted", action="store_true",
+                        help="List programs on mounted volumes under /run/smoothie-media")
+    parser.add_argument("--import-mounted", metavar="PATH",
+                        help="Import a program listed by --list-mounted")
+    parser.add_argument("--import-mounted-selection", metavar="KEY",
+                        help="Import a mounted program only if it still matches the scan result")
+    parser.add_argument("--expect-sha256", help="Check an independently computed SHA-256 before publishing the file")
+    args = parser.parse_args()
+    sources = (args.source, args.import_mounted, args.import_mounted_selection)
+    if args.list_mounted:
+        if any(item is not None for item in sources) or args.expect_sha256 is not None:
+            parser.error("--list-mounted does not take a source or digest")
+        print(json.dumps(mounted_programs(MEDIA_ROOT), ensure_ascii=False))
+        return 0
+    if sum(item is not None for item in sources) != 1:
+        parser.error("provide exactly one program source")
+    try:
+        if args.source is not None:
+            path, size, digest = import_program(args.source, PROGRAMS, args.expect_sha256)
+        elif args.import_mounted_selection is not None:
+            fingerprint, separator, selection = args.import_mounted_selection.partition(":")
+            if not separator or not re.fullmatch(r"[0-9a-f]{64}", fingerprint):
+                raise ValueError("Invalid mounted program selection. Refresh Mounted media.")
+            path, size, digest = import_mounted(selection, MEDIA_ROOT, PROGRAMS, args.expect_sha256,
+                                                expected_selection=fingerprint)
+        else:
+            path, size, digest = import_mounted(args.import_mounted, MEDIA_ROOT, PROGRAMS, args.expect_sha256)
+    except (OSError, ValueError) as error:
+        print(json.dumps({"type": "error", "message": str(error)}))
+        return 1
+    print(json.dumps({"type": "result", "path": str(path), "bytes": size, "sha256": digest}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

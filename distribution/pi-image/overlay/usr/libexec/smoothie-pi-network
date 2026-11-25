@@ -1,0 +1,289 @@
+#!/usr/bin/python3 -I
+"""Bounded, stdin-only NetworkManager operations for the Pi settings host."""
+import json
+import fcntl
+import os
+import subprocess
+import sys
+import tempfile
+import uuid
+from pathlib import Path
+
+PROFILES = Path("/data/network-connections")
+LOGIN_SHADOW = Path("/data/login/shadow")
+PROFILE_NAMESPACE = uuid.UUID("f9c17e38-8f78-42a0-a438-f36af5442a3f")
+
+
+class NetworkError(Exception):
+    pass
+
+
+def nmcli(*arguments, wait=6):
+    result = subprocess.run(
+        ["/usr/bin/nmcli", "--wait", str(wait), *arguments],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8",
+        errors="replace", timeout=wait + 2, env={"LC_ALL": "C.UTF-8"}, check=False,
+    )
+    if result.returncode != 0:
+        raise NetworkError("NetworkManager could not complete the operation")
+    return result.stdout.strip("\n")
+
+
+def rows(*arguments):
+    """Decode nmcli's terse colon-delimited output with backslash escaping."""
+    for line in nmcli("--terse", "--escape", "yes", *arguments).splitlines():
+        fields = [""]
+        escaped = False
+        for char in line:
+            if escaped:
+                fields[-1] += char
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == ":":
+                fields.append("")
+            else:
+                fields[-1] += char
+        yield fields
+
+
+def device(kind):
+    candidates = [name for name, device_type in rows("-f", "DEVICE,TYPE", "device", "status")
+                  if device_type == kind]
+    preferred = {"wifi": "wlan0", "ethernet": "eth0"}[kind]
+    if preferred in candidates:
+        return preferred
+    if len(candidates) == 1:
+        return candidates[0]
+    raise NetworkError(f"No unique {kind} interface is available")
+
+
+def scan(wifi):
+    networks = {}
+    for ssid, signal, security in rows("-f", "SSID,SIGNAL,SECURITY", "device", "wifi",
+                                       "list", "ifname", wifi, "--rescan", "yes"):
+        if not ssid or not signal.isdecimal():
+            continue
+        strength = int(signal)
+        if ssid not in networks or strength > networks[ssid][0]:
+            networks[ssid] = (strength, security)
+    strongest = sorted(networks.items(), key=lambda item: -item[1][0])[:16]
+    return {str(index): {"ssid": name, "secure": security not in ("", "--"),
+                         "rssi": round(strength / 2 - 100)}
+            for index, (name, (strength, security)) in enumerate(strongest)}
+
+
+def profile_id(name):
+    return str(uuid.uuid5(PROFILE_NAMESPACE, name))
+
+
+def keyfile_string(value):
+    return (value.replace("\\", "\\\\").replace(" ", "\\s")
+            .replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t"))
+
+
+def write_profile(path, content):
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".smoothie-", delete=False) as output:
+        temporary = Path(output.name)
+        try:
+            output.write(content)
+            output.flush()
+            os.fsync(output.fileno())
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def login_record():
+    records = LOGIN_SHADOW.read_text().splitlines()
+    matches = [(index, line.split(":")) for index, line in enumerate(records)
+               if line.startswith("smoothie:")]
+    if len(matches) != 1 or len(matches[0][1]) != 9:
+        raise NetworkError("The Smoothie login record is unavailable")
+    index, fields = matches[0]
+    return records, index, fields
+
+
+def login_enabled():
+    return login_record()[2][1].startswith("$6$")
+
+
+def configure_login(password):
+    records, index, fields = login_record()
+    if password is None:
+        fields[1] = "!"
+    else:
+        if (not isinstance(password, str) or len(password) < 8 or
+                len(password.encode()) > 63 or any(char in password for char in "\0\r\n")):
+            raise NetworkError("Use a password of at least eight characters and at most 63 bytes")
+        hashed = subprocess.run(
+            ["/usr/bin/openssl", "passwd", "-6", "-stdin"], input=password.encode() + b"\n",
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=5, check=False,
+        )
+        if hashed.returncode != 0 or not hashed.stdout.startswith(b"$6$"):
+            raise NetworkError("Could not hash the login password")
+        fields[1] = hashed.stdout.decode("ascii").strip()
+    records[index] = ":".join(fields)
+    write_profile(LOGIN_SHADOW, ("\n".join(records) + "\n").encode())
+    service_action = "stop" if password is None else "start"
+    service = subprocess.run(
+        ["/usr/bin/systemctl", "--no-block", service_action, "smoothie-login-ssh.service"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5, check=False,
+    )
+    result = {"enabled": password is not None}
+    if service.returncode:
+        result["error"] = "Console login updated. Could not update the SSH service"
+    return result
+
+
+def carrier(interface):
+    try:
+        return (Path("/sys/class/net") / interface / "carrier").read_text().strip() == "1"
+    except OSError:
+        return False
+
+
+def activate(interface, identity, content, *, wait_for_carrier=False):
+    path = PROFILES / f"{identity}.nmconnection"
+    previous = path.read_bytes() if path.exists() else None
+    active = nmcli("-g", "GENERAL.CON-UUID", "device", "show", interface)
+    write_profile(path, content.encode())
+    try:
+        nmcli("connection", "load", str(path))
+        if not wait_for_carrier or carrier(interface):
+            nmcli("connection", "up", "uuid", identity, "ifname", interface, wait=25)
+    except (NetworkError, OSError, subprocess.TimeoutExpired):
+        if previous is None:
+            path.unlink(missing_ok=True)
+        else:
+            write_profile(path, previous)
+        nmcli("connection", "reload")
+        if active and active != "--":
+            try:
+                nmcli("connection", "up", "uuid", active, "ifname", interface, wait=15)
+            except (NetworkError, subprocess.TimeoutExpired):
+                raise NetworkError("Network activation and recovery both failed") from None
+        raise
+
+
+def connect(wifi, request):
+    ssid, password = request.get("ssid"), request.get("password")
+    if (not isinstance(ssid, str) or not 1 <= len(ssid.encode()) <= 32 or "\0" in ssid or
+            not isinstance(password, str) or "\0" in password or len(password.encode()) > 63):
+        raise NetworkError("Invalid Wi-Fi network name or password")
+    if password and len(password.encode()) < 8:
+        raise NetworkError("A Wi-Fi password must be at least eight characters")
+    identity = profile_id(f"wifi:{ssid}")
+    content = (f"[connection]\nid=Smoothie Wi-Fi {keyfile_string(ssid)}\nuuid={identity}\n"
+               "type=wifi\nautoconnect=true\n\n[wifi]\nmode=infrastructure\n"
+               "ssid=" + "".join(f"{byte};" for byte in ssid.encode()) + "\n")
+    if password:
+        content += f"\n[wifi-security]\nkey-mgmt=wpa-psk\npsk={keyfile_string(password)}\n"
+    content += "\n[ipv4]\nmethod=auto\n\n[ipv6]\nmethod=auto\n"
+    activate(wifi, identity, content)
+
+
+def configure_ethernet(interface, mode):
+    if mode not in ("client", "router"):
+        raise NetworkError("Invalid Ethernet mode")
+    identity = profile_id("ethernet")
+    ipv4, ipv6 = ("auto", "auto") if mode == "client" else ("shared", "disabled")
+    content = (f"[connection]\nid=Smoothie Ethernet\nuuid={identity}\ntype=ethernet\n"
+               f"interface-name={keyfile_string(interface)}\nautoconnect=true\nautoconnect-priority=100\n"
+               f"\n[ethernet]\n\n[ipv4]\nmethod={ipv4}\n\n[ipv6]\nmethod={ipv6}\n")
+    activate(interface, identity, content, wait_for_carrier=True)
+
+
+def link_status(kind):
+    try:
+        interface = device(kind)
+    except NetworkError:
+        return {"state": "unavailable"}
+    fields = dict(rows("-f", "GENERAL.STATE,GENERAL.CON-UUID,IP4.ADDRESS", "device", "show", interface))
+    connected = fields.get("GENERAL.STATE", "").startswith("100 ")
+    address = fields.get("IP4.ADDRESS[1]", "").split("/")[0]
+    identity = fields.get("GENERAL.CON-UUID", "")
+    result = {"state": "connected" if connected else "disconnected", "ip": address}
+    if kind == "ethernet":
+        path = PROFILES / f"{profile_id('ethernet')}.nmconnection"
+        result["mode"] = "router" if path.exists() and "\nmethod=shared\n" in path.read_text() else "client"
+        result["carrier"] = carrier(interface)
+    elif connected and identity:
+        try:
+            result["ssid"] = nmcli("-g", "802-11-wireless.ssid", "connection", "show", "uuid", identity)
+        except NetworkError:
+            pass
+    return result
+
+
+def status():
+    wifi = link_status("wifi")
+    wifi["ethernet"] = link_status("ethernet")
+    try:
+        connectivity = nmcli("networking", "connectivity")
+    except NetworkError:
+        connectivity = "unknown"
+    wifi["internet"] = {"full": "online", "none": "offline", "limited": "offline",
+                        "portal": "offline"}.get(connectivity, "unknown")
+    try:
+        wifi["login"] = {"enabled": login_enabled()}
+    except (NetworkError, OSError):
+        wifi["login"] = {"enabled": False, "error": "The Smoothie login record is unavailable"}
+    return wifi
+
+
+def dispatch(request):
+    operation = request.get("operation")
+    if operation == "status":
+        return {"status": status()}
+    if operation == "test":
+        nmcli("networking", "connectivity", "check", wait=10)
+        return {"status": status()}
+    if operation in ("radio-on", "radio-off"):
+        nmcli("radio", "wifi", "on" if operation == "radio-on" else "off")
+        return {"status": status()}
+    if operation == "scan":
+        return {"networks": scan(device("wifi"))}
+    if operation == "connect":
+        connect(device("wifi"), request)
+        return {"status": status()}
+    if operation == "disconnect":
+        nmcli("device", "disconnect", device("wifi"))
+        return {"status": status()}
+    if operation == "ethernet":
+        configure_ethernet(device("ethernet"), request.get("mode"))
+        return {"status": status()}
+    if operation == "login-enable":
+        if not isinstance(request.get("password"), str):
+            raise NetworkError("Enter a login password")
+        return {"login": configure_login(request["password"])}
+    if operation == "login-disable":
+        return {"login": configure_login(None)}
+    raise NetworkError("Unknown network operation")
+
+
+def main():
+    try:
+        request = json.loads(sys.stdin.buffer.read(4097))
+        if not isinstance(request, dict):
+            raise NetworkError("Invalid network request")
+        with (PROFILES / ".smoothie-lock").open("a") as lock:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            response = {"ok": True, **dispatch(request)}
+    except NetworkError as error:
+        response = {"ok": False, "error": str(error)}
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        response = {"ok": False, "error": "Network operation failed or timed out"}
+    print(json.dumps(response))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--login-enabled"]:
+        try:
+            sys.exit(0 if login_enabled() else 1)
+        except (NetworkError, OSError):
+            sys.exit(1)
+    if len(sys.argv) == 1:
+        main()
+    else:
+        sys.exit(2)

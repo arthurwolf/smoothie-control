@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+device=${1:?Missing USB partition name}
+case "$device" in
+    *[!a-z0-9]*) exit 1 ;;
+    sd*[0-9]) ;;
+    *) exit 1 ;;
+esac
+
+filesystem=$(blkid --probe --match-tag TYPE --output value "/dev/$device")
+case "$filesystem" in
+    vfat|exfat) ;;
+    *) exit 1 ;;
+esac
+
+directory="/run/smoothie-media/$device"
+mkdir -p -- "$directory"
+exec mount --internal-only -t "$filesystem" -o ro,nodev,nosuid,noexec,umask=022 \
+    "/dev/$device" "$directory"

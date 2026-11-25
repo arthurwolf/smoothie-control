@@ -1,9 +1,12 @@
 #include "../display/drm_display.hpp"
 #include "../input/evdev_input.hpp"
+#include "../input/keyboard_input.hpp"
+#include "../input/control_mapper.hpp"
 #include "../mbedtls/sha256.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+using namespace smoothie_control;
 using namespace smoothie_control::linux_host;
 static int checks = 0;
 #define CHECK(c) do { ++checks; if (!(c)) { std::fprintf(stderr, "FAIL %s:%d %s\n", __func__, __LINE__, #c); std::_Exit(1); } } while (0)
@@ -31,6 +34,16 @@ static void touch_translation() {
     TouchTranslator s({0, 100}, {0, 100}, 100, 100); std::vector<PointerEvent> o2;                          // single-touch with BTN_TOUCH
     s.feed(ev(EV_KEY, BTN_TOUCH, 1), o2); s.feed(ev(EV_ABS, ABS_X, 500), o2); s.feed(ev(EV_ABS, ABS_Y, -9), o2); s.feed(ev(EV_SYN, SYN_REPORT, 0), o2);
     CHECK(o2.size() == 1 && o2[0].x == 99 && o2[0].y == 0);                                                  // out-of-range clamps
+    s.feed(ev(EV_SYN, SYN_DROPPED, 0), o2);
+    CHECK(o2.size() == 2 && o2.back().kind == PointerEvent::Kind::cancel);
+    s.feed(ev(EV_KEY, BTN_TOUCH, 1), o2);
+    s.feed(ev(EV_SYN, SYN_REPORT, 0), o2);
+    s.feed(ev(EV_KEY, BTN_TOUCH, 0), o2);
+    s.feed(ev(EV_SYN, SYN_REPORT, 0), o2);
+    CHECK(o2.size() == 2);
+    s.feed(ev(EV_KEY, BTN_TOUCH, 1), o2);
+    s.feed(ev(EV_SYN, SYN_REPORT, 0), o2);
+    CHECK(o2.size() == 3 && o2.back().kind == PointerEvent::Kind::down);
 }
 static void absent_devices_fail_cleanly() {
     DrmDisplay d; CHECK(!d.open("/dev/dri/does-not-exist") && !d.error().empty());
@@ -45,4 +58,38 @@ static void sha256_vectors() {
     std::uint8_t s1[32], s2[32]; mbedtls_sha256_finish(&c, s1);
     mbedtls_sha256(big, 1000, s2, 0); CHECK(std::memcmp(s1, s2, 32) == 0);                                                  // chunking does not change the digest
 }
-int main() { sha256_vectors(); modes_and_pixels(); touch_translation(); absent_devices_fail_cleanly(); std::printf("Linux display/input: %d checks passed\n", checks); }
+static std::vector<HostKey> press(KeyTranslator& k, std::initializer_list<unsigned> codes) { std::vector<HostKey> out; for (unsigned c : codes) { k.feed(ev(EV_KEY, c, 1), out); k.feed(ev(EV_KEY, c, 0), out); } return out; }
+static void keyboard_translation_and_mapping() {
+    KeyTranslator us("us"); auto a = press(us, {KEY_A, KEY_ENTER, KEY_DELETE, KEY_UP, KEY_SPACE});
+    CHECK(a.size() == 10 && a[0].text == "a" && a[2].name == "Enter" && a[4].name == "Delete" && a[6].name == "ArrowUp" && a[8].text == " ");
+    std::vector<HostKey> out; us.feed(ev(EV_KEY, KEY_LEFTSHIFT, 1), out); us.feed(ev(EV_KEY, KEY_A, 1), out); us.feed(ev(EV_KEY, KEY_1, 1), out); CHECK(out.size() == 2 && out[0].text == "A" && out[1].text == "!");
+    us.feed(ev(EV_KEY, KEY_LEFTSHIFT, 0), out); us.feed(ev(EV_KEY, KEY_LEFTCTRL, 1), out); us.feed(ev(EV_KEY, KEY_C, 1), out); CHECK(out.back().text.empty() && out.back().control);
+    const auto before_drop = out.size();
+    us.feed(ev(EV_SYN, SYN_DROPPED, 0), out);
+    us.feed(ev(EV_KEY, KEY_ENTER, 1), out);
+    us.feed(ev(EV_SYN, SYN_REPORT, 0), out);
+    us.feed(ev(EV_KEY, KEY_ENTER, 2), out);
+    CHECK(out.size() == before_drop);
+    us.feed(ev(EV_KEY, KEY_A, 1), out);
+    CHECK(out.size() == before_drop + 1 && out.back().text == "a" && !out.back().control);
+    KeyTranslator fr("fr"); auto f = press(fr, {KEY_Q, KEY_A, KEY_2}); CHECK(f[0].text == "a" && f[2].text == "q" && f[4].text == "\xc3\xa9");
+    FocusInfo none, text{FocusInfo::Kind::text, "name"}, number{FocusInfo::Kind::number, "n"};
+    HostKey k; k.name = "ArrowLeft"; auto m = map_key(k, none, 5, 480); CHECK(m.inputs.size() == 1 && m.inputs[0].kind == InputEvent::Kind::focus_move && m.inputs[0].direction == InputEvent::Direction::left);
+    k.name = "Enter"; m = map_key(k, none, 5, 480); CHECK(m.inputs.size() == 1 && m.inputs[0].kind == InputEvent::Kind::activate);
+    k.name = "Delete"; m = map_key(k, text, 5, 480); CHECK(m.inputs.size() == 1 && m.inputs[0].kind == InputEvent::Kind::back);
+    k.name = "Home"; m = map_key(k, none, 5, 480); CHECK(m.inputs.empty() && m.gesture && m.gesture->kind == GestureAction::Kind::home);
+    k.name = "Backspace"; m = map_key(k, none, 5, 480); CHECK(m.inputs[0].kind == InputEvent::Kind::back);
+    m = map_key(k, text, 5, 480); CHECK(m.inputs[0].kind == InputEvent::Kind::key && m.inputs[0].key == "Backspace");
+    k.name = "x"; k.text = "x"; m = map_key(k, text, 5, 480); CHECK(m.inputs.size() == 1 && m.inputs[0].kind == InputEvent::Kind::text && m.inputs[0].text == "x");
+    m = map_key(k, number, 5, 480); CHECK(m.inputs.empty()); k.name = k.text = "7"; m = map_key(k, number, 5, 480); CHECK(m.inputs.size() == 1);
+    m = map_key(k, none, 5, 480); CHECK(m.inputs.empty());
+    k.name = " "; k.text = " "; m = map_key(k, none, 5, 480); CHECK(m.inputs[0].kind == InputEvent::Kind::activate);
+    k.name = "Enter"; k.repeat = true; m = map_key(k, none, 5, 480); CHECK(m.inputs.empty());
+}
+static void wheel_and_secondary() {
+    TouchTranslator t({0, 4095}, {0, 4095}, 800, 480); std::vector<PointerEvent> out;
+    t.feed(ev(EV_REL, REL_WHEEL, 2), out); CHECK(out.size() == 1 && out[0].kind == PointerEvent::Kind::wheel && out[0].wheel_y == 2);
+    t.feed(ev(EV_KEY, BTN_GEAR_DOWN, 1), out); CHECK(out.size() == 2 && out[1].wheel_y == -1);
+    t.feed(ev(EV_KEY, BTN_RIGHT, 1), out); CHECK(out.size() == 3 && out[2].kind == PointerEvent::Kind::secondary);
+}
+int main() { keyboard_translation_and_mapping(); wheel_and_secondary(); sha256_vectors(); modes_and_pixels(); touch_translation(); absent_devices_fail_cleanly(); std::printf("Linux display/input: %d checks passed\n", checks); }

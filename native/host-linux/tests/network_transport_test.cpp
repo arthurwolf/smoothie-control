@@ -1,16 +1,18 @@
 // HTTP + WebSocket transport contract test against a loopback server thread.
 #include "../transport/network_transport.hpp"
+#include "../transport/smoothieware_v2_staging.hpp"
 #include <arpa/inet.h>
 #include <atomic>
 #include <cstdio>
 #include <cstring>
 #include <netinet/in.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <thread>
 #include <unistd.h>
 #include <vector>
 using namespace smoothie_control; using namespace smoothie_control::linux_host;
-static int checks = 0;
+static std::atomic<int> checks{0};
 #define CHECK(c) do { ++checks; if (!(c)) { std::fprintf(stderr, "FAIL %s:%d %s\n", __func__, __LINE__, #c); std::_Exit(1); } } while (0)
 struct Rec { std::vector<MachineEvent> ev; bool sink(MachineEvent e) { ev.push_back(std::move(e)); return true; }
     template<class T> const T* last() const { for (auto i = ev.rbegin(); i != ev.rend(); ++i) if (auto* v = std::get_if<T>(&i->data)) return v; return nullptr; } };
@@ -30,6 +32,9 @@ static void rfc_vectors_and_url_rules() {
     CHECK(parse_url("ws://h/command", "ws", u, e) && u.port == 80);
     CHECK(!parse_url("https://h/", "http", u, e) && e.find("transport_unsupported") == 0);
     CHECK(!parse_url("http://user@h/", "http", u, e)); CHECK(!parse_url("http://h:99999/", "http", u, e)); CHECK(!parse_url("http://h/a b", "http", u, e));
+    for (const char* malformed : {"http://h:8080junk/", "http://h:8080:80/", "http://h:+8080/",
+                                 "http://h:/", "http://h?query", "http://h#fragment", "http://[::1]/"})
+        CHECK(!parse_url(malformed, "http", u, e));
 }
 static void http_content_length_and_chunked_and_path_prefix() {
     for (int mode = 0; mode < 2; ++mode) {
@@ -60,17 +65,43 @@ static void ws_handshake_text_roundtrip_fragments_ping_and_close() {
         unsigned char h[2]; recv(c, h, 2, MSG_WAITALL); size_t n = h[1] & 127; unsigned char m[4]; recv(c, m, 4, MSG_WAITALL); std::string pl(n, 0); recv(c, pl.data(), n, MSG_WAITALL);
         for (size_t i = 0; i < n; ++i) pl[i] ^= m[i % 4];
         got = pl; CHECK((h[0] & 0x0f) == 1 && (h[1] & 0x80));
+        CHECK(recv(c, h, sizeof h, MSG_WAITALL) == sizeof h);
+        CHECK(h[0] == 0x82 && h[1] == 0x83);
+        CHECK(recv(c, m, sizeof m, MSG_WAITALL) == sizeof m);
+        unsigned char payload[3];
+        CHECK(recv(c, payload, sizeof payload, MSG_WAITALL) == sizeof payload);
+        CHECK((payload[0] ^ m[0]) == 0 && (payload[1] ^ m[1]) == 0xff && (payload[2] ^ m[2]) == '\n');
         put(c, std::string("\x89\x02hi", 4)); // ping: must be ignored by the machine protocol
         put(c, std::string("\x01\x03ok ", 5)); put(c, std::string("\x80\x02T:", 4)); // fragmented text "ok T:"
-        put(c, std::string("\x81\x04ok\r\n", 6)); put(c, std::string("\x88\x00", 2)); usleep(100000); });
+        put(c, std::string("\x81\x04ok\r\n", 6)); put(c, std::string("\x88\x00", 2)); });
     Rec r; NetworkTransport t([&](MachineEvent e) { return r.sink(std::move(e)); }, TransportLimits{});
     OpenTransport o; o.key = {7, 1}; o.config.kind = TransportConfig::Kind::websocket; o.config.url = "ws://127.0.0.1:" + std::to_string(s.port) + "/command";
     t.open(o); CHECK(r.last<TransportOpened>() && t.is_open());
+    auto stale_open = o;
+    stale_open.key = {6, 1};
+    t.open(stale_open);
+    CHECK(r.last<TransportError>()->key == stale_open.key);
+    WebsocketSend stale_write;
+    stale_write.key = {6, 2};
+    stale_write.bytes = {'?'};
+    t.websocket_send(stale_write);
+    CHECK(r.last<TransportError>()->key == stale_write.key);
+    auto stale_http = get("/status");
+    t.http(stale_http);
+    CHECK(r.last<TransportError>()->key == stale_http.key);
+    t.close(CloseTransport{stale_open.key});
+    CHECK(t.is_open());
     WebsocketSend w; w.key = {7, 2}; w.bytes = {'M', '1', '0', '5'}; t.websocket_send(w); CHECK(r.last<TransportWriteCompleted>()->accepted_bytes == 4);
-    for (int i = 0; i < 50 && t.is_open(); ++i) { usleep(10000); t.poll(); }
-    s.th.join(); CHECK(got == "M105");
+    w.key = {7, 3};
+    w.bytes = {0, 0xff, '\n'};
+    t.websocket_send(w, WebsocketFrameType::binary);
+    CHECK(r.last<TransportWriteCompleted>()->key == w.key && r.last<TransportWriteCompleted>()->accepted_bytes == 3);
+    s.th.join();
+    t.poll();
+    CHECK(got == "M105");
     std::vector<std::string> msgs; for (auto& e : r.ev) if (auto* d = std::get_if<TransportData>(&e.data)) msgs.emplace_back(d->bytes.begin(), d->bytes.end());
     CHECK(msgs.size() == 2 && msgs[0] == "ok T:" && msgs[1] == "ok\r\n"); CHECK(!t.is_open() && r.last<TransportClosed>());
+    CHECK(r.last<TransportClosed>()->key == o.key);
 }
 static void ws_bad_accept_and_tls_and_oversize_are_refused() {
     { Server s; s.serve([&](int c) { read_request(c); put(c, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: AAAA\r\n\r\n"); });
@@ -82,5 +113,76 @@ static void ws_bad_accept_and_tls_and_oversize_are_refused() {
     { Rec r; TransportLimits lim; lim.max_write_bytes = 4; NetworkTransport t([&](MachineEvent e) { return r.sink(std::move(e)); }, lim);
       WebsocketSend w; w.key = {1, 1}; w.bytes.assign(5, 'a'); t.websocket_send(w); CHECK(r.last<TransportError>()->error.code == "resource_limit"); }
 }
-int main() { rfc_vectors_and_url_rules(); http_content_length_and_chunked_and_path_prefix(); http_rejects_injection_and_oversize_and_refused_connection();
-    ws_handshake_text_roundtrip_fragments_ping_and_close(); ws_bad_accept_and_tls_and_oversize_are_refused(); std::printf("Linux network transport: %d checks passed\n", checks); }
+
+static void v2_staging_requires_exact_readback() {
+    CHECK(!stage_v2_program("http://127.0.0.1", {}, [] { return true; }).verified);
+    CHECK(!stage_v2_program("http://127.0.0.1", {1}, [] { return false; }).verified);
+    enum class Scenario { exact, corrupt, lost_ack, canceled, readback_reset };
+    for (const auto scenario : {Scenario::exact, Scenario::corrupt, Scenario::lost_ack, Scenario::canceled,
+                                Scenario::readback_reset}) {
+        Server server;
+        Bytes program(1027, 0xa5);
+        std::string staged_path;
+        std::atomic<bool> authorized{true};
+        server.serve([&](int upload) {
+            const auto request = read_request(upload);
+            CHECK(request.find("GET /upload HTTP/1.1") == 0);
+            const auto start = request.find("Sec-WebSocket-Key: ") + 19;
+            put(upload, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n"
+                        "Sec-WebSocket-Accept: " + websocket_accept(request.substr(start, request.find("\r\n", start) - start)) + "\r\n\r\n");
+            const auto frame = [&](unsigned opcode, std::size_t size) {
+                unsigned char header[2], mask[4];
+                CHECK(recv(upload, header, 2, MSG_WAITALL) == 2);
+                CHECK(header[0] == (0x80 | opcode) && (header[1] & 0x80));
+                std::size_t length = header[1] & 127;
+                if (length == 126) {
+                    CHECK(recv(upload, header, 2, MSG_WAITALL) == 2);
+                    length = std::size_t(header[0]) * 256 + header[1];
+                }
+                CHECK(length == size);
+                CHECK(recv(upload, mask, 4, MSG_WAITALL) == 4);
+                std::string data(size, '\0');
+                CHECK(recv(upload, data.data(), size, MSG_WAITALL) == static_cast<ssize_t>(size));
+                for (std::size_t i = 0; i < size; ++i) data[i] ^= mask[i % 4];
+                return data;
+            };
+            staged_path = frame(1, 54);
+            CHECK(staged_path.find("/sd/www/sc-stage-") == 0 && staged_path.substr(49) == ".part");
+            CHECK(frame(1, 4) == "1027");
+            auto payload = frame(2, 1024);
+            payload += frame(2, 3);
+            CHECK(payload == std::string(program.begin(), program.end()));
+            if (scenario == Scenario::canceled) authorized = false;
+            if (scenario != Scenario::lost_ack) put(upload, std::string("\x81\x11ok upload success", 19));
+            shutdown(upload, SHUT_RDWR);
+            pollfd listener{server.lfd, POLLIN, 0};
+            const auto ready = poll(&listener, 1, 1000);
+            if (scenario == Scenario::lost_ack || scenario == Scenario::canceled) {
+                CHECK(ready == 0);
+                return;
+            }
+            CHECK(ready == 1);
+            if (scenario == Scenario::readback_reset) {
+                const int dropped = accept(server.lfd, nullptr, nullptr);
+                CHECK(dropped >= 0);
+                CHECK(read_request(dropped).find("GET " + staged_path.substr(7) + " HTTP/1.1") == 0);
+                close(dropped);
+                CHECK(poll(&listener, 1, 1000) == 1);
+            }
+            const int readback = accept(server.lfd, nullptr, nullptr);
+            CHECK(readback >= 0);
+            CHECK(read_request(readback).find("GET " + staged_path.substr(7) + " HTTP/1.1") == 0);
+            std::string body(program.begin(), program.end());
+            if (scenario == Scenario::corrupt) body.back() = 'x';
+            put(readback, "HTTP/1.1 200 OK\r\nContent-Length: 1027\r\n\r\n" + body);
+            close(readback);
+        });
+        const auto result = stage_v2_program("http://127.0.0.1:" + std::to_string(server.port), program, [&] { return authorized.load(); });
+        server.th.join();
+        const bool expect_verified = scenario == Scenario::exact || scenario == Scenario::readback_reset;
+        CHECK(result.verified == expect_verified && result.remote_path == staged_path);
+    }
+}
+
+int main() { v2_staging_requires_exact_readback(); rfc_vectors_and_url_rules(); http_content_length_and_chunked_and_path_prefix(); http_rejects_injection_and_oversize_and_refused_connection();
+    ws_handshake_text_roundtrip_fragments_ping_and_close(); ws_bad_accept_and_tls_and_oversize_are_refused(); std::printf("Linux network transport: %d checks passed\n", checks.load()); }
