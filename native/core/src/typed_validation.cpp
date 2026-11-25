@@ -12,6 +12,13 @@ class ScreenBudget {
  template<class E> bool enumeration(E value,std::size_t count){return std::size_t(value)<count;}
  bool mapping(const Object& value){if(value.size()>limits_.max_mapping_properties||!charge(2))return false;for(const auto& kv:value)if(!text(kv.first)||!json(kv.second,1))return false;return true;}
  bool action(const Action& a,std::size_t depth=0){if(!enumeration(a.kind,std::size_t(Action::Kind::invoke_entry)+1)||!enumeration(a.mode,2)||!enumeration(a.scope,2)||!enumeration(a.intent.kind,20)||depth>3||!text(a.condition)||!text(a.value_expr)||!std::isfinite(a.delay_ms)||a.then.size()>limits_.max_actions_per_dispatch)return false;for(const auto& t:a.then)if(!action(t,depth+1))return false;if(!charge(64)||!text(a.target)||!text(a.key)||!text(a.plugin_id)||!text(a.entry)||!text(a.dialog_id)||!text(a.asset)||!json(a.value)||(a.payload&&!json(*a.payload))||(a.result&&!json(*a.result)))return false;
+  if(a.arguments.size()>16)return false;
+  for(const auto& [name,value]:a.arguments)if(!text(name)||!text(value))return false;
+  if(a.kind==Action::Kind::navigate){
+   if(a.expressions.size()>16-a.arguments.size())return false;
+   for(const auto& [name,expression]:a.expressions)
+    if(a.arguments.count(name)||!text(name)||!text(expression))return false;
+  }
   const auto& i=a.intent;if(!text(i.query_kind)||!text(i.axis)||!text(i.output_id)||!text(i.unit)||!text(i.path)||!text(i.text)||i.axes.size()>limits_.max_sequence_items||!text(i.target)||i.zero_axes.size()>limits_.max_sequence_items)return false;for(const auto& axis:i.axes)if(!text(axis))return false;for(const auto& axis:i.zero_axes)if(!text(axis))return false;
   const auto& d=a.dialog;if(!text(d.id)||!text(d.text)||d.choices.size()>limits_.max_sequence_items||(d.input&&!enumeration(d.input->kind,2)))return false;for(const auto& c:d.choices)if(!text(c.id)||!text(c.label))return false;return true;
  }
@@ -31,6 +38,11 @@ class ScreenBudget {
 public:
  explicit ScreenBudget(const Limits& limits):limits_(limits),remaining_(limits.max_document_bytes){}
  Result<void> screen(const ScreenDefinition& s){bool valid=text(s.schema_version)&&text(s.id)&&text(s.title)&&text(s.theme)&&text(s.initial_focus)&&mapping(s.state_defaults)&&mapping(s.session_defaults)&&mapping(s.extensions)&&actions(s.on_enter)&&actions(s.on_leave)&&triggers(s.on_change)&&s.variants.size()<=limits_.max_sequence_items&&node(s.root,0);
+  if(valid)valid=s.parameters.size()<=16;
+  if(valid)for(const auto& [name,parameter]:s.parameters){
+   if(!text(name)||!text(parameter.default_value)||parameter.values.size()>32){valid=false;break;}
+   if(!std::all_of(parameter.values.begin(),parameter.values.end(),[&](const auto& value){return text(value);})){valid=false;break;}
+  }
   if(valid)for(const auto& variant:s.variants)if(!text(variant.when)||(variant.shape&&!enumeration(*variant.shape,2))||!node(variant.root,0)){valid=false;break;}
   return valid?Result<void>::success():Result<void>::failure(error_.value_or(sc_error("limit_exceeded","Typed screen invalid enum, depth, count or byte limit")));
  }

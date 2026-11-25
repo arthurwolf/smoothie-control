@@ -102,4 +102,22 @@ describe("focus reveal (controls-and-indicators-v0.1 section 7)", () => {
   const current = press(driver, { kind: "scroll", node_id: "sc", dx: 0, dy: 10, source: "pointer" });
   expect(current.focus_id).toBe("a");
  });
+ it("should reveal a selected list row below the scrolling viewport", () => {
+  const row_height = 22;
+  const list: NodeDefinition = {
+   id: "programs", kind: "list", layout: { height: NAMES.length * row_height, shrink: 0 },
+   items: NAMES.map(key => ({ key, text: key }))
+  };
+  const { driver, frame } = load([list], { overflow: "scroll", height: 50, direction: "column" });
+  const viewport = node(frame, "sc").bounds;
+  let current = frame;
+  for (const name of NAMES.slice(1)) {
+   current = press(driver, { kind: "focus_move", direction: "down" });
+   const rendered = node(current, "programs");
+   expect(rendered.selected_key).toBe(name);
+   const top = rendered.bounds.y + NAMES.indexOf(name) * row_height;
+   expect(top).toBeGreaterThanOrEqual(viewport.y);
+   expect(top + row_height).toBeLessThanOrEqual(viewport.y + viewport.height);
+  }
+ });
 });

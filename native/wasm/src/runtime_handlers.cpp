@@ -4,6 +4,7 @@
 #include "handlers.hpp"
 #include "runtime_wire.hpp"
 #include "../../core/src/internal.hpp"
+#include <smoothie_control/screen_ai_edit.hpp>
 #include <emscripten/emscripten.h>
 #include <cmath>
 #include <map>
@@ -78,6 +79,11 @@ std::map<int, RuntimeEntry>& runtimes() {
     return table;
 }
 int next_handle = 1;
+std::map<int,ScreenAiEditSession>& screen_edit_sessions() {
+    static std::map<int,ScreenAiEditSession> sessions;
+    return sessions;
+}
+
 
 JsonValue protocol_failure(const std::string& message) { return failure_json(sc_error("engine_protocol", message)); }
 
@@ -90,6 +96,102 @@ constexpr const char* kControlSchemes[] = {"none", "encoder", "cross", "two_butt
 }
 
 void register_runtime_handlers(HandlerTable& table) {
+    table.add("open_screen_ai_edit_session", [](const JsonValue& args) {
+        const auto* source = member(args, "source");
+        const auto* target = member(args, "target");
+        if (!source || !target) return protocol_failure("Edit session needs a target and source");
+        auto bytes = bytes_value(*source);
+        const auto digest = string_member(*target, "content_sha256");
+        if (detail::sha256(bytes) != digest) return failure_json(sc_error("edit_conflict", "The screen changed before the editor opened"));
+        const auto* raw = member(*target, "parameters");
+        const auto* parameters = raw ? std::get_if<Object>(&raw->data) : nullptr;
+        const auto session = number_member(*target, "session_id").value_or(0);
+        const auto screen = number_member(*target, "screen_instance_id").value_or(0);
+        if (!parameters || parameters->size() > 16 || session < 1 || session > 4294967295.0 ||
+            screen < 1 || screen > 4294967295.0 || std::floor(session) != session || std::floor(screen) != screen)
+            return protocol_failure("Invalid edit target");
+        const int handle = next_handle++;
+        screen_edit_sessions().try_emplace(handle, OpenScreenAiEditor{U32(session), U32(screen),
+            string_member(*target, "interface_id"), string_member(*target, "path"), digest, *parameters}, std::move(bytes));
+        return success_json(double(handle));
+    });
+    table.add("screen_ai_edit_session", [](const JsonValue& args) {
+        const auto found = screen_edit_sessions().find(int(number_member(args, "handle").value_or(0)));
+        if (found == screen_edit_sessions().end()) return protocol_failure("Unknown edit session");
+        auto& session = found->second;
+        const auto operation = string_member(args, "operation");
+        using Scope = ScreenAiEditSession::Scope;
+        if (operation == "close") {
+            screen_edit_sessions().erase(found);
+            return success_json(nullptr);
+        }
+        if (operation == "scope") {
+            const auto scope = string_member(args, "scope");
+            if (scope != "all_versions" && scope != "current_version") return protocol_failure("Unknown edit scope");
+            auto result = session.select_scope(scope == "all_versions" ? Scope::all_versions : Scope::current_version);
+            return result.ok ? success_json(nullptr) : failure_json(result.error);
+        }
+        if (operation == "cancel") {
+            session.cancel_generation();
+            return success_json(nullptr);
+        }
+        if (operation == "preview" || operation == "failed") {
+            const auto sequence = number_member(args, "sequence").value_or(0);
+            if (sequence < 1 || sequence > 9007199254740991.0 || std::floor(sequence) != sequence)
+                return protocol_failure("Invalid edit attempt identifier");
+            if (operation == "failed") return success_json(session.generation_failed(std::uint64_t(sequence)));
+            const auto* candidate = member(args, "candidate");
+            if (!candidate) return protocol_failure("Missing validated preview bytes");
+            return success_json(session.accept_preview(std::uint64_t(sequence), bytes_value(*candidate)));
+        }
+        if (operation != "generate" && operation != "retry") return protocol_failure("Unknown edit operation");
+        const auto result = operation == "retry" ? session.retry() : session.generate(string_member(args, "instruction"));
+        if (!result.ok) return failure_json(result.error);
+        const auto& attempt = result.value;
+        return success_json(Object{{"sequence", double(attempt.sequence)},
+            {"scope", attempt.scope == Scope::all_versions ? "all_versions" : "current_version"},
+            {"instruction", attempt.instruction}, {"input", bytes_json(attempt.input)}});
+    });
+
+    table.add("render_screen_edit_preview", [](const JsonValue& args) {
+        const auto* pack = member(args, "pack");
+        const auto* viewport = member(args, "viewport");
+        const auto* theme = member(args, "theme");
+        if (!pack || !viewport || !theme) return protocol_failure("Preview needs a compiled pack, viewport and theme");
+        RuntimeConfig config;
+        if (const auto* limits = member(args, "limits")) config.limits = limits_value(*limits);
+        auto target = viewport_value(*viewport);
+        if (!target.ok) return failure_json(target.error);
+        config.viewport = target.value;
+        auto tokens = detail::validate_theme(*theme, config.limits);
+        if (!tokens.ok) return failure_json(tokens.error);
+        config.theme = std::move(tokens.value);
+
+        std::map<std::string,std::string> arguments;
+        if (const auto* raw = member(args, "arguments")) {
+            const auto* fields = std::get_if<Object>(&raw->data);
+            if (!fields || fields->size() > 16) return protocol_failure("Invalid preview arguments");
+            for (const auto& [name, raw_value] : *fields) {
+                const auto* value = std::get_if<std::string>(&raw_value.data);
+                if (!value || value->size() > 64) return protocol_failure("Invalid preview argument value");
+                arguments.emplace(name, *value);
+            }
+        }
+        MachineSnapshot machine;
+        if (const auto* snapshot = member(args, "machine")) {
+            const auto event = core_event_value(Object{{"kind", "machine_snapshot"}, {"snapshot", *snapshot}}, config.limits, nullptr);
+            if (!event.ok) return failure_json(event.error);
+            machine = std::get<CoreMachineSnapshot>(event.value.data).snapshot;
+        }
+        HostMeasurement measurement;
+        config.measurement_port = &measurement;
+        auto frame = render_screen_edit_preview(bytes_value(*pack), config, arguments, machine);
+        if (!frame.ok) return failure_json(frame.error);
+        const auto json = core_effect_json(Render{std::move(frame.value)});
+        if (!json.ok) return failure_json(json.error);
+        const auto* value = member(json.value, "frame");
+        return value ? success_json(*value) : protocol_failure("Preview frame was not encoded");
+    });
     // args: {handle (measurement callback id chosen by JS), config: TS RuntimeConfig without measurement_port, registry: registered id|object|absent}
     table.add("create_runtime", [](const JsonValue& args) {
         const auto* config_value = member(args, "config");

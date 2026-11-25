@@ -28,7 +28,7 @@ A decoration node is an ordinary `RenderNode`:
 `Viewport`-independent runtime setting `controls: "none" | "encoder" | "cross" | "two_button"` (default `none`).
 
 - Contract: `ControlScheme` type, `RuntimeConfig.controls?`, and `CoreEvent {kind:"controls_changed", scheme}` (C++ `ControlsChanged`).
-  Changing the scheme rebuilds the frame. `none` (touch/pointer only) shows no hints.
+  Changing the scheme rebuilds the frame. `none` shows no scheme-specific hints. Hosts can still dispatch configured auxiliary controls.
 - Event mapping done by hosts (the engine only defines events):
   | scheme | physical control | engine event |
   |---|---|---|
@@ -38,6 +38,7 @@ A decoration node is an ordinary `RenderNode`:
   | cross | click, back | `activate`, `back` |
   | two_button | next | `focus_next` |
   | two_button | click | `activate` |
+  | two_button | optional dedicated Back button | `back` |
   | two_button | next and click held together | `back` (the hosts detect the chord; neither single event is sent for the chord) |
 - `controls_changed` with an unknown scheme fails with `invalid_config` and changes nothing. The event dispatcher rejects a `focus_move` whose direction is not one of the four (`invalid_content`).
 - New `InputEvent` kind `{kind:"focus_move"; direction:"up"|"down"|"left"|"right"}` (repeatable like `focus_next`; same repeat gate signature

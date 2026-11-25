@@ -79,6 +79,7 @@ JsonValue action_wire(const JsonValue& authored, std::size_t depth) {
         const auto target = normalize_content_path(string_member(authored, "target"));
         out["target"] = target.ok ? target.value : string_member(authored, "target");
         out["mode"] = string_member(authored, "mode", "push");
+        copy("arguments");
     } else if (kind == "set_state" || kind == "set_setting") {
         if (kind == "set_state") copy("scope");
         copy("key");

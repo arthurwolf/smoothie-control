@@ -1,5 +1,5 @@
 // External
-import { failure, type CoreEffect, type CoreEvent, type JsonValue, type Result, type Runtime, type RuntimeConfig, type RuntimeSnapshot, type ThemeTokens } from "@smoothie-control/contracts";
+import { failure, type Bytes, type CoreEffect, type CoreEvent, type JsonValue, type MachineSnapshot, type RenderFrame, type Result, type Runtime, type RuntimeConfig, type RuntimeSnapshot, type ThemeTokens } from "@smoothie-control/contracts";
 // Ours
 import { invoke_engine, release_measurement_port, with_measurement_port } from "./engine_module.ts";
 import { registry_argument } from "./registry_argument.ts";
@@ -56,5 +56,21 @@ export function create_runtime(config: RuntimeConfig): Result<Runtime> {
         const created = invoke_engine<Result<number>>("create_runtime", { config: wire_config, registry: registry_argument(registry) });
         if (!created.ok) return { value: created };
         return { handle: created.value, value: { ok: true, value: new EngineRuntime(created.value, config.theme) } as Result<Runtime> };
+    });
+}
+
+/** Renders a compiled screen with host measurements and no input dispatcher or effects. */
+export function render_screen_edit_preview(args: {
+    pack: Bytes;
+    arguments?: Readonly<Record<string, string>>;
+    machine?: MachineSnapshot;
+    config: Pick<RuntimeConfig, "viewport" | "limits" | "theme" | "measurement_port">;
+}): Result<RenderFrame> {
+    const { measurement_port, ...config } = args.config;
+    return with_measurement_port<Result<RenderFrame>>(measurement_port, () => {
+        const result = invoke_engine<Result<RenderFrame>>("render_screen_edit_preview", {
+            pack: args.pack, arguments: args.arguments, machine: args.machine, ...config,
+        });
+        return { value: result.ok ? { ok: true, value: { ...result.value, theme_tokens: config.theme } } : result };
     });
 }

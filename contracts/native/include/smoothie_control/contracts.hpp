@@ -92,6 +92,7 @@ template<class T> class OutOfLine {std::unique_ptr<T> p_;static const T& empty()
 struct ListItem {std::string key;std::string text;std::optional<JsonValue> value;};
 /** The out-of-line part of NodeDefinition. */
 struct NodeWidget {/** Container only, frame documents only: the one place the composed screen appears. */bool outlet=false;std::optional<std::string> placeholder;std::optional<JsonValue> value;std::optional<double> min,max,step;std::optional<std::size_t> max_length;/** text_input only: masked draft and entry-screen key page (`text|ssid|password|hostname|number`). */std::optional<bool> secret;std::optional<std::string> charset;/** `animate: {fps}` (section 10.1). */std::optional<double> animate_fps;std::vector<ListItem> items;std::size_t window_start=0,window_size=32;std::optional<std::string> selected_key;std::shared_ptr<const JsonValue> draw;std::optional<std::array<double,4>> view_box;std::optional<std::string> fit;JsonValue::Object extensions;};
+struct ScreenParameter {std::vector<std::string> values;std::string default_value;};
 struct TextToken {double size=16,weight=400,line_height=1.25;};
 struct ThemePartStyle : PartStyle {std::map<std::string,PartStyle> variants;};
 struct ThemeTokens {std::string schema_version="0.1",id;std::optional<ContentPath> extends;std::map<std::string,std::string> colors;std::map<std::string,TextToken> text;std::map<std::string,double> spacing,radii,borders,sizing;struct Focus{std::string color;double width=2;}focus;struct States{double disabled_opacity=0.5;std::string busy_label="Busy",error_label="Error";}states;struct Sound{bool enabled=false;double volume=0.5;}sound;std::map<std::string,std::map<std::string,ThemePartStyle>> components;std::map<std::string,std::vector<std::string>> ramps;};
@@ -132,9 +133,10 @@ struct MachineIntent {
 struct Action {
  enum class Kind{navigate,back,set_state,run_plugin,machine_request,play_sound,show_dialog,close_dialog,start_timer,cancel_timer,set_setting,gesture,invoke_entry};Kind kind=Kind::back;
  GestureAction gesture;
+ std::map<std::string,std::string> arguments;
  ContentPath target;enum class NavigationMode{push,replace};NavigationMode mode=NavigationMode::push;enum class Scope{screen,session};Scope scope=Scope::screen;
  std::string key,plugin_id,entry,dialog_id;JsonValue value;std::optional<JsonValue> payload,result;std::optional<ContentPath> asset;std::optional<Tone> tone;MachineIntent intent;DialogDefinition dialog;
- std::optional<std::string> value_expr;std::map<std::string,std::string> expressions; // set_state value_expr / machine_request intent expressions (event scope)
+ std::optional<std::string> value_expr;std::map<std::string,std::string> expressions; // Event-scope expressions for state values, machine intent fields or navigation arguments.
  /** Event-time guard (`if`, components-v0.1 section 10.5): the action runs only when it evaluates to boolean true. */
  std::optional<std::string> condition;
  /** start_timer (key, delay_ms, repeat, then); cancel_timer uses key only (section 10.1). */
@@ -145,8 +147,8 @@ struct ChangeTrigger {std::string id;std::string watch;bool initial=false;std::v
 struct NodeDefinition {std::string id;PrimitiveKind kind=PrimitiveKind::container;LayoutDefinition layout;NodeStyle style;std::optional<std::string> visible_when;std::optional<std::string> enabled_when;A11y a11y;std::map<std::string,std::string> bindings;std::map<std::string,std::vector<Action>> events;std::vector<ChangeTrigger> on_change;std::vector<NodeDefinition> children;std::optional<std::string> text;std::optional<ContentPath> asset;/** Text layout (section 10.2): wrap is normalized to none/word/char; absent keeps the legacy single measurement. */std::optional<std::string> text_wrap;std::optional<std::string> overflow;std::optional<std::string> text_align;std::optional<std::size_t> max_lines;std::shared_ptr<const ComponentOrigin> component;/** Fields only some kinds use (inputs, lists, canvases, animation, extensions), held out of line: a node that sets none costs one pointer. Read through `widget->`, write through `widget.edit()`. */OutOfLine<NodeWidget> widget;};
 /** A conditional root; unknown or non-boolean conditions do not match. */
 struct ScreenVariant {int priority=0;std::optional<double> min_width;std::optional<double> max_width;std::optional<double> min_height;std::optional<double> max_height;std::optional<double> density;std::optional<Viewport::Shape> shape;NodeDefinition root;std::optional<std::string> when;};
-struct ScreenDefinition {std::string schema_version="0.1";std::string id;NodeDefinition root;std::optional<std::string> title;std::optional<ContentPath> theme;/** Frame path, or the literal "none" to opt out; absent selects the package frame. */std::optional<std::string> frame;std::vector<ScreenVariant> variants;std::optional<std::string> initial_focus;JsonValue::Object state_defaults;/** Wave 6: session-scope defaults, seeded only for keys the session does not hold yet. */JsonValue::Object session_defaults;std::optional<double> animate_fps;std::vector<Action> on_enter;std::vector<Action> on_leave;std::vector<ChangeTrigger> on_change;JsonValue::Object extensions;std::map<std::string,SourceLocation> source_locations;};
-struct MachineRequest {RequestKey key;MachineIntent intent;Origin origin;HostGrantRef grant_ref;};
+struct ScreenDefinition {std::string schema_version="0.1";std::string id;NodeDefinition root;std::map<std::string,ScreenParameter> parameters;std::optional<std::string> title;std::optional<ContentPath> theme;/** Frame path, or the literal "none" to opt out; absent selects the package frame. */std::optional<std::string> frame;std::vector<ScreenVariant> variants;std::optional<std::string> initial_focus;JsonValue::Object state_defaults;/** Wave 6: session-scope defaults, seeded only for keys the session does not hold yet. */JsonValue::Object session_defaults;std::optional<double> animate_fps;std::vector<Action> on_enter;std::vector<Action> on_leave;std::vector<ChangeTrigger> on_change;JsonValue::Object extensions;std::map<std::string,SourceLocation> source_locations;};
+struct MachineRequest {RequestKey key;MachineIntent intent;Origin origin;HostGrantRef grant_ref;/** Set by native hosts after verification to require a matching file-open report. */std::optional<std::size_t> expected_opened_bytes;};
 struct Measurement {std::optional<double> value;std::string unit;std::uint64_t observed_at=0;enum class Validity{known,unknown,stale};Validity validity=Validity::unknown;};
 /** Presentation discovery is independent from configured command authority. */
 struct MachineInterfaceProfile {std::string status="unknown";std::string source;bool printer=false;bool cnc=false;bool laser=false;bool plotter=false;bool lathe=false;bool extruder=false;bool heated_bed=false;bool spindle=false;bool probe=false;bool fan=false;std::string hotend_output;std::string bed_output;std::string fan_output;std::string spindle_output;std::string hotend_unit;std::string bed_unit;std::string fan_unit;std::string spindle_unit;};
@@ -216,7 +218,7 @@ struct TerminateGuest {U32 session_id=0;std::string reason;};
 struct SceneChanged {U32 session_id=0;ScreenDefinition screen;std::optional<RequestKey> key;std::optional<std::uint64_t> scene_revision;};
 struct PluginCoreAction {RequestKey key;U32 session_id=0;Action action;};
 struct PluginStateRequest {RequestKey key;U32 session_id=0;enum class Operation{get,set};Operation operation=Operation::get;std::string state_key;std::optional<JsonValue> value;};
-struct MachineRequestEffect {RequestKey key;MachineIntent intent;Origin origin;};
+struct MachineRequestEffect {RequestKey key;MachineIntent intent;Origin origin;bool direct_activation=false;};
 struct PluginSoundRequest {RequestKey key;std::optional<AssetReference> asset;std::optional<Tone> tone;};
 struct DialogRequest {RequestKey key;DialogDefinition dialog;};
 struct RetireScope {U32 session_id=0;std::vector<RequestKey> pending_keys;std::vector<std::string> dialog_ids;};
@@ -251,14 +253,17 @@ enum class ControlScheme {none,encoder,cross,two_button};
  * a dispatch returns, only how long a screen load takes; the TypeScript core has no equivalent).
  * `max_source_bytes` charges each entry its document size, an estimate of the decoded size; either bound at 0 disables the cache.
  */
-/** `max_compiled_bytes` bounds the compact binary form of parsed documents kept for screens the decoded-screen cache evicted (0 disables it). */
-struct DefinitionCacheLimits {std::size_t max_entries=6,max_source_bytes=1048576,max_compiled_bytes=524288;};
-/** Counters of the decoded-screen cache; `entries`, `source_bytes`, `compiled_entries` and `compiled_bytes` are current occupancy, the rest are monotonic. */
-struct DefinitionCacheStats {std::uint64_t hits=0,misses=0,inserts=0,evictions=0,compiled_hits=0;std::size_t entries=0,source_bytes=0,compiled_entries=0,compiled_bytes=0;};
+struct DefinitionCacheLimits {std::size_t max_entries=6,max_source_bytes=1048576;};
+/** Counters of the decoded-screen cache; `entries` and `source_bytes` are current occupancy, the rest are monotonic. */
+struct DefinitionCacheStats {std::uint64_t hits=0,misses=0,inserts=0,evictions=0;std::size_t entries=0,source_bytes=0;};
 struct RuntimeConfig {Limits limits;Viewport viewport;ThemeTokens theme;MeasurementPort* measurement_port=nullptr;std::map<std::string,bool> capabilities;U32 initial_session_id=1;/** Library component registry (components-v0.1). Omitted = empty registry. */const ComponentRegistry* registry=nullptr;/** Control scheme for key hints (controls-and-indicators-v0.1). Omitted = `none`. */ControlScheme controls=ControlScheme::none;DefinitionCacheLimits definition_cache;/** For hosts whose viewport never changes (the ESP32 panels): screen variants whose size, shape or density conditions exclude `viewport` are validated, then kept with an empty root, saving their memory. A ViewportChanged that alters width, height, shape or density is then refused, because the loaded definitions no longer hold those variants. Off by default. */bool prune_unreachable_variants=false;};
-struct CoreStart {std::string interface_id;ContentPath entry_screen;};
-struct ContentLoaded {RequestKey key;ContentPath path;Bytes bytes;};
+struct CoreStart {std::string interface_id;ContentPath entry_screen;std::optional<ContentPath> frame;/** Package default frame (screen-frames plan section 3). */};
+struct AdaptiveScreenPackReply; struct ContentLoaded {RequestKey key;ContentPath path;Bytes bytes;std::shared_ptr<const AdaptiveScreenPackReply> adaptive_pack={};};
 struct ContentFailed {RequestKey key;ScError error;};
+struct ScreenReady {RequestKey key;ContentPath path;/** Already decoded (a compiled screen pack on the device); the runtime skips decoding. */std::shared_ptr<const ScreenDefinition> definition;/** SHA-256 hex of the source YAML the definition came from (AI screen editing compares it); absent for built-in placeholder and error screens. */std::optional<std::string> source_sha256=std::nullopt;};
+struct ThemeReady {RequestKey key;ContentPath path;/** Already decoded (a compiled theme pack); `extends` still names the parent the runtime reads next. */ThemeTokens theme;};
+struct CoreReloadScreen {U32 session_id;U32 screen_instance_id;/** Host live reload after the screen's source changed: in place when the edit keeps behaviour, otherwise a replace navigation with the same arguments. */};
+struct CoreReloadEditedScreen {U32 session_id;U32 screen_instance_id;std::optional<RequestKey> key;};
 struct CoreNavigate {ContentPath target;Action::NavigationMode mode=Action::NavigationMode::push;std::optional<RequestKey> key;};
 struct CoreGesture {GestureAction action;std::optional<GestureConfiguration> configuration={};std::optional<FavoriteConfiguration> favorites={};};
 struct CoreInput {InputEvent event;};
@@ -282,8 +287,8 @@ struct HostRootChanged {std::string root;JsonValue value;std::vector<SettingReje
 /** interface_id: the interface now holding the edited screen (the same folder on a device; a new working revision in the browser until it stores folders). */
 struct ScreenEditCommit {std::string interface_id;ContentPath path;Bytes bytes;bool changed=false;};
 struct CoreScreenEditCompleted {RequestKey key;Result<ScreenEditCommit> result;};
-struct CoreEvent {std::uint64_t now_ms=0;std::variant<CoreStart,CoreNavigate,ContentLoaded,ContentFailed,CoreInput,ViewportChanged,ThemeChanged,ControlsChanged,CoreMachineSnapshot,CoreMachineCompleted,CoreScreenEditCompleted,PluginScene,PluginFinished,CorePluginAction,CorePluginStateRequest,PluginScopeRetired,SoundCompleted,MeasurementsChanged,DialogResult,DialogFailed,Tick,Shutdown,HostRootChanged,CoreGesture> data;};
-struct ReadContent {RequestKey key;ContentPath path;std::size_t max_bytes=0;std::string interface_id;};
+struct CoreEvent {std::uint64_t now_ms=0;std::variant<CoreStart,CoreNavigate,CoreReloadEditedScreen,CoreReloadScreen,ContentLoaded,ContentFailed,ScreenReady,ThemeReady,CoreInput,ViewportChanged,ThemeChanged,ControlsChanged,CoreMachineSnapshot,CoreMachineCompleted,CoreScreenEditCompleted,PluginScene,PluginFinished,CorePluginAction,CorePluginStateRequest,PluginScopeRetired,SoundCompleted,MeasurementsChanged,DialogResult,DialogFailed,Tick,Shutdown,HostRootChanged,CoreGesture> data;};
+struct ReadContent {RequestKey key;ContentPath path;std::size_t max_bytes=0;std::string interface_id;std::optional<std::map<std::string,std::string>> screen_arguments=std::nullopt;std::optional<std::string> cached_screen_source_sha256=std::nullopt;/** The read is a theme document (a screen theme or a theme parent), not a screen. */bool theme=false;};
 struct Render {RenderFrame frame;};
 struct CorePluginRequest {RequestKey key;PluginRequest request;};
 struct SoundRequest {RequestKey key;std::optional<ContentPath> asset;std::optional<Tone> tone;std::string interface_id;};
@@ -293,9 +298,10 @@ struct CorePluginInput {U32 plugin_session_id=0;std::uint64_t scene_revision=0;I
 /** Host effect of a `set_setting` action: persist `key` (dotted path) = `value`; the host replies with an authoritative `HostRootChanged`. */
 struct SettingWrite {std::string key;JsonValue value;};
 struct ScreenEdit {RequestKey key;std::string base_interface_id;ContentPath path;ScreenCustomization customization;};
-using CoreEffect=std::variant<ReadContent,ScreenEdit,Render,MachineRequestEffect,CorePluginRequest,SoundRequest,PlatformDialog,Cancel,RequestCompleted,CorePluginInput,Diagnostic,SettingWrite>;
+struct OpenScreenAiEditor {U32 session_id;U32 screen_instance_id;std::string interface_id;ContentPath path;std::string content_sha256;JsonValue::Object parameters;};
+using CoreEffect=std::variant<ReadContent,ScreenEdit,Render,MachineRequestEffect,CorePluginRequest,SoundRequest,PlatformDialog,Cancel,RequestCompleted,CorePluginInput,Diagnostic,SettingWrite,OpenScreenAiEditor>;
 enum class ScreenLifecycle {created,loading,ready,visible,suspended,closing,disposed,failed};
-struct RuntimeSnapshot {U32 session_id=0;std::uint64_t revision=0;std::optional<std::string> interface_id;std::optional<std::string> screen_id;std::optional<ContentPath> screen_path;std::optional<U32> screen_instance_id;std::size_t stack_depth=0;std::optional<std::string> focus_id;ScreenLifecycle lifecycle=ScreenLifecycle::created;bool shutdown=false;std::size_t pending_count=0;std::optional<ScError> last_error;/** Wave 6: the earliest time (runtime clock milliseconds) at which a `tick` event would change anything: next animation frame or timer. Absent when nothing is scheduled. */std::optional<std::uint64_t> next_deadline_ms;};
+struct RuntimeSnapshot {U32 session_id=0;std::uint64_t revision=0;std::optional<std::string> interface_id;std::optional<std::string> screen_id;std::optional<ContentPath> screen_path;std::optional<std::string> screen_source_sha256;std::optional<U32> screen_instance_id;std::size_t stack_depth=0;std::optional<std::string> focus_id;ScreenLifecycle lifecycle=ScreenLifecycle::created;bool shutdown=false;std::size_t pending_count=0;std::optional<ScError> last_error;/** Wave 6: the earliest time (runtime clock milliseconds) at which a `tick` event would change anything: next animation frame or timer. Absent when nothing is scheduled. */std::optional<std::uint64_t> next_deadline_ms;};
 /**
  * Native-only screen preparation (idle-time prefetch). None of these calls changes observable behaviour or the
  * transactional model; they only warm or inspect the decoded-screen cache. Call them from the thread that
@@ -310,12 +316,6 @@ class ScreenPreparation {public:virtual ~ScreenPreparation()=default;
  virtual bool is_screen_cached(const ContentPath&) const {return false;}
  /** Decodes `bytes` for `path` of the current package revision into the cache. Fails on invalid content; a disabled cache is a successful no-op. */
  virtual Result<void> prepare_screen(const ContentPath&,const Bytes&) {return Result<void>::success();}
- /** Import/export an optional persistent parsed document for an explicitly verified revision, path and source bytes.
-  * Call only on the dispatch thread; caller must verify the source bytes against the file it read for this revision and path.
-  * Caller must also authenticate persisted bytes before import; the envelope checksum is not authentication.
-  * Import is a cache hint, not screen validation. Invalid envelopes are misses and normal loading validates or reparses. */
- virtual bool import_persistent_screen(const std::string&,const ContentPath&,const Bytes&,const std::string&,const Bytes&) {return false;}
- virtual std::optional<Bytes> export_persistent_screen(const std::string&,const ContentPath&,const Bytes&,const std::string&) {return {};}
  /** Lays out a decoded, cached screen as a fresh instance would be, so opening it later skips the layout pass. A screen that cannot be prepared ahead is a successful no-op; a screen that is not cached fails. */
  virtual Result<void> prepare_scene(const ContentPath&) {return Result<void>::success();}
  virtual DefinitionCacheStats definition_cache_stats() const {return {};}};

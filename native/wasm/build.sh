@@ -5,7 +5,7 @@
 # /data/emsdk). Output: engine-output/engine.mjs and engine-output/engine.source-sha256.
 set -euo pipefail
 [[ -n "${NI_BUILD_REMOTE_JOB:-}" ]] || { echo 'Remote whole-job execution required' >&2; exit 2; }
-source /data/emsdk/emsdk_env.sh >/dev/null 2>&1
+source "${1:-/data/emsdk}/emsdk_env.sh" >/dev/null
 em++ --version | head -1
 mkdir -p engine-output
 # Same numeric rules as the firmware core: no fused multiply-add. No exceptions or RTTI, like check_native.sh.

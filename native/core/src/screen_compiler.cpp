@@ -58,7 +58,7 @@ public:
         h.pc_stamps = in_.pc_stamps;
         h.registry_sha256 = registry_digest_;
         h.compiler_sha256 = in_.compiler_sha256 ? *in_.compiler_sha256 : compiler_identity_sha256();
-        h.target = target_key(in_.target);
+        h.target = in_.retain_adaptive_variants ? kAdaptivePackTarget : target_key(in_.target);
         h.source_path = in_.source_path;
         h.source = PackStamp{source->stamp.size, source->stamp.mtime, digest_of(source->bytes)};
         Bytes pack;
@@ -72,7 +72,7 @@ public:
             pack = encode_pack(h, theme.value);
         } else {
             h.kind = PackKind::screen;
-            auto screen = detail::decode_screen_bytes(source->bytes, in_.limits, in_.source_path, registry_, &in_.target);
+            auto screen = detail::decode_screen_bytes(source->bytes, in_.limits, in_.source_path, registry_, prune_viewport());
             if (!screen.ok) { fail(in_.source_path, screen.error); return finish(out); }
             if (screen.value.theme) {
                 const auto path = reference(in_.source_path, *screen.value.theme, "theme");
@@ -94,6 +94,10 @@ public:
     }
 
 private:
+    const Viewport* prune_viewport() const {
+        return in_.retain_adaptive_variants ? nullptr : &in_.target;
+    }
+
     bool prepare(CompileResult&) {
         const auto& path = in_.source_path;
         if (!valid_relative(path) || !is_yaml(path) || folder_of(path).empty()) {
@@ -111,7 +115,7 @@ private:
         // Targets are whole logical pixels (target_key, plan A2); the layout engine's validate_viewport is not linked here.
         const auto& v = in_.target;
         auto whole = [](double n) { return std::isfinite(n) && n >= 1 && n <= 16384 && std::floor(n) == n; };
-        if (!whole(v.width) || !whole(v.height) || (v.shape == Viewport::Shape::round && v.width != v.height)) {
+        if (prune_viewport() && (!whole(v.width) || !whole(v.height) || (v.shape == Viewport::Shape::round && v.width != v.height))) {
             fail(path, "target_invalid", "A target is a whole-pixel viewport; a round one has equal width and height");
             return false;
         }
@@ -170,7 +174,7 @@ private:
     void check_frame(const std::string& path) {
         const Bytes* bytes = dependency(path);
         if (!bytes) { fail(path, "dependency_missing", "Referenced frame does not exist"); return; }
-        auto frame = detail::decode_screen_bytes(*bytes, in_.limits, path, registry_, &in_.target);
+        auto frame = detail::decode_screen_bytes(*bytes, in_.limits, path, registry_, prune_viewport());
         if (!frame.ok) { fail(path, frame.error); return; }
         const auto valid = detail::validate_frame_document(frame.value);
         if (!valid.ok) fail(path, valid.error);
@@ -192,6 +196,8 @@ private:
             for (const auto& trigger : n.on_change) actions(trigger.then);
             for (const auto& child : n.children) node(child);
         };
+        const auto alias=detail::screen_route_alias(screen,in_.limits);
+        if(alias.ok&&alias.value)actions({*alias.value});
         node(screen.root);
         for (const auto& variant : screen.variants) node(variant.root);
         actions(screen.on_enter);
@@ -222,6 +228,127 @@ private:
 }
 
 CompileResult compile_source(const CompileInput& input) { return Compilation(input).run(); }
+
+namespace {
+bool axis_parameter(const BindingExpression& expression) {
+    return expression.kind == BindingExpression::Kind::lookup && expression.path.size() == 2 &&
+           expression.path[0] == "parameters" && expression.path[1] == "axis";
+}
+
+char position_axis(const BindingExpression& expression) {
+    const auto& path = expression.path;
+    if (expression.kind != BindingExpression::Kind::lookup || path.size() != 4 ||
+        path[0] != "machine" || path[1] != "axes" || path[2].size() != 1 || path[3] != "value" ||
+        std::string_view("xyzabcuvw").find(path[2][0]) == std::string_view::npos) return '\0';
+    return path[2][0];
+}
+
+bool axis_position_selector(const BindingExpression& expression) {
+    if (position_axis(expression)) return true;
+    if (expression.kind != BindingExpression::Kind::ternary ||
+        !expression.left || !expression.right || !expression.third) return false;
+    const auto& condition = *expression.left;
+    if (condition.kind != BindingExpression::Kind::binary || condition.operation != "==" ||
+        !condition.left || !axis_parameter(*condition.left) || !condition.right ||
+        condition.right->kind != BindingExpression::Kind::literal) return false;
+    const auto* axis = std::get_if<std::string>(&condition.right->value.data);
+    const char selected = position_axis(*expression.right);
+    return axis && axis->size() == 1 && selected &&
+           ((*axis)[0] == selected || (*axis)[0] == selected - 'a' + 'A') &&
+           axis_position_selector(*expression.third);
+}
+
+char selected_position_axis(const BindingExpression& expression, const std::string& axis) {
+    if (const char direct = position_axis(expression)) return direct;
+    const auto& test = *expression.left;
+    const auto& value = std::get<std::string>(test.right->value.data);
+    return selected_position_axis(axis == value ? *expression.right : *expression.third, axis);
+}
+
+bool preview_readout_binding(const std::string& expression, const Limits& limits, const ScreenParameter* axis) {
+    auto parsed = parse_binding(expression, limits);
+    if (!parsed.ok) return false;
+    if (axis_parameter(parsed.value)) return axis != nullptr;
+    if (position_axis(parsed.value)) return true;
+    if (!axis || !axis_position_selector(parsed.value)) return false;
+    return std::all_of(axis->values.begin(), axis->values.end(), [&](const std::string& value) {
+        if (value.size() != 1) return false;
+        const char selected = selected_position_axis(parsed.value, value);
+        return value.front() == selected || value.front() == selected - 'a' + 'A';
+    });
+}
+
+bool presentation_readout(const NodeDefinition& node, const Limits& limits, const ScreenParameter* axis) {
+    if (node.kind != PrimitiveKind::text && node.kind != PrimitiveKind::value) return false;
+    if (!node.children.empty() || !node.events.empty() || !node.on_change.empty() ||
+        node.asset || node.widget->outlet || node.widget->draw || node.widget->secret.value_or(false) ||
+        !node.widget->extensions.empty()) return false;
+    return std::all_of(node.bindings.begin(), node.bindings.end(), [&](const auto& binding) {
+        return (binding.first == "text" || binding.first == "value") && preview_readout_binding(binding.second, limits, axis);
+    });
+}
+
+void remove_readouts(NodeDefinition& node, const Limits& limits, const ScreenParameter* axis) {
+    auto& children = node.children;
+    children.erase(std::remove_if(children.begin(), children.end(), [&](const auto& child) { return presentation_readout(child, limits, axis); }), children.end());
+    for (auto& child : children) remove_readouts(child, limits, axis);
+}
+
+void normalize_preview_policy(ScreenDefinition& definition, const Limits& limits) {
+    definition.source_locations.clear();
+    definition.title.reset();
+    const auto parameter = definition.parameters.find("axis");
+    const auto* axis = parameter == definition.parameters.end() ? nullptr : &parameter->second;
+    remove_readouts(definition.root, limits, axis);
+    for (auto& variant : definition.variants) remove_readouts(variant.root, limits, axis);
+}
+
+CompileResult preview_error(const ContentPath& path, const ScError& error) {
+    CompileResult result;
+    result.diagnostics.push_back({path, error.source_line.value_or(0), error.source_column.value_or(0),
+                                  error.code, error.message});
+    return result;
+}
+}
+
+bool screen_edit_preserves_behavior(ScreenDefinition original, ScreenDefinition candidate, const Limits& limits) {
+    normalize_preview_policy(original, limits);
+    normalize_preview_policy(candidate, limits);
+    return original == candidate;
+}
+
+CompileResult compile_screen_edit_preview(const CompileInput& input, const Bytes& original, const Bytes& candidate) {
+    auto baseline = detail::decode_screen_bytes(original, input.limits, input.source_path, input.registry);
+    if (!baseline.ok) return preview_error(input.source_path, baseline.error);
+    auto replacement = detail::decode_screen_bytes(candidate, input.limits, input.source_path, input.registry);
+    if (!replacement.ok) return preview_error(input.source_path, replacement.error);
+
+    if (!screen_edit_preserves_behavior(std::move(baseline.value), std::move(replacement.value), input.limits)) {
+        return preview_error(input.source_path, sc_error("screen_edit_policy",
+            "The edit changes screen structure or behavior outside the permitted readouts"));
+    }
+
+    auto overlay = input;
+    overlay.read = [&](std::string_view path) -> std::optional<SourceFile> {
+        if (path == input.source_path) return SourceFile{input.source_path, candidate, {candidate.size(), 0}};
+        return input.read ? input.read(path) : std::nullopt;
+    };
+    auto result = compile_source(overlay);
+    if (result.ok && result.header.kind != PackKind::screen) {
+        return preview_error(input.source_path, sc_error("screen_edit_policy", "The edit target is not a screen"));
+    }
+    if (!result.ok) return result;
+    for (const auto& path : result.header.links) {
+        if (path == input.source_path) continue;
+        const auto linked = overlay.read(path);
+        if (!linked)
+            return preview_error(path, sc_error("dependency_missing", "Linked screen is unavailable"));
+        const auto definition = detail::decode_screen_bytes(linked->bytes, input.limits, path, input.registry);
+        if (!definition.ok)
+            return preview_error(path, sc_error("edit_link_invalid", "Linked source is not a valid screen"));
+    }
+    return result;
+}
 
 Result<Bytes> customize_source(const Bytes& base, const Bytes& current, const ScreenCustomization& customization, const Limits& limits, const ComponentRegistry* registry) {
     auto result = customize_screen_yaml(base, current, customization, limits, registry);

@@ -1,7 +1,8 @@
 #pragma once
 // Compiled screen pack "SCPK" v1 (plan docs/plan/2026-11-20-compiled-screens-plain-folders.md section 3.4).
 //
-// One pack = one source YAML compiled for one target viewport. Layout (all integers little-endian):
+// One pack = one source YAML compiled for a fixed viewport or with all adaptive variants retained.
+// Layout (all integers little-endian):
 //   fixed header (64 bytes) | variable header | string table | body
 // The string table precedes the body so a header-only read (target, source path, dependency paths, links) needs no body
 // bytes. `body_sha256` covers the string table and the body (everything after the header), so a torn or truncated
@@ -22,7 +23,8 @@
 namespace smoothie_control {
 inline constexpr std::uint16_t kPackFormatVersion = 1;
 /** Bump on any change to body semantics: the field lists in screen_pack.cpp mirror contracts.hpp declaration order. */
-inline constexpr std::uint32_t kCompilerAbi = 1;
+inline constexpr std::uint32_t kCompilerAbi = 3;
+inline constexpr char kAdaptivePackTarget[] = "adaptive";
 enum class PackKind : std::uint8_t { screen = 1, theme = 2, library = 5 };   // 3, 4 reserved (metadata stays YAML)
 struct PackStamp { std::uint64_t size = 0; std::int64_t mtime = 0; std::array<std::uint8_t, 32> sha256{}; };
 struct PackDependency { std::string path; PackStamp stamp; };
@@ -36,6 +38,20 @@ using ThemeDefinition = ThemeTokens;
 /** Header and string table only (the body may be absent): cheap freshness checks. */
 Result<PackHeader> read_pack_header(const std::uint8_t* data, std::size_t size, const Limits&);
 Result<std::shared_ptr<const ScreenDefinition>> decode_screen_pack(const std::uint8_t*, std::size_t, const Limits&);
+struct AdaptiveScreenPackAdmission {
+    // Source and dependencies identify the host's effective package revision.
+    // The expected pack digest comes from a trusted index, separately from the pack.
+    ContentPath source_path;
+    std::string expected_pack_sha256;
+    std::array<std::uint8_t, 32> registry_sha256{};
+    std::map<ContentPath, PackStamp> dependencies;
+};
+struct AdaptiveScreenPackReply {
+    Bytes bytes;
+    AdaptiveScreenPackAdmission admission;
+};
+Result<std::shared_ptr<const ScreenDefinition>> admit_adaptive_screen_pack(
+    const Bytes& pack, const Bytes& effective_source, const AdaptiveScreenPackAdmission&, const Limits&);
 Result<ThemeDefinition> decode_theme_pack(const std::uint8_t*, std::size_t, const Limits&);
 /** The pack kind comes from the body type; `header.kind` is ignored. A library body has no decoded type yet (Task 3.3). */
 Bytes encode_pack(const PackHeader&, const ScreenDefinition&);

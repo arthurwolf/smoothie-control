@@ -131,6 +131,51 @@ std::unique_ptr<DocumentStream> yaml_stream(const Bytes& bytes,const Limits& lim
 Result<YamlDocument> read_yaml_document(const Bytes& bytes,const Limits& limits,const std::string& path,bool collect_locations){auto budget=validate_limits(limits);if(!budget.ok)return Result<YamlDocument>::failure(budget.error);if(bytes.size()>limits.max_document_bytes)return Result<YamlDocument>::failure(sc_error("limit_exceeded","Document byte limit exceeded"));const std::string_view text(reinterpret_cast<const char*>(bytes.data()),bytes.size());if(!valid_utf8(text)){auto error=sc_error("invalid_utf8","Document is not UTF-8");error.path=path;return Result<YamlDocument>::failure(error);}YamlDocument document;Reader reader(text,limits,path,&document.locations,collect_locations);auto parsed=reader.read();if(!parsed.ok)return Result<YamlDocument>::failure(parsed.error);document.value=std::move(parsed.value);return Result<YamlDocument>::success(std::move(document));}
 } // detail
 namespace smoothie_control {
+Result<std::map<std::string,std::string>> resolve_screen_arguments(
+    const ScreenDefinition& screen, const std::map<std::string,std::string>& arguments) {
+ using Arguments = std::map<std::string,std::string>;
+ Arguments resolved;
+ for (const auto& [name, parameter] : screen.parameters)
+  resolved.emplace(name, parameter.default_value);
+ for (const auto& [name, value] : arguments) {
+  const auto parameter = screen.parameters.find(name);
+  if (parameter == screen.parameters.end() ||
+      std::find(parameter->second.values.begin(), parameter->second.values.end(), value) == parameter->second.values.end())
+   return Result<Arguments>::failure(sc_error("invalid_content", "Invalid argument for screen parameter " + name));
+  resolved.at(name) = value;
+ }
+ return Result<Arguments>::success(std::move(resolved));
+}
+
+Result<ScreenParameterIdentity> identify_screen_parameters(
+    const ScreenDefinition& screen, const std::map<std::string,std::string>& arguments) {
+ auto resolved = resolve_screen_arguments(screen, arguments);
+ if (!resolved.ok) return Result<ScreenParameterIdentity>::failure(resolved.error);
+ // Length-prefixed UTF-8 fields preserve separators, slashes and embedded control bytes as data.
+ const auto append_field = [](std::string& output, std::string_view field) {
+  output += std::to_string(field.size());
+  output += ':';
+  output += field;
+ };
+ std::string tuple = "screen-arguments-v1:";
+ std::string schema = "screen-parameter-schema-v1:";
+ for (const auto& [name, parameter] : screen.parameters) {
+  append_field(tuple, name);
+  append_field(tuple, "string");
+  append_field(tuple, resolved.value.at(name));
+  append_field(schema, name);
+  append_field(schema, "string");
+  append_field(schema, parameter.default_value);
+  append_field(schema, std::to_string(parameter.values.size()));
+  for (const auto& value : parameter.values) append_field(schema, value);
+ }
+ const auto digest = [](const std::string& value) {
+  return detail::sha256(reinterpret_cast<const std::uint8_t*>(value.data()), value.size());
+ };
+ auto tuple_sha256 = digest(tuple);
+ return Result<ScreenParameterIdentity>::success({std::move(tuple), std::move(tuple_sha256), digest(schema)});
+}
+
 Result<ContentPath> normalize_content_path(const std::string& path){if(path.empty()||path.size()>1024||path.front()=='/'||!detail::valid_utf8(path))return Result<ContentPath>::failure(sc_error("invalid_path","Invalid root-relative path"));std::size_t start=0;for(std::size_t i=0;i<=path.size();i++){if(i<path.size()){unsigned c=static_cast<unsigned char>(path[i]);if(c<32||c==127||c=='\\'||c==':'||c=='?'||c=='#')return Result<ContentPath>::failure(sc_error("invalid_path","Forbidden path byte"));}if(i==path.size()||path[i]=='/'){auto segment=path.substr(start,i-start);if(segment.empty()||segment=="."||segment=="..")return Result<ContentPath>::failure(sc_error("invalid_path","Forbidden path segment"));start=i+1;}}return Result<ContentPath>::success(path);}
 Result<JsonValue> read_restricted_yaml(const Bytes& bytes,const Limits& limits,const std::string& path){auto document=detail::read_yaml_document(bytes,limits,path,false);return document.ok?Result<JsonValue>::success(std::move(document.value.value)):Result<JsonValue>::failure(document.error);}
 }

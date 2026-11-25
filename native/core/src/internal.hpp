@@ -70,6 +70,8 @@ inline bool variant_fits(const ScreenVariant& v,const Viewport& vp){return !((v.
 std::size_t count_tree_triggers(const NodeDefinition&);
 /** `depth` is the start_timer.then nesting level (components-v0.1 section 10.1 allows two). */
 Result<std::vector<Action>> decode_actions(const JsonValue*,const Limits&,std::size_t depth=0);
+inline constexpr char kScreenRouteAlias[]="smoothie-control:route-alias";
+Result<std::optional<Action>> screen_route_alias(const ScreenDefinition&,const Limits&);
 Result<MachineIntent> decode_intent(const JsonValue&,const Limits&);
 Result<DialogDefinition> decode_dialog(const JsonValue&,const Limits&);
 std::string sha256(const Bytes&);
@@ -89,7 +91,7 @@ Result<void> validate_viewport(const Viewport&);
 struct BoundValue {bool known=false;JsonValue value;ScError reason;};
 struct BindingClock {double ms=0,s=0,frame=0;};
 /** `time` is absent when the host provides no clock: time.* is then unknown (components-v0.1 section 10). */
-struct BindingSnapshot {Object screen,session;JsonValue machine;std::map<std::string,bool> capabilities;std::optional<BindingClock> time;/** Host-owned roots replaced by HostRootChanged; null = every path Unknown. */JsonValue settings=JsonValue(),network=JsonValue(),live=JsonValue();};
+struct BindingSnapshot {Object screen,session;JsonValue machine;std::map<std::string,bool> capabilities;std::optional<BindingClock> time;/** Host-owned roots replaced by HostRootChanged; null = every path Unknown. */JsonValue settings=JsonValue(),network=JsonValue(),live=JsonValue();Object parameters={};};
 /** Extra evaluation inputs for drawing and event-time expressions (components-v0.1 section 2). Pointers are borrowed; theme_cache is filled lazily. */
 struct EvalContext {const ThemeTokens* theme=nullptr;const std::map<std::string,double>* locals=nullptr;const JsonValue* pointer=nullptr;const JsonValue* component=nullptr;mutable std::shared_ptr<JsonValue> theme_cache;};
 BoundValue evaluate_binding(const BindingExpression&,const BindingSnapshot&,const Limits&,const EvalContext& context=EvalContext());
@@ -135,6 +137,8 @@ using NodeDefinitions=std::map<std::string,std::shared_ptr<const NodeDefinition>
 struct SceneArtifacts;struct SceneRecord;
 struct ScreenSession {
  bool passive_context=false;
+ Object parameters;
+ std::string content_sha256;
  // The last completed scene is immutable. Transactions retain it without
  // copying nodes; a replacement is frozen only after local focus correction.
  ChangeTriggerState triggers;
@@ -173,7 +177,7 @@ std::optional<std::string> spatial_target(const std::vector<RenderNode>& nodes,c
 struct ScrollMetrics {Rect window;double extent_x=0,extent_y=0;};
 using ScrollMetricsMap=std::map<std::string,ScrollMetrics>;
 /** Scrolls every scroll ancestor of `target_id`, innermost first, just enough to show it; true when an offset changed. */
-bool reveal_node(const std::vector<RenderNode>& nodes,const NodeDefinitions& definitions,const ScrollMetricsMap& metrics,std::map<std::string,ScrollOffset>& scroll,const std::string& target_id);
+bool reveal_node(const std::vector<RenderNode>& nodes,const NodeDefinitions& definitions,const ScrollMetricsMap& metrics,std::map<std::string,ScrollOffset>& scroll,const std::string& target_id,std::optional<Rect> target_bounds={});
 /** The focus-order node that takes focus when the focused node scrolled out of its window; absent when focus stays. */
 std::optional<std::string> follow_scroll_target(const std::vector<RenderNode>& nodes,const NodeDefinitions& definitions,const std::string& focus);
 /** Hidden-content sides of one laid out box (scroll container offsets and extents, or the window of a windowed list). */

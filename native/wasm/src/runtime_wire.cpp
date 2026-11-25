@@ -2,6 +2,7 @@
 // TS fields are emitted only when the native value is set or differs from the TS "absent" default.
 #include "runtime_wire.hpp"
 #include "../../core/src/internal.hpp"
+#include <smoothie_control/screen_pack.hpp>
 
 namespace smoothie_control::wire {
 namespace {
@@ -558,19 +559,53 @@ Result<InputEvent> input_event_value(const JsonValue& value) {
     return Result<InputEvent>::success(std::move(event));
 }
 
+static std::shared_ptr<const AdaptiveScreenPackReply> adaptive_pack_reply(const JsonValue& value, const Limits& limits) {
+    const auto* data = member(value, "bytes");
+    const auto* registry = member(value, "registry_sha256");
+    const auto* raw_dependencies = member(value, "dependencies");
+    const auto* dependencies = raw_dependencies ? std::get_if<Object>(&raw_dependencies->data) : nullptr;
+    if (!data || !registry || !dependencies || dependencies->size() > limits.max_nodes) return {};
+    AdaptiveScreenPackReply reply;
+    reply.bytes = bytes_value(*data);
+    reply.admission.source_path = string_member(value, "source_path");
+    reply.admission.expected_pack_sha256 = string_member(value, "expected_pack_sha256");
+    const auto registry_bytes = bytes_value(*registry);
+    if (reply.bytes.empty() || reply.bytes.size() > limits.max_document_bytes ||
+        registry_bytes.size() != reply.admission.registry_sha256.size()) return {};
+    std::copy(registry_bytes.begin(), registry_bytes.end(), reply.admission.registry_sha256.begin());
+    for (const auto& [path, raw] : *dependencies) {
+        const auto* raw_digest = member(raw, "sha256");
+        const auto size = number_or(raw, "size", -1);
+        if (!raw_digest || !(size >= 0 && size <= limits.max_document_bytes && std::floor(size) == size)) return {};
+        const auto digest = bytes_value(*raw_digest);
+        PackStamp stamp;
+        if (digest.size() != stamp.sha256.size()) return {};
+        stamp.size = std::uint64_t(size);
+        std::copy(digest.begin(), digest.end(), stamp.sha256.begin());
+        reply.admission.dependencies.emplace(path, stamp);
+    }
+    return std::make_shared<const AdaptiveScreenPackReply>(std::move(reply));
+}
+
 Result<CoreEvent> core_event_value(const JsonValue& value, const Limits& limits, const ComponentRegistry* registry) {
     CoreEvent event;
     event.now_ms = std::uint64_t(number_or(value, "now_ms", 0));
     const auto kind = string_member(value, "kind");
     if (kind == "start") {
-        event.data = CoreStart{string_member(value, "interface_id"), string_member(value, "entry_screen")};
+        CoreStart start{string_member(value, "interface_id"), string_member(value, "entry_screen"), {}};
+        if (const auto* frame = member(value, "frame")) if (const auto* path = std::get_if<std::string>(&frame->data)) start.frame = *path;
+        event.data = std::move(start);
     } else if (kind == "navigate") {
         CoreNavigate navigate{string_member(value, "target"), string_member(value, "mode") == "replace" ? Action::NavigationMode::replace : Action::NavigationMode::push};
         if (const auto* key = member(value, "key")) navigate.key = request_key_value(key);
         event.data = std::move(navigate);
+    } else if (kind == "reload_edited_screen") {
+        event.data = CoreReloadEditedScreen{U32(number_or(value, "session_id", 0)), U32(number_or(value, "screen_instance_id", 0)), {}};
     } else if (kind == "content_loaded") {
         const auto* bytes = member(value, "bytes");
-        event.data = ContentLoaded{request_key_value(member(value, "key")), string_member(value, "path"), bytes ? bytes_value(*bytes) : Bytes{}};
+        ContentLoaded loaded{request_key_value(member(value, "key")), string_member(value, "path"), bytes ? bytes_value(*bytes) : Bytes{}};
+        if (const auto* pack = member(value, "adaptive_pack")) loaded.adaptive_pack = adaptive_pack_reply(*pack, limits);
+        event.data = std::move(loaded);
     } else if (kind == "content_failed") {
         auto error = error_value(member(value, "error"));
         if (!error.ok) return fail<CoreEvent>(error.error);
@@ -690,8 +725,15 @@ Result<CoreEvent> core_event_value(const JsonValue& value, const Limits& limits,
 
 Result<JsonValue> core_effect_json(const CoreEffect& effect) {
     if (const auto* read = std::get_if<ReadContent>(&effect)) {
-        return Result<JsonValue>::success(Object{{"kind", "read_content"}, {"key", request_key_json(read->key)}, {"path", read->path},
-                                                 {"max_bytes", double(read->max_bytes)}, {"interface_id", read->interface_id}});
+        Object request{{"kind", "read_content"}, {"key", request_key_json(read->key)}, {"path", read->path},
+                       {"max_bytes", double(read->max_bytes)}, {"interface_id", read->interface_id}};
+        if (read->screen_arguments) {
+            Object arguments;
+            for (const auto& [name, value] : *read->screen_arguments) arguments.emplace(name, value);
+            request.emplace("screen_arguments", std::move(arguments));
+        }
+        put_optional(request, "cached_screen_source_sha256", read->cached_screen_source_sha256);
+        return Result<JsonValue>::success(std::move(request));
     }
     if (const auto* render = std::get_if<Render>(&effect)) return Result<JsonValue>::success(Object{{"kind", "render"}, {"frame", render_frame_json(render->frame)}});
     if (const auto* diagnostic = std::get_if<Diagnostic>(&effect)) return Result<JsonValue>::success(Object{{"kind", "diagnostic"}, {"error", error_json(diagnostic->error)}});
@@ -701,9 +743,16 @@ Result<JsonValue> core_effect_json(const CoreEffect& effect) {
         return Result<JsonValue>::success(Object{{"kind", "screen_edit"}, {"key", request_key_json(edit->key)}, {"base_interface_id", edit->base_interface_id}, {"path", edit->path},
                                                  {"customization", customization_json(edit->customization)}});
     }
+    if (const auto* edit = std::get_if<OpenScreenAiEditor>(&effect)) {
+        return Result<JsonValue>::success(Object{{"kind", "open_screen_ai_editor"}, {"session_id", double(edit->session_id)},
+            {"screen_instance_id", double(edit->screen_instance_id)}, {"interface_id", edit->interface_id},
+            {"path", edit->path}, {"content_sha256", edit->content_sha256}, {"parameters", edit->parameters}});
+    }
     if (const auto* machine = std::get_if<MachineRequestEffect>(&effect)) {
-        return Result<JsonValue>::success(Object{{"kind", "machine_request"}, {"key", request_key_json(machine->key)}, {"intent", detail::machine_intent_json(machine->intent)},
-                                                 {"origin", origin_json(machine->origin)}});
+        Object request{{"kind", "machine_request"}, {"key", request_key_json(machine->key)},
+                       {"intent", detail::machine_intent_json(machine->intent)}, {"origin", origin_json(machine->origin)}};
+        if (machine->direct_activation) request.emplace("direct_activation", true);
+        return Result<JsonValue>::success(std::move(request));
     }
     if (const auto* plugin = std::get_if<CorePluginRequest>(&effect)) {
         return Result<JsonValue>::success(Object{{"kind", "plugin_request"}, {"key", request_key_json(plugin->key)}, {"request", plugin_request_json(plugin->request)}});
@@ -733,6 +782,7 @@ JsonValue runtime_snapshot_json(const RuntimeSnapshot& snapshot) {
     put_optional(out, "interface_id", snapshot.interface_id);
     put_optional(out, "screen_id", snapshot.screen_id);
     put_optional(out, "screen_path", snapshot.screen_path);
+    put_optional(out, "screen_source_sha256", snapshot.screen_source_sha256);
     if (snapshot.screen_instance_id) out["screen_instance_id"] = double(*snapshot.screen_instance_id);
     put_optional(out, "focus_id", snapshot.focus_id);
     if (snapshot.last_error) out["last_error"] = error_json(*snapshot.last_error);

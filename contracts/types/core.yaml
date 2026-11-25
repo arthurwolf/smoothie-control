@@ -15,13 +15,12 @@ types:
        * a dispatch returns, only how long a screen load takes; the TypeScript core has no equivalent).
        * `max_source_bytes` charges each entry its document size, an estimate of the decoded size; either bound at 0 disables the cache.
        */
-      /** `max_compiled_bytes` bounds the compact binary form of parsed documents kept for screens the decoded-screen cache evicted (0 disables it). */
-      struct DefinitionCacheLimits {std::size_t max_entries=6,max_source_bytes=1048576,max_compiled_bytes=524288;};
+      struct DefinitionCacheLimits {std::size_t max_entries=6,max_source_bytes=1048576;};
   - name: DefinitionCacheStats
     only: cpp
     cpp: |-
-      /** Counters of the decoded-screen cache; `entries`, `source_bytes`, `compiled_entries` and `compiled_bytes` are current occupancy, the rest are monotonic. */
-      struct DefinitionCacheStats {std::uint64_t hits=0,misses=0,inserts=0,evictions=0,compiled_hits=0;std::size_t entries=0,source_bytes=0,compiled_entries=0,compiled_bytes=0;};
+      /** Counters of the decoded-screen cache; `entries` and `source_bytes` are current occupancy, the rest are monotonic. */
+      struct DefinitionCacheStats {std::uint64_t hits=0,misses=0,inserts=0,evictions=0;std::size_t entries=0,source_bytes=0;};
   - name: RuntimeConfig
     fields:
       - "limits:Limits"
@@ -36,13 +35,25 @@ types:
       - "cpp:prune_unreachable_variants:bool=false // For hosts whose viewport never changes (the ESP32 panels): screen variants whose size, shape or density conditions exclude `viewport` are validated, then kept with an empty root, saving their memory. A ViewportChanged that alters width, height, shape or density is then refused, because the loaded definitions no longer hold those variants. Off by default."
   - name: CoreStart
     only: cpp
-    cpp: "struct CoreStart {std::string interface_id;ContentPath entry_screen;};"
+    cpp: "struct CoreStart {std::string interface_id;ContentPath entry_screen;std::optional<ContentPath> frame;/** Package default frame (screen-frames plan section 3). */};"
   - name: ContentLoaded
     only: cpp
-    cpp: "struct ContentLoaded {RequestKey key;ContentPath path;Bytes bytes;};"
+    cpp: "struct AdaptiveScreenPackReply; struct ContentLoaded {RequestKey key;ContentPath path;Bytes bytes;std::shared_ptr<const AdaptiveScreenPackReply> adaptive_pack={};};"
   - name: ContentFailed
     only: cpp
     cpp: "struct ContentFailed {RequestKey key;ScError error;};"
+  - name: ScreenReady
+    only: cpp
+    cpp: "struct ScreenReady {RequestKey key;ContentPath path;/** Already decoded (a compiled screen pack on the device); the runtime skips decoding. */std::shared_ptr<const ScreenDefinition> definition;/** SHA-256 hex of the source YAML the definition came from (AI screen editing compares it); absent for built-in placeholder and error screens. */std::optional<std::string> source_sha256=std::nullopt;};"
+  - name: ThemeReady
+    only: cpp
+    cpp: "struct ThemeReady {RequestKey key;ContentPath path;/** Already decoded (a compiled theme pack); `extends` still names the parent the runtime reads next. */ThemeTokens theme;};"
+  - name: CoreReloadScreen
+    only: cpp
+    cpp: "struct CoreReloadScreen {U32 session_id;U32 screen_instance_id;/** Host live reload after the screen's source changed: in place when the edit keeps behaviour, otherwise a replace navigation with the same arguments. */};"
+  - name: CoreReloadEditedScreen
+    only: cpp
+    cpp: "struct CoreReloadEditedScreen {U32 session_id;U32 screen_instance_id;std::optional<RequestKey> key;};"
   - name: CoreNavigate
     only: cpp
     cpp: "struct CoreNavigate {ContentPath target;Action::NavigationMode mode=Action::NavigationMode::push;std::optional<RequestKey> key;};"
@@ -122,12 +133,12 @@ types:
       - "changed:bool=false"
   - name: CoreEvent
     cpp: |-
-      struct CoreEvent {std::uint64_t now_ms=0;std::variant<CoreStart,CoreNavigate,ContentLoaded,ContentFailed,CoreInput,ViewportChanged,ThemeChanged,ControlsChanged,CoreMachineSnapshot,CoreMachineCompleted,CoreScreenEditCompleted,PluginScene,PluginFinished,CorePluginAction,CorePluginStateRequest,PluginScopeRetired,SoundCompleted,MeasurementsChanged,DialogResult,DialogFailed,Tick,Shutdown,HostRootChanged,CoreGesture> data;};
+      struct CoreEvent {std::uint64_t now_ms=0;std::variant<CoreStart,CoreNavigate,CoreReloadEditedScreen,CoreReloadScreen,ContentLoaded,ContentFailed,ScreenReady,ThemeReady,CoreInput,ViewportChanged,ThemeChanged,ControlsChanged,CoreMachineSnapshot,CoreMachineCompleted,CoreScreenEditCompleted,PluginScene,PluginFinished,CorePluginAction,CorePluginStateRequest,PluginScopeRetired,SoundCompleted,MeasurementsChanged,DialogResult,DialogFailed,Tick,Shutdown,HostRootChanged,CoreGesture> data;};
     ts: |-
-      export type CoreEvent = Timed & ({readonly kind:"gesture_action";readonly action:GestureAction;readonly configuration?:GestureConfiguration;readonly favorites?:FavoriteConfiguration} | {readonly kind:"start";readonly interface_id:string;readonly entry_screen:ContentPath} | {readonly kind:"navigate";readonly target:ContentPath;readonly mode:"push"|"replace";readonly key?:RequestKey} | {readonly kind:"content_loaded";readonly key:RequestKey;readonly path:ContentPath;readonly bytes:Bytes} | {readonly kind:"content_failed";readonly key:RequestKey;readonly error:ScError} | {readonly kind:"input";readonly event:InputEvent} | {readonly kind:"viewport_changed";readonly viewport:Viewport} | {readonly kind:"theme_changed";readonly tokens:ThemeTokens} | {readonly kind:"controls_changed";readonly scheme:ControlScheme} | {readonly kind:"machine_snapshot";readonly snapshot:MachineSnapshot} | {readonly kind:"host_root_changed";readonly root:HostRoot;readonly value:JsonValue;/** Optional host report of writes it refused; each becomes a `setting_rejected` diagnostic. */readonly rejected?:readonly {readonly key:string;readonly message:string}[]} | {readonly kind:"machine_completed";readonly key:RequestKey;readonly result:Result<JsonValue>;readonly delivery_state:DeliveryState} | {readonly kind:"screen_edit_completed";readonly key:RequestKey;readonly result:Result<ScreenEditCommit>} | {readonly kind:"plugin_scene";readonly session_id:number;readonly screen:ScreenDefinition;readonly key?:RequestKey;readonly scene_revision?:number} | {readonly kind:"plugin_finished";readonly key:RequestKey;readonly result:Result<JsonValue>} | {readonly kind:"plugin_action";readonly key:RequestKey;readonly plugin_session_id:number;readonly action:Action} | {readonly kind:"plugin_state_request";readonly key:RequestKey;readonly plugin_session_id:number;readonly operation:"get"|"set";readonly state_key:string;readonly value?:JsonValue} | {readonly kind:"plugin_scope_retired";readonly plugin_session_id:number;readonly reason:string} | {readonly kind:"sound_completed";readonly key:RequestKey;readonly result:Result<JsonValue>} | {readonly kind:"measurements_changed";readonly generation:number} | {readonly kind:"dialog_failed";readonly key:RequestKey;readonly dialog_id:string;readonly error:ScError} | {readonly kind:"dialog_result";readonly key:RequestKey;readonly dialog_id:string;readonly result:JsonValue} | {readonly kind:"tick"|"shutdown"});
+      export type CoreEvent = Timed & ({readonly kind:"gesture_action";readonly action:GestureAction;readonly configuration?:GestureConfiguration;readonly favorites?:FavoriteConfiguration} | {readonly kind:"start";readonly interface_id:string;readonly entry_screen:ContentPath;readonly frame?:ContentPath} | {readonly kind:"reload_edited_screen";readonly session_id:U32;readonly screen_instance_id:U32} | {readonly kind:"navigate";readonly target:ContentPath;readonly mode:"push"|"replace";readonly key?:RequestKey} | {readonly kind:"content_loaded";readonly key:RequestKey;readonly path:ContentPath;readonly bytes:Bytes;readonly adaptive_pack?:{readonly bytes:Bytes;readonly source_path:ContentPath;readonly expected_pack_sha256:string;readonly registry_sha256:Bytes;readonly dependencies:Readonly<Record<ContentPath,{readonly size:number;readonly sha256:Bytes}>>}} | {readonly kind:"content_failed";readonly key:RequestKey;readonly error:ScError} | {readonly kind:"input";readonly event:InputEvent} | {readonly kind:"viewport_changed";readonly viewport:Viewport} | {readonly kind:"theme_changed";readonly tokens:ThemeTokens} | {readonly kind:"controls_changed";readonly scheme:ControlScheme} | {readonly kind:"machine_snapshot";readonly snapshot:MachineSnapshot} | {readonly kind:"host_root_changed";readonly root:HostRoot;readonly value:JsonValue;/** Optional host report of writes it refused; each becomes a `setting_rejected` diagnostic. */readonly rejected?:readonly {readonly key:string;readonly message:string}[]} | {readonly kind:"machine_completed";readonly key:RequestKey;readonly result:Result<JsonValue>;readonly delivery_state:DeliveryState} | {readonly kind:"screen_edit_completed";readonly key:RequestKey;readonly result:Result<ScreenEditCommit>} | {readonly kind:"plugin_scene";readonly session_id:number;readonly screen:ScreenDefinition;readonly key?:RequestKey;readonly scene_revision?:number} | {readonly kind:"plugin_finished";readonly key:RequestKey;readonly result:Result<JsonValue>} | {readonly kind:"plugin_action";readonly key:RequestKey;readonly plugin_session_id:number;readonly action:Action} | {readonly kind:"plugin_state_request";readonly key:RequestKey;readonly plugin_session_id:number;readonly operation:"get"|"set";readonly state_key:string;readonly value?:JsonValue} | {readonly kind:"plugin_scope_retired";readonly plugin_session_id:number;readonly reason:string} | {readonly kind:"sound_completed";readonly key:RequestKey;readonly result:Result<JsonValue>} | {readonly kind:"measurements_changed";readonly generation:number} | {readonly kind:"dialog_failed";readonly key:RequestKey;readonly dialog_id:string;readonly error:ScError} | {readonly kind:"dialog_result";readonly key:RequestKey;readonly dialog_id:string;readonly result:JsonValue} | {readonly kind:"tick"|"shutdown"});
   - name: ReadContent
     only: cpp
-    cpp: "struct ReadContent {RequestKey key;ContentPath path;std::size_t max_bytes=0;std::string interface_id;};"
+    cpp: "struct ReadContent {RequestKey key;ContentPath path;std::size_t max_bytes=0;std::string interface_id;std::optional<std::map<std::string,std::string>> screen_arguments=std::nullopt;std::optional<std::string> cached_screen_source_sha256=std::nullopt;/** The read is a theme document (a screen theme or a theme parent), not a screen. */bool theme=false;};"
   - name: Render
     only: cpp
     cpp: "struct Render {RenderFrame frame;};"
@@ -154,11 +165,14 @@ types:
   - name: ScreenEdit
     only: cpp
     cpp: "struct ScreenEdit {RequestKey key;std::string base_interface_id;ContentPath path;ScreenCustomization customization;};"
+  - name: OpenScreenAiEditor
+    only: cpp
+    cpp: "struct OpenScreenAiEditor {U32 session_id;U32 screen_instance_id;std::string interface_id;ContentPath path;std::string content_sha256;JsonValue::Object parameters;};"
   - name: CoreEffect
     cpp: |-
-      using CoreEffect=std::variant<ReadContent,ScreenEdit,Render,MachineRequestEffect,CorePluginRequest,SoundRequest,PlatformDialog,Cancel,RequestCompleted,CorePluginInput,Diagnostic,SettingWrite>;
+      using CoreEffect=std::variant<ReadContent,ScreenEdit,Render,MachineRequestEffect,CorePluginRequest,SoundRequest,PlatformDialog,Cancel,RequestCompleted,CorePluginInput,Diagnostic,SettingWrite,OpenScreenAiEditor>;
     ts: |-
-      export type CoreEffect = {readonly kind:"read_content";readonly key:RequestKey;readonly path:ContentPath;readonly max_bytes:number;readonly interface_id:string} | {readonly kind:"screen_edit";readonly key:RequestKey;readonly base_interface_id:string;readonly path:ContentPath;readonly customization:ScreenCustomization} | {readonly kind:"render";readonly frame:RenderFrame} | {readonly kind:"machine_request";readonly key:RequestKey;readonly intent:MachineIntent;readonly origin:Origin} | {readonly kind:"plugin_request";readonly key:RequestKey;readonly request:PluginRequest} | {readonly kind:"sound_request";readonly key:RequestKey;readonly request:{readonly asset?:ContentPath;readonly tone?:Tone;readonly interface_id:string}} | {readonly kind:"platform_dialog";readonly key:RequestKey;readonly dialog:DialogDefinition} | {readonly kind:"setting_write";readonly key:string;readonly value:JsonValue} | {readonly kind:"cancel";readonly key:RequestKey} | {readonly kind:"request_completed";readonly key:RequestKey;readonly result:Result<JsonValue>} | {readonly kind:"plugin_input";readonly plugin_session_id:number;readonly scene_revision:number;readonly event:InputEvent} | {readonly kind:"diagnostic";readonly error:ScError};
+      export type CoreEffect = {readonly kind:"read_content";readonly key:RequestKey;readonly path:ContentPath;readonly max_bytes:number;readonly interface_id:string;readonly screen_arguments?:Readonly<Record<string,string>>;readonly cached_screen_source_sha256?:string} | {readonly kind:"screen_edit";readonly key:RequestKey;readonly base_interface_id:string;readonly path:ContentPath;readonly customization:ScreenCustomization} | {readonly kind:"render";readonly frame:RenderFrame} | {readonly kind:"machine_request";readonly key:RequestKey;readonly intent:MachineIntent;readonly origin:Origin;readonly direct_activation?:true} | {readonly kind:"plugin_request";readonly key:RequestKey;readonly request:PluginRequest} | {readonly kind:"sound_request";readonly key:RequestKey;readonly request:{readonly asset?:ContentPath;readonly tone?:Tone;readonly interface_id:string}} | {readonly kind:"platform_dialog";readonly key:RequestKey;readonly dialog:DialogDefinition} | {readonly kind:"setting_write";readonly key:string;readonly value:JsonValue} | {readonly kind:"cancel";readonly key:RequestKey} | {readonly kind:"request_completed";readonly key:RequestKey;readonly result:Result<JsonValue>} | {readonly kind:"plugin_input";readonly plugin_session_id:number;readonly scene_revision:number;readonly event:InputEvent} | {readonly kind:"diagnostic";readonly error:ScError} | {readonly kind:"open_screen_ai_editor";readonly session_id:U32;readonly screen_instance_id:U32;readonly interface_id:string;readonly path:ContentPath;readonly content_sha256:string;readonly parameters:Readonly<Record<string,JsonValue>>};
   - name: ScreenLifecycle
     enum:
       - created
@@ -176,6 +190,7 @@ types:
       - "interface_id?:string"
       - "screen_id?:string"
       - "screen_path?:path"
+      - "screen_source_sha256?:string"
       - "screen_instance_id?:u32"
       - "stack_depth:size=0"
       - "focus_id?:string"
@@ -201,12 +216,6 @@ types:
        virtual bool is_screen_cached(const ContentPath&) const {return false;}
        /** Decodes `bytes` for `path` of the current package revision into the cache. Fails on invalid content; a disabled cache is a successful no-op. */
        virtual Result<void> prepare_screen(const ContentPath&,const Bytes&) {return Result<void>::success();}
-       /** Import/export an optional persistent parsed document for an explicitly verified revision, path and source bytes.
-        * Call only on the dispatch thread; caller must verify the source bytes against the file it read for this revision and path.
-        * Caller must also authenticate persisted bytes before import; the envelope checksum is not authentication.
-        * Import is a cache hint, not screen validation. Invalid envelopes are misses and normal loading validates or reparses. */
-       virtual bool import_persistent_screen(const std::string&,const ContentPath&,const Bytes&,const std::string&,const Bytes&) {return false;}
-       virtual std::optional<Bytes> export_persistent_screen(const std::string&,const ContentPath&,const Bytes&,const std::string&) {return {};}
        /** Lays out a decoded, cached screen as a fresh instance would be, so opening it later skips the layout pass. A screen that cannot be prepared ahead is a successful no-op; a screen that is not cached fails. */
        virtual Result<void> prepare_scene(const ContentPath&) {return Result<void>::success();}
        virtual DefinitionCacheStats definition_cache_stats() const {return {};}};

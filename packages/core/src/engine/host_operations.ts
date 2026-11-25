@@ -45,6 +45,38 @@ export function customize_screen_yaml(args: {
     return invoke_engine("customize_screen_yaml", { ...args, registry: registry_argument(args.registry) });
 }
 
+/** Identity shared with the native resolver for one effective screen argument tuple. */
+export interface ScreenParameterIdentity {
+    readonly canonical_tuple: string;
+    readonly tuple_sha256: string;
+    readonly schema_sha256: string;
+}
+
+/** Decode the base source and derive the override identity with the same defaults as navigation. */
+export function identify_screen_parameters(args: {
+    source: Bytes;
+    path: string;
+    arguments: Readonly<Record<string, string>>;
+    limits: Limits;
+    registry?: ComponentRegistry;
+}): Result<ScreenParameterIdentity> {
+    return invoke_engine("identify_screen_parameters", { ...args, registry: registry_argument(args.registry) });
+}
+
+/** Compiles candidate bytes against captured dependencies without writing to host storage. */
+export function compile_screen_edit_preview(args: {
+    path: string;
+    original: Bytes;
+    candidate: Bytes;
+    dependencies: Readonly<Record<string, Bytes>>;
+    viewport: Viewport;
+    limits: Limits;
+    registry: ComponentRegistry;
+    registry_sha256: Bytes;
+}): Result<Bytes> {
+    return invoke_engine("compile_screen_edit_preview", { ...args, registry: registry_argument(args.registry) });
+}
+
 /** SD path of the shared interface selector screen. */
 export const INTERFACE_SELECTOR_PATH: string = required("interface_selector_path", invoke_engine<Result<string>>("interface_selector_path", {}));
 
@@ -155,6 +187,7 @@ export interface VariantSnapshot {
     readonly session?: Readonly<Record<string, JsonValue>>;
     readonly machine?: JsonValue;
     readonly capabilities?: Readonly<Record<string, boolean>>;
+    readonly parameters?: Readonly<Record<string, string>>;
 }
 
 /**

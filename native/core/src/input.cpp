@@ -77,10 +77,10 @@ static double revealed_offset(double start,double size,double window_start,doubl
  if(start<low)return offset+(start-low);
  if(start+size>high)return offset+(start+size-high);
  return offset;}
-bool reveal_node(const std::vector<RenderNode>& nodes,const NodeDefinitions& defs,const ScrollMetricsMap& metrics,std::map<std::string,ScrollOffset>& scroll,const std::string& target_id){
+bool reveal_node(const std::vector<RenderNode>& nodes,const NodeDefinitions& defs,const ScrollMetricsMap& metrics,std::map<std::string,ScrollOffset>& scroll,const std::string& target_id,std::optional<Rect> target_bounds){
  const RenderNode* target=nullptr;for(const auto& n:nodes)if(n.id==target_id){target=&n;break;}
  if(!target||target->bounds.width<=0||target->bounds.height<=0)return false;
- const auto parents=parent_map(defs);Rect rect=target->bounds;bool changed=false;auto at=parents.find(target_id);
+ const auto parents=parent_map(defs);Rect rect=target_bounds.value_or(target->bounds);bool changed=false;auto at=parents.find(target_id);
  for(std::size_t depth=0;at!=parents.end()&&depth<=defs.size();depth++){
   const std::string id=at->second;auto found=metrics.find(id);
   if(found!=metrics.end()){

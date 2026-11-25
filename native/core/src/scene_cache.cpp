@@ -119,6 +119,32 @@ const SceneArtifacts* retained_scene(const ScreenSession& screen) {
     return kept;
 }
 
+bool reveal_focus(ScreenSession& screen, const SceneEnvironment& environment, const RenderFrame& frame,
+                  const NodeDefinitions& definitions, const ScrollMetricsMap& metrics) {
+    if (!screen.reveal_id || metrics.empty()) return false;
+    const auto& id = *screen.reveal_id;
+    auto list = std::find_if(frame.nodes.begin(), frame.nodes.end(), [&](const RenderNode& node) {
+        return node.id == id && node.kind == PrimitiveKind::list;
+    });
+    std::optional<Rect> row;
+    if (list != frame.nodes.end() && list->selected_key && !list->list_keys.empty()) {
+        const auto selected = std::find(list->list_keys.begin(), list->list_keys.end(), *list->selected_key);
+        if (selected != list->list_keys.end()) {
+            TextMeasureRequest request{"M", list->style.text_role.value_or("body"), list->bounds.width,
+                                       frame.theme_tokens ? frame.theme_tokens->id : std::string{},
+                                       environment.generation, {}, {}};
+            const auto measured = environment.config.measurement_port->measure_text(request);
+            if (measured.ok && measured.value.height > 0) {
+                const double height = measured.value.height + 6;
+                const double offset = double(selected - list->list_keys.begin()) * height;
+                if (offset + height <= list->bounds.height)
+                    row = Rect{list->bounds.x, list->bounds.y + offset, list->bounds.width, height};
+            }
+        }
+    }
+    return reveal_node(frame.nodes, definitions, metrics, screen.scroll, id, row);
+}
+
 /** The full layout pass, plus everything needed to re-stamp its result later. */
 Result<ProducedScene> build_full(ScreenSession& screen, const SceneEnvironment& environment) {
     const BindingSnapshot snapshot = environment.snapshot();
@@ -131,7 +157,7 @@ Result<ProducedScene> build_full(ScreenSession& screen, const SceneEnvironment& 
     auto built = layout();
     if (!built.ok) return Result<ProducedScene>::failure(built.error);
     // Focus reveal (controls-and-indicators-v0.1 section 7): offsets are exact, so one more layout pass settles them.
-    if (screen.reveal_id && reveal_node(built.value.frame.nodes, built.value.definitions, record.scroll_metrics, screen.scroll, *screen.reveal_id)) {
+    if (reveal_focus(screen, environment, built.value.frame, built.value.definitions, record.scroll_metrics)) {
         built = layout();
         if (!built.ok) return Result<ProducedScene>::failure(built.error);
     }
@@ -372,7 +398,10 @@ Result<ProducedScene> produce_scene(ScreenSession& screen, const SceneEnvironmen
         if (screen.follow_scroll) return build_full(screen, environment);
         if (screen.reveal_id) {
             if (const SceneArtifacts* shown = retained_scene(screen)) {
-                reveal_node(shown->frame->nodes, *shown->definitions, shown->geometry->scroll_metrics, screen.scroll, *screen.reveal_id);
+                const auto definition = shown->definitions->find(*screen.reveal_id);
+                if (definition != shown->definitions->end() && definition->second->kind == PrimitiveKind::list)
+                    return build_full(screen, environment);
+                reveal_focus(screen, environment, *shown->frame, *shown->definitions, shown->geometry->scroll_metrics);
             }
         }
         if (const SceneArtifacts* kept = retained_scene(screen)) {

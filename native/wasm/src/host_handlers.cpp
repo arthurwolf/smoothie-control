@@ -7,6 +7,7 @@
 #include "../../core/src/draw.hpp"
 #include <smoothie_control/interface_settings.hpp>
 #include <smoothie_control/press_recognizer.hpp>
+#include <smoothie_control/screen_compiler.hpp>
 #include <map>
 #include <memory>
 
@@ -199,6 +200,71 @@ void register_host_handlers(HandlerTable& table) {
                                return JsonValue(Object{{"bytes", bytes_json(result.bytes)}, {"changed", result.changed}, {"target_pointer", result.target_pointer}});
                            });
     });
+    table.add("identify_screen_parameters", [](const JsonValue& args) {
+        const auto* source = member(args, "source");
+        const auto* raw_arguments = member(args, "arguments");
+        const auto* fields = raw_arguments ? std::get_if<Object>(&raw_arguments->data) : nullptr;
+        if (!source || !fields || fields->size() > 16)
+            return protocol_failure("Screen identity requires source and bounded arguments");
+        std::map<std::string,std::string> arguments;
+        for (const auto& [name, raw_value] : *fields) {
+            const auto* value = std::get_if<std::string>(&raw_value.data);
+            if (!value || value->size() > 64) return protocol_failure("Invalid screen argument value");
+            arguments.emplace(name, *value);
+        }
+        const auto* raw_limits = member(args, "limits");
+        const Limits limits = raw_limits ? limits_value(*raw_limits) : Limits{};
+        std::shared_ptr<ComponentRegistry> owned;
+        const auto* registry = registry_argument(args, owned);
+        auto screen = decode_screen(bytes_value(*source), limits, string_member(args, "path"), registry);
+        if (!screen.ok) return failure_json(screen.error);
+        return result_json(identify_screen_parameters(screen.value, arguments), [](const ScreenParameterIdentity& identity) {
+            return JsonValue(Object{{"canonical_tuple", identity.canonical_tuple}, {"tuple_sha256", identity.tuple_sha256},
+                                    {"schema_sha256", identity.schema_sha256}});
+        });
+    });
+    table.add("compile_screen_edit_preview", [](const JsonValue& args) {
+        CompileInput input;
+        input.source_path = string_member(args, "path");
+        if (const auto* limits = member(args, "limits")) input.limits = limits_value(*limits);
+        const auto* viewport = member(args, "viewport");
+        auto target = viewport_value(viewport ? *viewport : JsonValue());
+        if (!target.ok) return failure_json(target.error);
+        input.target = target.value;
+        std::shared_ptr<ComponentRegistry> owned;
+        input.registry = registry_argument(args, owned);
+        const auto* digest = member(args, "registry_sha256");
+        const auto digest_bytes = digest ? bytes_value(*digest) : Bytes{};
+        if (digest_bytes.size() != 32)
+            return failure_json(sc_error("registry_missing", "Preview requires the component registry digest"));
+        std::array<std::uint8_t, 32> registry_sha256{};
+        std::copy(digest_bytes.begin(), digest_bytes.end(), registry_sha256.begin());
+        input.registry_sha256 = registry_sha256;
+        const auto* dependencies = member(args, "dependencies");
+        const auto* files = dependencies ? std::get_if<Object>(&dependencies->data) : nullptr;
+        input.read = [files, &input](std::string_view path) -> std::optional<SourceFile> {
+            if (!files) return std::nullopt;
+            const auto file = files->find(std::string(path));
+            if (file == files->end()) return std::nullopt;
+            auto bytes = bytes_value(file->second);
+            if (bytes.size() > input.limits.max_document_bytes) return std::nullopt;
+            const SourceStamp stamp{bytes.size(), 0};
+            return SourceFile{file->first, std::move(bytes), stamp};
+        };
+        const auto* original = member(args, "original");
+        const auto* candidate = member(args, "candidate");
+        const auto preview = compile_screen_edit_preview(input, original ? bytes_value(*original) : Bytes{},
+                                                         candidate ? bytes_value(*candidate) : Bytes{});
+        if (!preview.ok) {
+            const auto& diagnostic = preview.diagnostics.front();
+            auto error = sc_error(diagnostic.code, diagnostic.message);
+            error.path = diagnostic.path;
+            if (diagnostic.line) error.source_line = diagnostic.line;
+            if (diagnostic.column) error.source_column = diagnostic.column;
+            return failure_json(error);
+        }
+        return success_json(bytes_json(preview.pack));
+    });
     // args: {bytes, path} or {value}, plus limits, registry and target; true when the screen offers the route.
     table.add("valid_interface_settings", [](const JsonValue& args) {
         std::shared_ptr<ComponentRegistry> owned;
@@ -296,7 +362,7 @@ void register_host_handlers(HandlerTable& table) {
         return success_json(nullptr);
     });
 
-    // args: {bytes, path} or {value} (the screen source), viewport, snapshot {screen, session, machine, capabilities},
+    // args: {bytes, path} or {value} (the screen source), viewport, snapshot {screen, session, machine, capabilities, parameters},
     // limits, registry; returns 0 for the base root or 1 + the index of the selected variant.
     table.add("select_screen_variant", [](const JsonValue& args) {
         std::shared_ptr<ComponentRegistry> owned;
@@ -306,7 +372,17 @@ void register_host_handlers(HandlerTable& table) {
         auto viewport = viewport_value(viewport_json_value ? *viewport_json_value : JsonValue());
         if (!viewport.ok) return failure_json(viewport.error);
         detail::BindingSnapshot snapshot;
+        std::map<std::string, std::string> arguments;
         if (const auto* value = member(args, "snapshot")) {
+            if (const auto* parameters = member(*value, "parameters")) {
+                const auto* fields = std::get_if<Object>(&parameters->data);
+                if (!fields || fields->size() > 16) return protocol_failure("Invalid variant arguments");
+                for (const auto& [name, field] : *fields) {
+                    const auto* text = std::get_if<std::string>(&field.data);
+                    if (!text || text->size() > 64) return protocol_failure("Invalid variant argument value");
+                    arguments.emplace(name, *text);
+                }
+            }
             if (const auto* screen_state = member(*value, "screen"); screen_state && std::holds_alternative<Object>(screen_state->data)) snapshot.screen = std::get<Object>(screen_state->data);
             if (const auto* session = member(*value, "session"); session && std::holds_alternative<Object>(session->data)) snapshot.session = std::get<Object>(session->data);
             if (const auto* machine = member(*value, "machine")) snapshot.machine = *machine;
@@ -316,6 +392,9 @@ void register_host_handlers(HandlerTable& table) {
                 }
             }
         }
+        auto resolved = resolve_screen_arguments(screen.value, arguments);
+        if (!resolved.ok) return failure_json(resolved.error);
+        for (auto& [name, value] : resolved.value) snapshot.parameters.emplace(name, std::move(value));
         const auto* evaluation = member(args, "evaluation_limits");
         if (!evaluation) evaluation = member(args, "limits");
         const Limits limits = evaluation ? limits_value(*evaluation) : Limits{};

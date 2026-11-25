@@ -3,11 +3,9 @@
 // For every YAML file under the given roots, and for deterministic mutations of each valid screen:
 //   * the streaming decode never succeeds where the whole-tree decode fails (the stream must decline instead),
 //   * when both succeed the definitions are identical,
-//   * compile_stream is byte-identical to compile_document(value, {}) and its compiled stream decodes alike,
 //   * pruning for a viewport equals the unpruned decode with the excluded variants emptied.
 // Prints JSONL; exits non-zero on any mismatch.
 #include "internal.hpp"
-#include "compiled_document.hpp"
 #include "document_stream.hpp"
 #include <filesystem>
 #include <fstream>
@@ -19,7 +17,7 @@ using namespace smoothie_control;
 using namespace smoothie_control::detail;
 
 namespace {
-std::size_t failures = 0, checked = 0, valid = 0, mutated = 0, mutated_valid = 0, compiled_checked = 0, prune_checked = 0;
+std::size_t failures = 0, checked = 0, valid = 0, mutated = 0, mutated_valid = 0, prune_checked = 0;
 
 std::string quote(const std::string &s) {
     std::string out = "\"";
@@ -68,18 +66,6 @@ bool compare(const std::string &file, const Bytes &bytes, const Limits &l, const
     auto pub = decode_screen_bytes(bytes, l, "x.yaml", r, nullptr);
     if (!pub.ok || !(screen_json(pub.value) == screen_json(a.value))) fail(file, "public decode differs");
     if (!deep) return true;
-    // Compiled tier.
-    ++compiled_checked;
-    auto parsed = read_yaml_document(bytes, l, "x.yaml", false);
-    auto whole = compile_document(parsed.value.value, {});
-    auto s = yaml_stream(bytes, l, "x.yaml");
-    auto piecewise = s ? compile_stream(*s) : std::nullopt;
-    if (!whole || !piecewise || *whole != *piecewise) fail(file, "compile_stream differs from compile_document");
-    else {
-        auto cs = compiled_stream(*piecewise, l);
-        auto c = cs ? stream_screen(*cs, l, r, nullptr) : Result<ScreenDefinition>::failure(sc_error("x", "no compiled stream"));
-        if (!c.ok || !(screen_json(c.value) == screen_json(a.value))) fail(file, "compiled stream decode differs", c.ok ? "" : c.error.message);
-    }
     // Pruning.
     const Viewport::Shape shapes[] = {Viewport::Shape::rect, Viewport::Shape::round};
     const std::pair<double, double> sizes[] = {{256, 144}, {320, 240}, {480, 320}, {800, 480}, {1280, 720}, {360, 360}};
@@ -187,6 +173,6 @@ int main(int argc, char **argv) {
         }
     }
     std::cout << "{\"type\":\"summary\",\"files\":" << files.size() << ",\"valid_screens\":" << valid << ",\"comparisons\":" << checked << ",\"mutations\":" << mutated
-              << ",\"mutations_still_valid\":" << mutated_valid << ",\"compiled_checked\":" << compiled_checked << ",\"prune_checked\":" << prune_checked << ",\"failures\":" << failures << "}\n";
+              << ",\"mutations_still_valid\":" << mutated_valid << ",\"prune_checked\":" << prune_checked << ",\"failures\":" << failures << "}\n";
     return failures ? 1 : 0;
 }

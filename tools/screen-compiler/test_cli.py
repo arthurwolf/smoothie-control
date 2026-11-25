@@ -72,8 +72,8 @@ class ScreenCompilerCli(unittest.TestCase):
         self.assertTrue(all(l['bytes'] > 64 and l['pack'].endswith('.scpk') for l in results))
         self.assertEqual(lines[-1], {'type': 'summary', 'compiled': len(results), 'failed': 0})
         format_line = (self.card / 'compiled/FORMAT').read_text()
-        self.assertTrue(format_line.startswith('scpk 1 abi 1 registry '), format_line)
-        self.assertRegex(format_line.strip(), r'^scpk 1 abi 1 registry [0-9a-f]{64}$')
+        self.assertTrue(format_line.startswith('scpk 1 abi 3 registry '), format_line)
+        self.assertRegex(format_line.strip(), r'^scpk 1 abi 3 registry [0-9a-f]{64}$')
 
     def test_output_is_deterministic(self):
         self.assertEqual(self.run_cli('--target', 'round-360')[0], 0)
@@ -109,6 +109,13 @@ class ScreenCompilerCli(unittest.TestCase):
         self.assertEqual(self.run_cli('--target', 'square-3')[0], 3)
         self.assertEqual(self.run_cli()[0], 3)
         self.assertEqual(self.run_cli('--target', 'round-360', '--only', '3d-printer/none.yaml')[0], 3)
+
+    def test_adaptive_target_writes_a_separate_pack(self):
+        code, lines, _ = self.run_cli('--target', 'adaptive', '--target', 'round-360', '--only', '3d-printer/home.yaml')
+        self.assertEqual(code, 0, lines)
+        outputs = {line['target']: self.card / line['pack'] for line in lines if line['type'] == 'result'}
+        self.assertEqual(set(outputs), {'adaptive', 'round-360'})
+        self.assertNotEqual(outputs['adaptive'].read_bytes(), outputs['round-360'].read_bytes())
 
 
 if __name__ == '__main__':

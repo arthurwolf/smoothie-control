@@ -11,6 +11,20 @@ function load_fixture(driver:Driver,authored:JsonValue){
  if(!read||read.kind!=="read_content")throw new Error("Expected content read");return driver.send({kind:"content_loaded",key:read.key,path:read.path,bytes:encode(JSON.stringify(authored))});
 }
 describe("bounded authored change triggers",()=>{
+ test("distinguishes a direct machine request from a screen entry request",()=>{
+  const request={kind:"machine_request",intent:{kind:"refresh_status"}};
+  const driver=new Driver();
+  const effects=load_fixture(driver,{
+   schema_version:"0.1",id:"activation",initial_focus:"refresh",on_enter:[request],
+   root:{id:"root",kind:"container",children:[{
+    id:"refresh",kind:"button",text:"Refresh",events:{activate:[request]},
+   }]},
+  });
+  expect(effects.find(e=>e.kind==="machine_request")).toMatchObject({kind:"machine_request"});
+  expect(effects.find(e=>e.kind==="machine_request")).not.toHaveProperty("direct_activation");
+  const activation=driver.send({kind:"input",event:{kind:"activate",source:"button",timestamp:driver.now+1,repeat:false}});
+  expect(activation.find(e=>e.kind==="machine_request")).toMatchObject({direct_activation:true});
+ });
  test("validates only dependency-driven state writes",()=>{
   expect(validate_screen(fixture([{id:"latch",watch:"machine.alarm",then:[assignment("count",1)]}]),DEFAULT_LIMITS).ok).toBe(true);
   for(const trigger of [{id:"x",watch:"time.ms",then:[]},{id:"x",watch:"true",then:[]},{id:"x",watch:"machine.alarm",then:[{kind:"back"}]},{id:"x",watch:"machine.alarm",then:[{...assignment("count",1),if:"pointer.pressed"}]}])expect(validate_screen(fixture([trigger]),DEFAULT_LIMITS).ok).toBe(false);

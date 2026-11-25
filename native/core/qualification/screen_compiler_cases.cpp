@@ -132,6 +132,76 @@ Tree cnc_tree(const std::filesystem::path& root){
 CompileInput input_for(const Tree& t,const std::string& path){CompileInput in;in.source_path=path;in.target.width=in.target.height=360;in.target.shape=Viewport::Shape::round;in.read=t.reader();
  in.registry=&generated_component_registry();in.registry_sha256=generated_registry_sha256_bytes();return in;}
 
+void axis_parameter_declaration_survives_compilation(const std::string& root){
+ auto tree=cnc_tree(root);
+ const std::string path="cnc/home.yaml";
+ const std::string parameters="\nparameters:\n  axis:\n    values: [X, Y, Z]\n    default: Z\n";
+ tree.put(path,std::string(kScreen)+parameters);
+ const auto compiled=compile_source(input_for(tree,path));
+ check(compiled.ok,"screen with declared axis parameter: "+join(compiled.diagnostics));
+ const auto decoded=decode_screen_pack(compiled.pack.data(),compiled.pack.size(),Limits{});
+ check(decoded.ok,"compiled screen did not decode");
+ const auto json=screen_json(*decoded.value);
+ const auto& fields=std::get<Object>(json.data);
+ check(fields.count("parameters")==1,"compiled screen lost the parameter declaration");
+ const auto& definitions=std::get<Object>(fields.at("parameters").data);
+ const auto& axis=std::get<Object>(definitions.at("axis").data);
+ check(std::get<std::string>(axis.at("default").data)=="Z","compiled default differs");
+ check(std::get<Array>(axis.at("values").data).size()==3,"compiled axis domain differs");
+ tree.put(path,std::string(kScreen)+"\nparameters:\n  axis:\n    values: [X, Y, Z]\n    default: A\n");
+ check(!compile_source(input_for(tree,path)).ok,"accepted a default outside the axis domain");
+}
+
+void preview_accepts_axis_readout_and_rejects_a_changed_action(const std::string& root){
+ auto tree=cnc_tree(root);
+ const std::string path="cnc/home.yaml";
+ const auto input=input_for(tree,path);
+ const auto& original=tree.files.at(path);
+ const auto with_readout=std::string(kScreen)+
+     "    - {kind: value, id: axis-position, bindings: {value: machine.axes.z.value}}\n";
+ tree.put("shared/gestures-v1/settings.yaml","schema_version: \"0.1\"\nid: gestures\nroot: {id: root, kind: container}\n");
+ const auto missing=compile_screen_edit_preview(input,original,bytes_of(with_readout));
+ check(!missing.ok&&!missing.diagnostics.empty()&&missing.diagnostics.front().code=="dependency_missing",
+       "admitted a missing linked screen");
+ tree.put("cnc/jog.yaml","not-a-screen: true\n");
+ const auto invalid=compile_screen_edit_preview(input,original,bytes_of(with_readout));
+ check(!invalid.ok&&!invalid.diagnostics.empty()&&invalid.diagnostics.front().code=="edit_link_invalid",
+       "admitted an invalid linked screen");
+ tree.put("cnc/jog.yaml","schema_version: \"0.1\"\nid: jog\nroot: {id: root, kind: container}\n");
+ const auto preview=compile_screen_edit_preview(input,original,bytes_of(with_readout));
+ check(preview.ok,"axis readout preview rejected: "+join(preview.diagnostics));
+ check(tree.files.at(path)==bytes_of(kScreen),"preview modified the original source");
+ const auto decoded=decode_screen_pack(preview.pack.data(),preview.pack.size(),Limits{});
+ check(decoded.ok&&decoded.value->root.children.back().id=="axis-position","preview pack did not contain the readout");
+
+
+ const auto parameterized=std::string(kScreen)+"parameters:\n  axis: {values: [X, Y, Z], default: Z}\n";
+ const std::string selector="parameters.axis == 'X' ? machine.axes.x.value : "
+     "parameters.axis == 'Y' ? machine.axes.y.value : machine.axes.z.value";
+ const auto with_selected_position=[&](const std::string& expression){
+  return bytes_of(std::string(kScreen) +
+      "    - id: selected-position\n      kind: value\n      bindings:\n        value: \""+expression+"\"\n"+
+      parameterized.substr(std::string(kScreen).size()));
+ };
+ const auto selected=compile_screen_edit_preview(input,bytes_of(parameterized),with_selected_position(selector));
+ check(selected.ok,"selected-axis readout preview rejected: "+join(selected.diagnostics));
+ const auto incomplete=compile_screen_edit_preview(input,bytes_of(parameterized),
+     with_selected_position("parameters.axis == 'X' ? machine.axes.x.value : machine.axes.z.value"));
+ check(!incomplete.ok&&!incomplete.diagnostics.empty()&&incomplete.diagnostics.front().code=="screen_edit_policy",
+       "axis selector routed Y to Z");
+ const auto unrelated=compile_screen_edit_preview(input,bytes_of(parameterized),
+     with_selected_position("parameters.axis == 'X' ? session.private : machine.axes.z.value"));
+ check(!unrelated.ok&&!unrelated.diagnostics.empty()&&unrelated.diagnostics.front().code=="screen_edit_policy",
+       "unrelated state lookup was admitted");
+ auto changed=with_readout;
+ const auto target=changed.find("target: \"jog.yaml\"");
+ check(target!=std::string::npos,"missing navigation fixture");
+ changed.insert(target,"if: \"false\", ");
+ const auto rejected=compile_screen_edit_preview(input,original,bytes_of(changed));
+ check(!rejected.ok&&!rejected.diagnostics.empty()&&rejected.diagnostics.front().code=="screen_edit_policy",
+       "changed action guard was admitted");
+}
+
 void records_theme_and_library_dependencies_with_sha(const std::string& root){
  const auto t=cnc_tree(root);
  const auto screen=compile_source(input_for(t,"cnc/home.yaml"));
@@ -220,12 +290,89 @@ void references_resolve_against_the_interface_folder(const std::string&){
  check(resolve_source_reference("shared/a/b.yaml","shared/a/c.yaml")=="shared/a/c.yaml","shared to shared");
  check(resolve_source_reference("shared/a/b.yaml","c.yaml").empty(),"relative reference inside shared/ resolved");
  check(resolve_source_reference("cnc/home.yaml","../x.yaml").empty()&&resolve_source_reference("cnc/home.yaml","/x.yaml").empty(),"escaping reference resolved");}
+
+void adaptive_pack_retains_all_viewport_variants(const std::string& root) {
+ const std::filesystem::path directory(root);
+ CompileInput input;
+ input.source_path = "3d-printer/demo-move-axis.yaml";
+ input.read = demo_reader(directory);
+ input.registry = &generated_component_registry();
+ input.registry_sha256 = generated_registry_sha256_bytes();
+ input.retain_adaptive_variants = true;
+ const auto current = compile_source(input);
+ check(current.ok && current.header.target == kAdaptivePackTarget, join(current.diagnostics));
+ const auto definition = decode_screen_pack(current.pack.data(), current.pack.size(), input.limits);
+ const auto source = read_file(directory / "demos" / input.source_path);
+ const auto full = decode_screen(source, input.limits, input.source_path, input.registry);
+ check(full.ok && !full.value.variants.empty() && full.value.parameters.count("axis"),
+       "Fixture must have adaptive variants and an axis parameter");
+ check(definition.ok && *definition.value == full.value, "Adaptive pack differs from full YAML decode");
+ AdaptiveScreenPackAdmission admission{input.source_path, sha256(current.pack),
+     *input.registry_sha256, {}};
+ for (const auto& dependency : current.header.dependencies) {
+  auto file = input.read(dependency.path);
+  check(file.has_value(), "Pack dependency was absent from the fixture");
+  admission.dependencies.emplace(dependency.path, PackStamp{file->bytes.size(), 0, digest_of(file->bytes)});
+ }
+ const auto admitted = admit_adaptive_screen_pack(current.pack, source, admission, input.limits);
+ check(admitted.ok && *admitted.value == full.value, "Trusted adaptive pack did not admit");
+ auto reject = [&](const Bytes& pack, const Bytes& bytes, const AdaptiveScreenPackAdmission& request,
+                   const std::string& code) {
+  const auto result = admit_adaptive_screen_pack(pack, bytes, request, input.limits);
+  check(!result.ok && result.error.code == code, "Pack admission did not reject " + code);
+ };
+ auto modified = current.pack;
+ modified.back() ^= 1;
+ reject(modified, source, admission, "pack_identity");
+ auto edited_source = source;
+ edited_source.back() = ' ';
+ reject(current.pack, edited_source, admission, "pack_source");
+ auto stale = admission;
+ stale.registry_sha256.front() ^= 1;
+ reject(current.pack, source, stale, "pack_identity");
+ stale = admission;
+ stale.source_path = "3d-printer/another-screen.yaml";
+ reject(current.pack, source, stale, "pack_identity");
+ stale = admission;
+ stale.dependencies["3d-printer/extra.yaml"] = {};
+ reject(current.pack, source, stale, "pack_dependency");
+ check(!admission.dependencies.empty(), "Fixture must have a package dependency");
+ stale = admission;
+ stale.dependencies.begin()->second.sha256.front() ^= 1;
+ reject(current.pack, source, stale, "pack_dependency");
+ input.target.width = input.target.height = 360;
+ input.target.shape = Viewport::Shape::round;
+ check(compile_source(input).pack == current.pack, "Adaptive pack depended on a fixed viewport");
+
+ auto tree = cnc_tree(root);
+ tree.put("cnc/home.yaml", std::string(kScreen) + R"(variants:
+  - min_width: 1000
+    root:
+      kind: button
+      id: wide-only
+      text: Wide destination
+      events:
+        activate: [{kind: navigate, target: wide.yaml}]
+)");
+ auto fixed_input = input_for(tree, "cnc/home.yaml");
+ const auto fixed = compile_source(fixed_input);
+ fixed_input.retain_adaptive_variants = true;
+ const auto adaptive = compile_source(fixed_input);
+ check(fixed.ok && adaptive.ok, join(adaptive.diagnostics));
+ const std::string wide = "cnc/wide.yaml";
+ check(std::find(fixed.header.links.begin(), fixed.header.links.end(), wide) == fixed.header.links.end(),
+       "Fixed pack listed a route outside its viewport");
+ check(std::find(adaptive.header.links.begin(), adaptive.header.links.end(), wide) != adaptive.header.links.end(),
+       "Adaptive pack dropped an alternate layout route");
+}
 }
 
 int run_screen_compiler_cases(const std::string& root){
  int failed=0,passed=0;
  const std::pair<const char*,std::function<void()>> cases[]={
   {"compiles_every_demo_screen_for_every_target",[&]{compiles_every_demo_screen_for_every_target(root);}},
+  {"axis_parameter_declaration_survives_compilation",[&]{axis_parameter_declaration_survives_compilation(root);}},
+  {"preview_accepts_axis_readout_and_rejects_a_changed_action",[&]{preview_accepts_axis_readout_and_rejects_a_changed_action(root);}},
   {"records_theme_and_library_dependencies_with_sha",[&]{records_theme_and_library_dependencies_with_sha(root);}},
   {"syntax_error_yields_diagnostic_with_line_and_column",[&]{syntax_error_yields_diagnostic_with_line_and_column(root);}},
   {"unknown_component_kind_is_a_diagnostic_not_a_crash",[&]{unknown_component_kind_is_a_diagnostic_not_a_crash(root);}},
@@ -233,6 +380,7 @@ int run_screen_compiler_cases(const std::string& root){
   {"pc_stamps_flag_written",[&]{pc_stamps_flag_written(root);}},
   {"customize_source_wraps_customize_screen_yaml",[&]{customize_source_wraps_customize_screen_yaml(root);}},
   {"references_resolve_against_the_interface_folder",[&]{references_resolve_against_the_interface_folder(root);}},
+  {"adaptive_pack_retains_all_viewport_variants",[&]{adaptive_pack_retains_all_viewport_variants(root);}},
  };
  for(const auto& [name,run]:cases){
   try{run();++passed;}

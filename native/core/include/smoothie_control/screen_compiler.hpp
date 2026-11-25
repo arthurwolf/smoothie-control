@@ -44,10 +44,16 @@ struct CompileInput {
     std::optional<std::array<std::uint8_t, 32>> registry_sha256;
     /** Identity of the compiler build (the Wasm module digest on the device); absent = compiler_identity_sha256(). */
     std::optional<std::array<std::uint8_t, 32>> compiler_sha256;
+    /** Retain all viewport and density variants for a resizable consumer. The fixed target is ignored. */
+    bool retain_adaptive_variants = false;
 };
 struct CompileResult { bool ok = false; Bytes pack; PackHeader header; std::vector<CompileDiagnostic> diagnostics; };
 
 CompileResult compile_source(const CompileInput&);
+/** Checks the full authored definitions and compiles a candidate from a private source overlay.
+ * The reader supplies captured dependencies. No live source or cache is written. */
+bool screen_edit_preserves_behavior(ScreenDefinition original, ScreenDefinition candidate, const Limits& limits);
+CompileResult compile_screen_edit_preview(const CompileInput&, const Bytes& original, const Bytes& candidate);
 /** On-device screen customization (section 3.11): the customized source bytes of customize_screen_yaml. */
 Result<Bytes> customize_source(const Bytes& base, const Bytes& current, const ScreenCustomization&, const Limits&, const ComponentRegistry*);
 

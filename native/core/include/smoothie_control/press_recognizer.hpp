@@ -19,6 +19,10 @@ public:
  }
  /** Invoke on context/owner change, disconnect and shutdown. */
  void cancel(){states_={};}
+ void cancel(PressButton button){
+  const auto index=std::size_t(button);
+  if(index<states_.size())states_[index]={};
+ }
  /** Advance a monotonic timestamp; stale/invalid times cannot create actions. */
  std::vector<RecognizedPress> tick(double timestamp){
   if(!std::isfinite(timestamp)||timestamp<now_)return {};

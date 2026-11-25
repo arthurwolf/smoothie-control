@@ -72,8 +72,8 @@ public:
     int main() {
         std::vector<std::pair<std::string, Viewport>> targets;
         for (const auto& key : o_.targets) {
-            const auto v = parse_target(key);
-            if (!v) return internal("argument", "Invalid target key '" + key + "' (round-<d> or rect-<w>x<h>)");
+            const auto v = key == kAdaptivePackTarget ? std::optional<Viewport>{Viewport{}} : parse_target(key);
+            if (!v) return internal("argument", "Invalid target key '" + key + "' (adaptive, round-<d> or rect-<w>x<h>)");
             if (std::none_of(targets.begin(), targets.end(), [&](const auto& t) { return t.first == key; })) targets.emplace_back(key, *v);
         }
         if (targets.empty()) return internal("argument", "No target: give --target <key> or --all-board-targets");
@@ -92,6 +92,7 @@ public:
                 CompileInput input;
                 input.source_path = source;
                 input.target = viewport;
+                input.retain_adaptive_variants = key == kAdaptivePackTarget;
                 input.read = reader;
                 input.registry = &generated_component_registry();
                 input.registry_sha256 = registry_sha;

@@ -32,7 +32,7 @@ else
 fi
 g++ "${flags[@]}" -ffunction-sections -fdata-sections native/core/src/definition_cache.cpp native/core/qualification/cache_allocation_failure.cpp -Wl,--gc-sections -o "$build/sc_cache_allocation_failure"
 if "$build/sc_cache_allocation_failure"; then
-  echo 'Compiled screen cache survives injected allocation failures'
+  echo 'Decoded screen cache survives injected allocation failures'
 else
   status=$?
 fi

@@ -2,7 +2,13 @@
 #include <smoothie_control/contracts.hpp>
 namespace smoothie_control {
 Result<std::unique_ptr<Runtime>> create_runtime(const RuntimeConfig& config);
+/** Lays out a compiled screen with a resolved theme and an inert machine snapshot. No runtime or input dispatcher is created. */
+Result<RenderFrame> render_screen_edit_preview(const Bytes& pack, const RuntimeConfig& config,
+                                              const std::map<std::string,std::string>& arguments,
+                                              const MachineSnapshot& machine);
 Result<ContentPath> normalize_content_path(const std::string& path);
+/** Revision of the source bytes used by the screen context menu. */
+std::string screen_source_sha256(const Bytes& source);
 /** Pure optimistic source edit; storage adapters must reread and atomically publish the returned bytes. */
 Result<ScreenCustomizationResult> customize_screen_yaml(const Bytes& base,const Bytes& current,const ScreenCustomization& customization,const Limits& limits,const ComponentRegistry* registry=nullptr);
 Result<JsonValue> read_restricted_yaml(const Bytes& bytes,const Limits& limits,const std::string& path="");
@@ -25,6 +31,17 @@ Result<PackageMetadata> decode_package_metadata(const Bytes& bytes,const Limits&
 /** `registry` (optional) enables library component kinds; without it only primitive kinds decode. */
 Result<ScreenDefinition> decode_screen(const Bytes& bytes,const Limits& limits,const ContentPath& path="",const ComponentRegistry* registry=nullptr);
 Result<ScreenDefinition> decode_screen_value(const JsonValue& value,const Limits& limits,const ComponentRegistry* registry=nullptr);
+/** Resolve omitted arguments from the validated declaration and reject unknown names or values. */
+Result<std::map<std::string,std::string>> resolve_screen_arguments(
+    const ScreenDefinition& screen, const std::map<std::string,std::string>& arguments);
+struct ScreenParameterIdentity {
+ std::string canonical_tuple;
+ std::string tuple_sha256;
+ std::string schema_sha256;
+};
+/** Stable override identity for a validated screen and supplied arguments. Retain the full tuple to check digest matches. */
+Result<ScreenParameterIdentity> identify_screen_parameters(
+    const ScreenDefinition& screen, const std::map<std::string,std::string>& arguments);
 /** The generated registry compiled into the core (binary SCRG, component_registry.bin.inc); kinds are decoded on first use and cached. */
 const ComponentRegistry& generated_component_registry();
 /** SHA-256 of the canonical registry (contracts/components/registry.json) the compiled registry was generated from; parity fixtures and the TypeScript bundle pin it. */

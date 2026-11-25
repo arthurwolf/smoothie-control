@@ -144,9 +144,10 @@ types:
       struct Action {
        enum class Kind{navigate,back,set_state,run_plugin,machine_request,play_sound,show_dialog,close_dialog,start_timer,cancel_timer,set_setting,gesture,invoke_entry};Kind kind=Kind::back;
        GestureAction gesture;
+       std::map<std::string,std::string> arguments;
        ContentPath target;enum class NavigationMode{push,replace};NavigationMode mode=NavigationMode::push;enum class Scope{screen,session};Scope scope=Scope::screen;
        std::string key,plugin_id,entry,dialog_id;JsonValue value;std::optional<JsonValue> payload,result;std::optional<ContentPath> asset;std::optional<Tone> tone;MachineIntent intent;DialogDefinition dialog;
-       std::optional<std::string> value_expr;std::map<std::string,std::string> expressions; // set_state value_expr / machine_request intent expressions (event scope)
+       std::optional<std::string> value_expr;std::map<std::string,std::string> expressions; // Event-scope expressions for state values, machine intent fields or navigation arguments.
        /** Event-time guard (`if`, components-v0.1 section 10.5): the action runs only when it evaluates to boolean true. */
        std::optional<std::string> condition;
        /** start_timer (key, delay_ms, repeat, then); cancel_timer uses key only (section 10.1). */
@@ -166,7 +167,7 @@ types:
   - name: ActionBody
     only: ts
     ts: |-
-      export type ActionBody = {readonly kind:"invoke_entry"} | {readonly kind:"gesture";readonly action:GestureAction} | {readonly kind:"start_timer";readonly key:string;readonly delay_ms:number;readonly repeat?:boolean;readonly then?:readonly Action[]} | {readonly kind:"cancel_timer";readonly key:string} | {readonly kind:"navigate";readonly target:ContentPath;readonly mode:"push"|"replace"} | {readonly kind:"back"} | {readonly kind:"set_state";readonly scope:"screen"|"session";readonly key:string;readonly value:JsonValue;readonly value_expr?:string} | {readonly kind:"set_setting";readonly key:string;readonly value:JsonValue;readonly value_expr?:string} | {readonly kind:"run_plugin";readonly plugin_id:string;readonly entry:string;readonly payload?:JsonValue} | {readonly kind:"machine_request";readonly intent:MachineIntent;readonly expressions?:Readonly<Record<string,string>>} | {readonly kind:"play_sound";readonly asset?:ContentPath;readonly tone?:Tone} | {readonly kind:"show_dialog";readonly dialog:DialogDefinition} | {readonly kind:"close_dialog";readonly dialog_id:string;readonly result?:JsonValue};
+      export type ActionBody = {readonly kind:"invoke_entry"} | {readonly kind:"gesture";readonly action:GestureAction} | {readonly kind:"start_timer";readonly key:string;readonly delay_ms:number;readonly repeat?:boolean;readonly then?:readonly Action[]} | {readonly kind:"cancel_timer";readonly key:string} | {readonly kind:"navigate";readonly target:ContentPath;readonly mode:"push"|"replace";readonly arguments?:Readonly<Record<string,string|{readonly expr:string}>>} | {readonly kind:"back"} | {readonly kind:"set_state";readonly scope:"screen"|"session";readonly key:string;readonly value:JsonValue;readonly value_expr?:string} | {readonly kind:"set_setting";readonly key:string;readonly value:JsonValue;readonly value_expr?:string} | {readonly kind:"run_plugin";readonly plugin_id:string;readonly entry:string;readonly payload?:JsonValue} | {readonly kind:"machine_request";readonly intent:MachineIntent;readonly expressions?:Readonly<Record<string,string>>} | {readonly kind:"play_sound";readonly asset?:ContentPath;readonly tone?:Tone} | {readonly kind:"show_dialog";readonly dialog:DialogDefinition} | {readonly kind:"close_dialog";readonly dialog_id:string;readonly result?:JsonValue};
   - name: PrimitiveKind
     enum:
       - container
@@ -328,11 +329,17 @@ types:
       - "shape?:Viewport::Shape@ts(\"rect\"|\"round\")"
       - "root:NodeDefinition"
       - "when?:string"
+  - name: ScreenParameter
+    fields:
+      - "values:string[]"
+      - "cpp:default_value:string"
+      - "ts:default:string"
   - name: ScreenDefinition
     fields:
       - "schema_version:string=\"0.1\"@ts(\"0.1\")"
       - "id:string"
       - "root:NodeDefinition"
+      - "parameters?:map<ScreenParameter>"
       - "title?:string"
       - "theme?:path"
       - "cpp:frame?:string // Frame path, or the literal \"none\" to opt out; absent selects the package frame."

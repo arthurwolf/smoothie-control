@@ -15,6 +15,7 @@
 #include "internal.hpp"
 #include <array>
 #include <memory>
+#include <limits>
 
 namespace smoothie_control::detail {
 
@@ -66,12 +67,5 @@ class DocumentStream {
 
 /** Stream over restricted-YAML bytes, which must outlive it. Null when the bytes are over budget or not UTF-8. */
 std::unique_ptr<DocumentStream> yaml_stream(const Bytes &bytes, const Limits &limits, const std::string &path);
-/** Stream over a compiled document (compiled_document.hpp); null when the blob is malformed. */
-std::unique_ptr<DocumentStream> compiled_stream(const Bytes &bytes, const Limits &limits);
-/**
- * The compiled form of the document `stream` reads, byte-identical to compile_document(value, {}) of the
- * whole tree, built one mapping at a time. Empty when the stream fails.
- */
-std::optional<Bytes> compile_stream(DocumentStream &stream);
 
 } // namespace smoothie_control::detail

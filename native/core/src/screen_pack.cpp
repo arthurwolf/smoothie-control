@@ -59,7 +59,7 @@ SC_FIELDS(DialogChoice, id, label)
 SC_FIELDS(DialogInput, kind, max_length, min, max)
 SC_FIELDS(DialogDefinition, id, text, choices, cancelable, input)
 SC_FIELDS(Action, kind, gesture, target, mode, scope, key, plugin_id, entry, dialog_id, value, payload, result, asset, tone, intent, dialog,
-          value_expr, expressions, condition, delay_ms, repeat, then)
+          value_expr, expressions, condition, delay_ms, repeat, then, arguments)
 SC_FIELDS(ChangeTrigger, id, watch, initial, then)
 SC_FIELDS(PartLength, is_token, value, token)
 SC_FIELDS(PartStyle, background, foreground, border_color, text_role, border_width, radius, opacity)
@@ -71,8 +71,9 @@ SC_FIELDS(NodeDefinition, id, kind, layout, style, visible_when, enabled_when, a
           text_wrap, overflow, text_align, max_lines, component, widget)
 SC_FIELDS(ScreenVariant, priority, min_width, max_width, min_height, max_height, density, shape, root, when)
 SC_FIELDS(SourceLocation, path, byte_offset, source_line, source_column, end_byte_offset, end_line, end_column)
+SC_FIELDS(ScreenParameter, values, default_value)
 SC_FIELDS(ScreenDefinition, schema_version, id, root, title, theme, frame, variants, initial_focus, state_defaults, session_defaults, animate_fps,
-          on_enter, on_leave, on_change, extensions, source_locations)
+          on_enter, on_leave, on_change, extensions, source_locations, parameters)
 SC_FIELDS(TextToken, size, weight, line_height)
 SC_FIELDS(ThemeTokens::Focus, color, width)
 SC_FIELDS(ThemeTokens::States, disabled_opacity, busy_label, error_label)
@@ -483,15 +484,22 @@ struct Reader {
  }
 };
 
-template <class T> bool decode_body(const std::uint8_t* data, std::size_t size, const Limits& limits, PackKind kind, std::uint8_t tag, T& out, Failure& failure) {
- Layout layout;
- if (!parse_layout(data, size, limits, layout, failure) || !check_body(data, size, layout, kind, failure)) return false;
+template <class T> bool decode_body(const std::uint8_t* data, std::size_t size, const Limits& limits, const Layout& layout,
+                                    PackKind kind, std::uint8_t tag, T& out, Failure& failure) {
+ if (!check_body(data, size, layout, kind, failure)) return false;
  Reader reader(data, layout, limits);
  if (*reader.cursor != tag) { failure = {"pack_record", "unknown root record tag", layout.body_offset}; return false; }
  ++reader.cursor;
  if (!reader.get(out)) { failure = reader.failure; return false; }
  if (reader.cursor != reader.end) { failure = {"pack_record", "bytes after the root record", std::size_t(reader.cursor - data)}; return false; }
  return true;
+}
+
+template <class T> bool decode_body(const std::uint8_t* data, std::size_t size, const Limits& limits,
+                                    PackKind kind, std::uint8_t tag, T& out, Failure& failure) {
+ Layout layout;
+ return parse_layout(data, size, limits, layout, failure) &&
+     decode_body(data, size, limits, layout, kind, tag, out, failure);
 }
 
 /** Header fields that index the string table. */
@@ -553,6 +561,39 @@ Result<std::shared_ptr<const ScreenDefinition>> decode_screen_pack(const std::ui
  auto definition = std::make_shared<ScreenDefinition>(); Failure failure;
  if (!decode_body(data, size, limits, PackKind::screen, kScreenTag, *definition, failure)) return Result<std::shared_ptr<const ScreenDefinition>>::failure(to_error(failure));
  return Result<std::shared_ptr<const ScreenDefinition>>::success(std::move(definition));
+}
+
+Result<std::shared_ptr<const ScreenDefinition>> admit_adaptive_screen_pack(
+    const Bytes& pack, const Bytes& effective_source, const AdaptiveScreenPackAdmission& admission,
+    const Limits& limits) {
+ using Output = Result<std::shared_ptr<const ScreenDefinition>>;
+ if (pack.size() > limits.max_document_bytes || effective_source.size() > limits.max_document_bytes)
+  return Output::failure(sc_error("pack_limits", "Screen pack or source exceeds the document byte limit"));
+ if (admission.expected_pack_sha256.size() != 64 || detail::sha256(pack) != admission.expected_pack_sha256)
+  return Output::failure(sc_error("pack_identity", "Screen pack did not match the trusted digest"));
+ Layout layout;
+ Failure failure;
+ if (!parse_layout(pack.data(), pack.size(), limits, layout, failure)) return Output::failure(to_error(failure));
+ const auto& identity = layout.header;
+ if (identity.kind != PackKind::screen || identity.target != kAdaptivePackTarget ||
+     identity.source_path != admission.source_path || identity.registry_sha256 != admission.registry_sha256)
+  return Output::failure(sc_error("pack_identity", "Screen pack did not match the adaptive target, path or registry"));
+ if (identity.source.size != effective_source.size() ||
+     identity.source.sha256 != digest(effective_source.data(), effective_source.size()))
+  return Output::failure(sc_error("pack_source", "Screen pack did not match the effective source revision"));
+ if (identity.dependencies.size() != admission.dependencies.size())
+  return Output::failure(sc_error("pack_dependency", "Screen pack dependencies did not match the package revision"));
+ auto current = admission.dependencies.begin();
+ for (const auto& dependency : identity.dependencies) {
+  if (current->first != dependency.path || current->second.size != dependency.stamp.size ||
+      current->second.sha256 != dependency.stamp.sha256)
+   return Output::failure(sc_error("pack_dependency", "Screen pack dependency changed: " + dependency.path));
+  ++current;
+ }
+ auto definition = std::make_shared<ScreenDefinition>();
+ if (!decode_body(pack.data(), pack.size(), limits, layout, PackKind::screen, kScreenTag, *definition, failure))
+  return Output::failure(to_error(failure));
+ return Output::success(std::move(definition));
 }
 
 Result<ThemeDefinition> decode_theme_pack(const std::uint8_t* data, std::size_t size, const Limits& limits) {

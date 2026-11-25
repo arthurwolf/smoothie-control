@@ -18,7 +18,7 @@ struct Port final:MeasurementPort {
 };
 struct Driver {
  Port port;std::unique_ptr<Runtime> runtime;std::uint64_t now=0;
- explicit Driver(const std::string& root,std::uint64_t timeout=30000,double width=320,double height=240,bool motion=true,bool wheel_without_back=false,std::size_t max_draw_primitives=4096){RuntimeConfig config;config.measurement_port=&port;config.viewport.width=width;config.viewport.height=height;config.theme=require(decode_theme(encode(file_text(root+"/themes/light.yaml")),config.limits));config.capabilities={{"motion",motion}};if(wheel_without_back){config.controls=ControlScheme::encoder;config.capabilities["input_back"]=false;}config.registry=&generated_component_registry();config.limits.request_timeout_ms=timeout;config.limits.max_draw_primitives=max_draw_primitives;runtime=require(create_runtime(config));}
+ explicit Driver(const std::string& root,std::uint64_t timeout=30000,double width=320,double height=240,bool motion=true,bool wheel_without_back=false,std::size_t max_draw_primitives=4096,bool ai_edit=false,bool verify_sources=false){RuntimeConfig config;config.measurement_port=&port;config.viewport.width=width;config.viewport.height=height;config.theme=require(decode_theme(encode(file_text(root+"/themes/light.yaml")),config.limits));config.capabilities={{"motion",motion},{"screen_ai_edit",ai_edit},{"verify_screen_sources",verify_sources}};if(wheel_without_back){config.controls=ControlScheme::encoder;config.capabilities["input_back"]=false;}config.registry=&generated_component_registry();config.limits.request_timeout_ms=timeout;config.limits.max_draw_primitives=max_draw_primitives;runtime=require(create_runtime(config));}
  template<class E>std::vector<CoreEffect> send(E event,std::uint64_t elapsed=1){now+=elapsed;return require(runtime->dispatch(CoreEvent{now,std::move(event)}));}
  std::vector<CoreEffect> load(const std::string& json,const std::string& path="fixture.yaml"){
   auto effects=runtime->get_snapshot().stack_depth?send(CoreNavigate{path}):send(CoreStart{"fixture-revision",path});auto read=find_effect<ReadContent>(effects);check(read,"Missing content read");return send(ContentLoaded{read->key,read->path,encode(json)});
@@ -30,6 +30,99 @@ const std::string other=R"({"schema_version":"0.1","id":"other","root":{"id":"ro
 }
 int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
  auto test=[&](const std::string& name,const std::function<void()>& body){try{body();++passed;}catch(const std::exception& error){++failed;std::cerr<<"FAIL native runtime "<<name<<": "<<error.what()<<"\n";}};
+ test("active screen source digest follows the loaded instance",[&]{
+  Driver driver(root,30000,320,240,true,false,4096,false,true);
+  driver.load(counter,"counter.yaml");
+  check(driver.runtime->get_snapshot().screen_source_sha256==screen_source_sha256(encode(counter)),
+        "Digest does not match the loaded source");
+  driver.load(other,"other.yaml");
+  check(driver.runtime->get_snapshot().screen_source_sha256==screen_source_sha256(encode(other)),
+        "Navigation retained the previous digest");
+  driver.input(InputEvent::Kind::back);
+  check(driver.runtime->get_snapshot().screen_source_sha256==screen_source_sha256(encode(counter)),
+        "Back did not restore the previous screen digest");
+ });
+ test("direct activation distinguishes a machine effect from lifecycle effects",[&]{
+  const std::string screen=R"({"schema_version":"0.1","id":"fixture","initial_focus":"refresh","on_enter":[{"kind":"machine_request","intent":{"kind":"refresh_status"}}],"root":{"id":"root","kind":"container","children":[{"id":"refresh","kind":"button","text":"Refresh","events":{"activate":[{"kind":"machine_request","intent":{"kind":"refresh_status"}}]}}]}})";
+  Driver driver(root);
+  const auto entered=driver.load(screen);
+  check(!require_effect<MachineRequestEffect>(entered).direct_activation,"Screen entry appeared to be direct activation");
+  const auto activated=driver.input(InputEvent::Kind::activate);
+  check(require_effect<MachineRequestEffect>(activated).direct_activation,"Button activation did not reach the machine effect");
+ });
+ test("screen read announces the exact cached source without skipping a changed reply",[&]{
+  Driver driver(root);
+  driver.load(counter);
+  const auto first=driver.send(CoreNavigate{"target.yaml",Action::NavigationMode::replace});
+  const auto& first_read=require_effect<ReadContent>(first);
+  check(!first_read.cached_screen_source_sha256,"Cold destination reported a cache hit");
+  driver.send(ContentLoaded{first_read.key,first_read.path,encode(other)});
+  const auto reopen=driver.send(CoreNavigate{"target.yaml",Action::NavigationMode::replace});
+  const auto& read=require_effect<ReadContent>(reopen);
+  check(read.cached_screen_source_sha256==screen_source_sha256(encode(other)),"Cached source digest differs");
+  driver.send(ContentLoaded{read.key,read.path,encode(counter)});
+  check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("counter"),
+        "Cached source hint hid changed effective YAML");
+ });
+ test("screen override key uses resolved typed arguments and separates schema identity",[]{
+  ScreenDefinition screen;
+  screen.parameters.emplace("axis",ScreenParameter{{"X","Z"},"Z"});
+  screen.parameters.emplace("label",ScreenParameter{{"1","../X:α"},"1"});
+  const auto defaults=require(identify_screen_parameters(screen,{}));
+  const auto explicit_defaults=require(identify_screen_parameters(screen,{{"label","1"},{"axis","Z"}}));
+  check(defaults.canonical_tuple==explicit_defaults.canonical_tuple&&defaults.tuple_sha256==explicit_defaults.tuple_sha256,
+        "Explicit defaults changed the identity");
+  const auto special=require(identify_screen_parameters(screen,{{"label","../X:α"}}));
+  check(special.canonical_tuple=="screen-arguments-v1:4:axis6:string1:Z5:label6:string7:../X:α",
+        "String tags or byte framing changed");
+  check(special.tuple_sha256.size()==64&&special.tuple_sha256.find_first_not_of("0123456789abcdef")==std::string::npos,
+        "The override key must be a path-safe digest");
+  check(special.tuple_sha256!=defaults.tuple_sha256&&special.schema_sha256==defaults.schema_sha256,
+        "A different value should only change the tuple identity");
+  screen.parameters.at("axis").values.push_back("Y");
+  const auto revised=require(identify_screen_parameters(screen,{}));
+  check(defaults.tuple_sha256==revised.tuple_sha256&&defaults.schema_sha256!=revised.schema_sha256,
+        "A changed domain should invalidate an override without changing its lookup key");
+  check(!identify_screen_parameters(screen,{{"axis","../Z"}}).ok&&!identify_screen_parameters(screen,{{"unknown","Z"}}).ok,
+        "Invalid arguments should not yield an override key");
+ });
+ test("authored navigation resolves arguments per screen instance and restores them on Back",[&]{
+  const std::string axis=R"({"schema_version":"0.1","id":"axis","parameters":{"axis":{"values":["X","Y","Z"],"default":"Z"}},"initial_focus":"open_x","root":{"id":"root","kind":"container","children":[{"id":"axis","kind":"text","bindings":{"text":"parameters.axis"}},{"id":"open_x","kind":"button","text":"X axis","events":{"activate":[{"kind":"navigate","target":"axis.yaml","arguments":{"axis":"X"}}]}}]}})";
+  Driver driver(root);
+  const auto display_axis=[](const auto& effects){return find_node(require_effect<Render>(effects).frame,"axis").text;};
+  check(display_axis(driver.load(axis,"axis.yaml"))==std::optional<std::string>("Z"),"Default axis was not rendered");
+  const auto pressed=driver.input(InputEvent::Kind::activate);
+  const auto& read=require_effect<ReadContent>(pressed);
+  const auto activated=driver.send(ContentLoaded{read.key,read.path,encode(axis)});
+  check(display_axis(activated)==std::optional<std::string>("X"),"Authored X argument was not rendered");
+  check(display_axis(driver.input(InputEvent::Kind::back))==std::optional<std::string>("Z"),"Back did not restore the original Z instance");
+  const auto before=driver.runtime->get_snapshot();
+  const auto again=driver.input(InputEvent::Kind::activate);
+  const auto& next=require_effect<ReadContent>(again);
+  auto invalid=axis;
+  const auto domain=invalid.find(R"(["X","Y","Z"])");
+  check(domain!=std::string::npos,"Fixture has no axis domain");
+  invalid.replace(domain,std::string(R"(["X","Y","Z"])").size(),R"(["Y","Z"])");
+  driver.send(ContentLoaded{next.key,next.path,encode(invalid)});
+  const auto after=driver.runtime->get_snapshot();
+  check(after.stack_depth==before.stack_depth,"Invalid argument altered history");
+  check(after.screen_id==before.screen_id,"Invalid argument replaced the active screen");
+ });
+ test("navigation evaluates arguments in the origin before requesting content",[&]{
+  const auto source=R"({"schema_version":"0.1","id":"source","parameters":{"axis":{"values":["X","Z"],"default":"X"}},"initial_focus":"open","root":{"id":"open","kind":"button","text":"Open","events":{"activate":[{"kind":"navigate","target":"destination.yaml","arguments":{"axis":{"expr":"parameters.axis"},"mode":"fine"}}]}}})";
+  Driver driver(root);
+  driver.load(source,"source.yaml");
+  const auto effects=driver.input(InputEvent::Kind::activate);
+  const auto& read=require_effect<ReadContent>(effects);
+  check(read.screen_arguments && read.screen_arguments->at("axis")=="X"&&read.screen_arguments->at("mode")=="fine",
+        "Host must receive the origin's resolved axis and the literal mode");
+  const auto destination=R"({"schema_version":"0.1","id":"destination","parameters":{"axis":{"values":["X","Z"],"default":"Z"},"mode":{"values":["fine","coarse"],"default":"coarse"}},"root":{"id":"root","kind":"container","children":[{"id":"axis","kind":"text","bindings":{"text":"parameters.axis"}},{"id":"mode","kind":"text","bindings":{"text":"parameters.mode"}}]}})";
+  const auto activated=driver.send(ContentLoaded{read.key,read.path,encode(destination)});
+  const auto& frame=require_effect<Render>(activated).frame;
+  check(find_node(frame,"axis").text==std::optional<std::string>("X")&&
+        find_node(frame,"mode").text==std::optional<std::string>("fine"),
+        "Destination defaults replaced the originating axis or authored mode");
+ });
  test("unlabeled secret input does not expose its value as an accessibility label",[&]{
   Driver driver(root);const auto effects=driver.load(R"({"schema_version":"0.1","id":"secrets","root":{"id":"root","kind":"container","children":[{"id":"secret","kind":"text_input","secret":true,"value":"sensitive-value"},{"id":"plain","kind":"text_input","value":"visible-value"}]}})");
   const auto& frame=require_effect<Render>(effects).frame;
@@ -64,8 +157,16 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/reorder.yaml"))});
   const auto& rows=find_node(require_effect<Render>(effects).frame,"reorder_entries").list_items;
   check(rows.size()==2&&rows[0].key=="first"&&rows[1].key=="second","Reorder crossed a menu group boundary");
-  action.reorder_operation=GestureAction::ReorderOperation::select;action.reorder_id="second";driver.send(CoreGesture{action,GestureConfiguration{}});
-  action.reorder_id.clear();action.reorder_operation=GestureAction::ReorderOperation::move_up;effects=driver.send(CoreGesture{action,GestureConfiguration{}});
+  InputEvent select;select.kind=InputEvent::Kind::select_item;select.node_id="reorder_entries";select.item_key="first";select.timestamp=driver.now+1;
+  driver.send(CoreInput{select});
+  effects=driver.input(InputEvent::Kind::focus_next);
+  const auto& highlight=find_node(require_effect<Render>(effects).frame,"reorder_entries");
+  check(highlight.selected_key==std::optional<std::string>("second")&&highlight.list_items.front().text.find("●")!=std::string::npos,
+        "Moving the list focus changed the picked reorder entry");
+  driver.input(InputEvent::Kind::activate);
+  effects=driver.input(InputEvent::Kind::focus_next);
+  check(require_effect<Render>(effects).frame.focus_id==std::optional<std::string>("reorder_move_up"),"Move up was not reachable by focus");
+  effects=driver.input(InputEvent::Kind::activate);
   check(find_node(require_effect<Render>(effects).frame,"reorder_entries").list_items.front().text.find("from 2")!=std::string::npos,"Reordering lost the original item position");
   action.reorder_operation=GestureAction::ReorderOperation::save;effects=driver.send(CoreGesture{action,GestureConfiguration{}});
   const auto& edit=require_effect<ScreenEdit>(effects);
@@ -129,6 +230,89 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   check(rows.size()==2&&rows[0].key=="home"&&rows[1].key=="machine_status","Unexpected screen context row order");
   driver.input(InputEvent::Kind::back);
   check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("other"),"Back did not restore screen context origin");
+ });
+ test("the AI edit row emits the originating source identity and resolved arguments",[&]{
+  Driver driver(root,30000,320,240,true,false,4096,true);
+  const auto source=R"({"schema_version":"0.1","id":"axis","parameters":{"axis":{"values":["X","Z"],"default":"Z"}},"root":{"id":"label","kind":"text","text":"Axis"}})";
+  driver.load(source,"axis.yaml");
+  const auto origin=driver.runtime->get_snapshot();
+  GestureAction action;action.kind=GestureAction::Kind::screen_context_menu;
+  const auto opening=driver.send(CoreGesture{action});
+  const auto& read=require_effect<ReadContent>(opening);
+  const auto menu=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/screen-context.yaml"))});
+  const auto& entries=find_node(require_effect<Render>(menu).frame,"screen_context_entries").list_items;
+  check(entries.size()==3&&entries[2].key=="ai_edit","AI edit row missing or out of order");
+  InputEvent select;select.kind=InputEvent::Kind::select_item;select.node_id="screen_context_entries";select.item_key="ai_edit";select.timestamp=driver.now+1;
+  const auto selected=driver.send(CoreInput{select});
+  const auto& target=require_effect<OpenScreenAiEditor>(selected);
+  check(target.screen_instance_id==origin.screen_instance_id&&target.session_id==origin.session_id,"Edit lost its originating instance");
+  check(target.path=="axis.yaml"&&target.content_sha256==sha256(encode(source)),"Edit lost the source identity");
+  check(target.parameters.at("axis")==JsonValue("Z"),"Edit lost the resolved argument");
+  check(driver.runtime->get_snapshot().screen_instance_id==origin.screen_instance_id,"Edit did not restore the origin");
+ });
+ test("pre-decoded screen replies open screens without decoding and keep the source identity",[&]{
+  Driver driver(root);driver.load(counter);
+  const auto read=require_effect<ReadContent>(driver.send(CoreNavigate{"target.yaml"}));
+  check(!read.theme,"A screen read was marked as a theme read");
+  auto definition=std::make_shared<const ScreenDefinition>(require(decode_screen(encode(other),Limits{})));
+  driver.send(ScreenReady{read.key,read.path,definition,std::string("source-digest")});
+  check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("other"),"ScreenReady did not open the screen");
+  check(driver.runtime->get_snapshot().stack_depth==2,"ScreenReady did not push");
+ });
+ test("theme replies continue the extends chain and reject the wrong kind",[&]{
+  Driver driver(root);driver.load(counter);
+  const std::string themed=R"({"schema_version":"0.1","id":"themed","theme":"t.yaml","root":{"id":"root","kind":"container"}})";
+  const auto themed_definition=std::make_shared<const ScreenDefinition>(require(decode_screen(encode(themed),Limits{})));
+  auto light=require(decode_theme(encode(file_text(root+"/themes/light.yaml")),Limits{}));
+  // A screen reply to a theme read fails the candidate; the displayed screen stays.
+  auto read=require_effect<ReadContent>(driver.send(CoreNavigate{"themed.yaml"}));
+  auto theme_read=require_effect<ReadContent>(driver.send(ScreenReady{read.key,read.path,themed_definition,std::nullopt}));
+  check(theme_read.theme&&theme_read.path=="t.yaml","Screen theme read not marked as a theme read");
+  auto effects=driver.send(ScreenReady{theme_read.key,theme_read.path,themed_definition,std::nullopt});
+  check(find_effect<Diagnostic>(effects)&&driver.runtime->get_snapshot().screen_id==std::optional<std::string>("counter"),"A screen reply satisfied a theme read");
+  // A compiled theme naming a parent: the parent is read next (as a theme), and the screen opens after it.
+  read=require_effect<ReadContent>(driver.send(CoreNavigate{"themed.yaml"}));
+  theme_read=require_effect<ReadContent>(driver.send(ScreenReady{read.key,read.path,themed_definition,std::nullopt}));
+  auto child=light;child.extends=std::string("base.yaml");
+  const auto parent_read=require_effect<ReadContent>(driver.send(ThemeReady{theme_read.key,theme_read.path,child}));
+  check(parent_read.theme&&parent_read.path=="base.yaml","Theme parent not read as a theme");
+  driver.send(ContentLoaded{parent_read.key,parent_read.path,encode(file_text(root+"/themes/light.yaml"))});
+  check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("themed"),"Themed screen did not open");
+  // A theme reply to a screen read fails too.
+  read=require_effect<ReadContent>(driver.send(CoreNavigate{"other.yaml"}));
+  effects=driver.send(ThemeReady{read.key,read.path,light});
+  check(find_effect<Diagnostic>(effects)&&driver.runtime->get_snapshot().screen_id==std::optional<std::string>("themed"),"A theme reply satisfied a screen read");
+ });
+ test("live reload keeps a compatible edit in place and replaces an incompatible one",[&]{
+  Driver driver(root);driver.load(counter,"counter.yaml");
+  auto origin=driver.runtime->get_snapshot();
+  check(!driver.runtime->dispatch(CoreEvent{driver.now+1,CoreReloadScreen{origin.session_id,*origin.screen_instance_id+7}}).ok,"Reload of a screen that is not displayed was accepted");
+  // A title is presentation only (screen_edit_preserves_behavior ignores it); a button label is behaviour.
+  auto relabelled=counter;relabelled.replace(relabelled.find("\"id\":\"counter\","),15,"\"id\":\"counter\",\"title\":\"Counter\",");
+  auto read=require_effect<ReadContent>(driver.send(CoreReloadScreen{origin.session_id,*origin.screen_instance_id}));
+  check(read.path=="counter.yaml"&&!read.theme,"Reload read the wrong document");
+  driver.send(ScreenReady{read.key,read.path,std::make_shared<const ScreenDefinition>(require(decode_screen(encode(relabelled),Limits{}))),std::nullopt});
+  auto now=driver.runtime->get_snapshot();
+  check(now.screen_instance_id==origin.screen_instance_id&&now.stack_depth==origin.stack_depth,"Compatible edit did not reload in place");
+  read=require_effect<ReadContent>(driver.send(CoreReloadScreen{now.session_id,*now.screen_instance_id}));
+  driver.send(ScreenReady{read.key,read.path,std::make_shared<const ScreenDefinition>(require(decode_screen(encode(other),Limits{}))),std::nullopt});
+  now=driver.runtime->get_snapshot();
+  check(now.screen_id==std::optional<std::string>("other")&&now.screen_instance_id!=origin.screen_instance_id&&now.stack_depth==origin.stack_depth,"Incompatible edit did not replace the screen");
+ });
+ test("edited screen reload reports success and failure without retiring the origin",[&]{
+  Driver driver(root);
+  driver.load(other);
+  const auto origin=driver.runtime->get_snapshot();
+  const RequestKey request{99,1};
+  for(bool loaded:{false,true}){
+   const auto dispatched=driver.send(CoreReloadEditedScreen{origin.session_id,*origin.screen_instance_id,request});
+   const auto& read=require_effect<ReadContent>(dispatched);
+   const auto effects=loaded?driver.send(ContentLoaded{read.key,read.path,encode(other)}):
+      driver.send(ContentFailed{read.key,sc_error("content_missing","Readback failed")});
+   const auto& completed=require_effect<RequestCompleted>(effects);
+   check(completed.key==request&&completed.result.ok==loaded,"Reload result did not match its request");
+   check(driver.runtime->get_snapshot().screen_instance_id==origin.screen_instance_id,"Reload retired its origin");
+  }
  });
  test("touch opens screen context only after a stationary single-contact hold",[&]{
   using K=InputEvent::Kind;

@@ -1,6 +1,7 @@
 #include "draw.hpp"
 #include "scene_cache.hpp"
 #include "text_memo.hpp"
+#include <smoothie_control/screen_pack.hpp>
 #include <charconv>
 #include <cstdlib>
 #include <deque>
@@ -307,4 +308,42 @@ Result<SceneResult> build_scene(ScreenSession& screen,const RuntimeConfig& confi
   if(record){record->content_count=builder.result.frame.nodes.size();record->hidden=builder.hidden;record->scroll_metrics=builder.scroll_metrics;}
   {auto decorations=build_decorations(builder.result.frame.nodes,builder.hidden,builder.result.definitions,config.controls,snapshot.time?snapshot.time->ms:0,screen.input.focus_id);for(auto& node:decorations)builder.result.frame.nodes.push_back(std::move(node));}}
  scene_profile.mark("scene_decorate");builder.result.frame.dirty_regions=dirty_regions(screen.frame.get(),builder.result.frame,config.limits);scene_profile.mark("scene_damage");if(builder.result.diagnostics.size()>config.limits.max_pending_effects)builder.result.diagnostics.resize(config.limits.max_pending_effects);return Result<SceneResult>::success(std::move(builder.result));}
+}
+
+namespace smoothie_control {
+Result<RenderFrame> render_screen_edit_preview(const Bytes& pack, const RuntimeConfig& config,
+                                              const std::map<std::string,std::string>& arguments,
+                                              const MachineSnapshot& machine) {
+ using Output=Result<RenderFrame>;
+ auto limits=detail::validate_limits(config.limits);
+ if(!limits.ok)return Output::failure(limits.error);
+ auto viewport=detail::validate_viewport(config.viewport);
+ if(!viewport.ok)return Output::failure(viewport.error);
+ if(!config.measurement_port)return Output::failure(sc_error("invalid_config","Preview requires a measurement port"));
+ auto header=read_pack_header(pack.data(),pack.size(),config.limits);
+ if(!header.ok)return Output::failure(header.error);
+ const auto& target=config.viewport;
+ if((target.shape==Viewport::Shape::round&&target.width!=target.height)||
+    header.value.target!=target_key(target))
+  return Output::failure(sc_error("pack_target","Preview pack was compiled for a different viewport"));
+ auto definition=decode_screen_pack(pack.data(),pack.size(),config.limits);
+ if(!definition.ok)return Output::failure(definition.error);
+
+ detail::ScreenSession preview;
+ preview.definition=std::move(definition.value);
+ auto resolved=resolve_screen_arguments(*preview.definition,arguments);
+ if(!resolved.ok)return Output::failure(resolved.error);
+ for(auto& [name,value]:resolved.value)preview.parameters.emplace(name,std::move(value));
+ auto bounded=detail::preflight_machine(machine,config.limits);
+ if(!bounded.ok)return Output::failure(bounded.error);
+ const detail::BindingSnapshot snapshot{preview.definition->state_defaults,preview.definition->session_defaults,
+     detail::machine_json(machine),config.capabilities,std::nullopt,JsonValue(),JsonValue(),JsonValue(),preview.parameters};
+ auto scene=detail::build_scene(preview,config,snapshot,0,0,{});
+ if(!scene.ok)return Output::failure(scene.error);
+ for(auto& node:scene.value.frame.nodes){
+  node.interaction.enabled=false;
+  node.interaction.focused=false;
+ }
+ return Output::success(std::move(scene.value.frame));
+}
 }

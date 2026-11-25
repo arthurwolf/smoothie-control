@@ -47,6 +47,24 @@ function render_machine(nodes: readonly unknown[], options: Options = {}): Machi
 }
 const render_one = (node: unknown, options: Options = {}): MachineRender => render_machine([node], options);
 
+it("projects a continuous controller list and keeps directories and duplicate paths unselectable", () => {
+ const entries = Array.from({ length: 24 }, (_, index) => ({
+  path: `/sd/part-${index}.gcode`, kind: "unknown" as const, selectable: true,
+ }));
+ const rendered = render_machine([
+  { id: "controller_files", kind: "list", layout: { height: 120, shrink: 0 }, window_size: 32,
+   bindings: { items: "machine.job_listing.items" } },
+  { id: "file_status", kind: "text",
+   bindings: { text: 'at(machine.job_listing.selectable, "/sd/folder") == false && at(machine.job_listing.selectable, "/sd/part-0.gcode") == false && at(machine.job_listing.selectable, "/sd/part-23.gcode") == true ? "Ready" : "Wrong listing"' } },
+ ], { snapshot: machine_snapshot({ job_listing: {
+  entries: [...entries, { path: "/sd/folder", kind: "directory", selectable: false }, entries[0]!],
+  complete: true,
+ } }) });
+ const list = rendered.frame.nodes.find(node => node.id === "controller_files");
+ expect(list?.list_keys).toEqual([...entries.map(entry => entry.path), "/sd/folder"]);
+ expect(rendered.frame.nodes.find(node => node.id === "file_status")?.text).toBe("Ready");
+});
+
 function machine_matrix_problems(node: Node): string[] {
  const out: string[] = [];
  for (const theme of THEME_NAMES) for (const viewport of Object.keys(VIEWPORTS)) {
