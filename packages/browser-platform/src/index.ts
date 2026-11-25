@@ -1,5 +1,6 @@
 export { create_browser_application } from './composition/create_browser_application';
-export type { BrowserApplication, BrowserApplicationConfig, HostSnapshot, PackageSelection, ConnectionSelection } from './composition/types';
+export { create_screen_ai_generator } from './content/screen_ai_generation';
+export type { BrowserApplication, BrowserApplicationConfig, BrowserScreenAiEditor, HostSnapshot, PackageSelection, ConnectionSelection } from './composition/types';
 export { BrowserDatabase } from './storage/browser_database';
 export { ContentFiles, type ContentFileWrite } from './content/content_files';
 export { interface_content_path, interface_id_for, parse_interface_id, choose_interface, browser_interface_id, valid_interface_folder, BUILTIN_INTERFACE_ID, type InterfaceRoot } from './content/interface_ids';

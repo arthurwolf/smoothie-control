@@ -10,7 +10,7 @@ interface Entry {refs:number;last:number;promise:Promise<Result<DecodedAsset>>;d
 export class AssetCache {
  private decoding=0;private waiters:{signal:AbortSignal;resolve:(result:Result<()=>void>)=>void;abort:()=>void}[]=[];
  private entries=new Map<string,Entry>();private metrics=new Map<string,AssetMetrics>();private pixels=0;private pending_pixels=0;private pending_bytes=0;private compressed_bytes=0;private disposed=false;private order=0;
- constructor(private readonly content_files:ContentFiles,private readonly decode:(blob:Blob)=>Promise<ImageBitmap>,private readonly urls:Pick<typeof URL,'createObjectURL'|'revokeObjectURL'>,private readonly max_pixels:number,private readonly changed:()=>void,private readonly report:(error:ScError)=>void=()=>undefined){}
+ constructor(private readonly content_files:Pick<ContentFiles,'read'|'generation'>,private readonly decode:(blob:Blob)=>Promise<ImageBitmap>,private readonly urls:Pick<typeof URL,'createObjectURL'|'revokeObjectURL'>,private readonly max_pixels:number,private readonly changed:()=>void,private readonly report:(error:ScError)=>void=()=>undefined){}
  private reference_key(reference:AssetReference):string{return reference.interface_id+'\0'+reference.path;}
  metrics_for(reference:AssetReference):AssetMetrics|undefined{return this.metrics.get(this.reference_key(reference));}
  async acquire(reference:AssetReference):Promise<Result<{asset:DecodedAsset;release:()=>void}>>{

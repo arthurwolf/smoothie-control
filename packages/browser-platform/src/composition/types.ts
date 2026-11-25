@@ -2,7 +2,7 @@ import type { MachinePreview, MachinePreviewFlags } from './machine_preview';
 import type { InterfaceGraph } from './interface_graph';
 import type { HostPreviewState, NetworkOverride } from './host_preview';
 import type { FavoriteConfiguration,GestureAction,GestureConfiguration } from '@smoothie-control/contracts';
-import type { ComponentRegistry, InterfaceMetadata, ControlScheme, CoreEffect, InputEvent, JsonValue, Limits, MachineIntent, MachineProfile, MachineSnapshot, PluginConfig, RequestKey, Result, RuntimeSnapshot, ScError, ThemeTokens, TransportLimits, Viewport } from '@smoothie-control/contracts';
+import type { ComponentRegistry, InterfaceMetadata, ControlScheme, CoreEffect, CoreEvent, InputEvent, JsonValue, Limits, MachineIntent, MachineProfile, MachineSnapshot, PluginConfig, RequestKey, Result, RuntimeSnapshot, ScError, ThemeTokens, TransportLimits, Viewport } from '@smoothie-control/contracts';
 import type { BrowserEngineOptions } from '@smoothie-control/plugins';
 import type { PackageSource, PackageReadLimits } from '../content/source';
 import type { ContentFiles } from '../content/content_files';
@@ -10,7 +10,29 @@ import type { BrowserDatabase, DiagnosticRecord } from '../storage/browser_datab
 import type { BrowserSettings } from '../storage/settings_repository';
 import type { BrowserTransportEnvironment } from '../transport/types';
 import type { CapabilityInventory } from '../platform/capability_inventory';
+import type { ScreenAiEditAttempt, ScreenAiEditScope, ScreenAiEditTarget } from '@smoothie-control/core';
+import type { ScreenAiEditController } from '../content/screen_ai_edit_controller';
+import type { RenderFrame, ScreenParameter } from '@smoothie-control/contracts';
+
+/** Trusted host ports for the editor launched from a screen context menu. */
+export interface BrowserScreenAiEditor {
+ readonly registry_sha256: Uint8Array | (() => Promise<Uint8Array>);
+ readonly generate: (target: ScreenAiEditTarget, attempt: ScreenAiEditAttempt, signal: AbortSignal, viewport: Viewport) => Promise<Result<Uint8Array>>;
+ readonly show: (session: {
+  target: ScreenAiEditTarget;
+  controller: ScreenAiEditController;
+  original_frame: RenderFrame;
+  parameters?: Readonly<Record<string, ScreenParameter>>;
+  paint: (surface: HTMLElement, frame: RenderFrame) => Result<() => void>;
+  stale_override: boolean;
+  saved_override_count: number;
+  undo: (scope: ScreenAiEditScope, edit_id: string) => Promise<Result<void>>;
+ }) => void;
+}
 export interface BrowserApplicationConfig {
+ readonly screen_ai_editor?:BrowserScreenAiEditor;
+ /** An optional compiled copy from the embedding application's trusted assets. Imported content supplies only YAML. */
+ readonly adaptive_screen_pack?:(request:{readonly interface_id:string;readonly path:string;readonly max_bytes:number;readonly effective_source:Uint8Array;readonly cached_screen_source_sha256?:string;readonly signal:AbortSignal})=>Promise<Extract<CoreEvent,{kind:'content_loaded'}>['adaptive_pack']>;
  /** Component registry used to expand library components in every decoded screen and package; defaults to the generated COMPONENT_REGISTRY. */
  readonly registry?:ComponentRegistry;
  /** Resolve a named interface through the embedding app; no machine authorization is implied. */

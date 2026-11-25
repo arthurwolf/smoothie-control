@@ -30,6 +30,7 @@ export interface EffectRouterPorts {
  readonly committed?:(interface_id:string,metadata:PackageMetadata)=>void;
  /** Stored files of an interface changed outside selection (a committed screen edit). */
  readonly content_changed?:(interface_id:string)=>void;
+ readonly open_screen_ai_editor?:(effect:Extract<CoreEffect,{kind:"open_screen_ai_editor"}>)=>void;
  readonly host_completed:(key:RequestKey,result:Result<JsonValue>)=>void;readonly allowed_intents:()=>readonly MachineIntent['kind'][];
  readonly plugin_retired:(session_id:number)=>void;
  /** Host handler for the `set_setting` effect; the browser preview simulates config.yaml persistence here. */
@@ -47,6 +48,26 @@ export class EffectRouter {
  private start_owners=new Map<string,string>();private reads=new ReadGate();private active_revision?:string;private pending_starts=new Map<string,{key:RequestKey;request:Extract<PluginRequest,{kind:'start'}>}>();private plugin_dialogs=new Map<string,{key:RequestKey;session_id:number;action_key:RequestKey}>();private deferred_dialog_actions=new Set<string>();private selection_controller?:AbortController;private selection_source?:PackageSource;private selecting=false;private selection_deadline?:{expires_ms:number;expire:()=>void};private jobs=new Set<Promise<void>>();private controllers=new Map<string,AbortController>();private closed=false;private plugin_sessions=new Map<number,{plugin_id:string;interface_id:string;permissions:readonly string[]}>();private plugin_loads=new Map<string,{plugin_id:string;interface_id:string;permissions:readonly string[]}>();
  constructor(private readonly ports:EffectRouterPorts){}
  private now():number{return this.ports.config.now_ms();}
+ /** Ordinary screen reads may use a local override. Theme and other reads retain the plain file boundary. */
+ private async read_core_content(effect:Extract<CoreEffect,{kind:'read_content'}>,signal:AbortSignal):Promise<Result<Uint8Array>>{
+  const {config,screen_edits}=this.ports;
+  if(effect.screen_arguments===undefined)return config.content_files.read(effect.interface_id,effect.path,effect.max_bytes,signal);
+  const result=await screen_edits.read_screen({interface_id:effect.interface_id,path:effect.path,max_bytes:effect.max_bytes,arguments:effect.screen_arguments,signal});
+  if(!result.ok)return result;
+  if(result.value.stale_override&&!signal.aborted&&!this.closed)this.ports.report('platform','read_content',{
+   code:'screen_override_stale',message:'A saved edit for this screen version is stale. The base screen is displayed.',path:effect.path,retryable:false,
+  },effect.key);
+  return success(result.value.bytes);
+ }
+ /** Pack delivery follows effective-source selection and remains optional on every read. */
+ private async read_adaptive_pack(effect:Extract<CoreEffect,{kind:'read_content'}>,effective_source:Uint8Array,signal:AbortSignal):Promise<Extract<CoreEvent,{kind:'content_loaded'}>['adaptive_pack']>{
+  if(effect.screen_arguments===undefined||signal.aborted)return undefined;
+  try{
+   return await this.ports.config.adaptive_screen_pack?.({interface_id:effect.interface_id,path:effect.path,max_bytes:effect.max_bytes,effective_source,cached_screen_source_sha256:effect.cached_screen_source_sha256,signal});
+  }catch{
+   return undefined;
+  }
+ }
  private enqueue(value:ServiceEvent,replace_key?:string):void{const result=this.ports.enqueue(value,replace_key);if(!result.ok)this.ports.report(value.service,'enqueue',result.error,'key'in value.event?value.event.key:undefined);}
  private task(operation:string,key:RequestKey|undefined,run:()=>Promise<void>,failed?:(error:ScError)=>void):void{const promise=run().catch(error=>{const translated=boundary_error(error,operation);this.ports.report('platform',operation,translated,key);if(failed)failed(translated);}).finally(()=>this.jobs.delete(promise));this.jobs.add(promise);}
  private controller(service:ServiceKind,key:RequestKey):AbortController{const controller=new AbortController();this.controllers.set(service+':'+key_id(key),controller);return controller;}
@@ -67,8 +88,14 @@ export class EffectRouter {
   switch(effect.kind){
    case 'diagnostic':{p.report('core','dispatch',effect.error);const waiting=this.home_wait;if(waiting&&p.snapshot().interface_id===waiting.revision)waiting.resolve({ok:false,error:effect.error});return;}
    case 'render':{const snapshot=p.snapshot();const revision=snapshot.interface_id;if(revision&&revision!==this.active_revision)this.adopt_revision(revision);p.render(effect);const waiting=this.home_wait;if(waiting&&waiting.revision===revision&&waiting.path===snapshot.screen_path)waiting.resolve(success(undefined));return;}
-   case 'read_content':{const controller=this.controller('core',effect.key);this.task('read_content',effect.key,async()=>{try{const result=await p.config.content_files.read(effect.interface_id,effect.path,effect.max_bytes,controller.signal);if(controller.signal.aborted||this.closed)return;if(!result.ok&&this.home_wait?.revision===effect.interface_id)this.home_wait.resolve(result);this.enqueue({service:'core',event:result.ok?{kind:'content_loaded',key:effect.key,path:effect.path,bytes:result.value,now_ms:this.now()}:{kind:'content_failed',key:effect.key,error:result.error,now_ms:this.now()}});}finally{this.release_controller('core',effect.key);}},error=>this.enqueue({service:'core',event:{kind:'content_failed',key:effect.key,error,now_ms:this.now()}}));return;}
+   case 'read_content':{const controller=this.controller('core',effect.key);this.task('read_content',effect.key,async()=>{try{const result=await this.read_core_content(effect,controller.signal);if(controller.signal.aborted||this.closed)return;if(!result.ok&&this.home_wait?.revision===effect.interface_id)this.home_wait.resolve(result);const adaptive_pack=result.ok?await this.read_adaptive_pack(effect,result.value,controller.signal):undefined;if(controller.signal.aborted||this.closed)return;this.enqueue({service:'core',event:result.ok?{kind:'content_loaded',key:effect.key,path:effect.path,bytes:result.value,...(adaptive_pack?{adaptive_pack}:{}),now_ms:this.now()}:{kind:'content_failed',key:effect.key,error:result.error,now_ms:this.now()}});}finally{this.release_controller('core',effect.key);}},error=>this.enqueue({service:'core',event:{kind:'content_failed',key:effect.key,error,now_ms:this.now()}}));return;}
    case 'screen_edit':{const controller=this.controller('core',effect.key);this.task('screen_edit',effect.key,async()=>{try{const result=await p.screen_edits.apply({interface_id:effect.base_interface_id,path:effect.path,customization:effect.customization});if(controller.signal.aborted||this.closed)return;if(result.ok&&result.value.changed)p.content_changed?.(result.value.interface_id);this.enqueue({service:'core',event:{kind:'screen_edit_completed',key:effect.key,result,now_ms:this.now()}});}finally{this.release_controller('core',effect.key);}},error=>this.enqueue({service:'core',event:{kind:'screen_edit_completed',key:effect.key,result:{ok:false,error},now_ms:this.now()}}));return;}
+   case 'open_screen_ai_editor':{
+    const active=p.snapshot();
+    if(active.session_id===effect.session_id&&active.screen_instance_id===effect.screen_instance_id&&
+       active.interface_id===effect.interface_id&&active.screen_path===effect.path)p.open_screen_ai_editor?.(effect);
+    return;
+   }
    case 'machine_request':this.machine_request('core',effect.key,effect.intent);return;
    case 'plugin_request':{
     const request=effect.request;

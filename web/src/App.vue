@@ -24,11 +24,12 @@
    <aside v-show="setup_open" id="platform-setup" class="host-tools" aria-label="Platform setup"><div class="inspector-heading"><div><h2>Platform setup</h2><p>Packages, connection & preferences</p></div><button class="icon-button" aria-label="Close setup" @click="setup_open=false"><IconX :size="19"/></button></div><PackagePicker/><ConnectionSetup/><AppearanceSettings/><GestureSettings @opened="setup_open=false"/><FavoriteSettings @opened="setup_open=false"/><DiagnosticsView/></aside>
   </div>
   <ControlsCard/>
+  <ScreenAiEditor v-if="ai_session" :session="ai_session" @closed="ai_session=undefined"/>
   <footer class="workspace-footer"><span><IconPlugConnected :size="14"/>{{ shell.snapshot?.selected_interface_id ? 'Panel loaded' : 'Ready to load a panel' }}</span><span>Adaptive content runtime</span></footer>
  </main>
 </template>
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { make_application, read_theme } from './application';
 import { IconSettings, IconMaximize, IconFocus2, IconCircle, IconSquare, IconPlayerPlay, IconPlugConnected, IconX, IconLayersIntersect, IconChevronLeft, IconChevronRight, IconSquaresDiagonal } from '@tabler/icons-vue';
 import { DISPLAY_PRESETS, DEFAULT_DISPLAY } from './display_presets';
@@ -48,6 +49,9 @@ import InterfacePicker from './components/InterfacePicker.vue';
 import InterfaceGraph from './components/InterfaceGraph.vue';
 import MachinePreview from './components/MachinePreview.vue';
 import HostPreview from './components/HostPreview.vue';
+import ScreenAiEditor from './components/ScreenAiEditor.vue';
+import { web_screen_ai_editor, type WebScreenAiSession } from './screen_ai_editor';
+const ai_session=shallowRef<WebScreenAiSession>();
 const initial_display=new URL(window.location.href).searchParams.get('display');
 const initial_round=new URL(window.location.href).searchParams.get('round');
 const round_id=ref(ROUND_LAYOUTS.some(option=>option.id===initial_round)?initial_round!:DEFAULT_ROUND_LAYOUT.id);const round_option=computed(()=>ROUND_LAYOUTS.find(option=>option.id===round_id.value)??DEFAULT_ROUND_LAYOUT);const show_floats=ref(new URL(window.location.href).searchParams.get('floats')==='1');
@@ -63,6 +67,6 @@ watch(()=>shell.snapshot?.settings.theme,theme=>{if(theme)document.documentEleme
 let feedback_timer:ReturnType<typeof setTimeout>|undefined;
 watch(()=>shell.message,message=>{if(feedback_timer)clearTimeout(feedback_timer);if(message)feedback_timer=setTimeout(()=>{if(shell.message===message)shell.message=undefined;},5000);});
 const blocked=():void=>{storage_blocked.value=true;};
-onMounted(()=>{window.addEventListener('smoothie-storage-blocked',blocked);const created=make_application();if(!created.ok){construction_error.value=created.error.message;return;}shell.attach(created.value);void shell.perform(()=>created.value.recover_storage({restore_selection:false})).catch(()=>undefined);});
+onMounted(()=>{window.addEventListener('smoothie-storage-blocked',blocked);const created=make_application(web_screen_ai_editor(session=>{ai_session.value=session;}));if(!created.ok){construction_error.value=created.error.message;return;}shell.attach(created.value);void shell.perform(()=>created.value.recover_storage({restore_selection:false})).catch(()=>undefined);});
 onBeforeUnmount(()=>{if(feedback_timer)clearTimeout(feedback_timer);window.removeEventListener('smoothie-storage-blocked',blocked);const application=shell.application;void shell.flush_preferences().finally(()=>{shell.detach();return application?.dispose();}).catch(()=>undefined);});
 </script>

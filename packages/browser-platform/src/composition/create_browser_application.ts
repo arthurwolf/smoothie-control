@@ -2,7 +2,7 @@ import { EMPTY_PREVIEW_FLAGS, MACHINE_PREVIEW_FLAGS, preview_flags, preview_snap
 import { read_interface_graph, type InterfaceGraph } from './interface_graph';
 import { HostPreview, type NetworkOverride } from './host_preview';
 import { COMPONENT_REGISTRY } from '@smoothie-control/contracts';
-import { decode_interface_metadata, create_runtime } from '@smoothie-control/core';
+import { decode_interface_metadata, decode_screen, create_runtime, normalize_content_path, type ScreenAiEditTarget } from '@smoothie-control/core';
 import { create_machine_service } from '@smoothie-control/machine';
 import { create_plugin_service, bind_browser_engine, SerialPluginService } from '@smoothie-control/plugins';
 import type { ControlScheme, InputEvent, PackageMetadata, JsonValue, MachineService, MachineSnapshot, RenderFrame, RequestKey, Result, ScError, ThemeTokens, Viewport } from '@smoothie-control/contracts';
@@ -15,6 +15,8 @@ import { EffectRouter } from './effect_router';
 import type { BrowserApplicationConfig, BrowserApplication, ConnectionSelection, HostSnapshot, PackageSelection, RecoverStorageOptions } from './types';
 import { load_package_theme } from '../content/package_theme';
 import { media_type_for } from '../content/media_types';
+import { ScreenAiEditController } from '../content/screen_ai_edit_controller';
+import { build_screen_ai_preview } from '../content/screen_ai_preview';
 import { ScreenEditService } from '../content/screen_edit_service';
 import { SettingsRepository, DEFAULT_SETTINGS, type BrowserSettings } from '../storage/settings_repository';
 import {FavoritesRepository} from '../storage/favorites_repository';
@@ -69,7 +71,7 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
   let measurement_generation=0;
   const measurement=new TextMeasurement(config.document,current_theme,reference=>assets.metrics_for(reference),generation=>{const result=enqueue({service:'core',event:{kind:'measurements_changed',generation:++measurement_generation,now_ms:config.now_ms()}},'measurements');if(!result.ok)report('renderer','font_metrics',result.error);},1024,error=>report('renderer','measurement',error));construction_cleanup.push(()=>measurement.dispose());
   const component_registry=config.registry??COMPONENT_REGISTRY;
-  const created=create_runtime({registry:component_registry,limits:config.limits,viewport:config.viewport,theme:current_theme,measurement_port:measurement,capabilities:{serial:config.capabilities.serial,worker:config.capabilities.worker,wasm:config.capabilities.wasm,audio:config.capabilities.audio,indexed_db:config.capabilities.indexed_db,motion:config.capabilities.motion??true}});
+  const created=create_runtime({registry:component_registry,limits:config.limits,viewport:config.viewport,theme:current_theme,measurement_port:measurement,capabilities:{serial:config.capabilities.serial,worker:config.capabilities.worker,wasm:config.capabilities.wasm,audio:config.capabilities.audio,indexed_db:config.capabilities.indexed_db,motion:config.capabilities.motion??true,screen_ai_edit:config.content_files.storage_mode==='persistent'&&config.screen_ai_editor!==undefined}});
   if(!created.ok){for(const cleanup of construction_cleanup.reverse())cleanup();return created;}const runtime=created.value;construction_cleanup.push(()=>runtime.dispose());
   const plugins_created=create_plugin_service({registry:component_registry,...config.plugin_config});if(!plugins_created.ok){for(const cleanup of construction_cleanup.reverse())cleanup();return plugins_created;}const plugins=plugins_created.value;construction_cleanup.push(()=>plugins.dispose());
   const bound=bind_browser_engine(plugins,{worker_url:config.plugin_worker_url,now_ms:config.now_ms,enqueue:event=>{const accepted=enqueue({service:'plugin',event});if(!accepted.ok){report('plugin','worker_queue',accepted.error);if('session_id'in event)bound.ok&&bound.value.terminate(event.session_id);}},...(config.worker_factory?{worker_factory:config.worker_factory}:{})});
@@ -77,6 +79,90 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
   const audio=new AudioService(config.create_audio_context,config.content_files);construction_cleanup.push(()=>{void audio.dispose().catch(()=>undefined);});
   const dialogs=new DialogService(config.document,config.limits.max_dialogs);construction_cleanup.push(()=>dialogs.dispose());
   const screen_edits=new ScreenEditService(config.content_files,{limits:config.limits,registry:component_registry});
+  let active_ai_editor: {target:ScreenAiEditTarget; controller:ScreenAiEditController}|undefined;
+  const current_edit_target=(target:ScreenAiEditTarget):boolean=>{
+   const visible=runtime.get_snapshot();
+   return !is_closed()&&visible.session_id===target.session_id&&visible.screen_instance_id===target.screen_instance_id&&
+    visible.interface_id===target.interface_id&&visible.screen_path===target.path;
+  };
+  /** Capture the live screen and compose local-only preview and publication ports. */
+  async function open_ai_editor(target:ScreenAiEditTarget):Promise<void>{
+   const host=config.screen_ai_editor;
+   if(!host||!current_edit_target(target))return;
+   const captured=await screen_edits.capture_ai_edit(target);
+   if(!current_edit_target(target))return;
+   if(!captured.ok){report('platform','screen_ai_edit',captured.error);return;}
+   // The core emits the editor request while returning from the context-menu screen.
+   const original_frame=last_frame;
+   if(!original_frame||original_frame.screen_instance_id!==target.screen_instance_id){
+    report('platform','screen_ai_edit',{code:'edit_stale',message:'The original screen is no longer available to compare.',retryable:true});
+    return;
+   }
+   const arguments_:Record<string,string>=Object.create(null);
+   for(const [name,value] of Object.entries(target.parameters))if(typeof value==='string')arguments_[name]=value;
+   const parameterized=Object.keys(arguments_).length>0;
+   const declaration=parameterized ? decode_screen(captured.value.base,config.limits,target.path,{registry:component_registry}) : undefined;
+   if(declaration&&!declaration.ok){report('platform','screen_ai_edit',declaration.error);return;}
+   const refresh=():void=>{
+    interface_graph=undefined;
+    if(current_edit_target(target)){
+     const queued=enqueue({service:'core',event:{kind:'reload_edited_screen',session_id:target.session_id,screen_instance_id:target.screen_instance_id,now_ms:config.now_ms()}});
+     if(!queued.ok)report('core','reload_edited_screen',queued.error);
+    }
+    notify();
+   };
+   const opened=ScreenAiEditController.open_captured(target,captured.value,{
+    is_current:current_edit_target,
+    generate:(origin,attempt,signal)=>host.generate(origin,attempt,signal,original_frame.viewport),
+    saved:refresh,
+    preview:async(original,candidate,scope)=>build_screen_ai_preview({
+     path:target.path,original,candidate,arguments:arguments_,
+     render_baseline:scope==='all_versions'&&(parameterized||captured.value.base_sha256!==target.content_sha256),
+     environment:{
+      config:{viewport:original_frame.viewport,limits:config.limits,theme:original_frame.theme_tokens??current_theme,measurement_port:measurement},
+      registry:component_registry,registry_sha256:typeof host.registry_sha256==='function'?await host.registry_sha256():host.registry_sha256,...(machine_snapshot?{machine:machine_snapshot}:{}),
+      read_local:async path=>{
+       const normalized=normalize_content_path(path);if(!normalized.ok)return normalized;
+       const file=await config.database.content_files.get([target.interface_id,normalized.value]);
+       return file?success(file.bytes):failure('content_missing','A local preview dependency is unavailable.');
+      },
+     },
+    }),
+   });
+   if(!opened.ok){report('platform','screen_ai_edit',opened.error);return;}
+   active_ai_editor?.controller.close();
+   active_ai_editor={target,controller:opened.value};
+   try {
+    host.show({target,controller:opened.value,original_frame,parameters:declaration?.value.parameters,stale_override:captured.value.stale_override,
+     saved_override_count:captured.value.saved_override_count,
+     paint:(surface,frame)=>{
+      const preview_assets=new AssetCache({
+       generation:id=>config.content_files.generation(id),
+       read:async(_id,path,max_bytes,signal)=>{
+        const normalized=normalize_content_path(path);if(!normalized.ok)return normalized;
+        const row=await config.database.content_files.get([target.interface_id,normalized.value]);
+        if(signal?.aborted)return failure('cancelled','Preview asset read cancelled.');
+        return row&&row.bytes.byteLength<=max_bytes?success(row.bytes):failure('content_missing','Local preview asset unavailable.');
+       },
+      },config.decode_image,config.object_urls,config.package_limits.max_decoded_pixels,()=>undefined);
+      const painter=new SceneRenderer(surface,preview_assets,frame.theme_tokens??current_theme,error=>report('renderer','screen_ai_preview',error),
+       config.limits.max_nodes,config.limits.max_draw_primitives,undefined,measurement);
+      surface.inert=true;
+      const cleanup=()=>{painter.dispose();preview_assets.dispose();};
+      const painted=painter.render(frame);
+      if(!painted.ok){cleanup();return painted;}
+      return success(cleanup);
+     },
+     undo:async(scope,edit_id)=>{
+      const result=await captured.value.undo(scope,edit_id);
+      if(result.ok)refresh();
+      return result;
+     }});
+   } catch(error) {
+    opened.value.close();active_ai_editor=undefined;
+    report('platform','screen_ai_edit',boundary_error(error,'Show screen editor'));
+   }
+  }
   const transport=new TransportRegistry(config.environment,{limits:config.transport_limits,now_ms:config.now_ms,emit:event=>{const result=enqueue({service:'machine',event});if(!result.ok)report('transport','event_queue',result.error,'key' in event?event.key:undefined);return result;}},()=>config.crypto.randomUUID());construction_cleanup.push(()=>{void transport.dispose().catch(()=>undefined);});
   const complete_host=(key:RequestKey,result:Result<JsonValue>):void=>{const pending=host_operations.get(key_id(key));if(!pending)return;host_operations.delete(key_id(key));config.window.clearTimeout(pending.timer);pending.resolve(result);};
   host_preview=new HostPreview({now_ms:config.now_ms,set_timeout:(callback,delay)=>config.window.setTimeout(callback,delay),clear_timeout:handle=>{if(handle!==undefined)config.window.clearTimeout(handle as number);},
@@ -91,6 +177,7 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
    activated:async(interface_id,metadata,signal)=>{package_theme=await load_package_theme({content_files:config.content_files,interface_id,metadata,base:config.initial_theme,user_override:config.themes?.[settings.theme]??config.initial_theme,limits:config.limits,signal,report:error=>report('theme','package',error)});if(signal.aborted)return;current_theme=package_theme;measurement.set_theme(current_theme);renderer?.set_theme(current_theme);const themed=enqueue({service:'core',event:{kind:'theme_changed',tokens:current_theme,now_ms:config.now_ms()}});if(!themed.ok)throw new Error('Theme delivery failed');if(controls!=='none')send_controls();},
    prepare_assets:async(interface_id)=>{const listed=await config.content_files.paths(interface_id);if(!listed.ok)return listed;for(const path of listed.value){if(!media_type_for(path).startsWith('image/'))continue;const decoded=await assets.acquire({interface_id,path});if(!decoded.ok)return decoded;decoded.value.release();}return success(undefined);},
    committed:(interface_id,metadata)=>{selected_metadata=metadata;selected_interface_id=interface_id;stored_interface_id=undefined;interface_graph=undefined;phase='ready';authorization.revoke_all();settings={...settings,selected_interface_id:interface_id};void save_settings(settings).catch(error=>report('settings','selection',boundary_error(error,'Save selected interface')));notify();},
+   open_screen_ai_editor:target=>{void open_ai_editor(target).catch(error=>report('platform','screen_ai_edit',boundary_error(error,'Open screen editor')));},
    content_changed:()=>{interface_graph=undefined;notify();},
    setting_write:(key,value)=>host_preview?.write_setting(key,value),host_completed:complete_host,allowed_intents:()=>machine_preview_flags?[]:allowed_intents,
    plugin_retired:session_id=>{grant_revisions.delete(session_id);grant_signatures.delete(session_id);},
@@ -106,6 +193,9 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
    else if(value.service==='plugin'){const result=plugins.dispatch(value.event);if(!result.ok)router.dispatch_failed(value,result.error);else for(const effect of result.value)router.plugin(effect);}
    else if(machine){const result=machine.dispatch(value.event);if(!result.ok)router.dispatch_failed(value,result.error);else for(const effect of result.value)router.machine(effect);}
    else if(value.event.kind==='request'){router.machine({kind:'request_completed',key:value.event.request.key,result:failure('not_connected','Choose a machine connection in host setup.'),delivery_state:'not_sent'});}
+   if(active_ai_editor&&!current_edit_target(active_ai_editor.target)){
+    active_ai_editor.controller.close();active_ai_editor=undefined;
+   }
    notify();
   };
   // Timers and animation frames wake the host only when `next_deadline_ms` says so; the slow visibility heartbeat below remains the watchdog for services without a deadline (request timeouts, telemetry polling).

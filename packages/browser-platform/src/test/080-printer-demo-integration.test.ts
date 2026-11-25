@@ -4,12 +4,21 @@ import { folder_inventory } from './support/folder_inventory';
 import { COMPONENT_REGISTRY, DEFAULT_LIMITS, type NodeDefinition } from '@smoothie-control/contracts';
 const root = new URL('../../../../demos/3d-printer/', import.meta.url);
 const shared = new URL('../../../../examples/shared-screens/', import.meta.url);
-it('should validate all thirty-four printer screens and reachable routes without machine actions', async () => {
+const alias_key = 'smoothie-control:route-alias';
+const legacy_routes = {
+ 'move-x.yaml': {kind:'navigate', target:'demo-move-axis.yaml', arguments:{axis:'x'}},
+ 'move-y.yaml': {kind:'navigate', target:'demo-move-axis.yaml', arguments:{axis:'y'}},
+ 'move-z.yaml': {kind:'navigate', target:'demo-move-axis.yaml', arguments:{axis:'z'}},
+ 'load.yaml': {kind:'navigate', target:'filament-guide.yaml', arguments:{operation:'load'}},
+ 'unload.yaml': {kind:'navigate', target:'filament-guide.yaml', arguments:{operation:'unload'}},
+} as const;
+
+it('should validate all printer screens and reachable routes without machine actions', async () => {
  const files = await folder_inventory(root, shared);
  const manifest = decode_package_metadata(files.get('package.yaml')!, DEFAULT_LIMITS);
  if (!manifest.ok) throw new Error(JSON.stringify(manifest.error));
  const authored_screens=[...files.keys()].filter(path=>path.endsWith('.yaml')&&path!=='interface.yaml'&&path!=='package.yaml'&&!path.startsWith('shared/')).map(path=>({path}));
- expect(authored_screens.length).toBe(34);
+ expect(authored_screens.length).toBe(36);
  const graph = new Map<string, string[]>();
  for (const [path, bytes] of files) {
   const record = { path };
@@ -18,6 +27,18 @@ it('should validate all thirty-four printer screens and reachable routes without
   if(record.path.startsWith('shared/gestures-v1/')){graph.set(record.path,[]);continue;}
   const screen = decode_screen(bytes, DEFAULT_LIMITS, record.path, {registry:COMPONENT_REGISTRY});
   if (!screen.ok) throw new Error(JSON.stringify(screen.error));
+  if (Object.hasOwn(legacy_routes, path)) {
+   const route = legacy_routes[path as keyof typeof legacy_routes];
+   expect(screen.value.extensions?.[alias_key]).toEqual(route);
+   const target = decode_screen(files.get(route.target)!, DEFAULT_LIMITS, route.target, {registry:COMPONENT_REGISTRY});
+   if (!target.ok) throw new Error(JSON.stringify(target.error));
+   for (const [name, value] of Object.entries(route.arguments)) {
+    expect(target.value.parameters?.[name]?.values).toContain(value);
+   }
+   graph.set(path, [route.target]);
+   continue;
+  }
+  expect(screen.value.extensions?.[alias_key]).toBeUndefined();
   const demo_screen=!record.path.startsWith('shared/');
   const targets: string[] = []; let warning = false; let buttons = 0;
   function visit(node: NodeDefinition): void {
@@ -37,7 +58,9 @@ it('should validate all thirty-four printer screens and reachable routes without
   const path = queue.shift()!; if (reached.has(path)) continue;
   expect(graph.has(path) ? path : `missing ${path}`).toBe(path); reached.add(path); queue.push(...graph.get(path)!);
  }
- for(const screen of authored_screens)expect(reached.has(screen.path)).toBe(true);
+ for(const screen of authored_screens) {
+  if (!Object.hasOwn(legacy_routes, screen.path)) expect(reached.has(screen.path)).toBe(true);
+ }
 });
 
 it('should define adaptive roots for every demo page and preserve each action in portable content', async () => {
@@ -46,6 +69,10 @@ it('should define adaptive roots for every demo page and preserve each action in
  for(const file of files.filter(file=>file.path.endsWith('.yaml')&&file.path!=='interface.yaml'&&file.path!=='package.yaml')){
   const result=decode_screen(new Uint8Array(await Bun.file(new URL(file.path,root)).arrayBuffer()),DEFAULT_LIMITS,file.path,{registry:COMPONENT_REGISTRY});
   if(!result.ok)throw new Error(JSON.stringify(result.error));
+  if (Object.hasOwn(legacy_routes, file.path)) {
+   expect(result.value.extensions?.[alias_key]).toEqual(legacy_routes[file.path as keyof typeof legacy_routes]);
+   continue;
+  }
   const variants=result.value.variants??[];
   expect(variants.some(variant=>variant.shape==='round')).toBe(true);
   expect(variants.some(variant=>variant.max_height===200)).toBe(true);

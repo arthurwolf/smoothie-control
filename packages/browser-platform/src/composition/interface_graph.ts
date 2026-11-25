@@ -20,6 +20,11 @@ export async function read_interface_graph(content_files:ContentFiles,interface_
    const bytes=await content_files.read(interface_id,file.path,limits.max_document_bytes);if(!bytes.ok){warnings.push(`${file.path}: ${bytes.error.message}`);continue;}
    const decoded=decode_screen(bytes.value,limits,file.path,{registry});if(!decoded.ok){if(!decode_theme(bytes.value,limits,file.path).ok)warnings.push(`${file.path}: ${decoded.error.message}`);continue;}
    const screen=decoded.value;nodes.push({path:file.path,screen_id:screen.id,title:screen.title??screen.id});
+   const alias=screen.extensions?.['smoothie-control:route-alias'];
+   if (alias && typeof alias==='object' && 'target' in alias && typeof alias.target==='string') {
+    edges.push({id:`edge-${edges.length}`,from:file.path,to:alias.target,kind:'navigate',label:'Compatibility route',conditions:[]});
+    continue;
+   }
    function actions(items:readonly Action[]|undefined,label:string,conditions:readonly string[]):void {
     for(const action of items??[]){const conditional=action.if?[...conditions,action.if]:conditions;
      if(action.kind==='navigate'){const path=normalize_content_path(action.target);edges.push({id:`edge-${edges.length}`,from:file.path,to:path.ok?path.value:action.target,kind:'navigate',label,mode:action.mode,conditions:conditional});}

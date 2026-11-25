@@ -1,7 +1,8 @@
 import { BUILTIN_INTERFACE_CATALOGUE, INTERFACE_SETS, interface_set_source } from './interface_sets';
 import { printer_demo_source } from './demo_package';
 import { with_gesture } from './gesture';
-import { create_browser_application, directory_source, type DirectoryHandle, type PackageSource, BrowserDatabase, ContentFiles, DEFAULT_PACKAGE_LIMITS, capability_inventory, type BrowserApplication, type BrowserTransportEnvironment, type SerialFacade } from '@smoothie-control/browser-platform';
+import { adaptive_screen_packs } from './adaptive_screen_packs';
+import { create_browser_application, directory_source, type DirectoryHandle, type PackageSource, BrowserDatabase, ContentFiles, DEFAULT_PACKAGE_LIMITS, capability_inventory, type BrowserApplication, type BrowserScreenAiEditor, type BrowserTransportEnvironment, type SerialFacade } from '@smoothie-control/browser-platform';
 import { COMPONENT_REGISTRY, DEFAULT_LIMITS, type Limits, type Result, type ThemeTokens } from '@smoothie-control/contracts';
 import { decode_theme } from '@smoothie-control/core';
 import material_dark from '../../themes/material-dark.yaml?raw';
@@ -19,14 +20,15 @@ function gesture_serial(serial:SerialFacade|undefined):SerialFacade|undefined{
  return {requestPort:()=>with_gesture(()=>serial.requestPort()),getPorts:()=>serial.getPorts(),addEventListener:(type,listener)=>serial.addEventListener(type,listener),removeEventListener:(type,listener)=>serial.removeEventListener(type,listener)};
 }
 /** Concrete browser facades are created here; domain services receive no globals. */
-export function make_application():Result<BrowserApplication>{
+export function make_application(screen_ai_editor?:BrowserScreenAiEditor):Result<BrowserApplication>{
  const theme=read_theme('material-dark');if(!theme.ok)return theme;const themes:Record<string,ThemeTokens>={};for(const name of Object.keys(theme_sources) as (keyof typeof theme_sources)[]){const decoded=read_theme(name);if(!decoded.ok)return decoded;themes[name]=decoded.value;}
  const browser_navigator=navigator as Navigator & {serial?:SerialFacade;showDirectoryPicker?:unknown};
  const environment:BrowserTransportEnvironment={fetch:window.fetch.bind(window),create_websocket:url=>new WebSocket(url),origin:window.location.origin,secure_context:window.isSecureContext,serial:gesture_serial(browser_navigator.serial)};
  const database=new BrowserDatabase('smoothie-control-v1',()=>window.dispatchEvent(new CustomEvent('smoothie-storage-blocked')));
  const content_files=new ContentFiles(database,DEFAULT_PACKAGE_LIMITS);
  const now_ms=():number=>Math.max(0,Math.floor(window.performance.now()));
- return create_browser_application({window,document,now_ms,crypto:window.crypto,environment,database,content_files,registry:COMPONENT_REGISTRY,limits:BROWSER_LIMITS,package_limits:DEFAULT_PACKAGE_LIMITS,
+ return create_browser_application({screen_ai_editor,window,document,now_ms,crypto:window.crypto,environment,database,content_files,registry:COMPONENT_REGISTRY,limits:BROWSER_LIMITS,package_limits:DEFAULT_PACKAGE_LIMITS,
+  adaptive_screen_pack:adaptive_screen_packs({content_files,crypto:window.crypto,environment}),
   transport_limits:{max_receive_bytes:65536,max_write_bytes:4096,max_queue_depth:32,connect_timeout_ms:15000,read_timeout_ms:15000,write_timeout_ms:15000,max_receive_work_per_turn:16384},
   plugin_config:{limits:{max_module_bytes:524288,max_memory_pages:32,max_stack_bytes:32768,max_guest_calls:8,max_event_bytes:16384,max_queue_depth:32,max_handles:64,max_asset_bytes:1024,max_scene_nodes:256,execution_timeout_ms:1000},capability_policy:{scene:true,navigation:true,dialogs:true,state:true,sound:true,assets:true,'machine.observe':true,'machine.connection':false,'machine.movement':true,'machine.homing':true,'machine.output':true,'machine.job':true,'machine.console':true},engine_options:{allow_untrusted:true,hard_interrupt_available:true}},
   interface_catalogue:BUILTIN_INTERFACE_CATALOGUE,
