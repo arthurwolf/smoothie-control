@@ -1,0 +1,76 @@
+schema_version: "0.1"
+id: mounted-programs
+title: Programs on mounted media
+frame: none
+root:
+  id: mounted_programs_root
+  kind: container
+  layout: {direction: column, width: {percent: 100}, height: {percent: 100}, padding: 8, gap: 6}
+  style: {background: background}
+  children:
+    - id: mounted_programs_title
+      kind: text
+      text: Programs on mounted media
+      layout: {height: 28, shrink: 0}
+      style: {foreground: foreground, text_role: section}
+    - id: mounted_programs_status
+      kind: text
+      text: No mounted programs found
+      bindings:
+        text: >-
+          (live.program_media.type ?? "") == "pending" ? "Scanning mounted media…" :
+          (live.program_media.type ?? "") == "error" ? (live.program_media.message ?? "Scan failed") :
+          (live.program_media.truncated ?? false) ? "Showing a limited list of programs" :
+          (len(live.program_media.entries) ?? 0) == 0 ? "No mounted programs found" : ""
+      visible_when: '(live.program_media.type ?? "") != "result" || (live.program_media.truncated ?? false) || (len(live.program_media.entries) ?? 0) == 0'
+      layout: {height: auto, shrink: 0}
+      wrap: word
+      style: {foreground: muted, text_role: caption}
+    - id: mounted_programs_viewport
+      kind: container
+      layout: {direction: column, height: 0, grow: 1, min_height: 0, overflow: scroll}
+      children:
+        - id: mounted_programs_entries
+          kind: list
+          a11y: {label: Programs on mounted media}
+          layout: {height: 0, shrink: 0}
+          window_size: 64
+          bindings:
+            items: live.program_media.entries
+            height: '(len(live.program_media.entries) ?? 0) * 24'
+    - id: mounted_programs_import_status
+      kind: text
+      text: Importing program
+      visible_when: '(live.program_media_import.type ?? "") != ""'
+      bindings:
+        text: >-
+          live.program_media_import.type == "pending" ? "Importing program…" :
+          live.program_media_import.type == "result" ? "Program imported. Find it in Programs on this Pi." :
+          (live.program_media_import.message ?? "Import failed")
+      layout: {height: auto, shrink: 0}
+      wrap: word
+      style: {foreground: foreground, text_role: caption}
+    - id: mounted_programs_controls
+      kind: container
+      layout: {direction: row, gap: 6, shrink: 0}
+      children:
+        - id: mounted_programs_refresh
+          kind: button
+          text: Refresh
+          enabled_when: '(live.program_media.type ?? "") != "pending"'
+          layout: {height: 40, grow: 1}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: program_library.scan_media, value: true}]}
+        - id: mounted_programs_import
+          kind: button
+          text: Import
+          enabled_when: '(live.program_media.type ?? "") == "result" && (screen.draft_mounted_programs_entries ?? "") != "" && (live.program_media_import.type ?? "") != "pending"'
+          layout: {height: 40, grow: 1}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: program_library.import_media, value_expr: screen.draft_mounted_programs_entries}]}
+        - id: mounted_programs_back
+          kind: button
+          text: Back
+          layout: {height: 40, grow: 1}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: back}]}

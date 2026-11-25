@@ -52,6 +52,27 @@ root:
       kind: "container"
       children:
         -
+          kind: "button"
+          text: "Programs on this Pi"
+          layout:
+            height: 48
+            shrink: 0
+          style:
+            text_role: "button"
+            background: "transparent"
+            foreground: "accent"
+            radius: 8
+          a11y:
+            label: "Programs on this Pi"
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/device-v1/responsive/local-programs.yaml"
+                mode: "push"
+          id: "local-programs-link"
+          visible_when: "capabilities.target_pi ?? false"
+        -
           kind: "text"
           text: >-
             Machine SD is separate from the panel content SD. Enter a
@@ -83,15 +104,12 @@ root:
           events:
             activate:
               -
-                kind: "set_state"
-                scope: "session"
-                key: "job_page"
-                value: 0
-              -
                 kind: "machine_request"
                 intent:
                   kind: "job_list"
-          enabled_when: "machine.connection_state == \"connected\""
+          enabled_when: >-
+            (machine.connection_state == "connected") &&
+            at(machine.capabilities, "job.list") == true
           id: "n7"
         -
           kind: "text"
@@ -140,608 +158,52 @@ root:
             (len(machine.job_listing.entries) ?? 0) > 0
           id: "n10"
         -
-          kind: "text"
-          text: >-
-            Select a returned file, then review the machine-selected path.
-            Directories are shown but are not treated as executable jobs.
-          wrap: "word"
+          kind: "button"
+          text: "Select highlighted file"
           layout:
-            height: "auto"
+            height: 48
             shrink: 0
           style:
-            text_role: "body"
-            foreground: "foreground"
+            text_role: "button"
+            background: "accent"
+            foreground: "on_accent"
+            radius: 8
+          a11y:
+            label: "Select highlighted file"
+            disabled_reason: "Requires a selectable file and an authorized controller connection."
+          events:
+            activate:
+              -
+                kind: "set_state"
+                scope: "session"
+                key: "job_path"
+                value:
+                  expr: "screen.draft_controller_files"
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "job_select"
+                  path:
+                    expr: "screen.draft_controller_files"
+          enabled_when: >-
+            (machine.connection_state == "connected" &&
+            (screen.draft_controller_files ?? "") != "" &&
+            at(machine.job_listing.selectable, screen.draft_controller_files) ==
+            true) && at(machine.capabilities, "job.select") == true
           id: "n11"
         -
-          kind: "button"
-          text: "File"
+          kind: "list"
+          id: "controller_files"
+          window_size: 4096
           layout:
-            height: 48
+            height: 0
             shrink: 0
-          style:
-            text_role: "button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
           a11y:
-            label: "File"
-            disabled_reason: >-
-              Directory or unselectable listing entry. Enter a full machine-side
-              file path below.
-          events:
-            activate:
-              -
-                kind: "set_state"
-                scope: "session"
-                key: "job_path"
-                value:
-                  expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
-              -
-                kind: "machine_request"
-                intent:
-                  kind: "job_select"
-                  path:
-                    expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
-          enabled_when: >-
-            machine.connection_state == "connected" &&
-            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            0).selectable == true
-          visible_when: >-
-            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            0).path ?? "") != ""
+            label: "Files on the controller"
+          visible_when: "(len(machine.job_listing.items) ?? 0) > 0"
           bindings:
-            text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
-          id: "n12"
-        -
-          kind: "button"
-          text: "File"
-          layout:
-            height: 48
-            shrink: 0
-          style:
-            text_role: "button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-          a11y:
-            label: "File"
-            disabled_reason: >-
-              Directory or unselectable listing entry. Enter a full machine-side
-              file path below.
-          events:
-            activate:
-              -
-                kind: "set_state"
-                scope: "session"
-                key: "job_path"
-                value:
-                  expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
-              -
-                kind: "machine_request"
-                intent:
-                  kind: "job_select"
-                  path:
-                    expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
-          enabled_when: >-
-            machine.connection_state == "connected" &&
-            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            1).selectable == true
-          visible_when: >-
-            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            1).path ?? "") != ""
-          bindings:
-            text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
-          id: "n13"
-        -
-          kind: "button"
-          text: "File"
-          layout:
-            height: 48
-            shrink: 0
-          style:
-            text_role: "button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-          a11y:
-            label: "File"
-            disabled_reason: >-
-              Directory or unselectable listing entry. Enter a full machine-side
-              file path below.
-          events:
-            activate:
-              -
-                kind: "set_state"
-                scope: "session"
-                key: "job_path"
-                value:
-                  expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
-              -
-                kind: "machine_request"
-                intent:
-                  kind: "job_select"
-                  path:
-                    expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
-          enabled_when: >-
-            machine.connection_state == "connected" &&
-            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            2).selectable == true
-          visible_when: >-
-            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            2).path ?? "") != ""
-          bindings:
-            text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
-          id: "n14"
-        -
-          kind: "button"
-          text: "File"
-          layout:
-            height: 48
-            shrink: 0
-          style:
-            text_role: "button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-          a11y:
-            label: "File"
-            disabled_reason: >-
-              Directory or unselectable listing entry. Enter a full machine-side
-              file path below.
-          events:
-            activate:
-              -
-                kind: "set_state"
-                scope: "session"
-                key: "job_path"
-                value:
-                  expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
-              -
-                kind: "machine_request"
-                intent:
-                  kind: "job_select"
-                  path:
-                    expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
-          enabled_when: >-
-            machine.connection_state == "connected" &&
-            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            3).selectable == true
-          visible_when: >-
-            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            3).path ?? "") != ""
-          bindings:
-            text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
-          id: "n15"
-        -
-          kind: "button"
-          text: "File"
-          layout:
-            height: 48
-            shrink: 0
-          style:
-            text_role: "button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-          a11y:
-            label: "File"
-            disabled_reason: >-
-              Directory or unselectable listing entry. Enter a full machine-side
-              file path below.
-          events:
-            activate:
-              -
-                kind: "set_state"
-                scope: "session"
-                key: "job_path"
-                value:
-                  expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
-              -
-                kind: "machine_request"
-                intent:
-                  kind: "job_select"
-                  path:
-                    expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
-          enabled_when: >-
-            machine.connection_state == "connected" &&
-            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            4).selectable == true
-          visible_when: >-
-            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            4).path ?? "") != ""
-          bindings:
-            text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
-          id: "n16"
-        -
-          kind: "button"
-          text: "File"
-          layout:
-            height: 48
-            shrink: 0
-          style:
-            text_role: "button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-          a11y:
-            label: "File"
-            disabled_reason: >-
-              Directory or unselectable listing entry. Enter a full machine-side
-              file path below.
-          events:
-            activate:
-              -
-                kind: "set_state"
-                scope: "session"
-                key: "job_path"
-                value:
-                  expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
-              -
-                kind: "machine_request"
-                intent:
-                  kind: "job_select"
-                  path:
-                    expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
-          enabled_when: >-
-            machine.connection_state == "connected" &&
-            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            5).selectable == true
-          visible_when: >-
-            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            5).path ?? "") != ""
-          bindings:
-            text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
-          id: "n17"
-        -
-          kind: "button"
-          text: "File"
-          layout:
-            height: 48
-            shrink: 0
-          style:
-            text_role: "button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-          a11y:
-            label: "File"
-            disabled_reason: >-
-              Directory or unselectable listing entry. Enter a full machine-side
-              file path below.
-          events:
-            activate:
-              -
-                kind: "set_state"
-                scope: "session"
-                key: "job_path"
-                value:
-                  expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
-              -
-                kind: "machine_request"
-                intent:
-                  kind: "job_select"
-                  path:
-                    expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
-          enabled_when: >-
-            machine.connection_state == "connected" &&
-            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            6).selectable == true
-          visible_when: >-
-            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            6).path ?? "") != ""
-          bindings:
-            text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
-          id: "n18"
-        -
-          kind: "button"
-          text: "File"
-          layout:
-            height: 48
-            shrink: 0
-          style:
-            text_role: "button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-          a11y:
-            label: "File"
-            disabled_reason: >-
-              Directory or unselectable listing entry. Enter a full machine-side
-              file path below.
-          events:
-            activate:
-              -
-                kind: "set_state"
-                scope: "session"
-                key: "job_path"
-                value:
-                  expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
-              -
-                kind: "machine_request"
-                intent:
-                  kind: "job_select"
-                  path:
-                    expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
-          enabled_when: >-
-            machine.connection_state == "connected" &&
-            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            7).selectable == true
-          visible_when: >-
-            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            7).path ?? "") != ""
-          bindings:
-            text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
-          id: "n19"
-        -
-          kind: "button"
-          text: "File"
-          layout:
-            height: 48
-            shrink: 0
-          style:
-            text_role: "button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-          a11y:
-            label: "File"
-            disabled_reason: >-
-              Directory or unselectable listing entry. Enter a full machine-side
-              file path below.
-          events:
-            activate:
-              -
-                kind: "set_state"
-                scope: "session"
-                key: "job_path"
-                value:
-                  expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
-              -
-                kind: "machine_request"
-                intent:
-                  kind: "job_select"
-                  path:
-                    expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
-          enabled_when: >-
-            machine.connection_state == "connected" &&
-            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            8).selectable == true
-          visible_when: >-
-            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            8).path ?? "") != ""
-          bindings:
-            text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
-          id: "n20"
-        -
-          kind: "button"
-          text: "File"
-          layout:
-            height: 48
-            shrink: 0
-          style:
-            text_role: "button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-          a11y:
-            label: "File"
-            disabled_reason: >-
-              Directory or unselectable listing entry. Enter a full machine-side
-              file path below.
-          events:
-            activate:
-              -
-                kind: "set_state"
-                scope: "session"
-                key: "job_path"
-                value:
-                  expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
-              -
-                kind: "machine_request"
-                intent:
-                  kind: "job_select"
-                  path:
-                    expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
-          enabled_when: >-
-            machine.connection_state == "connected" &&
-            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            9).selectable == true
-          visible_when: >-
-            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            9).path ?? "") != ""
-          bindings:
-            text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
-          id: "n21"
-        -
-          kind: "button"
-          text: "File"
-          layout:
-            height: 48
-            shrink: 0
-          style:
-            text_role: "button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-          a11y:
-            label: "File"
-            disabled_reason: >-
-              Directory or unselectable listing entry. Enter a full machine-side
-              file path below.
-          events:
-            activate:
-              -
-                kind: "set_state"
-                scope: "session"
-                key: "job_path"
-                value:
-                  expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
-              -
-                kind: "machine_request"
-                intent:
-                  kind: "job_select"
-                  path:
-                    expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
-          enabled_when: >-
-            machine.connection_state == "connected" &&
-            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            10).selectable == true
-          visible_when: >-
-            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            10).path ?? "") != ""
-          bindings:
-            text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
-          id: "n22"
-        -
-          kind: "button"
-          text: "File"
-          layout:
-            height: 48
-            shrink: 0
-          style:
-            text_role: "button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-          a11y:
-            label: "File"
-            disabled_reason: >-
-              Directory or unselectable listing entry. Enter a full machine-side
-              file path below.
-          events:
-            activate:
-              -
-                kind: "set_state"
-                scope: "session"
-                key: "job_path"
-                value:
-                  expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
-              -
-                kind: "machine_request"
-                intent:
-                  kind: "job_select"
-                  path:
-                    expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
-          enabled_when: >-
-            machine.connection_state == "connected" &&
-            at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            11).selectable == true
-          visible_when: >-
-            (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-            11).path ?? "") != ""
-          bindings:
-            text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
-          id: "n23"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Previous files"
-              layout:
-                height: 48
-                shrink: 0
-              style:
-                text_role: "button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Previous files"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_page"
-                    value:
-                      expr: "max(0, (session.job_page ?? 0) - 1)"
-              enabled_when: "(session.job_page ?? 0) > 0"
-              id: "n25"
-            -
-              kind: "button"
-              text: "More files"
-              layout:
-                height: 48
-                shrink: 0
-              style:
-                text_role: "button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "More files"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_page"
-                    value:
-                      expr: "(session.job_page ?? 0) + 1"
-              enabled_when: "((session.job_page ?? 0) + 1) * 12 < (len(machine.job_listing.entries) ?? 0)"
-              id: "n26"
-          layout:
-            direction: "row"
-            wrap: true
-            gap: 6
-            shrink: 0
-          id: "n24"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Listing complete"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "muted"
-              id: "n28"
-            -
-              kind: "text"
-              text: "—"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "section"
-                foreground: "foreground"
-              bindings:
-                text: "text(machine.job_listing.complete ?? \"—\")"
-              id: "n29"
-          layout:
-            direction: "column"
-            gap: 3
-            padding: 10
-            shrink: 0
-          style:
-            background: "surface"
-            radius: 10
-          id: "n27"
-        -
-          kind: "text"
-          text: >-
-            A false completeness flag means the listing may be truncated or not
-            loaded. Full-path selection remains available.
-          wrap: "word"
-          layout:
-            height: "auto"
-            shrink: 0
-          style:
-            text_role: "body"
-            foreground: "foreground"
-          id: "n30"
+            items: "machine.job_listing.items"
+            height: "(len(machine.job_listing.items) ?? 0) * 24"
         -
           kind: "text_input"
           id: "job_path"
@@ -791,8 +253,10 @@ root:
                   kind: "job_select"
                   path:
                     expr: "session.job_path"
-          enabled_when: "machine.connection_state == \"connected\" && (session.job_path ?? \"\") != \"\""
-          id: "n32"
+          enabled_when: >-
+            (machine.connection_state == "connected" && (session.job_path ?? "")
+            != "") && at(machine.capabilities, "job.select") == true
+          id: "n14"
         -
           kind: "container"
           children:
@@ -806,7 +270,7 @@ root:
               style:
                 text_role: "caption"
                 foreground: "muted"
-              id: "n34"
+              id: "n16"
             -
               kind: "text"
               text: "—"
@@ -819,7 +283,7 @@ root:
                 foreground: "foreground"
               bindings:
                 text: "text(machine.job.path ?? \"—\")"
-              id: "n35"
+              id: "n17"
           layout:
             direction: "column"
             gap: 3
@@ -828,7 +292,7 @@ root:
           style:
             background: "surface"
             radius: 10
-          id: "n33"
+          id: "n15"
         -
           kind: "button"
           text: "Review selected job"
@@ -848,7 +312,7 @@ root:
                 kind: "navigate"
                 target: "job-review.yaml"
                 mode: "push"
-          id: "n36"
+          id: "n18"
         -
           kind: "text"
           text: >-
@@ -861,7 +325,7 @@ root:
           style:
             text_role: "body"
             foreground: "foreground"
-          id: "n37"
+          id: "n19"
       layout:
         direction: "column"
         gap: 12
@@ -893,7 +357,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n39"
+          id: "n21"
         -
           kind: "button"
           text: "Stop"
@@ -915,7 +379,7 @@ root:
                 kind: "navigate"
                 target: "stop.yaml"
                 mode: "push"
-          id: "n40"
+          id: "n22"
       layout:
         direction: "row"
         wrap: false
@@ -924,7 +388,7 @@ root:
         height: 40
       style:
         background: "transparent"
-      id: "n38"
+      id: "n20"
   layout:
     direction: "column"
     width:
@@ -987,6 +451,27 @@ variants:
           kind: "container"
           children:
             -
+              kind: "button"
+              text: "Programs on this Pi"
+              layout:
+                height: 28
+                shrink: 0
+              style:
+                text_role: "tiny_button"
+                background: "transparent"
+                foreground: "accent"
+                radius: 8
+              a11y:
+                label: "Programs on this Pi"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/local-programs.yaml"
+                    mode: "push"
+              id: "local-programs-link"
+              visible_when: "capabilities.target_pi ?? false"
+            -
               kind: "text"
               text: >-
                 Machine SD is separate from the panel content SD. Enter a
@@ -1018,15 +503,12 @@ variants:
               events:
                 activate:
                   -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_page"
-                    value: 0
-                  -
                     kind: "machine_request"
                     intent:
                       kind: "job_list"
-              enabled_when: "machine.connection_state == \"connected\""
+              enabled_when: >-
+                (machine.connection_state == "connected") &&
+                at(machine.capabilities, "job.list") == true
               id: "n7"
             -
               kind: "text"
@@ -1075,608 +557,53 @@ variants:
                 (len(machine.job_listing.entries) ?? 0) > 0
               id: "n10"
             -
-              kind: "text"
-              text: >-
-                Select a returned file, then review the machine-selected path.
-                Directories are shown but are not treated as executable jobs.
-              wrap: "word"
+              kind: "button"
+              text: "Select highlighted file"
               layout:
-                height: "auto"
+                height: 28
                 shrink: 0
               style:
-                text_role: "caption"
-                foreground: "foreground"
+                text_role: "tiny_button"
+                background: "accent"
+                foreground: "on_accent"
+                radius: 8
+              a11y:
+                label: "Select highlighted file"
+                disabled_reason: "Requires a selectable file and an authorized controller connection."
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "job_path"
+                    value:
+                      expr: "screen.draft_controller_files"
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "job_select"
+                      path:
+                        expr: "screen.draft_controller_files"
+              enabled_when: >-
+                (machine.connection_state == "connected" &&
+                (screen.draft_controller_files ?? "") != "" &&
+                at(machine.job_listing.selectable,
+                screen.draft_controller_files) == true) &&
+                at(machine.capabilities, "job.select") == true
               id: "n11"
             -
-              kind: "button"
-              text: "File"
+              kind: "list"
+              id: "controller_files"
+              window_size: 4096
               layout:
-                height: 28
+                height: 0
                 shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
               a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                0).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                0).path ?? "") != ""
+                label: "Files on the controller"
+              visible_when: "(len(machine.job_listing.items) ?? 0) > 0"
               bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
-              id: "n12"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                1).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                1).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
-              id: "n13"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                2).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                2).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
-              id: "n14"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                3).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                3).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
-              id: "n15"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                4).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                4).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
-              id: "n16"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                5).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                5).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
-              id: "n17"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                6).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                6).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
-              id: "n18"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                7).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                7).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
-              id: "n19"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                8).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                8).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
-              id: "n20"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                9).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                9).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
-              id: "n21"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                10).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                10).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
-              id: "n22"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                11).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                11).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
-              id: "n23"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "Previous files"
-                  layout:
-                    height: 28
-                    shrink: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Previous files"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "set_state"
-                        scope: "session"
-                        key: "job_page"
-                        value:
-                          expr: "max(0, (session.job_page ?? 0) - 1)"
-                  enabled_when: "(session.job_page ?? 0) > 0"
-                  id: "n25"
-                -
-                  kind: "button"
-                  text: "More files"
-                  layout:
-                    height: 28
-                    shrink: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "More files"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "set_state"
-                        scope: "session"
-                        key: "job_page"
-                        value:
-                          expr: "(session.job_page ?? 0) + 1"
-                  enabled_when: "((session.job_page ?? 0) + 1) * 12 < (len(machine.job_listing.entries) ?? 0)"
-                  id: "n26"
-              layout:
-                direction: "row"
-                wrap: true
-                gap: 6
-                shrink: 0
-              id: "n24"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Listing complete"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n28"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.job_listing.complete ?? \"—\")"
-                  id: "n29"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n27"
-            -
-              kind: "text"
-              text: >-
-                A false completeness flag means the listing may be truncated or
-                not loaded. Full-path selection remains available.
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-              id: "n30"
+                items: "machine.job_listing.items"
+                height: "(len(machine.job_listing.items) ?? 0) * 24"
             -
               kind: "text_input"
               id: "job_path"
@@ -1728,8 +655,10 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "session.job_path"
-              enabled_when: "machine.connection_state == \"connected\" && (session.job_path ?? \"\") != \"\""
-              id: "n32"
+              enabled_when: >-
+                (machine.connection_state == "connected" && (session.job_path ??
+                "") != "") && at(machine.capabilities, "job.select") == true
+              id: "n14"
             -
               kind: "container"
               children:
@@ -1743,7 +672,7 @@ variants:
                   style:
                     text_role: "caption"
                     foreground: "muted"
-                  id: "n34"
+                  id: "n16"
                 -
                   kind: "text"
                   text: "—"
@@ -1756,7 +685,7 @@ variants:
                     foreground: "foreground"
                   bindings:
                     text: "text(machine.job.path ?? \"—\")"
-                  id: "n35"
+                  id: "n17"
               layout:
                 direction: "column"
                 gap: 3
@@ -1765,7 +694,7 @@ variants:
               style:
                 background: "surface"
                 radius: 10
-              id: "n33"
+              id: "n15"
             -
               kind: "button"
               text: "Review selected job"
@@ -1785,7 +714,7 @@ variants:
                     kind: "navigate"
                     target: "job-review.yaml"
                     mode: "push"
-              id: "n36"
+              id: "n18"
             -
               kind: "text"
               text: >-
@@ -1798,7 +727,7 @@ variants:
               style:
                 text_role: "caption"
                 foreground: "foreground"
-              id: "n37"
+              id: "n19"
           layout:
             direction: "column"
             gap: 4
@@ -1830,7 +759,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n39"
+              id: "n21"
             -
               kind: "button"
               text: "Stop"
@@ -1852,7 +781,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n40"
+              id: "n22"
           layout:
             direction: "row"
             wrap: false
@@ -1861,7 +790,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n38"
+          id: "n20"
       layout:
         direction: "column"
         width:
@@ -1915,6 +844,27 @@ variants:
           kind: "container"
           children:
             -
+              kind: "button"
+              text: "Programs on this Pi"
+              layout:
+                height: 18
+                shrink: 0
+              style:
+                text_role: "micro"
+                background: "transparent"
+                foreground: "accent"
+                radius: 8
+              a11y:
+                label: "Programs on this Pi"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/local-programs.yaml"
+                    mode: "push"
+              id: "local-programs-link"
+              visible_when: "capabilities.target_pi ?? false"
+            -
               kind: "text"
               text: >-
                 Machine SD is separate from the panel content SD. Enter a
@@ -1946,15 +896,12 @@ variants:
               events:
                 activate:
                   -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_page"
-                    value: 0
-                  -
                     kind: "machine_request"
                     intent:
                       kind: "job_list"
-              enabled_when: "machine.connection_state == \"connected\""
+              enabled_when: >-
+                (machine.connection_state == "connected") &&
+                at(machine.capabilities, "job.list") == true
               id: "n6"
             -
               kind: "text"
@@ -2003,608 +950,53 @@ variants:
                 (len(machine.job_listing.entries) ?? 0) > 0
               id: "n9"
             -
-              kind: "text"
-              text: >-
-                Select a returned file, then review the machine-selected path.
-                Directories are shown but are not treated as executable jobs.
-              wrap: "word"
+              kind: "button"
+              text: "Select highlighted file"
               layout:
-                height: "auto"
+                height: 18
                 shrink: 0
               style:
                 text_role: "micro"
-                foreground: "foreground"
+                background: "accent"
+                foreground: "on_accent"
+                radius: 8
+              a11y:
+                label: "Select highlighted file"
+                disabled_reason: "Requires a selectable file and an authorized controller connection."
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "job_path"
+                    value:
+                      expr: "screen.draft_controller_files"
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "job_select"
+                      path:
+                        expr: "screen.draft_controller_files"
+              enabled_when: >-
+                (machine.connection_state == "connected" &&
+                (screen.draft_controller_files ?? "") != "" &&
+                at(machine.job_listing.selectable,
+                screen.draft_controller_files) == true) &&
+                at(machine.capabilities, "job.select") == true
               id: "n10"
             -
-              kind: "button"
-              text: "File"
+              kind: "list"
+              id: "controller_files"
+              window_size: 4096
               layout:
-                height: 18
+                height: 0
                 shrink: 0
-              style:
-                text_role: "micro"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
               a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                0).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                0).path ?? "") != ""
+                label: "Files on the controller"
+              visible_when: "(len(machine.job_listing.items) ?? 0) > 0"
               bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 0).path"
-              id: "n11"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                1).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                1).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 1).path"
-              id: "n12"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                2).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                2).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 2).path"
-              id: "n13"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                3).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                3).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 3).path"
-              id: "n14"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                4).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                4).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 4).path"
-              id: "n15"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                5).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                5).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 5).path"
-              id: "n16"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                6).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                6).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 6).path"
-              id: "n17"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                7).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                7).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 7).path"
-              id: "n18"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                8).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                8).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 8).path"
-              id: "n19"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                9).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                9).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 9).path"
-              id: "n20"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                10).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                10).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 10).path"
-              id: "n21"
-            -
-              kind: "button"
-              text: "File"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 8
-              a11y:
-                label: "File"
-                disabled_reason: >-
-                  Directory or unselectable listing entry. Enter a full
-                  machine-side file path below.
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
-              enabled_when: >-
-                machine.connection_state == "connected" &&
-                at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                11).selectable == true
-              visible_when: >-
-                (at(machine.job_listing.entries, (session.job_page ?? 0) * 12 +
-                11).path ?? "") != ""
-              bindings:
-                text: "at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + 11).path"
-              id: "n22"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "Previous files"
-                  layout:
-                    height: 18
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Previous files"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "set_state"
-                        scope: "session"
-                        key: "job_page"
-                        value:
-                          expr: "max(0, (session.job_page ?? 0) - 1)"
-                  enabled_when: "(session.job_page ?? 0) > 0"
-                  id: "n24"
-                -
-                  kind: "button"
-                  text: "More files"
-                  layout:
-                    height: 18
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "More files"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "set_state"
-                        scope: "session"
-                        key: "job_page"
-                        value:
-                          expr: "(session.job_page ?? 0) + 1"
-                  enabled_when: "((session.job_page ?? 0) + 1) * 12 < (len(machine.job_listing.entries) ?? 0)"
-                  id: "n25"
-              layout:
-                direction: "row"
-                wrap: true
-                gap: 6
-                shrink: 0
-              id: "n23"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Listing complete"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "muted"
-                  id: "n27"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.job_listing.complete ?? \"—\")"
-                  id: "n28"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n26"
-            -
-              kind: "text"
-              text: >-
-                A false completeness flag means the listing may be truncated or
-                not loaded. Full-path selection remains available.
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "micro"
-                foreground: "foreground"
-              id: "n29"
+                items: "machine.job_listing.items"
+                height: "(len(machine.job_listing.items) ?? 0) * 24"
             -
               kind: "text_input"
               id: "job_path"
@@ -2656,8 +1048,10 @@ variants:
                       kind: "job_select"
                       path:
                         expr: "session.job_path"
-              enabled_when: "machine.connection_state == \"connected\" && (session.job_path ?? \"\") != \"\""
-              id: "n31"
+              enabled_when: >-
+                (machine.connection_state == "connected" && (session.job_path ??
+                "") != "") && at(machine.capabilities, "job.select") == true
+              id: "n13"
             -
               kind: "container"
               children:
@@ -2671,7 +1065,7 @@ variants:
                   style:
                     text_role: "micro"
                     foreground: "muted"
-                  id: "n33"
+                  id: "n15"
                 -
                   kind: "text"
                   text: "—"
@@ -2684,7 +1078,7 @@ variants:
                     foreground: "foreground"
                   bindings:
                     text: "text(machine.job.path ?? \"—\")"
-                  id: "n34"
+                  id: "n16"
               layout:
                 direction: "column"
                 gap: 3
@@ -2693,7 +1087,7 @@ variants:
               style:
                 background: "surface"
                 radius: 10
-              id: "n32"
+              id: "n14"
             -
               kind: "button"
               text: "Review selected job"
@@ -2713,7 +1107,7 @@ variants:
                     kind: "navigate"
                     target: "job-review.yaml"
                     mode: "push"
-              id: "n35"
+              id: "n17"
             -
               kind: "text"
               text: >-
@@ -2726,7 +1120,7 @@ variants:
               style:
                 text_role: "micro"
                 foreground: "foreground"
-              id: "n36"
+              id: "n18"
           layout:
             direction: "column"
             gap: 4
@@ -2758,7 +1152,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n38"
+              id: "n20"
             -
               kind: "button"
               text: "Stop"
@@ -2780,7 +1174,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n39"
+              id: "n21"
           layout:
             direction: "row"
             wrap: false
@@ -2789,7 +1183,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n37"
+          id: "n19"
       layout:
         direction: "column"
         width:

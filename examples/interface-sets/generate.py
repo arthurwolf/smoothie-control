@@ -7,10 +7,12 @@ Regeneration replaces only the generated files named by this authoring source.
 """
 from pathlib import Path
 import json, hashlib, shutil, importlib.util
-from design_system import enhance_family, decorate_root, home_versions, adaptive_compact_home
+from design_system import enhance_family, decorate_root, home_versions, adaptive_compact_home, axis_observation_template
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from yaml_scalars import scalar_lines
+from parametric_nodes import route_alias
+from parametric_pages import AXES, add_parametric_pages
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent.parent
@@ -90,8 +92,15 @@ def button(label,actions,enabled=None):
    # preset, jog direction or secondary observation refresh on the page.
    n['style'].update(background='accent',foreground='on_accent')
  job_kind=next((item.get('intent',{}).get('kind') for item in actions if item.get('kind')=='machine_request'), '')
- job_gate={'job_pause':'machine.job.state == "running"','job_resume':'(machine.job.state == "paused" || machine.job.state == "suspended")','job_cancel':'(machine.job.state == "running" || machine.job.state == "paused" || machine.job.state == "suspended" || machine.job.state == "pause_requested")'}.get(job_kind)
- if job_gate:enabled='('+enabled+') && '+job_gate if enabled else job_gate
+ capability={'job_list':'job.list','job_select':'job.select','job_start':'job.start','job_pause':'job.pause',
+             'job_resume':'job.resume','job_cancel':'job.cancel','stop':'stop'}.get(job_kind)
+ if capability:
+  gate='at(machine.capabilities, '+json.dumps(capability)+') == true'
+  enabled='('+enabled+') && '+gate if enabled else gate
+ job_gate={'job_pause':'machine.job.state == "running"',
+           'job_resume':'machine.job.state == "paused" && (machine.job.path ?? "") != ""',
+           'job_cancel':'(machine.job.state == "running" || machine.job.state == "paused" || machine.job.state == "suspended" || machine.job.state == "pause_requested")'}.get(job_kind)
+ if job_gate:enabled=enabled+' && '+job_gate
  if enabled:
   n['enabled_when']=enabled
   n['a11y']['disabled_reason']='This action is unavailable; read the explanation on this screen.' if enabled=='false' else 'Requires the appropriate observed state, connection, capability and host authorization.'
@@ -109,7 +118,10 @@ def input_field(key,label,initial='',numeric=False,min_value=0,max_value=100):
  return n
 def meter(label,expression):
  caption=text(label);caption['style'].update(text_role='caption',foreground='muted')
- value=text('—','text('+expression+' ?? "—")');value['style'].update(text_role='section',foreground='foreground')
+ binding='text('+expression+' ?? "—")'
+ if expression in ('machine.job.elapsed_s.value','machine.job.remaining_s.value'):
+  binding=expression.removesuffix('.value')+'.validity == "known" ? '+binding+' : "—"'
+ value=text('—',binding);value['style'].update(text_role='section',foreground='foreground')
  return node('container',children=[caption,value],layout={'direction':'column','gap':3,'padding':10,'shrink':0},style={'background':'surface','radius':10})
 
 def page_availability(key):
@@ -173,18 +185,17 @@ def author_family(family,title,structure,theme_name):
  page('discovery','Machine and peripherals',[note('Read the connected Smoothie configuration. Detection describes modules enabled in the SD configuration; command authority still belongs to the host profile.'),req('Read machine configuration','query',query_kind='machine_config'),meter('Configuration status','machine.interface_profile.status'),meter('Configuration source','machine.interface_profile.source')]+[meter(x.replace('_',' ').title(),'machine.interface_profile.'+x) for x in ['printer','cnc','laser','plotter','lathe','extruder','heated_bed','spindle','probe','fan']]+[note('Multiple machine kinds can be present together. Unknown configuration keeps machine-specific shortcuts hidden.'),nav('Connection','connection')])
  page('connection','Connection',[meter('Transport state','machine.connection_state'),note('Connection selection and Connect / Disconnect belong to the host connection controls.'),req('Refresh status','refresh_status'),nav('Read machine configuration','discovery'),note('Select direct serial or Ethernet HTTP in the host connection settings. This content never invents addresses or credentials.')],'settings')
  page('jobs','Machine SD jobs',[note('Machine SD is separate from the panel content SD. Enter a machine-side path; selecting does not start the job.'),req('Request file listing','job_list'),input_field('job_path','Machine SD path (for example /sd/job.gcode)'),button('Select entered path',[{'kind':'machine_request','intent':{'kind':'job_select','path':{'expr':'session.job_path'}}}],'machine.connection_state == "connected" && (session.job_path ?? "") != ""'),meter('Selected machine job','machine.job.path'),nav('Review selected job','job-review'),note('Manual full-path selection is also available for entries outside the returned listing.')])
- # Bounded viewport over the real machine listing, including visibly disabled directories.
- listing=[note('Select a returned file, then review the machine-selected path. Directories are shown but are not treated as executable jobs.')]
- for slot in range(12):
-  item='at(machine.job_listing.entries, (session.job_page ?? 0) * 12 + '+str(slot)+')'
-  action=[{'kind':'set_state','scope':'session','key':'job_path','value':{'expr':item+'.path'}},{'kind':'machine_request','intent':{'kind':'job_select','path':{'expr':item+'.path'}}}]
-  entry=button('File',action,'machine.connection_state == "connected" && '+item+'.selectable == true')
-  entry['visible_when']='('+item+'.path ?? "") != ""';entry['bindings']={'text':item+'.path'};entry['a11y']['disabled_reason']='Directory or unselectable listing entry. Enter a full machine-side file path below.'
-  listing.append(entry)
- previous=button('Previous files',[{'kind':'set_state','scope':'session','key':'job_page','value':{'expr':'max(0, (session.job_page ?? 0) - 1)'}}],'(session.job_page ?? 0) > 0')
- following=button('More files',[{'kind':'set_state','scope':'session','key':'job_page','value':{'expr':'(session.job_page ?? 0) + 1'}}],'((session.job_page ?? 0) + 1) * 12 < (len(machine.job_listing.entries) ?? 0)')
- listing.extend([row([previous,following]),meter('Listing complete','machine.job_listing.complete'),note('A false completeness flag means the listing may be truncated or not loaded. Full-path selection remains available.')])
- pages['jobs'][1]=button('Refresh machine SD listing',[{'kind':'set_state','scope':'session','key':'job_page','value':0},{'kind':'machine_request','intent':{'kind':'job_list'}}],'machine.connection_state == "connected"')
+ selected='screen.draft_controller_files'
+ files=node('list',id='controller_files',window_size=4096,layout={'height':0,'shrink':0},
+            a11y={'label':'Files on the controller'},visible_when='(len(machine.job_listing.items) ?? 0) > 0',
+            bindings={'items':'machine.job_listing.items','height':'(len(machine.job_listing.items) ?? 0) * 24'})
+ select_file=button('Select highlighted file',[
+  {'kind':'set_state','scope':'session','key':'job_path','value':{'expr':selected}},
+  {'kind':'machine_request','intent':{'kind':'job_select','path':{'expr':selected}}}],
+  'machine.connection_state == "connected" && ('+selected+' ?? "") != "" && at(machine.job_listing.selectable, '+selected+') == true')
+ select_file['a11y']['disabled_reason']='Requires a selectable file and an authorized controller connection.'
+ listing=[select_file,files]
+ pages['jobs'][1]=req('Refresh machine SD listing','job_list')
  empty_listing=note('No files returned. Refresh the machine SD listing or enter a full path below.')
  empty_listing['visible_when']='machine.job_listing.complete == true && (len(machine.job_listing.entries) ?? 0) == 0'
  missing_listing=note('Listing not loaded or incomplete. Refresh when connected; a request may still be pending or have failed.')
@@ -278,9 +289,25 @@ def author_family(family,title,structure,theme_name):
  menu('extensions','Extended Smoothie controls',[('Status','status',None),('Jobs','jobs',None),('All preparation','prepare',None),('Motion / offsets','motion',None),('Installed peripherals','peripherals',None),('Tune','tune',None),('Settings','settings',None),('Stop','stop',None)])
  helpers={name:globals()[name] for name in ['node','text','nav','button','req','note','meter','row','input_field','state_button']}
  enhance_family(family,title,pages,titles,parents,helpers)
+ availability=lambda key: family_page_availability(family,key)
+ parameters, legacy_routes=add_parametric_pages(pages,titles,availability)
+ observation_key='observe-axis'
+ titles[observation_key], observation_title, pages[observation_key]=axis_observation_template(helpers,pages['observe-x'][0])
+ parameters[observation_key]=(
+  {'axis':{'values':list(AXES),'default':'x'}},
+  observation_title,
+  ' || '.join('(parameters.axis == "'+axis+'" && ('+availability('observe-'+axis)+'))' for axis in AXES),
+ )
  pages['settings'].insert(0,nav('Choose interface','shared/device-v1/responsive/interfaces'))
  pages['settings'].insert(1,nav('Special presses','shared/gestures-v1/settings'))
  pages['settings'].insert(0,nav('Wi-Fi setup','shared/device-v1/responsive/wifi'))
+ ethernet=nav('Ethernet','shared/device-v1/responsive/ethernet')
+ ethernet['id']='ethernet-settings'
+ ethernet['visible_when']='capabilities.target_pi ?? false'
+ pages['settings'].insert(1,ethernet)
+ login=nav('Raspberry Pi Login','shared/device-v1/responsive/raspberry-login')
+ login.update(id='raspberry-login-settings',visible_when='capabilities.target_pi ?? false')
+ pages['settings'].insert(2,login)
  pages['settings'].insert(0,nav('Machine health','health-center'))
  output=ROOT/family;output.mkdir(parents=True,exist_ok=True)
  # The folder is the inventory (plan U9): package.yaml lists no files and carries no hashes.
@@ -323,6 +350,8 @@ def author_family(family,title,structure,theme_name):
    pair=' || '.join('(machine.interface_profile.'+a+' == true && machine.interface_profile.'+b+' == true)' for i,a in enumerate(flags) for b in flags[i+1:])
    title_expr='('+pair+') ? "Hybrid" : '+''.join('machine.interface_profile.'+f+' == true ? "'+name+'" : ' for f,name in zip(flags,['Printer','CNC','Laser','Plotter','Lathe']))+'"Universal"'
    heading['bindings']={'text':title_expr}
+  if key in parameters and version_title is None:
+   heading['bindings']={'text':parameters[key][1]}
   section_icon='home' if key=='home' else 'folder'
   if key.startswith(('job','run-','live-job')):section_icon='player-play'
   elif key.startswith(('temperature','hotend','bed','thermal','setpoint-hotend','setpoint-bed')):section_icon='temperature-celsius'
@@ -332,12 +361,22 @@ def author_family(family,title,structure,theme_name):
   elif key.startswith(('tool','work','zero','stock','spindle','turn','chuck','insert','coordinate')):section_icon='tools'
   elif key in ['settings','preferences','machine-settings','diagnostics','health-center','observation-center']:section_icon='settings'
   elif key in ['connection','discovery','connection-review','network-review']:section_icon='plug-connected'
-  header=node('container',children=([node('icon',asset='icons/'+section_icon+'.png',layout={'width':20 if compact else 24,'height':20 if compact else 24,'shrink':0},style={'foreground':'accent','background':'transparent'},a11y={'label':titles[key]})] if not micro else [])+[heading],layout={'direction':'row','align':'center','gap':6,'height':20 if compact else 34,'shrink':0},style={'background':'transparent'})
+  header_children=[]
+  if not micro:
+   icon=node('icon',asset='icons/'+section_icon+'.png',layout={'width':20 if compact else 24,'height':20 if compact else 24,'shrink':0},style={'foreground':'accent','background':'transparent'})
+   if key in parameters:
+    # Icon renderers paint the asset. The engine uses bound text as its accessible label.
+    icon['bindings']={'text':parameters[key][1]}
+   else:
+    icon['a11y']={'label':titles[key]}
+   header_children.append(icon)
+  header=node('container',children=header_children+[heading],layout={'direction':'row','align':'center','gap':6,'height':20 if compact else 34,'shrink':0},style={'background':'transparent'})
   root=node('container',children=[header,content,footer],layout={'direction':'column','width':{'percent':100},'height':{'percent':100},'gap':3 if compact else 8,'padding':3 if compact else 10},style={'background':'background'})
   if not compact:decorate_root(family,key,root)
   def assign(n):
    nonlocal serial
-   serial+=1;n.setdefault('id','n'+str(serial))
+   if n.get('id') not in ('ethernet-settings','raspberry-login-settings'):
+    serial+=1;n.setdefault('id','n'+str(serial))
    if key=='home' and n.get('kind')=='button':
     if micro:n.pop('asset',None)
     target=next((a.get('target','') for actions in n.get('events',{}).values() for a in actions if a.get('kind')=='navigate'),'')
@@ -358,6 +397,10 @@ def author_family(family,title,structure,theme_name):
        # needs the shared temperature workspace.
        if target[:-5] in ['temperature','thermal-review'] and existing=='machine.interface_profile.extruder == true':existing=None
        n['visible_when']=condition if not existing or existing==condition else '('+existing+') && ('+condition+')'
+      if target[:-5] in legacy_routes:
+       destination, arguments=legacy_routes[target[:-5]]
+       action['target']=destination+'.yaml'
+       action['arguments']=arguments
      if action.get('kind')=='machine_request':
       intent=action.get('intent',{})
       axes=intent.get('axes',[]) if intent.get('kind')=='home' else intent.get('zero_axes',[]) if intent.get('kind')=='set_work_offset' else [intent.get('axis')] if intent.get('kind')=='jog' else []
@@ -380,6 +423,28 @@ def author_family(family,title,structure,theme_name):
      # and card surface together so hidden operations leave no empty shells.
      n['visible_when']=link_button['visible_when'] if not n.get('visible_when') else '('+n['visible_when']+') && ('+link_button['visible_when']+')'
   assign(root)
+  if key=='connection' and family in {'cnc','printer','laser'} and version_children is None:
+   identity_status='live.controller_identity.status'
+   identity=text('Controller firmware not verified',
+    f'{identity_status} == "verified" ? concat("Smoothieware ", live.controller_identity.generation, " · ", live.controller_identity.firmware_version) : '
+    f'{identity_status} == "verifying" ? "Verifying controller firmware…" : '
+    f'{identity_status} == "rejected" ? "Controller firmware verification failed" : '
+    f'{identity_status} == "unavailable" ? "Controller firmware verification unavailable" : "Controller firmware not verified"')
+   identity.update(id='controller-firmware-identity',visible_when='capabilities.target_pi ?? false')
+   assign(identity)
+   connection_controls=(task if wide else content)['children']
+   connection_controls[1]['bindings']={'text':'(capabilities.target_pi ?? false) ? ((live.controller_profile.endpoint ?? "") != "" ? concat("Configured: ", live.controller_profile.transport, " ", live.controller_profile.endpoint, " · Smoothieware ", live.controller_profile.generation) : "The Pi reads its controller profile at startup from /data/state/machine.yaml.") : "Connection selection and Connect / Disconnect belong to the host connection controls."'}
+   connection_controls[-1]['visible_when']='!(capabilities.target_pi ?? false)'
+   connection_controls.insert(1,identity)
+   profile_setup=nav('Controller setup','shared/device-v1/responsive/controller-profile')
+   profile_setup.update(id='controller-profile-link',visible_when='capabilities.target_pi ?? false')
+   assign(profile_setup)
+   connection_controls.insert(3,profile_setup)
+  if key=='jobs' and family in {'cnc','printer','laser'} and version_children is None:
+   local_programs=nav('Programs on this Pi','shared/device-v1/responsive/local-programs')
+   local_programs.update(id='local-programs-link',visible_when='capabilities.target_pi ?? false')
+   assign(local_programs)
+   (task if wide else content)['children'].insert(0,local_programs)
   heading['layout']['height']=20 if compact else 34
   heading['style']['text_role']='tiny_title' if compact else 'section'
   if micro:
@@ -393,6 +458,11 @@ def author_family(family,title,structure,theme_name):
    if key=='home' and family=='prusa':content['children'][1]['layout']['gap']=2
   return root
  for key in pages:
+  if key in legacy_routes:
+   destination,arguments=legacy_routes[key]
+   screen=route_alias(family+'-'+key,titles[key],destination,arguments)
+   write_file(key+'.yaml','# Generated by ../generate.py; edit the authoring source to preserve changes.\n'+yaml(screen)+'\n')
+   continue
   screen={'schema_version':'0.1','id':family+'-'+key,'title':titles[key],'session_defaults':{'jog_step':0.1,'job_path':''},'root':make_root(key,structure=='compact',structure=='workspace'),'variants':[{'max_width':319,'priority':10,'root':make_root(key,True,False)},{'max_height':159,'priority':20,'root':make_root(key,True,False,True)}]}
   if structure=='workspace':
    fallback={'max_width':699,'min_width':320,'priority':5,'root':make_root(key,adaptive and key=='home',False,semantic_fallback=adaptive and key=='home')}
@@ -401,6 +471,8 @@ def author_family(family,title,structure,theme_name):
   # A direct graph jump must explain a missing peripheral rather than exposing
   # an inappropriate control page. Normal navigation also hides these links.
   condition=family_page_availability(family,key)
+  if key in parameters:
+   screen['parameters'], _, condition=parameters[key]
   if condition:
    available_root=screen['root']
    unavailable_children=[note('Not installed for this machine.'),note('The profile updates automatically after connection.'),nav('Available tools','extensions')]

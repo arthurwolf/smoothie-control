@@ -17,8 +17,10 @@ def _kit(h):
                     layout={'direction':'column','gap':6,'padding':8,'shrink':0},
                     style={'background':'raised' if accent else 'surface','radius':12})
     def metric(name, expr, unit=''):
-        return panel([label(name), label('—', 'section', 'foreground',
-                     'concat(text('+expr+' ?? "—"), '+repr(unit).replace("'", '"')+')')])
+        binding = 'concat(text('+expr+' ?? "—"), '+repr(unit).replace("'", '"')+')'
+        if expr in ('machine.job.elapsed_s.value', 'machine.job.remaining_s.value'):
+            binding = expr.removesuffix('.value') + '.validity == "known" ? ' + binding + ' : "—"'
+        return panel([label(name), label('—', 'section', 'foreground', binding)])
     def section(title, subtitle, children):
         return panel([label(title,'section','foreground'),label(subtitle,'caption')]+children)
     def link(title, target, description='', feature=None):
@@ -235,6 +237,43 @@ def decorate_root(family,key,root):
     return result
 
 
+def axis_observation_template(helpers, original_heading):
+    """Build one observation body with axis-specific readouts and movement links."""
+    _, _, _, metric, _, link, grid = _kit(helpers)
+    title = 'Axis observations'
+    axis_label = 'parameters.axis == "a" ? "A" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" : "X"'
+    heading = deepcopy(original_heading)
+    icon, caption, _ = heading['children']
+    reference_title = 'concat(' + axis_label + ', " position and reference")'
+    del icon['a11y']['label']
+    icon['bindings'] = {'text': reference_title}
+    caption['text'] = 'Axis position and reference'
+    caption['bindings'] = {'text': reference_title}
+    endstop = lambda suffix: 'at(machine.endstops, concat(' + axis_label + ', "' + suffix + '"))'
+    endstop_status = (
+        '(at(machine.endstops, ' + axis_label + ') ?? at(machine.endstops, parameters.axis) ?? '
+        'concat("Min ", ' + endstop('_min') + ' ?? "—", " · Max ", '
+        + endstop('_max') + ' ?? "—"))'
+    )
+    body = [
+        heading,
+        grid([metric(caption, 'at(machine.' + field + ', parameters.axis).value')
+              for caption, field in (('Displayed', 'axes'), ('Machine', 'machine_axes'), ('Work', 'work_axes'))]),
+        grid([metric('Homed', 'at(machine.homed, parameters.axis)'),
+              metric('Endstops', endstop_status)]),
+        metric('Reading validity', 'at(machine.axes, parameters.axis).validity'),
+        helpers['req']('Refresh observations', 'refresh_status'),
+    ]
+    for mode in ('fine', 'coarse'):
+        route = link(mode.title() + ' movement', 'move-axis')
+        route['events']['activate'][0]['arguments'] = {
+            'axis': {'expr': 'parameters.axis'},
+            'mode': mode,
+        }
+        body.append(route)
+    return title, 'concat(' + axis_label + ', " observations")', body
+
+
 def _functional_pages(family,pages,titles,parents,h):
     """Focused operator surfaces using only the existing typed machine intents."""
     node,label,panel,metric,section,link,grid=_kit(h)
@@ -248,20 +287,42 @@ def _functional_pages(family,pages,titles,parents,h):
         return panel([node('icon',asset='icons/'+icon+'.png',layout={'width':24,'height':24,'shrink':0},style={'foreground':'accent','background':'transparent'},a11y={'label':title}),label(title,'section','foreground'),label(description)])
     adaptive=family.startswith('universal')
     fine=[];coarse=[];observations=[]
+    position = metric('Position', 'at(machine.axes, parameters.axis).value')
+    position['children'][1]['bindings'] = {'text': 'concat(text(at(machine.axes, parameters.axis).value ?? "—"), parameters.axis == "a" ? " configured units" : " mm")'}
+    motion_observations = grid([
+        metric('Machine position','at(machine.machine_axes, parameters.axis).value'),
+        metric('Reference','at(machine.homed, parameters.axis)'),
+    ])
     for axis in ['x','y','z','a']:
         unit='configured units' if axis=='a' else 'mm'
-        for mode,step,feed in [('fine',0.01,30 if axis=='z' else 60),('coarse',1,60 if axis=='z' else 300)]:
+        fine_mode = 'parameters.mode == "fine"'
+        fine_feed, coarse_feed = (30, 60) if axis == 'z' else (60, 300)
+        controls=[]
+        for direction, sign in [('−', -1), ('+', 1)]:
+            stem = axis.upper()+' '+direction+' '
+            motion = command(stem+'0.01 '+unit, {
+                'kind':'jog', 'axis':axis,
+                'delta':{'expr':f'{fine_mode} ? {sign * 0.01} : {sign}'},
+                'feed_rate':{'expr':f'{fine_mode} ? {fine_feed} : {coarse_feed}'},
+            }, connected+' && machine.capabilities.jog == true')
+            motion.pop('a11y')
+            motion['bindings'] = {'text': f'{fine_mode} ? "{stem}0.01 {unit}" : "{stem}1 {unit}"'}
+            controls.append(motion)
+        axis_expr = {'expr': 'parameters.axis'}
+        next_mode = {'expr': f'{fine_mode} ? "coarse" : "fine"'}
+        switch_mode = link('Switch to coarse', 'move-axis')
+        switch_mode.pop('a11y')
+        switch_mode['bindings'] = {'text': f'{fine_mode} ? "Switch to coarse" : "Switch to fine"'}
+        switch_mode['events']['activate'][0]['arguments'] = {'axis': axis_expr, 'mode': next_mode}
+        axis_observations = link('Axis observations', 'observe-axis')
+        axis_observations['events']['activate'][0]['arguments'] = {'axis': axis_expr}
+        for mode in ('fine', 'coarse'):
             key='move-'+axis+'-'+mode
-            controls=[]
-            for direction,sign in [('−',-1),('+',1)]:
-                controls.append(command(axis.upper()+' '+direction+' '+str(step)+' '+unit,{'kind':'jog','axis':axis,'delta':sign*step,'feed_rate':feed},connected+' && machine.capabilities.jog == true'))
             add(key,axis.upper()+' · '+mode+' motion',[
                 heading(axis.upper()+' axis',mode.title()+' movement · one bounded request per press','arrows-move'),
-                metric('Position','machine.axes.'+axis+'.value',' '+unit),grid(controls),
-                grid([metric('Machine position','machine.machine_axes.'+axis+'.value'),metric('Reference','machine.homed.'+axis)]),
+                position,grid(controls),motion_observations,
                 label('Use configured machine units. Inspect clearance before every movement.'),
-                link('Switch to '+('coarse' if mode=='fine' else 'fine'),'move-'+axis+'-'+('coarse' if mode=='fine' else 'fine')),
-                link('Axis observations','observe-'+axis)],'motion')
+                switch_mode,axis_observations],'motion')
             axis_link=link(axis.upper(),key)
             axis_link['visible_when']=_axis_visible(axis,family)
             (fine if mode=='fine' else coarse).append(axis_link)
@@ -361,7 +422,7 @@ def _functional_pages(family,pages,titles,parents,h):
             cards.append(card)
         add(key,title,[heading(title,'Fresh controller observations, with separate deliberate running controls.','player-play'),
             label('No selected program','section','foreground','text(machine.job.path ?? "No selected program")'),grid([metric('State','machine.job.state'),metric('Progress','machine.job.percent.value',' %')]),grid(cards),
-            grid([command('Pause',{'kind':'job_pause'},connected+' && at(machine.capabilities, "job.pause") == true'),command('Resume',{'kind':'job_resume'},connected+' && at(machine.capabilities, "job.resume") == true')]),
+            grid([command('Pause',{'kind':'job_pause'}),command('Resume',{'kind':'job_resume'})]),
             link('Adjust '+('laser scale' if override=='speed' else override),'adjust-'+override),link('Cancel…','cancel-confirm'),link('Recovery guide','job-recovery')],'job')
         if adaptive or process==('printer' if family in ('marlin','smoothie-glcd','prusa') else family):pages['job'].insert(0,link(title,key,feature=process if adaptive else None))
     add('live-inputs','Live inputs',[heading('Machine inputs','Only reported observations are displayed.','plug-connected'),grid([metric('Probe','machine.probe'),metric('Door','machine.door'),metric('Coolant','machine.coolant'),metric('Light','machine.light')]),req('Refresh observations','refresh_status')],'diagnostics')

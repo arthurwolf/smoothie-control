@@ -982,9 +982,10 @@ root:
                     intent:
                       kind: "job_start"
               enabled_when: >-
-                machine.connection_state == "connected" && machine.job.state ==
+                (machine.connection_state == "connected" && machine.job.state ==
                 "selected" && (machine.job.path ?? "") != "" && machine.job.path
-                == session.job_path
+                == session.job_path) && at(machine.capabilities, "job.start") ==
+                true
               id: "n71"
             -
               kind: "button"
@@ -1846,9 +1847,10 @@ variants:
                     intent:
                       kind: "job_start"
               enabled_when: >-
-                machine.connection_state == "connected" && machine.job.state ==
+                (machine.connection_state == "connected" && machine.job.state ==
                 "selected" && (machine.job.path ?? "") != "" && machine.job.path
-                == session.job_path
+                == session.job_path) && at(machine.capabilities, "job.start") ==
+                true
               id: "n53"
             -
               kind: "button"
@@ -2696,9 +2698,10 @@ variants:
                     intent:
                       kind: "job_start"
               enabled_when: >-
-                machine.connection_state == "connected" && machine.job.state ==
+                (machine.connection_state == "connected" && machine.job.state ==
                 "selected" && (machine.job.path ?? "") != "" && machine.job.path
-                == session.job_path
+                == session.job_path) && at(machine.capabilities, "job.start") ==
+                true
               id: "n52"
             -
               kind: "button"
@@ -3555,9 +3558,10 @@ variants:
                     intent:
                       kind: "job_start"
               enabled_when: >-
-                machine.connection_state == "connected" && machine.job.state ==
+                (machine.connection_state == "connected" && machine.job.state ==
                 "selected" && (machine.job.path ?? "") != "" && machine.job.path
-                == session.job_path
+                == session.job_path) && at(machine.capabilities, "job.start") ==
+                true
               id: "n53"
             -
               kind: "button"

@@ -237,8 +237,8 @@ root:
                         intent:
                           kind: "job_pause"
                   enabled_when: >-
-                    (machine.connection_state == "connected" &&
-                    at(machine.capabilities, "job.pause") == true) &&
+                    (machine.connection_state == "connected") &&
+                    at(machine.capabilities, "job.pause") == true &&
                     machine.job.state == "running"
                   id: "n18"
                 -
@@ -267,10 +267,10 @@ root:
                         intent:
                           kind: "job_resume"
                   enabled_when: >-
-                    (machine.connection_state == "connected" &&
-                    at(machine.capabilities, "job.resume") == true) &&
-                    (machine.job.state == "paused" || machine.job.state ==
-                    "suspended")
+                    (machine.connection_state == "connected") &&
+                    at(machine.capabilities, "job.resume") == true &&
+                    machine.job.state == "paused" && (machine.job.path ?? "") !=
+                    ""
                   id: "n19"
               layout:
                 direction: "row"
@@ -390,8 +390,10 @@ root:
                 activate:
                   -
                     kind: "navigate"
-                    target: "adjust-feed.yaml"
+                    target: "override-adjust.yaml"
                     mode: "push"
+                    arguments:
+                      override: "feed"
               id: "n27"
             -
               kind: "button"
@@ -1071,8 +1073,8 @@ variants:
                             intent:
                               kind: "job_pause"
                       enabled_when: >-
-                        (machine.connection_state == "connected" &&
-                        at(machine.capabilities, "job.pause") == true) &&
+                        (machine.connection_state == "connected") &&
+                        at(machine.capabilities, "job.pause") == true &&
                         machine.job.state == "running"
                       id: "n18"
                     -
@@ -1101,10 +1103,10 @@ variants:
                             intent:
                               kind: "job_resume"
                       enabled_when: >-
-                        (machine.connection_state == "connected" &&
-                        at(machine.capabilities, "job.resume") == true) &&
-                        (machine.job.state == "paused" || machine.job.state ==
-                        "suspended")
+                        (machine.connection_state == "connected") &&
+                        at(machine.capabilities, "job.resume") == true &&
+                        machine.job.state == "paused" && (machine.job.path ??
+                        "") != ""
                       id: "n19"
                   layout:
                     direction: "row"
@@ -1224,8 +1226,10 @@ variants:
                     activate:
                       -
                         kind: "navigate"
-                        target: "adjust-feed.yaml"
+                        target: "override-adjust.yaml"
                         mode: "push"
+                        arguments:
+                          override: "feed"
                   id: "n27"
                 -
                   kind: "button"
@@ -1896,8 +1900,8 @@ variants:
                             intent:
                               kind: "job_pause"
                       enabled_when: >-
-                        (machine.connection_state == "connected" &&
-                        at(machine.capabilities, "job.pause") == true) &&
+                        (machine.connection_state == "connected") &&
+                        at(machine.capabilities, "job.pause") == true &&
                         machine.job.state == "running"
                       id: "n17"
                     -
@@ -1926,10 +1930,10 @@ variants:
                             intent:
                               kind: "job_resume"
                       enabled_when: >-
-                        (machine.connection_state == "connected" &&
-                        at(machine.capabilities, "job.resume") == true) &&
-                        (machine.job.state == "paused" || machine.job.state ==
-                        "suspended")
+                        (machine.connection_state == "connected") &&
+                        at(machine.capabilities, "job.resume") == true &&
+                        machine.job.state == "paused" && (machine.job.path ??
+                        "") != ""
                       id: "n18"
                   layout:
                     direction: "row"
@@ -2049,8 +2053,10 @@ variants:
                     activate:
                       -
                         kind: "navigate"
-                        target: "adjust-feed.yaml"
+                        target: "override-adjust.yaml"
                         mode: "push"
+                        arguments:
+                          override: "feed"
                   id: "n26"
                 -
                   kind: "button"

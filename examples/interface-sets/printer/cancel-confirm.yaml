@@ -87,9 +87,10 @@ root:
                 intent:
                   kind: "job_cancel"
           enabled_when: >-
-            (machine.connection_state == "connected") && (machine.job.state ==
-            "running" || machine.job.state == "paused" || machine.job.state ==
-            "suspended" || machine.job.state == "pause_requested")
+            (machine.connection_state == "connected") &&
+            at(machine.capabilities, "job.cancel") == true && (machine.job.state
+            == "running" || machine.job.state == "paused" || machine.job.state
+            == "suspended" || machine.job.state == "pause_requested")
           id: "n7"
         -
           kind: "button"
@@ -269,9 +270,10 @@ variants:
                     intent:
                       kind: "job_cancel"
               enabled_when: >-
-                (machine.connection_state == "connected") && (machine.job.state
-                == "running" || machine.job.state == "paused" ||
-                machine.job.state == "suspended" || machine.job.state ==
+                (machine.connection_state == "connected") &&
+                at(machine.capabilities, "job.cancel") == true &&
+                (machine.job.state == "running" || machine.job.state == "paused"
+                || machine.job.state == "suspended" || machine.job.state ==
                 "pause_requested")
               id: "n7"
             -
@@ -443,9 +445,10 @@ variants:
                     intent:
                       kind: "job_cancel"
               enabled_when: >-
-                (machine.connection_state == "connected") && (machine.job.state
-                == "running" || machine.job.state == "paused" ||
-                machine.job.state == "suspended" || machine.job.state ==
+                (machine.connection_state == "connected") &&
+                at(machine.capabilities, "job.cancel") == true &&
+                (machine.job.state == "running" || machine.job.state == "paused"
+                || machine.job.state == "suspended" || machine.job.state ==
                 "pause_requested")
               id: "n6"
             -

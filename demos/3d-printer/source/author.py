@@ -8,6 +8,7 @@ import json, hashlib, shutil, re
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'examples'))
 from yaml_scalars import can_fold, scalar_lines
+from parametric_nodes import arguments_condition, guard_node, merge_body, route_alias, select_value
 ROOT=Path(__file__).resolve().parent.parent
 CONTENT=json.loads((ROOT/'source/content.json').read_text())
 
@@ -21,6 +22,15 @@ def box(children,direction='column',**values):return node('container',children=c
 ICON_ROOT=ROOT.parents[1]/'assets/icons/tabler'
 PAGE_ICONS={'home':'cube-3d-sphere','files':'folder','file-details':'file-3d','print-confirm':'player-play','printing':'printer','paused':'player-pause','stop-confirm':'alert-triangle','complete':'check','prepare':'tools','preheat':'flame','temperature':'thermometer','move':'arrows-move','move-x':'axis-x','move-y':'axis-y','move-z':'arrows-vertical','homing':'home','filament':'stack-2','load':'download','unload':'upload','tune':'adjustments-horizontal','fan':'windmill','speed-flow':'gauge','z-offset':'ruler-measure','settings':'settings','leveling':'border-all','level-point':'circle-dot','mesh':'grid-dots','motion':'route','extrusion':'droplet','about':'info-circle'}
 PAGE_ICONS.update({'wifi':'wifi','wifi-networks':'scan','display-settings':'sun','live-iss':'satellite'})
+PARAMETRIC_SCREENS={
+ 'demo-move-axis':('Move axis','axis',{'x':'move-x','y':'move-y','z':'move-z'}),
+ 'filament-guide':('Filament guide','operation',{'load':'load','unload':'unload'}),
+}
+PARAMETRIC_ROUTES={}
+for name,(title,parameter,versions) in PARAMETRIC_SCREENS.items():
+ first=next(iter(versions.values()))
+ CONTENT[name]={'title':title,'parent':CONTENT[first]['parent']}
+ for value,legacy in versions.items():PARAMETRIC_ROUTES[legacy]=(name,{parameter:value})
 # Screens that read and write the host-owned settings, network and live roots (docs/wifi-setup/DESIGN.md).
 HOST_SCREENS={'wifi','wifi-networks','display-settings','live-iss'}
 # The embedded package must fit the firmware application slot, so the four host-root screens omit the three
@@ -267,6 +277,20 @@ def body(name,compact=False,tiny=False,narrow=False):
  nodes=[configure(n,compact,tiny) for n in CONTENT[name]['nodes']]
  if name=='settings':nodes.insert(0,configure(button('Choose interface','shared/device-v1/responsive/interfaces',mode='push'),compact,tiny))
  if name=='settings':nodes.insert(1,configure(button('Special presses','shared/gestures-v1/settings',mode='push'),compact,tiny))
+ pi_links=[]
+ if name=='files':
+  entry=configure(button('Programs on this Pi','shared/device-v1/responsive/local-programs',mode='push'),compact,tiny)
+  entry.update(id='local-programs-link',visible_when='capabilities.target_pi ?? false')
+  nodes.insert(0,entry)
+ if name=='settings':
+  for title,screen,icon_name in [
+   ('Ethernet','ethernet','plug-connected'),
+   ('Raspberry Pi Login','raspberry-login','settings'),
+  ]:
+   entry=configure(button(title,'shared/device-v1/responsive/'+screen,mode='push'),compact,tiny)
+   entry.update(id=screen+'-settings',asset='icons/'+icon_name+'.png',visible_when='capabilities.target_pi ?? false')
+   if not compact:entry['layout']['height']=72
+   pi_links.append(entry)
  if name=='printing':
   progress_label=next(n for n in nodes if n.get('bindings',{}).get('text')=='session.progress ?? 0')
   progress_label['bindings']['text']='unit(session.progress ?? 0,"% complete",0)'
@@ -278,11 +302,11 @@ def body(name,compact=False,tiny=False,narrow=False):
  if compact and name=='file-details':
   # Back already returns to the file library; keep the small review focused.
   nodes=[n for n in nodes if n.get('text') not in {'Illustrative metadata; no G-code is loaded.','Choose another file'}]
- if compact:return nodes
+ if compact:return pi_links+nodes
  if name in MENU:
   intro=[n for n in nodes if n['kind']=='text'];buttons=[n for n in nodes if n['kind']=='button']
   for n in buttons:n['layout']['basis']={'percent':48};n['layout']['height']=72
-  return intro+[box(buttons,'row',wrap=True,gap=12,height=((len(buttons)+1)//2)*84-12,shrink=0)]
+  return intro+pi_links+[box(buttons,'row',wrap=True,gap=12,height=((len(buttons)+1)//2)*84-12,shrink=0)]
  # Group editable fields with their labels, giving forms rhythm and ample targets.
  grouped=[];index=0
  while index<len(nodes):
@@ -301,12 +325,24 @@ def body(name,compact=False,tiny=False,narrow=False):
 
 def root(name,compact=False,tiny=False,wide=False,narrow=False):
  title=CONTENT[name]['title'];gap=4 if tiny else 6 if compact else 18;padding=4 if tiny else 6 if compact else 24
- title_node=text(title,'tiny_title' if tiny else 'compact_title' if compact else 'title',20 if tiny else 26 if compact else 38);title_node['id']='n2'
+ template=PARAMETRIC_SCREENS.get(name)
+ icon_size=12 if tiny else 18 if compact else 26
+ title_binding=None
+ if template:
+  _,parameter,versions=template
+  alternatives=[(arguments_condition({parameter:value}),legacy) for value,legacy in versions.items()]
+  title_binding=select_value([(condition,json.dumps(CONTENT[legacy]['title'])) for condition,legacy in alternatives])
+  icons=[guard_node(icon(PAGE_ICONS[legacy],icon_size),condition) for condition,legacy in alternatives]
+  body_nodes=merge_body([(condition,body(legacy,compact,tiny,narrow)) for condition,legacy in alternatives])
+ else:
+  icons=[icon(PAGE_ICONS[name],icon_size)]
+  body_nodes=body(name,compact,tiny,narrow)
+ title_node=text(title,'tiny_title' if tiny else 'compact_title' if compact else 'title',20 if tiny else 26 if compact else 38,binding=title_binding);title_node['id']='n2'
  warning=text('DEMO · No machine commands','micro' if tiny else 'caption',10 if tiny else 16 if compact else 18,'muted');warning['id']='n3'
  title_node['layout'].update(grow=1,basis=0)
- title_row=box([icon(PAGE_ICONS[name],12 if tiny else 18 if compact else 26),title_node],'row',align='center',gap=4 if tiny else 8,height=20 if tiny else 26 if compact else 38,shrink=0)
+ title_row=box([*icons,title_node],'row',align='center',gap=4 if tiny else 8,height=20 if tiny else 26 if compact else 38,shrink=0)
  heading=box([title_row,warning],gap=0 if compact else 3,shrink=0)
- content=box(body(name,compact,tiny,narrow),grow=1,gap=4 if tiny else 6 if compact else 16,overflow='scroll');content['id']='n4'
+ content=box(body_nodes,grow=1,gap=4 if tiny else 6 if compact else 16,overflow='scroll');content['id']='n4'
  if name=='home' and compact:content['layout']['justify']='center'
  if not compact:
   content['layout'].update(padding=20);content['style']={'background':'surface','radius':14}
@@ -335,6 +371,12 @@ def root(name,compact=False,tiny=False,wide=False,narrow=False):
    if n.get('bindings'):n['id']='binding-'+hashlib.sha256(json.dumps([n['kind'],n['bindings']],sort_keys=True).encode()).hexdigest()[:16]
    elif n['kind'] in {'number_input','text_input','toggle'}:n['id']='input-'+hashlib.sha256(n.get('a11y',{}).get('label','').encode()).hexdigest()[:16]
    else:counter[0]+=1;n['id']=('compact-' if compact else 'wide-' if wide else 'standard-')+str(counter[0])
+  for actions in n.get('events',{}).values():
+   for action in actions:
+    legacy=action.get('target','').removesuffix('.yaml')
+    if action.get('kind')=='navigate' and legacy in PARAMETRIC_ROUTES:
+     destination,arguments=PARAMETRIC_ROUTES[legacy]
+     action.update(target=destination+'.yaml',arguments=arguments)
   for child in n.get('children',[]):identify(child)
  identify(result);return result
 
@@ -403,12 +445,19 @@ def fit_narrow_wifi_controls(node):
 
 written=[]
 for name,screen in CONTENT.items():
- variants=[{'priority':10,'min_width':1100,'min_height':420,'root':root(name,wide=True)}]
- if has_upscaled_variants(name):variants+=[{'priority':12,'min_width':1800,'min_height':420,'root':upscale(root(name,wide=True),1.4,'medium')},{'priority':15,'min_width':1800,'min_height':900,'root':upscale(root(name,wide=True),1.8,'large')},{'priority':17,'min_width':3000,'min_height':1200,'root':upscale(root(name,wide=True),2.5,'huge')}]
- variants+=[{'priority':20,'max_width':799,'root':root(name,compact=True)},{'priority':30,'shape':'round','root':root(name,compact=True)},{'priority':40,'max_height':200,'root':root(name,compact=True,tiny=True)}]
- if name=='wifi':fit_narrow_wifi_controls(variants[-3]['root'])
- if name=='home':variants.append({'priority':35,'max_width':200,'min_height':201,'root':root(name,compact=True,narrow=True)})
- document={'schema_version':'0.1','id':name,'title':screen['title'],'root':root(name),'variants':variants}
+ if name in PARAMETRIC_ROUTES:
+  destination,arguments=PARAMETRIC_ROUTES[name]
+  document=route_alias(name,screen['title'],destination,arguments)
+ else:
+  variants=[{'priority':10,'min_width':1100,'min_height':420,'root':root(name,wide=True)}]
+  if has_upscaled_variants(name):variants+=[{'priority':12,'min_width':1800,'min_height':420,'root':upscale(root(name,wide=True),1.4,'medium')},{'priority':15,'min_width':1800,'min_height':900,'root':upscale(root(name,wide=True),1.8,'large')},{'priority':17,'min_width':3000,'min_height':1200,'root':upscale(root(name,wide=True),2.5,'huge')}]
+  variants+=[{'priority':20,'max_width':799,'root':root(name,compact=True)},{'priority':30,'shape':'round','root':root(name,compact=True)},{'priority':40,'max_height':200,'root':root(name,compact=True,tiny=True)}]
+  if name=='wifi':fit_narrow_wifi_controls(variants[-3]['root'])
+  if name=='home':variants.append({'priority':35,'max_width':200,'min_height':201,'root':root(name,compact=True,narrow=True)})
+  document={'schema_version':'0.1','id':name,'title':screen['title'],'root':root(name),'variants':variants}
+  if name in PARAMETRIC_SCREENS:
+   _,parameter,versions=PARAMETRIC_SCREENS[name]
+   document['parameters']={parameter:{'values':list(versions),'default':next(iter(versions))}}
  data=('\n'.join(yaml(document,compact=name in HOST_SCREENS and COMPACT_YAML_FOR_HOST_SCREENS or name not in HOST_SCREENS and COMPACT_YAML_FOR_EXISTING_SCREENS))+'\n').encode();path=name+'.yaml';(ROOT/path).write_bytes(data);written.append(path)
 # Package-contained raster assets keep offline/SD loading independent of the
 # authoring repository. The folder itself is the inventory (no manifest list).

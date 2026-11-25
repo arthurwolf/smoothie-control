@@ -89,6 +89,29 @@ root:
           id: "n6"
         -
           kind: "text"
+          text: "Controller firmware not verified"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "body"
+            foreground: "foreground"
+          bindings:
+            text: >-
+              live.controller_identity.status == "verified" ?
+              concat("Smoothieware ", live.controller_identity.generation, " ·
+              ", live.controller_identity.firmware_version) :
+              live.controller_identity.status == "verifying" ? "Verifying
+              controller firmware…" : live.controller_identity.status ==
+              "rejected" ? "Controller firmware verification failed" :
+              live.controller_identity.status == "unavailable" ? "Controller
+              firmware verification unavailable" : "Controller firmware not
+              verified"
+          id: "controller-firmware-identity"
+          visible_when: "capabilities.target_pi ?? false"
+        -
+          kind: "text"
           text: >-
             Connection selection and Connect / Disconnect belong to the host
             connection controls.
@@ -100,6 +123,37 @@ root:
             text_role: "body"
             foreground: "foreground"
           id: "n9"
+          bindings:
+            text: >-
+              (capabilities.target_pi ?? false) ?
+              ((live.controller_profile.endpoint ?? "") != "" ?
+              concat("Configured: ", live.controller_profile.transport, " ",
+              live.controller_profile.endpoint, " · Smoothieware ",
+              live.controller_profile.generation) : "The Pi reads its controller
+              profile at startup from /data/state/machine.yaml.") : "Connection
+              selection and Connect / Disconnect belong to the host connection
+              controls."
+        -
+          kind: "button"
+          text: "Controller setup"
+          layout:
+            height: 48
+            shrink: 0
+          style:
+            text_role: "button"
+            background: "transparent"
+            foreground: "accent"
+            radius: 8
+          a11y:
+            label: "Controller setup"
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/device-v1/responsive/controller-profile.yaml"
+                mode: "push"
+          id: "controller-profile-link"
+          visible_when: "capabilities.target_pi ?? false"
         -
           kind: "button"
           text: "Refresh status"
@@ -157,6 +211,7 @@ root:
             text_role: "body"
             foreground: "foreground"
           id: "n12"
+          visible_when: "!(capabilities.target_pi ?? false)"
       layout:
         direction: "column"
         gap: 12
@@ -319,6 +374,29 @@ variants:
               id: "n6"
             -
               kind: "text"
+              text: "Controller firmware not verified"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+              bindings:
+                text: >-
+                  live.controller_identity.status == "verified" ?
+                  concat("Smoothieware ", live.controller_identity.generation, "
+                  · ", live.controller_identity.firmware_version) :
+                  live.controller_identity.status == "verifying" ? "Verifying
+                  controller firmware…" : live.controller_identity.status ==
+                  "rejected" ? "Controller firmware verification failed" :
+                  live.controller_identity.status == "unavailable" ? "Controller
+                  firmware verification unavailable" : "Controller firmware not
+                  verified"
+              id: "controller-firmware-identity"
+              visible_when: "capabilities.target_pi ?? false"
+            -
+              kind: "text"
               text: >-
                 Connection selection and Connect / Disconnect belong to the host
                 connection controls.
@@ -330,6 +408,37 @@ variants:
                 text_role: "caption"
                 foreground: "foreground"
               id: "n9"
+              bindings:
+                text: >-
+                  (capabilities.target_pi ?? false) ?
+                  ((live.controller_profile.endpoint ?? "") != "" ?
+                  concat("Configured: ", live.controller_profile.transport, " ",
+                  live.controller_profile.endpoint, " · Smoothieware ",
+                  live.controller_profile.generation) : "The Pi reads its
+                  controller profile at startup from /data/state/machine.yaml.")
+                  : "Connection selection and Connect / Disconnect belong to the
+                  host connection controls."
+            -
+              kind: "button"
+              text: "Controller setup"
+              layout:
+                height: 28
+                shrink: 0
+              style:
+                text_role: "button"
+                background: "transparent"
+                foreground: "accent"
+                radius: 8
+              a11y:
+                label: "Controller setup"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/controller-profile.yaml"
+                    mode: "push"
+              id: "controller-profile-link"
+              visible_when: "capabilities.target_pi ?? false"
             -
               kind: "button"
               text: "Refresh status"
@@ -387,6 +496,7 @@ variants:
                 text_role: "caption"
                 foreground: "foreground"
               id: "n12"
+              visible_when: "!(capabilities.target_pi ?? false)"
           layout:
             direction: "column"
             gap: 4
@@ -540,6 +650,29 @@ variants:
               id: "n5"
             -
               kind: "text"
+              text: "Controller firmware not verified"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "micro"
+                foreground: "foreground"
+              bindings:
+                text: >-
+                  live.controller_identity.status == "verified" ?
+                  concat("Smoothieware ", live.controller_identity.generation, "
+                  · ", live.controller_identity.firmware_version) :
+                  live.controller_identity.status == "verifying" ? "Verifying
+                  controller firmware…" : live.controller_identity.status ==
+                  "rejected" ? "Controller firmware verification failed" :
+                  live.controller_identity.status == "unavailable" ? "Controller
+                  firmware verification unavailable" : "Controller firmware not
+                  verified"
+              id: "controller-firmware-identity"
+              visible_when: "capabilities.target_pi ?? false"
+            -
+              kind: "text"
               text: >-
                 Connection selection and Connect / Disconnect belong to the host
                 connection controls.
@@ -551,6 +684,37 @@ variants:
                 text_role: "micro"
                 foreground: "foreground"
               id: "n8"
+              bindings:
+                text: >-
+                  (capabilities.target_pi ?? false) ?
+                  ((live.controller_profile.endpoint ?? "") != "" ?
+                  concat("Configured: ", live.controller_profile.transport, " ",
+                  live.controller_profile.endpoint, " · Smoothieware ",
+                  live.controller_profile.generation) : "The Pi reads its
+                  controller profile at startup from /data/state/machine.yaml.")
+                  : "Connection selection and Connect / Disconnect belong to the
+                  host connection controls."
+            -
+              kind: "button"
+              text: "Controller setup"
+              layout:
+                height: 18
+                shrink: 0
+              style:
+                text_role: "micro"
+                background: "transparent"
+                foreground: "accent"
+                radius: 8
+              a11y:
+                label: "Controller setup"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/controller-profile.yaml"
+                    mode: "push"
+              id: "controller-profile-link"
+              visible_when: "capabilities.target_pi ?? false"
             -
               kind: "button"
               text: "Refresh status"
@@ -608,6 +772,7 @@ variants:
                 text_role: "micro"
                 foreground: "foreground"
               id: "n11"
+              visible_when: "!(capabilities.target_pi ?? false)"
           layout:
             direction: "column"
             gap: 4

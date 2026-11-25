@@ -1,0 +1,113 @@
+schema_version: "0.1"
+id: local-programs
+title: Programs on this Pi
+frame: none
+root:
+  id: local_programs_root
+  kind: container
+  layout: {direction: column, width: {percent: 100}, height: {percent: 100}, padding: 8, gap: 6}
+  style: {background: background}
+  children:
+    - id: local_programs_title
+      kind: text
+      text: Programs on this Pi
+      layout: {height: 28, shrink: 0}
+      style: {foreground: foreground, text_role: section}
+    - id: local_programs_status
+      kind: text
+      visible_when: '!(live.program_library.available ?? false) || (len(live.program_library.entries) ?? 0) == 0 || (live.program_library.truncated ?? false)'
+      text: Program library unavailable
+      bindings:
+        text: '!(live.program_library.available ?? false) ? "Program library unavailable" : (live.program_library.truncated ?? false) ? "Showing a limited list of programs" : "No programs imported"'
+      layout: {height: 24, shrink: 0}
+      style: {foreground: muted, text_role: caption}
+    - id: local_programs_viewport
+      kind: container
+      layout: {direction: column, height: 0, grow: 1, min_height: 0, overflow: scroll}
+      children:
+        - id: local_programs_entries
+          kind: list
+          a11y: {label: Programs on this Pi}
+          layout: {height: 0, shrink: 0}
+          window_size: 64
+          bindings:
+            items: live.program_library.entries
+            height: '(len(live.program_library.entries) ?? 0) * 24'
+    - id: local_programs_selected_size
+      kind: text
+      visible_when: '(live.program_library.available ?? false) && (screen.draft_local_programs_entries ?? "") != ""'
+      text: Selected program unavailable
+      bindings:
+        text: 'concat("File size: ", fmt(at(live.program_library.bytes_by_name, screen.draft_local_programs_entries)), " bytes")'
+      layout: {height: 24, shrink: 0}
+      style: {foreground: muted, text_role: caption}
+    - id: local_programs_review_status
+      kind: text
+      visible_when: '(live.program_review.filename ?? "") != "" && live.program_review.filename == screen.draft_local_programs_entries'
+      text: Reviewing program
+      bindings:
+        text: 'live.program_review.type == "pending" ? "Reviewing program…" : live.program_review.type == "error" ? (live.program_review.message ?? "Review unavailable") : (live.program_review.first_unsupported_line ?? 0) > 0 ? concat("Bounds unavailable from line ", fmt(live.program_review.first_unsupported_line, 0)) : (live.program_review.programmed_endpoint_bounds_mm ?? null) == null ? "No linear endpoints found" : "Programmed endpoints in mm"'
+      layout: {height: 24, shrink: 0}
+      style: {foreground: muted, text_role: caption}
+    - id: local_programs_review_bounds
+      kind: text
+      visible_when: 'live.program_review.filename == screen.draft_local_programs_entries && live.program_review.programmed_endpoint_bounds_mm != null'
+      text: Programmed endpoints
+      bindings:
+        text: 'concat(live.program_review.programmed_endpoint_bounds_mm.X != null ? concat("X ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.X, 0)), " to ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.X, 1)), "  ") : "", live.program_review.programmed_endpoint_bounds_mm.Y != null ? concat("Y ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.Y, 0)), " to ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.Y, 1)), "  ") : "", live.program_review.programmed_endpoint_bounds_mm.Z != null ? concat("Z ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.Z, 0)), " to ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.Z, 1))) : "")'
+      layout: {height: 24, shrink: 0}
+      style: {foreground: foreground, text_role: caption}
+    - id: local_programs_transfer_status
+      kind: text
+      visible_when: '(live.program_transfer.message ?? "") != ""'
+      bindings: {text: 'live.program_transfer.message ?? ""'}
+      layout: {height: auto, shrink: 0}
+      wrap: word
+      style: {foreground: foreground, text_role: caption}
+    - id: local_programs_transfer
+      kind: button
+      text: Send reviewed program to controller
+      visible_when: 'live.controller_identity.device_binding == "installation_marker" && live.program_review.type == "result" && live.program_review.filename == screen.draft_local_programs_entries && (live.program_review.program_bytes ?? 0) > 0 && live.program_review.program_bytes <= 8388608'
+      enabled_when: '(live.program_transfer.type ?? "") != "pending" && (live.program_transfer.type ?? "") != "verified" && (live.program_transfer.type ?? "") != "selected" && (live.program_transfer.type ?? "") != "uncertain"'
+      layout: {height: 40, shrink: 0}
+      style: {background: raised, foreground: foreground, radius: 8}
+      events: {activate: [{kind: set_setting, key: program_library.transfer, value_expr: screen.draft_local_programs_entries}]}
+    - id: local_programs_select
+      kind: button
+      text: Select on controller
+      visible_when: 'live.program_transfer.type == "verified" && live.program_review.filename == screen.draft_local_programs_entries'
+      layout: {height: 40, shrink: 0}
+      style: {background: raised, foreground: foreground, radius: 8}
+      events: {activate: [{kind: set_setting, key: program_library.select, value_expr: screen.draft_local_programs_entries}]}
+    - id: local_programs_controls
+      kind: container
+      layout: {direction: row, gap: 6, shrink: 0}
+      children:
+        - id: local_programs_refresh
+          kind: button
+          text: Refresh
+          layout: {height: 40, grow: 1}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: program_library.refresh, value: true}]}
+        - id: local_programs_review
+          kind: button
+          text: Review
+          enabled_when: '(at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? 0) > 0 && (live.program_review.type ?? "") != "pending"'
+          layout: {height: 40, grow: 1}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: program_library.review, value_expr: screen.draft_local_programs_entries}]}
+        - id: local_programs_media
+          kind: button
+          text: Mounted media
+          layout: {height: 40, grow: 1}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events:
+            activate:
+              - {kind: set_setting, key: program_library.scan_media, value: true}
+              - {kind: navigate, target: shared/device-v1/responsive/mounted-programs.yaml}
+        - id: local_programs_back
+          kind: button
+          text: Back
+          layout: {height: 40, grow: 1}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: back}]}

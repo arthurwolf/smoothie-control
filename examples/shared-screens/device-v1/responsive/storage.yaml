@@ -1,0 +1,84 @@
+schema_version: "0.1"
+id: "shared-storage"
+title: "Screen storage"
+root:
+  kind: "container"
+  id: "shared_root"
+  layout:
+    direction: "column"
+    width:
+      percent: 100
+    height:
+      percent: 100
+    padding: 6
+    gap: 6
+  style:
+    background: "background"
+  children:
+    -
+      kind: "text"
+      id: "shared_title"
+      text: "Screen storage"
+      layout:
+        height: 28
+        shrink: 0
+      style:
+        foreground: "foreground"
+        text_role: "section"
+    -
+      kind: "container"
+      id: "shared_storage"
+      layout:
+        direction: "column"
+        grow: 1
+        overflow: "scroll"
+        gap: 8
+      children:
+        -
+          kind: "text"
+          id: "shared_storage_explain"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          text: >-
+            Screens are compiled for this display and checked against their
+            files in the background. If you copied screen files that kept their
+            old dates, recheck all screens.
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_storage_recheck"
+          text: "Recheck all screens"
+          layout:
+            height: 44
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          a11y:
+            label: "Recheck all screens"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "storage.recheck"
+                value: true
+    -
+      kind: "button"
+      id: "shared_back"
+      text: "Back"
+      layout:
+        height: 28
+        shrink: 0
+      style:
+        background: "raised"
+        foreground: "foreground"
+        text_role: "button"
+      events:
+        activate:
+          -
+            kind: "back"

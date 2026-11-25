@@ -633,7 +633,10 @@ root:
                             kind: "machine_request"
                             intent:
                               kind: "job_pause"
-                      enabled_when: "(machine.connection_state == \"connected\") && machine.job.state == \"running\""
+                      enabled_when: >-
+                        (machine.connection_state == "connected") &&
+                        at(machine.capabilities, "job.pause") == true &&
+                        machine.job.state == "running"
                       id: "n47"
                     -
                       kind: "button"
@@ -659,8 +662,9 @@ root:
                               kind: "job_resume"
                       enabled_when: >-
                         (machine.connection_state == "connected") &&
-                        (machine.job.state == "paused" || machine.job.state ==
-                        "suspended")
+                        at(machine.capabilities, "job.resume") == true &&
+                        machine.job.state == "paused" && (machine.job.path ??
+                        "") != ""
                       id: "n48"
                     -
                       kind: "button"
@@ -899,7 +903,10 @@ root:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.job.elapsed_s.value ?? \"—\"), \" s\")"
+                            text: >-
+                              machine.job.elapsed_s.validity == "known" ?
+                              concat(text(machine.job.elapsed_s.value ?? "—"), "
+                              s") : "—"
                           id: "n63"
                       layout:
                         direction: "column"
@@ -940,7 +947,10 @@ root:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.job.remaining_s.value ?? \"—\"), \" s\")"
+                            text: >-
+                              machine.job.remaining_s.validity == "known" ?
+                              concat(text(machine.job.remaining_s.value ?? "—"),
+                              " s") : "—"
                           id: "n66"
                       layout:
                         direction: "column"
@@ -1479,7 +1489,10 @@ variants:
                             kind: "machine_request"
                             intent:
                               kind: "job_pause"
-                      enabled_when: "(machine.connection_state == \"connected\") && machine.job.state == \"running\""
+                      enabled_when: >-
+                        (machine.connection_state == "connected") &&
+                        at(machine.capabilities, "job.pause") == true &&
+                        machine.job.state == "running"
                       id: "n29"
                     -
                       kind: "button"
@@ -1505,8 +1518,9 @@ variants:
                               kind: "job_resume"
                       enabled_when: >-
                         (machine.connection_state == "connected") &&
-                        (machine.job.state == "paused" || machine.job.state ==
-                        "suspended")
+                        at(machine.capabilities, "job.resume") == true &&
+                        machine.job.state == "paused" && (machine.job.path ??
+                        "") != ""
                       id: "n30"
                     -
                       kind: "button"
@@ -1745,7 +1759,10 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.job.elapsed_s.value ?? \"—\"), \" s\")"
+                            text: >-
+                              machine.job.elapsed_s.validity == "known" ?
+                              concat(text(machine.job.elapsed_s.value ?? "—"), "
+                              s") : "—"
                           id: "n45"
                       layout:
                         direction: "column"
@@ -1786,7 +1803,10 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.job.remaining_s.value ?? \"—\"), \" s\")"
+                            text: >-
+                              machine.job.remaining_s.validity == "known" ?
+                              concat(text(machine.job.remaining_s.value ?? "—"),
+                              " s") : "—"
                           id: "n48"
                       layout:
                         direction: "column"
@@ -2311,7 +2331,10 @@ variants:
                             kind: "machine_request"
                             intent:
                               kind: "job_pause"
-                      enabled_when: "(machine.connection_state == \"connected\") && machine.job.state == \"running\""
+                      enabled_when: >-
+                        (machine.connection_state == "connected") &&
+                        at(machine.capabilities, "job.pause") == true &&
+                        machine.job.state == "running"
                       id: "n28"
                     -
                       kind: "button"
@@ -2337,8 +2360,9 @@ variants:
                               kind: "job_resume"
                       enabled_when: >-
                         (machine.connection_state == "connected") &&
-                        (machine.job.state == "paused" || machine.job.state ==
-                        "suspended")
+                        at(machine.capabilities, "job.resume") == true &&
+                        machine.job.state == "paused" && (machine.job.path ??
+                        "") != ""
                       id: "n29"
                     -
                       kind: "button"
@@ -2577,7 +2601,10 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.job.elapsed_s.value ?? \"—\"), \" s\")"
+                            text: >-
+                              machine.job.elapsed_s.validity == "known" ?
+                              concat(text(machine.job.elapsed_s.value ?? "—"), "
+                              s") : "—"
                           id: "n44"
                       layout:
                         direction: "column"
@@ -2618,7 +2645,10 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.job.remaining_s.value ?? \"—\"), \" s\")"
+                            text: >-
+                              machine.job.remaining_s.validity == "known" ?
+                              concat(text(machine.job.remaining_s.value ?? "—"),
+                              " s") : "—"
                           id: "n47"
                       layout:
                         direction: "column"
@@ -3152,7 +3182,10 @@ variants:
                             kind: "machine_request"
                             intent:
                               kind: "job_pause"
-                      enabled_when: "(machine.connection_state == \"connected\") && machine.job.state == \"running\""
+                      enabled_when: >-
+                        (machine.connection_state == "connected") &&
+                        at(machine.capabilities, "job.pause") == true &&
+                        machine.job.state == "running"
                       id: "n29"
                     -
                       kind: "button"
@@ -3178,8 +3211,9 @@ variants:
                               kind: "job_resume"
                       enabled_when: >-
                         (machine.connection_state == "connected") &&
-                        (machine.job.state == "paused" || machine.job.state ==
-                        "suspended")
+                        at(machine.capabilities, "job.resume") == true &&
+                        machine.job.state == "paused" && (machine.job.path ??
+                        "") != ""
                       id: "n30"
                     -
                       kind: "button"
@@ -3418,7 +3452,10 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.job.elapsed_s.value ?? \"—\"), \" s\")"
+                            text: >-
+                              machine.job.elapsed_s.validity == "known" ?
+                              concat(text(machine.job.elapsed_s.value ?? "—"), "
+                              s") : "—"
                           id: "n45"
                       layout:
                         direction: "column"
@@ -3459,7 +3496,10 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.job.remaining_s.value ?? \"—\"), \" s\")"
+                            text: >-
+                              machine.job.remaining_s.validity == "known" ?
+                              concat(text(machine.job.remaining_s.value ?? "—"),
+                              " s") : "—"
                           id: "n48"
                       layout:
                         direction: "column"

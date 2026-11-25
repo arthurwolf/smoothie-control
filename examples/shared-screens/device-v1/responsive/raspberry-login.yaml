@@ -1,0 +1,65 @@
+schema_version: "0.1"
+id: raspberry_login
+title: Raspberry Pi Login
+root:
+  kind: container
+  id: login_root
+  visible_when: "capabilities.target_pi ?? false"
+  layout: {direction: column, gap: 10, padding: 12, grow: 1, overflow: scroll}
+  style: {background: background}
+  children:
+    - kind: text
+      id: login_title
+      text: Raspberry Pi Login
+      layout: {height: auto, shrink: 0}
+      style: {text_role: title, foreground: foreground}
+    - kind: text
+      id: login_status
+      text: "User: smoothie"
+      layout: {height: auto, shrink: 0}
+      bindings:
+        text: >-
+          (network.login.applying ?? false) ? "Updating login…" :
+          (network.login.enabled ?? false) ? "Password login enabled for smoothie" :
+          "Password login disabled for smoothie"
+    - kind: text
+      id: login_help
+      text: Enter a new password of at least 8 characters and tap Done to enable login or change the password.
+      layout: {height: auto, shrink: 0}
+    - kind: text_input
+      id: login_password
+      placeholder: New password
+      secret: true
+      charset: password
+      max_length: 63
+      enabled_when: "!(network.login.applying ?? false)"
+      layout: {height: 46, shrink: 0}
+      style: {background: raised, foreground: foreground, border_color: border, border_width: 1, radius: 8}
+      a11y: {label: New password}
+      events:
+        change:
+          - kind: set_setting
+            key: pi_login.password
+            value_expr: "screen.draft_login_password"
+    - kind: button
+      id: disable_login
+      text: Disable password login
+      enabled_when: "(network.login.enabled ?? false) && !(network.login.applying ?? false)"
+      layout: {height: 46, shrink: 0}
+      style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+      a11y: {label: Disable password login}
+      events: {activate: [{kind: set_setting, key: pi_login.disable, value: true}]}
+    - kind: text
+      id: login_error
+      text: ""
+      layout: {height: auto, shrink: 0}
+      visible_when: '(network.login.error ?? "") != ""'
+      bindings: {text: 'network.login.error ?? ""'}
+      style: {foreground: error}
+    - kind: button
+      id: login_back
+      text: Back
+      layout: {height: 42, shrink: 0}
+      style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+      a11y: {label: Back}
+      events: {activate: [{kind: back}]}
