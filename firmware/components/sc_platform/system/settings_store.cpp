@@ -122,6 +122,7 @@ const std::vector<SettingSpec>& SettingsStore::registry() {
         {"wifi.password", T::text, 0, 63, ""},
         {"network.hostname", T::text, 1, 32, "smoothie-control"},
         {"live.enabled", T::boolean, 0, 0, true},
+        {"usb.mtp_name", T::text, 0, 40, ""},  // USB product / MTP device name; read at boot, empty keeps the default
     };
     return specs;
 }

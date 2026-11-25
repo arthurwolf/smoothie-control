@@ -142,6 +142,7 @@ class Renderer final : public MeasurementPort {
         });
     }
     RenderFrame frame_;
+    std::optional<RenderFrame> screen_edit_preview_;
     std::vector<std::shared_ptr<AssetCache::Entry>> frame_assets_;
     // One entry per frame_ node. Valid for the theme fonts and font files it was made with (plan_current).
     std::vector<NodePlan> plan_;
@@ -180,13 +181,14 @@ class Renderer final : public MeasurementPort {
     // Text entry screen (entry_model.hpp): present while an editor is open. The model owns the draft; the
     // renderer only paints its layout and maps input events onto model steps.
     std::optional<entry::Model> entry_;
+    std::function<void(bool, std::string)> host_entry_result_;
     ControlScheme entry_scheme_ = ControlScheme::none;
     bool entry_touch_ = false;
     lv_timer_t *reveal_timer_ = nullptr;
     static int64_t entry_clock_ms();
     entry::View entry_view() const;
     void paint_entry(lv_layer_t *);
-    bool entry_input(const InputEvent &, const std::function<void()> &);
+    bool entry_input(const InputEvent &, const std::function<void()> &, const std::function<void()> &cancel = {});
     void arm_reveal_timer();
     void drop_reveal_timer();
     static void reveal_expired(lv_timer_t *);
@@ -259,6 +261,11 @@ class Renderer final : public MeasurementPort {
     }
     void tick();
     Status show_dialog(DialogDefinition, std::function<void(std::string, JsonValue)>);
+    Status show_screen_edit_review(DialogDefinition, std::optional<RenderFrame>,
+                                  std::function<void(std::string, JsonValue)>);
+    bool screen_edit_review_visible() const;
+    bool screen_ai_dialog_visible() const;
+    std::string_view screen_ai_dialog_id() const;
     bool dialog_input(const InputEvent &);
     // Converts native editor gestures into canonical draft/commit input; the core
     // still owns validation, focus, list selection, scrolling and activation.
@@ -275,6 +282,8 @@ class Renderer final : public MeasurementPort {
         entry_touch_ = touch_present;
     }
     void cancel_editor();
+    Status show_text_entry(entry::Config, std::function<void(bool, std::string)>);
+    void cancel_host_text_entry();
     bool recovery_input(const InputEvent &);
     void cancel_dialog();
     void recovery(const std::string &text, std::vector<std::pair<std::string, std::function<void()>>> choices = {});

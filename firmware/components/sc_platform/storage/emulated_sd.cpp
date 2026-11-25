@@ -108,8 +108,11 @@ bool open_link() {
         if (uart_driver_install(port, 8192, 8192, 0, nullptr, 0) != ESP_OK || uart_param_config(port, &config) != ESP_OK ||
             uart_set_pin(port, 17, 18, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE) != ESP_OK)
             return false;
-        uart_set_rx_full_threshold(port, 16);
     }
+    // A reply with no data is 13 wire bytes. Deliver even a short final
+    // fragment without relying on the emulated UART's idle interrupt.
+    if (uart_set_rx_full_threshold(port, 1) != ESP_OK)
+        return false;
     installed = true;
     return true;
 }
@@ -118,9 +121,11 @@ uint32_t get32(const uint8_t *p) { return p[0] | (p[1] << 8) | (p[2] << 16) | (u
 // Read-only flash overlay ("content" partition, built by tools/pack_emulated_content.py): the serial link carries only a few
 // KB/s, so bulk SD content (interface packages, shared screens, fonts) is read straight from flash. Paths found here shadow
 // the host card for stat, directory listing and read-only open; everything else (config, selection records, writes) still
-// goes to the host. Files changed through the host after the image was built are not reflected in the overlay.
+// goes to the host. Writable entries are indexed for directory listing, but their bytes and metadata always come
+// from the host so the flash copy cannot shadow a committed write after guest reset.
 struct RomEntry {
     bool is_dir = false;
+    bool writable = false;
     uint32_t offset = 0;
     uint32_t size = 0;
 };
@@ -217,6 +222,7 @@ void rom_load() {
     for (uint32_t i = 0; i < count && cursor + 12 <= index.size(); ++i) {
         RomEntry entry;
         entry.is_dir = index[cursor] != 0;
+        entry.writable = index[cursor + 1] != 0;
         const size_t length = index[cursor + 2] | (index[cursor + 3] << 8);
         entry.offset = get32(&index[cursor + 4]);
         entry.size = get32(&index[cursor + 8]);
@@ -238,7 +244,7 @@ const RomEntry *rom_find(const char *path) {
     while (key.size() > 1 && key.back() == '/')
         key.pop_back();
     const auto found = rom_files.find(key);
-    return found == rom_files.end() ? nullptr : &found->second;
+    return found == rom_files.end() || found->second.writable ? nullptr : &found->second;
 }
 void rom_fill_stat(const RomEntry &entry, struct stat *st) {
     std::memset(st, 0, sizeof(*st));
@@ -496,11 +502,16 @@ int vfs_stat(void *, const char *path, struct stat *st) {
     fill_stat(reply, st);
     return 0;
 }
-int vfs_unlink(void *, const char *path) { const int r = rpc(op_unlink, path, 0, 0, nullptr, 0, nullptr); return r < 0 ? fail(r) : 0; }
+int vfs_unlink(void *, const char *path) {
+    const int r = rpc(op_unlink, path, 0, 0, nullptr, 0, nullptr);
+    if (r < 0) return fail(r);
+    return 0;
+}
 int vfs_rename(void *, const char *from, const char *to) {
     const std::string target(to);
     const int r = rpc(op_rename, from, 0, 0, target.data(), target.size(), nullptr);
-    return r < 0 ? fail(r) : 0;
+    if (r < 0) return fail(r);
+    return 0;
 }
 int vfs_mkdir(void *, const char *path, mode_t) { const int r = rpc(op_mkdir, path, 0, 0, nullptr, 0, nullptr); return r < 0 ? fail(r) : 0; }
 int vfs_rmdir(void *, const char *path) { const int r = rpc(op_rmdir, path, 0, 0, nullptr, 0, nullptr); return r < 0 ? fail(r) : 0; }

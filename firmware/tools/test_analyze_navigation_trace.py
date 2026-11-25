@@ -67,6 +67,23 @@ class NavigationTraceTests(unittest.TestCase):
         self.assertEqual(result["navigation_request_id"], 900)
         self.assertEqual(result["lcd_complete_ms"], 0.8)
         self.assertEqual(result["first_target_frame_ms"], 0.1)
+        self.assertEqual(result["navigation_to_lcd_complete_ms"], 0.75)
+        self.assertEqual(result["activation_to_lcd_complete_ms"], 0.725)
+        self.assertIsNone(result["sampled_min_internal_free_bytes"])
+        self.assertIsNone(result["sampled_min_internal_largest_block_bytes"])
+
+    def test_heap_samples_are_bounded_by_input_and_completion(self):
+        value = trial()
+        events = value["events"]
+        events.insert(0, dict(event="nav_heap_int", at_us=900, duration_us=10, value=5))
+        events.insert(6, dict(event="nav_heap_int", at_us=1175, duration_us=200, value=90))
+        events.insert(8, dict(event="nav_heap_int", at_us=1250, duration_us=210, value=80))
+        events.append(dict(event="nav_heap_int", at_us=1900, duration_us=100, value=40))
+        for sequence, event in enumerate(events, 1):
+            event["sequence"] = sequence
+        result = analyze_trial(value)
+        self.assertEqual(result["sampled_min_internal_free_bytes"], 200)
+        self.assertEqual(result["sampled_min_internal_largest_block_bytes"], 80)
 
     def test_same_revision_asset_repaint_has_its_own_submission(self):
         value = trial()

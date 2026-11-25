@@ -29,7 +29,10 @@ JsonValue count(uint64_t value) { return JsonValue{double(value)}; }
 
 // ---- The idle hook ----
 
-void Application::run_background_work() { screen_trace_.lcd_sample(renderer_.busy(), esp_timer_get_time()); }
+void Application::run_background_work() {
+    screen_trace_.lcd_sample(renderer_.busy(), esp_timer_get_time());
+    screen_packs_turn(now_ms());  // live reload and background checker slices (screen_packs.cpp)
+}
 
 // ---- Content reads of the navigation path ----
 
@@ -50,16 +53,23 @@ void Application::note_content_dispatched(const CoreEvent &event, const Result<s
         screen_trace_.failed(failed->key);
         return;
     }
-    const auto *loaded = std::get_if<ContentLoaded>(&event.data);
-    if (!loaded)
+    // A screen or theme reply: YAML bytes (ContentLoaded) or a decoded pack (ScreenReady, ThemeReady).
+    std::optional<RequestKey> key;
+    if (const auto *loaded = std::get_if<ContentLoaded>(&event.data))
+        key = loaded->key;
+    else if (const auto *screen = std::get_if<ScreenReady>(&event.data))
+        key = screen->key;
+    else if (const auto *theme = std::get_if<ThemeReady>(&event.data))
+        key = theme->key;
+    if (!key)
         return;
     if (!result.ok) {
-        screen_trace_.failed(loaded->key);
+        screen_trace_.failed(*key);
         return;
     }
     // A load that asks for more documents is asking for themes of the screen it just decoded.
     theme_reads_.expect_all_reads(result.value);
-    screen_trace_.activated(loaded->key, read_durations_.take(loaded->key), esp_timer_get_time() - started_us,
+    screen_trace_.activated(*key, read_durations_.take(*key), esp_timer_get_time() - started_us,
                             rendered_instance(result.value));
 }
 
@@ -74,9 +84,6 @@ JsonValue Application::background_snapshot() const {
         snapshot.emplace("definition_cache_misses", count(definitions.misses));
         snapshot.emplace("definition_cache_entries", count(definitions.entries));
         snapshot.emplace("definition_cache_source_bytes", count(definitions.source_bytes));
-        snapshot.emplace("definition_cache_compiled_hits", count(definitions.compiled_hits));
-        snapshot.emplace("definition_cache_compiled_entries", count(definitions.compiled_entries));
-        snapshot.emplace("definition_cache_compiled_bytes", count(definitions.compiled_bytes));
     }
     return JsonValue{std::move(snapshot)};
 }

@@ -1,3 +1,4 @@
+#include "sc_platform/dev_watchdog.hpp"
 #include "sc_platform/bulk_memory.hpp"
 #include "sc_platform/debug.hpp"
 #include "sc_platform/base.hpp"
@@ -233,7 +234,7 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
                 " int8_min="+std::to_string(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT))+
                 " ext8_free="+std::to_string(heap_caps_get_free_size(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT))+
                 " ext8_largest="+std::to_string(heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
-            for(const char* task:{"main","sc_storage","sc_transport","sc_audio","sc_guest","sc_update","sc_net","btn_poll"})
+            for(const char* task:{"main","sc_storage","sc_compile","sc_transport","sc_audio","sc_guest","sc_update","sc_net","btn_poll"})
                 if(auto handle=xTaskGetHandle(task))result+=std::string(" hw_")+task+"="+std::to_string(uxTaskGetStackHighWaterMark(handle));
             if(session)result+=session->capture_info();
             return result;
@@ -253,7 +254,7 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
     candidate->protocol.console=[owner](const std::vector<std::string>& args)->std::string{
         const auto& op=args[1];
         if(op=="recovery-ping"&&args.size()==2){recovery_host_heartbeat();return "OK recovery_lease_renewed";}
-        if(op=="help"&&args.size()==2)return "OK hello info enable input snapshot bmp pixels trace log storage network settings maintenance reboot";
+        if(op=="help"&&args.size()==2)return "OK hello info enable input snapshot bmp pixels trace log storage network settings maintenance reboot watchdog compile checked";
         if(op=="info"&&args.size()==2){
             std::string result="OK firmware="+std::string(esp_app_get_description()->version)+
                 " uptime_us="+std::to_string(esp_timer_get_time())+" stage="+
@@ -265,7 +266,7 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
                 " int8_min="+std::to_string(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT))+
                 " ext8_free="+std::to_string(heap_caps_get_free_size(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT))+
                 " ext8_largest="+std::to_string(heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
-            for(const char* task:{"main","sc_storage","sc_transport","sc_audio","sc_guest","sc_update","sc_net","sc_usb","btn_poll"})
+            for(const char* task:{"main","sc_storage","sc_compile","sc_transport","sc_audio","sc_guest","sc_update","sc_net","sc_usb","btn_poll"})
                 if(auto handle=xTaskGetHandle(task))result+=std::string(" hw_")+task+"="+std::to_string(uxTaskGetStackHighWaterMark(handle));
             if(status_providers.boot)result+=" "+status_providers.boot();
             result+=owner->capture_info();
@@ -284,6 +285,7 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
             schedule_restart(*owner,1);
             return "OK rebooting";
         }
+        if(op=="watchdog"&&args.size()<=3)return dev_watchdog_command(args.size()==3?args[2]:"");
         if(op=="reboot"&&args.size()==3&&args[2]=="download"){
             if(!owner->maintenance)return "ERR maintenance_required";
             schedule_restart(*owner,2);return "OK entering_rom_download";
@@ -293,6 +295,7 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
         }
         return "";
     };
+    usb_device_set_dfu_handler([]{if(session)schedule_restart(*session,2);});
     const auto started=usb_device_start();
     if(!started.ok()){boot_trace_error(started.code.c_str());ESP_LOGE("sc_debug","Composite USB unavailable: %s",started.code.c_str());return;}
     candidate->output_epoch=usb_device_output_epoch();
@@ -397,7 +400,7 @@ void debug_poll(){
     if(s.reboot&&uint64_t(esp_timer_get_time())>=s.reboot_at&&s.sent>=s.response.size()&&usb_device_output_drained()){
         const auto prepared=usb_device_prepare_restart();
         if(!prepared.ok()){s.reboot=0;return;}
-        if(s.reboot==2)REG_WRITE(RTC_CNTL_OPTION1_REG,RTC_CNTL_FORCE_DOWNLOAD_BOOT);
+        if(s.reboot==2){dev_watchdog_keep_download_request();REG_WRITE(RTC_CNTL_OPTION1_REG,RTC_CNTL_FORCE_DOWNLOAD_BOOT);}
         esp_restart();
     }
 #endif

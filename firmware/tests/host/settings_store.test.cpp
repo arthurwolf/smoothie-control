@@ -72,6 +72,7 @@ void round_trip_keeps_values_and_awkward_text(){
     const auto wifi = store.wifi_preferences();CHECK(!wifi.enabled&&wifi.ssid==ssid&&wifi.password==password);
     CHECK(store.set("network.hostname",JsonValue("panel-7"),changed).ok());CHECK(store.set("live.enabled",JsonValue(false),changed).ok());
     CHECK(store.set("display.reduced_motion",JsonValue(true),changed).ok());
+    CHECK(store.set("usb.mtp_name",JsonValue("Bench: \"panel\" #2"),changed).ok());
     const auto text=store.serialize();
     SettingsStore loaded;CHECK(loaded.load(text)==0);
     for(const auto& spec:SettingsStore::registry()){CHECK(loaded.get(spec.key)==store.get(spec.key));CHECK(loaded.is_explicit(spec.key));}
@@ -148,7 +149,8 @@ void snapshot_is_the_nested_state_root(){
     CHECK(member(member(root,"sound"),"enabled")==JsonValue(false));CHECK(member(member(root,"wifi"),"enabled")==JsonValue(true));
     CHECK(member(member(root,"wifi"),"ssid")==JsonValue("Net"));CHECK(member(member(root,"wifi"),"password")==JsonValue("pw"));
     CHECK(member(member(root,"network"),"hostname")==JsonValue("smoothie-control"));CHECK(member(member(root,"live"),"enabled")==JsonValue(true));
-    CHECK(std::get<JsonValue::Object>(root.data).size()==6); // display sound wifi network live available
+    CHECK(member(member(root,"usb"),"mtp_name")==JsonValue(""));
+    CHECK(std::get<JsonValue::Object>(root.data).size()==7); // display sound wifi network live usb available
     CHECK(!std::get<bool>(member(store.snapshot(false),"available").data));
 }
 void debug_dump_redacts_the_password(){

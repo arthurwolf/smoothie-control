@@ -17,6 +17,11 @@ measure-full  the same with the unfiltered trace (`trace 1`): current firmware d
 measure-freeze  the same, but each measured navigation waits for the title band to change, freezes the trace
          ring (`trace 0`) and reads it back: for firmware that writes records faster than the link reads them.
 measure-freeze-full  measure-freeze with the unfiltered trace, to keep the current firmware's heap samples.
+packs    the measure route twice (first visits compile behind the "compiling" placeholder, then every screen
+         opens from its pack), with `storage status` and `info` (stack high-water marks) before and after each pass;
+         `packs-freeze` reads each navigation back with the frozen trace instead of streaming it.
+parametric-freeze-full  Home -> Prepare -> Move -> X -> Back -> Z, with frozen trace windows and
+         screenshots of both versions of the shared movement screen.
 persist  Settings -> Choose interface -> the second listed interface ("interface.select" from the shared
          chooser screen; the firmware saves the choice and restarts), then a QEMU monitor `system_reset`,
          checking after each boot which entry screen is shown.
@@ -60,8 +65,10 @@ class Scenario:
         self.trace_mode = "trace 1" if any(step.endswith("-full") for step in steps) else "trace navigation"
         # `measure-freeze`: the pre-plan firmware writes ~48 records/s while the emulated link answers ~16 requests/s,
         # so instead of streaming, each measured navigation freezes the ring once the screen changed and reads it back.
-        self.freeze = any(step.startswith("measure-freeze") for step in steps)
+        self.freeze = any("-freeze" in step for step in steps)
         self.trace_file = (ctx.out / "scenario-trace.jsonl").open("a")
+        # Seconds a navigation may stay on another screen after its first frame (a compile behind the placeholder).
+        self.settle_seconds = 60
         self.result = {"steps": steps, "measurements": [], "navigation": [], "persist": {}, "errors": [], "lost_records": []}
 
     # ---- plumbing ----
@@ -186,8 +193,14 @@ class Scenario:
         return "unreported" if response.split() and response.split()[0] == "boot_mode=full" or "trial_health=" in response else None
 
     def tap(self, x, y):
-        for command in ("enable 1", f"input down {x} {y}", f"input up-pointer {x} {y}", "enable 0"):
-            self.request(command)
+        self.request("enable 1")
+        try:
+            self.request(f"input down {x} {y}")
+            time.sleep(0.1)
+            self.request(f"input up-pointer {x} {y}")
+            time.sleep(0.05)
+        finally:
+            self.request("enable 0")
 
     def press(self, name):
         self.client.press_button(name)
@@ -345,14 +358,25 @@ class Scenario:
                 settle_until = time.monotonic() + 3  # keep collecting heap samples just after the frame
             if settle_until is not None and time.monotonic() >= settle_until:
                 reached = self.screen()
-                if reached in (expected_screen, "unreported") or time.monotonic() >= settle_until + 60:
+                if reached in (expected_screen, "unreported") or time.monotonic() >= settle_until + self.settle_seconds:
                     break
             if present is None:
                 time.sleep(0.2)
         if reached is None:
             reached = self.screen()
+        placeholder_seconds = None
+        if reached == "system_compiling":
+            # First visit on a pack-less card (plan Task 4.8): the "compiling" placeholder is presented (and measured
+            # above), then the screen reloads once its pack is written. Wait for that reload within settle_seconds.
+            compiling_since = time.monotonic()
+            while reached == "system_compiling" and time.monotonic() < compiling_since + max(self.settle_seconds, 60):
+                time.sleep(1)
+                reached = self.screen()
+            placeholder_seconds = round(time.monotonic() - compiling_since, 2)
         entry = {"label": label, "expected_screen": expected_screen, "reached_screen": reached,
                  "host_seconds": round(time.monotonic() - host_start, 2)}
+        if placeholder_seconds is not None:
+            entry["compiling_placeholder_seconds"] = placeholder_seconds
         if freezes is not None:
             entry["method"] = f"freeze-and-read-back ({freezes} freeze(s))"
         if measure:
@@ -419,6 +443,64 @@ class Scenario:
         self.capture("home-after-measure")
         self.navigate("settings second visit", lambda: self.tap(250, 270), "settings")
         self.navigate("home (from settings)", lambda: self.tap(225, 310), "home")
+
+    def packs(self):
+        """Compiled screen packs (plan Tasks 4.6-4.8): the measure route twice, so every screen opens first through its
+        compile (the "compiling" placeholder, then a reload) and then from its pack; `storage status` counters and the
+        `info` stack high-water marks (hw_main, hw_sc_storage, hw_sc_compile: bytes never used) around each pass."""
+        snapshots = self.result.setdefault("packs", [])
+
+        def snapshot(label):
+            entry = {"label": label}
+            for name, command in (("storage", "storage status"), ("info", "info")):
+                try:
+                    entry[name] = self.request(command)
+                except (OSError, RuntimeError, ValueError, TimeoutError) as error:
+                    entry[name] = f"failed: {type(error).__name__}: {error}"
+            snapshots.append(entry)
+            self.event("packs_snapshot", **entry)
+            self.save()
+
+        def wait_compiles_idle(label, limit_seconds=1800):
+            # The checker compiles every screen of a pack-less card in the background over the shared serial link;
+            # measuring during that queue times the link, not the loader.
+            until = time.monotonic() + limit_seconds
+            while time.monotonic() < until:
+                try:
+                    fields = dict(f.split("=", 1) for f in self.request("storage status").split() if "=" in f)
+                except (OSError, RuntimeError, ValueError, TimeoutError):
+                    fields = {}
+                if fields.get("compile_queued") == "0":
+                    self.event("packs_compiles_idle", label=label)
+                    return
+                time.sleep(20)
+            self.event("packs_compiles_idle", label=label, status="timeout")
+
+        def measured(label):
+            try:
+                self.measure()
+            except Exception:
+                snapshot(f"failed during {label}")
+                raise
+
+        snapshot("before")
+        self.settle_seconds = 600  # first visits compile on the emulated device and write packs over the serial link
+        measured("first pass")
+        self.settle_seconds = 60
+        snapshot("after first pass (compiles)")
+        wait_compiles_idle("before second pass")
+        snapshot("compile queue drained")
+        measured("second pass")
+        snapshot("after second pass (packs)")
+
+    def parametric(self):
+        self.navigate("open Prepare", lambda: self.tap(235, 208), "prepare", timeout=120)
+        self.navigate("open movement menu", lambda: self.tap(180, 202), "move", timeout=120)
+        self.navigate("open X movement", lambda: self.tap(180, 120), "demo-move-axis", timeout=120)
+        self.capture("movement-x")
+        self.navigate("return to movement menu", lambda: self.tap(135, 310), "move", timeout=120)
+        self.navigate("open Z movement", lambda: self.tap(180, 220), "demo-move-axis", timeout=120)
+        self.capture("movement-z")
 
     def traffic_tail(self, count=16):
         """The SD/debug multiplexer's last debug-link transfers (both directions), for diagnosing a silent link."""
@@ -543,6 +625,7 @@ class Scenario:
 def run(ctx, argument):
     steps = [step for step in (argument or "measure").split(",") if step]
     for step in steps:
-        if step not in ("measure", "measure-full", "measure-freeze", "measure-freeze-full", "persist"):
+        if step not in ("measure", "measure-full", "measure-freeze", "measure-freeze-full", "persist", "parametric-freeze-full",
+                        "packs", "packs-freeze"):
             raise ValueError(f"unknown scenario step {step}")
     return Scenario(ctx, steps).run()

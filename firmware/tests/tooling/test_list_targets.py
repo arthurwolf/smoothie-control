@@ -25,6 +25,20 @@ class ListTargets(unittest.TestCase):
                 '#elif CONFIG_SC_BOARD_B\n    p.id = "b";\n    p.width = 320; p.height = 240; p.round_panel = false;\n#endif\n    return p;\n}\n')
         self.assertEqual(list_targets.targets(text), {'round-360': ['a'], 'rect-320x240': ['b']})
 
+    def test_nested_option_is_a_variant_not_the_base(self):
+        # The emulator's short-rectangle option must not change the default emulated board's target.
+        text = ('BoardProfile selected_profile() {\n    BoardProfile p;\n#if CONFIG_SC_BOARD_A\n    p.id = "a";\n'
+                '#elif CONFIG_SC_BOARD_EMU\n    p.id = "emu-360";\n#if CONFIG_SHORT\n    p.id = "emu-short";\n'
+                '    p.width = 640;\n    p.height = 172;\n    p.round_panel = false;\n#endif\n    p.complete = true;\n'
+                '#endif\n    return p;\n}\n')
+        self.assertEqual(list_targets.targets(text), {'round-360': ['a', 'emu-360']})
+        self.assertEqual(list_targets.target_for_config(text, 'EMU'), 'round-360')
+        self.assertEqual(list_targets.target_for_config(text, 'EMU', ['CONFIG_SHORT']), 'rect-640x172')
+        self.assertEqual(list_targets.target_for_config(text, 'A', ['CONFIG_SHORT']), 'round-360')
+        real = list_targets.PROFILES.read_text()
+        self.assertEqual(list_targets.target_for_config(real, 'EMULATED'), 'round-360')
+        self.assertIn('qemu-virtual-360', list_targets.targets(real)['round-360'])
+
 
 if __name__ == '__main__':
     unittest.main()

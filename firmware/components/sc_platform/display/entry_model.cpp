@@ -4,7 +4,7 @@
 #include <cstdlib>
 namespace smoothie_control::platform::entry {
 namespace {
-constexpr size_t byte_limit = 4096;
+constexpr size_t byte_limit(Charset charset) { return charset == Charset::multiline ? 32768 : 4096; }
 const char *const bullet = "\xE2\x80\xA2";
 // Decodes one scalar at i; false for malformed UTF-8, surrogates and overlong forms.
 bool decode(const std::string &text, size_t &i, uint32_t &value) {
@@ -25,6 +25,7 @@ bool decode(const std::string &text, size_t &i, uint32_t &value) {
     return !(value < minimum || value > 0x10ffff || (value >= 0xd800 && value <= 0xdfff));
 }
 bool accepts(Charset charset, uint32_t v) {
+    if (charset == Charset::multiline && (v == '\n' || v == '\t')) return true;
     if (charset == Charset::number) return (v >= '0' && v <= '9') || v == '.' || v == '-' || v == '+' || v == 'e' || v == 'E';
     if (charset == Charset::hostname) return (v >= '0' && v <= '9') || (v >= 'a' && v <= 'z') || (v >= 'A' && v <= 'Z') || v == '-';
     return v >= 0x20 && v != 0x7f;
@@ -57,7 +58,7 @@ Charset charset_from(const std::string &name, bool numeric_input) {
     return Charset::text;
 }
 bool valid_text(const std::string &text, size_t max_scalars, Charset charset) {
-    if (text.size() > byte_limit) return false;
+    if (text.size() > byte_limit(charset)) return false;
     size_t count = 0;
     for (size_t i = 0; i < text.size();) {
         uint32_t value = 0;
@@ -78,8 +79,9 @@ void erase_last_scalar(std::string &text) {
 }
 
 Model::Model(Config config) : cfg_(std::move(config)), mode_(cfg_.mode) {
-    cfg_.max_length = std::min<size_t>(cfg_.max_length, byte_limit);
+    cfg_.max_length = std::min(cfg_.max_length, byte_limit(cfg_.charset));
     if (valid_text(cfg_.initial, cfg_.max_length, cfg_.charset)) draft_ = cfg_.initial;
+    draft_cursor_ = draft_.size();
 }
 void Model::set_mode(Mode mode) {
     mode_ = mode;
@@ -123,6 +125,13 @@ std::vector<std::vector<Model::Key>> Model::grid_rows() const {
         rows.push_back(characters("[\\]^_`{|}~", false));
         rows.push_back({cancel, {"abc", "", Kind::page, 12}, {"Space", " ", Kind::space, 32}, {"Del", "", Kind::backspace, 14}, {"Done", "", Kind::done, 18}});
     }
+    if (cfg_.charset == Charset::multiline) {
+        auto& commands = rows.back();
+        commands.front().weight = 15;
+        commands.back().weight = 21;
+        commands.insert(commands.end() - 2, {"Enter", "\n", Kind::space, 22});
+        commands.insert(commands.end() - 2, {{"<", "", Kind::cursor_left, 9}, {">", "", Kind::cursor_right, 9}});
+    }
     return rows;
 }
 std::vector<Model::Entry> Model::scan_entries() const {
@@ -155,19 +164,40 @@ std::vector<Model::Entry> Model::scan_entries() const {
     group("0-4", "01234"); group("5-9", "56789");
     group(".,-_", ".,-_@/:;"); group("!?'\"", "!?'\"#$%&"); group("()[]", "()[]{}<>"); group("*+=^", "*+=^~|\\`");
     leaf("Space", " ", Kind::space);
+    if (cfg_.charset == Charset::multiline) {
+        leaf("New line", "\n", Kind::space);
+        leaf("Cursor left", "", Kind::cursor_left);
+        leaf("Cursor right", "", Kind::cursor_right);
+    }
     tail_leaves();
     return entries;
 }
 
 void Model::append(const std::string &text, int64_t now_ms) {
     if (!valid_text(draft_ + text, cfg_.max_length, cfg_.charset)) return;
-    draft_ += text;
+    draft_.insert(draft_cursor_, text);
+    draft_cursor_ += text.size();
     if (cfg_.secret) reveal_until_ = now_ms + reveal_ms;
+}
+void Model::move_draft_cursor(Kind direction) {
+    if (direction == Kind::cursor_left && draft_cursor_ > 0) {
+        do { --draft_cursor_; }
+        while (draft_cursor_ && (static_cast<unsigned char>(draft_[draft_cursor_]) & 0xc0) == 0x80);
+    } else if (direction == Kind::cursor_right && draft_cursor_ < draft_.size()) {
+        do { ++draft_cursor_; }
+        while (draft_cursor_ < draft_.size() && (static_cast<unsigned char>(draft_[draft_cursor_]) & 0xc0) == 0x80);
+    }
+}
+void Model::backspace() {
+    const auto previous = draft_cursor_;
+    move_draft_cursor(Kind::cursor_left);
+    draft_.erase(draft_cursor_, previous - draft_cursor_);
 }
 void Model::activate_leaf(Kind kind, const std::string &text, int64_t now_ms) {
     if (kind == Kind::done) outcome_ = Outcome::committed;
     else if (kind == Kind::cancel) outcome_ = Outcome::cancelled;
-    else if (kind == Kind::backspace) erase_last_scalar(draft_);
+    else if (kind == Kind::backspace) backspace();
+    else if (kind == Kind::cursor_left || kind == Kind::cursor_right) move_draft_cursor(kind);
     else {
         append(text, now_ms);
         group_ = item_ = 0;
@@ -222,9 +252,12 @@ void Model::apply(const Step &step) {
     switch (step.op) {
     case Op::text: append(step.text, now); return;
     case Op::replace:
-        if (valid_text(step.text, cfg_.max_length, cfg_.charset)) draft_ = step.text;
+        if (valid_text(step.text, cfg_.max_length, cfg_.charset)) {
+            draft_ = step.text;
+            draft_cursor_ = draft_.size();
+        }
         return;
-    case Op::backspace: erase_last_scalar(draft_); return;
+    case Op::backspace: backspace(); return;
     case Op::done: outcome_ = Outcome::committed; return;
     case Op::back: outcome_ = Outcome::cancelled; return;
     default: break;
@@ -360,6 +393,13 @@ View Model::layout(int width, int height, bool round, int64_t now_ms, const std:
         title_top = 4; title_bottom = 22; draft_top = 26; draft_bottom = draft_top + (H >= 200 ? 32 : 26);
         counter_top = draft_bottom + 1; counter_bottom = counter_top + 12; area_top = counter_bottom + 3; area_bottom = H - 4;
     }
+    if (cfg_.charset == Charset::multiline) {
+        const int extra = std::max(0, 42 - (draft_bottom - draft_top));
+        draft_bottom += extra;
+        counter_top += extra;
+        counter_bottom += extra;
+        area_top += extra;
+    }
     View view;
     view.mode = mode_;
     view.level = level_;
@@ -367,7 +407,28 @@ View Model::layout(int width, int height, bool round, int64_t now_ms, const std:
     view.draft_box = box_of(draft_top, draft_bottom);
     view.counter_box = box_of(counter_top, counter_bottom);
     view.title = head(cfg_.title.empty() ? "Edit value" : cfg_.title, std::max(4, (view.title_box.w - 8) / 8));
-    view.draft = tail(visible_draft(now_ms) + preedit, std::max(4, (view.draft_box.w - 16) / 10)) + "|";
+    const auto columns = std::max(4, (view.draft_box.w - 16) / 10);
+    if (cfg_.charset == Charset::multiline && !cfg_.secret) {
+        const auto before = draft_.substr(0, draft_cursor_) + preedit;
+        const auto after = draft_.substr(draft_cursor_);
+        const auto previous = before.rfind('\n');
+        const auto next = after.find('\n');
+        const auto prefix = before.substr(previous == std::string::npos ? 0 : previous + 1);
+        const auto suffix = after.substr(0, next);
+        const size_t suffix_columns = std::min(scalar_count(suffix), size_t(columns / 2));
+        const auto visible_prefix = tail(prefix, columns - suffix_columns);
+        view.draft = visible_prefix + "|" + head(suffix, columns - scalar_count(visible_prefix));
+        if (previous != std::string::npos) {
+            const auto earlier = previous ? before.rfind('\n', previous - 1) : std::string::npos;
+            const auto start = earlier == std::string::npos ? 0 : earlier + 1;
+            view.draft = tail(before.substr(start, previous - start), columns) + "\n" + view.draft;
+        } else if (next != std::string::npos) {
+            const auto later = after.find('\n', next + 1);
+            view.draft += "\n" + head(after.substr(next + 1, later == std::string::npos ? later : later - next - 1), columns);
+        }
+    } else {
+        view.draft = tail(visible_draft(now_ms) + preedit, columns) + "|";
+    }
     const size_t used = scalar_count(draft_);
     if (cfg_.max_length - std::min(cfg_.max_length, used) <= 16) view.counter = std::to_string(used) + "/" + std::to_string(cfg_.max_length);
     // Places weighted cells in one row band; integer arithmetic keeps the TypeScript twin identical.

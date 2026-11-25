@@ -61,6 +61,7 @@ void Renderer::arm_reveal_timer(){
 // panel drawn before this call is never visible. Every rectangle comes from entry::Model::layout.
 void Renderer::paint_entry(lv_layer_t* layer){
     const auto view=entry_view();const auto ink=chrome();
+    const bool multiline=entry_->config().charset==entry::Charset::multiline;
     const int width=frame_.viewport.width>0?int(frame_.viewport.width):360,height=frame_.viewport.height>0?int(frame_.viewport.height):360;
     auto bounds_of=[](const entry::Box& b){return lv_area_t{int32_t(b.x),int32_t(b.y),int32_t(b.x+b.w-1),int32_t(b.y+b.h-1)};};
     auto fill=[&](const entry::Box& b,const palette::Rgba& color,const palette::Rgba* border,int radius){
@@ -69,10 +70,11 @@ void Renderer::paint_entry(lv_layer_t* layer){
         if(border){box.border_width=1;box.border_color=lv_color_hex(border->packed());}else box.border_width=0;
         lv_draw_rect(layer,&box,&area);
     };
-    auto write=[&](const entry::Box& b,const std::string& text,const palette::Rgba& color,lv_text_align_t align){
+    auto write=[&](const entry::Box& b,const std::string& text,const palette::Rgba& color,lv_text_align_t align,
+                   int size=14,bool top_aligned=false){
         if(text.empty()||b.w<=0)return;
-        const lv_font_t* face=sd_fonts::face(14);
-        auto area=bounds_of(b);const int32_t pad=(b.h-face->line_height)/2;if(pad>0){area.y1+=pad;}
+        const lv_font_t* face=sd_fonts::face(size);
+        auto area=bounds_of(b);const int32_t pad=top_aligned?3:(b.h-face->line_height)/2;if(pad>0){area.y1+=pad;}
         lv_draw_label_dsc_t label;lv_draw_label_dsc_init(&label);label.text=text.c_str();label.text_local=1;label.font=face;
         label.color=lv_color_hex(color.packed());label.align=align;lv_draw_label(layer,&label,&area);
     };
@@ -80,16 +82,16 @@ void Renderer::paint_entry(lv_layer_t* layer){
     write(view.title_box,view.title,ink.text,LV_TEXT_ALIGN_CENTER);
     fill(view.draft_box,ink.key,&ink.panel_border,4);
     auto inner=view.draft_box;inner.x+=6;inner.w=std::max(1,inner.w-12);
-    write(inner,view.draft,ink.key_text,LV_TEXT_ALIGN_LEFT);
+    write(inner,view.draft,ink.key_text,LV_TEXT_ALIGN_LEFT,14,multiline);
     write(view.counter_box,view.counter,ink.text,LV_TEXT_ALIGN_CENTER);
     write(view.hint_box,view.hint,ink.text,LV_TEXT_ALIGN_CENTER);
     for(const auto& cell:view.cells){
         fill(cell.box,cell.selected?ink.selected_fill:ink.key,cell.selected?&ink.selected_border:nullptr,3);
-        write(cell.box,cell.label,cell.selected?ink.selected_text:ink.key_text,LV_TEXT_ALIGN_CENTER);
+        write(cell.box,cell.label,cell.selected?ink.selected_text:ink.key_text,LV_TEXT_ALIGN_CENTER,multiline?12:14);
     }
 }
 bool Renderer::paint_editor(lv_layer_t* layer){
-    if(!editor_||!entry_)return false;
+    if(!entry_)return false;
     paint_entry(layer);
     return true;
 }
@@ -159,12 +161,12 @@ bool Renderer::keyboard_input(const InputEvent& incoming,std::string& draft,size
 }
 // Maps host input onto entry-model steps. Commit and cancel leave through `accept` / cancel_editor(); nothing is
 // staged for the core until Done (single commit semantics, as the legacy keyboard).
-bool Renderer::entry_input(const InputEvent& e,const std::function<void()>& accept){
+bool Renderer::entry_input(const InputEvent& e,const std::function<void()>& accept,const std::function<void()>& cancel){
     auto& model=*entry_;const auto& config=model.config();const int64_t now=entry_clock_ms();
     auto step=[&](entry::Op op,const std::string& text={},size_t index=0){entry::Step s;s.op=op;s.text=text;s.index=index;s.now_ms=now;model.apply(s);};
     auto finish=[&]{
         if(model.outcome()==entry::Outcome::committed){drop_reveal_timer();accept();return true;}
-        if(model.outcome()==entry::Outcome::cancelled){cancel_editor();return true;}
+        if(model.outcome()==entry::Outcome::cancelled){if(cancel)cancel();else cancel_editor();return true;}
         if(model.reveal_active(now))arm_reveal_timer();else drop_reveal_timer();
         invalidate();return true;
     };
@@ -214,7 +216,11 @@ bool Renderer::entry_input(const InputEvent& e,const std::function<void()>& acce
         else if(e.key=="ArrowLeft")op=entry::Op::left;
         else if(e.key=="ArrowRight")op=entry::Op::right;
         else if(e.key=="Backspace")op=entry::Op::backspace;
-        else if(e.key=="Enter")op=entry::Op::done;
+        else if(e.key=="Enter"){
+            const bool explicit_commit = std::find(e.modifiers.begin(), e.modifiers.end(), "control") != e.modifiers.end();
+            if(config.charset==entry::Charset::multiline&&!explicit_commit){op=entry::Op::text;text="\n";}
+            else op=entry::Op::done;
+        }
     }else if(e.kind==Kind::pointer_down){if(grid)pressed_key_=hit();}
     else if(e.kind==Kind::pointer_cancel)pressed_key_.reset();
     else if(e.kind==Kind::pointer_up){
@@ -225,9 +231,33 @@ bool Renderer::entry_input(const InputEvent& e,const std::function<void()>& acce
     if(op)step(*op,text,index);
     return finish();
 }
-void Renderer::cancel_editor(){drop_reveal_timer();entry_.reset();composing_=false;composition_text_.clear();editor_.reset();editor_result_={};keyboard_visible_=false;pressed_node_.reset();pressed_key_.reset();invalidate();}
+void Renderer::cancel_editor(){drop_reveal_timer();entry_.reset();composing_=false;composition_text_.clear();editor_.reset();editor_result_={};host_entry_result_={};keyboard_visible_=false;pressed_node_.reset();pressed_key_.reset();invalidate();}
+
+Status Renderer::show_text_entry(entry::Config config, std::function<void(bool, std::string)> done) {
+    if (recovery_visible_ || dialog_ || entry_ || !done)
+        return Status::failure("editor_busy", "Another panel interaction is active");
+    entry_.emplace(std::move(config));
+    host_entry_result_ = std::move(done);
+    invalidate();
+    return {};
+}
+
+void Renderer::cancel_host_text_entry() {
+    if (host_entry_result_) cancel_editor();
+}
+
 bool Renderer::content_input(const InputEvent& e,std::function<void(InputEvent)> output){
     if(recovery_visible_)return recovery_input(e);
+    if(host_entry_result_){
+        const auto finish=[this](bool accepted){
+            auto text=entry_->draft();
+            auto done=std::move(host_entry_result_);
+            cancel_editor();
+            done(accepted,std::move(text));
+        };
+        if(e.kind==InputEvent::Kind::back||(e.kind==InputEvent::Kind::key&&e.pressed&&e.key=="Escape")){finish(false);return true;}
+        return entry_input(e,[&]{finish(true);},[&]{finish(false);});
+    }
     if(editor_){
         if(e.kind==InputEvent::Kind::back||(e.kind==InputEvent::Kind::key&&e.pressed&&e.key=="Escape")){cancel_editor();return true;}
         return entry_input(e,[this]{

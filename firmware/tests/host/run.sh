@@ -17,6 +17,41 @@ if [[ "${1:-all}" == all || "${1:-all}" == content-files ]]; then
     ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/content-files
     if [[ "${1:-all}" == content-files ]]; then exit; fi
 fi
+if [[ "${1:-all}" == all || "${1:-all}" == checked-set ]]; then
+    # CheckedSet: verified-source keys per root (plan Task 4.1).
+    mkdir -p host-output
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/checked_set.test.cpp firmware/components/sc_platform/storage/content_files.cpp -lcrypto -o host-output/checked-set
+    ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/checked-set
+    if [[ "${1:-all}" == checked-set ]]; then exit; fi
+fi
+if [[ "${1:-all}" == all || "${1:-all}" == compile-service ]]; then
+    # CompileService + NativeCompilerBackend (plan Task 4.2).
+    mkdir -p host-output
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/compile_service.test.cpp firmware/components/sc_platform/storage/compile_service.cpp firmware/components/sc_platform/storage/native_compiler_backend.cpp firmware/components/sc_platform/storage/content_files.cpp native/core/src/*.cpp -lcrypto -o host-output/compile-service
+    ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/compile-service
+    if [[ "${1:-all}" == compile-service ]]; then exit; fi
+fi
+if [[ "${1:-all}" == all || "${1:-all}" == pack-loader ]]; then
+    # PackLoader: the open-a-screen ladder (plan Task 4.3).
+    mkdir -p host-output
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/pack_loader.test.cpp firmware/components/sc_platform/storage/pack_loader.cpp firmware/components/sc_platform/storage/pack_read_ahead.cpp firmware/components/sc_platform/storage/compile_service.cpp firmware/components/sc_platform/storage/native_compiler_backend.cpp firmware/components/sc_platform/storage/content_files.cpp native/core/src/*.cpp -lcrypto -o host-output/pack-loader
+    ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/pack-loader
+    if [[ "${1:-all}" == pack-loader ]]; then exit; fi
+fi
+if [[ "${1:-all}" == all || "${1:-all}" == screen-source ]]; then
+    # ScreenSource: the runtime opening screens through packs, placeholder/error screens, live reload (plan Task 4.6).
+    mkdir -p host-output
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/screen_source.test.cpp firmware/components/sc_platform/storage/screen_source.cpp firmware/components/sc_platform/storage/pack_loader.cpp firmware/components/sc_platform/storage/pack_read_ahead.cpp firmware/components/sc_platform/storage/compile_service.cpp firmware/components/sc_platform/storage/native_compiler_backend.cpp firmware/components/sc_platform/storage/content_files.cpp native/core/src/*.cpp -lcrypto -o host-output/screen-source
+    ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/screen-source
+    if [[ "${1:-all}" == screen-source ]]; then exit; fi
+fi
+if [[ "${1:-all}" == all || "${1:-all}" == background-checker ]]; then
+    # BackgroundChecker: idle quick/deep passes and sweeping (plan Task 4.5).
+    mkdir -p host-output
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/background_checker.test.cpp firmware/components/sc_platform/storage/background_checker.cpp firmware/components/sc_platform/storage/compile_service.cpp firmware/components/sc_platform/storage/native_compiler_backend.cpp firmware/components/sc_platform/storage/content_files.cpp native/core/src/*.cpp -lcrypto -o host-output/background-checker
+    ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/background-checker
+    if [[ "${1:-all}" == background-checker ]]; then exit; fi
+fi
 if [[ "${1:-all}" == all || "${1:-all}" == mtp ]]; then
     # MTP responder over ContentFiles (plan Task 7.2).
     mkdir -p host-output
@@ -41,7 +76,7 @@ if [[ "${1:-all}" == all || "${1:-all}" == sd-writes ]]; then
 fi
 if [[ "${1:-all}" == all || "${1:-all}" == volume ]]; then
     mkdir -p host-output
-    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -DSC_INTERFACE_CATALOGUE_TESTS -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/volume.test.cpp firmware/components/sc_platform/storage/volume.cpp firmware/components/sc_platform/storage/content_files.cpp firmware/components/sc_platform/storage/screen_cache_files.cpp firmware/components/sc_platform/storage/builtin_demo.cpp firmware/components/sc_platform/storage/screen_edit.cpp native/core/src/*.cpp -lcrypto -o host-output/volume
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -DSC_INTERFACE_CATALOGUE_TESTS -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/volume.test.cpp firmware/components/sc_platform/storage/volume.cpp firmware/components/sc_platform/storage/content_files.cpp firmware/components/sc_platform/storage/builtin_demo.cpp firmware/components/sc_platform/storage/screen_edit.cpp native/core/src/*.cpp -lcrypto -o host-output/volume
     ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/volume
     if [[ "${1:-all}" == volume ]]; then exit; fi
 fi
@@ -142,27 +177,6 @@ if [[ "${1:-all}" == all || "${1:-all}" == import-fingerprint ]]; then
     ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/import-fingerprint
     if [[ "${1:-all}" == import-fingerprint ]]; then exit; fi
 fi
-run_cache_pipeline() {
-    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include firmware/tests/host/screen_cache_pipeline.test.cpp firmware/components/sc_platform/storage/screen_cache_auth.cpp -lcrypto -o host-output/cache-pipeline
-    ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/cache-pipeline
-    for backend in host s3-mux; do
-        local flags=() support=()
-        if [[ "$backend" == s3-mux ]]; then
-            flags=(-DESP_PLATFORM=1 -DCONFIG_IDF_TARGET_ESP32S3=1 -Ifirmware/tests/host/optional_allocation_fakes)
-            support=(firmware/tests/host/optional_allocation_fakes/platform.cpp)
-        fi
-        /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer "${flags[@]}" -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/screen_cache_delivery.test.cpp firmware/components/sc_platform/system/allocation.cpp "${support[@]}" -o "host-output/cache-delivery-$backend"
-        ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "host-output/cache-delivery-$backend"
-        for mode in source-dispatch publication interrupt other-task; do ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "host-output/cache-delivery-$backend" "$mode"; done
-        /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -pthread -DCONFIG_HEAP_ABORT_WHEN_ALLOCATION_FAILS=1 -fsanitize=address,undefined -fno-omit-frame-pointer "${flags[@]}" -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/screen_cache_delivery.test.cpp firmware/components/sc_platform/system/allocation.cpp "${support[@]}" -o "host-output/cache-delivery-$backend-abort-config"
-        ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "host-output/cache-delivery-$backend-abort-config" abort-config
-    done
-}
-if [[ "${1:-all}" == cache-pipeline ]]; then
-    mkdir -p host-output
-    run_cache_pipeline
-    exit
-fi
 run_settings_core() {
     python3 -B -m unittest firmware.tests.tooling.test_diagnostic_configuration
     /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src -ffunction-sections -fdata-sections -Wl,--gc-sections firmware/tests/host/settings.test.cpp firmware/components/sc_platform/storage/settings.cpp firmware/components/sc_platform/system/wifi_preferences.cpp firmware/components/sc_platform/storage/gesture_preferences.cpp firmware/components/sc_platform/system/configuration.cpp native/core/src/content.cpp native/core/src/gesture_configuration.cpp -lcrypto -o host-output/settings
@@ -190,12 +204,7 @@ python3 firmware/tests/host/crowpanel_memory_budget.test.py
 # The sanitizer test programs are large and only their logs matter; the dispatcher caps what a job may return.
 trap 'rm -rf host-output' EXIT
 /usr/bin/g++ --version | head -1
-case "${1:-all}" in all|profiles|executor|interactions|transport|display|inputs|entry|settings|online|latency|interfaces|themeprobe) ;; *) exit 64 ;; esac
-if [[ "${1:-all}" == all || "${1:-all}" == settings ]]; then
-run_cache_pipeline
-/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/components/sc_platform/include firmware/tests/host/screen_cache_files.test.cpp firmware/components/sc_platform/storage/screen_cache_files.cpp -o host-output/screen-cache-files
-SC_VALIDATION_SCRATCH="$(pwd)/host-output" ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/screen-cache-files
-fi
+case "${1:-all}" in all|profiles|executor|interactions|transport|display|inputs|entry|settings|online|latency|interfaces|themeprobe|builtin-demo) ;; *) exit 64 ;; esac
 if [[ "${1:-all}" == all || "${1:-all}" == transport ]]; then
 python3 firmware/tools/prepare_host_sdk.py
 fi
@@ -209,11 +218,17 @@ ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-o
 fi
 
 
-if [[ "${1:-all}" == all ]]; then
-# Same immutable demo bytes used by the firmware and web host, no mounted SD.
-python3 firmware/tools/embed_demo.py demos/3d-printer host-output/builtin_demo.generated.hpp
-/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -DSC_EMBEDDED_DEMO=1 -Ihost-output -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/builtin_demo.test.cpp firmware/components/sc_platform/storage/volume.cpp firmware/components/sc_platform/storage/content_files.cpp firmware/components/sc_platform/storage/screen_cache_files.cpp firmware/components/sc_platform/storage/builtin_demo.cpp firmware/components/sc_platform/storage/builtin_content.cpp -lcrypto -o host-output/builtin-demo
+if [[ "${1:-all}" == all || "${1:-all}" == builtin-demo ]]; then
+# Same immutable demo bytes used by the firmware and web host, no mounted SD, plus the round-360 packs of every demo
+# screen and the system screens (plan Task 4.4), compiled by sc-compile exactly as the firmware's CMake does.
+mkdir -p host-output
+sc_compiler_sources=$(sed -n 's/^set(SC_COMPILER_SOURCES \(.*\))$/\1/p;s/^set(SC_GENERATED_REGISTRY_SOURCES \(.*\))$/\1/p' native/core/CMakeLists.txt | tr ' ' '\n' | sed 's|^|native/core/|')
+# shellcheck disable=SC2086 # one source path per word
+/usr/bin/g++ -std=c++17 -O1 -ffp-contract=off -Icontracts/native/include -Inative/core/include -Inative/core/src '-DSC_BOARD_TARGETS="round-360"' tools/screen-compiler/main.cpp $sc_compiler_sources -o host-output/sc-compile
+python3 firmware/tools/embed_demo.py demos/3d-printer host-output/builtin_demo.generated.hpp --compiler host-output/sc-compile --target round-360
+/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -DSC_EMBEDDED_DEMO=1 -Ihost-output -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/builtin_demo.test.cpp firmware/components/sc_platform/storage/volume.cpp firmware/components/sc_platform/storage/content_files.cpp firmware/components/sc_platform/storage/builtin_demo.cpp firmware/components/sc_platform/storage/builtin_content.cpp native/core/src/*.cpp -lcrypto -o host-output/builtin-demo
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/builtin-demo
+if [[ "${1:-all}" == builtin-demo ]]; then exit; fi
 
 # The complete host suite includes the same storage gate as the debug suite.
 bash firmware/tests/host/interface_flash.sh
@@ -235,8 +250,8 @@ ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-o
 /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/authorization.test.cpp -o host-output/authorization
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/authorization
 
-# Header-only screen-change latency units: theme read ledger, content bytes
-# cache, idle content prefetcher, the screen-change trace and the console input origin list.
+# Header-only screen-change latency units: theme read ledger, the screen-change
+# trace and the console input origin list.
 
 
 
@@ -289,11 +304,6 @@ if [[ "${1:-all}" == all || "${1:-all}" == settings ]]; then
 /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/components/sc_platform/include firmware/tests/host/wifi_startup_retry.test.cpp -o host-output/wifi-startup-retry
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/wifi-startup-retry
 run_settings_core
-# Persistent screen cache authentication and private settings identity.
-/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/screen_cache_identity.test.cpp firmware/components/sc_platform/storage/settings.cpp firmware/components/sc_platform/storage/screen_cache_auth.cpp firmware/components/sc_platform/storage/screen_cache_identity.cpp -lcrypto -o host-output/screen-cache-identity
-ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/screen-cache-identity
-/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include firmware/tests/host/screen_cache_auth.test.cpp firmware/components/sc_platform/storage/screen_cache_auth.cpp -lcrypto -o host-output/screen-cache-auth
-ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/screen-cache-auth
 /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/network.test.cpp firmware/components/sc_platform/transport/network.cpp -o host-output/network
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 timeout --kill-after=5s 60s host-output/network
 # Wi-Fi settings store, bounded HTTP GET, internet probe and live-data poller.
@@ -319,7 +329,19 @@ ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-o
 fi
 
 if [[ "${1:-all}" == all || "${1:-all}" == inputs ]]; then
-/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include firmware/tests/host/inputs.test.cpp firmware/components/sc_platform/input/inputs.cpp firmware/components/sc_platform/input/button_edges.cpp -o host-output/inputs
+control_profile_objects=()
+for board in round bar small large; do
+    case "$board" in
+        round) profile=SC_BOARD_WS_ORIGINAL_TOUCH ;;
+        bar) profile=SC_BOARD_WS_349_BAR ;;
+        small) profile=SC_BOARD_WS_241_AMOLED ;;
+        large) profile=SC_BOARD_CROWPANEL_ADVANCE_50 ;;
+    esac
+    output="host-output/control-profile-$board.o"
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include "-DCONFIG_$profile=1" "-Dselected_profile=stock_$board" "-Dvalidate_profile=validate_stock_$board" -c firmware/components/sc_platform/board/profiles.cpp -o "$output"
+    control_profile_objects+=("$output")
+done
+/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include firmware/tests/host/inputs.test.cpp firmware/components/sc_platform/input/inputs.cpp firmware/components/sc_platform/input/button_edges.cpp -Inative/core/src -ffunction-sections -fdata-sections -Wl,--gc-sections firmware/components/sc_platform/system/configuration.cpp native/core/src/content.cpp native/core/src/gesture_configuration.cpp "${control_profile_objects[@]}" -o host-output/inputs
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/inputs
 /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/button_gesture.test.cpp firmware/components/sc_platform/input/button_edges.cpp -o host-output/button_gesture
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/button_gesture
@@ -333,7 +355,7 @@ fi
 
 if [[ "${1:-all}" == all || "${1:-all}" == latency ]]; then
     mkdir -p host-output
-    for latency_unit in theme_read_ledger content_bytes_cache content_prefetcher screen_change_trace console_input_origins memory_placement wake_schedule axs15231b_report; do
+    for latency_unit in theme_read_ledger screen_change_trace console_input_origins memory_placement wake_schedule axs15231b_report; do
         /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include "firmware/tests/host/$latency_unit.test.cpp" -o "host-output/$latency_unit"
         ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "host-output/$latency_unit"
         # Sanitizer builds are large; the dispatcher caps what a job may return.

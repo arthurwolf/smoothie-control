@@ -1,7 +1,9 @@
+#include "sc_platform/configuration.hpp"
 // Execute actual normalization/session fences with explicit peripheral doubles.
 // Custom attachment profiles below are test fixtures, not wiring evidence.
 #include "sc_platform/input.hpp"
 #include <iostream>
+#include <fstream>
 using namespace smoothie_control;
 using namespace smoothie_control::platform;
 static unsigned checks=0;
@@ -488,5 +490,130 @@ void configurable_special_presses_use_debounced_edges_and_exclusive_actions(){
  input_double::levels[6]=0;poll(input,2500);poll(input,2525);input_double::levels[6]=1;poll(input,2540);input.focus_changed();poll(input,3000);CHECK(actions().size()==1);
  CHECK(input.shutdown().ok());
 }
-int main(){axs_idle_filler_arms_and_releases_touch();gesture_button_capabilities_follow_attached_controls_and_repeat_ownership();configured_directional_special_presses_preserve_their_single_action();configured_double_and_triple_press_open_screen_context();
+namespace smoothie_control::platform {
+BoardProfile stock_round();
+BoardProfile stock_bar();
+BoardProfile stock_small();
+BoardProfile stock_large();
+}
+void stock_control_examples_match_profiles() {
+    for (const auto &profile : {stock_round(), stock_bar(), stock_small(), stock_large()}) {
+        std::ifstream source("examples/control-settings/" + profile.id + ".yaml", std::ios::binary);
+        CHECK(source.good());
+        const Bytes yaml{std::istreambuf_iterator<char>(source), std::istreambuf_iterator<char>()};
+        auto settings = decode_host_configuration(yaml);
+        CHECK(settings.ok && settings.value.controls && settings.value.controls_error.ok());
+        Board board(profile);
+        CHECK(board.initialize(true).ok());
+        Inputs input(board, [](const auto &) { return true; });
+        CHECK(input.initialize_configured_controls(settings.value).ok());
+        CHECK(input.controls() == profile.controls);
+        CHECK(input.gesture_buttons().count(PressButton::next) == 1);
+        CHECK(input.gesture_buttons().count(PressButton::enter) == (profile.select_button >= 0 ? 1u : 0u));
+        CHECK(input.shutdown().ok());
+    }
+}
+void configured_pair_and_dedicated_back() {
+    auto profile = fixture();
+    profile.control_port_pins[{1, 14}] = 12;
+    Board board(profile);
+    CHECK(board.initialize(true).ok());
+    std::vector<InputEvent::Kind> actions;
+    Inputs input(board, [&](const auto &event) {
+        if (event.kind != InputEvent::Kind::key)
+            actions.push_back(event.kind);
+        return true;
+    });
+    HostConfiguration config;
+    config.controls.emplace();
+    config.controls->scheme = ControlScheme::two_button;
+    config.controls->pins = {{"next_pin", {1, 14, true}}, {"select_pin", {-1, 13, true}},
+                            {"back_pin", {-1, 12, true}}};
+    CHECK(input.initialize_configured_controls(config).code == "pin_conflict");
+    config.controls->pins.at("back_pin").number = 7;
+    CHECK(input.initialize_configured_controls(config).ok());
+    CHECK(input.controls() == ControlScheme::two_button && input.has_back_button());
+    input.set_session(1);
+    CHECK(input.configure_gestures(GestureConfiguration{}, [](const auto &) { return true; }).ok());
+    input_double::levels[7] = input_double::levels[12] = input_double::levels[13] = 1;
+    poll(input, 100);
+    input_double::levels[12] = 0;
+    poll(input, 200);
+    poll(input, 225);
+    input_double::levels[13] = 0;
+    poll(input, 300);
+    poll(input, 325);
+    input_double::levels[7] = 0;
+    poll(input, 400);
+    poll(input, 425);
+    input_double::levels[7] = 1;
+    poll(input, 450);
+    poll(input, 760);
+    const std::vector<InputEvent::Kind> expected{InputEvent::Kind::back, InputEvent::Kind::back};
+    CHECK(actions == expected);
+    input_double::levels[12] = input_double::levels[13] = 1;
+    poll(input, 800);
+    CHECK(actions == expected);
+    CHECK(input.shutdown().ok());
+}
+void explicit_schemes_validate_before_initializing_controls() {
+    auto profile = fixture();
+    profile.external_control_pins.insert(profile.external_control_pins.end(), {15, 16, 17, 18, 21});
+    profile.pins.push_back({{4}, "touch_irq", "touch", "", false});
+    Board board(profile);
+    CHECK(board.initialize(true).ok());
+    std::vector<InputEvent> actions;
+    Inputs input(board, [&](const auto &event) { actions.push_back(event); return true; });
+    const std::string yaml =
+        "version: 1\ncontrols:\n  scheme: none\nbuttons:\n"
+        "  - pin: \"GPIO15!^\"\n    action: back\n";
+    auto config = decode_host_configuration(Bytes(yaml.begin(), yaml.end()));
+    CHECK(config.ok && config.value.controls && config.value.button_pins.size() == 1);
+    auto &pins = config.value.controls->pins;
+    pins["back_pin"] = {1, 0, true};
+    CHECK(input.initialize_configured_controls(config.value).message.find("unknown port pin") != std::string::npos);
+    pins.at("back_pin") = {-1, 4, true};
+    CHECK(input.initialize_configured_controls(config.value).message.find("touch_irq") != std::string::npos);
+    pins.clear();
+    input_double::gpio_error = ESP_FAIL;
+    CHECK(!input.initialize_configured_controls(config.value).ok());
+    input_double::gpio_error = ESP_OK;
+    CHECK(input.initialize_configured_controls(config.value).ok());
+    CHECK(input.controls() == ControlScheme::none && input.has_back_button());
+    input_double::levels[15] = 1;
+    poll(input, 10);
+    input_double::levels[15] = 0;
+    poll(input, 100);
+    poll(input, 125);
+    CHECK(!actions.empty() && actions.back().kind == InputEvent::Kind::back);
+    input_double::levels[15] = 1;
+    CHECK(input.shutdown().ok());
+
+    config.value.buttons.clear();
+    config.value.button_pins.clear();
+    config.value.controls->scheme = ControlScheme::encoder;
+    pins = {{"select_pin", {-1, 6, true}}, {"encoder_a_pin", {-1, 12, false}}};
+    CHECK(input.initialize_configured_controls(config.value).message == "controls.encoder_b_pin");
+    pins.emplace("encoder_b_pin", ControlPin{-1, 13, true});
+    CHECK(input.initialize_configured_controls(config.value).ok() && input.controls() == ControlScheme::encoder);
+    CHECK(input.shutdown().ok());
+
+    config.value.controls->scheme = ControlScheme::cross;
+    pins = {{"select_pin", {-1, 6, true}}, {"up_pin", {-1, 15, true}}, {"down_pin", {-1, 16, true}},
+            {"left_pin", {-1, 17, true}}, {"right_pin", {-1, 18, true}}, {"back_pin", {-1, 21, true}},
+            {"encoder_a_pin", {-1, 12, false}}, {"encoder_b_pin", {-1, 13, false}}};
+    for (int pin : {6, 15, 16, 17, 18, 21})
+        input_double::levels[pin] = 1;
+    CHECK(input.initialize_configured_controls(config.value).ok() && input.controls() == ControlScheme::cross);
+    CHECK(input.has_back_button());
+    poll(input, 1000);
+    input_double::levels[17] = 0;
+    poll(input, 1100);
+    poll(input, 1125);
+    CHECK(actions.back().kind == InputEvent::Kind::focus_move &&
+          actions.back().direction == InputEvent::Direction::left);
+    input_double::levels[17] = 1;
+    CHECK(input.shutdown().ok());
+}
+int main(){explicit_schemes_validate_before_initializing_controls();stock_control_examples_match_profiles();configured_pair_and_dedicated_back();axs_idle_filler_arms_and_releases_touch();gesture_button_capabilities_follow_attached_controls_and_repeat_ownership();configured_directional_special_presses_preserve_their_single_action();configured_double_and_triple_press_open_screen_context();
     wheel_forward_repeat_keeps_precedence_over_special_presses();wheel_defaults_follow_attached_back_button_not_the_scheme_name();gesture_tester_observes_without_dispatching_and_cancels_on_exit();configurable_special_presses_use_debounced_edges_and_exclusive_actions();console_buttons_use_real_gestures_without_gpio_changes();injected_navigation_edges_remain_valid_during_scheduler_debounce_polls();short_click_survives_slow_ui_poll();gesture_classification_is_independent_of_poll_cadence();short_tap_inside_one_stalled_poll_is_not_lost();button_held_at_boot_needs_a_release_before_it_navigates();poll_reports_how_many_events_the_sink_accepted();touch_read_failures_back_off_instead_of_blocking_every_turn();release_is_dispatched_at_the_edge_and_the_bounce_after_it_is_absorbed();touch_interrupt_gates_idle_reads_only_after_it_proves_itself();touch_initialization_protocol_and_failures();onboard_power_key_navigation();onboard_navigation_tap_hold_and_session_fences();touch_release_session_cancel_and_backpressure();buttons_debounce_repeat_and_owner_fences();encoder_full_detents_and_impossible_transition();joystick_neutral_rearm_deadzone_and_adc2_gate();two_button_chord_is_back_and_single_taps_stay_next_and_click();derived_control_scheme_follows_attached_hardware();encoder_rotation_and_push_are_focus_and_activate_in_the_encoder_scheme();directional_buttons_and_stick_are_focus_move_in_the_cross_scheme();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_inputs\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

@@ -3,8 +3,8 @@
 
 Measured on the board: every newly visited screen retained about 1 MiB of PSRAM (a 90 KiB YAML source decodes to
 roughly 14x its size) because the decoded-screen cache was bounded in source bytes only and kept six entries. After
-ten switches the 8 MB PSRAM was exhausted. The board overlay must keep the retained decoded screens, the compiled
-documents and the read-ahead bytes inside a fixed share of PSRAM, and must not decode neighbours ahead.
+ten switches the 8 MB PSRAM was exhausted. The board overlay must keep the retained decoded screens inside a fixed
+share of PSRAM.
 """
 import pathlib
 import re
@@ -29,8 +29,6 @@ def main():
     overlay = values(ROOT / "sdkconfig.crowpanel-advance-50.defaults")
     entries = int(overlay["SC_DEFINITION_CACHE_ENTRIES"])
     source = int(overlay["SC_DEFINITION_CACHE_SOURCE_BYTES"])
-    compiled = int(overlay["SC_DEFINITION_CACHE_COMPILED_BYTES"])
-    prefetch = int(overlay["SC_PREFETCH_CACHE_BYTES"])
     problems = []
     # Measured radio-start failure: 1,700-byte DMA allocation with only 1,767
     # internal bytes free. Bound static Wi-Fi buffers independently of PSRAM caches.
@@ -43,14 +41,11 @@ def main():
         problems.append("Wi-Fi RX block-ack window exceeds the static receive buffer count")
     if entries > 2:
         problems.append(f"definition cache keeps {entries} screens; at most 2 fit")
-    retained = source * EXPANSION + compiled + prefetch
+    retained = source * EXPANSION
     if retained > PSRAM_FREE_AFTER_BOOT * RETAINED_SHARE:
         problems.append(f"worst-case retained cache {retained} bytes exceeds {int(PSRAM_FREE_AFTER_BOOT * RETAINED_SHARE)}")
-    if overlay.get("SC_PREFETCH_DECODE_AHEAD") != "n":
-        problems.append("decode-ahead must stay off: each decoded neighbour costs about 1 MiB of PSRAM")
     kconfig = (ROOT / "Kconfig.projbuild").read_text()
-    for symbol, default in (("SC_DEFINITION_CACHE_ENTRIES", "6"), ("SC_DEFINITION_CACHE_SOURCE_BYTES", "1048576"),
-                            ("SC_DEFINITION_CACHE_COMPILED_BYTES", "524288")):
+    for symbol, default in (("SC_DEFINITION_CACHE_ENTRIES", "6"), ("SC_DEFINITION_CACHE_SOURCE_BYTES", "1048576")):
         if not re.search(rf"config {symbol}\n(?:    .*\n)*?    default {default}\n", kconfig):
             problems.append(f"{symbol} default must stay {default} so other boards keep the core's behaviour")
     for problem in problems:

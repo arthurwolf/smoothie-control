@@ -187,6 +187,14 @@ void Application::settings_write(const SettingWrite &write) {
             else
                 rejected.push_back({write.key, "internet_test_unavailable"});
         }
+    } else if (write.key == "storage.recheck") {
+        // Command key ("Recheck all screens", shared/device-v1/responsive/storage.yaml), never stored: forget the
+        // checked screens and hash every source now, for files copied with preserved timestamps.
+        if (as_bool(write.value)) {
+            const auto status = recheck_all_screens();
+            if (!status.ok())
+                rejected.push_back({write.key, status.code});
+        }
     } else if (write.key.compare(0, 5, "wifi.") == 0 && !wifi_preferences_writable_) {
         rejected.push_back({write.key, "wifi_record_unavailable"});
     } else {

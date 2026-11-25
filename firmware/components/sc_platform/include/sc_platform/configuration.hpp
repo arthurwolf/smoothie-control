@@ -4,12 +4,25 @@
 #include "storage.hpp"
 #include "power.hpp"
 namespace smoothie_control::platform {
+struct ControlPin {
+    int port = -1;
+    int number = -1;
+    bool inverted = false;
+    ControlPull pull = ControlPull::up;
+};
+struct ControlWiring {
+    ControlScheme scheme = ControlScheme::none;
+    std::map<std::string, ControlPin> pins;
+};
 struct HostConfiguration {
     uint32_t version=1;
     bool serial_electrically_confirmed=false,allow_machine=false,allow_mutations=false,allow_console=false;
     bool allow_cooperative_trusted_plugins=false;std::map<std::string,std::string> trusted_plugins;
     MachineProfile machine;
+    std::optional<ControlWiring> controls;
+    Status controls_error;
     std::vector<ButtonConfig> buttons;
+    std::map<size_t, ControlPin> button_pins;
     std::optional<EncoderConfig> encoder;
     std::optional<JoystickConfig> joystick;
     TouchCalibration touch;PowerPolicy power;

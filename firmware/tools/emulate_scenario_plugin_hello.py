@@ -2,7 +2,7 @@
 
 Needs the plugin-hello interface (demos/plugin-hello) staged as the only interface and the
 CONFIG_SC_DEBUG_TRUSTED_PLUGIN_* options naming its package, plugin id and SHA-256. Steps (screenshots only): Home, activate "Start
-plugin", screenshot of the guest scene, one pointer tap, screenshot again, Back (retire), screenshot.
+plugin", screenshot of the guest scene (shows the denied sound and machine replies), one pointer tap, screenshot again, Back (retire), reload, Back.
 """
 import time
 
@@ -27,15 +27,28 @@ def run(ctx, argument):
         result["home_bytes"] = shot(ctx, "0-home")
         client.request("enable 1")
         client.request("input activate")
-        time.sleep(8)
+        time.sleep(20)  # load, init and the two denied-permission replies (sound, machine) settle
         result["scene_bytes"] = shot(ctx, "1-plugin-scene")
         client.request("input down 180 180")
         client.request("input up-pointer 180 180")
         time.sleep(4)
         result["tap_bytes"] = shot(ctx, "2-after-tap")
+        # Grow the guest's linear memory one page per focus_next event until the host refuses (32-page budget).
+        for _ in range(20):
+            client.request("input next")
+            time.sleep(2)
+        time.sleep(6)
+        result["grow_bytes"] = shot(ctx, "2b-after-grow")
         client.request("input back")
         time.sleep(4)
         result["back_bytes"] = shot(ctx, "3-after-back")
+        client.request("enable 1")
+        client.request("input activate")
+        time.sleep(8)
+        result["reload_bytes"] = shot(ctx, "4-reload-scene")
+        client.request("input back")
+        time.sleep(4)
+        result["reload_back_bytes"] = shot(ctx, "5-reload-back")
         result["captured"] = True
     except Exception as error:
         result["captured"] = False

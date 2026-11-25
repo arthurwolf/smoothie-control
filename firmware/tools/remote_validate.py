@@ -35,7 +35,7 @@ def main():
     parser.add_argument("--emulate-sd-import", action="store_true")
     parser.add_argument("--emulate-scenario", metavar="PATH[:ARGS]", help="emulate only: repository-relative scenario script run after Home (see target_job.py)")
     parser.add_argument("--extra-config", action="append", default=[], metavar="CONFIG_NAME=VALUE", help="Diagnostic Kconfig override appended to a confirmed-profile target build (repeatable)")
-    parser.add_argument("--suite", choices=("all", "sd-select", "content-files", "mtp", "catalogue", "sd-writes", "volume", "target-job", "profiles", "recovery", "rescue-client", "folder-import-client", "folder-import-command", "emulated-sd", "font-import", "font-files", "font-staging", "font-validation", "import-wire", "sd-shell", "http-file", "import-controller", "import-worker-syntax", "browser-catalogue", "boot-trace", "cache-pipeline", "executor", "interactions", "transport", "display", "inputs", "entry", "settings", "settings-core", "online", "latency", "interfaces", "debug", "themeprobe"), default="all")
+    parser.add_argument("--suite", choices=("all", "sd-select", "content-files", "mtp", "catalogue", "sd-writes", "volume", "target-job", "profiles", "recovery", "rescue-client", "folder-import-client", "folder-import-command", "emulated-sd", "font-import", "font-files", "font-staging", "font-validation", "import-wire", "sd-shell", "http-file", "import-controller", "import-worker-syntax", "browser-catalogue", "boot-trace", "executor", "interactions", "transport", "display", "inputs", "entry", "settings", "settings-core", "online", "latency", "interfaces", "debug", "themeprobe"), default="all")
     parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185","elecrow-crowpanel-advance-50","waveshare-349-bar","waveshare-241-amoled"))
     args = parser.parse_args()
     if args.diagnostic_image_only and (args.mode != "target" or not args.debug_usb or not args.confirmed_board_profile or args.rescue_only):
@@ -66,7 +66,7 @@ def main():
         parser.error("Confirmed hardware profile applies only to target builds")
     import re as _re
     for item in args.extra_config:
-        if not _re.fullmatch(r"CONFIG_[A-Z0-9_]+=[A-Za-z0-9_\"\.\-]+", item):
+        if not _re.fullmatch(r"CONFIG_[A-Z0-9_]+=[A-Za-z0-9_\"\./:\-]+", item):
             parser.error("Invalid --extra-config: " + item)
     if args.extra_config and not ((args.mode == "target" and args.confirmed_board_profile) or args.mode == "emulate"):
         parser.error("--extra-config needs a confirmed-profile target build or an emulate run")
@@ -141,9 +141,6 @@ def main():
                          "firmware/components/sc_platform/storage/sd_select.cpp"])
         includes.append("firmware/components/sc_platform/storage/screen_edit.cpp")
         includes.append("firmware/components/sc_platform/storage/interface_folders.cpp")
-        includes.extend(["firmware/components/sc_platform/storage/screen_cache_auth.cpp",
-                         "firmware/components/sc_platform/storage/screen_cache_identity.cpp",
-                         "firmware/components/sc_platform/storage/screen_cache_files.cpp"])
         includes.append("native/core")
         includes.append("contracts/fixtures")
         includes.append("tools/screen-compiler/targets.txt")  # screen_compiler_cases.cpp compiles the demo for every board target
@@ -154,6 +151,8 @@ def main():
     includes.append("themes")
     if args.mode in ("target", "host"):
         includes.append("examples/shared-screens")  # embed_demo.py resolves the demo's shared/ members from here (host run.sh and the C6 target embed the demo)
+    if args.mode == "host" and args.suite in ("all", "inputs"):
+        includes.append("examples/control-settings")
     if args.mode == "host" and args.suite == "debug":
         includes.extend(["firmware/components/sc_platform/system/debug.cpp", "firmware/tools/debug_client.py"])
     if args.mode == "host" and args.suite == "all":
@@ -181,6 +180,14 @@ def main():
     includes.append("firmware/components/sc_platform/storage/builtin_content.cpp")
     includes.extend(["firmware/sdkconfig.crowpanel-advance-50.defaults", "firmware/Kconfig.projbuild"])  # crowpanel_memory_budget.test.py reads them in host mode
     includes.extend(["firmware/tools/embed_demo.py", "firmware/tools/content_tree.py"])  # embed_demo.py imports content_tree.py
+    # Compiled packs (plan Phase 4): the host suites and the firmware build compile sc-compile and the system screens.
+    includes.extend(["tools/screen-compiler", "firmware/content", "firmware/tools/list_targets.py"])
+    if args.mode == "host":
+        includes.extend(["firmware/components/sc_platform/storage/compile_service.cpp",
+                         "firmware/components/sc_platform/storage/native_compiler_backend.cpp",
+                         "firmware/components/sc_platform/storage/pack_loader.cpp",
+                         "firmware/components/sc_platform/storage/pack_read_ahead.cpp",
+                         "firmware/components/sc_platform/storage/background_checker.cpp"])
     if args.mode == "host" and args.suite in ("all", "settings", "settings-core"):
         includes.append("firmware/tests/tooling/test_diagnostic_configuration.py")
     if args.mode == "host":

@@ -250,11 +250,28 @@ int main() {
             eq(mc.execute_machine("uptime"), "OK uptime_us=7000000");
             eq(mc.execute_machine("fs free"), mc.execute_machine("free"));
             assert(mc.execute_machine("help").rfind("OK help man ", 0) == 0);
-            eq(mc.execute_machine("help free"), "OK usage=free");
+            eq(mc.execute_machine("help free"), "OK usage=free [-h]");
             eq(mc.execute_machine("help nosuch"), "ERR unknown_command");
             seen.clear();
             mc.execute_machine("dir /a"); mc.execute_machine("cksum /a"); mc.execute_machine("fs ls /a"); mc.execute_machine("reboot"); mc.execute_machine("hello"); mc.execute_machine("info");
             eq(seen[0], "fs ls /a"); eq(seen[1], "fs crc /a"); eq(seen[2], "fs ls /a"); eq(seen[3], "fs reboot"); eq(seen[4], "hello"); eq(seen[5], "info");
+            {   // screen pack commands (plan Task 4.6) are board commands: they pass through unchanged
+                seen.clear();
+                eq(mc.execute_machine("storage status"), "OK");
+                eq(mc.execute_machine("compile cnc/home.yaml"), "OK");
+                eq(mc.execute_machine("checked clear"), "OK");
+                eq(seen[0], "storage status"); eq(seen[1], "compile cnc/home.yaml"); eq(seen[2], "checked clear");
+                ShellText packs([](const std::string& l) -> std::string {
+                    if (l == "storage status") return "OK pack_screens=3 compiles_ok=1";
+                    if (l == "compile nope.yaml") return "ERR content_path_invalid";
+                    return "OK";
+                });
+                eq(packs.execute_machine("storage status"), "OK pack_screens=3 compiles_ok=1");
+                eq(packs.execute_machine("compile nope.yaml"), "ERR content_path_invalid");
+                const auto human = packs.execute("storage status");
+                assert(human.find("pack_screens") != std::string::npos && human.rfind("OK", 0) != 0);
+                assert(packs.execute("checked clear").find("forgotten") != std::string::npos);
+            }
             {   // machine replies from the real ContentFiles-backed shell
                 ShellText real([&](const std::string& line) {
                     std::vector<std::string> req{"1"}; std::istringstream in(line); std::string w; while (in >> w) req.push_back(w);

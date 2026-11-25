@@ -38,7 +38,8 @@ class EmbeddedSharedScreens(unittest.TestCase):
 
     def test_shared_reference_embeds_the_canonical_library_without_demo_copy(self):
         (self.source / 'home.yaml').write_bytes(b'target: shared/' + self.relative.encode())
-        count, _ = embedder.generate(self.source, self.output)
+        count, _, packs, _ = embedder.generate(self.source, self.output)
+        self.assertEqual(packs, 0)
         self.assertEqual(count, 3)
         self.assertEqual(self.names(), ['package.yaml', 'home.yaml', 'shared/' + self.relative])
         generated = self.output.read_text()

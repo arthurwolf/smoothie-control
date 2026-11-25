@@ -1,4 +1,17 @@
 menu "Smoothie Control platform"
+
+config SC_SCREEN_AI_PRIMARY_URL
+    string "Screen AI primary HTTPS endpoint"
+    default ""
+    help
+      Leave empty until the Smoothieware screen generation endpoint is configured.
+
+config SC_SCREEN_AI_FALLBACK_URL
+    string "Screen AI fallback HTTPS endpoint"
+    default ""
+    help
+      Optional independently reachable Smoothieware-managed route. The user
+      must explicitly approve sending the screen and instruction to this route.
 choice SC_BOARD
     prompt "Board profile (identify purchased SKU before selecting)"
     default SC_BOARD_UNCONFIGURED
@@ -44,6 +57,10 @@ config SC_BOARD_EMULATED
         LVGL flush path as the ST77916; screenshots use the debug protocol. Not hardware qualification: SPI/QSPI
         timing, DMA, touch, backlight, SD and USB are not modelled. Never flash this image to a controller.
 endchoice
+config SC_EMULATED_SHORT_RECTANGLE
+    bool "Use a 640x172 rectangular framebuffer in the emulator"
+    depends on SC_BOARD_EMULATED
+    default n
 config SC_PROFILE_CONFIRMED
     bool "Exact original-touch SKU and wiring independently confirmed"
     default n
@@ -328,13 +345,20 @@ config SC_DEBUG_TRACE
     bool "Compile RAM timing trace support"
     depends on SC_DEBUG_USB || SC_USB_COMPOSITE
     default n
-config SC_PREFETCH_CACHE_BYTES
-    int "RAM budget for screens read ahead while idle (0 disables prefetching)"
-    range 0 4194304
-    default 524288
+config SC_BACKGROUND_DEEP_PERIOD_S
+    int "Seconds between full re-hash rotations of the active interface's screens"
+    range 60 86400
+    default 600
     help
-        While a screen is visible and the device is idle, the screens it can open next are read, verified and kept
-        in PSRAM so opening one skips the storage read. Least recently used entries are evicted at this budget.
+        The idle-time background checker (compiled packs, plan section 3.7) hashes every source of the active interface
+        once per period to catch edits that kept the file's size and modification time.
+config SC_BACKGROUND_SLICE_BYTES
+    int "Bytes read per background checker slice"
+    range 4096 65536
+    default 16384
+    help
+        Largest single read the background checker issues between two input checks; smaller keeps touch latency lower,
+        larger finishes rotations sooner.
 config SC_DEFINITION_CACHE_ENTRIES
     int "Decoded screens kept for reuse (most recently used first)"
     range 1 16
@@ -348,38 +372,6 @@ config SC_DEFINITION_CACHE_SOURCE_BYTES
     default 1048576
     help
         The sum of the YAML source sizes of the retained decoded screens. A screen above this size is never retained.
-config SC_DEFINITION_CACHE_COMPILED_BYTES
-    int "Compact parsed-document cache budget (0 disables it)"
-    range 0 4194304
-    default 524288
-config SC_PREFETCH_DEPTH
-    int "Prefetch depth (1 = screens the visible screen opens, 2 = and the screens those open)"
-    range 1 2
-    default 1
-config SC_PREFETCH_QUIET_MS
-    int "Idle time without input or screen change before prefetching starts"
-    range 50 5000
-    default 250
-config SC_PREFETCH_DECODE_AHEAD
-    bool "Also decode prefetched screens into the core's definition cache"
-    default y
-    help
-        Decoding blocks the scheduler for the duration of one screen, so it runs only while idle, one screen per turn.
-config SC_PREFETCH_DECODE_MAX_BYTES
-    int "Largest screen document decoded ahead of time"
-    range 4096 262144
-    default 131072
-config SC_DEFERRED_PACKAGE_VALIDATION
-    bool "Validate a recovered package in the background instead of before showing it"
-    default y
-    help
-        Boot recovery activates the newest stored package right after its manifest and inventory check; the
-        per-member decode and cross-reference validation then runs while the device is idle. A package that fails it
-        is refused at its next content read with the validation error. Disable to restore validation before activation.
-config SC_VALIDATION_QUIET_MS
-    int "Idle time without input or screen change between background validation steps"
-    range 100 10000
-    default 1000
 config SC_HOT_PATH_OPTIMIZE
     bool "Compile the rendering hot path for speed (-O2) while the rest of the image stays size-optimized"
     default y
@@ -420,3 +412,20 @@ config SC_SD_MAX_TRANSFER_BYTES
         Sizes the SPI DMA descriptor chain of the SD bus (internal RAM, 16 bytes per 4092 bytes). The SD host driver
         moves 512-byte blocks, so values above 4096 mostly help transfers that bounce through a DMA buffer.
 endmenu
+
+config SC_DEV_WATCHDOG
+    bool "Development recovery watchdog: reset into ROM download mode unless extended over the console"
+    default y
+    help
+        Every development firmware must carry this (see CLAUDE.md); a production build turns it off. A hardware RTC watchdog
+        resets the chip after the initial window even if all firmware, interrupts and USB are dead, and the reset lands in
+        the ROM serial/JTAG bootloader so the board can always be flashed without touching it. The console command
+        `watchdog extend` adds the extend window; `watchdog now` resets in two seconds; `watchdog` reports the time left.
+config SC_DEV_WATCHDOG_INITIAL_SECONDS
+    int "Initial window in seconds"
+    depends on SC_DEV_WATCHDOG
+    default 600
+config SC_DEV_WATCHDOG_EXTEND_SECONDS
+    int "Seconds added by each extend command"
+    depends on SC_DEV_WATCHDOG
+    default 1200

@@ -1,5 +1,6 @@
 #include "composition.hpp"
 #include "sc_platform/debug.hpp"
+#include "sc_platform/dev_watchdog.hpp"
 #include "sc_platform/recovery_boot.hpp"
 #include <esp_log.h>
 #include <freertos/FreeRTOS.h>
@@ -8,6 +9,7 @@ namespace {[[noreturn]] void retain_faulted_owners(){for(;;)vTaskDelay(pdMS_TO_T
 extern "C" void app_main(){
     using namespace smoothie_control::platform;
     recovery_watchdog_start();
+    dev_watchdog_start();
     debug_stage("app_main");
     // Allocation exceptions are a private implementation mechanism, with an
     // emergency pool and no unwinding through the ESP-IDF C/task boundary.
@@ -32,7 +34,7 @@ extern "C" void app_main(){
             if(!application.services_initialized())application.shutdown();
             bool first_turn=true;
             for(;;){
-                try{if(application.shutdown_requested()||AllocationBoundary::is_failed()){if(AllocationBoundary::is_failed()){AllocationBoundary::failed();debug_stage("scheduler_allocation_failed");}application.shutdown();}else application.turn();}
+                try{if(application.shutdown_requested()||AllocationBoundary::is_failed()){if(AllocationBoundary::is_failed()){AllocationBoundary::failed();debug_stage("scheduler_allocation_failed");smoothie_control::platform::dev_watchdog_command("now");}application.shutdown();}else application.turn();}
                 catch(const std::bad_alloc&){
                     ESP_LOGE("sc_memory","main stack free minimum at allocation failure: %u bytes",unsigned(uxTaskGetStackHighWaterMark(nullptr)));
                     const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();debug_stage("scheduler_exception");ESP_LOGE("sc_memory","resource_limit: scheduler allocation; retiring services");if(exhausted)retain_faulted_owners();}

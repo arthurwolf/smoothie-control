@@ -2,6 +2,8 @@
 #include "sc_platform/interface_catalogue.hpp"
 #include "sc_platform/screen_edit.hpp"
 #include <smoothie_control/core.hpp>
+#include <smoothie_control/screen_ai_edit.hpp>
+#include <smoothie_control/screen_pack.hpp>
 #include <sys/stat.h>
 #include <cstdlib>
 #include <filesystem>
@@ -290,7 +292,195 @@ void unchanged_customization_writes_nothing() {
     fs::remove_all(root);
 }
 
+void parameter_override_round_trip() {
+    const auto root = make_root();
+    const ContentPath path{ContentRoot::sd, "data/screens/src/cnc/axis.yaml"};
+    const std::string header = "schema_version: \"0.1\"\nid: axis\nparameters:\n  axis: {values: [X, Y, Z], default: Z}\n"
+                               "  mode: {values: [fine, coarse], default: fine}\n"
+                               "root: {id: readout, kind: text, text: ";
+    const auto source = header + "Base}\n";
+    const auto candidate = header + "Position}\n";
+    put(root / path.relative, source);
+    ContentFiles files(root.string(), "");
+    ContentEditService editor(files, smoothie_control::Limits{}, nullptr);
+    Operation operation({44, 1}, UINT64_MAX);
+    const smoothie_control::Bytes base(source.begin(), source.end()), variant(candidate.begin(), candidate.end());
+    CHECK(editor.create_override(path, base, variant, {{"axis","Z"}}, {}, operation).ok());
+    CHECK(editor.create_override(path, base, variant, {{"axis","Z"}}, {}, operation).code == "edit_conflict");
+    ContentFiles reopened(root.string(), "");
+    ContentEditService reader(reopened, smoothie_control::Limits{}, nullptr);
+    auto z = reader.read_override(path, base, {});
+    CHECK(z.ok && z.value.source && *z.value.source == variant && !z.value.stale);
+    const auto explicit_defaults = reader.read_override(path, base, {{"axis", "Z"}, {"mode", "fine"}});
+    CHECK(explicit_defaults.ok && explicit_defaults.value.source == variant && !explicit_defaults.value.stale);
+    const auto reordered = reader.read_override(path, base, {{"mode", "fine"}, {"axis", "Z"}});
+    CHECK(reordered.ok && reordered.value.source == variant && !reordered.value.stale);
+    const auto coarse = reader.read_override(path, base, {{"mode", "coarse"}, {"axis", "Z"}});
+    CHECK(coarse.ok && !coarse.value.source && !coarse.value.stale);
+    auto changed_schema = source;
+    changed_schema.replace(changed_schema.find("[X, Y, Z]"), sizeof("[X, Y, Z]") - 1, "[X, Z]");
+    const smoothie_control::Bytes different_schema(changed_schema.begin(), changed_schema.end());
+    const auto schema_stale = reader.read_override(path, different_schema, {});
+    CHECK(schema_stale.ok && !schema_stale.value.source && schema_stale.value.stale);
+    smoothie_control::OpenScreenAiEditor target{1, 2, "fixture", "axis.yaml", smoothie_control::screen_source_sha256(variant), {{"axis","Z"}}};
+    auto captured = reader.capture(path, target);
+    CHECK(captured.ok && captured.value.base == base && captured.value.effective_override.source == variant);
+    target.content_sha256 = smoothie_control::screen_source_sha256(base);
+    captured = reader.capture(path, target);
+    CHECK(!captured.ok && captured.error.code == "edit_stale");
+    for (const auto* axis : {"X", "Y"}) {
+        auto other = reader.read_override(path, base, {{"axis",axis}});
+        CHECK(other.ok && !other.value.source && !other.value.stale);
+    }
+    const auto changed = header + "New base}\n";
+    const smoothie_control::Bytes current(changed.begin(), changed.end());
+    CHECK(reader.replace_override(path, base, variant, current, {{"axis","Z"}}, {}, operation).ok());
+    const auto replaced = editor.read_override(path, base, {{"axis","Z"}});
+    CHECK(replaced.ok && replaced.value.source && *replaced.value.source == current);
+    CHECK(reader.replace_override(path, base, variant, current, {{"axis","Z"}}, {}, operation).code == "edit_conflict");
+    CHECK(reader.undo_created_override(path, base, variant, {{"axis","Z"}}, operation).code == "edit_conflict");
+    CHECK(reader.replace_override(path, base, current, variant, {{"axis","Z"}}, {}, operation).ok());
+    CHECK(reopened.write_atomic(path, current, ChangeOrigin::llm).ok());
+    auto stale = reader.read_override(path, current, {{"axis","Z"}});
+    CHECK(stale.ok && !stale.value.source && stale.value.stale);
+    target.content_sha256 = smoothie_control::screen_source_sha256(current);
+    captured = reader.capture(path, target);
+    CHECK(captured.ok && captured.value.base == current && captured.value.effective_override.stale);
+    CHECK(captured.ok && captured.value.effective_override.stale_record.has_value());
+    if (captured.ok && captured.value.effective_override.stale_record) {
+        const auto& stale_record = *captured.value.effective_override.stale_record;
+        Operation rebase({44, 2}, UINT64_MAX);
+        CHECK(reader.swap_stale_override(path, current, stale_record, variant, {{"axis","Z"}}, false, {}, rebase).ok());
+        auto updated = reader.read_override(path, current, {{"axis","Z"}});
+        CHECK(updated.ok && updated.value.source == variant && !updated.value.stale);
+        Operation conflicting({44, 3}, UINT64_MAX);
+        CHECK(reader.swap_stale_override(path, current, stale_record, variant, {{"axis","Z"}}, false, {}, conflicting).code == "edit_conflict");
+        Operation undo_rebase({44, 4}, UINT64_MAX);
+        CHECK(reader.swap_stale_override(path, current, stale_record, variant, {{"axis","Z"}}, true, {}, undo_rebase).ok());
+        auto restored = reader.read_override(path, current, {{"axis","Z"}}, true);
+        CHECK(restored.ok && restored.value.stale && restored.value.stale_record == stale_record);
+    }
+    CHECK(reader.undo_created_override(path, base, variant, {{"axis","Z"}}, operation).code == "edit_conflict");
+    CHECK(reopened.write_atomic(path, base, ChangeOrigin::llm).ok());
+    CHECK(reader.undo_created_override(path, base, current, {{"axis","Z"}}, operation).code == "edit_conflict");
+    CHECK(reader.undo_created_override(path, base, variant, {{"axis","Z"}}, operation).ok());
+    auto undone = reader.read_override(path, base, {{"axis","Z"}});
+    CHECK(undone.ok && !undone.value.source && !undone.value.stale);
+
+    fs::remove_all(root);
+}
+
+void screen_ai_service_envelope() {
+    using namespace smoothie_control;
+    OpenScreenAiEditor origin{1, 2, "local-interface", "private/path.yaml", "local-digest", {{"axis", "Z"}}};
+    ScreenAiEditSession session(origin, Bytes{'i','d',':',' ','a'});
+    auto attempt = session.generate("Show \"position\".\nKeep controls.");
+    CHECK(attempt.ok);
+    Viewport viewport;
+    viewport.width = viewport.height = 360;
+    viewport.shape = Viewport::Shape::round;
+    auto request = encode_screen_ai_request("test-request", origin, attempt.value, 1024, viewport);
+    CHECK(request.ok && request.value.find(R"("viewport":{"width":360,"height":360,"shape":"round"})") != std::string::npos);
+    CHECK(request.ok && request.value.find("local-interface") == std::string::npos);
+    CHECK(request.value.find("private/path.yaml") == std::string::npos && request.value.find("local-digest") == std::string::npos);
+    CHECK(request.value.find("\\\"position\\\".\\u000a") != std::string::npos);
+    CHECK(request.value.find("\"parameters\":{\"axis\":\"Z\"}") != std::string::npos);
+    const auto candidate = decode_screen_ai_reply(R"({"version":1,"request_id":"test-request","yaml":"id: updated"})", "test-request", 1024);
+    CHECK(candidate.ok && std::string(candidate.value.begin(), candidate.value.end()) == "id: updated");
+    const auto late = decode_screen_ai_reply(R"({"version":1,"request_id":"other","yaml":"id: updated"})", "test-request", 1024);
+    CHECK(!late.ok && late.error.code == "generation_invalid");
+    const auto busy = decode_screen_ai_reply(R"({"version":1,"request_id":"test-request","error":{"code":"capacity"}})", "test-request", 1024);
+    CHECK(!busy.ok && busy.error.code == "generation_unavailable");
+    const auto ambiguous = decode_screen_ai_reply(
+        R"({"version":1,"request_id":"test-request","yaml":"id: updated","error":{"code":"capacity"}})", "test-request", 1024);
+    CHECK(!ambiguous.ok && ambiguous.error.code == "generation_invalid");
+}
+
+void preview_keeps_the_source_read_only() {
+    using namespace smoothie_control;
+    const auto root = make_root();
+    interface_folder(root, "cnc");
+    const smoothie_control::platform::ContentPath path{ContentRoot::sd, "data/screens/src/cnc/home.yaml"};
+    const std::string definitions = "schema_version: \"0.1\"\nid: home\nroot:\n  id: root\n  kind: container\n  children:\n    - {id: label, kind: text, text: ";
+    const auto source = definitions + "Original}\ntitle: Original\n";
+    const auto replacement = definitions + "Updated}\ntitle: Updated\n";
+    put(root / path.relative, source);
+    ContentFiles files(root.string(), "");
+    int writes = 0;
+    files.subscribe([&](const ChangeEvent&) { ++writes; });
+    ContentEditService editor(files, Limits{}, &generated_component_registry());
+    Operation operation({46, 1}, UINT64_MAX);
+    Viewport viewport;
+    viewport.width = 320;
+    viewport.height = 240;
+    auto preview = editor.preview(path, Bytes(source.begin(), source.end()), Bytes(replacement.begin(), replacement.end()), viewport, operation, true);
+    if (!preview.ok) std::cerr << preview.error.code << ": " << preview.error.message << '\n';
+    CHECK(preview.ok && !preview.value.pack.empty());
+    if (preview.ok) {
+        const auto& candidate = preview.value.pack;
+        const auto& baseline = preview.value.baseline_pack;
+        const auto decoded_candidate = decode_screen_pack(candidate.data(), candidate.size(), Limits{});
+        const auto decoded_baseline = decode_screen_pack(baseline.data(), baseline.size(), Limits{});
+        CHECK(decoded_candidate.ok && decoded_candidate.value->title == "Updated");
+        CHECK(decoded_baseline.ok && decoded_baseline.value->title == "Original");
+    }
+    CHECK(preview.ok && preview.value.dependencies.size() == 1 &&
+        preview.value.dependencies.front().first.relative == "data/screens/src/cnc/package.yaml");
+    CHECK(writes == 0 && text_of(root / path.relative) == source);
+    fs::remove_all(root);
+}
+
+void base_edit_round_trip() {
+    const auto root = make_root();
+    const ContentPath path{ContentRoot::sd, "data/screens/src/cnc/axis.yaml"};
+    const ContentPath dependency{ContentRoot::sd, "data/screens/src/cnc/theme.yaml"};
+    put(root / path.relative, "base");
+    put(root / dependency.relative, "theme");
+    const smoothie_control::Bytes base{'b','a','s','e'}, candidate{'n','e','w'}, expected_theme{'t','h','e','m','e'}, stale_theme{'o','l','d'};
+    constexpr std::string_view edit_id = "0123456789abcdef0123456789abcdef";
+    ContentFiles files(root.string(), "");
+    ContentEditService editor(files, smoothie_control::Limits{}, nullptr);
+    Operation operation({45, 1}, UINT64_MAX);
+    Operation interrupted({45, 2}, UINT64_MAX);
+    const auto listener = files.subscribe([&](const ChangeEvent& event) {
+        if (event.kind == ChangeKind::written && event.path.relative.find("data/screens/edit-undo/") == 0)
+            interrupted.cancel();
+    });
+    CHECK(editor.publish_base(path, base, candidate, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", {}, interrupted).code == "cancelled");
+    files.unsubscribe(listener);
+    smoothie_control::Bytes bytes;
+    CHECK(files.read(path, 16, bytes).ok() && bytes == base);
+    Operation raced({45, 6}, UINT64_MAX);
+    bool external_write = false;
+    const auto competing_writer = files.subscribe([&](const ChangeEvent& event) {
+        if (event.kind == ChangeKind::written && event.path.relative.find("data/screens/edit-undo/") == 0)
+            external_write = files.write_atomic(path, stale_theme, ChangeOrigin::editor).ok();
+    });
+    CHECK(editor.publish_base(path, base, candidate, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", {}, raced).code == "edit_conflict");
+    files.unsubscribe(competing_writer);
+    CHECK(external_write && files.read(path, 16, bytes).ok() && bytes == stale_theme);
+    CHECK(files.write_atomic(path, base, ChangeOrigin::editor).ok());
+    CHECK(editor.publish_base(path, base, candidate, edit_id, {{dependency, &stale_theme}}, operation).code == "edit_conflict");
+    CHECK(editor.publish_base(path, base, candidate, edit_id, {{dependency, &expected_theme}}, operation).ok());
+    ContentFiles reopened(root.string(), "");
+    ContentEditService reader(reopened, smoothie_control::Limits{}, nullptr);
+    CHECK(reopened.read(path, 16, bytes).ok() && bytes == candidate);
+    CHECK(reopened.write_atomic(path, stale_theme, ChangeOrigin::llm).ok());
+    Operation stale_undo({45, 3}, UINT64_MAX);
+    CHECK(reader.undo_base(path, edit_id, stale_undo).code == "edit_conflict");
+    CHECK(reopened.write_atomic(path, candidate, ChangeOrigin::editor).ok());
+    Operation undo({45, 4}, UINT64_MAX);
+    CHECK(reader.undo_base(path, edit_id, undo).ok());
+    CHECK(reopened.read(path, 16, bytes).ok() && bytes == base);
+    Operation repeat_undo({45, 5}, UINT64_MAX);
+    CHECK(reader.undo_base(path, edit_id, repeat_undo).code == "edit_conflict");
+    fs::remove_all(root);
+}
+
 int main() {
+    preview_keeps_the_source_read_only();
+    screen_ai_service_envelope();
+    base_edit_round_trip();
     paths_resolve_to_folder_or_shared_library();
     shared_entry_screen_is_found_in_the_library();
     boot_candidates_order_and_pending_switch();
@@ -305,6 +495,7 @@ int main() {
     customize_writes_backup_then_source();
     replace_source_restores_backup_on_failure_when_requested();
     unchanged_customization_writes_nothing();
+    parameter_override_round_trip();
     if (failures) {
         std::cerr << "interface-catalogue: " << failures << " check(s) failed\n";
         return 1;

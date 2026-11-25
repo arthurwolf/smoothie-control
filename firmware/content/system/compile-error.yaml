@@ -1,0 +1,53 @@
+# Built-in screen shown when a screen's YAML does not compile (plan Task 4.4). Embedded as a pack for the firmware's
+# own target under builtin:system/compile-error.yaml; the runtime fills the screen.* state from the first diagnostic
+# (Task 4.6).
+schema_version: "0.1"
+id: system_compile_error
+title: Screen error
+state_defaults: {screen_name: "", diagnostic_path: "", diagnostic_line: 0, diagnostic_column: 0, diagnostic_message: ""}
+root:
+  id: compile_error_root
+  kind: container
+  layout: {direction: column, gap: 8, padding: 36, height: {percent: 100}, justify: center, align: center, overflow: scroll}
+  children:
+    - id: compile_error_title
+      kind: text
+      text: Screen error
+      style: {text_role: title}
+      layout: {shrink: 0}
+    - id: compile_error_name
+      kind: text
+      text: ""
+      wrap: word
+      max_lines: 2
+      bindings: {text: 'screen.screen_name ?? ""'}
+      layout: {shrink: 0}
+    - id: compile_error_path
+      kind: text
+      text: ""
+      wrap: word
+      max_lines: 2
+      style: {text_role: caption, foreground: muted}
+      bindings: {text: 'screen.diagnostic_path ?? ""'}
+      layout: {shrink: 0}
+    - id: compile_error_location
+      kind: container
+      layout: {direction: row, gap: 6, shrink: 0, justify: center}
+      children:
+        - {id: compile_error_line_label, kind: text, text: Line, style: {text_role: caption, foreground: muted}}
+        - {id: compile_error_line, kind: text, text: "0", style: {text_role: caption, foreground: muted}, bindings: {text: 'unit(screen.diagnostic_line ?? 0, "", 0)'}}
+        - {id: compile_error_column_label, kind: text, text: column, style: {text_role: caption, foreground: muted}}
+        - {id: compile_error_column, kind: text, text: "0", style: {text_role: caption, foreground: muted}, bindings: {text: 'unit(screen.diagnostic_column ?? 0, "", 0)'}}
+    - id: compile_error_message
+      kind: text
+      text: ""
+      wrap: word
+      max_lines: 4
+      style: {text_role: body}
+      bindings: {text: 'screen.diagnostic_message ?? ""'}
+      layout: {shrink: 0}
+    - id: compile_error_back
+      kind: button
+      text: Back
+      layout: {height: 44, shrink: 0, width: 120}
+      events: {activate: [{kind: back}]}

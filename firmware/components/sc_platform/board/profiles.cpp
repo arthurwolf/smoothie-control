@@ -220,6 +220,12 @@ BoardProfile selected_profile() {
     // Emulation only. Mirrors the shipped panel's 360x360 geometry and memory sizes so layout and heap pressure are
     // comparable; every peripheral is absent. Buttons arrive through the debug console, not GPIO.
     p.id = "qemu-virtual-360";
+#if CONFIG_SC_EMULATED_SHORT_RECTANGLE
+    p.id = "qemu-virtual-640x172";
+    p.width = 640;
+    p.height = 172;
+    p.round_panel = false;
+#endif
     p.revision = "QEMU ESP32-S3 virtual board";
     p.evidence = "emulation: no hardware";
     p.flash_bytes = 16 * 1024 * 1024; p.psram_bytes = 8 * 1024 * 1024;

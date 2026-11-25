@@ -28,18 +28,35 @@ CONFIG_ESP_PANIC_HANDLER_IRAM=y
 # Screen-navigation memory bound. Measured on this board with tools/bar_navigation_depth.py: free PSRAM fell from 3.4 MB
 # at boot to 2.2 MB after the second newly visited screen and to 1.07 MB by the fifth, after which the debug channel
 # stopped answering. The core's defaults (six decoded screens, 1 MiB of source) retain about 1 MiB of PSRAM per screen.
-# Keep the visible screen and one more, and do not decode neighbours ahead (same bound as the CrowPanel overlay).
+# Keep the visible screen and one more (same bound as the CrowPanel overlay).
 CONFIG_SC_DEFINITION_CACHE_ENTRIES=2
 CONFIG_SC_DEFINITION_CACHE_SOURCE_BYTES=163840
-CONFIG_SC_DEFINITION_CACHE_COMPILED_BYTES=131072
-CONFIG_SC_PREFETCH_DECODE_AHEAD=n
-CONFIG_SC_PREFETCH_CACHE_BYTES=262144
 # Button edge interrupts must keep running while flash writes disable the cache; gpio_get_level is called from them.
 CONFIG_GPIO_CTRL_FUNC_IN_IRAM=y
 # Wi-Fi internal-RAM relief. Without these a debug build halted about 20 s after boot on a board with saved Wi-Fi
 # credentials: the Wi-Fi start left 8 KB of internal RAM and a 1,700-byte allocation failed (2026-11-13 measurement).
 # Same values as the Wi-Fi agent's working diagnostic image, which stays up with Wi-Fi connected and 25 KB free.
-CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=4
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=3
 CONFIG_ESP_WIFI_STATIC_TX_BUFFER_NUM=4
 CONFIG_ESP_WIFI_RX_BA_WIN=4
 CONFIG_SC_ALLOCATION_RESERVE_INTERNAL_BYTES=12288
+# Internal-RAM relief for composite USB + Wi-Fi (2026-11-21): the 98,304-byte default main stack left only 16 KB of
+# internal RAM free 12 s after boot and the Wi-Fi start then exhausted it (scheduler_allocation_failed, 75 bytes free).
+# The main task used about 45 KB at that point; the CrowPanel overlay runs the same code with 69,632 bytes.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=53248
+# Wi-Fi/LWIP buffers prefer PSRAM (2026-11-22; measured harmless: 32 KB internal free before the Wi-Fi start either way).
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+# Build 8 still ran out at the 15 s Wi-Fi start with 32 KB free: dynamic TX buffers (allocated on demand, not 4 x 1.6 KB
+# up front), no AMPDU state, and a 57,344-byte main stack (measured peak use 48 KB at 69,632) to free about 12 KB more.
+CONFIG_ESP_WIFI_STATIC_TX_BUFFER=n
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER=y
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=6
+CONFIG_ESP_WIFI_AMPDU_TX_ENABLED=n
+CONFIG_ESP_WIFI_AMPDU_RX_ENABLED=n
+
+# Waveshare 3.49-inch bar: Wi-Fi web console (page, /api/cmd, /f) on port 80 (2026-11-23).
+CONFIG_SC_WEB_CONSOLE=y
+# SD / HTTP firmware flashing: the sd_shell `ota PATH SHA256` command (and the web console) write the inactive slot and
+# switch boot to it; digest verified (2026-11-23).
+CONFIG_SC_FIRMWARE_RECEIVE=y
+CONFIG_SC_FIRMWARE_ACTIVATE=y

@@ -32,8 +32,13 @@ Status Executor::start(const char *name, unsigned stack, unsigned priority, bool
         cfg.prio = priority;
         cfg.thread_name = name;
         cfg.inherit_cfg = false;
-        if ((CONFIG_SC_EXTERNAL_WORKER_STACKS && external_stack) || (CONFIG_SC_BOARD_EMULATED && stack > 32768))
+#if CONFIG_SC_BOARD_EMULATED
+        if (stack > 32768)
             cfg.stack_alloc_caps = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;
+#else
+        if (CONFIG_SC_EXTERNAL_WORKER_STACKS && external_stack)
+            cfg.stack_alloc_caps = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;
+#endif
         esp_pthread_set_cfg(&cfg);
         pthread_t thread;
         if (pthread_create(&thread, nullptr, pthread_entry, this) != 0) {

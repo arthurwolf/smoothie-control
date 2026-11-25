@@ -9,17 +9,17 @@
 #include <vector>
 namespace smoothie_control::platform::entry {
 enum class Mode { grid, scan };
-enum class Charset { text, ssid, password, hostname, number };
+enum class Charset { text, ssid, password, hostname, number, multiline };
 enum class Op { next, previous, select, up, down, left, right, back, backspace, done, text, replace, pick, tick };
 enum class Outcome { editing, committed, cancelled };
 enum class Shift { off, once, lock };
-enum class Kind { character, space, backspace, done, cancel, shift, page, group, back };
+enum class Kind { character, space, backspace, done, cancel, shift, page, group, back, cursor_left, cursor_right };
 
 struct Config {
     Mode mode = Mode::grid;
     Charset charset = Charset::text;
     bool secret = false;
-    size_t max_length = 256; // Unicode scalars; clamped to 4096 (also 4096 bytes)
+    size_t max_length = 256; // Unicode scalars, also subject to the charset's byte limit.
     std::string title, initial;
 };
 struct Step {
@@ -68,6 +68,7 @@ class Model {
     };
     Config cfg_;
     std::string draft_;
+    size_t draft_cursor_ = 0;
     Mode mode_;
     Outcome outcome_ = Outcome::editing;
     int64_t reveal_until_ = 0;
@@ -79,6 +80,8 @@ class Model {
     std::vector<std::vector<Key>> grid_rows() const;
     std::vector<Entry> scan_entries() const;
     void append(const std::string &text, int64_t now_ms);
+    void backspace();
+    void move_draft_cursor(Kind direction);
     void activate_key(const Key &key, int64_t now_ms);
     void activate_leaf(Kind kind, const std::string &text, int64_t now_ms);
     size_t nearest(const std::vector<Key> &from, size_t from_col, const std::vector<Key> &to) const;

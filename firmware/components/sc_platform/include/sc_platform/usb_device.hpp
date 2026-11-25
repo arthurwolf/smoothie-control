@@ -2,6 +2,10 @@
 #include "base.hpp"
 #include <string>
 namespace smoothie_control::platform {
+// Product/MTP device name shown by the host; call before usb_device_start (empty keeps the default).
+void usb_device_set_name(const std::string& name);
+// Called (from the USB task) when the host sends DFU_DETACH; the application schedules a reboot into ROM download.
+void usb_device_set_dfu_handler(void (*handler)());
 Status usb_device_start();
 // Stop waits for the USB task to detach before releasing stack/PHY resources.
 void usb_device_stop();

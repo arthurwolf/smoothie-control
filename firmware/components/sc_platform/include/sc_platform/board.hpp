@@ -1,5 +1,6 @@
 #pragma once
 #include "base.hpp"
+#include <map>
 #include <driver/i2c_master.h>
 #include <driver/spi_master.h>
 #include <driver/gpio.h>
@@ -47,6 +48,7 @@ struct BoardProfile {
     int audio_data = -1, audio_ws = -1, audio_clock = -1;
     int uart_tx = -1, uart_rx = -1;
     std::vector<Reservation> pins;
+    std::map<std::pair<int, int>, int> control_port_pins; // Verified connector port/pin to GPIO.
     std::vector<int> external_control_pins; // Schematic-exposed, otherwise unassigned pins only.
     // Physical control scheme the board itself provides (controls-and-indicators-v0.1 section 2); the engine draws
     // key hints for it. Touch is separate: `none` means pointer only. Attached external controls may refine it.

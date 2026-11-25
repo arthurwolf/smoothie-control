@@ -1,3 +1,4 @@
+#include "sc_platform/configuration.hpp"
 #include "sc_platform/axs15231b_report.hpp"
 #include "sc_platform/input.hpp"
 #include "sc_platform/debug.hpp"
@@ -139,7 +140,7 @@ void Inputs::emit(InputEvent e, uint64_t occurred_at_ms) {
     else
         cancel_touch();
 }
-Status Inputs::claim(int pin,bool onboard) {
+Status Inputs::validate_pin(int pin,bool onboard) const {
     if (!board_.ready())
         return Status::failure("input_unavailable", "Board resources are not initialized");
     if (pin < 0 || pin > 48 || !GPIO_IS_VALID_GPIO(pin))
@@ -156,8 +157,14 @@ Status Inputs::claim(int pin,bool onboard) {
         std::find(available.begin(), available.end(), pin) == available.end())
         return Status::failure("input_pin_unqualified",
                                "Selected profile has no verified external control attachment on this pin");
-    claimed_.push_back(pin);
+
     return {};
+}
+Status Inputs::claim(int pin, bool onboard) {
+    auto status = validate_pin(pin, onboard);
+    if (status.ok())
+        claimed_.push_back(pin);
+    return status;
 }
 Status Inputs::initialize_onboard_navigation() {
     const int pin=board_.profile().navigation_button;
@@ -327,19 +334,27 @@ Status Inputs::initialize_touch() {
     return s;
 }
 Status Inputs::add_button(const ButtonConfig &config) {
-    auto s = claim(config.gpio);
+    auto s = claim(config.gpio, config.onboard);
     if (!s.ok())
         return s;
     gpio_config_t c{};
     c.pin_bit_mask = 1ULL << config.gpio;
     c.mode = GPIO_MODE_INPUT;
-    c.pull_up_en = config.active_low ? GPIO_PULLUP_ENABLE : GPIO_PULLUP_DISABLE;
-    c.pull_down_en = config.active_low ? GPIO_PULLDOWN_DISABLE : GPIO_PULLDOWN_ENABLE;
+    const auto pull = config.pull.value_or(config.active_low ? ControlPull::up : ControlPull::down);
+    c.pull_up_en = pull == ControlPull::up ? GPIO_PULLUP_ENABLE : GPIO_PULLUP_DISABLE;
+    c.pull_down_en = pull == ControlPull::down ? GPIO_PULLDOWN_ENABLE : GPIO_PULLDOWN_DISABLE;
     s = idf_status(gpio_config(&c), "button GPIO");
     if (!s.ok())
         return s;
     buttons_.push_back({config});
     return edges_.attach(config.gpio);
+}
+namespace {
+unsigned encoder_level(const EncoderConfig &config) {
+    const auto a = bool(gpio_get_level(gpio_num_t(config.a))) ^ config.invert_a;
+    const auto b = bool(gpio_get_level(gpio_num_t(config.b))) ^ config.invert_b;
+    return (unsigned(a) << 1) | unsigned(b);
+}
 }
 Status Inputs::add_encoder(const EncoderConfig &c) {
     if (encoder_ || c.transitions_per_detent == 0 || c.transitions_per_detent > 16)
@@ -352,15 +367,18 @@ Status Inputs::add_encoder(const EncoderConfig &c) {
         claimed_.pop_back();
         return s;
     }
-    gpio_config_t gpio{};
-    gpio.pin_bit_mask = (1ULL << c.a) | (1ULL << c.b);
-    gpio.mode = GPIO_MODE_INPUT;
-    gpio.pull_up_en = GPIO_PULLUP_ENABLE;
-    s = idf_status(gpio_config(&gpio), "encoder GPIO");
-    if (!s.ok())
-        return s;
+    for (const auto &[pin, pull] : {std::pair{c.a, c.pull_a}, std::pair{c.b, c.pull_b}}) {
+        gpio_config_t gpio{};
+        gpio.pin_bit_mask = 1ULL << pin;
+        gpio.mode = GPIO_MODE_INPUT;
+        gpio.pull_up_en = pull == ControlPull::up ? GPIO_PULLUP_ENABLE : GPIO_PULLUP_DISABLE;
+        gpio.pull_down_en = pull == ControlPull::down ? GPIO_PULLDOWN_ENABLE : GPIO_PULLDOWN_DISABLE;
+        s = idf_status(gpio_config(&gpio), "encoder GPIO");
+        if (!s.ok())
+            return s;
+    }
     encoder_ = c;
-    encoder_previous_ = (gpio_get_level(gpio_num_t(c.a)) << 1) | gpio_get_level(gpio_num_t(c.b));
+    encoder_previous_ = encoder_level(c);
     return {};
 }
 #if CONFIG_SC_BOARD_EMULATED
@@ -410,6 +428,156 @@ Status Inputs::add_joystick(const JoystickConfig &c) {
     return {};
 }
 #endif
+Status Inputs::initialize_configured_controls(const HostConfiguration &configuration) {
+    if (!configuration.controls_error.ok())
+        return configuration.controls_error;
+    if (!configuration.controls)
+        return Status::failure("configuration_missing", "controls");
+    const auto &wiring = *configuration.controls;
+    const auto &profile = board_.profile();
+    const auto has = [&](const char *name) { return wiring.pins.count(name) != 0; };
+    const auto missing = [](const char *name) {
+        return Status::failure("configuration_missing", std::string("controls.") + name);
+    };
+    if (wiring.scheme != ControlScheme::none && !has("select_pin"))
+        return missing("select_pin");
+    if (wiring.scheme == ControlScheme::two_button && !has("next_pin"))
+        return missing("next_pin");
+    if ((wiring.scheme == ControlScheme::encoder || has("encoder_b_pin")) && !has("encoder_a_pin"))
+        return missing("encoder_a_pin");
+    if (has("encoder_a_pin") && !has("encoder_b_pin"))
+        return missing("encoder_b_pin");
+    if (has("encoder_a_pin") && configuration.encoder)
+        return Status::failure("configuration_invalid", "controls.encoder_a_pin: encoder already configured");
+    const auto directional = {"up_pin", "down_pin", "left_pin", "right_pin"};
+    if (wiring.scheme == ControlScheme::cross && !configuration.joystick)
+        for (const auto *name : directional)
+            if (!has(name))
+                return missing(name);
+
+    std::set<int> used;
+    const auto check = [&](int pin, bool onboard, const std::string &field) {
+        auto status = validate_pin(pin, onboard);
+        if (!status.ok())
+            return Status::failure(status.code, field + ": " + status.message);
+        if (!used.insert(pin).second)
+            return Status::failure("pin_conflict", field + ": GPIO already assigned");
+        return Status{};
+    };
+    const auto resolve = [&](const ControlPin &spec, bool allow_onboard, const std::string &field, ButtonConfig &button) {
+        int pin = spec.number;
+        if (spec.port >= 0) {
+            const auto mapped = profile.control_port_pins.find({spec.port, spec.number});
+            if (mapped == profile.control_port_pins.end())
+                return Status::failure("input_pin_invalid", field + ": unknown port pin");
+            pin = mapped->second;
+        }
+        button.gpio = pin;
+        button.onboard = allow_onboard && (pin == profile.navigation_button || pin == profile.select_button);
+        auto status = check(pin, button.onboard, field);
+        if (!status.ok())
+            return status;
+#if CONFIG_IDF_TARGET_ESP32S3
+        if (pin == 46 && spec.pull != ControlPull::none)
+            return Status::failure("input_pin_invalid", field + ": GPIO46 has no configurable pull");
+#endif
+        button.active_low = spec.inverted;
+        button.pull = spec.pull;
+        return Status{};
+    };
+    auto buttons = configuration.buttons;
+    auto encoder = configuration.encoder;
+    std::map<std::string, ButtonConfig> resolved;
+    for (const auto &[name, spec] : wiring.pins) {
+        ButtonConfig button;
+        const bool is_button = name != "encoder_a_pin" && name != "encoder_b_pin";
+        auto status = resolve(spec, is_button, "controls." + name, button);
+        if (!status.ok())
+            return status;
+        resolved.emplace(name, button);
+    }
+    for (size_t index = 0; index < buttons.size(); ++index) {
+        const auto field = "buttons[" + std::to_string(index) + "]";
+        const auto configured = configuration.button_pins.find(index);
+        auto status = configured == configuration.button_pins.end()
+            ? check(buttons[index].gpio, false, field + ".gpio")
+            : resolve(configured->second, true, field + ".pin", buttons[index]);
+        if (!status.ok())
+            return status;
+    }
+    if (encoder) {
+        auto status = check(encoder->a, false, "encoder.a");
+        if (status.ok())
+            status = check(encoder->b, false, "encoder.b");
+        if (!status.ok())
+            return status;
+    }
+    if (configuration.joystick) {
+        auto status = check(configuration.joystick->x_gpio, false, "joystick.x_gpio");
+        if (status.ok())
+            status = check(configuration.joystick->y_gpio, false, "joystick.y_gpio");
+        if (!status.ok())
+            return status;
+    }
+    if (has("encoder_a_pin")) {
+        const auto &a = resolved.at("encoder_a_pin");
+        const auto &b = resolved.at("encoder_b_pin");
+        encoder = EncoderConfig{a.gpio, b.gpio, 4, wiring.scheme != ControlScheme::encoder,
+                                *a.pull, *b.pull, a.active_low, b.active_low};
+        resolved.erase("encoder_a_pin");
+        resolved.erase("encoder_b_pin");
+    }
+    for (auto &[name, button] : resolved) {
+        if (name == "next_pin" || name == "select_pin") {
+            button.select_gestures = name == "select_pin";
+            button.navigation_gestures = wiring.scheme == ControlScheme::two_button ||
+                (wiring.scheme == ControlScheme::none && name == "next_pin" &&
+                 button.gpio == profile.navigation_button);
+            button.action = button.select_gestures ? InputEvent::Kind::activate : InputEvent::Kind::focus_next;
+        } else if (name == "back_pin") {
+            button.action = InputEvent::Kind::back;
+        } else {
+            button.action = InputEvent::Kind::focus_move;
+            if (name == "down_pin")
+                button.direction = InputEvent::Direction::down;
+            else if (name == "left_pin")
+                button.direction = InputEvent::Direction::left;
+            else if (name == "right_pin")
+                button.direction = InputEvent::Direction::right;
+        }
+        buttons.push_back(button);
+    }
+
+    Status status;
+    for (const auto &button : buttons) {
+        status = add_button(button);
+        if (!status.ok())
+            break;
+    }
+    if (status.ok() && encoder)
+        status = add_encoder(*encoder);
+    if (status.ok() && configuration.joystick)
+        status = add_joystick(*configuration.joystick);
+    if (!status.ok()) {
+        const auto cleanup = shutdown();
+        if (!cleanup.ok()) {
+            buttons_.clear();
+            encoder_.reset();
+            joystick_.reset();
+            return Status::failure(status.code, status.message + "; input rollback: " + cleanup.message);
+        }
+        return status;
+    }
+    controls(wiring.scheme);
+    return {};
+}
+Status Inputs::start_button_level_poller() {
+#ifdef ESP_PLATFORM
+    if (!buttons_.empty())
+        return edges_.start_level_poller();
+#endif
+    return {};
+}
 ControlScheme Inputs::derive_controls() const {
     // An attached focus-mode encoder rotates focus exactly like the encoder scheme; an adjust-mode encoder emits
     // `adjust`, so it must not advertise rotate hints.
@@ -454,7 +622,7 @@ void Inputs::set_session(uint32_t session) {
     joystick_move_ = -1;
     chord_active_ = false;
     if (encoder_)
-        encoder_previous_ = (gpio_get_level(gpio_num_t(encoder_->a)) << 1) | gpio_get_level(gpio_num_t(encoder_->b));
+        encoder_previous_ = encoder_level(*encoder_);
     for (auto &b : buttons_) {
         b.line.rebaseline();
         b.armed = false;
@@ -626,7 +794,7 @@ unsigned Inputs::poll(uint64_t at) {
         deliver_gestures(press_recognizer_.tick(double(gesture_at)));
     }
     if (encoder_) {
-        unsigned next = (gpio_get_level(gpio_num_t(encoder_->a)) << 1) | gpio_get_level(gpio_num_t(encoder_->b));
+        unsigned next = encoder_level(*encoder_);
         static constexpr int8_t transitions[16] = {0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
         if ((next ^ encoder_previous_) == 3)
             encoder_accumulator_ = 0;
@@ -837,7 +1005,7 @@ bool Inputs::settle_button(ButtonState& b,uint64_t at) {
         if(b.line.stable()&&b.armed&&b.config.navigation_gestures&&controls_==ControlScheme::two_button)detect_chord(b);
         const bool injected=std::any_of(injected_buttons_.begin(),injected_buttons_.end(),[&](const ButtonState& item){return &item==&b;});
         bool& chord=injected?injected_chord_active_:chord_active_;
-        if(b.armed&&!chord)gesture_edge(b,*role);
+        if(b.armed&&(!chord||!b.config.navigation_gestures))gesture_edge(b,*role);
         if(!b.line.stable()){
             b.armed=true;
             const auto& group=injected?injected_buttons_:buttons_;
@@ -874,7 +1042,10 @@ void Inputs::detect_chord(ButtonState& pressed) {
     bool& chord_latched=(&group==&injected_buttons_)?injected_chord_active_:chord_active_;
     if(!other_held||chord_latched)return;
     chord_latched=true;
-    cancel_gestures();
+    for (const auto role : {PressButton::next, PressButton::enter}) {
+        press_recognizer_.cancel(role);
+        gesture_holders_.erase(role);
+    }
     InputEvent chord;chord.kind=InputEvent::Kind::back;chord.source=InputEvent::Source::button;
     ESP_LOGI("sc_input","Two-button chord: back");
     emit(chord,pressed.line.changed_at());

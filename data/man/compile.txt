@@ -1,0 +1,30 @@
+NAME
+    compile - compile one screen now
+
+SYNOPSIS
+    compile PATH
+
+DESCRIPTION
+    Queues a foreground compile of one screen source for this display.
+    PATH is below data/screens/src/ on the active interface's volume
+    (the SD card, or the interface flash for a flash interface), for
+    example cnc/home.yaml. The pack is written next to the other
+    compiled screens; a displayed screen reloads when its pack changes.
+
+OPTIONS
+    (none)
+
+EXAMPLES
+    compile cnc/home.yaml
+    compile shared/device-v1/responsive/wifi.yaml
+
+OUTPUT FORMAT
+    Machine: "OK queued=PATH", or "ERR content_path_invalid" for a path
+    that is not a .yaml file below src/. The result shows in
+    "storage status" (compiles_ok, compiles_failed).
+
+NOTES
+    The compile runs in the background; the reply does not wait for it.
+
+SEE ALSO
+    storage, checked

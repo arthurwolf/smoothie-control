@@ -60,6 +60,7 @@ public:
         return seed;
     }
     void configure(RuntimeConfig& config)const{if(controls_)config.controls=*controls_;if(viewport_)config.viewport=*viewport_;}
+    const std::optional<MachineSnapshot>& machine() const { return machine_; }
     template<class Dispatch> std::optional<ScError> replay(Dispatch dispatch,uint64_t now)const{
         for(const auto& root:roots_)if(auto error=dispatch(CoreEvent{now,HostRootChanged{root.first,root.second,{}}}))return error;
         if(machine_)if(auto error=dispatch(CoreEvent{now,CoreMachineSnapshot{*machine_}}))return error;

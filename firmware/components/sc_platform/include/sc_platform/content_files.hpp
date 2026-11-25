@@ -36,6 +36,11 @@ struct ChangeEvent { ContentPath path; ChangeKind kind = ChangeKind::written; Ch
 Status check_content_relative(std::string_view relative);
 
 class ContentFiles;
+/** Expected file bytes on the write target's volume. Null bytes require an absent file. */
+struct ContentWriteExpectation {
+    ContentPath path;
+    const std::vector<uint8_t>* bytes = nullptr;
+};
 // A streaming write into a private temporary file next to the target. Nothing is visible at the
 // target until commit(); destruction without commit() aborts (removes the temporary file).
 class ContentWriteSession {
@@ -66,7 +71,30 @@ public:
     void abort();
 };
 
-class ContentFiles {
+// The file operations the compiled-pack machinery needs (plan Phase 4: CompileService, PackLoader,
+// BackgroundChecker). ContentFiles is the production implementation; host tests wrap a real
+// ContentFiles on a temporary directory to count and fail calls per path.
+class ContentStore {
+public:
+    virtual ~ContentStore() = default;
+    virtual Status read(const ContentPath& path, size_t limit, std::vector<uint8_t>& out) const = 0;
+    virtual Status read_range(const ContentPath& path, uint64_t offset, size_t count, std::vector<uint8_t>& out) const = 0;
+    virtual Status stat(const ContentPath& path, FileStamp& out) const = 0;
+    virtual Status list(const ContentPath& directory, size_t max_entries, std::vector<DirectoryEntry>& out) const = 0;
+    virtual Status write_atomic(const ContentPath& path, const std::vector<uint8_t>& bytes, ChangeOrigin origin) = 0;
+    virtual Status write_atomic_if(const ContentPath& path, const std::vector<uint8_t>& bytes, ChangeOrigin origin,
+                                   const std::vector<ContentWriteExpectation>& expected) = 0;
+    virtual Status remove(const ContentPath& path, ChangeOrigin origin) = 0;
+    virtual Status remove_tree(const ContentPath& path, ChangeOrigin origin, const Operation& operation) = 0;
+    virtual Status make_directories(const ContentPath& path, ChangeOrigin origin) = 0;
+    /** Streaming writes in progress (their .sc-tmp-* files must not be swept). */
+    virtual size_t open_sessions() const = 0;
+    virtual Status volume_serial(ContentRoot root, uint32_t& out) const = 0;
+    virtual uint64_t generation(ContentRoot root) const = 0;
+    virtual void notify_volume_reset(ContentRoot root) = 0;
+};
+
+class ContentFiles : public ContentStore {
 public:
     using ListenerId = uint32_t;
     using Listener = std::function<void(const ChangeEvent&)>;
@@ -79,37 +107,42 @@ public:
     ContentFiles(RootAccess access, SerialReader serial);
     // Host tests and tools: plain directories as roots (empty flash_root = no flash root).
     ContentFiles(std::string sd_root, std::string flash_root);
-    ~ContentFiles();
+    ~ContentFiles() override;
     ContentFiles(const ContentFiles&) = delete;
     ContentFiles& operator=(const ContentFiles&) = delete;
 
-    Status read(const ContentPath& path, size_t limit, std::vector<uint8_t>& out) const;
-    Status read_range(const ContentPath& path, uint64_t offset, size_t count, std::vector<uint8_t>& out) const;
-    Status stat(const ContentPath& path, FileStamp& out) const;
+    Status read(const ContentPath& path, size_t limit, std::vector<uint8_t>& out) const override;
+    Status read_range(const ContentPath& path, uint64_t offset, size_t count, std::vector<uint8_t>& out) const override;
+    Status stat(const ContentPath& path, FileStamp& out) const override;
     Status is_directory(const ContentPath& path, bool& out) const;
     // Sorted by name; "." and ".." omitted. content_too_large when more than max_entries exist.
-    Status list(const ContentPath& directory, size_t max_entries, std::vector<DirectoryEntry>& out) const;
+    Status list(const ContentPath& directory, size_t max_entries, std::vector<DirectoryEntry>& out) const override;
 
-    Status write_atomic(const ContentPath& path, const std::vector<uint8_t>& bytes, ChangeOrigin origin);
+    Status write_atomic(const ContentPath& path, const std::vector<uint8_t>& bytes, ChangeOrigin origin) override;
     Status write_atomic(const ContentPath& path, const uint8_t* bytes, size_t size, ChangeOrigin origin);
+    /** Compare every snapshot under the writer lock, before pack invalidation or publication. */
+    Status write_atomic_if(const ContentPath& path, const std::vector<uint8_t>& bytes, ChangeOrigin origin,
+                           const std::vector<ContentWriteExpectation>& expected) override;
     Status begin_write(const ContentPath& path, uint64_t expected_bytes, ChangeOrigin origin, ContentWriteSession& out);
     // Removes one file or one empty directory.
-    Status remove(const ContentPath& path, ChangeOrigin origin);
+    Status remove(const ContentPath& path, ChangeOrigin origin) override;
+    Status remove_if(const ContentPath& path, ChangeOrigin origin,
+                     const std::vector<ContentWriteExpectation>& expected);
     // Bounded recursive removal; stops with operation_cancelled when the operation is cancelled
     // or expired (a partial removal still emits directory_removed, conservatively).
-    Status remove_tree(const ContentPath& path, ChangeOrigin origin, const Operation& operation);
+    Status remove_tree(const ContentPath& path, ChangeOrigin origin, const Operation& operation) override;
     Status rename(const ContentPath& from, const ContentPath& to, ChangeOrigin origin);
     // mkdir -p; emits directory_created for each directory actually created.
-    Status make_directories(const ContentPath& path, ChangeOrigin origin);
+    Status make_directories(const ContentPath& path, ChangeOrigin origin) override;
 
-    Status volume_serial(ContentRoot root, uint32_t& out) const;
-    uint64_t generation(ContentRoot root) const;
+    Status volume_serial(ContentRoot root, uint32_t& out) const override;
+    uint64_t generation(ContentRoot root) const override;
     // Called by the volume owner on mount, unmount, remount and detected card swap.
-    void notify_volume_reset(ContentRoot root);
+    void notify_volume_reset(ContentRoot root) override;
 
     ListenerId subscribe(Listener listener);
     void unsubscribe(ListenerId id);
-    size_t open_sessions() const { return open_sessions_.load(); }
+    size_t open_sessions() const override { return open_sessions_.load(); }
 
     // Runs once from the destructor; the volume factory uses it to unregister its hooks.
     void set_destroy_hook(std::function<void()> hook) { on_destroy_ = std::move(hook); }
@@ -137,6 +170,6 @@ private:
     // appends removed events. Must run inside with_root(write).
     Status remove_packs_of(const ContentPath& source, const std::string& physical_root, ChangeOrigin origin,
                            std::vector<ChangeEvent>& events);
-    Status commit_session(ContentWriteSession& session);
+    Status commit_session(ContentWriteSession& session, const std::vector<ContentWriteExpectation>& expected = {});
 };
 } // namespace smoothie_control::platform

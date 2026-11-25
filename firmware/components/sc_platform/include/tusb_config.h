@@ -2,11 +2,15 @@
 #define CFG_TUSB_MCU OPT_MCU_ESP32S3
 #define CFG_TUSB_OS OPT_OS_FREERTOS
 #define CFG_TUSB_RHPORT0_MODE (OPT_MODE_DEVICE | OPT_MODE_FULL_SPEED)
-#define CFG_TUSB_DEBUG 0
+// Diagnostic: TinyUSB debug output goes to a small in-RAM buffer shown by the "info" console command (usb_trace=).
+#define CFG_TUSB_DEBUG 2
+#define CFG_TUSB_DEBUG_PRINTF sc_usb_trace
 #define CFG_TUD_ENDPOINT0_SIZE 64
 #define CFG_TUD_CDC 1
 #define CFG_TUD_MSC 0
 #define CFG_TUD_MTP 1
+// The built-in DFU runtime driver is not used: it matches subclass 1 / protocol 1 without checking the class, so it
+// claims the MTP interface (6/1/1) first. usb_device.cpp registers an application DFU runtime driver instead.
 // Pump the application CDC queues between USB events, including MTP transactions.
 // This bounds event batching, not the duration of an individual file operation.
 #define CFG_TUD_TASK_EVENTS_PER_RUN 1

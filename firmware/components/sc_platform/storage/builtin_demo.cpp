@@ -48,4 +48,34 @@ const BuiltinFile* builtin_file(const char* path) {
     for(size_t i=0;i<count;++i)if(std::strcmp(files[i].path,path)==0)return files+i;
     return nullptr;
 }
+const BuiltinFile* builtin_packs(size_t& count) {
+#if defined(SC_EMBEDDED_DEMO)
+    count = demo_pack_count;
+    return demo_packs;
+#else
+    count = 0;
+    return nullptr;
+#endif
+}
+const char* builtin_pack_target() {
+#if defined(SC_EMBEDDED_DEMO)
+    return demo_pack_target;
+#else
+    return "";
+#endif
+}
+const BuiltinFile* builtin_pack(std::string_view source) {
+    size_t count = 0;
+    const auto* packs = builtin_packs(count);
+    for (size_t i = 0; i < count; ++i)
+        if (source == packs[i].path) return packs + i;
+    return nullptr;
+}
+std::optional<std::vector<uint8_t>> builtin_pack_bytes(std::string_view source) {
+    const auto* pack = builtin_pack(source);
+    if (!pack) return std::nullopt;
+    std::vector<uint8_t> bytes(pack->bytes);
+    if (!builtin_unpack(*pack, bytes.data(), bytes.size())) return std::nullopt;
+    return bytes;
+}
 }

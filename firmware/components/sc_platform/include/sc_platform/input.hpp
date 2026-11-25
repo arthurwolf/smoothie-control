@@ -11,8 +11,10 @@ namespace smoothie_control::platform {
 struct TouchCalibration {double xx=1,xy=0,x0=0,yx=0,yy=1,y0=0;};
 using InputSink=std::function<bool(InputEvent)>;
 using GestureSink=std::function<bool(GestureAction)>;
-struct ButtonConfig {int gpio=-1;bool active_low=true;InputEvent::Kind action=InputEvent::Kind::activate;uint32_t debounce_ms=25,repeat_ms=0;bool navigation_gestures=false;bool select_gestures=false;/** Used only by action focus_move (cross control scheme). */InputEvent::Direction direction=InputEvent::Direction::up;/** Settle a release at its edge instead of after debounce_ms; only presses are debounced (see ButtonDebouncer). */bool immediate_release=true;};
-struct EncoderConfig {int a=-1,b=-1;unsigned transitions_per_detent=4;bool adjust_mode=false;};
+enum class ControlPull { up, down, none };
+struct HostConfiguration;
+struct ButtonConfig {int gpio=-1;bool active_low=true;InputEvent::Kind action=InputEvent::Kind::activate;uint32_t debounce_ms=25,repeat_ms=0;bool navigation_gestures=false;bool select_gestures=false;/** Used only by action focus_move (cross control scheme). */InputEvent::Direction direction=InputEvent::Direction::up;/** Settle a release at its edge instead of after debounce_ms; only presses are debounced (see ButtonDebouncer). */bool immediate_release=true;std::optional<ControlPull> pull = std::nullopt;bool onboard=false;};
+struct EncoderConfig {int a=-1,b=-1;unsigned transitions_per_detent=4;bool adjust_mode=false;ControlPull pull_a=ControlPull::up,pull_b=ControlPull::up;bool invert_a=false,invert_b=false;};
 struct JoystickConfig {int x_gpio=-1,y_gpio=-1;int x_min=0,x_center=2048,x_max=4095,y_min=0,y_center=2048,y_max=4095;double deadzone=0.15;};
 class Inputs {
     Board& board_;InputSink sink_;TouchCalibration calibration_;i2c_master_dev_handle_t touch_=nullptr;
@@ -74,6 +76,7 @@ private:
     // announced a real touch-down: INT edges counted since the previous read, checked at every new contact.
     bool touch_irq_listening_=false,touch_irq_trusted_=false,touch_contact_=false;uint32_t touch_activity_seen_=0;
     std::vector<int> claimed_;
+    Status validate_pin(int pin,bool onboard) const;
     Status claim(int pin,bool onboard=false);
     /** Delivers an event stamped with the time it physically happened (a button edge), not the poll time. */
     void emit(InputEvent event,uint64_t occurred_at_ms);
@@ -98,6 +101,9 @@ public:
     void cancel_injected_buttons();
     Status initialize_touch();
     Status initialize_onboard_navigation();
+    // Call on fresh Inputs, before touch initialization.
+    Status initialize_configured_controls(const HostConfiguration&);
+    Status start_button_level_poller();
     void calibration(TouchCalibration value){calibration_=value;}
     Status add_button(const ButtonConfig&);
     Status add_encoder(const EncoderConfig&);

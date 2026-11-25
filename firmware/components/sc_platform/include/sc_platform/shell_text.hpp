@@ -514,6 +514,9 @@ private:
             {"health", "health", "show health counters"},
             {"network", "network", "show Wi-Fi and network state"},
             {"settings", "settings", "show persisted settings"},
+            {"storage", "storage [status]", "show interface storage, or (status) the screen pack, compiler and checker counters"},
+            {"compile", "compile PATH", "compile one screen now (PATH below data/screens/src/, e.g. cnc/home.yaml)"},
+            {"checked", "checked clear", "forget which screens were checked, so every screen is checked again"},
             {"hello", "hello", "check the debug link"},
             {"enable", "enable 0|1", "allow or block simulated input"},
             {"input", "input KIND...", "send simulated input"},
@@ -692,7 +695,7 @@ private:
         return out;
     }
     std::pair<bool, std::string> device(const std::string& cmd, const std::vector<std::string>& t) {
-        static const char* const known[] = {"netstat", "stages", "scan", "hello", "enable", "trace", "log", "capture", "snapshot", "pixels", "bmp", "input", "buttons", "settings", "asset-status"};
+        static const char* const known[] = {"netstat", "stages", "scan", "hello", "enable", "trace", "log", "capture", "snapshot", "pixels", "bmp", "input", "buttons", "settings", "asset-status", "storage", "compile", "checked"};
         bool is = false; for (const char* k : known) if (cmd == k) is = true;
         if (!is) return {false, ""};
         std::string full = cmd; for (const auto& w : t) full += " " + w;
@@ -729,6 +732,9 @@ private:
         if (cmd == "input") return {true, "input sent"};
         if (cmd == "buttons") return {true, sections(body)};
         if (cmd == "asset-status") return {true, table(kvrows(body))};
+        if (cmd == "storage" && !t.empty()) return {true, table(kvrows(body))};
+        if (cmd == "compile") return {true, "compile queued: " + (t.empty() ? std::string() : t[0]) + " (see storage status)"};
+        if (cmd == "checked") return {true, "checked screens forgotten; every screen is checked again in the background"};
         if (cmd == "settings") {
             std::string out; for (const auto& w : split(body)) {
                 const auto e = w.find('=');

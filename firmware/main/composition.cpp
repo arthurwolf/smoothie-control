@@ -2,6 +2,7 @@
 #include "sc_platform/network_time.hpp"
 #include "composition.hpp"
 #include "sc_platform/screen_edit.hpp"
+#include "smoothie_control/screen_pack.hpp"
 #include "sc_platform/sd_fonts.hpp"
 #include "sc_platform/validation_worker_budget.hpp"
 #include "sc_platform/debug.hpp"
@@ -21,6 +22,9 @@
 #include "sc_platform/builtin_demo.hpp"
 #include <esp_app_desc.h>
 #include <esp_system.h>
+#include <esp_random.h>
+#include <sc_platform/http_get.hpp>
+#include <array>
 #include <cstring>
 #include <esp_heap_caps.h>
 #include <esp_log.h>
@@ -33,6 +37,17 @@
 #define SC_STACK(full, small) (full)
 #endif
 namespace smoothie_control::platform {
+namespace {
+const char *control_scheme_name(ControlScheme scheme) {
+    switch (scheme) {
+    case ControlScheme::encoder: return "encoder";
+    case ControlScheme::cross: return "cross";
+    case ControlScheme::two_button: return "two_button";
+    case ControlScheme::none: return "none";
+    }
+    return "none";
+}
+}
 #if defined(CONFIG_SC_S3_USB_LOCAL_ONLY) && CONFIG_SC_S3_USB_LOCAL_ONLY
 constexpr bool kS3UsbLocalOnly=true;
 #else
@@ -80,6 +95,37 @@ Result<JsonValue> json_result(const Status &s) {
 }
 OperationId operation_id(RequestKey key) {
     return {key.session_id, key.request_id};
+}
+std::string screen_ai_endpoint_origin(const std::string& url) {
+    if (url.compare(0, 8, "https://") != 0 || url.find_first_of("@?#\\ \t\r\n") != std::string::npos) return {};
+    const auto end = url.find('/', 8);
+    if (end == 8 || url.size() <= 8 || url.size() > 256) return {};
+    auto origin = url.substr(0, end);
+    for (auto& ch : origin) if (ch >= 'A' && ch <= 'Z') ch += 'a' - 'A';
+    if (origin.size() > 4 && origin.compare(origin.size() - 4, 4, ":443") == 0) origin.resize(origin.size() - 4);
+    return origin;
+}
+
+std::string screen_ai_request_id() {
+    std::array<uint8_t, 16> random{};
+    esp_fill_random(random.data(), random.size());
+    static constexpr char hex[] = "0123456789abcdef";
+    std::string id;
+    id.reserve(32);
+    for (const auto value : random) {
+        id += hex[value >> 4];
+        id += hex[value & 15];
+    }
+    return id;
+}
+
+std::string dialog_choice(const JsonValue& reply) {
+    const auto* object = std::get_if<JsonValue::Object>(&reply.data);
+    if (!object) return {};
+    const auto choice = object->find("choice");
+    if (choice == object->end()) return {};
+    const auto* key = std::get_if<std::string>(&choice->second.data);
+    return key ? *key : std::string{};
 }
 template <class... T> struct Visitor : T... {
     using T::operator()...;
@@ -260,7 +306,38 @@ size_t Application::event_bytes(const Event &value) {
             [&](const CatalogueReady &e) { bytes = sum(bytes, sum(1024, e.entries.size() * sizeof(InterfaceEntry))); },
             [&](const InterfacesRescanned &e) { bytes = sum(bytes, sum(1024, e.entries.size() * sizeof(InterfaceEntry))); },
             [&](const InterfaceLoaded &e) { bytes = sum(bytes, sum(theme(e.theme), text(e.interface_id))); },
-            [&](const ScreenEditReady &e) { if(e.completed.result.ok)bytes=sum(bytes,e.completed.result.value.bytes.capacity());}},
+            [&](const ScreenEditReady &e) { if(e.completed.result.ok)bytes=sum(bytes,e.completed.result.value.bytes.capacity());},
+            [&](const ScreenAiSaveReady &e) { bytes = sum(bytes, sum(text(e.status.code), text(e.status.message))); },
+            [&](const ScreenAiGenerationReady &e) {
+                if (e.generated.ok) bytes = sum(bytes, e.generated.value.capacity());
+                else bytes = sum(bytes, sum(text(e.generated.error.code), text(e.generated.error.message)));
+            },
+            [&](const ScreenAiPreviewReady &e) {
+                bytes = sum(bytes, e.candidate.capacity());
+                if (!e.preview.ok) {
+                    bytes = sum(bytes, sum(text(e.preview.error.code), text(e.preview.error.message)));
+                    return;
+                }
+                bytes = sum(bytes, e.preview.value.pack.capacity());
+                bytes = sum(bytes, e.preview.value.baseline_pack.capacity());
+                for (const auto& [path, source] : e.preview.value.dependencies)
+                    bytes = sum(bytes, sum(text(path.relative), source.capacity()));
+            },
+            [&](const ScreenAiSourceReady &e) {
+                bytes = sum(bytes, sum(text(e.origin.interface_id), sum(text(e.origin.path), text(e.path.relative))));
+                for (const auto& [name, value] : e.origin.parameters)
+                    bytes = sum(bytes, sum(text(name), json(value)));
+                if (!e.captured.ok) {
+                    bytes = sum(bytes, sum(text(e.captured.error.code), text(e.captured.error.message)));
+                    return;
+                }
+                const auto& source = e.captured.value;
+                bytes = sum(bytes, source.base.capacity());
+                if (source.effective_override.source) bytes = sum(bytes, source.effective_override.source->capacity());
+                if (source.effective_override.stale_record) bytes = sum(bytes, source.effective_override.stale_record->capacity());
+                for (const auto& [name, argument] : source.arguments)
+                    bytes = sum(bytes, sum(text(name), text(argument)));
+            }},
         value);
     return bytes;
 }
@@ -297,6 +374,13 @@ namespace {
 // snapshot does not report them; an idle Tick returns before touching the model. A timer or animation frame that falls
 // due earlier gets its exact instant. The other services' ticks only check second-scale timeouts and telemetry staleness.
 constexpr uint64_t core_tick_ms = 20, deadline_tick_floor_ms = 5, housekeeping_tick_ms = 100;
+// The emulator serves uncached content over UART and compiles it in software.
+// Local validation and revision-checked writes need a longer budget there.
+#if CONFIG_SC_BOARD_EMULATED
+constexpr uint64_t screen_ai_storage_budget_ms = 180000;
+#else
+constexpr uint64_t screen_ai_storage_budget_ms = 30000;
+#endif
 }
 uint64_t Application::core_tick_due_at() const {
     const uint64_t cadence = last_core_tick_ + core_tick_ms;
@@ -433,7 +517,7 @@ Status Application::initialize() try {
     if (!s.ok())
         return s;
 #endif
-    s = plugin_worker_.start("sc_guest", SC_STACK(20480, 4096), 2, true, true);
+    s = plugin_worker_.start("sc_guest", SC_STACK(32768, 4096), 2, true, true);
     if (!s.ok())
         return s;
     s = update_worker_.start("sc_update",
@@ -485,28 +569,6 @@ Status Application::initialize() try {
         auto power = power_.initialize(configuration_.power);
         if (!power.ok())
             diagnostic(canonical(power), "power");
-        auto touch = inputs_.initialize_touch();
-        if (!touch.ok())
-            diagnostic(canonical(touch), "touch");
-        if(board_.profile().navigation_button>=0) {
-            const auto navigation=inputs_.initialize_onboard_navigation();
-            if(!navigation.ok())diagnostic(canonical(navigation),"onboard_navigation");
-        }
-        for (const auto &button : configuration_.buttons) {
-            auto status = inputs_.add_button(button);
-            if (!status.ok())
-                diagnostic(canonical(status), "button");
-        }
-        if (configuration_.encoder) {
-            auto status = inputs_.add_encoder(*configuration_.encoder);
-            if (!status.ok())
-                diagnostic(canonical(status), "encoder");
-        }
-        if (configuration_.joystick) {
-            auto status = inputs_.add_joystick(*configuration_.joystick);
-            if (!status.ok())
-                diagnostic(canonical(status), "joystick");
-        }
         audio_.preferences(configuration_.sound_enabled, configuration_.sound_volume);
 #if CONFIG_SC_BOARD_EMULATED
         // Emulation-only self-test: exercises the virtual Wi-Fi station and the virtual PCM sink once at boot so a run's
@@ -530,6 +592,87 @@ Status Application::initialize() try {
     debug_stage("interface_flash_ready");
     if(hardware_ready_){renderer_.recovery("Starting USB connection.",{});renderer_.tick();}
 #endif
+#if CONFIG_SC_USB_COMPOSITE
+    {   // USB/MTP device name from /sd/config.yaml (usb.mtp_name), read before the USB stack enumerates.
+        std::vector<uint8_t> raw;
+        if(store_.read_root_file("config.yaml",SettingsStore::max_file_bytes,raw).ok()){
+            const std::string text(raw.begin(),raw.end());
+            const std::string key="usb.mtp_name:";
+            for(size_t at=text.find(key);at!=std::string::npos;at=text.find(key,at+1)){
+                if(at!=0&&text[at-1]!='\n')continue;
+                const size_t begin=at+key.size(),end=text.find('\n',begin);
+                std::string value=text.substr(begin,end==std::string::npos?std::string::npos:end-begin);
+                const char* blank=" \t\r\"'";
+                value.erase(0,value.find_first_not_of(blank));
+                value.erase(value.find_last_not_of(blank)+1);
+                usb_device_set_name(value);
+                break;
+            }
+        }
+    }
+#endif
+    if (hardware_ready_) {
+        Bytes control_document;
+        const auto read = store_.read_root_file("controls.yaml", 16384, control_document);
+        if (read.ok()) {
+            auto panel_settings = decode_host_configuration(control_document);
+            configuration_.controls.emplace();
+            if (!panel_settings.ok) {
+                configuration_.controls_error = {panel_settings.error.code, panel_settings.error.message};
+            } else if (!panel_settings.value.controls) {
+                configuration_.controls_error = Status::failure("configuration_missing", "controls.yaml: controls");
+            } else {
+                auto &panel = panel_settings.value;
+                configuration_.controls = std::move(panel.controls);
+                configuration_.controls_error = std::move(panel.controls_error);
+                configuration_.buttons = std::move(panel.buttons);
+                configuration_.button_pins = std::move(panel.button_pins);
+                configuration_.encoder = std::move(panel.encoder);
+                configuration_.joystick = std::move(panel.joystick);
+            }
+        } else if (read.code != "storage_unavailable" && read.code != "storage_path_missing") {
+            configuration_.controls.emplace();
+            configuration_.controls_error = read;
+        }
+        if (configuration_.controls) {
+            const auto configured = inputs_.initialize_configured_controls(configuration_);
+            if (!configured.ok()) {
+                configuration_.controls_error = configured;
+                diagnostic(canonical(configured), "controls");
+            }
+            auto touch = inputs_.initialize_touch();
+            if (!touch.ok())
+                diagnostic(canonical(touch), "touch");
+            if (configured.ok()) {
+                const auto poller = inputs_.start_button_level_poller();
+                if (!poller.ok())
+                    diagnostic(canonical(poller), "controls");
+            }
+        } else {
+            auto touch = inputs_.initialize_touch();
+            if (!touch.ok())
+                diagnostic(canonical(touch), "touch");
+            if(board_.profile().navigation_button>=0) {
+                const auto navigation=inputs_.initialize_onboard_navigation();
+                if(!navigation.ok())diagnostic(canonical(navigation),"onboard_navigation");
+            }
+            for (const auto &button : configuration_.buttons) {
+                auto status = inputs_.add_button(button);
+                if (!status.ok())
+                    diagnostic(canonical(status), "button");
+            }
+            if (configuration_.encoder) {
+                auto status = inputs_.add_encoder(*configuration_.encoder);
+                if (!status.ok())
+                    diagnostic(canonical(status), "encoder");
+            }
+            if (configuration_.joystick) {
+                auto status = inputs_.add_joystick(*configuration_.joystick);
+                if (!status.ok())
+                    diagnostic(canonical(status), "joystick");
+            }
+        }
+    }
     debug_stage("debug_start");
     debug_start(board_.profile().width,board_.profile().height,[this](InputEvent input){
         if(stopping_||debug_maintenance_mode())return false;
@@ -566,6 +709,7 @@ Status Application::initialize() try {
 #endif
 #if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
     debug_console_extension([this](const std::vector<std::string>& args) {
+        if (auto reply = screen_packs_command(args); !reply.empty()) return reply;
         // `scan`: RGB scan-out health (vsyncs, frames, long frames = stalls that make the picture glitch); only on the RGB panel.
         // `stages`: boot timeline, stage=milliseconds since reset (where a slow start spends its time).
         if (args.size() == 2 && args[1] == "stages") return "OK " + debug_stage_timeline();
@@ -588,6 +732,9 @@ Status Application::initialize() try {
         }
         return std::string{};
     });
+#else
+    // QEMU and other non-USB debug transports: the screen pack commands only.
+    debug_console_extension([this](const std::vector<std::string>& args) { return screen_packs_command(args); });
 #endif
     debug_stage("debug_ready");
 #if CONFIG_SC_BOARD_WS_349_BAR
@@ -632,10 +779,9 @@ Status Application::initialize() try {
     // Bounded by the board's PSRAM: the defaults of the core keep six decoded screens (about 1 MiB each here).
     runtime_config.definition_cache.max_entries = CONFIG_SC_DEFINITION_CACHE_ENTRIES;
     runtime_config.definition_cache.max_source_bytes = CONFIG_SC_DEFINITION_CACHE_SOURCE_BYTES;
-    runtime_config.definition_cache.max_compiled_bytes = CONFIG_SC_DEFINITION_CACHE_COMPILED_BYTES;
     // The engine draws the key hints for the physical controls that are actually attached; hosts only translate input.
     // Without working board hardware there are no physical controls and the scheme stays none (touch only).
-    control_scheme_ = hardware_ready_ ? inputs_.derive_controls() : ControlScheme::none;
+    control_scheme_ = hardware_ready_ ? (configuration_.controls ? inputs_.controls() : inputs_.derive_controls()) : ControlScheme::none;
     inputs_.controls(control_scheme_);
     const auto restored_favorites=GesturePreferences(settings_).read_favorites(favorite_configuration_);
     if(!restored_favorites.ok())diagnostic(sc_error(restored_favorites.code,restored_favorites.message),"favorites_restore");
@@ -645,7 +791,7 @@ Status Application::initialize() try {
         if(!favorite_configuration_.entries.empty())favorite_editor_->select(favorite_configuration_,favorite_configuration_.entries.front().id);
         favorite_settings_status_="Saved";
     }
-    if(control_scheme_!=ControlScheme::none){
+    if (control_scheme_ != ControlScheme::none) {
         GestureConfiguration preferences;
         const auto restored=GesturePreferences(settings_).read(control_scheme_,preferences,inputs_.has_back_button());
         if(!restored.ok())diagnostic(sc_error(restored.code,restored.message),"gesture_preferences");
@@ -663,8 +809,7 @@ Status Application::initialize() try {
     // The text entry screen derives grid (2D) or scan (wheel/buttons) mode from the attached controls.
     renderer_.entry_controls(control_scheme_, hardware_ready_);
     runtime_config.controls = control_scheme_;
-    ESP_LOGI("sc_input", "Control scheme: %s", control_scheme_ == ControlScheme::encoder ? "encoder"
-             : control_scheme_ == ControlScheme::cross ? "cross" : control_scheme_ == ControlScheme::two_button ? "two_button" : "none");
+    ESP_LOGI("sc_input", "Control scheme: %s", control_scheme_name(control_scheme_));
     runtime_config.measurement_port = &renderer_;
     runtime_config.viewport.width = board_.profile().width;
     runtime_config.viewport.height = board_.profile().height;
@@ -674,11 +819,17 @@ Status Application::initialize() try {
     runtime_config.viewport.density = configuration_.density;
     // The panel never changes size, shape or density at runtime, so variants made for other displays are not kept in RAM.
     runtime_config.prune_unreachable_variants = true;
+    const bool screen_ai_enabled = hardware_ready_ && !screen_ai_endpoint_origin(CONFIG_SC_SCREEN_AI_PRIMARY_URL).empty();
+#if CONFIG_SC_BOARD_EMULATED
+    // After an edit, the updated source is read from the serial-backed card.
+    if (screen_ai_enabled) runtime_config.limits.request_timeout_ms = screen_ai_storage_budget_ms;
+#endif
     runtime_config.capabilities = {
         {"display", hardware_ready_},
         {"input_back", inputs_.has_back_button()},
         {"touch", hardware_ready_},
         {"audio", hardware_ready_ && board_.profile().audio == Presence::present},
+        {"screen_ai_edit", screen_ai_enabled},
         {"storage", store_.state() == StorageState::ready || store_.state() == StorageState::read_only}};
     // Token-only recovery defaults, not a product screen or navigation hierarchy.
     runtime_config.theme.id = "platform_recovery";
@@ -712,6 +863,7 @@ Status Application::initialize() try {
     if (!core.ok)
         return {core.error.code, core.error.message};
     runtime_ = std::move(core.value);
+    start_screen_packs();
     MachineConfig machine_config;
     machine_config.authorization_port = &authorization_;
     machine_config.profile.id = "unconfigured";
@@ -848,10 +1000,23 @@ Status Application::initialize() try {
                                         ? "builtin_local"
                                         : configuration_source_==HostConfigurationSource::persisted
                                               ? "persisted" : "unavailable");
+                               line += std::string(" control_scheme=") + control_scheme_name(control_scheme_);
+                               line += std::string(" control_settings=") +
+                                   (!configuration_.controls ? "legacy" :
+                                    configuration_.controls_error.ok() ? "explicit" : "rejected");
                                line+=" "+format_boot_health(health);
                                if(runtime_){ // current screen id, lets host tools (the navigation walk) avoid settings screens
                                    const auto snapshot=runtime_->get_snapshot();
                                    line+=" screen="+(snapshot.screen_id?*snapshot.screen_id:std::string("none"));
+                                   line+=" screen_ai_editor="+std::to_string(screen_ai_editor_.has_value());
+                                   line += " screen_ai_network=" + std::to_string(!network_.status().ip.empty());
+                                   if (screen_ai_editor_)
+                                       line += " screen_ai_stale_override=" + std::to_string(screen_ai_editor_->stale_override);
+                                   const auto editor_dialog = renderer_.screen_ai_dialog_id();
+                                   line += " screen_ai_dialog=";
+                                   line += editor_dialog.empty() ? std::string_view("none") : editor_dialog;
+                                   if (editor_dialog == "screen_ai_generating" && screen_ai_editor_)
+                                       line += screen_ai_editor_->checking_preview ? " screen_ai_phase=validation" : " screen_ai_phase=provider";
                                }
                                return line;
                            });
@@ -873,10 +1038,12 @@ Status Application::initialize() try {
 void Application::dispatch_core(CoreEvent e, bool from_editor, std::optional<U32> screen, std::optional<U32> plugin) {
     if (!runtime_)
         return;
+    if (screen_ai_editor_ && std::holds_alternative<CoreGesture>(e.data)) return;
     runtime_context_.observe(e);
     runtime_context_.configure(runtime_configuration_);
     std::optional<uint64_t> input_origin; // console request id of the injected input being dispatched
     if (auto *input = std::get_if<CoreInput>(&e.data)) {
+        if (packs_) packs_->checker->on_input();  // the background checker pauses while the user is active
         if(input->event.kind==InputEvent::Kind::activate || input->event.kind==InputEvent::Kind::back ||
            input->event.kind==InputEvent::Kind::focus_next || input->event.kind==InputEvent::Kind::pointer_down ||
            input->event.kind==InputEvent::Kind::pointer_up)
@@ -913,6 +1080,11 @@ void Application::dispatch_core(CoreEvent e, bool from_editor, std::optional<U32
         if (theme.ok)
             renderer_.theme_tokens(theme.value);
     }
+    // A theme pack arrives decoded (screen_packs.cpp).
+    if (auto ready = std::get_if<ThemeReady>(&e.data)) {
+        theme_reads_.consume(ready->key);
+        renderer_.theme_tokens(ready->theme);
+    }
     if(std::holds_alternative<CoreStart>(e.data))interface_entry_screen_.reset();
     e.now_ms = now_ms();
     const auto dispatch_started_us = esp_timer_get_time();
@@ -924,12 +1096,30 @@ void Application::dispatch_core(CoreEvent e, bool from_editor, std::optional<U32
     if (!result.ok) {
         std::optional<RequestKey> completion;
         std::visit(Visitor{[&](const CoreNavigate &p) { completion = p.key; },
+                           [&](const CoreReloadEditedScreen &p) { completion = p.key; },
                            [&](const CorePluginAction &p) { completion = p.key; },
                            [&](const CorePluginStateRequest &p) { completion = p.key; },
                            [&](const PluginScene &p) { completion = p.key; }, [&](const auto &) {}},
                    e.data);
         if (completion)
             route(CoreEffect{RequestCompleted{*completion, Result<JsonValue>::failure(result.error)}});
+        // The compile-error screen of a screen reached by a replace navigation (or a live reload of a root screen) has
+        // no previous screen, so its Back would do nothing: it restarts the interface at its entry screen instead, or
+        // opens the interface chooser when the entry screen itself is the one that does not compile.
+        if (result.error.code == "at_root" && std::holds_alternative<CoreInput>(e.data)) {
+            const auto shown = runtime_->get_snapshot();
+            const auto metadata = shown.interface_id ? metadata_.find(*shown.interface_id) : metadata_.end();
+            if (shown.screen_id == std::optional<std::string>("system_compile_error") && metadata != metadata_.end()) {
+                if (shown.screen_path == metadata->second.entry_screen) {
+                    interface_chooser();
+                } else {
+                    ESP_LOGI("sc_content", "Back from a root compile-error screen: restarting %s at its entry screen",
+                             shown.interface_id->c_str());
+                    // As interface_loaded() does.
+                    event(CoreEvent{now_ms(), CoreStart{*shown.interface_id, metadata->second.entry_screen}});
+                }
+            }
+        }
     }
     // Bind the modal from this exact synchronous action transaction.
     // Dialog IDs are author-controlled and cannot correlate requests.
@@ -1084,9 +1274,488 @@ void Application::dispatch(Event value) {
                     settings_publish_pending_=true;
                 },
                 [this](ScreenEditReady e) { dispatch_core(CoreEvent{now_ms(),std::move(e.completed)}); },
+                [this](ScreenAiSourceReady e) { accept_screen_ai_source(std::move(e)); },
+                [this](ScreenAiGenerationReady e) { accept_screen_ai_generation(std::move(e)); },
+                [this](ScreenAiPreviewReady e) { accept_screen_ai_preview(std::move(e)); },
+                [this](ScreenAiSaveReady e) { accept_screen_ai_save(std::move(e)); },
                 },
         std::move(value));
 }
+bool Application::screen_ai_origin_active(const OpenScreenAiEditor& origin) const {
+    if (!runtime_ || boot_trial_.active()) return false;
+    const auto current = runtime_->get_snapshot();
+    return current.session_id == origin.session_id && current.screen_instance_id == origin.screen_instance_id &&
+           current.interface_id == origin.interface_id && current.screen_path == origin.path;
+}
+
+void Application::capture_screen_ai_source(OpenScreenAiEditor origin) {
+    if (!screen_ai_origin_active(origin)) return;
+    const auto target = interface_content_path(origin.interface_id, origin.path);
+    if (!target || !files_) {
+        show_screen_ai_failure(sc_error("edit_unavailable", "This screen has no writable local source"));
+        return;
+    }
+    const auto request = key();
+    if (!request.request_id) return;
+    auto operation = std::make_shared<Operation>(operation_id(request), now_ms() + 30000);
+    const auto limits = runtime_configuration_.limits;
+    const auto* registry = runtime_configuration_.registry;
+    auto failed = [this, origin, path = *target] {
+        enqueue(ScreenAiSourceReady{origin, path, Result<CapturedScreenEdit>::failure(
+            sc_error("resource_limit", "Screen edit storage worker allocation failed"))});
+    };
+    if (!storage_work(operation, [this, origin = std::move(origin), path = *target, operation, limits, registry]() mutable {
+        ContentEditService editor(*files_, limits, registry);
+        auto captured = editor.capture(path, origin);
+        if (operation->expired()) captured = Result<CapturedScreenEdit>::failure(sc_error("timeout", "Screen source capture expired"));
+        if (operation->finish_once())
+            enqueue(ScreenAiSourceReady{std::move(origin), std::move(path), std::move(captured)});
+    }, failed)) failed();
+}
+
+void Application::accept_screen_ai_source(ScreenAiSourceReady ready) {
+    if (!screen_ai_origin_active(ready.origin)) return;
+    if (!ready.captured.ok) {
+        show_screen_ai_failure(ready.captured.error);
+        return;
+    }
+    auto& captured = ready.captured.value;
+    auto& variant = captured.effective_override.source;
+    const bool has_override = variant.has_value();
+    Bytes effective = variant ? std::move(*variant) : std::move(captured.base);
+    std::optional<Bytes> base;
+    if (has_override) base.emplace(std::move(captured.base));
+    screen_ai_editor_.emplace(ScreenAiEditor{std::move(ready.path), std::move(captured.arguments),
+        captured.effective_override.stale, has_override, std::move(captured.effective_override.stale_record),
+        ScreenAiEditSession(std::move(ready.origin), std::move(effective), std::move(base)), {}, {}, {}, {}, {}, {}, false, {}, {}});
+    show_screen_ai_scope();
+}
+
+void Application::show_screen_ai_scope() {
+    auto& editor = *screen_ai_editor_;
+    if (editor.arguments.empty()) { show_screen_ai_prompt(); return; }
+    std::string current = "This version";
+    for (const auto& [name, value] : editor.arguments) current += " · " + name + "=" + value;
+    DialogDefinition dialog{"screen_ai_scope", editor.stale_override
+        ? "This version's saved edit is stale. An all-versions edit updates the shared screen."
+        : "Choose which versions to edit. An all-versions edit makes saved version edits stale.",
+        {{"current", std::move(current)}, {"all", "All versions"}, {"discard", "Discard"}}, true, {}};
+    auto shown = renderer_.show_dialog(std::move(dialog), [this](std::string, JsonValue reply) {
+        if (!screen_ai_editor_) return;
+        const auto choice = dialog_choice(reply);
+        if (choice != "current" && choice != "all") { screen_ai_editor_.reset(); return; }
+        const auto selected = screen_ai_editor_->session.select_scope(choice == "all"
+            ? ScreenAiEditSession::Scope::all_versions : ScreenAiEditSession::Scope::current_version);
+        if (!selected.ok) { diagnostic(selected.error, "screen_ai_edit"); return; }
+        show_screen_ai_prompt();
+    });
+    if (!shown.ok()) { diagnostic(canonical(shown), "screen_ai_edit"); screen_ai_editor_.reset(); }
+}
+
+void Application::show_screen_ai_prompt() {
+    auto& editor = *screen_ai_editor_;
+    entry::Config config;
+    config.mode = entry::derive_mode(control_scheme_, true, false);
+    config.charset = entry::Charset::multiline;
+    config.max_length = 32768;
+    config.title = "What should change?";
+    config.initial = editor.draft;
+    auto shown = renderer_.show_text_entry(std::move(config), [this](bool accepted, std::string draft) {
+        if (!screen_ai_editor_) return;
+        screen_ai_editor_->draft = std::move(draft);
+        if (accepted) confirm_screen_ai_generation();
+        else screen_ai_editor_.reset();
+    });
+    if (!shown.ok()) { diagnostic(canonical(shown), "screen_ai_edit"); screen_ai_editor_.reset(); }
+}
+
+void Application::confirm_screen_ai_generation() {
+    const auto primary = screen_ai_endpoint_origin(CONFIG_SC_SCREEN_AI_PRIMARY_URL);
+    const auto fallback = screen_ai_endpoint_origin(CONFIG_SC_SCREEN_AI_FALLBACK_URL);
+    if (primary.empty()) { diagnostic(sc_error("edit_unavailable", "Screen generation is not configured"), "screen_ai_edit"); return; }
+    DialogDefinition dialog{"screen_ai_consent", "Send this screen, display geometry and instruction to " + primary +
+        "? Continue only if they contain no private or secret data.",
+        {{"primary", "Send"}, {"back", "Back"}}, true, {}};
+    if (!fallback.empty() && fallback != primary) {
+        dialog.text += " Optional fallback: " + fallback;
+        dialog.choices.insert(dialog.choices.begin() + 1, {"fallback", "Send with fallback"});
+    }
+    auto shown = renderer_.show_dialog(std::move(dialog), [this](std::string, JsonValue reply) {
+        if (!screen_ai_editor_) return;
+        const auto choice = dialog_choice(reply);
+        if (choice == "primary" || choice == "fallback") generate_screen_ai_preview(choice == "fallback");
+        else show_screen_ai_prompt();
+    });
+    if (!shown.ok()) diagnostic(canonical(shown), "screen_ai_edit");
+}
+
+void Application::generate_screen_ai_preview(bool allow_fallback, bool retry) {
+    auto& editor = *screen_ai_editor_;
+    const std::string primary = CONFIG_SC_SCREEN_AI_PRIMARY_URL;
+    const std::string fallback = CONFIG_SC_SCREEN_AI_FALLBACK_URL;
+    const auto primary_origin = screen_ai_endpoint_origin(primary);
+    const auto fallback_origin = screen_ai_endpoint_origin(fallback);
+    if (primary_origin.empty() || !screen_ai_origin_active(editor.session.target())) return;
+    allow_fallback = allow_fallback && !fallback_origin.empty() && fallback_origin != primary_origin;
+    editor.allow_fallback = allow_fallback;
+    editor.checking_preview = false;
+    const auto request = key();
+    if (!request.request_id) return;
+    auto attempt = retry ? editor.session.retry() : editor.session.generate(editor.draft);
+    if (!attempt.ok) { diagnostic(attempt.error, "screen_ai_edit"); show_screen_ai_prompt(); return; }
+    const auto sequence = attempt.value.sequence;
+    const auto id = screen_ai_request_id();
+    const auto max_source = runtime_configuration_.limits.max_document_bytes;
+    auto encoded = encode_screen_ai_request(id, editor.session.target(), attempt.value, max_source, active_viewport_);
+    if (!encoded.ok) {
+        editor.session.generation_failed(sequence);
+        diagnostic(encoded.error, "screen_ai_edit");
+        show_screen_ai_prompt();
+        return;
+    }
+    auto operation = std::make_shared<Operation>(operation_id(request), now_ms() + 60000);
+    editor.generation = request;
+    editor.operation = operation;
+    auto shown = renderer_.show_dialog({"screen_ai_generating", "Generating and checking preview…",
+        {{"cancel", "Cancel generation"}}, true, {}}, [this, request](std::string, JsonValue) {
+        if (!screen_ai_editor_ || !(screen_ai_editor_->generation == request) || !screen_ai_editor_->operation) return;
+        auto& current = *screen_ai_editor_;
+        current.operation->cancel();
+        current.operation.reset();
+        current.generation = {};
+        current.session.cancel_generation();
+        if (current.preview_frame) show_screen_ai_review(true); else show_screen_ai_prompt();
+    });
+    if (!shown.ok()) {
+        editor.operation.reset();
+        editor.session.generation_failed(sequence);
+        diagnostic(canonical(shown), "screen_ai_edit");
+        return;
+    }
+    auto failed = [this, request, sequence] {
+        enqueue(ScreenAiGenerationReady{request, sequence, Result<Bytes>::failure(
+            sc_error("resource_limit", "Generation worker is unavailable"))});
+    };
+    if (!network_worker_.submit(operation, [this, primary, fallback, allow_fallback, operation, request, sequence,
+                                            id, max_source, body = std::move(encoded.value)] {
+        unsigned retry_after_ms = 0;
+        const auto send = [&](const std::string& url) -> Result<Bytes> {
+            const auto now = now_ms();
+            if (operation->cancelled() || now >= operation->deadline)
+                return Result<Bytes>::failure(sc_error("cancelled", "Screen generation ended"));
+            const auto timeout = static_cast<unsigned>(std::min<uint64_t>(30000, operation->deadline - now));
+            const auto reply = http_post_json(url, body, 2 * 1024 * 1024, timeout, *operation);
+            if (operation->cancelled() || operation->expired())
+                return Result<Bytes>::failure(sc_error("cancelled", "Screen generation ended"));
+            if (reply.code == 429 || reply.code == 502 || reply.code == 503 || reply.code == 504) {
+                retry_after_ms = reply.retry_after_ms;
+                return Result<Bytes>::failure(sc_error("generation_unavailable", "Screen generation is unavailable"));
+            }
+            if (!reply.status.ok()) {
+                const auto& code = reply.status.code;
+                const bool invalid = code == "resource_limit" || code == "http_url_invalid" ||
+                                     code == "http_request_limit" || code == "http_response_too_large";
+                const bool unavailable = reply.code == 0 && !invalid;
+                return Result<Bytes>::failure(sc_error(unavailable ? "generation_unavailable" : "generation_invalid", "Screen generation request failed"));
+            }
+            if (reply.code < 200 || reply.code >= 300)
+                return Result<Bytes>::failure(sc_error("generation_rejected", "Screen generation request was declined"));
+            return decode_screen_ai_reply(reply.body, id, max_source);
+        };
+        auto generated = send(primary);
+        if (!generated.ok && generated.error.code == "generation_unavailable" && allow_fallback) {
+            const auto retry_at = std::min(operation->deadline, now_ms() + retry_after_ms);
+            while (!operation->cancelled() && now_ms() < retry_at)
+                vTaskDelay(std::max<TickType_t>(1, pdMS_TO_TICKS(20)));
+            if (!operation->cancelled() && !operation->expired()) generated = send(fallback);
+        }
+        if (operation->finish_once()) enqueue(ScreenAiGenerationReady{request, sequence, std::move(generated)});
+    }, failed)) failed();
+}
+
+void Application::accept_screen_ai_generation(ScreenAiGenerationReady ready) {
+    if (!screen_ai_editor_ || !(screen_ai_editor_->generation == ready.request) ||
+        !screen_ai_origin_active(screen_ai_editor_->session.target())) return;
+    auto& editor = *screen_ai_editor_;
+    editor.operation.reset();
+    if (!ready.generated.ok) {
+        if (renderer_.screen_ai_dialog_visible()) renderer_.cancel_dialog();
+        if (editor.session.generation_failed(ready.sequence)) {
+            show_screen_ai_failure(ready.generated.error);
+        }
+        return;
+    }
+    const auto request = ready.request;
+    const auto sequence = ready.sequence;
+    const auto limits = runtime_configuration_.limits;
+    const auto viewport = runtime_configuration_.viewport;
+    const auto* registry = runtime_configuration_.registry;
+    const bool compare_shared_base = !editor.arguments.empty() && editor.session.scope() == ScreenAiEditSession::Scope::all_versions;
+    auto operation = std::make_shared<Operation>(operation_id(request), now_ms() + screen_ai_storage_budget_ms);
+    editor.operation = operation;
+    editor.checking_preview = true;
+    auto failed = [this, request, sequence] {
+        enqueue(ScreenAiPreviewReady{request, sequence, {}, Result<ScreenEditPreview>::failure(
+            sc_error("resource_limit", "Preview storage worker is unavailable"))});
+    };
+    if (!storage_work(operation, [this, request, sequence, path = editor.path, original = editor.session.original(),
+                                   candidate = std::move(ready.generated.value), operation, limits, viewport, registry, compare_shared_base]() mutable {
+        ContentEditService content(*files_, limits, registry);
+        auto preview = content.preview(path, original, candidate, viewport, *operation, compare_shared_base);
+        if (operation->finish_once())
+            enqueue(ScreenAiPreviewReady{request, sequence, std::move(candidate), std::move(preview)});
+    }, failed)) failed();
+}
+
+Result<RenderFrame> Application::render_screen_ai_review(const Bytes& pack,
+        const std::map<std::string,std::string>& arguments) {
+    auto config = runtime_configuration_;
+    config.viewport = active_viewport_;
+    const MachineSnapshot disconnected;
+    const auto& machine = runtime_context_.machine();
+    auto result = render_screen_edit_preview(pack, config, arguments, machine ? *machine : disconnected);
+    if (result.ok) {
+        if (const auto refused = frame_admission::refusal(result.value))
+            return Result<RenderFrame>::failure(sc_error(refused->code, refused->message));
+    }
+    return result;
+}
+
+void Application::accept_screen_ai_preview(ScreenAiPreviewReady ready) {
+    if (!screen_ai_editor_ || !(screen_ai_editor_->generation == ready.request) ||
+        !screen_ai_origin_active(screen_ai_editor_->session.target())) return;
+    auto& editor = *screen_ai_editor_;
+    editor.operation.reset();
+    if (renderer_.screen_ai_dialog_visible()) renderer_.cancel_dialog();
+    if (!ready.preview.ok) {
+        if (editor.session.generation_failed(ready.sequence)) {
+            show_screen_ai_failure(ready.preview.error);
+        }
+        return;
+    }
+    auto rendered = render_screen_ai_review(ready.preview.value.pack, editor.arguments);
+    if (!rendered.ok) {
+        if (editor.session.generation_failed(ready.sequence)) {
+            show_screen_ai_failure(rendered.error);
+        }
+        return;
+    }
+    std::optional<RenderFrame> baseline;
+    std::map<std::string,ScreenParameter> review_parameters;
+    if (!ready.preview.value.baseline_pack.empty()) {
+        const auto& pack = ready.preview.value.baseline_pack;
+        auto definition = decode_screen_pack(pack.data(), pack.size(), runtime_configuration_.limits);
+        if (!definition.ok) {
+            if (editor.session.generation_failed(ready.sequence)) show_screen_ai_failure(definition.error);
+            return;
+        }
+        review_parameters = definition.value->parameters;
+        auto comparison = render_screen_ai_review(pack, editor.arguments);
+        if (!comparison.ok) {
+            if (editor.session.generation_failed(ready.sequence)) show_screen_ai_failure(comparison.error);
+            return;
+        }
+        baseline = std::move(comparison.value);
+    }
+    if (!editor.session.accept_preview(ready.sequence, std::move(ready.candidate))) return;
+    editor.preview = std::move(ready.preview.value);
+    editor.preview_frame = std::move(rendered.value);
+    editor.baseline_frame = std::move(baseline);
+    editor.review_parameters = std::move(review_parameters);
+    editor.review_arguments = editor.arguments;
+    show_screen_ai_review(true);
+}
+
+void Application::show_screen_ai_failure(const ScError& error) {
+    diagnostic(error, "screen_ai_edit");
+    const auto back = [this] {
+        if (!screen_ai_editor_) return;
+        if (screen_ai_editor_->preview_frame) show_screen_ai_review(true);
+        else show_screen_ai_prompt();
+    };
+    const char* message = "A preview could not be generated or displayed. Your instruction is still available.";
+    if (!screen_ai_editor_)
+        message = error.code == "edit_stale" ? "The screen source changed. Reopen the screen and try again." :
+            "The editor could not open this screen's local source.";
+    else if (error.code == "generation_unavailable")
+        message = "Screen generation is unavailable. You can try again.";
+    else if (error.code == "preview_timeout")
+        message = "The preview took too long to check. Your instruction is still available.";
+    else if (error.code == "generation_rejected")
+        message = "The generation service declined this request.";
+    else if (error.code == "screen_edit_policy")
+        message = "The generated screen changed behavior outside the permitted edits.";
+    const auto shown = renderer_.show_dialog({"screen_ai_failure", message, {{"back", "Back"}}, true, {}},
+        [back](std::string, JsonValue) { back(); });
+    if (!shown.ok()) back();
+}
+
+void Application::show_screen_ai_review(bool candidate) {
+    auto& editor = *screen_ai_editor_;
+    const bool can_apply = editor.session.can_apply();
+    DialogDefinition dialog{"screen_ai_review", candidate ? (can_apply ? "Preview" : "Preview: no changes to save") : "Original",
+        {{"compare", candidate ? "Show original" : "Show preview"}, {"refine", "Refine"},
+         {"retry", "Try again"}, {"discard", "Discard"}}, true, {}};
+    if (can_apply) dialog.choices.insert(dialog.choices.begin(), {"apply", "Apply changes"});
+    if (!editor.review_parameters.empty()) dialog.choices.push_back({"parameters", "Preview parameters"});
+    auto shown = renderer_.show_screen_edit_review(std::move(dialog), candidate ? editor.preview_frame : editor.baseline_frame,
+        [this, candidate](std::string, JsonValue reply) {
+            if (!screen_ai_editor_) return;
+            const auto choice = dialog_choice(reply);
+            if (choice == "apply") save_screen_ai_edit(false);
+            else if (choice == "compare") show_screen_ai_review(!candidate);
+            else if (choice == "refine") show_screen_ai_prompt();
+            else if (choice == "retry") generate_screen_ai_preview(screen_ai_editor_->allow_fallback, true);
+            else if (choice == "parameters") show_screen_ai_review_parameters(candidate);
+            else screen_ai_editor_.reset();
+        });
+    if (!shown.ok()) diagnostic(canonical(shown), "screen_ai_edit");
+}
+
+void Application::show_screen_ai_review_parameters(bool candidate, std::optional<std::string> name) {
+    auto& editor = *screen_ai_editor_;
+    DialogDefinition dialog{"screen_ai_review_parameters", name ? "Preview " + *name : "Preview parameters", {}, true, {}};
+    if (name) {
+        for (const auto& value : editor.review_parameters.at(*name).values)
+            dialog.choices.push_back({std::to_string(dialog.choices.size()), value});
+    } else {
+        for (const auto& [key, parameter] : editor.review_parameters) {
+            (void)parameter;
+            dialog.choices.push_back({key, key + ": " + editor.review_arguments.at(key)});
+        }
+    }
+    std::vector<std::string> values;
+    if (name) values = editor.review_parameters.at(*name).values;
+    auto shown = renderer_.show_dialog(std::move(dialog),
+        [this, candidate, name = std::move(name), values = std::move(values)](std::string, JsonValue reply) {
+            if (!screen_ai_editor_) return;
+            auto& active = *screen_ai_editor_;
+            const auto choice = dialog_choice(reply);
+            if (!name && active.review_parameters.count(choice)) {
+                show_screen_ai_review_parameters(candidate, choice);
+                return;
+            }
+            for (std::size_t index = 0; name && index < values.size(); ++index) {
+                if (choice != std::to_string(index)) continue;
+                auto arguments = active.review_arguments;
+                arguments[*name] = values[index];
+                auto preview = render_screen_ai_review(active.preview->pack, arguments);
+                auto baseline = render_screen_ai_review(active.preview->baseline_pack, arguments);
+                if (preview.ok && baseline.ok) {
+                    active.review_arguments = std::move(arguments);
+                    active.preview_frame = std::move(preview.value);
+                    active.baseline_frame = std::move(baseline.value);
+                } else {
+                    const auto& error = preview.ok ? baseline.error : preview.error;
+                    show_screen_ai_failure(error);
+                    return;
+                }
+                break;
+            }
+            show_screen_ai_review(candidate);
+        });
+    if (!shown.ok()) diagnostic(canonical(shown), "screen_ai_edit");
+}
+
+void Application::save_screen_ai_edit(bool undo) {
+    auto& editor = *screen_ai_editor_;
+    if (editor.operation || !screen_ai_origin_active(editor.session.target())) return;
+    if (!editor.preview || !editor.session.can_apply() || (undo && editor.edit_id.empty())) return;
+    const auto request = key();
+    if (!request.request_id) return;
+    auto operation = std::make_shared<Operation>(operation_id(request), now_ms() + screen_ai_storage_budget_ms);
+    auto shown = renderer_.show_dialog({"screen_ai_saving", undo ? "Undoing screen edit…" : "Saving screen edit…",
+        {{"wait", "Please wait"}}, false, {}}, [](std::string, JsonValue) {});
+    if (!shown.ok()) { diagnostic(canonical(shown), "screen_ai_edit"); return; }
+    editor.operation = operation;
+    editor.generation = request;
+    if (!undo) editor.edit_id = screen_ai_request_id();
+    const auto config = runtime_configuration_;
+    auto failed = [this, request, undo] {
+        enqueue(ScreenAiSaveReady{request, undo, Status::failure("resource_limit", "Screen edit storage worker is unavailable")});
+    };
+    if (!storage_work(operation, [this, request, operation, undo, path = editor.path, args = editor.arguments,
+        base = editor.session.base(), original = editor.session.original(), candidate = *editor.session.candidate(),
+        all = editor.session.scope() == ScreenAiEditSession::Scope::all_versions,
+        has_override = editor.has_override, stale_record = editor.stale_record, edit_id = editor.edit_id,
+        limits = config.limits, registry = config.registry,
+        snapshots = undo ? std::vector<std::pair<ContentPath, Bytes>>() : editor.preview->dependencies]() mutable {
+        ContentEditService content(*files_, limits, registry);
+        std::vector<ContentWriteExpectation> dependencies;
+        for (const auto& [dependency, bytes] : snapshots) dependencies.push_back({dependency, &bytes});
+        Status status;
+        if (all) {
+            status = undo ? content.undo_base(path, edit_id, *operation)
+                          : content.publish_base(path, base, candidate, edit_id, std::move(dependencies), *operation);
+        } else if (stale_record) {
+            status = content.swap_stale_override(path, base, *stale_record, candidate, args, undo, std::move(dependencies), *operation);
+        } else if (undo) {
+            status = has_override ? content.replace_override(path, base, candidate, original, args, {}, *operation)
+                                  : content.undo_created_override(path, base, candidate, args, *operation);
+        } else {
+            status = has_override ? content.replace_override(path, base, original, candidate, args, std::move(dependencies), *operation)
+                                  : content.create_override(path, base, candidate, args, std::move(dependencies), *operation);
+        }
+        if (operation->finish_once()) enqueue(ScreenAiSaveReady{request, undo, std::move(status)});
+    }, failed)) failed();
+}
+
+void Application::accept_screen_ai_save(ScreenAiSaveReady ready) {
+    if (!screen_ai_editor_ || !(screen_ai_editor_->generation == ready.request)) return;
+    auto& editor = *screen_ai_editor_;
+    editor.operation.reset();
+    if (!ready.status.ok()) {
+        if (renderer_.screen_ai_dialog_visible()) renderer_.cancel_dialog();
+        diagnostic(canonical(ready.status), "screen_ai_edit");
+        const auto back = [this, undo = ready.undo] {
+            if (!screen_ai_editor_) return;
+            if (undo) show_screen_ai_saved(); else show_screen_ai_review(true);
+        };
+        const auto message = ready.undo
+            ? "The previous screen could not be restored. Check storage and reopen the screen before trying again."
+            : "The preview could not be saved. Return to review and check storage or reopen the screen if its source changed.";
+        const auto shown = renderer_.show_dialog({"screen_ai_save_failed", message, {{"back", "Back"}}, true, {}},
+            [back](std::string, JsonValue) { back(); });
+        if (!shown.ok()) back();
+        return;
+    }
+    const auto& origin = editor.session.target();
+    editor.reload_undo = ready.undo;
+    event(CoreEvent{now_ms(), CoreReloadEditedScreen{origin.session_id, origin.screen_instance_id, ready.request}});
+}
+
+void Application::accept_screen_ai_reload(RequestCompleted completion) {
+    auto& editor = *screen_ai_editor_;
+    const bool undo = *editor.reload_undo;
+    editor.reload_undo.reset();
+    if (renderer_.screen_ai_dialog_visible()) renderer_.cancel_dialog();
+    if (!completion.result.ok) diagnostic(completion.result.error, "screen_ai_edit");
+    if (!undo) {
+        show_screen_ai_saved(completion.result.ok);
+        return;
+    }
+    screen_ai_editor_.reset();
+    if (!completion.result.ok) {
+        const auto shown = renderer_.show_dialog({"screen_ai_reload_failed",
+            "Undo was saved. Reopen this screen to display the restored version.",
+            {{"done", "Done"}}, true, {}}, [](std::string, JsonValue) {});
+        if (!shown.ok()) diagnostic(canonical(shown), "screen_ai_edit");
+    }
+}
+
+void Application::show_screen_ai_saved(bool reloaded) {
+    const auto shown = renderer_.show_dialog({reloaded ? "screen_ai_saved" : "screen_ai_reload_failed",
+        reloaded ? "Screen edit saved." :
+        "Edit saved. Reopen this screen to display the saved version.",
+        {{"done", "Done"}, {"undo", "Undo screen edit"}}, true, {}},
+        [this](std::string, JsonValue reply) {
+            if (!screen_ai_editor_) return;
+            if (dialog_choice(reply) == "undo") save_screen_ai_edit(true);
+            else screen_ai_editor_.reset();
+        });
+    if (!shown.ok()) diagnostic(canonical(shown), "screen_ai_edit");
+}
+
 void Application::route(CoreEffect effect) {
 
     std::visit(
@@ -1099,12 +1768,30 @@ void Application::route(CoreEffect effect) {
                     return;
                 }
                 note_read_requested(e);
-                auto op = std::make_shared<Operation>(operation_id(e.key), now_ms() + 30000);
-                if (!storage_work(op, [this, e, op, read = std::move(*prepared)] {
+                const auto limits = runtime_configuration_.limits;
+                auto op = std::make_shared<Operation>(operation_id(e.key), now_ms() + limits.request_timeout_ms);
+                const auto registry = runtime_configuration_.registry;
+                if (!storage_work(op, [this, e, op, limits, registry, read = std::move(*prepared)] {
+                        // Packs first (screen_packs.cpp); the lambda is the YAML route, unchanged.
+                        load_screen_content(e, op, [this, e, op, limits, registry, read] {
                         FileInfo info;
                         const bool expired_before_read=op->expired();
                         const auto read_started_us = esp_timer_get_time();
                         auto s = read_interface(read, e.max_bytes, info, op.get());
+                        if (s.ok() && e.screen_arguments && files_ && !op->cancelled() && !op->expired()) {
+                            if (const auto path = interface_content_path(read.interface_id, read.path)) {
+                                ContentEditService editor(*files_, limits, registry);
+                                auto effective = editor.read_override(*path, info.document, *e.screen_arguments);
+                                if (!effective.ok) s = Status::failure(effective.error.code, effective.error.message);
+                                else if (effective.value.source) {
+                                    if (effective.value.source->size() > e.max_bytes)
+                                        s = Status::failure("content_too_large", "Saved screen override exceeds the current read limit");
+                                    else info.document = std::move(*effective.value.source);
+                                } else if (effective.value.stale) {
+                                    diagnostic(sc_error("screen_override_stale", "A saved edit for this screen version is stale. The base screen is displayed."), "read_content");
+                                }
+                            }
+                        }
                         if(s.code=="timeout")s.message=expired_before_read?"Screen read expired in storage queue":"Screen read expired during I/O";
                         read_durations_.post(e.key, uint64_t(esp_timer_get_time() - read_started_us));
                         if (op->finish_once()) {
@@ -1113,9 +1800,11 @@ void Application::route(CoreEffect effect) {
                             else
                                 enqueue(CoreEvent{now_ms(), ContentFailed{e.key, canonical(s)}});
                         }
+                        });
                     }))
                     event(CoreEvent{now_ms(), ContentFailed{e.key, sc_error("resource_limit", "Storage queue full")}});
             },
+            [this](OpenScreenAiEditor e) { capture_screen_ai_source(std::move(e)); },
             [this](ScreenEdit e) {
                 auto fail=[this,key=e.key](ScError error){enqueue(ScreenEditReady{CoreScreenEditCompleted{key,Result<ScreenEditCommit>::failure(std::move(error))}});};
                 if(boot_trial_.active()){fail(sc_error("navigation_busy","Screen customization is unavailable while an interface loads"));return;}
@@ -1160,6 +1849,10 @@ void Application::route(CoreEffect effect) {
             },
             [this](Cancel e) { cancel(e.key); },
             [this](RequestCompleted e) {
+                if (screen_ai_editor_ && screen_ai_editor_->reload_undo && screen_ai_editor_->generation == e.key) {
+                    accept_screen_ai_reload(std::move(e));
+                    return;
+                }
                 auto link = core_links_.find(e.key);
                 if (link == core_links_.end()) {
                     auto admin = admin_core_.find(e.key);
@@ -1349,6 +2042,7 @@ void Application::host_response(RequestKey request, Result<JsonValue> result, st
 }
 void Application::plugin_start(const CorePluginRequest &effect) {
     if (auto start = std::get_if<PluginStart>(&effect.request)) {
+        if (runtime_) plugin_base_depth_ = runtime_->get_snapshot().stack_depth;
         // Plain-folder interfaces have no file inventory. The loaded interface's package metadata declares its
         // plugins; trust is decided by the SHA-256 of the module bytes actually read (read_plugin), which must
         // match the configured trusted_plugins allowlist. No digest or length is pinned before the read.
@@ -1371,6 +2065,12 @@ void Application::plugin_start(const CorePluginRequest &effect) {
         }
         if (record != plugin_records_.end() && record->second.pending_start)
             return fail("plugin_busy", "Module is already loading");
+        // A retired scope's engine instance was unloaded when its screen was left: drop the dead bookkeeping so
+        // repeated starts of the same plugin never reach the retention ceiling.
+        for (auto scope = plugin_scopes_.begin(); scope != plugin_scopes_.end();)
+            scope = scope->second.retired ? plugin_scopes_.erase(scope) : std::next(scope);
+        for (auto rec = plugin_records_.begin(); rec != plugin_records_.end();)
+            rec = (rec->second.retired && !rec->second.pending_start) ? plugin_records_.erase(rec) : std::next(rec);
         if (plugin_scopes_.size() >= 64 || plugin_records_.size() >= 64 || load_starts_.size() >= 16)
             return fail("resource_limit", "Retained plugin scope/module ownership ceiling; orderly restart required");
         auto child = key();
@@ -1400,7 +2100,7 @@ void Application::plugin_start(const CorePluginRequest &effect) {
                             auto scope = plugin_scopes_.find(input->session_id);
                             if (scope != plugin_scopes_.end())
                                 event(PluginEvent{now_ms(),
-                                                  PluginRequestEvent{key(), PluginStop{scope->second.plugin_id}}});
+                                                  PluginRequestEvent{key(), PluginUnload{scope->second.plugin_id}}});
                             return;
                         }
             }
@@ -1488,7 +2188,7 @@ void Application::plugin_completed(const RequestCompleted &completed) {
                 if (!granted.ok || !context.ok) {
                     auto error = granted.ok ? context.error : granted.error;
                     diagnostic(error, "plugin_context_admission");
-                    event(PluginEvent{now_ms(), PluginRequestEvent{key(), PluginStop{item.second.plugin_id}}});
+                    event(PluginEvent{now_ms(), PluginRequestEvent{key(), PluginUnload{item.second.plugin_id}}});
                     event(CoreEvent{now_ms(), PluginFinished{start.key, Result<JsonValue>::failure(error)}});
                     return;
                 }
@@ -1905,8 +2605,9 @@ void Application::interface_loaded(InterfaceLoaded loaded) {
     // Plugins of the previous candidate stop before the theme and the new entry screen arrive.
     for (auto &scope : plugin_scopes_)
         if (!scope.second.retired)
-            event(PluginEvent{now_ms(), PluginRequestEvent{key(), PluginStop{scope.second.plugin_id}}});
+            event(PluginEvent{now_ms(), PluginRequestEvent{key(), PluginUnload{scope.second.plugin_id}}});
     const auto entry_screen = loaded.metadata.entry_screen;
+    screen_packs_interface(loaded.interface_id, loaded.metadata.theme, entry_screen);
     metadata_.clear();
     metadata_[loaded.interface_id] = std::move(loaded.metadata);
     runtime_configuration_.theme = loaded.theme;
@@ -2177,7 +2878,7 @@ void Application::cancel(RequestKey request) {
             if (work.operation->id == operation_id(child))
                 work.operation->cancel();
         if (auto start = std::get_if<PluginStart>(&i->second.request))
-            event(PluginEvent{now_ms(), PluginRequestEvent{key(), PluginStop{start->plugin_id}}});
+            event(PluginEvent{now_ms(), PluginRequestEvent{key(), PluginUnload{start->plugin_id}}});
         i = load_starts_.erase(i);
     }
     storage_worker_.cancel(operation_id(request));
@@ -2205,6 +2906,30 @@ void Application::synchronize_lifetimes() {
         return;
     lifetime_dirty_ = false;
     auto current = runtime_->get_snapshot();
+    // The plugin scene sits above the screen that started it; once it was shown and the stack is back to that
+    // depth the plugin is gone: release the engine instance so it can be started again.
+    {
+        bool active = false;
+        for (auto &scope : plugin_scopes_) active = active || !scope.second.retired;
+        if (!active) plugin_scene_seen_ = false;
+        else if (current.stack_depth > plugin_base_depth_) plugin_scene_seen_ = true;
+        else if (plugin_scene_seen_) {
+            plugin_scene_seen_ = false;
+            for (auto &scope : plugin_scopes_)
+                if (!scope.second.retired)
+                    event(PluginEvent{now_ms(), PluginRequestEvent{key(), PluginUnload{scope.second.plugin_id}}});
+        }
+    }
+    if (screen_ai_editor_) {
+        const auto& origin = screen_ai_editor_->session.target();
+        if (current.session_id != origin.session_id || current.screen_instance_id != origin.screen_instance_id ||
+            current.interface_id != origin.interface_id || current.screen_path != origin.path) {
+            if (screen_ai_editor_->operation) screen_ai_editor_->operation->cancel();
+            renderer_.cancel_host_text_entry();
+            screen_ai_editor_.reset();
+            if (renderer_.screen_ai_dialog_visible()) renderer_.cancel_dialog();
+        }
+    }
     if (current.session_id != last_snapshot_.session_id) {
         authorization_.revoke_owner(Origin::Service::core, last_snapshot_.session_id);
         inputs_.set_session(++input_generation_);
@@ -2238,8 +2963,19 @@ void Application::start_pump() {
         return;
     auto op = std::make_shared<Operation>(operation_id(key()), now_ms() + 1000);
     if (!plugin_worker_.submit(op, [this, op] {
-            if (!op->cancelled())
-                engine_->pump();
+            if (!op->cancelled()) {
+                pump_busy_since_ms_.store(now_ms());
+                {
+                    // A guest allocation (for example memory.grow) that the heap cannot satisfy is a refusal the
+                    // runtime reports to the guest, not a fatal allocation failure of the whole device. Only
+                    // allocations made by this worker task are covered; every other task still trips the boundary.
+                    platform::OptionalAllocationScope guest_allocations;
+                    engine_->pump();
+                    if (guest_allocations.failed())
+                        ESP_LOGW("sc_guest", "A guest allocation was refused by the heap");
+                }
+                pump_busy_since_ms_.store(0);
+            }
             pump_pending_.store(false);
         }))
         pump_pending_.store(false);
@@ -2267,6 +3003,12 @@ void Application::turn() {
     DebugSpan debug_turn("scheduler");
     if (disposed_)
         return;
+    // A guest that never returns cannot be interrupted inside the interpreter (cooperative, trusted): the engine
+    // already settled its call as execution_timeout, but the worker stays inside it. Recover by an orderly restart.
+    if (const auto busy = pump_busy_since_ms_.load(); busy && now_ms() > busy + 25000) {
+        ESP_LOGE("sc_guest", "Guest worker busy for more than 25 s: restarting to recover");
+        esp_restart();
+    }
     if (AllocationBoundary::is_failed() && !stopping_) {
         stopping_ = true;
         authorization_.shutdown();
@@ -2314,8 +3056,8 @@ void Application::turn() {
                 ++switches;
             const auto snap = runtime_->get_snapshot();
             const auto dc = runtime_->definition_cache_stats();
-            ESP_LOGW("sc_diag", "defcache entries=%u src=%u compiled=%u/%u evictions=%llu hits=%llu misses=%llu", unsigned(dc.entries),
-                     unsigned(dc.source_bytes), unsigned(dc.compiled_entries), unsigned(dc.compiled_bytes),
+            ESP_LOGW("sc_diag", "defcache entries=%u src=%u evictions=%llu hits=%llu misses=%llu", unsigned(dc.entries),
+                     unsigned(dc.source_bytes),
                      (unsigned long long)dc.evictions, (unsigned long long)dc.hits, (unsigned long long)dc.misses);
             ESP_LOGW("sc_diag", "t=%llu switch#%llu phase=%u depth=%u screen=%s turns=%llu heap_int=%u min_int=%u big_int=%u psram=%u min_psram=%u",
                      (unsigned long long)now, (unsigned long long)switches, phase, unsigned(snap.stack_depth),
@@ -2498,6 +3240,18 @@ void Application::turn() {
         run_background_work();
     if (!stopping_)
         power_.tick(now_ms());
+    if (screen_ai_editor_ && screen_ai_editor_->operation && screen_ai_editor_->operation->expired() &&
+        renderer_.screen_ai_dialog_id() == "screen_ai_generating") {
+        auto& editor = *screen_ai_editor_;
+        editor.operation->cancel();
+        editor.operation.reset();
+        editor.generation = {};
+        editor.session.cancel_generation();
+        renderer_.cancel_dialog();
+        show_screen_ai_failure(editor.checking_preview
+            ? sc_error("preview_timeout", "Screen preview validation timed out")
+            : sc_error("generation_unavailable", "Screen generation timed out"));
+    }
     host_services_turn(now_ms());
     if (queue_failed_.exchange(false)) {
         diagnostic(sc_error("scheduler_overflow", "Queue overflow: reject new work and retire affected owners"),
@@ -3027,6 +3781,7 @@ void Application::shutdown() {
     plugin_worker_.shutdown();
     update_worker_.shutdown();
     network_worker_.shutdown();
+    stop_screen_packs();
     while (auto pending = incoming_.pop())
         dispatch(std::move(*pending));
     while (incoming_.size() || !events_.empty() || !effects_.empty())

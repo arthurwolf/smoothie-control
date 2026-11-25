@@ -1,0 +1,39 @@
+NAME
+    storage - show interface storage, screen packs and the background checker
+
+SYNOPSIS
+    storage
+    storage status
+
+DESCRIPTION
+    "storage" alone reports the interface flash mount and the USB file
+    access (MTP) state. "storage status" reports the compiled screen
+    packs: how screens were opened (from a checked pack, after a stamp
+    or hash check, compiled, or from the YAML source), compiler results
+    and the background checker's progress.
+
+OPTIONS
+    status    the screen pack, compiler and checker counters
+
+EXAMPLES
+    storage
+    storage status
+
+OUTPUT FORMAT
+    Machine: "OK target=round-360 checked_keys=12 bit_hits=30 ...".
+    Human: one name and value per row. bit_hits, stamp_hits and
+    hash_restamps count pack opens that needed no compile;
+    loader_compiles counts opens that compiled; placeholders counts
+    "compiling" screens shown; yaml_reads counts reads that took the
+    YAML route (other themes, saved per-screen edits, missing files);
+    reloads counts live reloads of the displayed screen;
+    quick_checks, deep_checks, restamps and deep_mismatches are the
+    background checker's; last_rotation_ms is how long its last pass
+    over the interface took.
+
+NOTES
+    "storage status" answers "ERR unavailable" when the firmware runs
+    without a content volume.
+
+SEE ALSO
+    compile, checked, info, intro

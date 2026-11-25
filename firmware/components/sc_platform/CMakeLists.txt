@@ -40,6 +40,56 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
             set(sc_demo_source "${sc_repo_root}/demos/3d-printer")
             set(sc_demo_options --compress)
         endif()
+        if(IDF_TARGET STREQUAL "esp32s3")
+            # Plan Task 4.4: embed the demo screens and the system screens (firmware/content/system) as packs for this
+            # board's own target. sc-compile is the host build of the same compiler sources (native/core/CMakeLists.txt
+            # SC_COMPILER_SOURCES), built here with the build machine's g++; a board without a target key (the
+            # unconfigured default) embeds no packs.
+            set(sc_board_symbol "")
+            foreach(sc_symbol WS_ORIGINAL_TOUCH WS_185B CROWPANEL_ADVANCE_50 WS_349_BAR WS_241_AMOLED EMULATED)
+                if(CONFIG_SC_BOARD_${sc_symbol})
+                    set(sc_board_symbol ${sc_symbol})
+                endif()
+            endforeach()
+            set(sc_pack_target "")
+            set(sc_board_options "")
+            if(CONFIG_SC_EMULATED_SHORT_RECTANGLE)
+                # Nested variant of the emulated board branch in profiles.cpp (640x172 instead of round 360).
+                list(APPEND sc_board_options --option CONFIG_SC_EMULATED_SHORT_RECTANGLE)
+            endif()
+            if(sc_board_symbol)
+                execute_process(
+                    COMMAND python3 "${sc_repo_root}/firmware/tools/list_targets.py" --for-config ${sc_board_symbol}
+                            ${sc_board_options}
+                    OUTPUT_VARIABLE sc_pack_target OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE sc_targets_result)
+                if(NOT sc_targets_result EQUAL 0)
+                    message(FATAL_ERROR "list_targets.py failed for ${sc_board_symbol}")
+                endif()
+            endif()
+            if(sc_pack_target)
+                file(STRINGS "${sc_repo_root}/native/core/CMakeLists.txt" sc_compiler_lists
+                     REGEX "^set\\((SC_COMPILER_SOURCES|SC_GENERATED_REGISTRY_SOURCES) ")
+                set(sc_compiler_host_sources "")
+                foreach(sc_line IN LISTS sc_compiler_lists)
+                    string(REGEX REPLACE "^set\\([A-Z_]+ (.*)\\)$" "\\1" sc_line "${sc_line}")
+                    separate_arguments(sc_line UNIX_COMMAND "${sc_line}")
+                    foreach(sc_source IN LISTS sc_line)
+                        list(APPEND sc_compiler_host_sources "${sc_repo_root}/native/core/${sc_source}")
+                    endforeach()
+                endforeach()
+                set(sc_compiler "${CMAKE_BINARY_DIR}/sc-compile-host")
+                execute_process(
+                    COMMAND /usr/bin/g++ -std=c++17 -O1 -ffp-contract=off "-I${sc_repo_root}/contracts/native/include"
+                            "-I${sc_repo_root}/native/core/include" "-I${sc_repo_root}/native/core/src"
+                            "-DSC_BOARD_TARGETS=\"${sc_pack_target}\"" "${sc_repo_root}/tools/screen-compiler/main.cpp"
+                            ${sc_compiler_host_sources} -o "${sc_compiler}"
+                    RESULT_VARIABLE sc_compiler_result ERROR_VARIABLE sc_compiler_error)
+                if(NOT sc_compiler_result EQUAL 0)
+                    message(FATAL_ERROR "Building sc-compile for the embedded packs failed: ${sc_compiler_error}")
+                endif()
+                list(APPEND sc_demo_options --compiler "${sc_compiler}" --target ${sc_pack_target})
+            endif()
+        endif()
         execute_process(
             COMMAND python3 "${sc_repo_root}/firmware/tools/embed_demo.py" "${sc_demo_source}"
                     "${CMAKE_BINARY_DIR}/builtin_demo.generated.hpp" ${sc_demo_options}
@@ -47,6 +97,7 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
         if(NOT sc_embed_result EQUAL 0)
             message(FATAL_ERROR "embed_demo.py failed: ${sc_embed_error}")
         endif()
+        message(STATUS "embed_demo.py: ${sc_embed_output}")
         target_include_directories(${COMPONENT_LIB} PRIVATE "${CMAKE_BINARY_DIR}")
         target_compile_definitions(${COMPONENT_LIB} PUBLIC SC_EMBEDDED_DEMO=1)
     endif()

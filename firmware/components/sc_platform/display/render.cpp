@@ -1,5 +1,6 @@
 #include "sc_platform/renderer.hpp"
 #include "sc_platform/recovery_geometry.hpp"
+#include "sc_platform/screen_edit_dialog_geometry.hpp"
 #include "sc_platform/debug.hpp"
 #include "sc_platform/sd_fonts.hpp"
 #include <src/misc/lv_area_private.h>
@@ -337,6 +338,23 @@ void Renderer::paint(lv_layer_t *layer) {
     DebugSpan debug_paint("paint");
     const lv_area_t original = layer->_clip_area;
     ScopeExit restore_clip([&] { layer->_clip_area = original; });
+    // Preview is a paint-only override. Keep the live frame and its input ownership intact.
+    const bool preview_active = dialog_ && screen_edit_preview_.has_value();
+    std::vector<NodePlan> live_plan;
+    const auto live_plan_epoch = plan_epoch_;
+    const auto live_plan_fonts = plan_fonts_;
+    if (preview_active) {
+        std::swap(frame_, *screen_edit_preview_);
+        live_plan = std::move(plan_);
+        plan_.clear();
+    }
+    ScopeExit restore_live([&] {
+        if (!preview_active) return;
+        std::swap(frame_, *screen_edit_preview_);
+        plan_ = std::move(live_plan);
+        plan_epoch_ = live_plan_epoch;
+        plan_fonts_ = live_plan_fonts;
+    });
     // Clip every horizontal run to the physical circle, preserving core geometry.
     // The viewport stays 360x360; no global scaling hides layout defects.
     if (!plan_current())
@@ -346,8 +364,11 @@ void Renderer::paint(lv_layer_t *layer) {
             paint_node(layer, frame_.nodes[i], plan_[i]);
         if (!paint_editor(layer) && dialog_) {
             const auto ink = chrome();
-            rectangle(layer, area({35, 40, 290, 290}), lv(ink.panel), LV_OPA_COVER, 8, lv(ink.panel_border), 2);
-            label(layer, area({58, 52, 244, 58}), dialog_->text, lv(ink.text));
+            const auto geometry = screen_ai_dialog_visible()
+                ? screen_edit_dialog_geometry(frame_.viewport, dialog_->choices.size(), screen_edit_review_visible())
+                : ScreenEditDialogGeometry{{35, 40, 290, 290}, {58, 52, 244, 58}, {100, 258, 160, 72}, 18};
+            rectangle(layer, area(geometry.panel), lv(ink.panel), LV_OPA_COVER, 8, lv(ink.panel_border), 2);
+            label(layer, area(geometry.description), dialog_->text, lv(ink.text));
             if (dialog_->input) {
                 const auto draft = dialog_text_ + composition_text_;
                 label(layer, area({62, 116, 236, 28}), text_tail(draft, 24) + "|", lv(ink.text));
@@ -357,7 +378,7 @@ void Renderer::paint(lv_layer_t *layer) {
             if (dialog_)
                 for (size_t i = dialog_selection_ > 3 ? dialog_selection_ - 3 : 0, first = i;
                      i < dialog_->choices.size() && i < first + 4; ++i) {
-                    auto choice = area({100, 258 + double(i - first) * 18, 160, 18});
+                    auto choice = area(geometry.choice(i - first));
                     const bool selected = !keyboard_visible_ && i == dialog_selection_;
                     if (selected)
                         rectangle(layer, choice, lv(ink.selected_fill), LV_OPA_COVER, 2, lv(ink.selected_border), 1);

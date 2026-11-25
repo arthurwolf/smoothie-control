@@ -16,13 +16,9 @@ CONFIG_BOOTLOADER_WDT_DISABLE_IN_USER_CODE=n
 # CONFIG_SPIRAM_XIP_FROM_PSRAM (moves 5 MB of code and constants into the 8 MB PSRAM; the app then runs out of PSRAM at about 4.7 s).
 # Screen-switch memory bound. The core's defaults (six decoded screens, 1 MiB of source) retained about 1 MiB of PSRAM
 # per visited screen and exhausted the 8 MB PSRAM after ten switches ("Allocation failed", services retired).
-# A decoded screen is ~10x its source; keep the current screen and one more, and do not decode neighbours ahead
-# (each costs ~1 MiB of PSRAM and evicts the screen the user is about to return to).
+# A decoded screen is ~10x its source; keep the current screen and one more.
 CONFIG_SC_DEFINITION_CACHE_ENTRIES=2
 CONFIG_SC_DEFINITION_CACHE_SOURCE_BYTES=163840
-CONFIG_SC_DEFINITION_CACHE_COMPILED_BYTES=131072
-CONFIG_SC_PREFETCH_DECODE_AHEAD=n
-CONFIG_SC_PREFETCH_CACHE_BYTES=262144
 # Screen-switch flicker defences (each can be switched off to bisect; see Kconfig "CrowPanel Advance 5.0 RGB scan-out").
 # Not retried: CONFIG_LCD_RGB_ISR_IRAM_SAFE (panics, see above), CONFIG_LCD_RGB_RESTART_IN_VSYNC (black screen),
 # a 64 KB data cache and XIP from PSRAM.

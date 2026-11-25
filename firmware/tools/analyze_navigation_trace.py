@@ -86,12 +86,19 @@ def analyze_trial(trial):
                 and event["sequence"] > submission["sequence"]]
     if len(complete) != 1:
         raise ValueError("missing or ambiguous final-frame completion")
+    completed = complete[0]
+    heap_samples = [event for event in current
+                    if event["event"] == "nav_heap_int" and event["sequence"] <= completed["sequence"]]
     return {"input_request_id": trial["input_request_id"],
             "navigation_request_id": origins[0]["duration_us"],
             "source_screen_instance_id": source, "target_screen_instance_id": target,
             "final_revision": revision,
             "first_target_frame_ms": (frames[0]["at_us"] - admission["at_us"]) / 1000,
-            "lcd_complete_ms": (complete[0]["at_us"] - admission["at_us"]) / 1000,
+            "lcd_complete_ms": (completed["at_us"] - admission["at_us"]) / 1000,
+            "navigation_to_lcd_complete_ms": (completed["at_us"] - origins[0]["at_us"]) / 1000,
+            "activation_to_lcd_complete_ms": (completed["at_us"] - activated[0]["at_us"]) / 1000,
+            "sampled_min_internal_free_bytes": min((event["duration_us"] for event in heap_samples), default=None),
+            "sampled_min_internal_largest_block_bytes": min((event["value"] for event in heap_samples), default=None),
             "target_frames": len(frames)}
 
 

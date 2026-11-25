@@ -1,9 +1,8 @@
-idf_component_register(SRCS platform_primitives.test.cpp signed_approval.test.cpp headless_renderer.test.cpp screen_cache_record.test.cpp screen_decode_stack.test.cpp
+idf_component_register(SRCS platform_primitives.test.cpp signed_approval.test.cpp headless_renderer.test.cpp screen_decode_stack.test.cpp
     ../../../components/sc_platform/system/allocation.cpp
     ../../../components/sc_platform/system/lvgl_allocator.cpp
     ../../../components/sc_platform/system/boot_trace.cpp
     ../../../components/sc_platform/system/executor.cpp
-    ../../../components/sc_platform/storage/screen_cache_auth.cpp
     ../../../components/sc_platform/transport/endpoint.cpp
     ../../../components/sc_platform/update/trust.cpp
     ../../../components/sc_platform/display/raster.cpp

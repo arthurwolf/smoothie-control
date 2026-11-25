@@ -1,0 +1,30 @@
+NAME
+    checked - forget which screens were checked
+
+SYNOPSIS
+    checked clear
+
+DESCRIPTION
+    The firmware remembers, per volume, which screen sources were
+    checked against their compiled packs since the card was mounted, so
+    a second open reads no source file. "checked clear" forgets that
+    set and starts a deep pass of the background checker at once: every
+    source is hashed and compared with its pack. Use it after copying
+    screen files with tools that keep the old file dates. The
+    "Recheck all screens" button of the shared storage screen does the
+    same.
+
+OPTIONS
+    clear     forget the checked set and start a deep pass
+
+EXAMPLES
+    checked clear
+
+OUTPUT FORMAT
+    Machine: "OK cleared=1 deep_rotation=1", or "ERR unavailable".
+
+NOTES
+    Screens open more slowly until they are checked again.
+
+SEE ALSO
+    storage, compile

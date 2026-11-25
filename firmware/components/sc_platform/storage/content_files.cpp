@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <cerrno>
+#include <algorithm>
 #include <cstring>
 
 namespace smoothie_control::platform {
@@ -12,11 +13,73 @@ Status invalid_path(std::string_view why) { return Status::failure("content_path
 Status io_error(const char* what, const std::string& path) {
     return Status::failure("content_io_error", std::string(what) + " failed for " + path + ": " + std::strerror(errno));
 }
+Status compare_file(const std::string& root, const ContentWriteExpectation& expected) {
+    const auto physical = root + "/" + expected.path.relative;
+    const auto conflict = [&] {
+        return Status::failure("edit_conflict", "Stored content changed: " + expected.path.relative);
+    };
+    struct stat info{};
+    if (::stat(physical.c_str(), &info) != 0) {
+        if (errno != ENOENT) return io_error("stat", physical);
+        return expected.bytes ? conflict() : Status{};
+    }
+    if (!expected.bytes || !S_ISREG(info.st_mode) || uint64_t(info.st_size) != expected.bytes->size()) return conflict();
+    std::FILE* file = std::fopen(physical.c_str(), "rb");
+    if (!file) return io_error("open", physical);
+    uint8_t buffer[512];
+    Status status;
+    for (size_t offset = 0; offset < expected.bytes->size();) {
+        const auto count = std::min(sizeof(buffer), expected.bytes->size() - offset);
+        if (std::fread(buffer, 1, count, file) != count) {
+            status = std::ferror(file) ? io_error("read", physical) : conflict();
+            break;
+        }
+        if (std::memcmp(buffer, expected.bytes->data() + offset, count) != 0) {
+            status = conflict();
+            break;
+        }
+        offset += count;
+    }
+    if (status.ok() && std::fgetc(file) != EOF) status = conflict();
+    if (status.ok() && std::ferror(file)) status = io_error("read", physical);
+    std::fclose(file);
+    return status;
+}
 bool exists(const std::string& physical, struct stat* out = nullptr) {
     struct stat st{};
     const bool found = ::stat(physical.c_str(), &st) == 0;
     if (found && out) *out = st;
     return found;
+}
+// Opens a regular file for reading and reports its size: one path lookup (open + fstat, no separate stat) and, through
+// read_fully, reads as large as the request instead of stdio's small buffer refills. On an SD card behind an SPI
+// chip-select expander every card command costs I2C writes, so fewer, larger commands matter (round board, 2026-11-25).
+constexpr int kNotFound = -2;
+int open_regular(const std::string& physical, uint64_t& size) {
+    const int fd = ::open(physical.c_str(), O_RDONLY);
+    struct stat st{};
+    if (fd < 0) {
+        const int open_error = errno;
+        // A missing file, a directory or any path that does not stat is "not found", as before.
+        if (::stat(physical.c_str(), &st) != 0 || S_ISDIR(st.st_mode)) return kNotFound;
+        errno = open_error;  // reported by io_error("open")
+        return -1;
+    }
+    if (::fstat(fd, &st) != 0 || S_ISDIR(st.st_mode)) {
+        ::close(fd);
+        return kNotFound;
+    }
+    size = uint64_t(st.st_size);
+    return fd;
+}
+bool read_fully(int fd, uint8_t* data, size_t size) {
+    for (size_t done = 0; done < size;) {
+        const auto n = ::read(fd, data + done, size - done);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) return false;
+        done += size_t(n);
+    }
+    return true;
 }
 std::string parent_of(const std::string& physical) {
     const auto slash = physical.rfind('/');
@@ -227,16 +290,17 @@ Status ContentFiles::read(const ContentPath& path, size_t limit, std::vector<uin
     if (auto status = check_content_relative(path.relative); !status.ok()) return status;
     return with_root(path.root, false, [&](const std::string& root) -> Status {
         const auto physical = root + "/" + path.relative;
-        struct stat st{};
-        if (!exists(physical, &st) || S_ISDIR(st.st_mode)) return Status::failure("content_not_found", path.relative);
-        if (uint64_t(st.st_size) > limit) return Status::failure("content_too_large", path.relative + " exceeds the read limit");
-        std::FILE* file = std::fopen(physical.c_str(), "rb");
-        if (!file) return io_error("open", physical);
-        out.assign(size_t(st.st_size), 0);
-        const bool complete = out.empty() || std::fread(out.data(), 1, out.size(), file) == out.size();
-        const bool failed = std::ferror(file);
-        std::fclose(file);
-        if (failed || !complete) {
+        uint64_t size = 0;
+        const int fd = open_regular(physical, size);
+        if (fd < 0) return fd == kNotFound ? Status::failure("content_not_found", path.relative) : io_error("open", physical);
+        if (size > limit) {
+            ::close(fd);
+            return Status::failure("content_too_large", path.relative + " exceeds the read limit");
+        }
+        out.assign(size_t(size), 0);
+        const bool complete = read_fully(fd, out.data(), out.size());
+        ::close(fd);
+        if (!complete) {
             out.clear();
             return Status::failure("content_io_error", "Short read of " + path.relative);
         }
@@ -248,16 +312,13 @@ Status ContentFiles::read_range(const ContentPath& path, uint64_t offset, size_t
     if (auto status = check_content_relative(path.relative); !status.ok()) return status;
     return with_root(path.root, false, [&](const std::string& root) -> Status {
         const auto physical = root + "/" + path.relative;
-        struct stat st{};
-        if (!exists(physical, &st) || S_ISDIR(st.st_mode)) return Status::failure("content_not_found", path.relative);
-        const uint64_t size = uint64_t(st.st_size);
+        uint64_t size = 0;
+        const int fd = open_regular(physical, size);
+        if (fd < 0) return fd == kNotFound ? Status::failure("content_not_found", path.relative) : io_error("open", physical);
         const size_t available = offset >= size ? 0 : size_t(std::min<uint64_t>(count, size - offset));
         out.assign(available, 0);
-        if (!available) return {};
-        std::FILE* file = std::fopen(physical.c_str(), "rb");
-        if (!file) return io_error("open", physical);
-        const bool ok = std::fseek(file, long(offset), SEEK_SET) == 0 && std::fread(out.data(), 1, available, file) == available;
-        std::fclose(file);
+        const bool ok = !available || (::lseek(fd, off_t(offset), SEEK_SET) == off_t(offset) && read_fully(fd, out.data(), available));
+        ::close(fd);
         if (!ok) {
             out.clear();
             return Status::failure("content_io_error", "Short range read of " + path.relative);
@@ -371,7 +432,7 @@ Status ContentFiles::begin_write(const ContentPath& path, uint64_t expected_byte
     });
 }
 
-Status ContentFiles::commit_session(ContentWriteSession& session) {
+Status ContentFiles::commit_session(ContentWriteSession& session, const std::vector<ContentWriteExpectation>& expected) {
     if (session.failed_) return Status::failure("content_io_error", "Write session already failed");
     if (session.expected_ != ContentWriteSession::kUnknownSize && session.written_ != session.expected_)
         return Status::failure("content_size_mismatch", "Wrote " + std::to_string(session.written_) + " of " +
@@ -394,6 +455,9 @@ Status ContentFiles::commit_session(ContentWriteSession& session) {
         status = with_root(session.target_.root, true, [&](const std::string& root) -> Status {
             if (generation(session.target_.root) != session.generation_)
                 return Status::failure("content_volume_changed", "Volume was remounted during the write");
+            for (const auto& snapshot : expected) {
+                if (auto compared = compare_file(root, snapshot); !compared.ok()) return compared;
+            }
             if (auto removed = remove_packs_of(session.target_, root, session.origin_, events); !removed.ok()) return removed;
             if (test_fault_ == TestFault::fail_after_pack_removal)
                 return Status::failure("content_test_fault", "Injected failure after pack removal");
@@ -432,13 +496,37 @@ Status ContentFiles::write_atomic(const ContentPath& path, const uint8_t* bytes,
     return session.commit();
 }
 
+Status ContentFiles::write_atomic_if(const ContentPath& path, const std::vector<uint8_t>& bytes, ChangeOrigin origin,
+                                     const std::vector<ContentWriteExpectation>& expected) {
+    for (const auto& snapshot : expected) {
+        if (snapshot.path.root != path.root) return invalid_path("Expected file is on a different volume");
+        if (auto valid = check_content_relative(snapshot.path.relative); !valid.ok()) return valid;
+    }
+    ContentWriteSession session;
+    if (auto status = begin_write(path, bytes.size(), origin, session); !status.ok()) return status;
+    if (auto status = session.append(bytes.data(), bytes.size()); !status.ok()) return status;
+    return commit_session(session, expected);
+}
+
 Status ContentFiles::remove(const ContentPath& path, ChangeOrigin origin) {
+    return remove_if(path, origin, {});
+}
+
+Status ContentFiles::remove_if(const ContentPath& path, ChangeOrigin origin,
+                               const std::vector<ContentWriteExpectation>& expected) {
     if (auto status = check_content_relative(path.relative); !status.ok()) return status;
+    for (const auto& snapshot : expected) {
+        if (snapshot.path.root != path.root) return invalid_path("Expected file is on a different volume");
+        if (auto valid = check_content_relative(snapshot.path.relative); !valid.ok()) return valid;
+    }
     std::vector<ChangeEvent> events;
     Status status;
     {
         std::lock_guard<std::mutex> lock(mutation_mutex_);
         status = with_root(path.root, true, [&](const std::string& root) -> Status {
+            for (const auto& snapshot : expected) {
+                if (auto compared = compare_file(root, snapshot); !compared.ok()) return compared;
+            }
             const auto physical = root + "/" + path.relative;
             struct stat st{};
             if (!exists(physical, &st)) return Status::failure("content_not_found", path.relative);

@@ -134,7 +134,7 @@ void device_editor_validates_before_persistence_and_preserves_other_bindings(){
  CHECK(std::get<JsonValue::Object>(rows[0].data).at("text")==JsonValue("Enter / Select long press — Contextual actions"));
  CHECK(std::get<JsonValue::Object>(fields.at("action_parameters").data).at("path")==JsonValue("screens/job.yaml"));
  CHECK(fields.count("action_entries")==1);
- const auto& actions=std::get<JsonValue::Array>(fields.at("action_entries").data);CHECK(actions.size()==21);
+ const auto& actions=std::get<JsonValue::Array>(fields.at("action_entries").data);CHECK(actions.size()==22);
  CHECK(std::get<JsonValue::Object>(actions[1].data).at("key")==JsonValue("home"));
  CHECK(std::get<JsonValue::Object>(actions[1].data).at("text")==JsonValue("Home"));
  CHECK(editor.choose_action(reopened,"run_macro").ok());
@@ -317,7 +317,22 @@ void wifi_panel_record_roundtrips_without_touching_provisioned_credentials(){
  CHECK(settings.write("wifi_panel",encoded,true).code=="settings_checksum_failed"); CHECK(raw==corrupt);
  settings.shutdown(); nvs_double::records.clear(); nvs_double::opens=nvs_double::closes=nvs_double::sets=nvs_double::commits=0;
 }
-int main(){wifi_panel_record_roundtrips_without_touching_provisioned_credentials();gesture_editor_offers_attached_buttons_and_explains_repeat_conflicts();gesture_parameters_start_from_the_selected_saved_binding();favorite_rejected_target_preserves_the_accepted_coalescing_identity();favorite_editor_projects_inert_drafts_and_commits_only_matching_save();favorite_editor_preserves_identity_order_and_invalid_drafts();gesture_save_coalesces_and_applies_only_matching_success();gesture_preferences_preserve_and_reopen();typed_gesture_preferences_save_and_validate();device_editor_validates_before_persistence_and_preserves_other_bindings();local_host_configuration_missing_only();provisioning_only_creates_missing_machine_disabled_configuration();Settings settings;CHECK(settings.initialize().ok());CHECK(nvs_double::opens==2);Bytes out;CHECK(settings.read("missing",out).code=="settings_not_found");const Bytes value{0,1,2,255};CHECK(settings.write("config",value).ok());CHECK(settings.read("config",out).ok());CHECK(out==value);CHECK(settings.read("config",out,true).code=="settings_not_found");CHECK(settings.write("config",Bytes{42},true).ok());CHECK(settings.read("config",out,true).ok());CHECK(out==Bytes{42});
+void configured_control_pin_syntax() {
+    const auto decode = [](const std::string &yaml) {
+        return decode_host_configuration(Bytes(yaml.begin(), yaml.end()));
+    };
+    const auto legacy = decode("version: 1\n");
+    CHECK(legacy.ok && !legacy.value.controls);
+    const auto valid = decode("version: 1\ncontrols:\n  scheme: two_button\n  next_pin: \"P1.14!^\"\n  select_pin: \"GPIO6-v\"\n");
+    CHECK(valid.ok && !valid.value.controls_error.ok());
+    const auto resolved = decode("version: 1\ncontrols:\n  scheme: two_button\n  next_pin: \"P1.14!^\"\n  select_pin: \"GPIO6v\"\n");
+    CHECK(resolved.ok && resolved.value.controls_error.ok() && resolved.value.controls);
+    const auto &next = resolved.value.controls->pins.at("next_pin");
+    CHECK(next.port == 1 && next.number == 14 && next.inverted && next.pull == ControlPull::up);
+    const auto &select = resolved.value.controls->pins.at("select_pin");
+    CHECK(select.port == -1 && select.number == 6 && !select.inverted && select.pull == ControlPull::down);
+}
+int main(){configured_control_pin_syntax();wifi_panel_record_roundtrips_without_touching_provisioned_credentials();gesture_editor_offers_attached_buttons_and_explains_repeat_conflicts();gesture_parameters_start_from_the_selected_saved_binding();favorite_rejected_target_preserves_the_accepted_coalescing_identity();favorite_editor_projects_inert_drafts_and_commits_only_matching_save();favorite_editor_preserves_identity_order_and_invalid_drafts();gesture_save_coalesces_and_applies_only_matching_success();gesture_preferences_preserve_and_reopen();typed_gesture_preferences_save_and_validate();device_editor_validates_before_persistence_and_preserves_other_bindings();local_host_configuration_missing_only();provisioning_only_creates_missing_machine_disabled_configuration();Settings settings;CHECK(settings.initialize().ok());CHECK(nvs_double::opens==2);Bytes out;CHECK(settings.read("missing",out).code=="settings_not_found");const Bytes value{0,1,2,255};CHECK(settings.write("config",value).ok());CHECK(settings.read("config",out).ok());CHECK(out==value);CHECK(settings.read("config",out,true).code=="settings_not_found");CHECK(settings.write("config",Bytes{42},true).ok());CHECK(settings.read("config",out,true).ok());CHECK(out==Bytes{42});
     settings.shutdown();CHECK(nvs_double::closes==2);CHECK(settings.initialize().ok());CHECK(settings.read("config",out).ok());CHECK(out==value);
     auto& stored=nvs_double::records["1:config"];auto original=stored;stored.back()^=1;const auto before=nvs_double::sets;CHECK(settings.read("config",out).code=="settings_checksum_failed");CHECK(settings.write("config",Bytes{3}).code=="settings_checksum_failed");CHECK(nvs_double::sets==before);CHECK(stored!=original);
     stored=original;uint32_t future=2;std::memcpy(stored.data(),&future,sizeof(future));auto future_record=stored;CHECK(settings.read("config",out).code=="settings_future_version");CHECK(settings.write("config",Bytes{3}).code=="settings_future_version");CHECK(stored==future_record);CHECK(nvs_double::sets==before);

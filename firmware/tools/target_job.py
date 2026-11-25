@@ -4,6 +4,7 @@
 Dependency and compiler work occurs on ni-vm only. Never opens a device, flashes,
 connects to a controller, or edits the authoritative source tree.
 """
+import contextlib
 import hashlib
 import fcntl
 import json
@@ -52,7 +53,6 @@ SDK_TEST_NAMES = (
     "compiled recovery Montserrat faces retain their symbol fallbacks",
     "corrupt SD font mappings recover before valid fonts load",
     "headless LVGL masks secret text inputs",
-    "SDK cache records authenticate their screen identity and contents",
     "nested screen validation stays within the storage worker stack budget",
     "deeper screen validation stays within the storage worker stack budget",
     "maximum depth screen validation stays within the storage worker stack budget",
@@ -193,9 +193,6 @@ def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=Fals
         # 177 KiB compile allocation and reset the application.
         "CONFIG_SC_DEFINITION_CACHE_ENTRIES=2\n"
         "CONFIG_SC_DEFINITION_CACHE_SOURCE_BYTES=163840\n"
-        "CONFIG_SC_DEFINITION_CACHE_COMPILED_BYTES=131072\n"
-        "CONFIG_SC_PREFETCH_DECODE_AHEAD=n\n"
-        "CONFIG_SC_PREFETCH_CACHE_BYTES=262144\n"
         # Wi-Fi memory profile: only about 15 KiB of internal RAM is free at idle on this board, and esp_wifi_init failed to
         # allocate its 6.6 KiB task stack (a failed allocation resets the application). Put Wi-Fi and lwIP buffers in PSRAM
         # and use fewer static receive buffers than the ESP-IDF defaults (10 static, 32 dynamic).
@@ -236,7 +233,7 @@ def board_defaults_with_extra(work, args):
         if not args.emulate_display and (not args.confirmed_board_profile or configured.name != "sdkconfig.confirmed.defaults"):
             raise ValueError("--extra-config needs a confirmed-profile overlay")
         for item in args.extra_config:
-            if not re.fullmatch(r"CONFIG_[A-Z0-9_]+=[A-Za-z0-9_\".\-]+", item):
+            if not re.fullmatch(r"CONFIG_[A-Z0-9_]+=[A-Za-z0-9_\"./:\-]+", item):
                 raise ValueError("Invalid --extra-config: " + item)
         with configured.open("a") as defaults:
             defaults.write("\n" + "\n".join(args.extra_config) + "\n")
@@ -458,15 +455,18 @@ def wait_after_input(client, cursor, tracing, fallback_seconds, phase, deadline=
 
 
 def defer_emulator_probe_for_sd(internal_demo, elapsed_seconds, sd_idle_seconds):
-    """Wait for both startup time and SD inactivity before probing emulated media."""
-    return not internal_demo and (elapsed_seconds < 330 or sd_idle_seconds < 15)
+    """Wait for both startup time and SD inactivity before probing emulated media.
+
+    On-device compiles of a card without packs keep the shared UART busy for many minutes; after 450 s the probe
+    goes ahead anyway (its hello retries on timeout) instead of letting the 600 s frame deadline expire unprobed."""
+    return not internal_demo and (elapsed_seconds < 330 or (sd_idle_seconds < 15 and elapsed_seconds < 450))
 
 
 EMULATED_INTERFACES = ("demo", "universal-small", "shared")
 EMULATED_OVERLAY_SUBTREES = ("data",)
 
 
-def stage_sd_content(python, source, build, out, env, interfaces=None, extra_interfaces=()):
+def stage_sd_content(python, source, build, out, env, interfaces=None, extra_interfaces=(), ai_publication=None):
     """Stage the real SD content tree (interfaces, shared screens, fonts) for the emulated card; None if unavailable."""
     fonts_src = next(iter(Path("/data").glob("smoothie-control-esp32-validation-deps-*/managed-components-cache/*/lvgl__lvgl_*/src/font")), None)
     if fonts_src is None:
@@ -491,9 +491,15 @@ def stage_sd_content(python, source, build, out, env, interfaces=None, extra_int
     for name in extra_interfaces:
         # Emulation-only interfaces kept outside the generated catalogue (for example demos/plugin-hello).
         shutil.copytree(source / "demos" / name, source_root / name)
+    writable = []
+    if ai_publication:
+        from emulate_scenario_screen_ai import SOURCE_PATH, stage_source
+
+        stage_source(sd, mode=ai_publication)
+        writable = ["--writable-file", SOURCE_PATH]
     overlay = out / "emulated-content.bin"
     subtrees = [item for name in EMULATED_OVERLAY_SUBTREES for item in ("--subtree", name)]
-    run([sys.executable, str(source / "firmware/tools/pack_emulated_content.py"), "--root", str(sd), "--out", str(overlay), *subtrees], env)
+    run([sys.executable, str(source / "firmware/tools/pack_emulated_content.py"), "--root", str(sd), "--out", str(overlay), *subtrees, *writable], env)
     env["SC_EMULATED_CONTENT_IMAGE"] = str(overlay)
     return sd
 
@@ -737,6 +743,11 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
             try:
                 try:
                     hello = client.request("hello")
+                except TimeoutError:
+                    # The shared UART may be servicing a late SD request.
+                    # The startup deadline bounds retrying this read-only probe.
+                    client.close()
+                    continue
                 except (OSError, RuntimeError, ValueError):
                     client.close()
                     if internal_demo and time.monotonic() - started < 330:
@@ -778,6 +789,13 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                 if sd_import:
                     qualify_emulated_sd_import(client, out, sd_root)
                     deadline = time.monotonic() + 600
+                if sd_root and scenario:
+                    # A pack-less card keeps background compiles reading over the shared UART for many minutes, so a
+                    # read-only screenshot chunk can wait well past the 8 s probe timeout (replies carry request ids,
+                    # so a late reply is never mistaken for a newer one). Scenarios reconnect with 180 s themselves.
+                    # The startup deadline (boot + 600 s) is mostly spent deferring probes past that SD traffic.
+                    client.timeout = max(client.timeout, 180)
+                    deadline = max(deadline, time.monotonic() + 900)
                 shots.append(debug_client.capture_bmp(client, deadline=deadline))
                 if scenario:
                     # Opt-in measurement/acceptance script (`--emulate-scenario PATH[:ARGS]`) replaces the default
@@ -787,7 +805,8 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                     spec = importlib.util.spec_from_file_location("emulate_scenario", source / path)
                     module = importlib.util.module_from_spec(spec)
                     spec.loader.exec_module(module)
-                    ctx = types.SimpleNamespace(client=client, out=out, event=event, transcript=transcript, monitor_port=monitor_port,
+                    ctx = types.SimpleNamespace(client=client, out=out, sd_root=sd_root, event=event, transcript=transcript, monitor_port=monitor_port,
+                                                initial_frame=shots[0],
                                                 capture_bmp=debug_client.capture_bmp, bmp_to_png=bmp_to_png,
                                                 connect=lambda timeout: debug_client.Client(f"tcp:127.0.0.1:{sd_port if sd_root else port}", timeout),
                                                 debug_traffic=lambda: list(sd_hosts[0].recent_debug) if sd_hosts else [])
@@ -1088,7 +1107,7 @@ def prepare_sdk(dependencies):
     return sdk_candidates[0].parents[1]
 
 
-def main():
+def main(resources):
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--sdk-tests-only", action="store_true")
@@ -1107,6 +1126,10 @@ def main():
     parser.add_argument("--emulate-scenario", metavar="PATH[:ARGS]", help="Emulation-only script run after Home instead of the default navigation (e.g. firmware/tools/emulate_scenario_screens.py:measure,persist)")
     parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185","waveshare-c6-touch-amoled-216","elecrow-crowpanel-advance-50","waveshare-349-bar","waveshare-241-amoled"))
     args = parser.parse_args()
+    ai_script, _, ai_mode = (args.emulate_scenario or "").partition(":")
+    ai_publication = ai_mode if ai_script == "firmware/tools/emulate_scenario_screen_ai.py" and ai_mode in ("publish", "scoped", "all", "refine", "rectangle", "rectangle-discard", "reboot", "fallback") else None
+    if ai_publication and (not args.emulate_display or args.emulate_internal_content or args.extra_config):
+        parser.error("Screen AI publication needs emulated SD and owns the fixture configuration")
     if args.diagnostic_image_only and (not args.debug_usb or not args.confirmed_board_profile or args.rescue_only or args.sdk_tests_only or args.network_tests_only or args.emulate_display):
         parser.error("Diagnostic image export requires a confirmed physical application profile and debug USB")
     if args.emulate_sd_import and (not args.emulate_display or args.emulate_internal_content):
@@ -1222,7 +1245,37 @@ def main():
         event("configure_and_build", target=args.target, sdk="5.5.2")
         build = job / "idf-build"
         # The overlay image must exist before CMake configures the build (it is flashed into the "content" partition).
-        emulated_sd_root = (stage_sd_content(python, work, build, out, env, ("plugin-hello", "shared"), ("plugin-hello",)) if (args.emulate_scenario or "").startswith("firmware/tools/emulate_scenario_plugin_hello.py") else stage_sd_content(python, work, build, out, env)) if args.emulate_display else None
+        emulated_sd_root = None
+        if args.emulate_display:
+            plugin_fixture = (args.emulate_scenario or "").startswith("firmware/tools/emulate_scenario_plugin_hello.py")
+            emulated_sd_root = stage_sd_content(
+                python, work, build, out, env,
+                interfaces=("plugin-hello", "shared") if plugin_fixture else None,
+                extra_interfaces=("plugin-hello",) if plugin_fixture else (),
+                ai_publication=ai_publication,
+            )
+        if ai_publication:
+            from emulate_scenario_screen_ai import generation_fixture
+            if emulated_sd_root is None:
+                raise RuntimeError("Screen AI publication fixture requires the staged SD card")
+            short_rectangle = ai_publication in ("rectangle", "rectangle-discard")
+            fixture_mode = "publish" if short_rectangle or ai_publication == "reboot" else ai_publication
+            certificate, port, fallback_port = resources.enter_context(
+                generation_fixture(job / "screen-ai-private", mode=fixture_mode, short_rectangle=short_rectangle))
+            shutil.copyfile(certificate, work / "firmware/screen-ai-fixture.pem")
+            args.extra_config = [
+                f'CONFIG_SC_SCREEN_AI_PRIMARY_URL="https://10.0.2.2:{port}/edit"',
+                'CONFIG_MBEDTLS_CUSTOM_CERTIFICATE_BUNDLE=y',
+                'CONFIG_MBEDTLS_CUSTOM_CERTIFICATE_BUNDLE_PATH="screen-ai-fixture.pem"',
+                'CONFIG_MBEDTLS_HARDWARE_AES=n',
+                'CONFIG_MBEDTLS_HARDWARE_MPI=n',
+                'CONFIG_SC_MACHINE_ENABLED=n',
+            ]
+            if fallback_port:
+                args.extra_config.append(f'CONFIG_SC_SCREEN_AI_FALLBACK_URL="https://10.0.2.2:{fallback_port}/edit"')
+            if short_rectangle:
+                args.extra_config.append("CONFIG_SC_EMULATED_SHORT_RECTANGLE=y")
+            (emulated_sd_root / "config.yaml").write_text('wifi.ssid: "Smoothie emulated fixture"\nlive.enabled: false\n')
         if args.rescue_only:
             run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware/recovery"), "-B", str(build), "-D", "SC_RECOVERY_FIXTURE=" + ("ON" if args.recovery_fixture else "OFF"), "build"], env)
         else:
@@ -1343,4 +1396,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    with contextlib.ExitStack() as resources:
+        main(resources)

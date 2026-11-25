@@ -244,6 +244,59 @@ void run_units() {
     Model grid({}), scan([] { Config c; c.mode = Mode::scan; return c; }());
     CHECK(grid.key_count() == 45 && scan.key_count() == 26, "key counts grid %zu scan %zu", grid.key_count(), scan.key_count());
 }
+void run_multiline() {
+    for (auto mode : {Mode::grid, Mode::scan}) {
+        Config config;
+        config.mode = mode;
+        config.charset = Charset::multiline;
+        config.max_length = 32768;
+        config.initial = "First line";
+        Model model(config);
+        if (mode == Mode::scan) {
+            for (size_t step = 0; step < model.key_count() && model.focus_label() != "New line"; ++step)
+                model.apply({Op::next, {}, 0, 0});
+            CHECK(model.focus_label() == "New line", "physical focus reaches the line break key");
+            model.apply({Op::select, {}, 0, 0});
+        } else {
+            const auto view = model.layout(360, 360, true, 0);
+            const auto key = std::find_if(view.cells.begin(), view.cells.end(), [](const Cell& cell) { return cell.label == "Enter"; });
+            CHECK(key != view.cells.end(), "touch grid exposes the line break key");
+            if (key != view.cells.end()) model.apply({Op::pick, {}, size_t(key - view.cells.begin()), 0});
+        }
+        model.apply({Op::text, "Second line", 0, 0});
+        CHECK(model.draft() == "First line\nSecond line", "multiline prompt retains a line break");
+        for (const auto& view : {model.layout(360, 360, true, 0), model.layout(640, 172, false, 0)}) {
+            CHECK(view.draft == "First line\nSecond line|", "two complete short draft lines remain visible");
+            CHECK(view.draft_box.h >= 42 && view.draft_box.y + view.draft_box.h <= view.cells.front().box.y,
+                  "the multiline draft area leaves room for the keyboard");
+        }
+        model.apply({Op::replace, std::string(32768, 'x'), 0, 0});
+        model.apply({Op::text, "\n", 0, 0});
+        CHECK(model.draft().size() == 32768, "multiline prompt has a 32 KiB byte limit");
+        const auto move = [&](Kind kind, const char* label) {
+            if (mode == Mode::scan) {
+                for (size_t step = 0; step < model.key_count() && model.focus_label() != label; ++step)
+                    model.apply({Op::next, {}, 0, 0});
+                CHECK(model.focus_label() == label, "scan exposes the cursor command");
+                model.apply({Op::select, {}, 0, 0});
+            } else {
+                const auto view = model.layout(360, 360, true, 0);
+                const auto key = std::find_if(view.cells.begin(), view.cells.end(), [kind](const Cell& cell) { return cell.kind == kind; });
+                CHECK(key != view.cells.end(), "grid exposes the cursor command");
+                if (key != view.cells.end()) model.apply({Op::pick, {}, size_t(key - view.cells.begin()), 0});
+            }
+        };
+        model.apply({Op::replace, "First\nöZ", 0, 0});
+        move(Kind::cursor_left, "Cursor left");
+        move(Kind::cursor_left, "Cursor left");
+        CHECK(model.layout(360, 360, true, 0).draft == "First\n|öZ", "cursor remains visible at a UTF-8 boundary");
+        model.apply({Op::text, "A", 0, 0});
+        move(Kind::cursor_right, "Cursor right");
+        model.apply({Op::backspace, {}, 0, 0});
+        CHECK(model.draft() == "First\nAZ", "insertion and backspace preserve the rest of a multiline prompt");
+    }
+    CHECK(!valid_text("First\nSecond", 256, Charset::text), "single-line fields keep their original validation");
+}
 } // namespace
 
 int main(int argc, char **argv) {
@@ -269,6 +322,7 @@ int main(int argc, char **argv) {
     CHECK(cases >= 25 && costs >= 4 && flat_order.size() == 95, "fixture coverage cases=%zu costs=%zu order=%zu", cases, costs, flat_order.size());
     run_geometry();
     run_units();
+    run_multiline();
     std::printf("{\"suite\":\"entry\",\"cases\":%zu,\"cost_rows\":%zu,\"checks\":%d,\"failures\":%d}\n", cases, costs, checks, failures);
     return failures ? 1 : 0;
 }

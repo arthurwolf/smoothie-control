@@ -2,6 +2,10 @@
 #if CONFIG_SC_USB_COMPOSITE
 #include <sc_platform/usb_device.hpp>
 #include <sc_platform/debug.hpp>
+#include <cstdarg>
+#include <device/usbd_pvt.h>
+#include <class/dfu/dfu.h>
+#include <cstdio>
 #include <sc_platform/mtp_responder.hpp>
 #include <sc_platform/mtp_out_transfer.hpp>
 #include <esp_private/usb_phy.h>
@@ -166,6 +170,13 @@ void stop_locked() {
     receive_queue.clear();transmit_queue.clear();
 }
 }
+namespace {
+char usb_product_name[48]="Smoothie Control Console + Storage";
+}
+void usb_device_set_name(const std::string& name){
+    if(name.empty())return;
+    strncpy(usb_product_name,name.c_str(),sizeof(usb_product_name)-1);usb_product_name[sizeof(usb_product_name)-1]=0;
+}
 Status usb_device_start() {
     std::lock_guard<std::mutex> lock(lifecycle_mutex);
     if(running.load())return {};
@@ -214,11 +225,27 @@ void usb_device_set_mtp(MtpResponder* responder) {
     responder_ptr=responder;
     mtp_session_open.store(false);
 }
+namespace {
+char trace_buffer[2600];
+size_t trace_size=0;
+}
+extern "C" int sc_usb_trace(const char* format,...) {
+    va_list args;va_start(args,format);
+    char line[160];const int n=vsnprintf(line,sizeof(line),format,args);
+    va_end(args);
+    if(strstr(line,"event limit")||strstr(line,"Queue EP")||strstr(line,"Xfer Complete"))return n;
+    for(int i=0;i<n&&i<int(sizeof(line))-1&&trace_size+1<sizeof(trace_buffer);++i){
+        const char c=line[i];
+        if(c=='\r')continue;
+        trace_buffer[trace_size++]=(c=='\n'||c==' ')?'|':c;
+    }
+    return n;
+}
 std::string usb_device_mtp_status() {
     return "mtp="+std::string(running.load()&&tud_mtp_mounted()?"mounted":"idle")+
         " mtp_session="+std::to_string(mtp_session_open.load()?1:0)+
         " mtp_transactions="+std::to_string(mtp_transactions.load())+
-        " mtp_errors="+std::to_string(mtp_failures.load());
+        " mtp_errors="+std::to_string(mtp_failures.load())+" usb_trace="+std::string(trace_buffer,trace_size);
 }
 int usb_device_read(uint8_t* bytes,size_t capacity) {
     std::unique_lock<std::mutex> lock(queue_mutex,std::try_to_lock);
@@ -254,6 +281,10 @@ Status usb_device_prepare_restart() {
 // Composite CDC ACM + MTP (SD card and interface flash as two MTP storages). Interface association gives desktop
 // hosts an unambiguous CDC function inside the composite device; the MTP interface is class 6/1/1 (still image,
 // PIMA 15740), which Linux (libmtp/gvfs), Windows and macOS MTP clients recognize without drivers.
+namespace smoothie_control::platform {
+namespace { void (*dfu_detach_handler)()=nullptr; }
+void usb_device_set_dfu_handler(void (*handler)()){dfu_detach_handler=handler;}
+}
 extern "C" {
 void tud_cdc_tx_complete_cb(uint8_t interface) {
     using namespace smoothie_control::platform;
@@ -278,6 +309,49 @@ void tud_cdc_line_state_cb(uint8_t,bool dtr,bool){
     smoothie_control::platform::connected.store(false);
     smoothie_control::platform::reset_queues.store(true);
 }
+// Application DFU runtime driver (class 0xFE, subclass 1, protocol 1): "dfu-util -e" sends DFU_DETACH, which asks the
+// application to reboot into the ROM download bootloader, where esptool flashes the board.
+uint16_t sc_dfu_open(uint8_t,tusb_desc_interface_t const* itf,uint16_t) {
+    TU_VERIFY(itf->bInterfaceClass==TUSB_CLASS_APPLICATION_SPECIFIC&&itf->bInterfaceSubClass==1&&
+              itf->bInterfaceProtocol==1,0);
+    uint16_t length=sizeof(tusb_desc_interface_t);
+    const uint8_t* next=tu_desc_next(itf);
+    if(tu_desc_type(next)==TUSB_DESC_FUNCTIONAL)length+=tu_desc_len(next);
+    return length;
+}
+bool sc_dfu_control(uint8_t rhport,uint8_t stage,tusb_control_request_t const* request) {
+    if(stage!=CONTROL_STAGE_SETUP)return true;
+    TU_VERIFY(request->bmRequestType_bit.recipient==TUSB_REQ_RCPT_INTERFACE);
+    if(request->bmRequestType_bit.type==TUSB_REQ_TYPE_STANDARD&&request->bRequest==TUSB_REQ_SET_INTERFACE) {
+        tud_control_status(rhport,request);return true;
+    }
+    TU_VERIFY(request->bmRequestType_bit.type==TUSB_REQ_TYPE_CLASS);
+    if(request->bRequest==DFU_REQUEST_DETACH) {
+        tud_control_status(rhport,request);
+        if(smoothie_control::platform::dfu_detach_handler)smoothie_control::platform::dfu_detach_handler();
+        return true;
+    }
+    if(request->bRequest==DFU_REQUEST_GETSTATUS) {
+        static dfu_status_response_t response;
+        memset(&response,0,sizeof(response));
+        return tud_control_xfer(rhport,request,&response,sizeof(response));
+    }
+    return false;
+}
+void sc_dfu_init(void) {}
+bool sc_dfu_deinit(void) {return true;}
+void sc_dfu_reset(uint8_t) {}
+usbd_class_driver_t const* usbd_app_driver_get_cb(uint8_t* driver_count) {
+    static usbd_class_driver_t driver;
+    driver={};
+#if CFG_TUSB_DEBUG >= CFG_TUD_LOG_LEVEL
+    driver.name="SC-DFU-RT";
+#endif
+    driver.init=sc_dfu_init;driver.deinit=sc_dfu_deinit;driver.reset=sc_dfu_reset;
+    driver.open=sc_dfu_open;driver.control_xfer_cb=sc_dfu_control;
+    *driver_count=1;
+    return &driver;
+}
 const uint8_t* tud_descriptor_device_cb() {
     static const tusb_desc_device_t descriptor={
         sizeof(tusb_desc_device_t),TUSB_DESC_DEVICE,0x0200,
@@ -287,16 +361,17 @@ const uint8_t* tud_descriptor_device_cb() {
 }
 const uint8_t* tud_descriptor_configuration_cb(uint8_t) {
     static const uint8_t descriptor[]={
-        TUD_CONFIG_DESCRIPTOR(1,3,0,TUD_CONFIG_DESC_LEN+TUD_CDC_DESC_LEN+TUD_MTP_DESC_LEN,0,250),
+        TUD_CONFIG_DESCRIPTOR(1,4,0,TUD_CONFIG_DESC_LEN+TUD_CDC_DESC_LEN+TUD_MTP_DESC_LEN+TUD_DFU_RT_DESC_LEN,0,250),
         TUD_CDC_DESCRIPTOR(0,4,0x81,8,0x02,0x82,64),
         // Four IN endpoints besides EP0 (CDC notify/data, MTP event/data): the S3 OTG controller has five.
-        TUD_MTP_DESCRIPTOR(2,5,0x83,sizeof(mtp_event_t),16,0x03,0x84,64)};
+        TUD_MTP_DESCRIPTOR(2,5,0x83,sizeof(mtp_event_t),16,0x03,0x84,64),
+        TUD_DFU_RT_DESCRIPTOR(3,6,0x0d,1000,4096)};
     return descriptor;
 }
 const uint16_t* tud_descriptor_string_cb(uint8_t index,uint16_t) {
     static uint16_t descriptor[64];
-    const char* strings[]={"","Smoothie Control","Smoothie Control Console + Storage",
-        smoothie_control::platform::serial_number,"Debug console","MTP"};
+    const char* strings[]={"","Smoothie Control",smoothie_control::platform::usb_product_name,
+        smoothie_control::platform::serial_number,"Debug console","MTP","Firmware update (DFU)"};
     if(index==0){descriptor[0]=(TUSB_DESC_STRING<<8)|4;descriptor[1]=0x0409;return descriptor;}
     if(index>=sizeof(strings)/sizeof(strings[0]))return nullptr;
     const size_t size=std::min(size_t(63),strlen(strings[index]));

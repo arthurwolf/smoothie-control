@@ -83,6 +83,87 @@ Status mapping(const Object &o, const char *key, std::map<std::string, std::stri
     }
     return {};
 }
+Status decode_control_pin(const std::string &value, ControlPin &pin, const std::string &field_name) {
+    const auto invalid = Status::failure("configuration_invalid", field_name + ": invalid pin or modifiers");
+    size_t cursor = value.compare(0, 4, "GPIO") == 0 ? 4 : 0;
+    const bool port_pin = cursor == 0 && !value.empty() && value.front() == 'P';
+    if (port_pin)
+        ++cursor;
+    else if (!cursor)
+        return invalid;
+    const auto read_number = [&](int &number) {
+        const size_t start = cursor;
+        number = 0;
+        while (cursor < value.size() && value[cursor] >= '0' && value[cursor] <= '9') {
+            number = number * 10 + value[cursor++] - '0';
+            if (number > 255)
+                return false;
+        }
+        return cursor > start;
+    };
+    if (port_pin && (!read_number(pin.port) || cursor == value.size() || value[cursor++] != '.'))
+        return invalid;
+    if (!read_number(pin.number) || (!port_pin && pin.number > 48))
+        return invalid;
+
+    bool pull_selected = false;
+    for (; cursor < value.size(); ++cursor) {
+        const char modifier = value[cursor];
+        if (modifier == '!' && !pin.inverted) {
+            pin.inverted = true;
+            continue;
+        }
+        if (pull_selected)
+            return invalid;
+        switch (modifier) {
+        case '^': pin.pull = ControlPull::up; break;
+        case 'v': pin.pull = ControlPull::down; break;
+        case '-': pin.pull = ControlPull::none; break;
+        default: return invalid;
+        }
+        pull_selected = true;
+    }
+    return {};
+}
+
+Status decode_controls(const JsonValue &value, ControlWiring &wiring) {
+    const auto *controls = object(&value);
+    if (!controls)
+        return Status::failure("configuration_invalid", "controls: expected a mapping");
+    auto status = keys(*controls, {"scheme", "next_pin", "select_pin", "back_pin", "up_pin", "down_pin",
+                                  "left_pin", "right_pin", "encoder_a_pin", "encoder_b_pin"});
+    if (!status.ok())
+        return Status::failure(status.code, "controls." + status.message);
+    std::string scheme;
+    status = text(*controls, "scheme", scheme, 16, true);
+    if (!status.ok())
+        return Status::failure(status.code, "controls.scheme");
+    if (scheme == "none")
+        wiring.scheme = ControlScheme::none;
+    else if (scheme == "two_button")
+        wiring.scheme = ControlScheme::two_button;
+    else if (scheme == "encoder")
+        wiring.scheme = ControlScheme::encoder;
+    else if (scheme == "cross")
+        wiring.scheme = ControlScheme::cross;
+    else
+        return Status::failure("configuration_invalid", "controls.scheme: unknown scheme");
+
+    for (const auto &[name, input] : *controls) {
+        if (name == "scheme")
+            continue;
+        const auto field_name = "controls." + name;
+        const auto *pin_text = std::get_if<std::string>(&input.data);
+        if (!pin_text || pin_text->size() > 24)
+            return Status::failure("configuration_invalid", field_name + ": expected a pin string");
+        ControlPin pin;
+        status = decode_control_pin(*pin_text, pin, field_name);
+        if (!status.ok())
+            return status;
+        wiring.pins.emplace(name, pin);
+    }
+    return {};
+}
 } // namespace
 Result<HostConfiguration> decode_host_configuration(const Bytes &bytes) {
     Limits limits;
@@ -98,7 +179,7 @@ Result<HostConfiguration> decode_host_configuration(const Bytes &bytes) {
         return bad({"configuration_invalid", "Host settings must be a mapping"});
     auto s =
         keys(*root, {"version", "serial_electrically_confirmed", "allow_machine", "allow_mutations", "allow_console",
-                     "machine", "buttons", "encoder", "joystick", "touch", "sound", "allow_cooperative_trusted_plugins",
+                     "machine", "controls", "buttons", "encoder", "joystick", "touch", "sound", "allow_cooperative_trusted_plugins",
                      "trusted_plugins", "power", "density", "theme_override"});
     if (!s.ok())
         return bad(s);
@@ -292,6 +373,10 @@ Result<HostConfiguration> decode_host_configuration(const Bytes &bytes) {
             }
         }
     }
+    if (auto value = field(*root, "controls")) {
+        c.controls.emplace();
+        c.controls_error = decode_controls(*value, *c.controls);
+    }
     if (auto value = field(*root, "buttons")) {
         auto array = std::get_if<JsonValue::Array>(&value->data);
         if (!array || array->size() > 8)
@@ -300,17 +385,33 @@ Result<HostConfiguration> decode_host_configuration(const Bytes &bytes) {
             auto o = object(&item);
             if (!o)
                 return bad({"configuration_invalid", "button"});
-            s = keys(*o, {"gpio", "active_low", "action", "direction", "repeat_ms"});
+            s = keys(*o, {"gpio", "pin", "active_low", "action", "direction", "repeat_ms"});
             if (!s.ok())
                 return bad(s);
             ButtonConfig button;
             std::string action;
-            s = integer(*o, "gpio", button.gpio, 0, 48, true);
-            if (!s.ok())
-                return bad(s);
-            s = boolean(*o, "active_low", button.active_low);
-            if (!s.ok())
-                return bad(s);
+            if (field(*o, "pin")) {
+                const auto name = "buttons[" + std::to_string(c.buttons.size()) + "].pin";
+                if (!c.controls || field(*o, "gpio") || field(*o, "active_low"))
+                    return bad({"configuration_invalid", name + ": requires controls and replaces gpio/active_low"});
+                std::string pin_text;
+                s = text(*o, "pin", pin_text, 24, true);
+                ControlPin pin;
+                if (s.ok())
+                    s = decode_control_pin(pin_text, pin, name);
+                else
+                    s.message = name;
+                if (!s.ok())
+                    return bad(s);
+                c.button_pins.emplace(c.buttons.size(), pin);
+            } else {
+                s = integer(*o, "gpio", button.gpio, 0, 48, true);
+                if (!s.ok())
+                    return bad(s);
+                s = boolean(*o, "active_low", button.active_low);
+                if (!s.ok())
+                    return bad(s);
+            }
             s = text(*o, "action", action, 32, true);
             if (!s.ok())
                 return bad(s);
@@ -530,6 +631,8 @@ Status save_host_configuration(Settings &settings, const Bytes &bytes, bool auth
     auto result = decode_host_configuration(bytes);
     if (!result.ok)
         return {result.error.code, result.error.message};
+    if (!result.value.controls_error.ok())
+        return result.value.controls_error;
     Bytes previous;
     auto old = settings.read("host_config", previous);
     if (old.ok()) {

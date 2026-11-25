@@ -2,7 +2,7 @@
 """Pack part of the staged SD tree into the read-only flash overlay of the emulated card (emulation only).
 
 Layout (little-endian): 16-byte header `SCROFS1\\0`, u32 entry_count, u32 index_bytes; the index (from byte 16) holds per
-entry u8 is_dir, u8 0, u16 path_length, u32 data_offset, u32 size, path (card-absolute, no NUL); file data follows the
+entry u8 is_dir, u8 writable, u16 path_length, u32 data_offset, u32 size, path (card-absolute, no NUL); file data follows the
 index, 16-byte aligned, offsets measured from the start of the image.
 """
 import argparse
@@ -13,7 +13,7 @@ from pathlib import Path
 MAGIC = b"SCROFS1\0"
 
 
-def pack(root, subtrees, capacity):
+def pack(root, subtrees, capacity, writable_files=()):
     entries = []  # (path, is_dir, bytes)
     seen = set()
     for subtree in subtrees:
@@ -27,7 +27,8 @@ def pack(root, subtrees, capacity):
                 seen.add(path)
                 entries.append((path, True, b""))
         for item in sorted(base.rglob("*")):
-            path = "/" + item.relative_to(root).as_posix()
+            relative = item.relative_to(root).as_posix()
+            path = "/" + relative
             if item.is_symlink():
                 raise SystemExit(f"symlink not allowed: {path}")
             if item.is_dir():
@@ -41,7 +42,8 @@ def pack(root, subtrees, capacity):
     for path, is_dir, data in entries:
         raw = path.encode()
         offset = cursor + len(body) if not is_dir else 0
-        index += struct.pack("<BBHII", int(is_dir), 0, len(raw), offset, len(data)) + raw
+        writable = not is_dir and path[1:] in writable_files
+        index += struct.pack("<BBHII", int(is_dir), int(writable), len(raw), offset, len(data)) + raw
         if not is_dir:
             body += data
             body += b"\0" * (-len(body) % 16)
@@ -72,9 +74,10 @@ def main():
     parser.add_argument("--root", required=True, type=Path, help="staged SD tree")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--subtree", action="append", required=True, help="card-relative directory, e.g. interfaces/demo")
+    parser.add_argument("--writable-file", action="append", default=[], help="card-relative source always read from the SD host")
     parser.add_argument("--capacity", type=lambda v: int(v, 0), default=0xAE0000)
     args = parser.parse_args()
-    image = pack(args.root, args.subtree, args.capacity)
+    image = pack(args.root, args.subtree, args.capacity, set(args.writable_file))
     args.out.write_bytes(image)
     print(f'{{"type": "result", "out": "{args.out}", "bytes": {len(image)}, "subtrees": {len(args.subtree)}}}')
 

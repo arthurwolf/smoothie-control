@@ -1,5 +1,6 @@
 #include "sc_platform/renderer.hpp"
 #include "sc_platform/recovery_geometry.hpp"
+#include "sc_platform/screen_edit_dialog_geometry.hpp"
 #include <cmath>
 #include <cstdlib>
 namespace smoothie_control::platform {
@@ -26,9 +27,26 @@ Status Renderer::show_dialog(DialogDefinition d, std::function<void(std::string,
     invalidate();
     return {};
 }
+Status Renderer::show_screen_edit_review(DialogDefinition dialog, std::optional<RenderFrame> preview,
+                                          std::function<void(std::string, JsonValue)> result) {
+    auto status = show_dialog(std::move(dialog), std::move(result));
+    if (status.ok()) screen_edit_preview_ = std::move(preview);
+    return status;
+}
+bool Renderer::screen_edit_review_visible() const {
+    return dialog_ && dialog_->id == "screen_ai_review";
+}
+bool Renderer::screen_ai_dialog_visible() const {
+    return !screen_ai_dialog_id().empty();
+}
+std::string_view Renderer::screen_ai_dialog_id() const {
+    if (!dialog_ || dialog_->id.compare(0, 10, "screen_ai_") != 0) return {};
+    return dialog_->id;
+}
 bool Renderer::dialog_input(const InputEvent &incoming) {
     if (!dialog_)
         return false;
+    if (dialog_->id == "screen_ai_saving") return true;
     InputEvent e = incoming;
     if (e.kind == InputEvent::Kind::key && e.pressed) {
         if (e.key == "Escape")
@@ -82,9 +100,12 @@ bool Renderer::dialog_input(const InputEvent &incoming) {
     if (e.kind == InputEvent::Kind::focus_previous)
         dialog_selection_ = (dialog_selection_ + dialog_->choices.size() - 1) % dialog_->choices.size();
     auto choice_at = [&]() -> std::optional<size_t> {
-        if (e.x < 100 || e.x >= 260 || e.y < 258 || e.y >= 330)
-            return {};
-        const size_t first = dialog_selection_ > 3 ? dialog_selection_ - 3 : 0, row = first + size_t((e.y - 258) / 18);
+        const auto geometry = screen_ai_dialog_visible()
+            ? screen_edit_dialog_geometry(frame_.viewport, dialog_->choices.size(), screen_edit_review_visible())
+            : ScreenEditDialogGeometry{{}, {}, {100, 258, 160, 72}, 18};
+        const auto hit = geometry.hit_choice(e.x, e.y);
+        if (!hit) return {};
+        const size_t first = dialog_selection_ > 3 ? dialog_selection_ - 3 : 0, row = first + *hit;
         return row < dialog_->choices.size() ? std::optional<size_t>{row} : std::nullopt;
     };
     if (e.kind == InputEvent::Kind::pointer_down) {
@@ -144,6 +165,7 @@ bool Renderer::dialog_input(const InputEvent &incoming) {
         auto callback = std::move(dialog_result_);
         auto id = dialog_->id;
         dialog_.reset();
+        screen_edit_preview_.reset();
         keyboard_visible_ = false;
         if (callback)
             callback(id, JsonValue(std::move(payload)));
@@ -157,6 +179,7 @@ void Renderer::cancel_dialog() {
     auto callback = std::move(dialog_result_);
     auto id = dialog_->id;
     dialog_.reset();
+    screen_edit_preview_.reset();
     dialog_text_.clear();
     composing_ = false;
     composition_text_.clear();

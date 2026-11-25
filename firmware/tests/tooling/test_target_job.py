@@ -4,7 +4,9 @@ import hashlib
 from pathlib import Path
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location("target_job", ROOT / "firmware/tools/target_job.py")
@@ -38,6 +40,27 @@ class VerifiedDependencyReuse(unittest.TestCase):
             destination.write_bytes(b"preserve")
             self.assertFalse(reuse(source, destination, digest))
             self.assertEqual(destination.read_bytes(), b"preserve")
+
+
+class DiagnosticEndpointConfiguration(unittest.TestCase):
+    def test_https_screen_editor_url_reaches_both_defaults(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "firmware").mkdir()
+            primary = root / "firmware/sdkconfig.defaults"
+            latency = root / "firmware/sdkconfig.latency.defaults"
+            primary.touch()
+            latency.touch()
+            setting = 'CONFIG_SC_SCREEN_AI_PRIMARY_URL="https://screen-edit.invalid:443/api/edit"'
+            args = SimpleNamespace(confirmed_board_profile=None, debug_usb=False, size_optimized=False,
+                                   emulate_display=True, s3_usb_local_only=False, extra_config=[setting])
+            with patch.object(TARGET_JOB, "board_defaults", return_value=primary):
+                TARGET_JOB.board_defaults_with_extra(root, args)
+                self.assertIn(setting, primary.read_text().splitlines())
+                self.assertIn(setting, latency.read_text().splitlines())
+                args.extra_config = [setting + "\nCONFIG_SC_MACHINE_ENABLED=y"]
+                with self.assertRaises(ValueError):
+                    TARGET_JOB.board_defaults_with_extra(root, args)
 
 
 class SharedToolSelection(unittest.TestCase):
@@ -132,6 +155,7 @@ class ContentFrameReadiness(unittest.TestCase):
         self.assertTrue(TARGET_JOB.defer_emulator_probe_for_sd(False, 330, 0))
         self.assertTrue(TARGET_JOB.defer_emulator_probe_for_sd(False, 400, 14))
         self.assertFalse(TARGET_JOB.defer_emulator_probe_for_sd(False, 330, 15))
+        self.assertFalse(TARGET_JOB.defer_emulator_probe_for_sd(False, 450, 0))
 
     def test_navigation_wait_ignores_animation_frames_before_input_dispatch(self):
         class TraceClient:

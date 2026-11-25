@@ -1,0 +1,24 @@
+# Built-in placeholder shown while a screen is being compiled on the device (plan Task 4.4). Embedded as a pack for the
+# firmware's own target under builtin:system/compiling.yaml; the runtime fills screen.screen_name (Task 4.6).
+schema_version: "0.1"
+id: system_compiling
+title: Preparing screen
+state_defaults: {screen_name: ""}
+root:
+  id: compiling_root
+  kind: container
+  layout: {direction: column, gap: 10, padding: 40, height: {percent: 100}, justify: center, align: center}
+  children:
+    - id: compiling_title
+      kind: text
+      text: Preparing screen
+      style: {text_role: title}
+      layout: {shrink: 0}
+    - id: compiling_name
+      kind: text
+      text: ""
+      wrap: word
+      max_lines: 2
+      style: {text_role: caption, foreground: muted}
+      bindings: {text: 'screen.screen_name ?? ""'}
+      layout: {shrink: 0}

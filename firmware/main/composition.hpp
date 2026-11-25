@@ -25,11 +25,15 @@
 #include <sc_platform/interface_trial.hpp>
 #include <sc_platform/interface_catalogue.hpp>
 #include <sc_platform/content_files.hpp>
+#include <sc_platform/screen_edit.hpp>
+#include <sc_platform/screen_source.hpp>
+#include <sc_platform/background_checker.hpp>
 #include <sdkconfig.h>
 #if CONFIG_SC_USB_COMPOSITE
 #include <sc_platform/mtp_responder.hpp>
 #endif
 #include <smoothie_control/core.hpp>
+#include <smoothie_control/screen_ai_edit.hpp>
 #include <smoothie_control/machine.hpp>
 #include <smoothie_control/plugins.hpp>
 // Formerly reached through background_content_work.hpp (removed in plan Task 1.11).
@@ -62,7 +66,32 @@ class Application {
     // One candidate read and prepared on the storage worker: metadata, resolved theme, entry screen id.
     struct InterfaceLoaded {std::string interface_id;Status status;PackageMetadata metadata;ThemeTokens theme;std::string entry_screen_id;};
     struct ScreenEditReady {CoreScreenEditCompleted completed;};
-    using Event=std::variant<EditorInput,CoreEvent,MachineEvent,PluginEvent,PluginAssetReady,AssetReady,AdminFinished,CatalogueReady,InterfacesRescanned,InterfaceLoaded,ScreenEditReady>;
+    struct ScreenAiSourceReady {OpenScreenAiEditor origin;ContentPath path;Result<CapturedScreenEdit> captured;};
+    struct ScreenAiGenerationReady {RequestKey request;uint64_t sequence;Result<Bytes> generated;};
+    struct ScreenAiPreviewReady {RequestKey request;uint64_t sequence;Bytes candidate;Result<ScreenEditPreview> preview;};
+    struct ScreenAiSaveReady {RequestKey request;bool undo;Status status;};
+    using Event=std::variant<EditorInput,CoreEvent,MachineEvent,PluginEvent,PluginAssetReady,AssetReady,AdminFinished,CatalogueReady,InterfacesRescanned,InterfaceLoaded,ScreenEditReady,ScreenAiSourceReady,ScreenAiGenerationReady,ScreenAiPreviewReady,ScreenAiSaveReady>;
+    struct ScreenAiEditor {
+        ContentPath path;
+        std::map<std::string,std::string> arguments;
+        bool stale_override;
+        bool has_override;
+        std::optional<Bytes> stale_record;
+        ScreenAiEditSession session;
+        std::string draft;
+        RequestKey generation{};
+        std::shared_ptr<Operation> operation;
+        std::optional<ScreenEditPreview> preview;
+        std::optional<RenderFrame> preview_frame;
+        std::optional<RenderFrame> baseline_frame;
+        bool allow_fallback = false;
+        std::string edit_id;
+        std::optional<bool> reload_undo;
+        bool checking_preview = false;
+        std::map<std::string,ScreenParameter> review_parameters;
+        std::map<std::string,std::string> review_arguments;
+    };
+    std::optional<ScreenAiEditor> screen_ai_editor_;
     using Effect=std::variant<CoreEffect,MachineEffect,PluginEffect>;
     enum class Service {core,machine,plugin};
     struct Link {Service parent;RequestKey parent_key,child_key;Origin origin;HostGrantRef grant;bool retired=false;};
@@ -76,6 +105,23 @@ class Application {
     std::unique_ptr<MtpResponder> mtp_;
 #endif
     Executor storage_worker_,transport_worker_,audio_worker_,plugin_worker_,update_worker_;
+    // Compiled screen packs (plan Task 4.6, screen_packs.cpp): screens open from packs, compiled on demand by the
+    // sc_compile worker; the background checker and live reload follow file changes. Declared after files_ (destroyed
+    // first); compile_worker_ after packs_ (stopped before the services it calls are destroyed).
+    struct ScreenPacks {
+        CheckedSet checked;
+        NativeCompilerBackend backend;
+        std::unique_ptr<CompileService> compiler;
+        std::unique_ptr<PackLoader> loader;
+        std::unique_ptr<BackgroundChecker> checker;
+        std::unique_ptr<ScreenSource> source;
+        PackReadAhead read_ahead;  // packs of the displayed screen's links (Task 4.7)
+        std::optional<ContentFiles::ListenerId> listener;
+        std::atomic<bool> polling{false};  // a checker slice is queued on the storage worker
+        std::atomic<uint64_t> next_poll_ms{0};  // set by the slice when it ends
+    };
+    std::unique_ptr<ScreenPacks> packs_;
+    Executor compile_worker_;
     bool web_console_up_=false;uint64_t web_console_checked_ms_=0;
     Network network_;AssetCache assets_;Renderer renderer_;Power power_;Inputs inputs_;Audio audio_;FirmwareUpdate firmware_;
     std::unique_ptr<SignedFirmwareTrust> firmware_trust_;
@@ -122,11 +168,13 @@ class Application {
     std::shared_ptr<PluginEngine> engine_;
     std::unique_ptr<uint8_t,DmaDelete> engine_arena_;
     std::atomic<bool> pump_pending_{false},queue_failed_{false};
+    std::atomic<uint64_t> pump_busy_since_ms_{0};
     std::map<RequestKey,Link> machine_links_,core_links_;
     std::map<RequestKey,CorePluginRequest> load_starts_;std::set<RequestKey> pending_core_plugins_;
     std::map<U32,std::vector<std::string>> plugin_grants_;
     struct RetiredOutcome {RequestKey parent_key;MachineRequestCompleted completion;};
     std::vector<RetiredOutcome> retired_outcomes_;
+    bool plugin_scene_seen_=false;size_t plugin_base_depth_=0;
     std::map<uint32_t,PluginRecord> plugin_scopes_;
     std::map<std::string,PluginRecord> plugin_records_;
     std::set<RequestKey> pending_admin_operations_;
@@ -254,6 +302,23 @@ class Application {
     Result<ThemeTokens> package_theme(const std::string& interface_id,const std::optional<std::string>& theme,
                                       const std::shared_ptr<Operation>&);
     void synchronize_lifetimes();
+    bool screen_ai_origin_active(const OpenScreenAiEditor&) const;
+    void capture_screen_ai_source(OpenScreenAiEditor);
+    void accept_screen_ai_source(ScreenAiSourceReady);
+    void show_screen_ai_scope();
+    void show_screen_ai_prompt();
+    void confirm_screen_ai_generation();
+    void generate_screen_ai_preview(bool allow_fallback, bool retry = false);
+    void accept_screen_ai_generation(ScreenAiGenerationReady);
+    void accept_screen_ai_preview(ScreenAiPreviewReady);
+    void show_screen_ai_failure(const ScError&);
+    void show_screen_ai_review(bool candidate);
+    void show_screen_ai_review_parameters(bool candidate, std::optional<std::string> name = {});
+    Result<RenderFrame> render_screen_ai_review(const Bytes& pack, const std::map<std::string,std::string>& arguments);
+    void save_screen_ai_edit(bool undo);
+    void accept_screen_ai_save(ScreenAiSaveReady);
+    void accept_screen_ai_reload(RequestCompleted);
+    void show_screen_ai_saved(bool reloaded = true);
     uint64_t core_tick_due_at() const;
     void cancel(RequestKey);
     void start_pump();
@@ -269,6 +334,18 @@ class Application {
     ConsoleInputOrigins input_origins_;
     ScreenChangeTrace screen_trace_{[](const char* stage,uint64_t duration_us,uint64_t request_id){debug_record(stage,duration_us,request_id);}};
     void run_background_work();
+    // ---- Compiled screen packs (screen_packs.cpp) ----
+    void start_screen_packs();
+    void stop_screen_packs();
+    void screen_packs_interface(const std::string& interface_id, const std::optional<std::string>& theme,
+                                const std::string& entry_screen);
+    /** Runs on the storage worker: the read through ScreenSource (`legacy` is the YAML route). */
+    void load_screen_content(const ReadContent& read, const std::shared_ptr<Operation>& operation, std::function<void()> legacy);
+    void screen_packs_turn(uint64_t now);
+    /** Console `storage status`, `compile PATH`, `checked clear`; empty when `args` is none of them. */
+    std::string screen_packs_command(const std::vector<std::string>& args);
+    /** "Recheck all screens": forgets the checked set and starts a deep rotation. */
+    Status recheck_all_screens();
     /** Tags the content reads among `effects` as caused by console input `input_request_id` (see screen_change_trace.hpp). */
     void attribute_reads_to_input(const std::vector<CoreEffect>& effects, uint64_t input_request_id);
     void note_read_requested(const ReadContent&);

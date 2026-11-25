@@ -204,8 +204,8 @@ esp_err_t file(httpd_req_t* req) {
 bool web_console_start() {
     if (server) return true;
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
-    config.stack_size = 6144;
-    config.max_open_sockets = 3;
+    config.stack_size = 4608;
+    config.max_open_sockets = 2;
     config.max_uri_handlers = 5;
     config.lru_purge_enable = true;
     config.recv_wait_timeout = 4;

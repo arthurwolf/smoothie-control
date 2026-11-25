@@ -6,6 +6,7 @@
 #include "sc_platform/frame_admission.hpp"
 #include "sc_platform/geometry.hpp"
 #include "sc_platform/palette.hpp"
+#include "sc_platform/screen_edit_dialog_geometry.hpp"
 #include "sc_platform/text_layout.hpp"
 #include "sc_platform/text_run_cache.hpp"
 #include <cmath>
@@ -483,7 +484,30 @@ void text_layout_cache_is_bounded_and_least_recently_used() {
     CHECK(cache.size() == 0);
 }
 } // namespace
+void screen_edit_dialog_fits_and_hit_tests_the_drawn_rows() {
+    for (const auto shape : {Viewport::Shape::round, Viewport::Shape::rect}) {
+        Viewport viewport;
+        viewport.shape = shape;
+        viewport.width = shape == Viewport::Shape::round ? 360 : 640;
+        viewport.height = shape == Viewport::Shape::round ? 360 : 172;
+        for (const bool review : {false, true}) {
+            const auto geometry = screen_edit_dialog_geometry(viewport, review ? 5 : 3, review);
+            const auto& panel = geometry.panel;
+            CHECK(panel.x >= 0 && panel.x + panel.width <= viewport.width);
+            CHECK(panel.y >= 0 && panel.y + panel.height <= viewport.height);
+            CHECK(geometry.description.y + geometry.description.height < geometry.choices.y);
+            for (size_t row = 0; row < (review ? 4U : 3U); ++row) {
+                const auto bounds = geometry.choice(row);
+                CHECK(geometry.hit_choice(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2) == row);
+            }
+            CHECK(!geometry.hit_choice(geometry.choices.x - 1, geometry.choices.y + 1));
+            CHECK(!geometry.hit_choice(geometry.choices.x + 1, geometry.choices.y + geometry.choices.height));
+        }
+    }
+}
+
 int main() {
+    screen_edit_dialog_fits_and_hit_tests_the_drawn_rows();
     word_wrap_breaks_at_spaces_and_consumes_the_break();
     over_long_words_break_by_scalar();
     char_wrap_breaks_anywhere();

@@ -301,6 +301,36 @@ void rename_of_source_directory_removes_pack_directories() {
     CHECK(files.list(sd("data/screens/src"), 2, entries).code == "content_too_large");
 }
 
+void conditional_write_checks_source_and_dependencies() {
+    const auto root = make_root();
+    ContentFiles files(root, "");
+    make_tree(files, "data/screens/src/cnc");
+    make_tree(files, "data/screens/compiled/round-360/cnc");
+    const auto source = sd("data/screens/src/cnc/home.yaml");
+    const auto dependency = sd("data/screens/src/cnc/theme.yaml");
+    const auto pack = root + "/data/screens/compiled/round-360/cnc/home.scpk";
+    const auto original = bytes("original");
+    const auto theme = bytes("theme-original");
+    const auto next = bytes("candidate");
+    CHECK(files.write_atomic(source, original, ChangeOrigin::editor).ok());
+    CHECK(files.write_atomic(dependency, bytes("theme-modified"), ChangeOrigin::editor).ok());
+    put(pack, "pack");
+    const std::vector<ContentWriteExpectation> expected{{source, &original}, {dependency, &theme}};
+    CHECK(files.write_atomic_if(source, next, ChangeOrigin::llm, expected).code == "edit_conflict");
+    CHECK(get(root + "/" + source.relative) == "original");
+    CHECK(present(pack));
+    CHECK(files.write_atomic(dependency, theme, ChangeOrigin::editor).ok());
+    CHECK(files.write_atomic_if(source, next, ChangeOrigin::llm, expected).ok());
+    CHECK(get(root + "/" + source.relative) == "candidate");
+    CHECK(!present(pack));
+    CHECK(files.write_atomic_if(source, bytes("competing"), ChangeOrigin::llm, expected).code == "edit_conflict");
+    const auto override_path = sd("data/screens/src/cnc/home.override");
+    const std::vector<ContentWriteExpectation> absent{{source, &next}, {override_path, nullptr}};
+    CHECK(files.write_atomic_if(override_path, next, ChangeOrigin::llm, absent).ok());
+    CHECK(files.write_atomic_if(override_path, original, ChangeOrigin::llm, absent).code == "edit_conflict");
+    CHECK(temporaries_in(root + "/data/screens/src/cnc") == 0);
+}
+
 void layout_helpers() {
     using namespace content_layout;
     CHECK(pack_relative("round-360", "cnc/home.yaml") == "data/screens/compiled/round-360/cnc/home.scpk");
@@ -325,6 +355,7 @@ int main() {
     builtin_root_is_read_only();
     source_write_removes_packs_before_publish();
     rename_of_source_directory_removes_pack_directories();
+    conditional_write_checks_source_and_dependencies();
     layout_helpers();
     if (failures) {
         std::cerr << failures << " content-files check(s) failed\n";
