@@ -1015,11 +1015,48 @@
         },
         {
           "kind": "request",
+          "id": 103,
+          "intent": {
+            "kind": "query",
+            "query_kind": "job_progress"
+          },
+          "now_ms": 1,
+          "expect_commands": [
+            "M27\n"
+          ]
+        },
+        {
+          "kind": "transport_data",
+          "text": "Not SD printing\nok\n",
+          "now_ms": 1
+        },
+        {
+          "kind": "request",
+          "id": 104,
+          "intent": {
+            "kind": "query",
+            "query_kind": "job_progress"
+          },
+          "now_ms": 1,
+          "expect_commands": [
+            "M27\n"
+          ]
+        },
+        {
+          "kind": "transport_data",
+          "text": "SD printing byte 0/100\nok\n",
+          "now_ms": 1
+        },
+        {
+          "kind": "request",
           "id": 11,
           "intent": {
             "kind": "job_start"
           },
-          "now_ms": 1
+          "now_ms": 1,
+          "expect_commands": [
+            "M24\n"
+          ]
         },
         {
           "kind": "transport_data",
@@ -3496,6 +3533,168 @@
         {
           "kind": "transport_closed",
           "now_ms": 1
+        }
+      ]
+    },
+    {
+      "name": "firmware identity v1 accepted",
+      "generation": "v1",
+      "capabilities": {
+        "query.firmware_identity": true
+      },
+      "events": [
+        {
+          "kind": "request",
+          "id": 100,
+          "intent": {
+            "kind": "connect"
+          },
+          "now_ms": 1
+        },
+        {
+          "kind": "transport_opened",
+          "now_ms": 1
+        },
+        {
+          "kind": "request",
+          "id": 101,
+          "intent": {
+            "kind": "query",
+            "query_kind": "firmware_identity"
+          },
+          "now_ms": 1,
+          "expect_commands": [
+            "M115\n"
+          ]
+        },
+        {
+          "kind": "transport_data",
+          "text": "FIRMWARE_NAME:Smoothieware, FIRMWARE_VERSION:parity-fixture, PROTOCOL_VERSION:1.0\nok\n",
+          "now_ms": 1,
+          "expect_result": {
+            "generation": "v1",
+            "firmware_version": "parity-fixture"
+          }
+        }
+      ]
+    },
+    {
+      "name": "firmware identity v2 accepted",
+      "generation": "v2",
+      "capabilities": {
+        "query.firmware_identity": true
+      },
+      "events": [
+        {
+          "kind": "request",
+          "id": 100,
+          "intent": {
+            "kind": "connect"
+          },
+          "now_ms": 1
+        },
+        {
+          "kind": "transport_opened",
+          "now_ms": 1
+        },
+        {
+          "kind": "request",
+          "id": 101,
+          "intent": {
+            "kind": "query",
+            "query_kind": "firmware_identity"
+          },
+          "now_ms": 1,
+          "expect_commands": [
+            "M115\n"
+          ]
+        },
+        {
+          "kind": "transport_data",
+          "text": "FIRMWARE_NAME:Smoothieware2, FIRMWARE_VERSION:parity-fixture, PROTOCOL_VERSION:1.0\nok\n",
+          "now_ms": 1,
+          "expect_result": {
+            "generation": "v2",
+            "firmware_version": "parity-fixture"
+          }
+        }
+      ]
+    },
+    {
+      "name": "firmware identity v2 mismatch",
+      "generation": "v2",
+      "capabilities": {
+        "query.firmware_identity": true
+      },
+      "events": [
+        {
+          "kind": "request",
+          "id": 100,
+          "intent": {
+            "kind": "connect"
+          },
+          "now_ms": 1
+        },
+        {
+          "kind": "transport_opened",
+          "now_ms": 1
+        },
+        {
+          "kind": "request",
+          "id": 101,
+          "intent": {
+            "kind": "query",
+            "query_kind": "firmware_identity"
+          },
+          "now_ms": 1,
+          "expect_commands": [
+            "M115\n"
+          ]
+        },
+        {
+          "kind": "transport_data",
+          "text": "FIRMWARE_NAME:Smoothieware, FIRMWARE_VERSION:parity-fixture, PROTOCOL_VERSION:1.0\nok\n",
+          "now_ms": 1,
+          "expect_error": "firmware_identity_mismatch"
+        }
+      ]
+    },
+    {
+      "name": "firmware identity v1 missing",
+      "generation": "v1",
+      "capabilities": {
+        "query.firmware_identity": true
+      },
+      "events": [
+        {
+          "kind": "request",
+          "id": 100,
+          "intent": {
+            "kind": "connect"
+          },
+          "now_ms": 1
+        },
+        {
+          "kind": "transport_opened",
+          "now_ms": 1
+        },
+        {
+          "kind": "request",
+          "id": 101,
+          "intent": {
+            "kind": "query",
+            "query_kind": "firmware_identity"
+          },
+          "now_ms": 1,
+          "expect_commands": [
+            "M115\n"
+          ]
+        },
+        {
+          "kind": "transport_data",
+          "text": "ok\n",
+          "now_ms": 1,
+          "expect_error": "malformed_response"
         }
       ]
     }

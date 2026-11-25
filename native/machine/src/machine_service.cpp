@@ -119,6 +119,13 @@ void PortableMachineService::pump(){
  op->receipt_received=false;op->wire_key=key;op->submitted_at=now_;op->delivery=DeliveryState::outcome_unknown;op->response=ResponseAssembler(command.response_kind,service_limits(config_).max_response,service_limits(config_).max_entries);
  decoder_.file_transfer(command.response_kind=="machine_config");
  if(command.response_kind=="job_list"){telemetry_.snapshot.job_listing=MachineJobListing{};dirty_=true;}
+ if(command.response_kind=="job_select"){
+  // The Player can close the previous file before reporting a failed open.
+  telemetry_.snapshot.job=MachineJob{};
+  telemetry_.paused_by_service=false;
+  dirty_=true;
+ }
+ if(command.response_kind=="job_progress"||command.mutating)telemetry_.playback_idle_observed_at.reset();
  if(command.response_kind=="machine_config"){telemetry_.snapshot.interface_profile=MachineInterfaceProfile{};telemetry_.snapshot.interface_profile.status="loading";telemetry_.snapshot.interface_profile.source=command.text.find("config.ini")!=std::string::npos?"/sd/config.ini":command.text.find("config.txt")!=std::string::npos?"/sd/config.txt":"/sd/config";dirty_=true;}
  if(op->parent){using K=MachineIntent::Kind;const auto kind=op->parent->intent.kind;if(kind==K::home||kind==K::jog||kind==K::job_start||kind==K::job_resume||kind==K::job_cancel||kind==K::stop||kind==K::console_command||kind==K::set_babystep||kind==K::set_work_offset){telemetry_.invalidate_motion();dirty_=true;}const char* state=kind==K::job_start?"starting":kind==K::job_pause?"pause_requested":kind==K::job_resume?"resume_requested":kind==K::job_cancel?"cancelling":nullptr;if(state){telemetry_.snapshot.job.state=state;dirty_=true;}}Bytes bytes(command.text.begin(),command.text.end());
  if(command_transport(config_.profile).kind==TransportConfig::Kind::websocket)effects_.emplace_back(WebsocketSend{*key,std::move(bytes)});else effects_.emplace_back(WriteBytes{*key,std::move(bytes)});
@@ -173,7 +180,31 @@ void PortableMachineService::drain(){
   }
   op->accepted_commands++;if(op->preempted&&op->index+1<op->commands.size()){finish_operation(failed("canceled","Unsent compound tail preempted by software stop"),op->delivery);continue;}if(op->index+1<op->commands.size()&&!op->cancelled){op->index++;op->wire_key.reset();op->delivery=DeliveryState::not_sent;continue;}
   if(op->parent){const auto& intent=op->parent->intent;using K=MachineIntent::Kind;
-   if(intent.kind==K::job_select){auto path=board_path(intent.path);if(path.ok){telemetry_.snapshot.job=MachineJob{};telemetry_.snapshot.job.state="selected";telemetry_.snapshot.job.path=path.value.absolute;}telemetry_.paused_by_service=false;dirty_=true;}
+   if(intent.kind==K::job_select){
+    auto path=board_path(intent.path);
+    const auto* evidence=std::get_if<JsonValue::Object>(&reply.result->value.data);
+    const auto expected_bytes=op->parent->expected_opened_bytes;
+    const std::string* reported_path=nullptr;
+    const double* reported_bytes=nullptr;
+    if(evidence){
+     const auto opened=evidence->find("opened_path");
+     if(opened!=evidence->end()){
+      reported_path=std::get_if<std::string>(&opened->second.data);
+      if(!path.ok||!reported_path||*reported_path!=path.value.relative){
+       finish_operation(failed("malformed_response","Controller opened a different file than requested"),op->delivery);
+       continue;
+      }
+     }
+     const auto size=evidence->find("opened_bytes");
+     if(size!=evidence->end())reported_bytes=std::get_if<double>(&size->second.data);
+    }
+    if(expected_bytes&&(!reported_path||!reported_bytes||*reported_bytes!=static_cast<double>(*expected_bytes))){
+     finish_operation(failed("malformed_response","Controller did not confirm the reviewed file and size"),op->delivery);
+     continue;
+    }
+    if(path.ok){telemetry_.snapshot.job=MachineJob{};telemetry_.snapshot.job.state="selected";telemetry_.snapshot.job.path=path.value.absolute;}
+    telemetry_.paused_by_service=false;dirty_=true;
+   }
    if(intent.kind==K::job_pause)telemetry_.paused_by_service=true;
    if(intent.kind==K::job_start||intent.kind==K::job_resume)telemetry_.paused_by_service=false;
    if(intent.kind==K::job_cancel||intent.kind==K::console_command){telemetry_.snapshot.job=MachineJob{};if(intent.kind==K::job_cancel&&config_.profile.firmware_generation==MachineProfile::Generation::v2)telemetry_.snapshot.job.state="cancelling";telemetry_.snapshot.machine_state="unknown";dirty_=true;}

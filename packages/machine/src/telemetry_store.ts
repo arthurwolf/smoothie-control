@@ -10,6 +10,7 @@ export interface LabelField { value: string | boolean; observed_at: number; vali
 export class TelemetryStore {
   snapshot: MachineSnapshot;
   status_observed_at: number | undefined;
+  private playback_idle_observed_at: number | undefined;
   paused_by_service = false;
   machine_axes: Record<string,Measurement> = {};
   homed: Record<string,Measurement> = {};
@@ -29,13 +30,13 @@ export class TelemetryStore {
     this.snapshot = {job_listing:{entries:[],complete:false},interface_profile:unknown_interface_profile(),session_id:0,connection_state:'disconnected',machine_state:'unknown',timestamp:0,capabilities:effective_capabilities(config.profile),axes,outputs:Object.fromEntries(machine_models(config.profile).outputs.map(output => [output.id,{value:null,unit:output.unit,observed_at:0,validity:'unknown' as const}])),temperatures:{},job:{state:'unknown'},alarms:[]};
   }
   /** Detached snapshot state for atomic turn execution. */
-  copy(): TelemetryStore { const next = new TelemetryStore(this.config); next.snapshot = structuredClone(this.snapshot); next.status_observed_at = this.status_observed_at; next.paused_by_service = this.paused_by_service; next.machine_axes = structuredClone(this.machine_axes); next.homed = structuredClone(this.homed); next.endstops = structuredClone(this.endstops); next.temperature_targets = structuredClone(this.temperature_targets); next.length_mode = this.length_mode; next.length_mode_at = this.length_mode_at; next.job_total = this.job_total ? {...this.job_total} : undefined; next.extras = structuredClone(this.extras); next.labels = structuredClone(this.labels); next.host_keys = new Set(this.host_keys); return next; }
+  copy(): TelemetryStore { const next = new TelemetryStore(this.config); next.snapshot = structuredClone(this.snapshot); next.status_observed_at = this.status_observed_at; next.playback_idle_observed_at = this.playback_idle_observed_at; next.paused_by_service = this.paused_by_service; next.machine_axes = structuredClone(this.machine_axes); next.homed = structuredClone(this.homed); next.endstops = structuredClone(this.endstops); next.temperature_targets = structuredClone(this.temperature_targets); next.length_mode = this.length_mode; next.length_mode_at = this.length_mode_at; next.job_total = this.job_total ? {...this.job_total} : undefined; next.extras = structuredClone(this.extras); next.labels = structuredClone(this.labels); next.host_keys = new Set(this.host_keys); return next; }
   /** Replace only explicitly changed fields in a new coherent snapshot. */
   update(patch: Partial<MachineSnapshot>): void { this.snapshot = {...this.snapshot,...patch}; }
   /** Disposal drops retained observations; immutable configuration lives with the service object. */
   release_observations(): void {
     this.machine_axes = {}; this.homed = {}; this.endstops = {}; this.temperature_targets = {}; this.job_total = undefined; this.extras = {}; this.labels = {}; this.host_keys = new Set();
-    this.length_mode = undefined; this.length_mode_at = undefined; this.status_observed_at = undefined; this.paused_by_service = false;
+    this.length_mode = undefined; this.length_mode_at = undefined; this.status_observed_at = undefined; this.playback_idle_observed_at = undefined; this.paused_by_service = false;
     this.snapshot = {...this.snapshot,job_listing:{entries:[],complete:false},axes:{},outputs:{},temperatures:{},job:{state:'unknown'},alarms:[]};
   }
   /** Export a detached immutable ownership tree rather than internal mutable maps. */
@@ -122,6 +123,7 @@ export class TelemetryStore {
     const axes = expire(this.snapshot.axes), outputs = expire(this.snapshot.outputs), temperatures = expire(this.snapshot.temperatures);
     let progress = this.snapshot.job.progress;
     if (progress?.validity === 'known' && (force || now_ms - progress.observed_at >= this.config.telemetry_policy.stale_after_ms)) { progress = {...progress,validity:'stale'}; changed = true; }
+    if (force || this.playback_idle_observed_at !== undefined && now_ms - this.playback_idle_observed_at >= this.config.telemetry_policy.stale_after_ms) this.playback_idle_observed_at = undefined;
     if (force || this.status_observed_at !== undefined && now_ms - this.status_observed_at >= this.config.telemetry_policy.stale_after_ms) {
       changed ||= this.snapshot.machine_state !== 'unknown'; this.update({machine_state:'unknown'}); this.status_observed_at = undefined;
     }
@@ -134,19 +136,31 @@ export class TelemetryStore {
     this.update({axes:invalidate(this.snapshot.axes),machine_state:'unknown'}); this.machine_axes = invalidate(this.machine_axes); this.homed = invalidate(this.homed);
     this.status_observed_at = undefined; this.length_mode = undefined; this.length_mode_at = undefined;
   }
+  /** Retire the previous observation before a new playback query or controller write. */
+  clear_playback_idle_observation(): void { this.playback_idle_observed_at = undefined; }
+
   /** Parse only fields whose dialect and coordinate meaning are evidenced. */
   observe(line: string, kind: string, now_ms: number): boolean {
     if (line === '!!' || line === 'Entering Alarm/Halt state' || line.startsWith('ok Emergency Stop Requested') || /^ALARM:|^error:Alarm lock/.test(line)) {
       const alarms = [...this.snapshot.alarms,{code:'controller_alarm',message:'Controller reports alarm/halt'}].slice(-service_limits(this.config).max_errors);
       this.update({machine_state:'Alarm',alarms,timestamp:now_ms}); this.status_observed_at = now_ms; return true;
     }
-    if (line === 'File selected' && kind !== 'job_select') { this.update({job:{state:'unknown'},timestamp:now_ms}); this.paused_by_service = false; return true; }
+    if (line === 'File selected' && kind !== 'job_select') { this.playback_idle_observed_at = undefined; this.update({job:{state:'unknown'},timestamp:now_ms}); this.paused_by_service = false; return true; }
     if (kind === 'modal_state' && /^\[GC:[^\[\]]+\]$/.test(line)) {
       const modes = line.slice(4,-1).split(/[ \t]+/).filter(token=>token === 'G20' || token === 'G21');
       if (modes.length !== 1) return false; this.length_mode = modes[0] === 'G20' ? 'in' : 'mm'; this.length_mode_at = now_ms; return true;
     }
-    if (line === 'Suspended') { this.update({job:{...this.snapshot.job,state:'suspended'},timestamp:now_ms}); this.paused_by_service = false; return true; }
-    if (line === 'Done printing file' || line === 'Done printing file.') { this.update({job:{...this.snapshot.job,state:'complete'},timestamp:now_ms}); return true; }
+    if (line === 'Suspended') {
+      this.playback_idle_observed_at = undefined;
+      this.update({job:{...this.snapshot.job,state:'suspended'},timestamp:now_ms});
+      this.paused_by_service = false;
+      for (const key of ['job.elapsed_s','job.remaining_s','job.percent']) {
+        delete this.extras[key];
+        this.host_keys.delete(key);
+      }
+      return true;
+    }
+    if (line === 'Done printing file' || line === 'Done printing file.') { this.playback_idle_observed_at = undefined; this.update({job:{...this.snapshot.job,state:'complete'},timestamp:now_ms}); return true; }
     if (kind === 'status' && (this.config.profile.firmware_generation === 'v2' || /^<[^<>]+>$/.test(line))) {
       const payload = line.startsWith('<') && line.endsWith('>') ? line.slice(1,-1) : line;
       const fields = payload.split('|'); if (fields.length > service_limits(this.config).max_fields) return false; const state = fields[0];
@@ -197,27 +211,60 @@ export class TelemetryStore {
         if (!current_field.ok || !total_field.ok) return false;
         const current = current_field.value, total = total_field.value;
         if (!Number.isSafeInteger(current) || !Number.isSafeInteger(total) || current < 0 || total < current || total <= 0) return false;
+        this.playback_idle_observed_at = undefined;
+        // Smoothieware reports zero bytes for a selected file before playback starts.
+        if (this.snapshot.job.state === 'selected' && current === 0) {
+          this.update({timestamp:now_ms});
+          return true;
+        }
         if (this.snapshot.job.state === 'selected' || this.snapshot.job.state === 'complete') { this.update({job:{state:'unknown'}}); this.paused_by_service = false; }
         this.job_total = {value:total,unit:'byte',observed_at:now_ms,validity:'known'};
         this.update({job:{...this.snapshot.job,state:this.snapshot.job.state === 'cancelling' ? 'cancelling' : this.paused_by_service?'paused':'running',progress:{value:current,unit:'byte',observed_at:now_ms,validity:'known'}},timestamp:now_ms}); return true;
       }
       if (line === 'Not SD printing' || line === 'Not currently playing') {
-        // This cannot distinguish complete/paused/aborted without a matched local workflow.
-        this.update({job:{...this.snapshot.job,state:this.snapshot.job.state === 'cancelling' ? 'unknown' : this.paused_by_service?'paused':'unknown'},timestamp:now_ms}); return true;
+        // A negative playback report does not contradict an acknowledged selection or an explicit completion.
+        const job = this.snapshot.job;
+        this.playback_idle_observed_at = undefined;
+        if (job.state === 'selected' || job.state === 'complete') {
+          if (job.state === 'complete') this.playback_idle_observed_at = now_ms;
+          this.update({timestamp:now_ms});
+        } else if (this.paused_by_service && job.state !== 'cancelling') {
+          this.update({job:{...job,state:'paused'},timestamp:now_ms});
+        } else {
+          this.playback_idle_observed_at = now_ms;
+          this.paused_by_service = false;
+          this.job_total = undefined;
+          for (const key of ['job.elapsed_s','job.remaining_s','job.percent']) {
+            delete this.extras[key];
+            this.host_keys.delete(key);
+          }
+          this.update({job:{state:'unknown'},timestamp:now_ms});
+        }
+        return true;
       }
     }
     if (kind === 'job_time') {
       // Player::progress_command: "file: <name>, <n> % complete, elapsed time: hh:mm:ss[, est time: hh:mm:ss]"
-      const match = /^file: [\x20-\x7e]{0,255}, (\d{1,3}) % complete, elapsed time: (\d{2,6}):(\d{2}):(\d{2})(?:, est time: (\d{2,6}):(\d{2}):(\d{2}))?$/.exec(line);
+      const match = /^file: [\x20-\x7e]{0,255},  *(\d{1,3})(?:[.]0)? % complete, elapsed time: (\d{2,6}):(\d{2}):(\d{2})(?:, est time: (\d{2,6}):(\d{2}):(\d{2}))?$/.exec(line);
       if (match) {
         const seconds = (h: string|undefined, m: string|undefined, s: string|undefined): number | undefined => { const hh = Number(h), mm = Number(m), ss = Number(s); return mm < 60 && ss < 60 ? hh*3600+mm*60+ss : undefined; };
         const elapsed = seconds(match[2],match[3],match[4]), remaining = match[5] === undefined ? undefined : seconds(match[5],match[6],match[7]), percent = Number(match[1]);
         if (elapsed === undefined || percent > 100 || match[5] !== undefined && remaining === undefined) return false;
         this.set_extra('job.elapsed_s',elapsed,'second',now_ms); this.set_extra('job.percent',percent,'percent',now_ms);
-        if (remaining === undefined) delete this.extras['job.remaining_s']; else this.set_extra('job.remaining_s',remaining,'second',now_ms);
+        if (remaining === undefined) {
+          delete this.extras['job.remaining_s'];
+          this.host_keys.delete('job.remaining_s');
+        } else this.set_extra('job.remaining_s',remaining,'second',now_ms);
         this.update({timestamp:now_ms}); return true;
       }
-      if (line === 'Not currently playing' || line === 'File size is unknown') { for (const key of ['job.elapsed_s','job.remaining_s','job.percent']) delete this.extras[key]; return true; }
+      // A selected file also produces this response. Only the absence of timing is established.
+      if (line === 'Not currently playing' || line === 'File size is unknown' || /^SD print is paused at \d{1,20}\/\d{1,20}$/.test(line)) {
+        for (const key of ['job.elapsed_s','job.remaining_s','job.percent']) {
+          delete this.extras[key];
+          this.host_keys.delete(key);
+        }
+        return true;
+      }
     }
     if (kind === 'endstops' || kind === 'homing') {
       const parsed = numeric_fields(line); if (!parsed.ok) return false;
@@ -262,7 +309,7 @@ export class TelemetryStore {
     if (kind === 'homing') return {axes:fields(this.homed)};
     if (kind === 'endstops') return {endstops:fields(this.endstops)};
     if (kind === 'job_time') return {elapsed_s:this.extras['job.elapsed_s'] ? {...this.extras['job.elapsed_s']} : null,remaining_s:this.extras['job.remaining_s'] ? {...this.extras['job.remaining_s']} : null,percent:this.extras['job.percent'] ? {...this.extras['job.percent']} : null};
-    if (kind === 'job_progress') return {state:this.snapshot.job.state,path:this.snapshot.job.path ?? null,current:this.snapshot.job.progress ? {...this.snapshot.job.progress} : null,total:this.job_total ? {...this.job_total} : null};
+    if (kind === 'job_progress') return {state:this.snapshot.job.state,idle_observed_at:(this.snapshot.job.state === 'complete' || (this.snapshot.job.state === 'unknown' && this.snapshot.job.path === undefined)) ? this.playback_idle_observed_at ?? null : null,path:this.snapshot.job.path ?? null,current:this.snapshot.job.progress ? {...this.snapshot.job.progress} : null,total:this.job_total ? {...this.job_total} : null};
     return null;
   }
 }

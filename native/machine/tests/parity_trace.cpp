@@ -64,8 +64,24 @@ std::string json_text(const JsonValue& value){std::ostringstream output;emit(val
 /** Validate the actual core consumer boundary, independently of the trace projection. */
 JsonValue checked_snapshot(const MachineSnapshot& value){
  const auto expected=snapshot(value);
+ auto expected_consumer=expected;
+ if(value.job_listing){
+  auto& listing=std::get<O>(std::get<O>(expected_consumer.data).at("job_listing").data);
+  A items;
+  O selectable;
+  for(const auto& entry:value.job_listing->entries){
+   if(selectable.count(entry.path)){
+    selectable[entry.path]=false;
+    continue;
+   }
+   selectable[entry.path]=entry.selectable;
+   items.emplace_back(O{{"key",entry.path},{"text",entry.path}});
+  }
+  listing["items"]=std::move(items);
+  listing["selectable"]=std::move(selectable);
+ }
  const auto actual=detail::machine_json(value);
- if(actual!=expected)throw std::runtime_error("core machine_json differs from full trace snapshot projection in scenario "+current_scenario+"\nactual="+json_text(actual)+"\nexpected="+json_text(expected));
+ if(actual!=expected_consumer)throw std::runtime_error("core machine_json differs from full trace snapshot projection in scenario "+current_scenario+"\nactual="+json_text(actual)+"\nexpected="+json_text(expected_consumer));
  const auto accepted=detail::preflight_machine(value,Limits{});
  if(!accepted.ok)throw std::runtime_error("core preflight rejected service snapshot: "+accepted.error.code);
  return expected;

@@ -1,6 +1,7 @@
 import type { OperationSpec } from './profile_types';
 /** Registry is generation-pinned in profile files; capabilities additionally require host configuration. */
 export const supported_operations: readonly OperationSpec[] = Object.freeze([
+  {kind:'firmware_identity',capability:'query.firmware_identity',mutating:false,evidence:'GcodeDispatch or CommandShell M115',meaning:'Controller-reported Smoothieware generation and build'},
   {kind:'machine_config',capability:'query.machine_config',mutating:false,evidence:'SimpleShell::cat_command -d 0 / CommandShell::cat_cmd -d; Ctrl-Z EOF',meaning:'Advisory SD configuration hints; no capability discovery or physical identity proof'},
   {kind:'modal_state',capability:'query.modal_state',mutating:false,evidence:'SimpleShell $G / CommandShell grblDG_cmd',meaning:'Observed G20/G21 length mode; no mode mutation'},
   {kind:'status',capability:'query.status',mutating:false,evidence:'Robot::get_query_string; shell get status',meaning:'Parsed controller state observation'},

@@ -136,6 +136,29 @@ describe('telemetry extensions',()=>{
     expect(store.observe('Not currently playing','job_time',5)).toBe(true);
     expect(store.export_snapshot().job.elapsed_s).toBeUndefined();
   });
+  it('keeps acknowledged selection and completion through idle playback reports',()=>{
+    const store = new TelemetryStore(xyz());
+    store.update({job:{state:'selected',path:'/sd/part.gcode'}});
+    expect(store.observe('Not SD printing','job_progress',1)).toBe(true);
+    expect(store.query_result('job_progress')).toMatchObject({idle_observed_at:null});
+    expect(store.observe('SD printing byte 0/100','job_progress',1)).toBe(true);
+    expect(store.observe('file: a,   5.0 % complete, elapsed time: 00:00:13','job_time',1)).toBe(true);
+    expect(store.export_snapshot().job.elapsed_s?.value).toBe(13);
+    expect(store.observe('SD print is paused at 0/100','job_time',2)).toBe(true);
+    expect(store.export_snapshot().job.elapsed_s).toBeUndefined();
+    expect(store.export_snapshot().job).toMatchObject({state:'selected',path:'/sd/part.gcode'});
+    store.observe('File selected','status',2);
+    expect(store.export_snapshot().job).toEqual({state:'unknown'});
+    store.observe('SD printing byte 25/100','job_progress',3);
+    store.observe('Not SD printing','job_progress',4);
+    expect(store.query_result('job_progress')).toMatchObject({idle_observed_at:4});
+    expect(store.export_snapshot().job).toEqual({state:'unknown'});
+    store.observe('Done printing file','status',5);
+    expect(store.query_result('job_progress')).toMatchObject({idle_observed_at:null});
+    store.observe('Not currently playing','job_progress',6);
+    expect(store.export_snapshot().job.state).toBe('complete');
+    expect(store.query_result('job_progress')).toMatchObject({idle_observed_at:6});
+  });
   it('should reject impossible progress lines',()=>{
     const store = new TelemetryStore(xyz());
     expect(store.observe('file: a, 101 % complete, elapsed time: 00:00:05','job_time',1)).toBe(false);

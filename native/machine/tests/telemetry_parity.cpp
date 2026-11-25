@@ -26,5 +26,27 @@ void telemetry_parity_tests(){
  snapshot=store.export_snapshot();check(snapshot.fans&&snapshot.fans->size()==2&&snapshot.fans->at(0).id=="zeta"&&snapshot.fans->at(1).id=="alpha");
  check(!store.host_observation(JsonValue::Object{{"fans",JsonValue::Array{JsonValue::Object{{"id","bad"},{"percent",101}}}}},191).ok);check(store.export_snapshot().fans->at(0).id=="zeta");
  check(store.host_observation(JsonValue::Object{{"fans",JsonValue::Array{JsonValue::Object{{"id","alpha"},{"percent",30}}}}},192).ok);check(store.export_snapshot().fans->size()==1&&store.export_snapshot().fans->at(0).id=="alpha");
+ store.snapshot.job.state="selected";store.snapshot.job.path="/sd/part.gcode";
+ check(store.observe("Not SD printing","job_progress",200));
+ check(std::holds_alternative<std::nullptr_t>(std::get<JsonValue::Object>(store.query_result("job_progress").data).at("idle_observed_at").data));
+ check(store.observe("SD printing byte 0/100","job_progress",200));
+ check(store.observe("file: part.gcode,   5.0 % complete, elapsed time: 00:00:13","job_time",200));
+ check(store.export_snapshot().job.elapsed_s->value==13);
+ check(store.observe("SD print is paused at 0/100","job_time",201));
+ check(!store.export_snapshot().job.elapsed_s);
+ check(store.export_snapshot().job.state=="selected"&&store.export_snapshot().job.path=="/sd/part.gcode");
+ check(store.observe("File selected","status",201));
+ check(store.export_snapshot().job.state=="unknown"&&!store.export_snapshot().job.path);
+ check(store.observe("SD printing byte 25/100","job_progress",202));
+ check(store.observe("Not SD printing","job_progress",203));
+ check(std::get<double>(std::get<JsonValue::Object>(store.query_result("job_progress").data).at("idle_observed_at").data)==203);
+ store.stale(303);
+ check(std::holds_alternative<std::nullptr_t>(std::get<JsonValue::Object>(store.query_result("job_progress").data).at("idle_observed_at").data));
+ check(store.export_snapshot().job.state=="unknown"&&!store.export_snapshot().job.progress&&!store.export_snapshot().job.total);
+ check(store.observe("Done printing file","status",304));
+ check(std::holds_alternative<std::nullptr_t>(std::get<JsonValue::Object>(store.query_result("job_progress").data).at("idle_observed_at").data));
+ check(store.observe("Not currently playing","job_progress",305));
+ check(std::get<double>(std::get<JsonValue::Object>(store.query_result("job_progress").data).at("idle_observed_at").data)==305);
+ check(store.export_snapshot().job.state=="complete");
  store.release_observations();check(store.extras.empty()&&store.labels.empty()&&store.host_keys.empty()&&store.fan_order.empty());
 }

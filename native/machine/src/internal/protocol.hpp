@@ -41,6 +41,8 @@ public:
 };
 class ResponseAssembler {
  std::string config_text_;
+ std::optional<std::string> firmware_version_;
+ std::optional<std::pair<std::string,std::uint64_t>> opened_file_;
  std::string kind_;std::size_t bytes_=0,max_bytes_=65536,max_entries_=256;bool listing_=false,listing_ended_=false,listing_complete_=true,selected_=false,observed_=false;std::vector<JobEntry> entries_;std::optional<ScError> error_;
 public:
  explicit ResponseAssembler(std::string kind="",std::size_t max_bytes=65536,std::size_t max_entries=256):kind_(std::move(kind)),max_bytes_(max_bytes),max_entries_(max_entries){}

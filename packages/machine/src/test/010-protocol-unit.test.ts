@@ -58,6 +58,13 @@ describe('generation-specific acknowledgment ownership', () => {
     expect(matcher.accept('error: invalid parameter','v1',false).terminal).toBe(false);
     expect(matcher.accept('ok','v1',false).result?.ok).toBe(false);
   });
+  it('rejects an acknowledged status query containing only an unsolicited job event', () => {
+    for (const event of ['File selected','Suspended','Done printing file','Done printing file.']) {
+      const matcher = new ResponseAssembler('status');
+      expect(matcher.accept(event,'v2',true).terminal).toBe(false);
+      expect(matcher.accept('ok','v2',false).result?.ok).toBe(false);
+    }
+  });
   it('should not mistake suspend clearing for completed V1 abort', () => {
     const matcher = new ResponseAssembler('abort');
     expect(matcher.accept('Suspend cleared','v1',false).terminal).toBe(false);

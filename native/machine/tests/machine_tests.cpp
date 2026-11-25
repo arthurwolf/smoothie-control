@@ -39,8 +39,57 @@ void protocol(){
  for(const auto* path:{"../file.nc","/sd/../file.nc","a//b","a\nb","a -x","file;M112","a/./b"})check(!board_path(path,120,MachineProfile::Generation::v2).ok,"ambiguous path accepted");
  auto path=board_path("/sd/parts/Tool one.nc",120,MachineProfile::Generation::v2);check(path.ok&&path.value.relative=="parts/Tool one.nc","board identity changed");check(!board_path("PartG.nc",120,MachineProfile::Generation::v1).ok,"V1 splitting accepted");
  ResponseAssembler temperature("temperature");auto missing=temperature.accept("ok",MachineProfile::Generation::v2,false);check(missing.terminal&&missing.result&&!missing.result->ok,"empty query acknowledged");
+ for(const auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){
+  const auto* identity=generation==MachineProfile::Generation::v1
+   ?"FIRMWARE_NAME:Smoothieware, FIRMWARE_VERSION:test-v1, PROTOCOL_VERSION:1.0"
+   :"FIRMWARE_NAME:Smoothieware2, FIRMWARE_VERSION:test-v2, PROTOCOL_VERSION:1.0";
+  ResponseAssembler matching("firmware_identity");
+  check(!matching.accept(identity,generation,false).terminal,"firmware identity finished before acknowledgment");
+  auto accepted=matching.accept("ok",generation,false);
+  check(accepted.result&&accepted.result->ok,"matching firmware identity rejected");
+  const auto other=generation==MachineProfile::Generation::v1?MachineProfile::Generation::v2:MachineProfile::Generation::v1;
+  ResponseAssembler mismatched("firmware_identity");
+  mismatched.accept(identity,other,false);
+  auto rejected=mismatched.accept("ok",other,false);
+  check(rejected.result&&!rejected.result->ok,"different firmware generation accepted");
+ }
+ ResponseAssembler identity("firmware_identity");auto absent=identity.accept("ok",MachineProfile::Generation::v1,false);
+ check(absent.result&&!absent.result->ok,"bare acknowledgment accepted as firmware identity");
+ const std::string marker="sc-installation-v1:626f1b82d25d354c2080f7ca681e0855";
+ ResponseAssembler installation("installation_identity");
+ const auto matched=installation.accept(marker,MachineProfile::Generation::v2,false);
+ check(matched.terminal&&matched.acknowledged&&matched.result&&matched.result->ok,"valid installation marker rejected");
+ for(const auto& invalid:{std::string("ok"),marker+" ",marker.substr(0,marker.size()-1),
+                          std::string("File not found: /sd/www/sc-installation-id.txt")}){
+  ResponseAssembler query("installation_identity");
+  const auto rejected=query.accept(invalid,MachineProfile::Generation::v2,false);
+  check(rejected.terminal&&!rejected.acknowledged&&rejected.result&&!rejected.result->ok,"invalid installation marker accepted");
+ }
  ResponseAssembler abort("abort");check(!abort.accept("Suspend cleared",MachineProfile::Generation::v1,false).terminal,"suspend mistaken for abort");check(abort.accept("Not currently playing",MachineProfile::Generation::v1,false).terminal,"abort not recognized");
  ResponseAssembler status("status");check(status.accept("<Idle|MPos:0,0,0>",MachineProfile::Generation::v1,true).terminal,"V1 status requires invented ok");
+ for(const auto* event:{"File selected","Suspended","Done printing file","Done printing file."}) {
+  ResponseAssembler pending_status("status");
+  pending_status.accept(event,MachineProfile::Generation::v2,true);
+  const auto reply=pending_status.accept("ok",MachineProfile::Generation::v2,false);
+  check(reply.result&&!reply.result->ok,"unsolicited job event satisfied status query");
+ }
+ const auto v2=MachineProfile::Generation::v2;
+ ResponseAssembler opened("job_select");
+ check(!opened.accept("File opened:www/part one.gcode Size:42",v2,false).terminal,"opened file finished before acknowledgement");
+ check(!opened.accept("File selected",v2,false).terminal,"selection finished before acknowledgement");
+ const auto opened_reply=opened.accept("ok",v2,false);
+ check(opened_reply.acknowledged&&opened_reply.result&&opened_reply.result->ok,"valid file-open report rejected");
+ const auto& opened_fields=std::get<JsonValue::Object>(opened_reply.result->value.data);
+ check(std::get<std::string>(opened_fields.at("opened_path").data)=="www/part one.gcode"&&
+       std::get<double>(opened_fields.at("opened_bytes").data)==42,"file-open evidence was lost");
+ for(const auto* bad:{"File opened:www/part.gcode Size:-1","File opened:www/part.gcode Size:9007199254740992",
+                      "File opened:www/part.gcode Size:3x","File opened: Size:3"}){
+  ResponseAssembler invalid_opened("job_select");
+  invalid_opened.accept(bad,v2,false);
+  invalid_opened.accept("File selected",v2,false);
+  const auto reply=invalid_opened.accept("ok",v2,false);
+  check(reply.result&&!reply.result->ok,"malformed file-open evidence accepted");
+ }
  ResponseAssembler selection("job_select");auto selected=selection.accept("ok",MachineProfile::Generation::v2,false);check(selected.result&&!selected.result->ok,"selection accepted without evidence");
 }
 void lifecycle(){
@@ -82,6 +131,37 @@ void operations(){
  c.profile.capabilities["set_output"]=true;c.profile.units["laser"]="normalized";OutputMapping mapping;mapping.id="laser";mapping.unit="normalized";mapping.max=1;mapping.write.on_code="M3";mapping.write.off_code="M5";c.profile.output_map={mapping};auto output=intent(MachineIntent::Kind::set_output);output.output_id="laser";output.unit="normalized";output.value=.25;commands=serialize(c,output,store.export_snapshot());check(commands.ok&&commands.value[0].text=="M3 S25\n","Switch scale differs");output.value=2;check(!serialize(c,output,store.export_snapshot()).ok,"out-of-range output admitted");
  Harness h;auto channel=h.open();auto selection=intent(MachineIntent::Kind::job_select);selection.path="part one.nc";check(writes(h.send(2,selection))==std::vector<std::string>{"M23 part one.nc\n"},"file identity changed");h.data(channel,"File selected\nok\n");check(writes(h.send(3,intent(MachineIntent::Kind::job_start)))==std::vector<std::string>{"M24\n"},"file not started");h.data(channel,"ok\n");h.send(4,intent(MachineIntent::Kind::query,"job_progress"));h.data(channel,"SD printing byte 20/100\nok\n");check(writes(h.send(5,intent(MachineIntent::Kind::job_pause)))==std::vector<std::string>{"M25\n"},"file not paused");h.data(channel,"ok\n");h.send(6,intent(MachineIntent::Kind::query,"job_progress"));h.data(channel,"SD printing byte 20/100\nok\n");check(writes(h.send(7,intent(MachineIntent::Kind::job_resume)))==std::vector<std::string>{"M24\n"},"file not resumed");h.data(channel,"ok\n");check(writes(h.send(8,intent(MachineIntent::Kind::job_cancel)))==std::vector<std::string>{"abort\n"},"abort mapping changed");auto effects=h.data(channel,"ok\n");bool cancelling=false;for(const auto& effect:effects)if(auto p=std::get_if<SnapshotChanged>(&effect))cancelling=p->snapshot.job.state=="cancelling";check(cancelling,"V2 abort acceptance mistaken for completion");
 
+ Harness replacement;
+ auto replacement_channel=replacement.open();
+ check(writes(replacement.send(2,selection))==std::vector<std::string>{"M23 part one.nc\n"},"initial selection not sent");
+ replacement.data(replacement_channel,"File selected\nok\n");
+ selection.path="missing.nc";
+ check(writes(replacement.send(3,selection))==std::vector<std::string>{"M23 missing.nc\n"},"replacement not sent");
+ replacement.data(replacement_channel,"file.open failed: missing.nc\nok\n");
+ check(writes(replacement.send(4,intent(MachineIntent::Kind::job_start))).empty(),"failed replacement left old selection startable");
+ selection.path="/sd/parts/requested.nc";
+ check(writes(replacement.send(5,selection))==std::vector<std::string>{"M23 parts/requested.nc\n"},"requested path not sent");
+ auto mismatch=completions(replacement.data(replacement_channel,"File opened:parts/other.nc Size:29\nFile selected\nok\n"));
+ check(mismatch.size()==1&&!mismatch[0].result.ok&&mismatch[0].result.error.code=="malformed_response","wrong opened path accepted");
+ check(writes(replacement.send(6,intent(MachineIntent::Kind::job_start))).empty(),"wrong file left startable");
+ replacement.send(7,selection);
+ auto match=completions(replacement.data(replacement_channel,"File opened:parts/requested.nc Size:29\nFile selected\nok\n"));
+ check(match.size()==1&&match[0].result.ok,"matching relative path rejected");
+
+ auto strict_select=[&](U32 id,const char* report){
+  auto verified=request(id,selection);
+  verified.expected_opened_bytes=29;
+  check(writes(replacement.dispatch(MachineRequestEvent{std::move(verified)}))==
+        std::vector<std::string>{"M23 parts/requested.nc\n"},"verified selection not sent");
+  return completions(replacement.data(replacement_channel,report));
+ };
+ auto missing_size=strict_select(8,"File selected\nok\n");
+ check(missing_size.size()==1&&!missing_size[0].result.ok,"verified selection accepted legacy acknowledgement");
+ auto wrong_size=strict_select(9,"File opened:parts/requested.nc Size:30\nFile selected\nok\n");
+ check(wrong_size.size()==1&&!wrong_size[0].result.ok,"verified selection accepted wrong size");
+ check(writes(replacement.send(10,intent(MachineIntent::Kind::job_start))).empty(),"unverified selection left Start available");
+ auto correct_size=strict_select(11,"File opened:parts/requested.nc Size:29\nFile selected\nok\n");
+ check(correct_size.size()==1&&correct_size[0].result.ok,"verified selection rejected matching evidence");
 }
 std::string encode(const JsonValue& value){
  return std::visit([](const auto& item)->std::string{

@@ -42,6 +42,28 @@ describe('machine diversity and field freshness',()=>{
   });
 });
 describe('board-resident file workflow',()=>{
+  it('should require a fresh selection after a failed replacement',()=>{
+    const h=harness();
+    const channel=h.open();
+    h.send(2,{kind:'job_select',path:'part one.nc'});
+    h.data(channel,'File selected\nok\n');
+    expect(writes(h.send(3,{kind:'job_select',path:'missing.nc'}))).toEqual(['M23 missing.nc\n']);
+    h.data(channel,'file.open failed: missing.nc\nok\n');
+    const start=h.send(4,{kind:'job_start'});
+    expect(writes(start)).toEqual([]);
+    expect(completions(start)[0]?.result.ok).toBe(false);
+  });
+  it('should reject an open report for a different file',()=>{
+    const h=harness();
+    const channel=h.open();
+    const selection={kind:'job_select' as const,path:'/sd/parts/requested.nc'};
+    expect(writes(h.send(2,selection))).toEqual(['M23 parts/requested.nc\n']);
+    expect(completions(h.data(channel,'File opened:parts/other.nc Size:29\nFile selected\nok\n'))[0]?.result)
+      .toMatchObject({ok:false,error:{code:'malformed_response'}});
+    expect(writes(h.send(3,{kind:'job_start'}))).toEqual([]);
+    h.send(4,selection);
+    expect(completions(h.data(channel,'File opened:parts/requested.nc Size:29\nFile selected\nok\n'))[0]?.result.ok).toBe(true);
+  });
   it('should separate selection, start, progress, pause, resume and deferred abort',()=>{
     const h=harness();const channel=h.open();
     expect(writes(h.send(2,{kind:'job_select',path:'part one.nc'}))).toEqual(['M23 part one.nc\n']);

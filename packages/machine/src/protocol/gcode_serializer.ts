@@ -26,7 +26,7 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
   let response_kind: string = query;
   switch (intent.kind) {
     case 'query': {
-      const queries: Readonly<Record<string,string>> = {machine_config:config.profile.firmware_generation === 'v1' ? 'cat /sd/config -d 0' : 'cat /sd/config.ini -d',modal_state:'$G',status:'get status',position:'M114',temperature:'M105',endstops:'M119',homing:'G28.6',job_progress:'M27',job_time:'progress'};
+      const queries: Readonly<Record<string,string>> = {machine_config:config.profile.firmware_generation === 'v1' ? 'cat /sd/config -d 0' : 'cat /sd/config.ini -d',firmware_identity:'M115',installation_identity:'cat /sd/www/sc-installation-id.txt 1',modal_state:'$G',status:'get status',position:'M114',temperature:'M105',endstops:'M119',homing:'G28.6',job_progress:'M27',job_time:'progress'};
       const command = queries[intent.query_kind];
       if (!command) return failure('unsupported_operation', 'Unknown typed query');
       text = command; break;

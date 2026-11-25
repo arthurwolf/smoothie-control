@@ -249,6 +249,13 @@ class PortableMachineService implements MachineService {
       if (state) { this.telemetry.update({job:{...this.telemetry.snapshot.job,state}}); this.dirty = true; }
     }
     if (command.response_kind === 'job_list') { this.telemetry.update({job_listing:{entries:[],complete:false}}); this.dirty = true; }
+    if (command.response_kind === 'job_select') {
+      // The Player can close the previous file before reporting a failed open.
+      this.telemetry.update({job:{state:'unknown'}});
+      this.telemetry.paused_by_service = false;
+      this.dirty = true;
+    }
+    if (command.response_kind === 'job_progress' || command.mutating) this.telemetry.clear_playback_idle_observation();
     if (command.response_kind === 'machine_config') { this.telemetry.update({interface_profile:unknown_interface_profile('loading',command.text.includes('config.ini') ? '/sd/config.ini' : command.text.includes('config.txt') ? '/sd/config.txt' : '/sd/config')}); this.dirty = true; }
     const bytes = new TextEncoder().encode(command.text);
     this.effects.push({kind:command_transport(this.config.profile).kind === 'websocket'?'websocket_send':'write_bytes',key:wire_key,bytes});
@@ -320,7 +327,18 @@ class PortableMachineService implements MachineService {
       }
       if (operation.parent) {
         const intent = operation.parent.intent;
-        if (intent.kind === 'job_select') { const path = board_path(intent.path); if (path.ok) this.telemetry.update({job:{state:'selected',path:path.value.absolute}}); this.telemetry.paused_by_service = false; this.dirty = true; }
+        if (intent.kind === 'job_select') {
+          const path = board_path(intent.path);
+          const evidence = reply.result.value;
+          if (evidence && typeof evidence === 'object' && !Array.isArray(evidence) && 'opened_path' in evidence &&
+              (!path.ok || evidence.opened_path !== path.value.relative)) {
+            this.finish_operation(failure('malformed_response','Controller opened a different file than requested'),operation.delivery);
+            continue;
+          }
+          if (path.ok) this.telemetry.update({job:{state:'selected',path:path.value.absolute}});
+          this.telemetry.paused_by_service = false;
+          this.dirty = true;
+        }
         if (intent.kind === 'job_pause') this.telemetry.paused_by_service = true;
         if (intent.kind === 'job_start' || intent.kind === 'job_resume') this.telemetry.paused_by_service = false;
         if (intent.kind === 'job_cancel' || intent.kind === 'console_command') { this.telemetry.update({job:{state:intent.kind === 'job_cancel' && this.config.profile.firmware_generation === 'v2' ? 'cancelling' : 'unknown'},machine_state:'unknown'}); this.dirty = true; }

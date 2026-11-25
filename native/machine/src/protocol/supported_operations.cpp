@@ -1,6 +1,7 @@
 #include "internal/protocol.hpp"
 namespace smoothie_control::machine_detail {
 std::vector<OperationSpec> supported_operations(){return {
+ {"firmware_identity","query.firmware_identity","GcodeDispatch or CommandShell M115","Controller-reported Smoothieware generation and build",false},
  {"machine_config","query.machine_config","SimpleShell cat -d 0 / CommandShell cat -d; Ctrl-Z EOF","Advisory SD configuration hints; no capability discovery or physical identity proof",false},
  {"job_time","query.job_time","Player progress_command","Observed elapsed and estimated remaining seconds of the board-resident file",false},
  {"modal_state","query.modal_state","SimpleShell $G / CommandShell grblDG_cmd","Observed G20/G21 length mode; no mode mutation",false},
