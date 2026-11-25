@@ -57,6 +57,27 @@ Deliver local full-page HTML: left machine/panel thumbnails; right graph with ce
 
 After substantial corpus coverage, write an evidence-derived research-paper comparison, limitations and two or three genuinely distinct selectable navigation structures. Do not impose Arthur's examples as taxonomy or imply incomplete coverage is complete.
 
+## Independence.
+
+In generaly, you should try to "set things up" in a way that makes you as autonous/independent as possible, that is, in a way where you don't need the user to press buttons, plug/unplug usb cables, etc.
+If you still need a (as rare as possible) intervention by the user, for example a reset as part of your preparations to be autonoumous, you can ask the user. 
+When you do, you should write your request in the agentic conversation, in red, bold and UPPERCASE, and you should write it at the bottom before waiting so the user can "see" your request as the latest thing
+in the session. You should also start a script that "waits" for the reset/monitors for it, so that as soon as the reset happens you get warned and can start working again.
+You should also use the system's TTS to say that that a board (and which board) needs a reset, or a button click, or a usb cable disconnect/reconnect, etc, so the user can be warned without having to notice the
+next time they come checking on the agent.
+
+### Every development firmware carries the recovery watchdog (decided 2026-11-22)
+
+All dev (not production) firmware images, for every board, must include the dev recovery watchdog (`CONFIG_SC_DEV_WATCHDOG`, default on; `firmware/components/sc_platform/system/dev_watchdog.cpp`). A hardware RTC watchdog (independent of tasks, interrupts and USB) resets the chip 10 minutes after boot unless the console command `watchdog extend` (framed debug console, e.g. `debug_client.py --port ... command "watchdog extend"`) adds 20 minutes; `watchdog now` resets in 2 seconds and `watchdog` reports the time left. While armed, the RTC force-download bit is set, so the reset (and any panic) lands in the ROM Serial/JTAG bootloader, where `esptool` can always flash the board with no help from the user. Deliberate `esp_restart()` calls clear the bit (normal boot); a power-on reset clears it too. While working with a dev board, keep extending it (or let it expire on purpose to recover a hung board, then flash). A production build sets `CONFIG_SC_DEV_WATCHDOG=n`. Do not remove the feature from a dev build to make it smaller or quieter.
+
+### Dev watchdog: what the recovered board looks like (verified 2026-11-22 on the bar)
+
+The watchdog works: a hung bar re-appeared on its own about 10 minutes later, but as ROM download mode over USB-OTG (`303a:0009`, `/dev/serial/by-id/usb-Espressif_ESP32-S3_<mac>-if00`), not the `303a:1001` JTAG device. The RTC watchdog stays armed in ROM mode and keeps resetting the chip every period (15 s after a `watchdog now`/allocation failure, 10 minutes after an expiry), and the force-download bit survives, so a plain `esptool ... --after watchdog-reset` flash ends back in download mode. Use `/media/arthur/tmp/bar349/unwedge.py` (esptool Python API, retries until it connects): it writes the RWDT unlock key to `0x600080b0`, zero to `RTC_CNTL_WDTCONFIG0` (`0x60008098`) and zero to `RTC_CNTL_OPTION1` (`0x60008128`), then resets into the app. Flash first (the connection lasts only until the next watchdog period), then run it.
+
+### Bar (3.49-inch) USB hub port reset does not work (2026-11-22)
+
+`sudo -n /usr/local/sbin/smoothie-bar-reset` (installed 2026-11-22 03:25; cycles hub 1-7.3.4 port 2 through sysfs `disable`) did NOT revive a hung bar: no kernel USB event followed, the board stayed absent until the user physically unplugged and replugged the cable. Earlier hub-cycle attempts on the other boards had also failed. The VL813/VL2817 hub port only logically disconnects; it does not cut VBUS, and a chip hung before USB never re-enumerates. Do not rely on it for the bar. A bar flashed with a firmware that hangs needs a physical replug, so the only autonomous route is firmware that never hangs: panic and allocation failure must reboot, and every new image is flashed to the second OTA slot with the old one kept as the rollback target.
+
 ## Architecture rule: one C++ engine, native on the ESP32, Wasm in the browser
 
 All layout, geometry, flex flow, round-display placement (chord, safe-square and fractal), theming, content decoding, bindings, input and screen behaviour live in one engine: the C++ core (`native/core`). The ESP32 compiles it natively; the browser, desktop app and editor run the same source compiled to WebAssembly (`native/wasm`, built on ni-vm with Emscripten by `native/wasm/build.sh`, output copied to `packages/core/generated/engine.mjs`). `@smoothie-control/core` is only a thin TypeScript wrapper over that module (`packages/core/src/engine`); there is no TypeScript layout engine. The browser never uses CSS flexbox, grid or any browser layout to position content; the engine computes every rectangle and hosts only paint it. Only text and asset measurement come from the host (each host's own font, through `MeasurementPort`). Consequences:

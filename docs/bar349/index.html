@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bar 3.49-inch bring-up log</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;max-width:960px;margin:2em auto;padding:0 1em;color:#1b2430}h1,h2{border-bottom:1px solid #ccd}code,pre{background:#eef1f6;padding:1px 4px;border-radius:3px}pre{padding:8px;overflow:auto}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 8px;text-align:left;vertical-align:top}.shots{display:flex;flex-wrap:wrap;gap:12px}figure{margin:0;width:172px}figure img{width:172px;border:1px solid #889}figcaption{font-size:12px}.ok{color:#087f23}.no{color:#b00020}.open{color:#8a5a00}</style></head><body>
+<h1>Waveshare ESP32-S3-Touch-LCD-3.49 "bar": bring-up log</h1>
+<p>Board 28:84:85:8D:5B:08, 172x640. Date: 2026-11-23. Firmware builds 9 to 12 (ESP-IDF 5.5.2, built on ni-vm). Only this board was worked on.</p>
+<h2>Status</h2>
+<table><tr><th>Requirement</th><th>State</th><th>Evidence</th></tr>
+<tr><td>SD card mounts, read/write</td><td class="ok">verified</td><td>sd_shell ls/df/put/get/crc and MTP copies match checksums; 3.9 GB card, 3.2 GB free. A 596-file interface copy completed with no errors.</td></tr>
+<tr><td>Screens read from SD</td><td class="ok">verified</td><td>Interfaces <code>cnc</code>, <code>demo</code>, <code>printer</code> under <code>/data/screens/src</code> render (screenshots 2, 4, 6).</td></tr>
+<tr><td>Config on SD, editable</td><td class="ok">verified</td><td><code>/config.yaml</code> (display.brightness, wifi.enabled, usb.mtp_name). <code>settings</code> shows brightness 60 and the MTP name read from it.</td></tr>
+<tr><td>Wi-Fi configured and communicating</td><td class="ok">verified</td><td>TP-Link_F1B8, IP 192.168.0.247, internet online, RSSI -34 dBm (screenshots 9, 10; <code>network</code>); HTTP 200 on port 80.</td></tr>
+<tr><td>Several interfaces, switchable in Settings, remembered</td><td class="ok">verified</td><td>Setup, Choose interface, select demo: panel restarts into the demo and still shows it after a full reboot (screenshots 3, 4, 6, 7). Stored in NVS, not yet mirrored in config.yaml.</td></tr>
+<tr><td>Flash from SD via serial console</td><td class="ok">partly</td><td><code>ota PATH SHA256</code> rejected a truncated image (digest mismatch), then accepted the full image, copied it, reported reboot_pending; <code>ota-reboot</code> booted it. Confirmed after the interface content was present.</td></tr>
+<tr><td>HTTP API / serial commands over Wi-Fi</td><td class="ok">verified</td><td><code>POST /api/cmd</code>: <code>watchdog</code>, <code>fs ls /</code>, <code>fs cat /config.yaml</code>, <code>storage</code>, <code>snapshot</code>.</td></tr>
+<tr><td>Single-file web console (upload, flash, config, screenshots)</td><td class="open">page served (75 KB); button flows not individually exercised</td><td><code>GET /</code> returns the page; the command and snapshot calls it uses work.</td></tr>
+<tr><td>USB composite: CDC + MTP, MTP name from config</td><td class="ok">CDC, MTP verified</td><td>Enumerates as <code>bar-3.49inch-mtp</code>; gvfs lists "SD card" and "Interface flash" with all files.</td></tr>
+<tr><td>DFU in the composite</td><td class="no">not implemented</td><td>Flashing uses the SD updater and the ROM bootloader instead.</td></tr>
+<tr><td>Transfer speed optimization</td><td class="open">not done</td><td>Baseline 0.356 MB/s each way over MTP. The S3 has full-speed USB only (12 Mbit/s). SD runs 1-bit at the default clock; 40 MHz is untested.</td></tr>
+</table>
+<h2>Screenshots</h2><div class="shots">
+<figure><img src="img/01-home.png"><figcaption>1. First boot screen</figcaption></figure>
+<figure><img src="img/02-cnc-from-sd.png"><figcaption>2. CNC interface loaded from the SD</figcaption></figure>
+<figure><img src="img/03-setup.png"><figcaption>3. Settings (CNC)</figcaption></figure>
+<figure><img src="img/04-choose-interface.png"><figcaption>4. Interfaces found on the SD</figcaption></figure>
+<figure><img src="img/06-after-restart.png"><figcaption>6. Demo after switching</figcaption></figure>
+<figure><img src="img/07-after-reboot.png"><figcaption>7. Same interface after a full reboot</figcaption></figure>
+<figure><img src="img/08-demo-settings.png"><figcaption>8. Demo settings</figcaption></figure>
+<figure><img src="img/09-wifi.png"><figcaption>9. Wi-Fi page: connected</figcaption></figure>
+<figure><img src="img/10-wifi-test.png"><figcaption>10. Test Wi-Fi running</figcaption></figure></div>
+<h2>Trials and errors</h2>
+<table><tr><th>Problem</th><th>Cause</th><th>Fix</th></tr>
+<tr><td>Crash at the 15 s Wi-Fi start (scheduler_allocation_failed)</td><td>Internal RAM exhausted by main stack, Wi-Fi buffers and HTTP server.</td><td>Smaller main stack (53248), 3 static RX and 6 dynamic TX buffers, AMPDU off, Wi-Fi/lwIP buffers in PSRAM, HTTP stack 4608 and 2 sockets. Free internal RAM after Wi-Fi: 3.9 KB (build 11) to 10.8 KB (build 12).</td></tr>
+<tr><td>After any <code>reboot</code> the board looked hung: USB stayed on the JTAG identity, port 80 refused</td><td><b>OTA rollback.</b> flash.py wrote the boot-selection entry as state NEW; the new image had not confirmed itself, so the bootloader marked it aborted and ran the old image. Initially misattributed to heap.</td><td>Write the entry as VALID (flash.py, <code>otadata.valid</code>). Then the SD update path confirms after health is green.</td></tr>
+<tr><td>Image never confirmed after the SD update</td><td>Boot health needs the interface scan to succeed (<code>recovery_records</code>), and the SD had no interfaces; also the MTP host session puts the panel in maintenance mode.</td><td>Installed interfaces under <code>/data/screens/src</code>; <code>maintenance 0</code>. Health then 1/1.</td></tr>
+<tr><td>Serial-shell upload of 5 MB very slow, one failed with "offset"</td><td>About 6 KB/s through the console; a parallel HTTP request disturbed the transfer.</td><td>Use MTP for large files; do not touch the port during a transfer.</td></tr>
+<tr><td>Watchdog did not always bring the board back</td><td>Unknown; it worked from ROM mode but not from some hangs.</td><td>flash.py and unwedge scripts (also for the 303a:1001 identity); a replug remains the last resort.</td></tr>
+<tr><td>Killing a flash mid-erase hung the ROM</td><td>RWDT disabled and chip left half-written.</td><td>Rule: never interrupt a flash.</td></tr>
+<tr><td>Hub port reset does nothing</td><td>Hub does not cut VBUS.</td><td>Recorded in CLAUDE.md.</td></tr></table>
+<h2>Config example</h2><pre>display.brightness: 60
+wifi.enabled: true
+usb.mtp_name: bar-3.49inch-mtp</pre>
+</body></html>

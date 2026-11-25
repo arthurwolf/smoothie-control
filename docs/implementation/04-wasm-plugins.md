@@ -119,3 +119,38 @@ Firmware integration follow-up: the target owner forwarded warning-as-error fail
 ## Wave 6 machine intents and plugin policy — 2026-10-15
 
 The Wave 6 machine intents are reachable from a guest through `machine.request` and are gated by the existing grants: `set_override`, `set_z_offset`, `set_tool` and `set_work_offset` need `machine.output`, and `set_babystep` needs `machine.movement`. A plugin-owned authored view still cannot start or cancel timers, set state or issue machine requests (`permission_denied`). Source: `packages/plugins/src` (policy), test `packages/plugins/src/test/036-wave6-intents-unit.test.ts`. The grant table and the intent semantics are in `05-machine-services.md`.
+
+## Wasm plugins on the ESP32-S3 panel — 2026-11-24
+
+A guest built with the C SDK (`sdk/c/test/hello.c`, built by `sdk/test/compile-hello.sh`, `-mcpu=mvp`, 32 KiB stack, memory 6 pages initial and 32 maximum) loads by digest, draws, handles touch, retires and reloads on the round Waveshare ESP32-S3-Touch-LCD-1.85 and in QEMU.
+
+### Start path
+
+- The trust list is a digest allowlist: `CONFIG_SC_DEBUG_TRUSTED_PLUGIN_PACKAGE`, `_ID` and `_SHA256` name one package, plugin and module digest per firmware image. Every other module is refused with "Untrusted native execution denied" and nothing runs. On hardware the package (`demos/plugin-hello`) lives on the panel's SD card and is written through MTP; it is not embedded in the image. The emulator stages `demos/plugin-hello` only for the plugin scenario.
+- The module is read from the package by path, checked against `max_module_bytes` (524288) and the declared memory pages, then instantiated by WAMR 2.4.4 (interpreter) in a 512 KiB PSRAM arena. Guest calls run on a dedicated worker thread (`sc_guest`, 32 KiB stack; the measured free stack after init and input is about 11.3 to 12.7 KiB).
+- Unload (not Stop) erases the engine instance. `synchronize_lifetimes()` unloads active plugin scopes when the navigation stack depth drops back to the depth recorded at plugin start, and `plugin_start` prunes retired scopes and records before the 64/64/16 retention check. Before this change retired scopes accumulated until the retention limit refused new starts.
+
+### Hang protection
+
+A guest that never returns would stall the cooperative scheduler. The execution timeout (default 1 s on hardware, 20 s in QEMU) makes the host log `containment_unavailable` and stop the guest, but a pure interpreter loop cannot be interrupted. `Application::turn()` therefore watches `pump_busy_since_ms_` (set around `engine_->pump()`): after 25 s it logs "Guest worker busy for more than 25 s: restarting to recover" and calls `esp_restart()`. Verified in QEMU (log evidence) and on the panel (guest looped on a "previous" input; detection after about 25 s, back at the interface about 15 s later with no manual action).
+
+### Denial path (verified on hardware and in QEMU)
+
+The test guest asks for a sound tone and a read-only `machine.request` refresh without holding `sound` or `machine.*`. Both calls return `SC_DENIED` (-4) synchronously, the scene shows `sound:e4 machine:e4`, nothing is played and the machine is never contacted. The S3 local-only image keeps machine capabilities off regardless of SD content.
+
+### Measurements on the round panel (dev image, local-only mode)
+
+| Item | Result |
+| --- | --- |
+| Load/retire cycles | 98 of 100 clean, twice; PSRAM free flat across cycles (about 5.68 MB at boot, about 5.06 MB with a plugin loaded, which is the 512 KiB arena plus the module and scene) |
+| Guest worker stack | 32 KiB; about 11.3 to 12.7 KiB free |
+| Touch to frame (input admitted to frame finished) | about 18 ms for a press, about 24 ms for a release (debug trace ring, 256 records) |
+| Looping guest | recovered with no manual reset (see above) |
+| Oversized module (633,806 B) | refused cleanly (`core:content_too_large`), panel stays on the home screen and up; the next load attempt was refused ("One native plugin at a time") and the panel restarted itself a few seconds later (cause undetermined); after the restart the real module loaded normally |
+| Memory growth | each page takes 64 KiB from the PSRAM heap; the device's own boot diagnostics after a crash reported `prev_stage=scheduler_allocation_failed`, `failed=1769480`, `atfail_free=3710336`, `atfail_largest=1671168`: the 27th page needed a contiguous 1.69 MiB while the largest free block was 1.59 MiB, so a fragmented heap can refuse well below the 32-page budget |
+
+### Known limits and open items
+
+- Rare self-restart every 35 to 66 load/retire cycles: cause not found (unverified; the S3 console is UART, so USB captures no panic output).
+- A guest allocation the heap cannot satisfy was fatal for the whole device: the global allocation-failure boundary latched it. The guest pump now runs inside `OptionalAllocationScope` so that the refusal returns to the runtime. It is unverified on hardware: later images carrying it also carried other uncommitted work and never started their console, so the panel's last confirmed image does not contain the change (see the plan file).
+- Development flashing needs the supervised confirm (`rescue_client.py supervise --seconds 60`, then `boot`); a restart before confirmation rolls the trial back.

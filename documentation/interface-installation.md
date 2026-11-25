@@ -61,6 +61,92 @@ Run `python3 firmware/tools/audit_sd_links.py [staged-directory]` to check every
 
 To review a staged tree against an existing card without modifying either, mount the card read-only and run `python3 firmware/tools/build_sd_content.py --out <staged-directory> --compare-card <card-root>`. Add `--compare-prefix data/screens/src/printer` to limit a run to that staged subtree; the summary states its scope. The JSON lines identify missing, byte-identical and conflicting staged files using SHA-256, followed by counts. Results are emitted as they are checked; a read error leaves partial results without a summary and exits unsuccessfully. Only a successful exit with a summary represents a complete comparison of the stated scope; separate runs are separate point-in-time observations. ASCII case aliases, symbolic links and overlapping roots are rejected; other filesystem-specific case mappings are not validated. Unrelated card files are left alone and are not listed. This is not an update procedure; it does not authorize or perform replacement of conflicting files.
 
+## Screen parameters
+
+A screen can declare a finite set of string values for each parameter. The default must be one of those values.
+
+```yaml
+parameters:
+  axis:
+    values: [X, Y, Z]
+    default: Z
+```
+
+An authored navigation action can open another version of the same screen.
+
+```yaml
+kind: navigate
+target: max-speed.yaml
+arguments:
+  axis: X
+```
+
+Use `parameters.axis` in a binding to read the resolved value. Omitted arguments use their defaults. Unknown names and values outside the declared choices reject navigation. Back restores the previous instance and its arguments. Recompile screen packs after updating the screen compiler or firmware.
+
+A navigation argument can also use an event expression. This example keeps the currently displayed axis while opening its fine movement controls.
+
+```yaml
+kind: navigate
+target: move-axis.yaml
+arguments:
+  axis:
+    expr: parameters.axis
+  mode: fine
+```
+
+The engine evaluates each expression in the originating screen. Every result must be a nonempty string of at most 64 UTF-8 bytes. The destination must declare the argument and allow the value. Failed evaluations and rejected values leave the current screen active. Defaults apply to omitted arguments.
+
+To preserve a previously published path when consolidating screens, leave a small screen at that path with a fixed compatibility route. For example, this extension can appear on the old `move-z.yaml` screen:
+
+```yaml
+extensions:
+  smoothie-control:route-alias:
+    kind: navigate
+    target: move-axis.yaml
+    arguments:
+      axis: Z
+      mode: fine
+```
+
+Keep a valid root with an upgrade notice on the compatibility screen. Link new controls directly to the parameterized destination. The engine follows one compatibility route, using its literal arguments, before opening the destination. The old path cannot accept additional arguments. Keep machine request targets and input limits in the matching conditional branches when they differ between variants. Use bindings for read-only text and values that follow the parameter. A header icon can use `bindings.text` for its accessible name. Omit a fixed `a11y.label` so the engine uses the bound name while the icon still displays its asset.
+
+Update the app before installing sources that use these routes. If you distribute compiled packs, regenerate them with compiler ABI 3 for expression arguments and compatibility routes. Keep the previous app and its matching card contents available together for rollback.
+
+To include adaptive packs in a browser build, compile the built-in packages with `sc-compile --target adaptive`. In the build workspace, run `python3 tools/screen-compiler/stage_web_packs.py <compiled-adaptive-directory> web/adaptive-packs` before `bun run web:build`. The compiler output directory here is `compiled/adaptive`. The browser considers staged packs for built-in screens with at least 64 KiB of effective source. It verifies the source and dependencies before using a pack and skips pack preparation when the matching definition is already cached. Saved edits and missing or invalid packs use the effective YAML.
+
+A read-only position readout can follow the selected axis. Match each branch to the values declared by the screen.
+
+```yaml
+- id: axis-position
+  kind: value
+  bindings:
+    value: "parameters.axis == 'X' ? machine.axes.x.value : parameters.axis == 'Y' ? machine.axes.y.value : machine.axes.z.value"
+```
+
+### Edit screen with AI
+
+On a web build configured with a generation service, open the screen context menu by right-clicking or holding a touch on empty screen space and choose **Edit screen with AI**. For a screen with parameters, **This version** saves an override for the current combination of values. **All versions** edits the shared screen source. Saving the shared source leaves existing overrides intact. An override based on older source is marked stale and the browser displays the current shared source for that version.
+
+Enter a multiline instruction and review the source-sharing choice before requesting a preview. The request includes the screen YAML, instruction, edit scope, current parameter values, and display dimensions and shape. Refinement sends the last valid candidate YAML along with the follow-up instruction. Compare the preview with the original or inspect the YAML. Use **Refine** to send a follow-up instruction, **Try again** to repeat the previous request, or **Discard** to exit. **Apply changes** saves the preview. **Undo screen edit** reverses that save if the affected files still match the saved revision.
+
+Web builds enable generation with `VITE_SCREEN_AI_PRIMARY`, an HTTPS service endpoint. An approved fallback can be configured with `VITE_SCREEN_AI_FALLBACK` on an independent HTTPS origin. The fallback requires the user's consent in the editor. Kilo Auto Free can route requests to providers that retain prompts and responses. Share only public screen source and instructions. [Kilo Auto Free data handling](https://kilo.ai/docs/gateway/models-and-providers#kilo-autofree)
+
+The editor accepts changes to the title and read-only text or value readouts. For example, on a maximum-speed screen authored with an axis parameter, select Z and choose **This version**, then ask to show the Z axis position in the upper-right corner. To add the readout for every axis, choose **All versions** and ask the readout to follow the selected axis. The compiler checks the generated screen and validates its static navigation targets against the local package before opening the preview.
+
+During an **All versions** review, use the preview parameter controls to inspect another value. Original and Preview both use that value for comparison. Apply still saves to the shared source, and the live screen keeps the parameters it had when you opened the editor. In browser review, expand **YAML changes** to see the added and removed lines before applying.
+
+When you re-import an interface in the browser, an unchanged source keeps its saved edits. If a new source revision affects an edit saved for one version, the editor marks that edit as stale. A package update that would overwrite an edited base screen or remove a screen with saved edits stops before replacing any files. Older manual edits saved without revision records cannot be identified during re-import.
+
+On ESP32-S3, open the screen context menu with a touch hold or a control assigned to **Screen context menu**. Choose the edit scope and enter the instruction using the panel's text entry controls. Use **Show original** and **Show preview** to compare, then **Apply changes** to save. The panel offers the same **Refine**, **Try again**, **Discard**, and revision-checked **Undo screen edit** actions.
+
+Use **<** and **>** on the touch keyboard to move within the prompt, or select **Cursor left** and **Cursor right** when using physical controls. **Enter** on the touch keyboard inserts a line break. **Done** finishes editing the instruction.
+
+Firmware enables the editor with `CONFIG_SC_SCREEN_AI_PRIMARY_URL`. Set `CONFIG_SC_SCREEN_AI_FALLBACK_URL` only when an approved independent HTTPS route is available. Preview uses the panel's local read-only machine snapshot. The snapshot stays on the panel.
+
+Both endpoint settings expect the Smoothie Control screen-edit request format. The fallback HTTPS service connects the screen-edit handler in `tools/screen-ai-generation/route.ts` to the Kilo Auto Free adapter in `tools/screen-ai-generation/kilo_auto_provider.ts`. Configure admission and quotas on that service before exposing it, allow the browser application's origin when serving the web build, and acquire the approved paid proxy on the server. The browser and panel send their requests to the screen-edit service. Kilo credentials and proxy configuration stay on the server.
+
+Generation needs a connection to the configured service. If a request fails, return to the saved instruction and try again when the connection is available. If you already have a valid preview, you can return to it after a failed retry. The source on disk changes only when you apply the preview.
+
 ## Copying files over USB (MTP)
 
 On the panels with native USB (the 1.85-inch round, 3.49-inch long-bar and 2.41-inch AMOLED ESP32-S3 boards), the USB port is a composite device: a serial debug console plus an MTP ("media device", like a phone or camera) function. The computer sees two storages, **SD card** and **Interface flash**, and lists their folders while the panel keeps running its interface; there is no maintenance mode or volume handoff. Linux file managers (GNOME Files through gvfs, KDE through kio-mtp), Windows Explorer and macOS MTP clients such as OpenMTP need no driver.

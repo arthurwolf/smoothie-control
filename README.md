@@ -8,6 +8,8 @@ Smoothie Control is a proposed configurable control-panel framework for CNC mach
 
 The project now contains shared runtime contracts and source implementations, browser and firmware hosts, plugin and machine services, and an interactive browser demonstration. Implementation and qualification boundaries are recorded in `docs/implementation/`; browser execution does not establish physical-machine or embedded-display behavior. The requirements below preserve the original product direction and research provenance.
 
+Configure physical buttons, encoders and joysticks using the [panel control wiring guide](documentation/control-wiring.md).
+
 ## Selectable machine interfaces
 
 The [eleven interface packages](examples/interface-sets/README.md) add universal, 3D printer, CNC, plotter, laser, lathe, Marlin-inspired, Smoothieware GLCD-inspired, Prusa-inspired, compact universal and large universal layouts alongside the default demo. The browser **Interface** selector loads the bundled YAML; the ESP32 source provides an SD family chooser. Universal variants use advisory configuration discovery, including multiple machine roles together. [Implementation and installation notes](docs/implementation/interface-sets.md) describe selection, configuration hints and limits.

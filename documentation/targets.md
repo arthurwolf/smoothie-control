@@ -9,7 +9,7 @@ buildable or deployable combination has one manifest in `targets/`, validated by
 | Device | Hardware-specific support only: display driver, input hardware, pins, partition table. Never a size or shape. | ESP32 board profiles, `pi-linux`, `any` for the browser and Electron |
 | Distribution | The artifact that ships. | ESP32 image, web bundle, Electron app (macOS and Windows later), Raspberry Pi image |
 | Target | One platform + device + distribution, defined by one manifest. | `esp32-s3-waveshare-original-touch-185`, `browser`, `electron-linux`, `pi`, and the others in the table below |
-| Viewport key | The layout shape (`round-360`, `rect-800x480`) a compiled screen pack is built for. A run-time property of the display, never part of a target. | see `tools/screen-compiler/targets.txt` |
+| Viewport key | The layout shape and dimensions of a fixed compiled screen pack. A run-time property of the display, never part of a distribution target. | See `tools/screen-compiler/targets.txt` |
 
 Rules:
 
@@ -24,6 +24,11 @@ Rules:
   The unconfigured default and the unsupported ESP32-C6 board have no target.
 
 ## Commands
+
+The screen compiler accepts `--target adaptive` to retain all responsive layout variants in one
+pack under `compiled/adaptive/`. Fixed targets still prune variants that cannot match the target
+display. `--all-board-targets` emits only the fixed board targets. Ordinary browser and firmware
+navigation currently loads YAML source.
 
 ```sh
 python3 tools/targets/targets.py            # validate every manifest
@@ -59,8 +64,98 @@ The `pi` target is a native Linux host (`native/host-linux`) packaged as an imag
 | Cross-build | Arm GNU 11.3.rel1 aarch64 through ni-build; host binary and three transport and display tests link as ARM aarch64 ELF; not executed (no Pi, no qemu-user) |
 | Transports | USB serial, header UART pacing, HTTP and V2 WebSocket pass contract tests and a machine-service replay against a pseudo-terminal Smoothieboard, sanitizer-clean |
 | Image | Raspberry Pi OS Lite arm64 (2026-10-06) with read-only root, FAT boot, a 256 MiB writable `scdata` partition, `smoothie-control.service` as the boot default, `desktop.service` (labwc) that conflicts with it; compressed size 687,361,480 bytes; assembled without root on ni-vm by `distribution/pi-image/build_image.sh` |
+| Packaged printer program library in QEMU (2026-11-24) | The arm64 image booted into the operator panel. Touch opened **Programs on this Pi** and scrolled through a seeded 24-file library to the last entry. Import and controller playback require separate tests. |
 | Hardware (not verified: no Pi, display or Smoothieboard available) | Boot into the UI, DRM/KMS output, touch and encoder input, exit to desktop and back, 20 power-cut cycles, boot time, serial and UART to a real board |
 
 Boot default: `smoothie-boot-default smoothie-control|desktop` writes `/data/boot-default`. `smoothie-exit-to-desktop` and `smoothie-return` switch the two services through a narrow sudoers rule. The in-UI "Exit to desktop" button is not wired yet; the command is the hook for it.
 
 Manual test on a Pi 4 or 5: flash the image with Raspberry Pi Imager ("Use custom"), boot with the official 7" display, expect the demo home screen; tap Print and Back; run `smoothie-exit-to-desktop` over SSH, expect the labwc desktop; `smoothie-return`, expect the UI; pull power 20 times during a screen change and check `fsck -n /dev/disk/by-label/scdata`.
+
+### Raspberry Pi network settings
+
+- **Settings → Wi-Fi.** Scan, select the network, enter its password if required and tap **Connect**. The Pi uses NetworkManager and saves successful connection profiles on the writable data partition. Open and WPA/WPA2 personal networks use the same setup screen.
+- **Settings → Ethernet.** **Ethernet client** requests an address and route from the wired network over DHCP. **Ethernet router** gives a directly connected device its own address and shares the Pi's upstream connection, normally Wi-Fi. The router mode changes the function of the Ethernet port, so use it with a directly connected device or a dedicated downstream switch.
+- **Settings → Raspberry Pi Login.** Password login for `smoothie` starts disabled. Enter a new password and tap **Done** to enable console and SSH login or replace the password. **Disable password login** locks the account again. The image stores the password hash and the device's SSH host key on its writable data partition.
+- **QEMU.** Run `distribution/pi-qemu/run.sh` for the networking image. The Wi-Fi scan lists simulated networks. Workshop Guest is open. Workshop Secure and Panel Test Lab accept the password `smoothie-test`. The launcher retains the selected network across runs and uses virtual Ethernet for internet access. Use `--ephemeral` for a fresh session or `--offline` to boot without Ethernet.
+
+An interface can use `visible_when: "capabilities.target_pi ?? false"` for Pi-specific controls. The Pi image enables this capability on both hardware and QEMU.
+
+### Raspberry Pi read-only controller profile
+
+The Linux app can read a profile from `/data/state/machine.yaml` at startup. For a USB-connected Smoothieboard, use its actual stable path under `/dev/serial/by-id/` as the endpoint.
+
+```yaml
+version: 1
+generation: v1
+transport: serial
+endpoint: "/dev/serial/by-id/DEVICE"
+baud_rate: 115200
+```
+
+For a USB controller with a device serial number, add `usb_serial: "ACTUAL_USB_SERIAL"` to bind the profile to that serial number. The app checks the identity of the opened device on every connection attempt before sending controller requests. A mismatched or unreadable identity prevents the connection. Header serial and network profiles do not provide this USB check.
+
+For a Smoothieware V2 network controller, use `generation: v2`, `transport: http`, and a plain HTTP origin such as `http://192.168.1.20` or `http://controller.local:8080`. The endpoint accepts a hostname or IPv4 address and an optional decimal port. Omit the baud rate for a network profile. The app uses the controller's WebSocket command channel for V2 network queries. An explicit service environment configuration takes precedence over the file.
+
+This profile enables read-only observations. V1 also exposes controller-side file listing. The app queries the controller for its Smoothieware generation and build version before displaying telemetry. On the mill, printer, and laser interfaces, open **Setup → Connection** to check the configured endpoint and generation alongside the reported firmware or verification state. If verification fails, check that the configured generation matches the connected controller and inspect the journal for the failure code.
+
+The active-job screen can show the elapsed time and estimated remaining time reported by the Smoothieware Player module for controller-side playback. A dash means the controller has supplied no current value. The estimate can be unavailable early in a job or while playback is paused.
+
+For a Smoothieware V1 USB controller with a saved USB serial and a compatible Player module, **Job pause (V1 USB)** enables the Pause control after **Save** and **Connect**. The equivalent setting is `allow_job_pause: true`. The app requires verified firmware and the matching USB device before accepting an operator Pause request. Pause stops the controller's file feeder, and queued motion can continue. Physical qualification is pending.
+On a read-only profile, controls that change a job or send a software stop are unavailable. Use the machine's own controls, including its independent emergency stop.
+
+For a controller profile that supports file listing, open the controller files screen and choose **Refresh machine SD listing**. Scroll the list by touch or use the panel's navigation controls. Highlighting a row keeps it local to the panel. On a profile authorized to select files, **Select highlighted file** asks the controller to select that file for review.
+
+The firmware report identifies the running build. Two boards running the same build can report identical values. On USB serial, use the saved USB serial number to bind the profile to a specific device. In the mill, printer, and laser interfaces, open **Setup → Connection → Controller setup** to enter and save the generation, transport, and endpoint. Enter the controller's configured axes, for example `XYZ`, to display its position observations. In a console-edited profile, use `axes: XYZ`. For a firmware build with the Smoothieware endstops module, enable **Homing and endstop reports** or set `observe_endstops: true` to poll homed flags and endstop states for those axes. Choose **Connect** to apply the saved profile and verify the controller. **Disconnect** closes the link and suspends automatic retry until you choose **Connect**. Machine commands and physical transport qualification remain pending.
+
+For a Smoothieware V2 network profile on a trusted machine network, provision the installation ID on the intended controller's removable card. Generate 32 random lowercase hexadecimal digits and place one line containing `sc-installation-v1:` followed immediately by the digits and a newline in `www/sc-installation-id.txt` on that card. Enter only the digits in **Installation ID** in Controller setup. Save and connect to check the marker. A copied or moved card carries the same ID, so revalidate the board and card locally after replacement. Network profiles without a saved ID can display read-only telemetry.
+
+If Controller Setup reports that the profile cannot be opened or its schema is unsupported, the app preserves the existing file. For a damaged `/data/state/machine.yaml`, move the file to a separate, unused name in `/data/state` from the Pi console and keep it for recovery. Then enter the controller settings again in Controller Setup, choose **Save**, and choose **Connect**. If the profile belongs to a newer release, use the matching release to keep its settings.
+
+To check a serial setup from the Pi console, list the stable device names with `ls -l /dev/serial/by-id/`. After saving the profile, start a new panel session so the application reads it. Check `journalctl -u smoothie-control -b` for the current startup and connection messages.
+
+| Journal message | What to check |
+| --- | --- |
+| `machine_profile_unreadable` | Use a regular file at `/data/state/machine.yaml` that the `smoothie` service account can read. The file limit is 4096 bytes. |
+| `invalid_machine_profile` | Check the profile version, controller generation, transport, and endpoint. Correct the file and start a new panel session. |
+| `transport_unavailable` | Check that the configured device is present and the service account can open it. The app retries after the device returns. |
+| `transport_busy` | Close the other application using the serial port. The app retries the connection. |
+| `controller_identity_mismatch` | Check that the attached controller is the intended device and that its USB serial matches the saved profile. |
+| `firmware_identity_mismatch` | Check that the connected controller reports the Smoothieware generation selected in the profile. |
+
+The 2026-11-24 test image booted in the AArch64 emulator and opened the printer demo’s media screen after a touchscreen tap. Separate Linux tests drove the production app against a simulated serial controller and verified temperature display and a controller-side file listing. Physical Raspberry Pi displays, transports, and machine jobs still require qualification.
+
+Emulating a Pi on a PC: install `qemu-system-arm` and `qemu-utils`, then run `distribution/pi-qemu/run.sh` (`--size WxH` sets the screen, `--test DIR` is the headless self-test). The first run downloads the image and kernel from the build host. Under software emulation, expect about two minutes before the interface appears.
+
+### Raspberry Pi local program intake
+
+The current image recipe allocates 384 MiB to its writable data partition by default. Image builders can set `SC_PI_DATA_MIB` to a whole number from 384 through 32768 to make room for larger libraries. Choose a card that fits the complete image, including its boot and root partitions. This setting sizes newly assembled images. Existing installations keep their current partition size.
+
+To send an externally prepared program from a computer, enable password login in **Settings → Raspberry Pi Login**. Use the Pi's IP address in place of `PI_ADDRESS`. From the folder containing the program on your computer, run:
+
+```text
+sftp smoothie@PI_ADDRESS
+sftp> put part.gcode
+sftp> bye
+ssh smoothie@PI_ADDRESS
+smoothie-import-program ~/part.gcode
+```
+
+To verify the upload before the file appears in the library, run `sha256sum part.gcode` on the sending computer. Pass that digest as `--expect-sha256 SHA256` when running `smoothie-import-program` on the Pi. A mismatch leaves the library untouched.
+
+Use a USB drive with a FAT or exFAT partition. The Pi image mounts supported USB partitions read-only under `/media/smoothie`. Open **Mounted media** and refresh after inserting the drive. Wait for the import result before removing it. Drives formatted without a partition table are outside this path. Physical hotplug qualification is pending.
+
+From the Pi console, run `smoothie-import-program --list-mounted` to list candidate programs on those volumes. Pass a mounted file’s full path to import it. The command stages a complete copy under `/data/programs`, reports its path, size and SHA-256 digest, and refuses to replace an existing name. It accepts nonempty UTF-8 text files ending in `.gcode`, `.gco`, `.nc` or `.tap` and checks available space before copying. The library accepts one import at a time to keep concurrent imports from competing for the same free space. ASCII G-code meets the UTF-8 requirement.
+
+On a panel build that includes **Programs on this Pi**, open it from the mill, printer, or laser job screen, or from **Print** in the printer demo. Use **Mounted media** to browse an already-mounted volume and import the selected file. Use **Refresh** after an import from the console. Scroll to a staged filename, select it, and choose **Review** to see programmed endpoint ranges or the first unsupported line. Controller transfer and job playback still require integration and qualification.
+
+From the Pi console, run `smoothie-review-program /data/programs/part.gcode` to inspect declared units and programmed endpoint ranges. The reviewer reports ranges in millimetres for files that explicitly set units and absolute positioning and contain only supported linear moves. A complete review also reports the exact bytes read and their SHA-256, which you can compare with the import result. It reports the first unsupported line and withholds ranges if coverage is incomplete. The ranges describe explicit coordinates in the file. Machine offsets, the starting position, and tool clearance require separate checks.
+
+After an explicit `G0` or `G1`, a line beginning with uppercase `X`, `Y`, or `Z` can reuse that motion mode. Pass `--expect-sha256 SHA256` to require a complete review of the exact file identified by the import digest. The command exits with an error if the digest differs or the review stops at an unsupported line.
+
+### Preparing controller media
+
+For a Smoothieboard with removable program storage, use the machine manufacturer's procedure to park the machine, stop playback and safely remove the controller card. On your computer, copy the same externally prepared file that you reviewed on the Pi. Use a new filename supported by the controller and leave existing programs intact.
+
+Compare the SHA-256 of the file on the mounted controller card with the digest of the input file. On Linux, for example, run `sha256sum part.gcode /path/to/controller-card/part.gcode` and compare the two digests. If the copy is interrupted, runs out of space or differs, correct the problem and verify a complete copy before using it. Eject the card through the operating system before returning it to the controller.
+
+On a V1 profile with controller file listing, reconnect and choose **Refresh machine SD listing** to check that the expected filename appears. Use the machine's existing controls to select and run the verified file. A listing confirms the name only. The digest check takes place on the computer while it owns the card. This handoff requires removable controller storage and access to the machine's own controls.

@@ -56,6 +56,10 @@ Requests use strict UTF-8 JSON. A positive accepted request ID means local reser
 
 No WASI, filesystem, sockets, dynamic linking, shared memory or threads are admitted. The module has bounded memory and supported instructions/imports. Browser guests run in a dedicated Worker; native guests use the admitted interpreter adapter. Stop/unload retires ownership, closes owned modality, invalidates old scenes/input and settles pending work. Hard termination cannot run guest cleanup callbacks, so host retirement is authoritative.
 
+## Running a guest on a panel
+
+On an ESP32-S3 panel the guest runs in a 512 KiB PSRAM arena on its own worker thread. A module is only started when its package, plugin id and SHA-256 digest are in the firmware's trusted list; anything else is refused. The module must be at most 512 KiB and declare at most 32 pages (2 MiB) of memory. A guest that asks for something it was not granted (sound, machine access) gets a denial and nothing happens. A guest that stops responding is restarted by the panel after about 25 seconds. Leaving the guest's screen retires it, and opening it again loads a fresh instance.
+
 ## SDK reference
 
 The full ABI, envelopes, status codes and SDK source are bundled in the [SDK reference](../sdk-reference/). Start from those exact APIs, not a guessed language-specific wrapper. Compiling and installing a new guest requires its own qualification; a manifest declaration alone is not a runnable binary.

@@ -19,9 +19,111 @@ Source: `git archive` of HEAD `8230f207` (the last commit before the plan's work
 
 App slot capacity: 6 MiB (ota_0, 0x600000) on the round board's 16 MiB layout; see each board's partition table for the others.
 
-## Steps 2-3: screen-open timings
+## Step 2: QEMU screen-open timings (recorded 2026-11-20 to 2026-11-21)
 
-Not yet recorded.
+Target: `qemu-virtual-360` display emulator (ESP-IDF 5.5.2 Espressif QEMU on ni-vm), `demos/3d-printer` staged on the emulated SD card. Sources: "before" = `git archive` of `8230f207`; "after Phase 1 (no prefetch)" = snapshot of HEAD `c6562047` plus the uncommitted tree of 2026-11-20 17:05, with the then-uncompilable `native/core/src/screen_pack.cpp` (Phase 2 work in progress) left out of the build. Command (from each source tree):
+
+```sh
+python3 firmware/tools/remote_validate.py emulate --emulate-scenario firmware/tools/emulate_scenario_screens.py:<step> --task-dir <dir>
+```
+
+`<step>` = `measure` (streams the trace), `measure-full` (streams `trace 1`, keeps heap samples on current firmware), `measure-freeze` / `measure-freeze-full` (freeze the trace ring once the new screen is shown, read it back). Scenario: Home -> Settings -> Wi-Fi -> Wi-Fi networks -> Back -> Wi-Fi networks -> Home -> Settings -> Home.
+
+Figures come from the device's own `nav_*` trace: `nav_present` = navigation request to first frame handed to the renderer, `nav_lcd` = request to LCD transfer done. Heap = `nav_heap_int` / `nav_heap_psram` free bytes, sampled at most 4 Hz at scheduler turns: "min during" is the lowest sample, not the true transient peak.
+
+### Largest screens (bytes on the card)
+
+| Rank | 8230f207 | after Phase 1 |
+| ---: | --- | --- |
+| 1 | settings.yaml 124,642 | wifi-networks.yaml 123,081 |
+| 2 | home.yaml 68,447 | wifi.yaml 77,510 |
+| 3 | live-iss.yaml 59,799 | home.yaml 73,494 |
+| 4 | printing.yaml 57,875 | settings.yaml 70,419 |
+| 5 | homing.yaml 57,435 | live-iss.yaml 62,230 |
+
+In 8230f207 wifi.yaml is 57,305 and wifi-networks.yaml 44,208 bytes.
+
+### Timings captured (QEMU, seconds)
+
+| Source | Navigation | nav_present | nav_lcd | storage read | activate | Receipt (step) |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| 8230f207 | Wi-Fi, first visit | 4.96 | 5.18 | 2.46 | 2.21 | `ef366c6e99b14f2eb243e9317ef4e511` (measure-freeze) |
+| 8230f207 | Wi-Fi networks, first visit | 3.95 | 4.16 | 2.03 | 1.80 | same |
+| 8230f207 | Wi-Fi networks, second visit | 3.03 | 3.31 | 1.20 | 1.59 | same |
+| 8230f207 | Wi-Fi networks, second visit | 5.10 | 5.32 | 1.61 | 3.38 | `b2aeacabdf124383aad8abaf79176169` (measure) |
+| after Phase 1 | Wi-Fi, second visit (Back) | 1.60 | n/a | 1.33 | 0.17 | `75424df798c14a7c9bbdb700bc29e6d5` (measure-full) |
+| after Phase 1 | Settings, second visit | 5.08 | 5.51 | 4.73 | 0.23 | `540765b2353544228b90abbf8a3be725` (measure) |
+| after Phase 1 | Home from Wi-Fi networks | 4.27 | 4.61 | 3.76 | 0.26 | same |
+| after Phase 1 | Home from Settings | 2.18 | 2.40 | 1.96 | 0.13 | same |
+
+### Heap during decode (8230f207, receipt `ef366c6e99b14f2eb243e9317ef4e511`)
+
+| Navigation | internal free before | internal min during | drop | PSRAM free before | PSRAM min during | drop | samples |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Wi-Fi, first visit | 74,223 | 74,047 | 176 | 17,572,144 | 17,512,640 | 59,504 | 15 |
+| Wi-Fi networks, first visit | 74,191 | 73,903 | 288 | 18,829,824 | 18,728,240 | 101,584 | 11 |
+| Wi-Fi networks, second visit | 74,079 | 73,903 | 176 | 18,645,384 | 18,604,048 | 41,336 | 6 |
+
+Receipt `b2aeacabdf124383aad8abaf79176169` (Wi-Fi networks second visit): internal 74,187 free, drop 112; PSRAM 18,649,172 free, drop 41,436.
+
+### Gaps (not measured)
+
+- First and second visit of each version's largest screen: Settings (8230f207) and Wi-Fi networks (after Phase 1) were never captured on the same run. The trace link of the emulator (about 16 requests/s) is slower than 8230f207's trace output (about 48 records/s), and current firmware's `trace navigation` filters out the heap samples. The streaming runs lost the `nav_*` records of most navigations. The first freeze runs froze on an intermediate frame, and the firmware drops records while frozen. The corrected freeze run of 8230f207 finished, but its results were reaped before they were read. The after-Phase-1 freeze run (`75196e4c27c748ddb74a4f61c585abc5`, measure-freeze-full) reached every screen but recorded no `nav_present` (cause not diagnosed).
+- No after-Phase-1 heap figures.
+- QEMU timings are not hardware timings and vary between runs: 3.03 s and 5.10 s for the same 8230f207 navigation. Compare only within a run. The after-Phase-1 build also carries a 64 KiB PSRAM noinit segment (emulated NVS persistence, emulator builds only).
+
+## Step 3: round-board screen-open timings
+
+No round-board numbers exist from before the plan, so there is no before/after comparison on the board. The tables below are the after-Phase-4 state only.
+
+### Round board, packs (Task 4.7 Step 1 and Task 4.8, 2026-11-25)
+
+waveshare-original-touch-185, USB local-only debug build with `CONFIG_SC_DEBUG_TRACE=y`, demo interface copied to the card (`data/screens/src/demo`, `data/screens/src/shared`). SD is SPI at 20 MHz with chip select on the I2C expander, so every card command also costs expander writes.
+
+Screen opens from packs (trace `nav_*`, milliseconds; build `ea1641d504604f46a55d570ee9fd57b8`, stdio `fread`; scenario `packs-freeze`, second pass, all bit hits):
+
+| Navigation | Pack bytes | storage read | activate | nav_present | nav_lcd |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Settings | 9,573 | 109 | 64 | 211 | 348 |
+| Wi-Fi | | 164 | 120 | 357 | 509 |
+| Wi-Fi networks (largest) | 20,596 | 225 | 151 | 490 | 591 |
+| Home | | 98-112 | 56-67 | 210-269 | 315-373 |
+
+First and second pass agree within a few ms: once the pack exists, a first visit after a reboot costs the same as a later one.
+
+Split of the storage read (`storage status` `pack_read_us` / `pack_decode_us`, build `7c974d830d224b8da22ac971b4dc9e93`, still stdio `fread`), two rounds each:
+
+| Screen | read (ms) | decode (ms) |
+| --- | ---: | ---: |
+| Settings | 78, 78 | 20, 25 |
+| Wi-Fi | 127, 119 | 32, 30 |
+| Wi-Fi networks | 174, 175 | 62, 65 |
+| Home | 72, 74 | 18, 22 |
+
+The file read is 73-80 % of the storage step. Two read-path changes were measured (same screens, two rounds each, `pack_read_us` / `pack_decode_us` in ms):
+
+| Screen | stdio `fread` (above) | `open`/`fstat`/`read` (build `023d9fe0bec440e3bdb0506e19c9d086`) | + internal DMA bounce chunk (not kept) | links read-ahead, round 1 / round 2 (build round17) |
+| --- | ---: | ---: | ---: | ---: |
+| Settings | 78 / 20-25 | 58-60 / 20-25 | 57-69 / 20 | 57 (miss) / 0.1 + 24 (hit) |
+| Wi-Fi | 119-127 / 30-32 | 86-89 / 33-35 | 92-100 / 35-44 | 86 (miss) / 0.1 + 30 (hit) |
+| Wi-Fi networks | 174-175 / 62-65 | 123-128 / 54-58 | 132 / 52-60 | 119 (miss) / 0.1 + 55 (hit) |
+| Home | 72-74 / 18-22 | 50-51 / 19-20 | 49-51 / 19-23 | 0.2 + 18 (hit) / 0.2 + 23 (hit) |
+
+`open`/`fstat`/one `read` (kept) saves about 30 % of the read; reading through an internal DMA-capable chunk made no difference and was reverted. With it, Wi-Fi (about 120 ms) and Wi-Fi networks (about 180 ms) still missed the 100 ms round-board gate, so the plan's fallback applies: a `links` pack read-ahead of at most 2 packs and 256 KiB (`PackReadAhead`). On a hit the read costs about 0.1 ms and the storage step is the decode alone (at most 55 ms here, under the gate). Round 1 shows its limit: the first visit from a screen with many links (Home links to more than two) misses until the read-ahead has seen which screen the user opens from there; from round 2 every open hit (hits 5, misses 4, reads 16, dropped 9 unused reads after the 8 opens). A tap that arrives while a read-ahead read is running waits for that one read (at most about 130 ms); this case was not measured separately.
+
+Other Task 4.8 checks on the board:
+
+- First visit of a screen without a pack: the "compiling" placeholder appeared (placeholders=1), then the screen after its compile; background compiles of the rest of the interface ran meanwhile.
+- After a reboot: `stamp_hits=1`, `loader_compiles=0`, home pack read 54.7 ms + decode 15.9 ms.
+- Hand edit of `demo/settings.yaml` over MTP while it was displayed: the edited title showed about 5 s after the copy finished (one foreground compile, live reload, no placeholder).
+- Broken YAML (`title: [oops` on line 3): the compile-error screen showed `settings.yaml`, "Line 3 column 1", "Unclosed flow collection". Back did nothing at first, because the demo navigates with `mode: replace` and the error screen was the only screen on the stack; firmware now restarts the interface at its entry screen in that case (verified: error screen -> Home).
+- 16 minutes idle (18:48:43-19:04:53): `deep_checks` 72 -> 144, no compile, no failure counter changed; a deep rotation took 25.9 s.
+- `info` throughout: `trial_health=1`, `sdk_valid=1`, `machine_allowed=0`.
+- Main task stack (`hw_main`, 90,112-byte stack): 47,968 bytes free at the lowest, i.e. 42,144 used; identical in QEMU (98,304-byte stack, 56,160 free). This covers pack opens of Home, Settings, Wi-Fi, Wi-Fi networks, the placeholder, the error screen and live reloads, not the YAML route (overrides, theme parents), which still decodes on the main task. Same minimum on round15-17 and during a 40-step focus walk (Home, Prepare, Move, Move axis). Task 4.6 decision: the stacks were not lowered (round overlay 90,112, `sdkconfig.defaults` 98,304, CrowPanel 69,632, bar 53,248), because the YAML route that once overflowed 64 KiB is unmeasured and high-water + 8 KiB (about 53 KiB) would sit below that.
+
+### QEMU, packs (qpacks9, receipt `f8d9d70f476a4695b46221abc1e8621d`)
+
+QEMU pack timings are bound by the emulated SD link, not by the loader: packs written at runtime are not in the flash overlay, so their reads cross the shared UART at about 1 KB/s (Wi-Fi networks pack, 20,596 bytes: 18.9 s storage read; Settings pack, 9,573 bytes: about 7.6 s). They cannot be compared with the 50 ms gate or with the board. The "compiling" placeholder appeared 183 ms after the Settings tap (storage read 43.8 ms) while background compiles were running; the screen followed after 57.6 s. Second pass: all opens from packs (bit_hits 7 -> 15, yaml_reads 0). Two background compiles were dropped by the full queue (32) during the first scan and recompiled later; two pack writes failed, at least one on a lost emulated `fsync` reply (`no reply header for op 13`), and those screens still opened.
 
 ## Phase 2 measurement (Task 2.2 Step 5, 2026-11-20)
 
