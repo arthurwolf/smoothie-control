@@ -70,11 +70,11 @@ int main() {
 
     MachineRequestEffect pause{{7, 2}, {}, screen, true};
     pause.intent.kind = Kind::job_pause;
-    pause.origin.node_id = "n29";
+    pause.origin.node_id = "operator_pause";
     RenderFrame frame;
     frame.screen_instance_id = 42;
     RenderNode button;
-    button.id = "n29";
+    button.id = "operator_pause";
     button.kind = PrimitiveKind::button;
     button.text = "Pause";
     button.interaction.enabled = true;
@@ -82,11 +82,34 @@ int main() {
     frame.nodes.push_back(button);
     constexpr auto job_screen = "data/screens/src/printer/job.yaml";
     if (!approved_operator_control(job_screen, pause, frame) ||
+        !approved_operator_control("data/screens/src/printer/run-printer.yaml", pause, frame) ||
         approved_operator_control("data/screens/src/printer/run-cnc.yaml", pause, frame))
         return EXIT_FAILURE;
+    pause.origin.node_id = "operator_pause_observed";
+    frame.nodes.front().id = "operator_pause_observed";
+    if (!approved_operator_control(job_screen, pause, frame) ||
+        !approved_operator_control("data/screens/src/printer/run-printer.yaml", pause, frame))
+        return EXIT_FAILURE;
+    pause.origin.node_id = "n29";
+    frame.nodes.front().id = "n29";
+    if (approved_operator_control(job_screen, pause, frame)) return EXIT_FAILURE;
+    pause.origin.node_id = button.id;
+    frame.nodes.front().id = button.id;
     pause.intent.path = "unexpected.nc";
     if (approved_operator_control(job_screen, pause, frame)) return EXIT_FAILURE;
     pause.intent.path.clear();
+    pause.intent.absolute_target = AbsoluteMoveTarget{10, 20, 0, 0, 7, 1};
+    if (approved_operator_control(job_screen, pause, frame)) return EXIT_FAILURE;
+    pause.intent.absolute_target.reset();
+    auto absolute = pause;
+    absolute.intent.kind = Kind::move_absolute_xy;
+    absolute.intent.absolute_target = AbsoluteMoveTarget{10, 20, 0, 0, 7, 1};
+    absolute.intent.feed_rate = 100;
+    if (approved_operator_control(job_screen, absolute, frame)) return EXIT_FAILURE;
+    for (const auto& origin : {platform, screen, plugin}) {
+        const auto decision = access.authorize(access.grant(), origin, absolute.intent, 100);
+        if (!decision.ok || decision.value.allowed) return EXIT_FAILURE;
+    }
     frame.nodes.front().text = "Refresh";
     if (approved_operator_control(job_screen, pause, frame)) return EXIT_FAILURE;
     frame.nodes.front().text = "Pause";
@@ -100,6 +123,8 @@ int main() {
     auto pause_decision = session_access.authorize(*pause_grant, pause.origin, pause.intent, 200);
     if (!pause_decision.ok || !pause_decision.value.allowed || pause_decision.value.expires_at != 600)
         return EXIT_FAILURE;
+    const auto absolute_decision = session_access.authorize(*pause_grant, pause.origin, absolute.intent, 200);
+    if (!absolute_decision.ok || absolute_decision.value.allowed) return EXIT_FAILURE;
     Origin other_control = pause.origin;
     other_control.node_id = "n28";
     if (session_access.authorize(*pause_grant, other_control, pause.intent, 200).value.allowed)

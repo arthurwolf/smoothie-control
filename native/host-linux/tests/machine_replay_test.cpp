@@ -16,7 +16,7 @@ struct FakeBoard { // the "Smoothieboard": answers each line, records what it sa
     std::atomic<bool> hold_reply{false};
     std::atomic<bool> idle{true};
     std::atomic<unsigned> received{0};
-    explicit FakeBoard(int m, bool transfer_fixture = false) : master(m) { th = std::thread([this, transfer_fixture] { std::string buf; char b[256];
+    explicit FakeBoard(int m, bool transfer_fixture = false, bool v2_greeting = false) : master(m) { th = std::thread([this, transfer_fixture, v2_greeting] { std::string buf; char b[256]; bool greeted = false;
         while (!stop) { ssize_t n = ::read(master, b, sizeof b); if (n <= 0) { usleep(2000); continue; } buf.append(b, size_t(n));
             auto nl = buf.find('\n'); if (nl == std::string::npos) continue;
             if (buf.find('\n', nl + 1) != std::string::npos) ++pipelined; // second line arrived before our ok
@@ -24,8 +24,10 @@ struct FakeBoard { // the "Smoothieboard": answers each line, records what it sa
             ++received;
             while (hold_reply && !stop) usleep(2000);
             if (stop) break;
+            if (v2_greeting && !greeted) { const std::string welcome = "Welcome to Smoothie\nok\n"; if (::write(master, welcome.data(), welcome.size()) < 0) break; greeted = true; }
             std::string reply = "ok\n";
             if (line == "M115") reply = "FIRMWARE_NAME:Smoothieware, FIRMWARE_VERSION:replay, PROTOCOL_VERSION:1.0\nok\n";
+            if (line == "M115" && v2_greeting) reply = "FIRMWARE_NAME:Smoothieware2, FIRMWARE_VERSION:replay, PROTOCOL_VERSION:1.0\nok\n";
             if (line == "M105") reply = "ok T:21.5 /0 @0\n";
             if (line == "M27") reply = "SD printing byte 20/100\nok\n";
             if (line == "M27" && transfer_fixture) reply = "Not currently playing\nok\n";
@@ -83,6 +85,27 @@ int main() {
     CHECK(denied_jog);
     session.shutdown(sink);
     close(master);
+
+    // A V2 USB welcome precedes the first command response on the same byte stream.
+    const int greeting_master = posix_openpt(O_RDWR | O_NOCTTY | O_NONBLOCK);
+    CHECK(greeting_master >= 0 && !grantpt(greeting_master) && !unlockpt(greeting_master));
+    auto greeting_config = cfg;
+    greeting_config.profile.firmware_generation = MachineProfile::Generation::v2;
+    greeting_config.profile.transport.port_id = ptsname(greeting_master);
+    greeting_config.profile.capabilities["query.firmware_identity"] = true;
+    MachineSession greeting_session(1, greeting_config.limits);
+    CHECK(greeting_session.start(greeting_config).ok);
+    FakeBoard greeting_board(greeting_master, false, true);
+    done.clear();
+    Origin greeting_origin; greeting_origin.service = Origin::Service::platform;
+    greeting_session.submit({1, 1}, connect, greeting_origin);
+    for (int i = 0; i < 60; ++i) { greeting_session.poll(sink); usleep(5000); }
+    MachineIntent identify; identify.kind = MachineIntent::Kind::query; identify.query_kind = "firmware_identity";
+    greeting_session.submit({1, 2}, identify, greeting_origin);
+    for (int i = 0; i < 100; ++i) { greeting_session.poll(sink); usleep(5000); }
+    CHECK(done.size() == 2 && done[1].key.request_id == 2 && done[1].result.ok);
+    CHECK(greeting_board.received == 1);
+    greeting_session.shutdown(sink); greeting_board.finish(); close(greeting_master);
 
     const int pause_master = posix_openpt(O_RDWR | O_NOCTTY | O_NONBLOCK);
     CHECK(pause_master >= 0 && !grantpt(pause_master) && !unlockpt(pause_master));

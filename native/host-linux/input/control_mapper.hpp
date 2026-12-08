@@ -18,7 +18,7 @@
 #include <vector>
 namespace smoothie_control::linux_host {
 struct FocusInfo {
-    enum class Kind { none, text, number, adjustable, surface, other } kind = Kind::none;
+    enum class Kind { none, text, number, modal_entry, adjustable, surface, other } kind = Kind::none;
     std::string id;   // focused node id, empty when nothing is focused
 };
 struct ControlOutput {
@@ -30,7 +30,8 @@ inline GestureAction gesture_of(GestureAction::Kind kind) { GestureAction action
 inline ControlOutput map_key(const HostKey& key, const FocusInfo& focus, std::uint64_t now_ms, double viewport_height) {
     ControlOutput out;
     if (!key.pressed) return out;   // every control fires on press; releases carry nothing
-    const bool text_field = focus.kind == FocusInfo::Kind::text || focus.kind == FocusInfo::Kind::number;
+    const bool modal_entry = focus.kind == FocusInfo::Kind::modal_entry;
+    const bool text_field = modal_entry || focus.kind == FocusInfo::Kind::text || focus.kind == FocusInfo::Kind::number;
     auto base = [&](InputEvent::Kind kind, InputEvent::Source source = InputEvent::Source::keyboard) {
         InputEvent event; event.kind = kind; event.source = source; event.timestamp = now_ms; event.repeat = key.repeat; return event;
     };
@@ -48,7 +49,14 @@ inline ControlOutput map_key(const HostKey& key, const FocusInfo& focus, std::ui
     else if (name == "ArrowDown") move(InputEvent::Direction::down);
     else if (name == "ArrowLeft") move(InputEvent::Direction::left);
     else if (name == "ArrowRight") move(InputEvent::Direction::right);
-    else if (name == "Enter") once(InputEvent::Kind::activate);
+    else if (name == "Enter") {
+        if (modal_entry && !key.repeat) {
+            auto event = base(InputEvent::Kind::key);
+            event.key = name;
+            event.pressed = true;
+            out.inputs.push_back(std::move(event));
+        } else if (!modal_entry) once(InputEvent::Kind::activate);
+    }
     else if (name == "Escape" || name == "Delete") once(InputEvent::Kind::back);
     else if (name == "Backspace") {
         if (text_field) { auto e = base(InputEvent::Kind::key); e.key = "Backspace"; e.pressed = true; out.inputs.push_back(e); }

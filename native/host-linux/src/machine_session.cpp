@@ -1,10 +1,57 @@
 #include "machine_session.hpp"
+#include "reviewed_program_file.hpp"
+#include "../../core/src/internal.hpp"
 
 #include <smoothie_control/machine.hpp>
 #include <algorithm>
+#include <fcntl.h>
+#include <sys/syscall.h>
 #include <thread>
 
 namespace smoothie_control::linux_host {
+
+namespace {
+// The Pi cross-toolchain predates the openat2 headers. These are the stable
+// Linux userspace ABI values for the supported Linux host architectures.
+#if defined(SYS_openat2)
+constexpr long openat2_number = SYS_openat2;
+#elif defined(__aarch64__) || defined(__x86_64__)
+constexpr long openat2_number = 437;
+#else
+constexpr long openat2_number = -1;
+#endif
+struct OpenAt2Arguments {
+    std::uint64_t flags;
+    std::uint64_t mode;
+    std::uint64_t resolve;
+};
+constexpr std::uint64_t no_mount_crossing = 0x01;
+constexpr std::uint64_t no_symlinks = 0x04;
+constexpr std::uint64_t stay_beneath = 0x08;
+
+struct SelectionFile {
+    int descriptor;
+    ~SelectionFile() { if (descriptor >= 0) close(descriptor); }
+};
+
+int open_controller_media_file(const std::string& mount, const std::string& path) {
+    if (mount.empty() || mount == "." || mount == ".." ||
+        mount.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.") != std::string::npos ||
+        path.empty() || path.front() == '/' || path.find('\0') != std::string::npos) return -1;
+    constexpr int directory_flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
+    const SelectionFile root{open("/run/smoothie-media", directory_flags)};
+    if (root.descriptor < 0) return -1;
+    const SelectionFile volume{openat(root.descriptor, mount.c_str(), directory_flags)};
+    struct stat root_info {}, volume_info {};
+    if (volume.descriptor < 0 || fstat(root.descriptor, &root_info) != 0 ||
+        fstat(volume.descriptor, &volume_info) != 0 || root_info.st_dev == volume_info.st_dev) return -1;
+
+    if (openat2_number < 0) return -1;
+    const OpenAt2Arguments how{O_RDONLY | O_NONBLOCK | O_CLOEXEC, 0,
+                              stay_beneath | no_symlinks | no_mount_crossing};
+    return static_cast<int>(syscall(openat2_number, volume.descriptor, path.c_str(), &how, sizeof how));
+}
+} // namespace
 
 MachineSession::MachineSession(U32 session_id, const TransportLimits& limits,
                                std::optional<std::string> expected_usb_serial)
@@ -180,8 +227,8 @@ bool MachineSession::verify_command_installation(
 }
 
 Result<void> MachineSession::verify_program_for_selection(
-    const ProgramSelectionPreflight& request, const EffectSink& sink) {
-    if (!service_ || transfer_origin_.empty() || !network_.is_open() ||
+    const ProgramSelectionPreflight& request, std::optional<int> media_file, const EffectSink& sink) {
+    if (!selection_connection_current(media_file) ||
         !request.still_authorized || !request.still_authorized())
         return Result<void>::failure(sc_error("permission_denied", "Verified controller authorization unavailable"));
 
@@ -197,7 +244,7 @@ Result<void> MachineSession::verify_program_for_selection(
     const auto generation = channel_generation_;
     const auto started = now_ms();
     const auto current = [&] {
-        return service_ && network_.is_open() && channel_generation_ == generation &&
+        return channel_generation_ == generation && selection_connection_current(media_file) &&
                now_ms() - started < request.freshness_ms && request.still_authorized();
     };
     const auto current_after_poll = [&] {
@@ -205,15 +252,35 @@ Result<void> MachineSession::verify_program_for_selection(
         poll(sink);
         return current();
     };
-    if (!verify_command_installation(keys[0], request.installation_id, request.freshness_ms, current, sink) ||
-        !verify_v2_installation_file(origin, request.installation_id, current_after_poll))
-        return Result<void>::failure(sc_error("controller_unverified", "Controller installation identity changed before selection"));
-    if (!verify_v2_published_program_digest(origin, request.published_path, request.reviewed_size,
-                                            request.reviewed_sha256, current_after_poll))
-        return Result<void>::failure(sc_error("program_unverified", "Published file does not match the active review"));
+    if (media_file) {
+        if (!matches_reviewed_controller_media(*media_file, request.reviewed_size, request.reviewed_sha256))
+            return Result<void>::failure(sc_error("program_unverified", "Controller media does not match the active review"));
+    } else {
+        if (!verify_command_installation(keys[0], request.installation_id, request.freshness_ms, current, sink) ||
+            !verify_v2_installation_file(origin, request.installation_id, current_after_poll))
+            return Result<void>::failure(sc_error("controller_unverified", "Controller installation identity changed before selection"));
+        if (!verify_v2_published_program_digest(origin, request.published_path, request.reviewed_size,
+                                               request.reviewed_sha256, current_after_poll))
+            return Result<void>::failure(sc_error("program_unverified", "Published file does not match the active review"));
+    }
     if (!probe_transfer_idle(keys[1], keys[2], request.freshness_ms, current, sink))
         return Result<void>::failure(sc_error("busy", "Controller is not confirmed idle for selection"));
     return Result<void>::success();
+}
+
+bool MachineSession::selection_connection_current(std::optional<int> media_file) const {
+    if (!service_) return false;
+    if (media_file)
+        return active_transport_ == TransportConfig::Kind::serial &&
+               serial_.matches_read_only_usb_file(*media_file);
+    return !transfer_origin_.empty() && network_.is_open();
+}
+
+bool MachineSession::matches_reviewed_controller_media(int file, std::size_t size,
+                                                       std::string_view sha256) const {
+    if (sha256.size() != 64 || !serial_.matches_read_only_usb_file(file)) return false;
+    const auto bytes = read_reviewed_program_file(file, size);
+    return bytes && detail::sha256(*bytes) == sha256 && serial_.matches_read_only_usb_file(file);
 }
 
 MachineRequestCompleted MachineSession::select_verified_program(
@@ -223,12 +290,18 @@ MachineRequestCompleted MachineSession::select_verified_program(
         return {open_key, Result<JsonValue>::failure(sc_error("invalid_request", "Invalid selection request key")),
                 DeliveryState::not_sent, {}};
     const auto generation = channel_generation_;
-    const auto preflight = verify_program_for_selection(request, sink);
+    const SelectionFile file{request.controller_media_mount ?
+        open_controller_media_file(*request.controller_media_mount, request.published_path) : -1};
+    if (request.controller_media_mount && file.descriptor < 0)
+        return {open_key, Result<JsonValue>::failure(sc_error("program_unverified", "Controller media file could not be opened")),
+                DeliveryState::not_sent, {}};
+    const auto media_file = request.controller_media_mount ? std::optional<int>(file.descriptor) : std::nullopt;
+    const auto preflight = verify_program_for_selection(request, media_file, sink);
     if (!preflight.ok)
         return {open_key, Result<JsonValue>::failure(preflight.error), DeliveryState::not_sent, {}};
 
     const auto current = [&] {
-        return service_ && network_.is_open() && channel_generation_ == generation && request.still_authorized();
+        return channel_generation_ == generation && selection_connection_current(media_file) && request.still_authorized();
     };
     origin.session_id = open_key.session_id;
     auto grant = access_.issue_selection(open_key, origin, request.published_path, now_ms(), current);

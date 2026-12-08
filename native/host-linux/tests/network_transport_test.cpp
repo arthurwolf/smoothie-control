@@ -117,9 +117,9 @@ static void ws_bad_accept_and_tls_and_oversize_are_refused() {
 static void v2_staging_requires_exact_readback() {
     CHECK(!stage_v2_program("http://127.0.0.1", {}, [] { return true; }).verified);
     CHECK(!stage_v2_program("http://127.0.0.1", {1}, [] { return false; }).verified);
-    enum class Scenario { exact, corrupt, lost_ack, canceled, readback_reset };
+    enum class Scenario { exact, corrupt, storage_full, truncated_before_publication, lost_ack, canceled, readback_reset };
     for (const auto scenario : {Scenario::exact, Scenario::corrupt, Scenario::lost_ack, Scenario::canceled,
-                                Scenario::readback_reset}) {
+                                Scenario::readback_reset, Scenario::storage_full, Scenario::truncated_before_publication}) {
         Server server;
         Bytes program(1027, 0xa5);
         std::string staged_path;
@@ -174,13 +174,39 @@ static void v2_staging_requires_exact_readback() {
             CHECK(read_request(readback).find("GET " + staged_path.substr(7) + " HTTP/1.1") == 0);
             std::string body(program.begin(), program.end());
             if (scenario == Scenario::corrupt) body.back() = 'x';
-            put(readback, "HTTP/1.1 200 OK\r\nContent-Length: 1027\r\n\r\n" + body);
+            // A controller that fills storage can acknowledge the upload yet
+            // retain only the bytes written before it ran out of space.
+            if (scenario == Scenario::storage_full) body.resize(1024);
+            put(readback, "HTTP/1.1 200 OK\r\nContent-Length: " + std::to_string(body.size()) +
+                          "\r\n\r\n" + body);
             close(readback);
+            if (scenario == Scenario::truncated_before_publication) {
+                CHECK(poll(&listener, 1, 1000) == 1);
+                const int recheck = accept(server.lfd, nullptr, nullptr);
+                CHECK(recheck >= 0);
+                CHECK(read_request(recheck).find("GET " + staged_path.substr(7) + " HTTP/1.1") == 0);
+                body.resize(1024);
+                put(recheck, "HTTP/1.1 200 OK\r\nContent-Length: 1024\r\n\r\n" + body);
+                close(recheck);
+                CHECK(poll(&listener, 1, 1000) == 0);
+            }
         });
-        const auto result = stage_v2_program("http://127.0.0.1:" + std::to_string(server.port), program, [&] { return authorized.load(); });
+        const std::string origin = "http://127.0.0.1:" + std::to_string(server.port);
+        const auto current = [&] { return authorized.load(); };
+        const auto result = stage_v2_program(origin, program, current);
+        if (scenario == Scenario::truncated_before_publication) {
+            CHECK(result.verified);
+            const auto published = publish_v2_program(origin, result, program, current);
+            CHECK(!published.verified && published.remote_path == result.remote_path);
+            CHECK(published.error == "Publication requires the exact staged bytes and an absent destination");
+        }
         server.th.join();
-        const bool expect_verified = scenario == Scenario::exact || scenario == Scenario::readback_reset;
+        const bool expect_verified = scenario == Scenario::exact || scenario == Scenario::readback_reset ||
+                                     scenario == Scenario::truncated_before_publication;
         CHECK(result.verified == expect_verified && result.remote_path == staged_path);
+        if (scenario == Scenario::storage_full) {
+            CHECK(result.error == "Controller staging readback failed or was canceled");
+        }
     }
 }
 

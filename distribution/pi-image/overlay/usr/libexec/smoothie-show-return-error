@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+# The desktop service can be active before labwc opens its Wayland socket.
+for attempt in $(seq 1 15); do
+    for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
+        if [ -S "$socket" ]; then
+            WAYLAND_DISPLAY=${socket##*/}
+            export WAYLAND_DISPLAY
+            exec /usr/bin/zenity --error --title="Could not return to Smoothie Control" \
+                --text="The desktop has been restored. Choose Return to Smoothie Control to try again."
+        fi
+    done
+    sleep 1
+done
+printf 'No Wayland socket in the restored desktop.\n' >&2
+exit 1

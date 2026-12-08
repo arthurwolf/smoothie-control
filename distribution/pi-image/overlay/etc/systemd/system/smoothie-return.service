@@ -1,0 +1,10 @@
+[Unit]
+Description=Return from the desktop to Smoothie Control
+OnFailure=smoothie-return-error.service
+
+[Service]
+Type=oneshot
+User=smoothie
+Group=smoothie
+# The return must survive systemd stopping the desktop and its launcher.
+ExecStart=/usr/libexec/smoothie-switch-display smoothie-control

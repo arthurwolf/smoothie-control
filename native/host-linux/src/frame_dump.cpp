@@ -153,16 +153,28 @@ static Result<std::optional<linux_host::SavedMachineProfile>> configured_machine
     return sd.machine_profile();
 }
 static int run_interface(const std::string& dir, const std::string& entry, const std::string& out, unsigned w, unsigned h, const std::string& theme_file,
-                         const std::vector<std::string>& script, const std::string& drm_device = "", const std::string& touch_device = "", linux_host::SdHost* sd = nullptr) {
+                         const std::vector<std::string>& script, const std::string& drm_device = "", const std::string& touch_device = "",
+                         linux_host::SdHost* sd = nullptr, Viewport::Shape shape = Viewport::Shape::rect) {
     linux_host::DrmDisplay drm; linux_host::EvdevInput touch;
     if (!drm_device.empty()) { if (!drm.open(drm_device)) { std::fprintf(stderr, "drm: %s\n", drm.error().c_str()); return 6; } w = drm.width(); h = drm.height(); }
+    const bool live_display = !drm_device.empty();
+    const bool touch_ready = live_display && !touch_device.empty() && touch.open(touch_device, int(w), int(h));
+    if (live_display && !touch_device.empty()) {
+        if (touch_ready) std::fprintf(stderr, "touch: %s open, display %ux%u\n", touch_device.c_str(), w, h);
+        else std::fprintf(stderr, "touch: %s (continuing without input)\n", touch.error().c_str());
+    }
+    linux_host::EvdevKeyboards keyboards(std::getenv("SC_KEYBOARD_LAYOUT") ? std::getenv("SC_KEYBOARD_LAYOUT") : "us");
+    if (live_display) keyboards.scan();
     BoardProfile p; p.id = "linux-headless"; p.complete = true; p.emulated = true; p.width = w; p.height = h;
     surface_width = w; surface.assign(size_t(w) * h, 0);
     if (!drm_device.empty()) flush_hook = [&](int x, int y, int fw, int fh) { drm.present(surface.data(), unsigned(x), unsigned(y), unsigned(fw), unsigned(fh)); };
     Board board{p}; Volume store{board}; AssetCache assets{store, 4u << 20}; Diagnostics diagnostics; Renderer renderer{board, assets, diagnostics};
     if (!board.initialize(true).ok() || !renderer.initialize(8).ok()) { std::fprintf(stderr, "renderer init failed\n"); return 3; }
     renderer.entry_controls(ControlScheme::none, true);
-    RuntimeConfig cfg; cfg.viewport.width = w; cfg.viewport.height = h; cfg.measurement_port = &renderer;
+    RuntimeConfig cfg; cfg.viewport.width = w; cfg.viewport.height = h; cfg.viewport.shape = shape; cfg.measurement_port = &renderer;
+    cfg.registry = &generated_component_registry();
+    cfg.capabilities["input_touch"] = touch_ready;
+    cfg.capabilities["input_keyboard"] = keyboards.count() != 0;
     const char* host_target = std::getenv("SC_HOST_TARGET");
     cfg.capabilities["target_pi"] = sd && host_target && std::string_view(host_target) == "pi";
     const auto screen_sources = cfg.capabilities["target_pi"] ? linux_host::ScreenSourceManifest::load(
@@ -170,6 +182,8 @@ static int run_interface(const std::string& dir, const std::string& entry, const
     cfg.capabilities["verify_screen_sources"] = cfg.capabilities["target_pi"];
     Bytes theme_bytes; if (!theme_file.empty()) { if (!read_file(theme_file, theme_bytes)) { std::fprintf(stderr, "theme unreadable\n"); return 3; }
         auto decoded = decode_theme(theme_bytes, cfg.limits, theme_file); if (!decoded.ok) { std::fprintf(stderr, "theme: %s\n", decoded.error.message.c_str()); return 3; } cfg.theme = std::move(decoded.value); }
+    // Register the initial typography before layout can measure the first screen.
+    renderer.theme_tokens(cfg.theme);
     auto created = create_runtime(cfg); if (!created.ok) { std::fprintf(stderr, "runtime: %s\n", created.error.message.c_str()); return 3; }
     auto runtime = std::move(created.value);
     std::unique_ptr<linux_host::MachineWorker> machine;
@@ -228,6 +242,34 @@ static int run_interface(const std::string& dir, const std::string& entry, const
     std::optional<U32> program_review_owner;
     std::shared_ptr<std::atomic_bool> transfer_consent;
     std::optional<std::uint64_t> verified_transfer_generation;
+    std::uint64_t observed_controller_generation = 0;
+    const auto reviewed_media = [&](const JsonValue::Object& review)
+        -> std::optional<linux_host::MachineWorker::SelectionRequest::ControllerMedia> {
+        const auto imported = live_root.find("program_media_import");
+        if (imported == live_root.end()) return {};
+        const auto* source = get(imported->second, "mounted_source");
+        const auto* imported_digest = get(imported->second, "sha256");
+        const auto* imported_size = get(imported->second, "bytes");
+        const auto digest = review.find("program_sha256");
+        const auto size = review.find("program_bytes");
+        if (!source || !imported_digest || !imported_size || digest == review.end() || size == review.end())
+            return {};
+        const auto* copied_sha = std::get_if<std::string>(&imported_digest->data);
+        const auto* reviewed_sha = std::get_if<std::string>(&digest->second.data);
+        const auto* copied_bytes = std::get_if<double>(&imported_size->data);
+        const auto* reviewed_bytes = std::get_if<double>(&size->second.data);
+        if (!copied_sha || !reviewed_sha || *copied_sha != *reviewed_sha ||
+            !copied_bytes || !reviewed_bytes || *copied_bytes != *reviewed_bytes) return {};
+        const auto* mount = get(*source, "mount");
+        const auto* path = get(*source, "relative_path");
+        const auto* mount_name = mount ? std::get_if<std::string>(&mount->data) : nullptr;
+        const auto* relative = path ? std::get_if<std::string>(&path->data) : nullptr;
+        const auto filename = review.find("filename");
+        const auto* reviewed_name = filename == review.end() ? nullptr : std::get_if<std::string>(&filename->second.data);
+        if (!mount_name || !relative || !reviewed_name ||
+            relative->substr(relative->find_last_of('/') + 1) != *reviewed_name) return {};
+        return linux_host::MachineWorker::SelectionRequest::ControllerMedia{*mount_name, *relative};
+    };
     const std::string retired_transfer_message =
         "Controller connection changed. Check controller storage before retrying.";
     auto clear_program_transfer = [&] {
@@ -243,6 +285,11 @@ static int run_interface(const std::string& dir, const std::string& entry, const
         auto library = sd->program_library_root();
         auto& fields = std::get<JsonValue::Object>(library.data);
         live_root.insert_or_assign("program_library", std::move(fields.at("program_library")));
+    };
+    std::optional<RequestKey> pending_pause_feedback;
+    auto clear_pause_feedback = [&] {
+        pending_pause_feedback.reset();
+        live_root.erase("pause_request_result");
     };
     auto record_machine_result = [&](const CoreMachineCompleted& completed) {
         using Delivery = DeliveryState;
@@ -260,9 +307,15 @@ static int run_interface(const std::string& dir, const std::string& entry, const
             feedback.emplace("code", completed.result.error.code);
             feedback.emplace("message", completed.result.error.message);
         }
+        if (pending_pause_feedback && *pending_pause_feedback == completed.key) {
+            live_root.insert_or_assign("pause_request_result", feedback);
+            pending_pause_feedback.reset();
+        }
         live_root.insert_or_assign("machine_request_result", std::move(feedback));
     };
     using InputClock = std::chrono::steady_clock;
+    std::optional<RequestKey> active_dialog;
+    std::optional<DialogResult> dialog_result;
     auto drain = [&](std::vector<CoreEffect> effects, std::optional<U32> physical_screen = {},
                      std::optional<InputClock::time_point> activation_at = {}) {
         std::deque<CoreEffect> queue(effects.begin(), effects.end());
@@ -397,17 +450,22 @@ static int run_interface(const std::string& dir, const std::string& entry, const
                         std::trunc(*size) != *size) continue;
                     auto consent = std::make_shared<std::atomic_bool>(true);
                     if (selecting) {
-                        if (!verified_transfer_generation) continue;
+                        auto media = verified_transfer_generation ? std::nullopt : reviewed_media(*fields);
+                        if (!verified_transfer_generation && !media) continue;
                         Origin origin;
                         origin.service = Origin::Service::core;
                         origin.screen_instance_id = physical_screen;
                         origin.node_id = control_id;
                         const bool queued = machine->submit_selection({
-                            screen_runtime, std::move(origin), *activation_at, [consent] { return consent->load(); }});
-                        if (queued) transfer_consent = std::move(consent);
+                            *digest, static_cast<std::size_t>(*size), screen_runtime,
+                            std::move(origin), *activation_at, [consent] { return consent->load(); }, media});
+                        if (queued) {
+                            transfer_consent = std::move(consent);
+                            if (media) verified_transfer_generation = observed_controller_generation;
+                        }
                         live_root.insert_or_assign("program_transfer", JsonValue::Object{
-                            {"type", queued ? "pending" : "verified"},
-                            {"message", queued ? "Checking and selecting the published program…" :
+                            {"type", queued ? "pending" : media ? "error" : "verified"},
+                            {"message", queued ? "Checking and selecting the reviewed program…" :
                                                  "Selection is unavailable. Check the controller connection."}});
                         auto result = runtime->dispatch(CoreEvent{++now, HostRootChanged{"live", live_root, {}}});
                         if (result.ok) for (auto& effect : result.value) queue.push_back(std::move(effect));
@@ -459,6 +517,8 @@ static int run_interface(const std::string& dir, const std::string& entry, const
                     }
                 }
             } else if (auto* request = std::get_if<MachineRequestEffect>(&e)) {
+                if (request->intent.kind == MachineIntent::Kind::job_pause)
+                    pending_pause_feedback = request->key;
                 bool denied = false;
                 if (machine && !linux_host::core_observation(request->intent.kind)) {
                     const auto active = runtime->get_snapshot();
@@ -483,8 +543,30 @@ static int run_interface(const std::string& dir, const std::string& entry, const
                 if (result.ok) for (auto& effect : result.value) queue.push_back(std::move(effect));
                 auto feedback = runtime->dispatch(CoreEvent{++now, HostRootChanged{"live", live_root, {}}});
                 if (feedback.ok) for (auto& effect : feedback.value) queue.push_back(std::move(effect));
+            } else if (auto* modal = std::get_if<PlatformDialog>(&e)) {
+                const auto key = modal->key;
+                const auto id = modal->dialog.id;
+                const auto status = renderer.show_dialog(std::move(modal->dialog),
+                    [&, key](std::string dialog_id, JsonValue value) {
+                        if (active_dialog && *active_dialog == key) {
+                            active_dialog.reset();
+                            dialog_result = DialogResult{key, std::move(dialog_id), std::move(value)};
+                        }
+                    });
+                if (status.ok()) {
+                    active_dialog = key;
+                    last = current_frame;
+                } else {
+                    auto result = runtime->dispatch(CoreEvent{++now, DialogFailed{key, id,
+                        sc_error(status.code, status.message)}});
+                    if (result.ok) for (auto& effect : result.value) queue.push_back(std::move(effect));
+                }
             } else if (auto* cancel = std::get_if<smoothie_control::Cancel>(&e)) {
-                if (machine) machine->cancel(cancel->key, screen_runtime);
+                if (active_dialog && *active_dialog == cancel->key) {
+                    active_dialog.reset();
+                    renderer.cancel_dialog();
+                    last = current_frame;
+                } else if (machine) machine->cancel(cancel->key, screen_runtime);
             } else if (!std::holds_alternative<smoothie_control::Diagnostic>(e)) {
                 static std::set<std::size_t> reported; if (reported.insert(e.index()).second) std::fprintf(stderr, "effect kind %zu is not handled by the Linux host\n", e.index());
             }
@@ -498,14 +580,23 @@ static int run_interface(const std::string& dir, const std::string& entry, const
             if (result.ok) drain(std::move(result.value));
         }
         if (auto media = media_scan.take_result()) {
+            JsonValue::Object listed_keys;
             const auto entries = media->find("entries");
             if (entries != media->end()) {
                 if (auto* items = std::get_if<JsonValue::Array>(&entries->second.data)) {
                     for (auto& item : *items) {
-                        if (auto* row = std::get_if<JsonValue::Object>(&item.data)) row->erase("bytes");
+                        if (auto* row = std::get_if<JsonValue::Object>(&item.data)) {
+                            row->erase("bytes");
+                            const auto key = row->find("key");
+                            if (key != row->end()) {
+                                if (const auto* selection = std::get_if<std::string>(&key->second.data))
+                                    listed_keys.emplace(*selection, true);
+                            }
+                        }
                     }
                 }
             }
+            media->insert_or_assign("listed_keys", std::move(listed_keys));
             live_root.insert_or_assign("program_media", std::move(*media));
             auto result = runtime->dispatch(CoreEvent{++now, HostRootChanged{"live", live_root, {}}});
             if (result.ok) drain(std::move(result.value));
@@ -517,6 +608,7 @@ static int run_interface(const std::string& dir, const std::string& entry, const
             clear_program_transfer();
             live_root.erase("program_review");
         } else if (completed) {
+            completed->insert_or_assign("has_mounted_source", reviewed_media(*completed).has_value());
             live_root.insert_or_assign("program_review", std::move(*completed));
         } else {
             return;
@@ -545,6 +637,7 @@ static int run_interface(const std::string& dir, const std::string& entry, const
         }
         if (!machine && !applying_profile) return;
         auto updates = machine ? machine->take_updates() : linux_host::MachineWorker::Updates{};
+        observed_controller_generation = updates.connection_generation;
         const bool transfer_retired = verified_transfer_generation &&
             (updates.connection_generation != *verified_transfer_generation || applying_profile || updates.stopped);
         if (transfer_retired) {
@@ -631,6 +724,7 @@ static int run_interface(const std::string& dir, const std::string& entry, const
         }
         if (applying_profile && (!machine || updates.stopped)) {
             machine.reset();
+            clear_pause_feedback();
             activate_profile(std::move(*pending_profile));
             pending_profile.reset();
             applying_profile = false;
@@ -691,7 +785,16 @@ static int run_interface(const std::string& dir, const std::string& entry, const
         return result.ok;
     };
     auto route_input = [&](const InputEvent& input, bool live_evdev = false) {
-        if (renderer.dialog_input(input)) return true;
+        if (renderer.dialog_input(input)) {
+            last = current_frame;
+            if (dialog_result) {
+                auto result = runtime->dispatch(CoreEvent{++now, std::move(*dialog_result)});
+                dialog_result.reset();
+                if (result.ok) drain(std::move(result.value));
+                else std::fprintf(stderr, "dialog result: %s\n", result.error.message.c_str());
+            }
+            return true;
+        }
         const auto instance = runtime->get_snapshot().screen_instance_id;
         if (!renderer.input_owner(instance, std::nullopt)) return true;
         if (renderer.content_input(input, [&, instance](InputEvent editor_input) {
@@ -735,7 +838,10 @@ static int run_interface(const std::string& dir, const std::string& entry, const
         }
     };
     auto handle_key = [&](const linux_host::HostKey& key, bool live_evdev = false) {
-        auto mapped = linux_host::map_key(key, focus_info(), now, double(h));
+        const auto focus = renderer.dialog_entry_active()
+            ? linux_host::FocusInfo{linux_host::FocusInfo::Kind::modal_entry, {}}
+            : focus_info();
+        auto mapped = linux_host::map_key(key, focus, now, double(h));
         for (auto& input : mapped.inputs) {
             if (input.kind == InputEvent::Kind::back) { press_back(input); continue; }
             route_input(input, live_evdev);
@@ -748,9 +854,16 @@ static int run_interface(const std::string& dir, const std::string& entry, const
         for (auto i = current_frame.nodes.rbegin(); i != current_frame.nodes.rend(); ++i)
             if (i->clip.width > 0 && i->clip.height > 0 && x >= i->clip.x && x < i->clip.x + i->clip.width && y >= i->clip.y && y < i->clip.y + i->clip.height &&
                 x >= i->bounds.x && x < i->bounds.x + i->bounds.width && y >= i->bounds.y && y < i->bounds.y + i->bounds.height) { under = &*i; break; }
-        if (!under) return;
+        if (!under && !active_dialog) return;
         constexpr double step = 48;   // pixels per wheel detent
-        InputEvent in; in.kind = InputEvent::Kind::scroll; in.source = InputEvent::Source::pointer; in.node_id = under->id; in.dx = double(wheel_x) * step; in.dy = -double(wheel_y) * step;
+        InputEvent in;
+        in.kind = InputEvent::Kind::scroll;
+        in.source = InputEvent::Source::pointer;
+        in.x = x;
+        in.y = y;
+        if (under) in.node_id = under->id;
+        in.dx = double(wheel_x) * step;
+        in.dy = -double(wheel_y) * step;
         route_input(in);
     };
     // Starts an interface on a fresh runtime: theme first, then the entry screen, then the authoritative settings root (what the panel does on every interface start).
@@ -758,9 +871,13 @@ static int run_interface(const std::string& dir, const std::string& entry, const
         auto loaded = sd->load(id); if (!loaded.ok) { std::fprintf(stderr, "interface %s: %s\n", id.c_str(), loaded.error.message.c_str()); return false; }
         cfg.theme = loaded.value.theme; cfg.controls = scheme;
         auto fresh = create_runtime(cfg); if (!fresh.ok) { std::fprintf(stderr, "runtime: %s\n", fresh.error.message.c_str()); return false; }
+        active_dialog.reset();
+        dialog_result.reset();
+        renderer.cancel_dialog();
         renderer.cancel_editor();
         if (machine) machine->retire_runtime(screen_runtime);
         ++screen_runtime;
+        clear_pause_feedback();
         runtime = std::move(fresh.value); last.reset(); renderer.theme_tokens(loaded.value.theme);
         { CoreEvent ev; ev.now_ms = ++now; ev.data = ThemeChanged{loaded.value.theme}; auto res = runtime->dispatch(ev); if (res.ok) drain(std::move(res.value)); }
         { CoreEvent ev; ev.now_ms = ++now; ev.data = CoreStart{id, loaded.value.entry_screen}; auto res = runtime->dispatch(ev); if (!res.ok) { std::fprintf(stderr, "start: %s\n", res.error.message.c_str()); return false; } drain(std::move(res.value)); }
@@ -848,10 +965,8 @@ static int run_interface(const std::string& dir, const std::string& entry, const
         snapshot(step.c_str());
     }
     if (!drm_device.empty()) { // live: scanout every painted strip, feed touch, tick the engine until SIGTERM/SIGINT
-        if (!touch_device.empty()) { if (!touch.open(touch_device, int(w), int(h))) std::fprintf(stderr, "touch: %s (continuing without input)\n", touch.error().c_str()); else std::fprintf(stderr, "touch: %s open, display %ux%u\n", touch_device.c_str(), w, h); }
         std::signal(SIGTERM, on_signal); std::signal(SIGINT, on_signal);
         std::vector<linux_host::PointerEvent> events; std::vector<linux_host::HostKey> keys;
-        linux_host::EvdevKeyboards keyboards(std::getenv("SC_KEYBOARD_LAYOUT") ? std::getenv("SC_KEYBOARD_LAYOUT") : "us");
         std::uint64_t next_scan = 0; int pointer_x = int(w / 2), pointer_y = int(h / 2);
         const auto clock_start = std::chrono::steady_clock::now();
         const auto clock_offset = now;
@@ -904,18 +1019,55 @@ static int run_interface(const std::string& dir, const std::string& entry, const
     }
     renderer.shutdown(); return frame_no || !drm_device.empty() ? 0 : 5;
 }
+static std::optional<Viewport::Shape> replay_shape(std::string_view value) {
+    if (value == "round") return Viewport::Shape::round;
+    if (value == "rect") return Viewport::Shape::rect;
+    std::fprintf(stderr, "Replay shape must be rect or round\n");
+    return std::nullopt;
+}
+
 int main(int argc, char** argv) {
-    if (argc > 6 && std::string(argv[1]) == "--run") { // --run DIR ENTRY OUTDIR W H [--theme FILE] [--tap X,Y]...
+    if (argc > 6 && std::string(argv[1]) == "--run") { // --run DIR ENTRY OUTDIR W H [--shape rect|round] [--theme FILE] [--tap X,Y]...
         std::vector<std::string> taps; std::string theme, drm, touch;
-        for (int a = 7; a + 1 < argc; a += 2) { std::string k = argv[a]; if (k == "--theme") theme = argv[a + 1]; else if (k == "--drm") drm = argv[a + 1]; else if (k == "--touch") touch = argv[a + 1]; else if (k == "--tap") taps.push_back(std::string("tap:") + argv[a + 1]); else if (k == "--key") taps.push_back(std::string("key:") + argv[a + 1]); else if (k == "--text") taps.push_back(std::string("text:") + argv[a + 1]); else if (k == "--wheel") taps.push_back(std::string("wheel:") + argv[a + 1]); else if (k == "--menu") taps.push_back("menu:0"); else if (k == "--wait") taps.push_back(std::string("wait:") + argv[a + 1]); }
-        return run_interface(argv[2], argv[3], argv[4], unsigned(std::atoi(argv[5])), unsigned(std::atoi(argv[6])), theme, taps, drm, touch);
+        auto shape = Viewport::Shape::rect;
+        if ((argc - 7) % 2 != 0) {
+            std::fprintf(stderr, "Replay options require a value\n");
+            return 2;
+        }
+        for (int a = 7; a + 1 < argc; a += 2) {
+            const std::string_view option = argv[a], value = argv[a + 1];
+            if (option == "--shape") {
+                const auto parsed = replay_shape(value);
+                if (!parsed) return 2;
+                shape = *parsed;
+            } else if (option == "--theme") theme = value;
+            else if (option == "--drm") drm = value;
+            else if (option == "--touch") touch = value;
+            else if (option == "--menu") taps.push_back("menu:0");
+            else if (option == "--tap" || option == "--key" || option == "--text" || option == "--wheel" || option == "--wait")
+                taps.push_back(std::string(option.substr(2)) + ":" + std::string(value));
+        }
+        return run_interface(argv[2], argv[3], argv[4], unsigned(std::atoi(argv[5])), unsigned(std::atoi(argv[6])), theme, taps, drm, touch, nullptr, shape);
     }
-    if (argc > 7 && std::string(argv[1]) == "--sd") { // --sd SDROOT STATEDIR OUTDIR W H --theme BASE_THEME [--tap X,Y]... [--drm DEV] [--touch DEV]: the installed SD layout, interface chooser and settings included
+    if (argc > 7 && std::string(argv[1]) == "--sd") { // Installed SD layout with optional --shape rect|round.
         std::vector<std::string> taps; std::string theme, drm, touch;
-        for (int a = 7; a + 1 < argc; a += 2) { std::string k = argv[a]; if (k == "--theme") theme = argv[a + 1]; else if (k == "--drm") drm = argv[a + 1]; else if (k == "--touch") touch = argv[a + 1]; else if (k == "--tap") taps.push_back(std::string("tap:") + argv[a + 1]); else if (k == "--key") taps.push_back(std::string("key:") + argv[a + 1]); else if (k == "--text") taps.push_back(std::string("text:") + argv[a + 1]); else if (k == "--wheel") taps.push_back(std::string("wheel:") + argv[a + 1]); else if (k == "--menu") taps.push_back("menu:0"); else if (k == "--wait") taps.push_back(std::string("wait:") + argv[a + 1]); }
+        auto shape = Viewport::Shape::rect;
+        for (int a = 7; a + 1 < argc; a += 2) {
+            const std::string_view option = argv[a], value = argv[a + 1];
+            if (option == "--shape") {
+                const auto parsed = replay_shape(value);
+                if (!parsed) return 2;
+                shape = *parsed;
+            } else if (option == "--theme") theme = value;
+            else if (option == "--drm") drm = value;
+            else if (option == "--touch") touch = value;
+            else if (option == "--menu") taps.push_back("menu:0");
+            else if (option == "--tap" || option == "--key" || option == "--text" || option == "--wheel" || option == "--wait")
+                taps.push_back(std::string(option.substr(2)) + ":" + std::string(value));
+        }
         linux_host::SdHost sd; std::string error;
         if (!sd.open(argv[2], argv[3], theme, error)) { std::fprintf(stderr, "sd: %s\n", error.c_str()); return 3; }
-        return run_interface("", "", argv[4], unsigned(std::atoi(argv[5])), unsigned(std::atoi(argv[6])), theme, taps, drm, touch, &sd);
+        return run_interface("", "", argv[4], unsigned(std::atoi(argv[5])), unsigned(std::atoi(argv[6])), theme, taps, drm, touch, &sd, shape);
     }
     if (argc > 3 && std::string(argv[1]) == "--fixtures") { // --fixtures OUTDIR fixture.json...
         int failures = 0;

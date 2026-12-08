@@ -45,7 +45,7 @@ inline bool approved_pause_intent(const MachineIntent& intent) {
     return intent.kind == MachineIntent::Kind::job_pause &&
            intent.query_kind.empty() && intent.axis.empty() && intent.output_id.empty() &&
            intent.unit.empty() && intent.path.empty() && intent.text.empty() && intent.target.empty() &&
-           intent.axes.empty() && intent.zero_axes.empty() && !intent.zero_axes_present &&
+           intent.axes.empty() && intent.zero_axes.empty() && !intent.zero_axes_present && !intent.absolute_target &&
            intent.delta == 0 && intent.feed_rate == 0 && intent.value == 0 &&
            intent.percent == 0 && intent.tool == 0 && intent.index == 1;
 }
@@ -68,15 +68,12 @@ inline bool approved_operator_control(std::string_view source, const MachineRequ
     if (family != "cnc" && family != "printer" && family != "laser") return false;
 
     const auto& id = *request.origin.node_id;
-    if (screen == "job.yaml") {
-        if (id != "n28" && id != "n29") return false;
-    } else {
-        if ((family == "cnc" && screen != "run-cnc.yaml") ||
-            (family == "printer" && screen != "run-printer.yaml") ||
-            (family == "laser" && screen != "run-laser.yaml") ||
-            (id != "n17" && id != "n18"))
-            return false;
-    }
+    if (id != "operator_pause" && id != "operator_pause_observed") return false;
+    if (screen != "job.yaml" &&
+        !(family == "cnc" && screen == "run-cnc.yaml") &&
+        !(family == "printer" && screen == "run-printer.yaml") &&
+        !(family == "laser" && screen == "run-laser.yaml"))
+        return false;
 
     return std::any_of(frame.nodes.begin(), frame.nodes.end(), [&](const RenderNode& node) {
         return node.id == id && node.kind == PrimitiveKind::button && node.interaction.enabled &&

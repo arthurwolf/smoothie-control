@@ -203,6 +203,7 @@ def main():
         return 0
     if sum(item is not None for item in sources) != 1:
         parser.error("provide exactly one program source")
+    mounted_source = None
     try:
         if args.source is not None:
             path, size, digest = import_program(args.source, PROGRAMS, args.expect_sha256)
@@ -212,12 +213,17 @@ def main():
                 raise ValueError("Invalid mounted program selection. Refresh Mounted media.")
             path, size, digest = import_mounted(selection, MEDIA_ROOT, PROGRAMS, args.expect_sha256,
                                                 expected_selection=fingerprint)
+            mount, relative = selection.split("/", 1)
+            mounted_source = {"mount": mount, "relative_path": relative}
         else:
             path, size, digest = import_mounted(args.import_mounted, MEDIA_ROOT, PROGRAMS, args.expect_sha256)
     except (OSError, ValueError) as error:
         print(json.dumps({"type": "error", "message": str(error)}))
         return 1
-    print(json.dumps({"type": "result", "path": str(path), "bytes": size, "sha256": digest}))
+    result = {"type": "result", "path": str(path), "bytes": size, "sha256": digest}
+    if mounted_source is not None:
+        result["mounted_source"] = mounted_source
+    print(json.dumps(result))
     return 0
 
 

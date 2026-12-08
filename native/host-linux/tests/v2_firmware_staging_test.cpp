@@ -284,7 +284,8 @@ bool transfer_through_machine_worker(const std::string& origin, const std::files
     operator_origin.screen_instance_id = 1;
     operator_origin.node_id = "local_programs_select";
     const auto select = [&](U32 runtime) {
-        return worker.submit_selection({runtime, operator_origin, Clock::now(), [] { return true; }});
+        return worker.submit_selection({digest, program.size(), runtime, operator_origin,
+                                        Clock::now(), [] { return true; }});
     };
     const auto await_selection = [&]() -> std::optional<MachineRequestCompleted> {
         const auto expires = Clock::now() + std::chrono::seconds(12);
@@ -326,6 +327,14 @@ bool transfer_through_machine_worker(const std::string& origin, const std::files
         return false;
     }
     if (!verify_file(origin, result->remote_path, &program)) return false;
+    const auto binding_current = [] { return true; };
+    if (worker.submit_selection({std::string(64, '0'), program.size(), 7, operator_origin,
+                                 Clock::now(), binding_current}) ||
+        worker.submit_selection({digest, program.size() + 1, 7, operator_origin,
+                                 Clock::now(), binding_current})) {
+        std::fprintf(stderr, "Selection accepted a review that did not match the verified publication\n");
+        return false;
+    }
     if (select(6) || !select(7) || select(7)) return false;
     const auto selected = await_selection();
     if (!selected || !selected->result.ok || selected->delivery_state != DeliveryState::acknowledged) {

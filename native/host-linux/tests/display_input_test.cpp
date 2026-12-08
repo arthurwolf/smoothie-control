@@ -84,6 +84,12 @@ static void keyboard_translation_and_mapping() {
     m = map_key(k, number, 5, 480); CHECK(m.inputs.empty()); k.name = k.text = "7"; m = map_key(k, number, 5, 480); CHECK(m.inputs.size() == 1);
     m = map_key(k, none, 5, 480); CHECK(m.inputs.empty());
     k.name = " "; k.text = " "; m = map_key(k, none, 5, 480); CHECK(m.inputs[0].kind == InputEvent::Kind::activate);
+    const FocusInfo modal{FocusInfo::Kind::modal_entry, {}};
+    k.name = k.text = "e"; m = map_key(k, modal, 5, 480);
+    CHECK(m.inputs.size() == 1 && m.inputs[0].kind == InputEvent::Kind::text && m.inputs[0].text == "e");
+    k.name = "Enter"; k.text.clear(); m = map_key(k, modal, 5, 480);
+    CHECK(m.inputs.size() == 1 && m.inputs[0].kind == InputEvent::Kind::key && m.inputs[0].key == "Enter");
+    k.repeat = true; CHECK(map_key(k, modal, 5, 480).inputs.empty());
     k.name = "Enter"; k.repeat = true; m = map_key(k, none, 5, 480); CHECK(m.inputs.empty());
 }
 static void wheel_and_secondary() {

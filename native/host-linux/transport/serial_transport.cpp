@@ -5,13 +5,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
-#include <filesystem>
-#include <fstream>
 #include <poll.h>
 #include <sys/file.h>
 #include <sys/ioctl.h>
-#include <sys/stat.h>
-#include <sys/sysmacros.h>
 #include <termios.h>
 #include <unistd.h>
 namespace smoothie_control::linux_host {
@@ -23,27 +19,6 @@ ScError errno_error(const char* code, const char* what) {
     auto e = sc_error(code, std::string(what) + ": " + std::strerror(errno));
     e.retryable = true;
     return e;
-}
-std::optional<std::string> opened_usb_serial(int fd) {
-    struct stat info {};
-    if (fstat(fd, &info) != 0 || !S_ISCHR(info.st_mode)) return {};
-    const auto key = std::to_string(major(info.st_rdev)) + ":" + std::to_string(minor(info.st_rdev));
-    std::error_code error;
-    auto device = std::filesystem::canonical(std::filesystem::path("/sys/dev/char") / key, error);
-    while (!error && device != "/sys" && device != device.root_path()) {
-        // The nearest USB device ancestor owns the serial number. Do not
-        // continue to a hub if that device has no serial attribute.
-        if (std::filesystem::is_regular_file(device / "idVendor", error) &&
-            std::filesystem::is_regular_file(device / "idProduct", error)) {
-            std::ifstream serial(device / "serial");
-            char line[257]{};
-            if (!serial.getline(line, sizeof line) || !*line) return {};
-            return std::string(line);
-        }
-        error.clear();
-        device = device.parent_path();
-    }
-    return {};
 }
 }
 unsigned baud_to_speed(unsigned baud) {
@@ -81,7 +56,8 @@ void SerialTransport::open(const OpenTransport& request) {
     const int fd = ::open(resolved, O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
     if (fd < 0) { // EBUSY: another process holds the tty exclusively (TIOCEXCL)
         emit(TransportError{request.key, errno_error(errno == EBUSY ? "transport_busy" : "transport_unavailable", errno == EBUSY ? "Serial port is in use" : "Open serial port"), DeliveryState::not_sent}); return; }
-    if (expected_usb_serial_ && opened_usb_serial(fd) != expected_usb_serial_) {
+    auto identity = expected_usb_serial_ ? opened_usb_device_identity(fd) : std::nullopt;
+    if (expected_usb_serial_ && (!identity || identity->serial != *expected_usb_serial_)) {
         ::close(fd);
         emit(TransportError{request.key, sc_error("controller_identity_mismatch", "Serial endpoint does not match the saved USB serial"), DeliveryState::not_sent});
         return;
@@ -105,6 +81,7 @@ void SerialTransport::open(const OpenTransport& request) {
     if (tcsetattr(fd, TCSANOW, &tio) != 0) { fail_configuration("Configure serial port"); return; }
     tcflush(fd, TCIOFLUSH);
     fd_ = fd; key_ = request.key; device_ = resolved;
+    verified_usb_device_ = std::move(identity);
     emit(TransportOpened{request.key});
 }
 void SerialTransport::write(const WriteBytes& request) {
@@ -146,8 +123,18 @@ void SerialTransport::poll() {
     pollfd p{fd_, 0, 0};
     if (::poll(&p, 1, 0) > 0 && (p.revents & (POLLHUP | POLLERR | POLLNVAL))) { errno = EIO; drop("transport_closed", "Serial hang-up", true); }
 }
+bool SerialTransport::matches_read_only_usb_file(int file_fd) const {
+    if (fd_ < 0 || !verified_usb_device_) return false;
+    const auto file = read_only_usb_file_identity(file_fd);
+    if (!file || !(*file == *verified_usb_device_)) return false;
+    const auto current = opened_usb_device_identity(fd_);
+    if (!current || !(*current == *verified_usb_device_)) return false;
+    pollfd port{fd_, 0, 0};
+    return ::poll(&port, 1, 0) == 0;
+}
 void SerialTransport::close_now() {
     if (fd_ >= 0) { ioctl(fd_, TIOCNXCL); flock(fd_, LOCK_UN); ::close(fd_); fd_ = -1; } // release exclusivity explicitly: a tty keeps TIOCEXCL after close while its other end lives
     device_.clear();
+    verified_usb_device_.reset();
 }
 }

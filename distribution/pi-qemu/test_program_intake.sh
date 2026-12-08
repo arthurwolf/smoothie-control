@@ -124,6 +124,27 @@ importer_module = runpy.run_path(importer)
 assert importer_module["MEDIA_ROOT"] == volume.parent
 assert pathlib.Path("/media/smoothie").resolve(strict=True) == volume.parent
 import_mounted = importer_module["import_mounted"]
+
+print("pi-packaged-program-intake phase: full disposable filesystem", flush=True)
+with tempfile.TemporaryDirectory(dir=volume, prefix="intake-full-") as directory:
+    library = pathlib.Path(directory)
+    existing = library / "existing.nc"
+    existing.write_bytes(b"G20\n")
+    filler = library / "capacity-fixture"
+    capacity = os.statvfs(library)
+    assert 0 < capacity.f_bavail * capacity.f_frsize <= 2 * 1024 * 1024
+    with filler.open("wb") as stream:
+        os.posix_fallocate(stream.fileno(), 0, capacity.f_bavail * capacity.f_frsize)
+    assert os.statvfs(library).f_bavail == 0
+    try:
+        importer_module["import_program"](pathlib.Path(sys.argv[1]), library)
+    except ValueError as error:
+        assert str(error) == "Insufficient space in the program library", error
+    else:
+        raise AssertionError("The importer accepted a program on a full filesystem")
+    assert sorted(entry.name for entry in library.iterdir()) == [filler.name, existing.name]
+    assert existing.read_bytes() == b"G20\n"
+
 boot_args = pathlib.Path("/proc/cmdline").read_text().split()
 if "smoothie_control.intake_usb_fixture=exfat" in boot_args:
     def find_exfat_mount():
@@ -170,7 +191,12 @@ elif "smoothie_control.intake_usb_fixture=1" in boot_args:
     copied = subprocess.check_output(
         [importer, "--import-mounted-selection", matches[0], "--expect-sha256", hashlib.sha256(expected_data).hexdigest()],
         text=True)
-    usb_program = pathlib.Path(json.loads(copied)["path"])
+    copied_result = json.loads(copied)
+    usb_program = pathlib.Path(copied_result["path"])
+    selected_mount, selected_path = matches[0].split(":", 1)[1].split("/", 1)
+    assert copied_result["mounted_source"] == {
+        "mount": selected_mount, "relative_path": selected_path,
+    }, copied_result
     assert usb_program.read_bytes() == expected_data
     usb_program.unlink()
 

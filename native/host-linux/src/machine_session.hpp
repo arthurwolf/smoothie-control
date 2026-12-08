@@ -50,14 +50,19 @@ public:
         std::array<RequestKey, 3> query_keys;
         std::uint64_t freshness_ms;
         const std::function<bool()>& still_authorized;
+        // The mount name is relative to /run/smoothie-media.
+        std::optional<std::string> controller_media_mount = {};
     };
     // The caller must hold the worker reservation through the subsequent selection.
-    Result<void> verify_program_for_selection(const ProgramSelectionPreflight& request, const EffectSink& sink);
     MachineRequestCompleted select_verified_program(const ProgramSelectionPreflight& request, RequestKey open_key,
                                                     Origin origin, const EffectSink& sink);
     void shutdown(const EffectSink& sink);
 
 private:
+    Result<void> verify_program_for_selection(const ProgramSelectionPreflight& request,
+                                              std::optional<int> media_file, const EffectSink& sink);
+    bool selection_connection_current(std::optional<int> media_file) const;
+    bool matches_reviewed_controller_media(int file, std::size_t size, std::string_view sha256) const;
     bool verify_command_installation(RequestKey key, const std::string& installation_id,
                                      std::uint64_t freshness_ms, const std::function<bool()>& current,
                                      const EffectSink& sink);

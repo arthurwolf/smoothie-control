@@ -4,7 +4,10 @@
 set -uo pipefail
 CC=${CC:-gcc}; CXX=${CXX:-g++}; SAN=${SAN--fsanitize=address,undefined}; CROSS=${CROSS:-}; export CC CXX   # CROSS=1: build only, do not run
 test -n "${NI_BUILD_REMOTE_JOB:-}" || { echo 'Remote ni-build job required' >&2; exit 64; }
-LVGL=$(find /data/smoothie-control-esp32-validation-deps-20261013/managed-components-cache -maxdepth 2 -type d -name 'lvgl__lvgl_9.2.2_*' -print -quit)
+LVGL=${SC_LVGL_SOURCE_DIR:-}
+if [ -z "$LVGL" ]; then
+  LVGL=$(find /data/smoothie-control-esp32-validation-deps-20261013/managed-components-cache -maxdepth 2 -type d -name 'lvgl__lvgl_9.2.2_*' -print -quit)
+fi
 test -d "$LVGL/src" || { echo "LVGL 9.2.2 sources not found" >&2; exit 65; }
 O=host-output; mkdir -p $O/lvgl
 workers=4

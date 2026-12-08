@@ -1,10 +1,21 @@
 #!/bin/sh
 # ExecCondition for the two exclusive full-screen services. Exit 0 = may start.
 # Allowed when the persistent boot default (/data/boot-default) names this unit, or when a switch command
-# left a one-shot flag in /run. A missing or unreadable setting falls back to smoothie-control.
+# left a valid runtime selection. A missing or invalid boot setting defaults to Smoothie Control.
 unit="$1"
-[ -e "/run/smoothie-force-$unit" ] && exit 0
-default=$(cat /data/boot-default 2>/dev/null)
-[ -n "$default" ] || default=smoothie-control
-[ "$default" = "$unit" ] && [ ! -e /run/smoothie-force-other ] && exit 0
-exit 1
+mode=
+if [ "${2:-}" != "--boot-default" ] && [ -f /run/smoothie-display-mode/request ]; then
+    mode=$(cat /run/smoothie-display-mode/request 2>/dev/null)
+fi
+case "$mode" in
+    smoothie-control|desktop) ;;
+    *) mode=$(cat /data/boot-default 2>/dev/null) ;;
+esac
+case "$mode" in
+    smoothie-control|desktop) ;;
+    *) mode=smoothie-control ;;
+esac
+if [ "$mode" = desktop ] && [ ! -x /usr/bin/labwc ]; then
+    mode=smoothie-control
+fi
+[ "$mode" = "$unit" ]

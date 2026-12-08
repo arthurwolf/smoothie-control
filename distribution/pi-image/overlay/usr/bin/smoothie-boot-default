@@ -1,3 +1,13 @@
 #!/bin/sh
 # Usage: smoothie-boot-default smoothie-control|desktop   (persistent, stored on the writable data partition)
-case "$1" in smoothie-control|desktop) echo "$1" | sudo -n /usr/bin/tee /data/boot-default >/dev/null ;; *) echo "usage: $0 smoothie-control|desktop" >&2; exit 2 ;; esac
+case "${1:-}" in
+    smoothie-control) ;;
+    desktop)
+        if [ ! -x /usr/bin/labwc ]; then
+            printf 'Desktop unavailable: this image does not contain labwc.\n' >&2
+            exit 69
+        fi
+        ;;
+    *) printf 'usage: %s smoothie-control|desktop\n' "$0" >&2; exit 2 ;;
+esac
+printf '%s\n' "$1" | sudo -n /usr/bin/tee /data/boot-default >/dev/null

@@ -1,0 +1,52 @@
+#!/bin/sh
+set -eu
+mode=${1:-}
+case "$mode" in
+    smoothie-control) previous_service=desktop ;;
+    desktop)
+        previous_service=smoothie-control
+        if [ ! -x /usr/bin/labwc ]; then
+            printf 'Desktop unavailable: this image does not contain labwc.\n' >&2
+            exit 69
+        fi
+        ;;
+    *) exit 64 ;;
+esac
+directory=/run/smoothie-display-mode
+exec 9>"$directory/lock"
+flock -x 9
+previous_request=
+if [ -f "$directory/request" ]; then
+    read -r previous_request <"$directory/request" || previous_request=
+fi
+restore_service=no
+if /usr/bin/systemctl is-active --quiet "$previous_service.service"; then
+    restore_service=yes
+fi
+pending=$(mktemp "$directory/request.XXXXXX")
+trap 'rm -f -- "$pending"' EXIT
+printf '%s\n' "$mode" >"$pending"
+mv -fT -- "$pending" "$directory/request"
+if sudo -n /usr/bin/systemctl start "$mode.service" &&
+   /usr/bin/systemctl is-active --quiet "$mode.service"; then
+    exit 0
+fi
+
+if [ "$restore_service" = yes ]; then
+    previous_request=$previous_service
+fi
+case "$previous_request" in
+    smoothie-control|desktop)
+        pending=$(mktemp "$directory/request.XXXXXX")
+        printf '%s\n' "$previous_request" >"$pending"
+        mv -fT -- "$pending" "$directory/request"
+        ;;
+    *) rm -f -- "$directory/request" ;;
+esac
+if [ "$restore_service" = yes ] &&
+   ! { sudo -n /usr/bin/systemctl start "$previous_service.service" &&
+       /usr/bin/systemctl is-active --quiet "$previous_service.service"; }; then
+    printf 'Could not restore %s.service after display switch failed.\n' "$previous_service" >&2
+fi
+printf 'Could not switch display to %s.service.\n' "$mode" >&2
+exit 1

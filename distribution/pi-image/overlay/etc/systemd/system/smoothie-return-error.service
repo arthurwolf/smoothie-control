@@ -1,0 +1,13 @@
+[Unit]
+Description=Show the failed panel return in the restored desktop
+Requisite=desktop.service
+After=desktop.service
+PartOf=desktop.service
+
+[Service]
+Type=exec
+User=smoothie
+Group=smoothie
+Environment=XDG_RUNTIME_DIR=/run/smoothie-desktop
+Environment=GDK_BACKEND=wayland
+ExecStart=/bin/sh /usr/libexec/smoothie-show-return-error

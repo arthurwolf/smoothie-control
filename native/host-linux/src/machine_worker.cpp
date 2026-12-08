@@ -1,11 +1,10 @@
 #include "machine_worker.hpp"
+#include "reviewed_program_file.hpp"
 #include "../../core/src/internal.hpp"
 
 #include <algorithm>
 #include <cstdio>
-#include <cerrno>
 #include <fcntl.h>
-#include <sys/stat.h>
 #include <unistd.h>
 
 namespace smoothie_control::linux_host {
@@ -19,25 +18,8 @@ std::optional<Bytes> read_library_program(const MachineWorker::LibraryProgram& s
     close(directory);
     if (file < 0) return std::nullopt;
 
-    struct stat info {};
-    Bytes bytes;
-    if (fstat(file, &info) == 0 && S_ISREG(info.st_mode) &&
-        info.st_size == static_cast<off_t>(source.reviewed_size)) {
-        bytes.resize(source.reviewed_size);
-        std::size_t offset = 0;
-        while (offset < bytes.size()) {
-            const auto count = read(file, bytes.data() + offset, bytes.size() - offset);
-            if (count < 0 && errno == EINTR) continue;
-            if (count <= 0) break;
-            offset += static_cast<std::size_t>(count);
-        }
-        std::uint8_t extra;
-        ssize_t tail;
-        do { tail = read(file, &extra, 1); } while (tail < 0 && errno == EINTR);
-        if (offset != bytes.size() || tail != 0) bytes.clear();
-    }
+    auto bytes = read_reviewed_program_file(file, source.reviewed_size);
     close(file);
-    if (bytes.empty()) return std::nullopt;
     return bytes;
 }
 
@@ -133,10 +115,17 @@ bool MachineWorker::submit_transfer(TransferRequest request) {
 bool MachineWorker::submit_selection(SelectionRequest request) {
     const auto age = std::chrono::steady_clock::now() - request.activation;
     std::lock_guard<std::mutex> lock(mutex_);
-    if (!available_ || stopping_ || !connection_enabled_ || !transfer_connection_verified_ ||
+    const bool source_verified = request.controller_media ?
+        pinned_usb_connection_verified_ :
+        transfer_connection_verified_ && verified_publication_ &&
+        verified_publication_->screen_runtime == request.screen_runtime &&
+        verified_publication_->connection_generation == connection_generation_ &&
+        verified_publication_->reviewed_sha256 == request.reviewed_sha256 &&
+        verified_publication_->reviewed_bytes == request.reviewed_bytes;
+    if (!available_ || stopping_ || !connection_enabled_ || !source_verified ||
         transfer_runtime_ || updates_.selection_result || !pending_.empty() ||
-        !verified_publication_ || verified_publication_->screen_runtime != request.screen_runtime ||
-        verified_publication_->connection_generation != connection_generation_ ||
+        request.reviewed_bytes == 0 || request.reviewed_bytes > max_program_bytes ||
+        request.reviewed_sha256.size() != 64 ||
         !request.controller_binding_current || age < decltype(age)::zero() || age >= std::chrono::seconds(2))
         return false;
     transfer_runtime_ = request.screen_runtime;
@@ -162,7 +151,7 @@ bool MachineWorker::set_connection_enabled(bool enabled) {
     std::lock_guard<std::mutex> lock(mutex_);
     if (!available_ || stopping_) return false;
     if (connection_enabled_ != enabled) {
-        pause_connection_verified_ = false;
+        pinned_usb_connection_verified_ = false;
         transfer_connection_verified_ = false;
         transfer_revoked_ = true;
         ++connection_generation_;
@@ -246,6 +235,9 @@ void MachineWorker::run(MachineConfig config, std::optional<std::string> expecte
     const bool network_v2 = config.profile.firmware_generation == MachineProfile::Generation::v2 &&
         config.profile.transport.kind != TransportConfig::Kind::serial;
     const bool verify_installation = network_v2 && verify_firmware && expected_installation_id.has_value();
+    const bool verify_controller_media = verify_usb_serial && verify_firmware &&
+        config.profile.firmware_generation == MachineProfile::Generation::v1;
+    if (verify_controller_media) config.profile.capabilities["job.select"] = true;
     if (verify_installation) {
         config.profile.capabilities["query.installation_identity"] = true;
         config.profile.capabilities["job.select"] = true;
@@ -300,7 +292,7 @@ void MachineWorker::run(MachineConfig config, std::optional<std::string> expecte
             if (connection == Connection::connected && next != connection) {
                 {
                     std::lock_guard<std::mutex> lock(mutex_);
-                    pause_connection_verified_ = false;
+                    pinned_usb_connection_verified_ = false;
                     transfer_connection_verified_ = false;
                     transfer_revoked_ = true;
                     ++connection_generation_;
@@ -375,7 +367,7 @@ void MachineWorker::run(MachineConfig config, std::optional<std::string> expecte
                 identity["device_binding"] = verify_usb_serial ? "usb_serial" :
                     checking_installation ? "installation_marker" : "endpoint_only";
                 std::lock_guard<std::mutex> lock(mutex_);
-                pause_connection_verified_ = verify_usb_serial && connection_enabled_ &&
+                pinned_usb_connection_verified_ = verify_usb_serial && connection_enabled_ &&
                     connection == Connection::connected;
                 transfer_connection_verified_ = checking_installation && connection_enabled_ &&
                     connection == Connection::connected;
@@ -408,6 +400,7 @@ void MachineWorker::run(MachineConfig config, std::optional<std::string> expecte
         std::optional<SelectionRequest> selection;
         std::optional<TransferCompletion> publication;
         std::array<RequestKey, 4> selection_keys{};
+        std::uint64_t selection_generation = 0;
         std::uint64_t transfer_generation = 0;
         std::array<RequestKey, 6> transfer_keys{};
         {
@@ -460,8 +453,11 @@ void MachineWorker::run(MachineConfig config, std::optional<std::string> expecte
             if (queued_selection_) {
                 selection = std::move(queued_selection_);
                 queued_selection_.reset();
-                publication = std::move(verified_publication_);
-                verified_publication_.reset();
+                selection_generation = connection_generation_;
+                if (!selection->controller_media) {
+                    publication = std::move(verified_publication_);
+                    verified_publication_.reset();
+                }
                 if (next_request_ <= first_wire_request - selection_keys.size()) {
                     for (auto& key : selection_keys) key = {1, next_request_++};
                 }
@@ -480,7 +476,7 @@ void MachineWorker::run(MachineConfig config, std::optional<std::string> expecte
                         Clock::now() - *pending->second.activation);
                     remaining = std::chrono::milliseconds(operator_pause_lifetime_ms) - age;
                     approved = !stopping_ && !pending->second.canceled &&
-                        connection_enabled_ && pause_connection_verified_ &&
+                        connection_enabled_ && pinned_usb_connection_verified_ &&
                         connection_generation_ == pending->second.connection_generation &&
                         age.count() >= 0 && remaining.count() > 0;
                 }
@@ -491,7 +487,7 @@ void MachineWorker::run(MachineConfig config, std::optional<std::string> expecte
                     const auto pending = pending_.find(key);
                     return pending != pending_.end() && pending->second.activation &&
                         !pending->second.canceled && !stopping_ && connection_enabled_ &&
-                        pause_connection_verified_ &&
+                        pinned_usb_connection_verified_ &&
                         pending->second.connection_generation == connection_generation_;
                 };
                 if (!approved || !session.submit_approved_pause(request.key, std::move(request.intent),
@@ -514,9 +510,12 @@ void MachineWorker::run(MachineConfig config, std::optional<std::string> expecte
         if (selection) {
             const auto reserved = [&] {
                 std::lock_guard<std::mutex> lock(mutex_);
-                return publication && !stopping_ && !transfer_revoked_ && connection_enabled_ &&
-                       transfer_connection_verified_ &&
-                       connection_generation_ == publication->connection_generation &&
+                const bool source_verified = selection->controller_media ?
+                    verify_controller_media && pinned_usb_connection_verified_ :
+                    transfer_connection_verified_ && publication &&
+                    publication->connection_generation == selection_generation;
+                return source_verified && !stopping_ && !transfer_revoked_ && connection_enabled_ &&
+                       connection_generation_ == selection_generation &&
                        Clock::now() - selection->activation < std::chrono::seconds(10);
             };
             const auto authorized = [&] {
@@ -525,16 +524,23 @@ void MachineWorker::run(MachineConfig config, std::optional<std::string> expecte
             MachineRequestCompleted result{selection_keys[3],
                 Result<JsonValue>::failure(sc_error("permission_denied", "Selection approval is unavailable")),
                 DeliveryState::not_sent, {}};
-            if (expected_installation_id && selection_keys[3].request_id != 0 && reserved()) {
+            if (selection_keys[3].request_id != 0 && reserved() &&
+                (selection->controller_media || expected_installation_id)) {
+                const std::string empty_installation_id;
+                const auto& path = selection->controller_media ?
+                    selection->controller_media->path : publication->result.remote_path;
+                const auto mount = selection->controller_media ?
+                    std::optional<std::string>(selection->controller_media->mount) : std::nullopt;
                 result = session.select_verified_program({
-                    publication->result.remote_path, publication->reviewed_bytes, publication->reviewed_sha256,
-                    *expected_installation_id, {selection_keys[0], selection_keys[1], selection_keys[2]},
-                    5000, authorized}, selection_keys[3], std::move(selection->origin), sink);
+                    path, selection->reviewed_bytes, selection->reviewed_sha256,
+                    expected_installation_id ? *expected_installation_id : empty_installation_id,
+                    {selection_keys[0], selection_keys[1], selection_keys[2]}, 5000, authorized, mount},
+                    selection_keys[3], std::move(selection->origin), sink);
             }
             std::lock_guard<std::mutex> lock(mutex_);
             transfer_runtime_.reset();
             if (result.result.ok && (stopping_ || transfer_revoked_ ||
-                connection_generation_ != publication->connection_generation)) {
+                connection_generation_ != selection_generation)) {
                 result.result = Result<JsonValue>::failure(sc_error("selection_unconfirmed", "Selection approval retired"));
             }
             updates_.selection_result = std::move(result);

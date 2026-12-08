@@ -21,14 +21,39 @@ T=/data/smoothie-control-pi-cache; CACHE=$T/base; MT=${SC_MTOOLS_BIN:-$T/mtools-
 test -x "$MT/mcopy" || { echo "FAT tool mcopy is unavailable. Set SC_MTOOLS_BIN to its tool directory." >&2; exit 69; }
 BASE_URL=https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-10-06/2026-10-06-raspios-trixie-arm64-lite.img.xz
 BASE_SHA256=483db18a48da399b5b7022ffae9a07bc6d99daab30e593aedac09b69ff422843
+base_archive="$CACHE/base.img.xz"
+archive_name=smoothie-control-pi.img.xz
+export SC_PI_BASE_VARIANT=${SC_PI_BASE_VARIANT:-lite}
+case "$SC_PI_BASE_VARIANT" in
+    lite) ;;
+    desktop)
+        BASE_URL=https://downloads.raspberrypi.com/raspios_arm64/images/raspios_arm64-2026-10-06/2026-10-06-raspios-trixie-arm64.img.xz
+        BASE_SHA256=976766570bee2aaf3047dd78649cfe82abb8fe9687b7f15030cd533ba4e9f7a9
+        base_archive="$CACHE/base-desktop-2026-10-06.img.xz"
+        archive_name=smoothie-control-pi-desktop.img.xz
+        ;;
+    *) echo 'SC_PI_BASE_VARIANT must be lite or desktop' >&2; exit 64 ;;
+esac
 W=/data/smoothie-control-pi-image-work-$$; mkdir -p "$CACHE" "$W"; trap 'rm -rf "$W"' EXIT
+awk '{print $1}' host-output/smoothie-control-binary.sha256 > "$W/panel-binary.sha256"
 # Validate and stage the complete SD layout before assembling the disk.
-font_source=$(find /data/smoothie-control-esp32-validation-deps-20261013/managed-components-cache \
-    -type d -path '*/lvgl__lvgl_9.2.2_*/src/font' -print -quit)
-test -n "$font_source" || { echo "LVGL 9.2.2 font sources not found" >&2; exit 65; }
+font_source=${SC_PI_LVGL_FONT_SOURCE:-}
+if [ -z "$font_source" ] && [ -d /data/smoothie-control-esp32-validation-deps-20261013/managed-components-cache ]; then
+    font_source=$(find /data/smoothie-control-esp32-validation-deps-20261013/managed-components-cache \
+        -type d -path '*/lvgl__lvgl_9.2.2_*/src/font' -print -quit)
+fi
+if [ -z "$font_source" ]; then
+    lvgl_commit=7f07a129e8d77f4984fff8e623fd5be18ff42e74 # v9.2.2
+    lvgl_sha256=8a5e30223fd5b08cdeccb060f45b37a29868d6b1fdfc5bdbdf0dd89aaefb5a0e
+    curl -fsSL --retry 2 -m 180 "https://codeload.github.com/lvgl/lvgl/tar.gz/$lvgl_commit" -o "$W/lvgl.tar.gz"
+    printf '%s  %s\n' "$lvgl_sha256" "$W/lvgl.tar.gz" | sha256sum -c -
+    tar -xzf "$W/lvgl.tar.gz" -C "$W" "lvgl-$lvgl_commit/src/font"
+    font_source="$W/lvgl-$lvgl_commit/src/font"
+fi
+test -d "$font_source" || { echo "SC_PI_LVGL_FONT_SOURCE does not point to a directory: $font_source" >&2; exit 65; }
 python3 firmware/tools/generate_sd_fonts.py --lvgl-fonts "$font_source" \
     --symbol-font /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf --out "$W/sd-fonts"
-python3 firmware/tools/build_sd_content.py --out "$W/data/sd" --fonts "$W/sd-fonts"
+python3 firmware/tools/build_sd_content.py --no-packs --out "$W/data/sd" --fonts "$W/sd-fonts"
 test -f "$W/data/sd/data/screens/src/shared/device-v1/responsive/ethernet.yaml"
 # Store the digest of the staged bytes on the read-only partition, separately
 # from the writable interface tree.
@@ -38,14 +63,14 @@ test -f "$W/data/sd/data/screens/src/shared/device-v1/responsive/ethernet.yaml"
         LC_ALL=C sort -z | xargs -0 -r sha256sum
 ) > "$W/screen-sources.sha256"
 test -s "$W/screen-sources.sha256"
-if [ ! -s "$CACHE/base.img.xz" ]; then
+if [ ! -s "$base_archive" ]; then
     curl -fsSL -m 1800 "$BASE_URL" -o "$W/base.img.xz"
     printf '%s  %s\n' "$BASE_SHA256" "$W/base.img.xz" | sha256sum -c -
-    mv "$W/base.img.xz" "$CACHE/base.img.xz"
+    mv "$W/base.img.xz" "$base_archive"
 fi
-printf '%s  %s\n' "$BASE_SHA256" "$CACHE/base.img.xz" > host-output/base.sha256
+printf '%s  %s\n' "$BASE_SHA256" "$base_archive" > host-output/base.sha256
 sha256sum -c host-output/base.sha256
-xz -dc "$CACHE/base.img.xz" > "$W/base.img"
+xz -dc "$base_archive" > "$W/base.img"
 # partition geometry of the base image (sectors of 512 bytes)
 read -r s1 n1 < <(sfdisk -d "$W/base.img" | sed -n 's/.*img1 *: start= *\([0-9]*\), size= *\([0-9]*\),.*/\1 \2/p')
 read -r s2 n2 < <(sfdisk -d "$W/base.img" | sed -n 's/.*img2 *: start= *\([0-9]*\), size= *\([0-9]*\),.*/\1 \2/p')
@@ -71,6 +96,19 @@ R=$1; W=$2; HERE=$3; BIN=$4; THEMES=$5
 source "$HERE/ext4.sh"
 mkdir -p "$R"; debugfs -R "rdump / $R" "$W/root.img" >/dev/null 2>"$W/debugfs.err" || { head "$W/debugfs.err"; exit 1; }
 cp -a "$HERE/overlay/etc" "$HERE/overlay/usr" "$R/"
+if [ "$SC_PI_BASE_VARIANT" = desktop ]; then
+    test -x "$R/usr/bin/labwc" ||
+        { echo 'Desktop base is missing the labwc compositor' >&2; exit 65; }
+    test -x "$R/usr/bin/zenity" ||
+        { echo 'Desktop base is missing the recovery dialog tool' >&2; exit 65; }
+    # Let the panel boot chooser own seat startup on both base variants.
+    ln -sfn /lib/systemd/system/multi-user.target "$R/etc/systemd/system/default.target"
+    ln -sfn /dev/null "$R/etc/systemd/system/display-manager.service"
+    ln -sfn /dev/null "$R/etc/systemd/system/lightdm.service"
+fi
+chmod 0755 "$R/usr/bin/smoothie-panel-diagnostics"
+chmod 0755 "$R/usr/bin/smoothie-return"
+chmod 0755 "$R/usr/libexec/smoothie-switch-display"
 mkdir -p "$R/media"
 ln -s /run/smoothie-media "$R/media/smoothie"
 test -x "$R/usr/bin/python3" && test -x "$R/usr/bin/smoothie-import-program" ||
@@ -81,12 +119,14 @@ install -m 0755 "$BIN" "$R/usr/bin/smoothie-control"
 chmod 0755 "$R/usr/libexec/smoothie-pi-network"
 chmod 0755 "$R/usr/libexec/smoothie-login-host-key"
 chmod 0755 "$R/etc" "$R/etc/sudoers.d"
-chmod 0440 "$R/etc/sudoers.d/smoothie-network"
+chown 0:0 "$R/etc/sudoers.d/smoothie" "$R/etc/sudoers.d/smoothie-network"
+chmod 0440 "$R/etc/sudoers.d/smoothie" "$R/etc/sudoers.d/smoothie-network"
 chown 0:0 "$R/usr/bin/sudo"
 chmod 4755 "$R/usr/bin/sudo"
 ln -sfn /run/NetworkManager/resolv.conf "$R/etc/resolv.conf"
 mkdir -p "$R/usr/share/smoothie-control/themes"; cp "$THEMES"/*.yaml "$R/usr/share/smoothie-control/themes/"
 install -m 0644 "$W/screen-sources.sha256" "$R/usr/share/smoothie-control/screen-sources.sha256"
+install -m 0644 "$W/panel-binary.sha256" "$R/usr/share/smoothie-control/panel-binary.sha256"
 mkdir -p "$R/data" "$R/etc/systemd/system/multi-user.target.wants"
 ln -sf ../smoothie-boot.service "$R/etc/systemd/system/multi-user.target.wants/smoothie-boot.service"
 # Choose a free system UID and GID so the panel cannot inherit a base OS account.
@@ -123,6 +163,8 @@ IN
 fakeroot bash "$W/rootfs.sh" "$W/rootfs" "$W" "$PWD/$HERE" "$PWD/$BIN" "$PWD/themes"
 debugfs -R "dump /usr/bin/smoothie-control $W/packaged-smoothie-control" "$W/root.new" >/dev/null
 cmp "$BIN" "$W/packaged-smoothie-control"
+debugfs -R "dump /usr/share/smoothie-control/panel-binary.sha256 $W/packaged-panel-binary.sha256" "$W/root.new" >/dev/null
+sha256sum "$W/packaged-smoothie-control" | awk '{print $1}' | cmp - "$W/packaged-panel-binary.sha256"
 debugfs -R "dump /usr/share/smoothie-control/screen-sources.sha256 $W/packaged-screen-sources.sha256" "$W/root.new" >/dev/null
 cmp "$W/screen-sources.sha256" "$W/packaged-screen-sources.sha256"
 (cd "$W/data/sd" && sha256sum --check --quiet "$W/packaged-screen-sources.sha256")
@@ -141,6 +183,28 @@ LC_ALL=C debugfs -R 'stat /media/smoothie' "$W/root.new" 2>/dev/null |
     grep -Fxq 'Fast link dest: "/run/smoothie-media"'
 debugfs -R "dump /usr/bin/smoothie-review-program $W/packaged-review-program" "$W/root.new" >/dev/null
 cmp "$HERE/overlay/usr/bin/smoothie-review-program" "$W/packaged-review-program"
+debugfs -R "dump /usr/bin/smoothie-panel-diagnostics $W/packaged-panel-diagnostics" "$W/root.new" >/dev/null
+cmp "$HERE/overlay/usr/bin/smoothie-panel-diagnostics" "$W/packaged-panel-diagnostics"
+LC_ALL=C debugfs -R 'stat /usr/bin/smoothie-panel-diagnostics' "$W/root.new" 2>/dev/null |
+    grep -Eq 'Type: regular[[:space:]]+Mode:[[:space:]]+0755([[:space:]]|$)'
+for mode_file in etc/tmpfiles.d/smoothie-display-mode.conf usr/libexec/smoothie-switch-display \
+    etc/systemd/system/smoothie-return.service etc/sudoers.d/smoothie usr/bin/smoothie-return \
+    etc/systemd/system/smoothie-return-error.service usr/libexec/smoothie-show-return-error \
+    usr/share/applications/smoothie-return.desktop; do
+    readback="$W/packaged-${mode_file##*/}"
+    debugfs -R "dump /$mode_file $readback" "$W/root.new" >/dev/null
+    cmp "$HERE/overlay/$mode_file" "$readback"
+done
+for executable in usr/bin/smoothie-return usr/libexec/smoothie-switch-display; do
+    LC_ALL=C debugfs -R "stat /$executable" "$W/root.new" 2>/dev/null |
+        grep -Eq 'Type: regular[[:space:]]+Mode:[[:space:]]+0755([[:space:]]|$)'
+done
+for policy in etc/sudoers.d/smoothie etc/sudoers.d/smoothie-network; do
+    LC_ALL=C debugfs -R "stat /$policy" "$W/root.new" 2>/dev/null |
+        awk '/Type: regular/ && /Mode: +0440 / { safe_mode=1 }
+             /^User:/ && $2 == 0 && $4 == 0 { root_owned=1 }
+             END { exit !(safe_mode && root_owned) }'
+done
 debugfs -R "dump /etc/smoothie-control/sshd_config $W/packaged-sshd-config" "$W/root.new" >/dev/null
 cmp "$HERE/overlay/etc/smoothie-control/sshd_config" "$W/packaged-sshd-config"
 grep -Fxq 'Subsystem sftp internal-sftp' "$W/packaged-sshd-config"
@@ -216,5 +280,10 @@ cmp "$W/config.txt" "$W/packaged-config.txt"
 cat "$W/cmdline.txt" | tee host-output/cmdline.txt
 sha256sum "$W/out.img" | tee host-output/pi-image.sha256
 # ni-build returns only small files, so the compressed image stays on ni-vm (scratch, kept deliberately for flashing and tests)
-IMG=${SC_PI_ARTIFACT_DIR:-$T}/images; mkdir -p "$IMG"; xz -T4 -3 -c "$W/out.img" > "$IMG/smoothie-control-pi.img.xz.part" && mv "$IMG/smoothie-control-pi.img.xz.part" "$IMG/smoothie-control-pi.img.xz"
-ls -l "$IMG/smoothie-control-pi.img.xz" | tee host-output/image-location.txt; sha256sum "$IMG/smoothie-control-pi.img.xz" | tee host-output/pi-image-xz.sha256
+IMG=${SC_PI_ARTIFACT_DIR:-$T}/images
+mkdir -p "$IMG"
+archive="$IMG/$archive_name"
+xz -T4 -3 -c "$W/out.img" > "$archive.part"
+mv "$archive.part" "$archive"
+ls -l "$archive" | tee host-output/image-location.txt
+sha256sum "$archive" | tee host-output/pi-image-xz.sha256

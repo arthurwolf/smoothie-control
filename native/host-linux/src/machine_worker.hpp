@@ -32,10 +32,17 @@ public:
     };
     bool submit_transfer(TransferRequest request);
     struct SelectionRequest {
+        std::string reviewed_sha256;
+        std::size_t reviewed_bytes;
         U32 screen_runtime;
         Origin origin;
         std::chrono::steady_clock::time_point activation;
         std::function<bool()> controller_binding_current;
+        struct ControllerMedia {
+            std::string mount;
+            std::string path;
+        };
+        std::optional<ControllerMedia> controller_media = {};
     };
     bool submit_selection(SelectionRequest request);
     void revoke_operator_requests();
@@ -85,7 +92,7 @@ private:
     bool available_ = true;
     bool connection_enabled_ = true;
     bool connection_changed_ = false;
-    bool pause_connection_verified_ = false;
+    bool pinned_usb_connection_verified_ = false;
     std::uint64_t connection_generation_ = 0;
     // Portable service wire request numbers start at the high bit.
     static constexpr U32 first_wire_request = 0x80000000;

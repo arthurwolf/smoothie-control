@@ -187,6 +187,8 @@ def capture(app, theme, workspace, case, binding, port=None, list_jobs=False, pr
                "--theme", theme, "--wait", "5000" if case == "program-refresh" else "2400"]
     if list_jobs or refresh_case or profile_document is not None:
         command.extend(["--tap", "150,70", "--wait", "profile-save" if profile_document is not None else "1500"])
+    if case == "profile-job-percent":
+        command.extend(["--wait", "3000", "--wait", "5000"])
     if apply_profile:
         command.extend(["--tap", "150,130", "--wait", "3500"])
     try:
@@ -207,8 +209,9 @@ def capture(app, theme, workspace, case, binding, port=None, list_jobs=False, pr
     return [(folder / frame["file"]).read_bytes() for frame in frames]
 
 
-def controller(master, stop, requests, request_times, firmware_name, firmware_version=b"replay", *, playing=False):
+def controller(master, stop, requests, request_times, firmware_name, firmware_version=b"replay", *, playing=False, expire_progress=False):
     buffered = b""
+    started = time.monotonic()
     while not stop.is_set():
         readable, _, _ = select.select([master], [], [], 0.05)
         if not readable:
@@ -242,6 +245,10 @@ def controller(master, stop, requests, request_times, firmware_name, firmware_ve
                 response = b"Begin file list\npart.gcode\nEnd file list\nok\n"
             else:
                 response = b"ok\n"
+            if expire_progress and (command.startswith(b"M27") or command == b"progress"):
+                # Keep command acknowledgements and other telemetry live.
+                if 3 <= time.monotonic() - started < 9:
+                    response = b"ok\n"
             os.write(master, response)
 
 
@@ -252,7 +259,8 @@ def capture_with_controller(args, case, binding, list_jobs=False, profile_versio
     request_times = []
     firmware_name = b"Smoothieware2" if case == "wrong-firmware" else b"Smoothieware"
     thread = threading.Thread(target=controller, args=(master, stop, requests, request_times, firmware_name),
-                              kwargs={"playing": case == "profile-job-time"})
+                              kwargs={"playing": case in {"profile-job-time", "profile-job-percent"},
+                                      "expire_progress": case == "profile-job-percent"})
     thread.start()
     try:
         frames = capture(args.app, args.theme, args.workspace, case, binding,
@@ -268,6 +276,24 @@ def capture_with_controller(args, case, binding, list_jobs=False, profile_versio
             if current - previous < minimum:
                 raise AssertionError(f"firmware verification retried after {current - previous:.3f}s, expected at least {minimum:.1f}s")
     return frames, requests
+
+
+def check_job_percent(args):
+    def binding(expression):
+        return f"      bindings:\n        text: '{expression}'\n"
+
+    guarded = binding(
+        '(machine.job.percent.validity ?? "unknown") == "known" ? '
+        'concat(text(machine.job.percent.value ?? "—"), " %") : "—"'
+    )
+    frames, requests = capture_with_controller(args, "profile-job-percent", guarded, list_jobs=True)
+    fresh = capture(args.app, args.theme, args.workspace, "profile-job-percent-fresh",
+                    binding('"25 %"'), list_jobs=True)[-1]
+    stale = capture(args.app, args.theme, args.workspace, "profile-job-percent-stale",
+                    binding('"—"'), list_jobs=True)[-1]
+    if frames[-3:] != [fresh, stale, fresh] or not any(request.startswith(b"M27") for request in requests):
+        raise AssertionError(f"Playback percentage did not expire and recover: {requests!r}")
+    print(json.dumps({"type": "result", "test": "playback percentage expires and recovers in rendered frames"}))
 
 
 def main():
@@ -421,6 +447,7 @@ def main():
     if observed[-1] != expected[-1] or b"progress" not in requests or not set(requests) <= POLL_REQUESTS | {b"M20"}:
         raise AssertionError(f"Configured job timing did not render from read-only queries: {requests!r}")
     print(json.dumps({"type": "result", "test": "production app renders controller-reported playback time"}))
+    check_job_percent(args)
 
     endstops_binding = (
         "      bindings:\n"

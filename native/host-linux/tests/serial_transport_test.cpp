@@ -111,11 +111,26 @@ static void missing_usb_identity_prevents_connection() {
     CHECK(error && error->error.code == "controller_identity_mismatch");
     CHECK(error->delivery_state == DeliveryState::not_sent && pty.read_all().empty());
 }
+static void unpinned_serial_cannot_claim_mounted_files() {
+    Pty pty;
+    Recorder rec;
+    SerialTransport transport([&](MachineEvent event) { return rec.sink(std::move(event)); },
+                              TransportLimits{});
+    const int file = ::open("/proc/self/exe", O_RDONLY | O_CLOEXEC);
+    CHECK(file >= 0);
+    transport.open(open_request(pty.slave));
+    CHECK(transport.is_open());
+    CHECK(!transport.matches_read_only_usb_file(file));
+    transport.close_now();
+    CHECK(!transport.matches_read_only_usb_file(file));
+    ::close(file);
+}
 int main() {
     open_write_read_through_by_id_symlink(); second_open_is_refused_while_first_holds_the_port();
     busy_cooperative_lock_leaves_tty_reopenable();
     missing_device_reports_unavailable_then_reconnects_when_it_appears(); device_removal_is_reported_as_error_then_closed();
     write_without_open_port_and_bad_baud_are_rejected_without_sending(); oversize_write_is_refused_before_any_byte_leaves();
     missing_usb_identity_prevents_connection();
+    unpinned_serial_cannot_claim_mounted_files();
     std::printf("Linux serial transport: %d checks passed\n", checks);
 }

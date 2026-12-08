@@ -6,6 +6,12 @@ set -euo pipefail
 test -n "${NI_BUILD_REMOTE_JOB:-}" || { echo 'Remote ni-build job required' >&2; exit 64; }
 export PATH=$PATH:/usr/sbin:/sbin
 T=/data/smoothie-control-pi-cache; OUT=${SC_PI_ARTIFACT_DIR:-$T}/qemu; W=/data/smoothie-control-qemu-work-$$
+COMPOSITE_USB=${SC_PI_QEMU_COMPOSITE_USB:-0}
+case "$COMPOSITE_USB" in
+  0) ;;
+  1) : "${SC_PI_ARTIFACT_DIR:?Composite USB requires an isolated emulator artifact directory}" ;;
+  *) echo "SC_PI_QEMU_COMPOSITE_USB must be 0 or 1." >&2; exit 64 ;;
+esac
 PACKAGES=${SC_PI_QEMU_PACKAGE_CACHE:-$T/base}
 mkdir -p "$OUT" "$W" "$PACKAGES" host-output; trap 'rm -rf "$W"' EXIT
 MIRROR=https://deb.debian.org/debian/pool/main
@@ -16,15 +22,23 @@ dpkg -x "$PACKAGES/$KDEB" "$W/k"; dpkg -x "$PACKAGES/$BDEB" "$W/b"
 MODDIR="$W/k/lib/modules"; [ -d "$MODDIR" ] || MODDIR="$W/k/usr/lib/modules"; KVER=$(ls "$MODDIR"); echo "kernel $KVER"
 [ -e "$MODDIR/$KVER/modules.dep" ] || depmod -b "$(dirname "$(dirname "$MODDIR")")" "$KVER"; ls "$MODDIR/$KVER/modules.dep"
 cp "$W/k/boot/vmlinuz-$KVER" "$OUT/vmlinuz"; file "$OUT/vmlinuz" | cut -c1-160
-python3 - "$W" "$KVER" "$MODDIR" <<'PY'
+python3 - "$W" "$KVER" "$MODDIR" "$COMPOSITE_USB" <<'PY'
 import sys, os, subprocess, gzip, stat
-W, KVER, MODDIR = sys.argv[1], sys.argv[2], sys.argv[3]
+W, KVER, MODDIR, composite_usb = sys.argv[1:]
 mod = f"{MODDIR}/{KVER}"
 deps = {}
 for line in open(f"{mod}/modules.dep"):
     k, _, v = line.partition(":"); deps[k.strip()] = v.split()
 byname = {os.path.basename(k).split(".ko")[0].replace("-", "_"): k for k in deps}
-usb_modules = ["xhci_pci", "sd_mod", "usb_storage", "exfat"]
+usb_modules = ["xhci_pci", "sd_mod", "usb_storage", "exfat", "ftdi_sio"]
+if "ftdi_sio" not in byname:
+    raise SystemExit("Emulated USB serial requires the FTDI driver in the guest kernel bundle.")
+if composite_usb == "1":
+    fixture_modules = ["dummy_hcd", "configfs", "libcomposite", "usb_f_acm", "usb_f_mass_storage", "cdc_acm"]
+    missing_fixture_modules = [module for module in fixture_modules if module not in byname]
+    if missing_fixture_modules:
+        raise SystemExit(f"Composite USB fixture modules missing: {', '.join(missing_fixture_modules)}")
+    usb_modules.extend(fixture_modules)
 roots = ["virtio_pci", "virtio_blk", "virtio_net", "ext4", "vfat", "virtio_gpu", "virtio_input", "nls_utf8", "nls_cp437", "nls_ascii", "evdev", "crc32c_generic", "libcrc32c", "crc16", *usb_modules]
 need = []
 def add(path):
