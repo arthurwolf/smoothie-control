@@ -70,13 +70,16 @@ function create_main(): void {
  window.webContents.on('did-finish-load', () => { window.webContents.setZoomFactor(1); void window.webContents.setVisualZoomLevelLimits(1, 1); });
  let move_timer: ReturnType<typeof setTimeout> | undefined;
  window.on('move', () => { if (!shown || window.isFullScreen()) return; if (move_timer) clearTimeout(move_timer); move_timer = setTimeout(() => { const [x, y] = window.getPosition(); if (settings.get().remember_position && x !== undefined && y !== undefined) settings.set({ position: { x, y } }); }, 400); });
- for (const event of ['enter-full-screen', 'leave-full-screen', 'focus', 'blur'] as const) window.on(event, () => { send_win_state(); if (event === 'leave-full-screen') apply_size(); });
+ window.on('enter-full-screen', send_win_state);
+ window.on('leave-full-screen', () => { send_win_state(); apply_size(); });
+ window.on('focus', send_win_state);
+ window.on('blur', send_win_state);
  window.on('closed', () => { main = undefined; for (const child of children.values()) if (!child.isDestroyed()) child.destroy(); app.quit(); });
  window.webContents.on('context-menu', () => { build_menu(menu_context).popup({ window }); });
  window.webContents.on('will-navigate', (event, url) => { if (!url.startsWith('app://')) { event.preventDefault(); open_external(url); } });
  window.webContents.setWindowOpenHandler(({ url, frameName }) => {
   const kind: ChildKind | undefined = frameName === 'smoothie-settings' ? 'settings' : frameName === 'smoothie-controls' ? 'controls' : undefined;
-  if (url === 'about:blank' && kind) return { action: 'allow', overrideBrowserWindowOptions: child_options(kind) };
+  if (url === 'about:blank' && kind) return { action: 'allow', overrideBrowserWindowOptions: child_options(kind, window) };
   open_external(url);
   return { action: 'deny' };
  });
@@ -84,7 +87,9 @@ function create_main(): void {
   const kind: ChildKind = details.frameName === 'smoothie-settings' ? 'settings' : 'controls';
   children.set(kind, child);
   child.setMenu(null);
-  child.webContents.on('context-menu', (_event, params) => { if (params.isEditable || params.selectionText) build_edit_menu().popup({ window: child }); });
+  child.webContents.on('context-menu', (_event, params) => {
+   if (params.isEditable || params.selectionText) build_edit_menu(params.editFlags).popup({ window: child });
+  });
   child.webContents.on('did-finish-load', () => { child.webContents.setZoomFactor(1); });
   install_shortcuts(child.webContents, false);
   const save = (): void => { if (child.isDestroyed() || child.isMinimized() || child.isMaximized()) return; settings.set(kind === 'settings' ? { settings_bounds: child.getBounds() } : { controls_bounds: child.getBounds() }); };
@@ -106,13 +111,14 @@ function reveal_main(): void {
  if (settings.get().always_on_top) window.setAlwaysOnTop(true, 'floating');
 }
 
-function child_options(kind: ChildKind): BrowserWindowConstructorOptions {
+function child_options(kind: ChildKind, panel: BrowserWindow): BrowserWindowConstructorOptions {
  const s = settings.get();
  const saved = kind === 'settings' ? s.settings_bounds : s.controls_bounds;
  const defaults = kind === 'settings' ? { width: 940, height: 700 } : { width: 340, height: 480 };
  const bounds = saved && on_screen(saved) ? saved : defaults;
  return {
   ...bounds, minWidth: kind === 'settings' ? 700 : 300, minHeight: kind === 'settings' ? 480 : 360, show: true, frame: true, transparent: false, backgroundColor: '#111317', autoHideMenuBar: true, fullscreenable: false, maximizable: kind === 'settings', alwaysOnTop: kind === 'controls' && s.controls_on_top,
+  ...(kind === 'settings' ? { parent: panel } : {}),
   title: kind === 'settings' ? 'Smoothie Control Settings' : 'Smoothie Control Controls', ...(icon() ? { icon: icon()! } : {}), webPreferences: web_preferences,
  };
 }

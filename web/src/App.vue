@@ -1,10 +1,10 @@
 <template>
  <main class="host-shell" :data-theme="shell.snapshot?.settings.theme ?? 'material-dark'">
   <header class="host-header">
-   <a class="brand" href="#workspace" aria-label="Smoothie Control workspace"><span class="brand-symbol" aria-hidden="true"><IconLayersIntersect :size="23"/></span><span>Smoothie<span class="brand-secondary">Control</span></span></a>
-   <div class="header-actions"><span class="connection-status"><span class="status-dot"/>{{ shell.snapshot?.machine?.connection_state ?? 'Disconnected' }}</span><button class="quiet-button" @click="load_demo"><IconPlayerPlay :size="16"/>Printer demo</button><button class="setup-toggle" :aria-expanded="setup_open" aria-controls="platform-setup" @click="setup_open=!setup_open"><IconSettings :size="18"/>Setup</button></div>
+   <a class="brand" :href="shell.application ? '#workspace' : undefined" :aria-label="shell.application ? 'Smoothie Control workspace' : undefined"><span class="brand-symbol" aria-hidden="true"><IconLayersIntersect :size="23"/></span><span>Smoothie<span class="brand-secondary">Control</span></span></a>
+   <div v-if="shell.application" class="header-actions"><span class="connection-status"><span class="status-dot"/>{{ shell.snapshot?.machine?.connection_state ?? 'Disconnected' }}</span><button class="quiet-button" @click="load_demo"><IconPlayerPlay :size="16"/>Printer demo</button><button class="setup-toggle" :aria-expanded="setup_open" aria-controls="platform-setup" @click="setup_open=!setup_open"><IconSettings :size="18"/>Setup</button></div>
   </header>
-  <section class="preview-toolbar" aria-label="Preview controls">
+  <section v-if="shell.application" class="preview-toolbar" aria-label="Preview controls">
    <div class="display-control"><IconCircle v-if="display.shape==='round'" :size="19"/><IconSquare v-else :size="19"/><label for="display-preset" class="sr-only">Display size</label><select id="display-preset" v-model="display_id"><optgroup v-for="group in groups" :key="group" :label="group"><option v-for="preset in DISPLAY_PRESETS.filter(item=>item.group===group)" :key="preset.id" :value="preset.id">{{ preset.label }} · {{ preset.width }} × {{ preset.height }}</option></optgroup></select></div>
    <div v-if="display.shape==='round'" class="round-layout-control" role="group" aria-label="Round layout system"><button class="icon-button" aria-label="Previous round layout" @click="step_round(-1)"><IconChevronLeft :size="16"/></button><label for="round-layout" class="sr-only">Round layout system</label><select id="round-layout" v-model="round_id" :title="round_option.detail"><option v-for="option in ROUND_LAYOUTS" :key="option.id" :value="option.id">{{ option.label }}</option></select><button class="icon-button" aria-label="Next round layout" @click="step_round(1)"><IconChevronRight :size="16"/></button><button :aria-pressed="show_floats" :disabled="round_option.layout.kind==='safe_square'" title="Show the float squares / circle the layout flows around" @click="show_floats=!show_floats"><IconSquaresDiagonal :size="16"/>Floats</button></div>
    <div class="theme-switch" role="group" aria-label="Panel style"><button v-for="theme in themes" :key="theme.id" :data-style="theme.id" :aria-pressed="shell.snapshot?.settings.theme===theme.id" @click="set_theme(theme.id)"><span class="theme-swatch"/>{{ theme.label }}</button></div>
@@ -14,18 +14,22 @@
   <InterfaceGraph v-if="shell.application"/>
   <MachinePreview v-if="shell.application"/>
   <HostPreview v-if="shell.application"/>
-  <p v-if="construction_error" role="alert" class="notice error">{{ construction_error }}</p>
+  <section v-if="construction_error" class="notice error" aria-label="Startup failure">
+   <p role="alert"><strong>Smoothie Control could not start.</strong> {{ construction_error }}</p>
+   <button type="button" class="icon-button startup-reload" @click="reload_page">Reload page</button>
+  </section>
   <p v-if="shell.error || shell.snapshot?.error" role="alert" class="notice error">{{ shell.error ?? shell.snapshot?.error?.message }}</p>
-  <p v-if="shell.message" role="status" class="operation-feedback">{{ shell.message }}</p>
+  <p v-if="shell.message" role="status" class="notice">{{ shell.message }}</p>
   <p v-if="shell.snapshot?.prior_outcome_unknown" role="alert" class="notice">The previous page session may have ended with a command in flight. Reconcile the machine state before continuing.</p>
-  <p v-if="storage_blocked" role="alert" class="notice">Browser storage is waiting for another tab. Close other Smoothie Control tabs, then retry storage.</p>
+  <p v-if="shell.storage_blocked" role="alert" class="notice">Browser storage is waiting for another tab. Close other Smoothie Control tabs, then retry storage.</p>
   <div v-if="shell.application" id="workspace" class="host-workspace" :class="{'setup-is-open':setup_open}">
    <DisplayStage :display="display" :fit="fit" :show-floats="show_floats && display.shape==='round'" @load-demo="load_demo"/>
    <aside v-show="setup_open" id="platform-setup" class="host-tools" aria-label="Platform setup"><div class="inspector-heading"><div><h2>Platform setup</h2><p>Packages, connection & preferences</p></div><button class="icon-button" aria-label="Close setup" @click="setup_open=false"><IconX :size="19"/></button></div><PackagePicker/><ConnectionSetup/><AppearanceSettings/><GestureSettings @opened="setup_open=false"/><FavoriteSettings @opened="setup_open=false"/><DiagnosticsView/></aside>
   </div>
-  <ControlsCard/>
+  <ControlsCard v-if="shell.application"/>
+  <ConnectionRecovery v-if="shell.application"/>
   <ScreenAiEditor v-if="ai_session" :session="ai_session" @closed="ai_session=undefined"/>
-  <footer class="workspace-footer"><span><IconPlugConnected :size="14"/>{{ shell.snapshot?.selected_interface_id ? 'Panel loaded' : 'Ready to load a panel' }}</span><span>Adaptive content runtime</span></footer>
+  <footer v-if="shell.application" class="workspace-footer"><span><IconPlugConnected :size="14"/>{{ shell.snapshot?.selected_interface_id ? 'Panel loaded' : 'Ready to load a panel' }}</span><span>Adaptive content runtime</span></footer>
  </main>
 </template>
 <script setup lang="ts">
@@ -39,6 +43,7 @@ import type { BrowserSettings } from '@smoothie-control/browser-platform';
 import { use_shell } from './stores/shell';
 import PackagePicker from './components/PackagePicker.vue';
 import ConnectionSetup from './components/ConnectionSetup.vue';
+import ConnectionRecovery from './components/ConnectionRecovery.vue';
 import AppearanceSettings from './components/AppearanceSettings.vue';
 import GestureSettings from './components/GestureSettings.vue';
 import FavoriteSettings from './components/FavoriteSettings.vue';
@@ -62,11 +67,18 @@ const groups=[...new Set(DISPLAY_PRESETS.map(preset=>preset.group))];
 watch([display_id,fit,round_id,show_floats],()=>{const url=new URL(window.location.href);url.searchParams.set('display',display_id.value);if(base_display.value.shape==='round')url.searchParams.set('round',round_id.value);else url.searchParams.delete('round');if(show_floats.value)url.searchParams.set('floats','1');else url.searchParams.delete('floats');if(fit.value)url.searchParams.delete('zoom');else url.searchParams.set('zoom','actual');window.history.replaceState(null,'',url);});
 async function load_demo():Promise<void>{if(!shell.application)return;const source=printer_demo_source();if(!source.ok){shell.error=source.error.message;return;}await shell.perform(()=>shell.application!.select_package({kind:'source',source:source.value}),'Printer demo ready');}
 async function set_theme(id:BrowserSettings['theme']):Promise<void>{const current=shell.snapshot?.settings;if(!current||!shell.application)return;const theme=read_theme(id);if(!theme.ok){shell.error=theme.error.message;return;}await shell.perform(()=>shell.application!.update_settings({...current,theme:id},theme.value));}
-const shell=use_shell();const construction_error=ref<string>();const storage_blocked=ref(false);
+const shell=use_shell();const construction_error=ref<string>();
+/** Start a fresh browser session after application construction fails. */
+function reload_page():void{window.location.reload();}
 watch(()=>shell.snapshot?.settings.theme,theme=>{if(theme)document.documentElement.dataset.theme=theme;});
 let feedback_timer:ReturnType<typeof setTimeout>|undefined;
 watch(()=>shell.message,message=>{if(feedback_timer)clearTimeout(feedback_timer);if(message)feedback_timer=setTimeout(()=>{if(shell.message===message)shell.message=undefined;},5000);});
-const blocked=():void=>{storage_blocked.value=true;};
-onMounted(()=>{window.addEventListener('smoothie-storage-blocked',blocked);const created=make_application(web_screen_ai_editor(session=>{ai_session.value=session;}));if(!created.ok){construction_error.value=created.error.message;return;}shell.attach(created.value);void shell.perform(()=>created.value.recover_storage({restore_selection:false})).catch(()=>undefined);});
-onBeforeUnmount(()=>{if(feedback_timer)clearTimeout(feedback_timer);window.removeEventListener('smoothie-storage-blocked',blocked);const application=shell.application;void shell.flush_preferences().finally(()=>{shell.detach();return application?.dispose();}).catch(()=>undefined);});
+onMounted(()=>{window.addEventListener('smoothie-storage-blocked',shell.mark_storage_blocked);const created=make_application(web_screen_ai_editor(session=>{ai_session.value=session;}));if(!created.ok){construction_error.value=created.error.message;return;}shell.attach(created.value);void shell.recover_storage({restore_selection:false});});
+onBeforeUnmount(()=>{if(feedback_timer)clearTimeout(feedback_timer);window.removeEventListener('smoothie-storage-blocked',shell.mark_storage_blocked);const application=shell.application;void shell.flush_preferences().finally(()=>{shell.detach();return application?.dispose();}).catch(()=>undefined);});
 </script>
+<style scoped>
+.startup-reload {
+ margin-top: 8px;
+ min-height: 44px;
+}
+</style>

@@ -15,12 +15,18 @@ const geometries=[
  {id:'round-360',viewport:{width:1100,height:900},preset:'esp-round'},
  {id:'smallest-supported',viewport:{width:1100,height:900},preset:smallest.id},
 ];
-const chooser_pages=[['demo','universal','printer'],['cnc','laser','plotter'],['lathe','marlin','smoothie-glcd'],['prusa','universal-small','universal-large']];
+const catalogue_paths = [...new Bun.Glob('*/interface.yaml').scanSync('examples/interface-sets')]
+ .map(path=>path.split('/')[0]!).sort().map(id=>id+'/interface.yaml');
+const chooser = new Map<string,string>();
+for (const path of ['demos/3d-printer/interface.yaml', ...catalogue_paths.map(path=>'examples/interface-sets/'+path)]) {
+ const metadata = Bun.YAML.parse(await Bun.file(path).text()) as {id:string;title:string};
+ chooser.set(metadata.id,metadata.title);
+}
 interface Capture {readonly family:string;readonly geometry:string;readonly screen:string;readonly path:string;readonly logical_preset:string;readonly width:number;readonly height:number;readonly shape:string;}
 const captures:Capture[]=[];
 const errors:string[]=[];
 const cases:{family:string;geometry:string;result:'passed'}[]=[];
-const activations:{family:string;geometry:string;requested:string;elapsed_ms:number;state:unknown}[]=[];
+const activations:{family:string;geometry:string;requested:string;elapsed_ms:number;requests:number;decoded_bytes:number;transferred_bytes:number;state:unknown}[]=[];
 let active_stage='initialization';
 let checks=0;
 let browser:Browser|undefined;
@@ -121,22 +127,19 @@ try{
   await surface.getByRole('button',{name:'Choose interface',exact:true}).waitFor();
   check(await surface.locator('[data-node-id="shared_title"]').count()===0,'Back did not restore the family settings caller');
   await click(surface.getByRole('button',{name:'Choose interface',exact:true}));await shared_title('Interfaces');
-  for(let index=0;index<chooser_pages.length;index++){
-   const expected=chooser_pages[index]!;
-   for(let slot=0;slot<expected.length;slot++)check(await surface.locator(`[data-node-id="shared_interface_${slot}"]`).textContent()===expected[slot],`Chooser page ${index+1} has the wrong family`);
-   await capture(`interfaces-page-${index+1}`);await all_controls_reachable();
-   await click(surface.locator('[data-node-id="shared_interface_more"]'));
-   await page.waitForFunction(expected=>document.querySelector('.runtime-surface [data-node-id="shared_interface_0"]')?.textContent===expected,chooser_pages[(index+1)%chooser_pages.length]![0]);
-  }
-  // Move to the page with the opposite machine family and perform a real package activation.
+  const rows=surface.locator('button[data-node-id^="shared_interface_"]');
+  const titles=await rows.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label')));
+  const expected_titles=[...chooser].map(([id,title])=>id===family?`Active: ${title}`:title);
+  check(JSON.stringify(titles)===JSON.stringify(expected_titles),'The scrollable interface chooser differs from the built-in catalogue');
+  await capture('interfaces');
+  // Reach the opposite family using authored scroll input and perform a real package activation.
   const next_family=family==='printer'?'cnc':'printer';
-  if(next_family==='cnc'){
-   await click(surface.locator('[data-node-id="shared_interface_more"]'));
-   await page.waitForFunction(()=>document.querySelector('.runtime-surface [data-node-id="shared_interface_0"]')?.textContent==='cnc');
-  }
   active_stage=`activate:${geometry.id}/${family}->${next_family}`;
+  const option=surface.getByRole('button',{name:chooser.get(next_family)!,exact:true});
+  await reach(option);
+  await page.evaluate(()=>{performance.setResourceTimingBufferSize(2048);performance.clearResourceTimings();});
   const activation_started=performance.now();
-  await click(surface.locator(`[data-node-id="shared_interface_${next_family==='cnc'?0:2}"]`));
+  await option.click();
   // Package admission validates every authored file. Its total duration is not the
   // 30-second source-lookup deadline or Playwright's default locator timeout.
   // Observe the production shell's terminal state; an application error fails
@@ -151,7 +154,12 @@ try{
   },next_family,{timeout:180000});
   const state=await terminal.jsonValue();await terminal.dispose();
   if(!state)throw new Error('Activation waiter resolved without a terminal state');
-  activations.push({family,geometry:geometry.id,requested:next_family,elapsed_ms:Math.round(performance.now()-activation_started),state});
+  const elapsed_ms=Math.round(performance.now()-activation_started);
+  const network=await page.evaluate(()=>{
+   const fetches=(performance.getEntriesByType('resource') as PerformanceResourceTiming[]).filter(entry=>entry.initiatorType==='fetch'&&new URL(entry.name).origin===location.origin);
+   return {requests:fetches.length,decoded_bytes:fetches.reduce((sum,entry)=>sum+entry.decodedBodySize,0),transferred_bytes:fetches.reduce((sum,entry)=>sum+entry.transferSize,0)};
+  });
+  activations.push({family,geometry:geometry.id,requested:next_family,elapsed_ms,...network,state});
   console.log(JSON.stringify({type:'progress',message:'Shared chooser interface activation reached a terminal state',...activations.at(-1)}));
   check(state.errors.length===0,`Interface activation failed: ${JSON.stringify(state)}`);
   check(state.selected===next_family&&!state.disabled&&!state.importing&&state.home,`Interface activation did not settle: ${JSON.stringify(state)}`);

@@ -1,4 +1,5 @@
 /* Desktop (Electron) shell: the display window and the pop-up windows. Loaded only when the preload bridge exists. */
+html:has(body.desk-main-body){background:transparent}
 body.desk-main-body{background:transparent;overflow:hidden;user-select:none;-webkit-user-select:none}
 .desk{position:fixed;inset:0;display:flex;flex-direction:column;padding:14px;color:var(--foreground);--desk-radius:6px}
 .desk.is-fullscreen{padding:0;background:#000}
@@ -9,6 +10,17 @@ body.desk-main-body{background:transparent;overflow:hidden;user-select:none;-web
 .desk.has-shadow:not(.is-fullscreen) .desk-frame{box-shadow:0 4px 14px rgb(0 0 0/.5),0 0 0 1px rgb(255 255 255/.06)}
 .desk.is-fullscreen .desk-frame{border-radius:0}.desk.is-fullscreen .desk-frame.is-round{border-radius:50%}
 .desk-frame .device-empty{user-select:none}
+.desk-frame .device-empty p{min-height:0;overflow:auto;overflow-wrap:anywhere}
+.desk-frame .device-empty h2,.desk-frame .device-empty button{flex-shrink:0}
+.desk-frame.is-round .device-empty{padding:15%}
+.desk-frame.is-round .device-empty p{min-height:0;overflow:auto;overflow-wrap:anywhere}
+.desk-frame.is-round .device-empty h2,.desk-frame.is-round .device-empty button{flex-shrink:0}
+.desk-frame .device-empty.is-short{gap:4px;padding:8px}
+.desk-frame .device-empty.is-short .empty-mark{display:none}
+.desk-frame .device-empty.is-short h2{font-size:16px;flex-shrink:0}
+.desk-frame .device-empty.is-short p{min-height:0;overflow:auto;overflow-wrap:anywhere}
+.desk-frame .device-empty.is-short button{flex-shrink:0}
+.desk-frame .device-empty.is-short button{margin-top:0;padding:6px 12px}
 .desk-titlebar{flex:none;align-self:center;max-width:100%;height:28px;margin-bottom:6px;display:flex;align-items:center;gap:2px;padding:0 4px 0 8px;background:var(--surface);border:1px solid var(--border);border-radius:14px;-webkit-app-region:drag;cursor:default;overflow:hidden;min-width:0}
 .desk.has-shadow .desk-titlebar{box-shadow:0 3px 10px rgb(0 0 0/.35)}
 .desk.is-blurred .desk-titlebar{opacity:.72}
@@ -24,8 +36,8 @@ body.desk-main-body{background:transparent;overflow:hidden;user-select:none;-web
 .desk-grip{position:absolute;right:1px;bottom:1px;width:18px;height:18px;border:0;background:transparent;color:var(--muted);opacity:0;cursor:nwse-resize;display:grid;place-items:center;padding:0;border-radius:4px}
 .desk:hover .desk-grip{opacity:.65}.desk-grip:hover{opacity:1!important;background:rgb(128 128 128/.25)}
 .float-overlay{position:absolute;left:0;top:0;pointer-events:none;fill:none;stroke:#ff4d6d;stroke-width:1.5}
-.desk-toasts{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:grid;gap:6px;width:min(88%,420px);pointer-events:none;z-index:30}
-.desk.is-fullscreen .desk-toasts{bottom:18px}
+.desk-toasts{flex:none;align-self:center;display:grid;gap:6px;width:min(88%,420px);max-height:40%;overflow:auto;margin-top:8px}.desk-toasts:empty{display:none}
+.desk.is-fullscreen .desk-toasts:not(:empty){margin-bottom:8px}
 .toast{margin:0;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;font-size:12px;line-height:1.35;padding:8px 12px;border-radius:9px;background:var(--raised);color:var(--foreground);border:1px solid var(--border);box-shadow:0 6px 20px rgb(0 0 0/.4);pointer-events:auto;overflow-wrap:anywhere}
 .toast.error{border-color:var(--danger)}.toast.warn{border-color:#f3cd83}
 .toast-x,.notice-x{border:0;background:transparent;color:inherit;padding:2px;display:grid;place-items:center;border-radius:4px;flex:none}
@@ -88,4 +100,10 @@ html:has(.desk-popup),.desk-popup-body{margin:0;height:100%;background:var(--pag
 .shortcuts dd,.about dd{margin:0;color:var(--muted)}.about dt{color:var(--muted)}.about dd{color:var(--foreground)}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;overflow-wrap:anywhere}
 kbd{font:600 11px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--field)}
 .sw .field output{float:right;color:var(--muted)}
-@media(max-width:760px){.sw{grid-template-columns:60px minmax(0,1fr)}.sw-link{font-size:0;gap:0;justify-content:center;padding:9px}.sw-brand span:not(.sw-mark),.sw-nav-foot{display:none}}
+@media(max-width:760px){
+ .sw{grid-template-columns:140px minmax(0,1fr)}
+ .sw-link{gap:7px;padding:9px 8px}
+ .sw-link svg{flex:none}
+ .sw-brand span:not(.sw-mark){display:none}
+ .sw-nav-foot{padding-inline:8px}
+}

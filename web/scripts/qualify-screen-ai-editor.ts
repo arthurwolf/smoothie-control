@@ -54,6 +54,10 @@ try {
             if (url === primary) return route.fulfill({ status: 503, headers });
             if (body.instruction === 'Keep the source unchanged.')
                 return route.fulfill({ headers, json: { version: 1, request_id: body.request_id, yaml: body.source } });
+            if (body.instruction === 'Generate a preview to discard.') {
+                const yaml = body.source.replaceAll('Printer status', 'Discardable printer preview');
+                return route.fulfill({ headers, json: { version: 1, request_id: body.request_id, yaml } });
+            }
             calls++;
             const label = calls === 1 ? 'AI printer preview' : 'Refined printer preview';
             const yaml = calls === 3 ? 'root: [invalid' :
@@ -94,14 +98,39 @@ try {
     const previous_binding = await next_double.inputValue();
     await next_double.selectOption('screen_context_menu');
     await preferences.getByText('Button preferences save automatically', {exact: true}).waitFor();
+    const display = page.getByLabel('Display size', {exact: true});
+    const previous_display = await display.inputValue();
+    await display.selectOption('144p');
     await controls.locator('.key-next').click({clickCount: 2});
-    await editor_row.click();
+    const menu = scene.getByRole('listbox');
+    await menu.waitFor();
+    const editor_option = menu.locator('[data-item-key="ai_edit"]');
+    const focused_editor = scene.locator('[role="listbox"][data-focused="true"] [data-item-key="ai_edit"][aria-selected="true"]');
+    for (let step = 0; step < 6 && await focused_editor.count() === 0; step++) {
+        const previous = await scene.evaluate(surface => {
+            const focused = surface.querySelector('[data-focused="true"]');
+            return focused?.getAttribute('aria-activedescendant') ?? focused?.getAttribute('data-node-id') ?? null;
+        });
+        await controls.locator('.key-next').click();
+        await page.waitForFunction(previous => {
+            const focused = document.querySelector('.runtime-scene [data-focused="true"]');
+            const current = focused?.getAttribute('aria-activedescendant') ?? focused?.getAttribute('data-node-id') ?? null;
+            return current !== previous;
+        }, previous);
+    }
+    await focused_editor.waitFor();
+    const item = await editor_option.boundingBox();
+    const list = await menu.boundingBox();
+    if (!item || !list || item.y < list.y || item.y + item.height > list.y + list.height)
+        throw Error('Next selected the editor row without bringing it into view.');
+    await controls.locator('.key-click').click();
     await dialog.getByRole('textbox').waitFor();
     await dialog.getByRole('button', {name: 'Close editor'}).click();
     await dialog.waitFor({state: 'hidden'});
     await next_double.selectOption(previous_binding);
     await preferences.getByText('Button preferences save automatically', {exact: true}).waitFor();
-    console.log('Mounted editor opened and dismissed through touch hold and an assigned button gesture.');
+    await display.selectOption(previous_display);
+    console.log('Mounted editor opened through touch hold and through an assigned gesture followed by Next and Enter on the compact panel.');
     await scene.getByText('Printer status', { exact: true }).click({ button: 'right' });
     await editor_row.click();
     await dialog.getByRole('textbox').fill('Keep the source unchanged.');
@@ -135,6 +164,8 @@ try {
     await dialog.getByText('YAML changes', {exact: true}).click();
     await dialog.locator('code .removed').filter({hasText: 'Printer status'}).first().waitFor();
     await dialog.locator('code .added').filter({hasText: 'Refined printer preview'}).first().waitFor();
+    const body_overflows = await dialog.locator('.editor-body').evaluate(body => body.scrollWidth > body.clientWidth);
+    if (body_overflows) throw Error('Long YAML lines widened the screen editor beyond its viewport.');
     await dialog.getByRole('button', { name: 'Apply changes' }).click();
     await page.setViewportSize({ width: 1050, height: 840 });
     await dialog.getByText('Screen edit saved.').waitFor();
@@ -142,11 +173,58 @@ try {
     await dialog.getByRole('button', { name: 'Undo screen edit' }).click();
     await dialog.waitFor({ state: 'hidden' });
     await scene.getByText('Printer status', { exact: true }).waitFor();
-    if (sent.join(',') !== [primary, alternate, primary, alternate, primary, alternate, primary, alternate].join(',') || errors.length)
+    const prepare = scene.getByRole('button', { name: 'Prepare', exact: true });
+    await prepare.focus();
+    await scene.getByText('Printer status', { exact: true }).click({ button: 'right' });
+    await editor_row.click();
+    await dialog.getByRole('textbox').fill('Generate a preview to discard.');
+    await dialog.getByLabel('I approve sharing', { exact: false }).check();
+    await dialog.getByLabel('Allow fallback', { exact: false }).check();
+    await dialog.getByRole('button', { name: 'Generate preview' }).click();
+    const discardable = preview.getByText('Discardable printer preview', { exact: true });
+    const generation_error = dialog.getByRole('alert');
+    await discardable.or(generation_error).first().waitFor();
+    if (await generation_error.isVisible())
+        throw Error(`Discard preview was rejected: ${await generation_error.innerText()}`);
+    await page.setViewportSize({ width: 390, height: 720 });
+    await page.waitForFunction(() => {
+        const surface = document.querySelector('.review-stage .runtime-scene');
+        const root = surface?.querySelector('[data-node-id="n1"]');
+        if (!surface?.hasAttribute('inert') || !root) return false;
+        const scene = surface.getBoundingClientRect();
+        const content = root.getBoundingClientRect();
+        return content.width >= scene.width - 1 && content.height >= scene.height - 1;
+    });
+    await dialog.getByRole('button', { name: 'Discard', exact: true }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    if (!await prepare.evaluate(button => button === document.activeElement))
+        throw Error('Discard did not restore browser focus to the originating panel control.');
+    await page.setViewportSize({ width: 1050, height: 840 });
+    await scene.getByText('Printer status', { exact: true }).waitFor();
+    if (sent.join(',') !== [primary, alternate, primary, alternate, primary, alternate, primary, alternate, primary, alternate].join(',') || errors.length)
         throw Error(JSON.stringify({ sent, errors }));
     if (viewports.some(viewport => !viewport || viewport.width < 1 || viewport.height < 1 ||
         !['rect', 'round'].includes(viewport.shape))) throw Error('Generation did not send valid display geometry.');
-    console.log('Mounted editor passed multiline entry, fallback, review, refinement, failed-retry recovery, narrow review, Apply and Undo.');
+    console.log('Mounted editor passed multiline entry, fallback, review, refinement, failed-retry recovery, narrow review, Apply, Undo and Discard.');
+
+    await page.setViewportSize({ width: 390, height: 720 });
+    await display.selectOption('esp-round');
+    await scene.getByText('Printer status', { exact: true }).click({ button: 'right' });
+    await editor_row.click();
+    await dialog.getByRole('textbox').fill('Generate a preview to discard.');
+    await dialog.getByLabel('I approve sharing', { exact: false }).check();
+    await dialog.getByLabel('Allow fallback', { exact: false }).check();
+    await dialog.getByRole('button', { name: 'Generate preview' }).click();
+    await discardable.or(generation_error).first().waitFor();
+    if (await generation_error.isVisible())
+        throw Error(`Round preview was rejected: ${await generation_error.innerText()}`);
+    if (viewports.at(-1)?.shape !== 'round') throw Error('Round preview request did not capture the round panel.');
+    await dialog.getByRole('button', { name: 'Discard', exact: true }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    await scene.getByText('Printer status', { exact: true }).waitFor();
+    await page.setViewportSize({ width: 1050, height: 840 });
+    await display.selectOption(previous_display);
+    console.log('Mounted editor generated and discarded a round-panel preview at 390 px.');
     // Synthetic authored package. The three buttons open the same screen with distinct arguments.
     const screen = (id: string, children: string, parameters = '') =>
         `schema_version: "0.1"

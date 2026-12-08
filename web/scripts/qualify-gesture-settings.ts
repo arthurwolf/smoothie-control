@@ -24,6 +24,12 @@ try{
  const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});page=await context.newPage();page.on('pageerror',error=>failures.push(error.message));page.on('request',request=>{if(new URL(request.url()).origin!==server.url.origin)failures.push('Unexpected network request '+request.url());});
  await page.goto(server.url.href);await page.getByRole('button',{name:'Setup',exact:true}).click();const panel=page.getByRole('region',{name:'Special presses'});await panel.getByLabel('Long press (ms)',{exact:true}).waitFor();
  check(await panel.getByLabel('Long press (ms)',{exact:true}).inputValue()==='650','Default long timing');
+ const scheme=panel.getByLabel('Control scheme',{exact:true});
+ await panel.getByLabel('Long press (ms)',{exact:true}).fill('349');
+ await scheme.selectOption('cross');
+ await panel.getByRole('alert').waitFor();
+ check(await scheme.inputValue()==='two_button','Invalid timing leaves the original scheme selected');
+ check(await panel.getByLabel('Long press (ms)',{exact:true}).inputValue()==='349','Rejected scheme change keeps the unsaved timing');
  await panel.getByLabel('Long press (ms)',{exact:true}).fill('900');await panel.getByText('Button preferences save automatically',{exact:true}).waitFor();
  await panel.getByText('Click / Enter',{exact:true}).first().click();
  await panel.getByLabel('Click / Enter double press',{exact:true}).first().selectOption('home');await panel.getByText('Button preferences save automatically',{exact:true}).waitFor();

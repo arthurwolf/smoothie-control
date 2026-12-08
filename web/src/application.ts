@@ -55,7 +55,8 @@ export async function choose_directory_source():Promise<Result<PackageSource>>{
 }
 /** Grant one SD root explicitly; each data/screens/src/<folder> with package.yaml and interface.yaml is an interface. */
 export async function choose_sd_interface_catalogue():Promise<Result<import('@smoothie-control/browser-platform').InterfaceCatalogue>>{
- const facade=window as Window & {showDirectoryPicker?:()=>Promise<DirectoryHandle>};
+ const facade=window as Window & {showDirectoryPicker?:(options:{mode:'readwrite'})=>Promise<DirectoryHandle>};
  if(!facade.showDirectoryPicker)return {ok:false,error:{code:'directory_unavailable',message:'This browser cannot open an SD folder.',retryable:false}};
- try{const root=await with_gesture(()=>facade.showDirectoryPicker!());const {discover_sd_interfaces}=await import('@smoothie-control/browser-platform');return discover_sd_interfaces(root);}catch{return {ok:false,error:{code:'directory_permission',message:'SD directory access was cancelled or denied.',retryable:true}};}
+ // Read-write: screen edits are saved back to the card with their compiled packs.
+ try{const root=await with_gesture(()=>facade.showDirectoryPicker!({mode:'readwrite'}));const {discover_sd_interfaces}=await import('@smoothie-control/browser-platform');return discover_sd_interfaces(root);}catch{return {ok:false,error:{code:'directory_permission',message:'SD directory access was cancelled or denied.',retryable:true}};}
 }

@@ -21,6 +21,19 @@ export interface MenuContext {
 const SCALES = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 const OPACITIES = [1, 0.9, 0.75, 0.5];
 
+/** Native radio groups select an item even when the current value is custom. */
+function percentage_choices(label: string, values: readonly number[], current: number,
+                            select: (value: number) => void): MenuItemConstructorOptions[] {
+ const selected = values.find(value => Math.abs(current - value) < 0.01);
+ const choices = values.map<MenuItemConstructorOptions>(value => ({
+  label: `${Math.round(value * 100)}%`,
+  ...(selected === undefined ? {} : { type: 'radio', checked: value === selected }),
+  click: () => select(value),
+ }));
+ if (selected === undefined) choices.unshift({ label: `${label}: ${Math.round(current * 100)}%`, enabled: false });
+ return choices;
+}
+
 /** The one right-click menu of the display window; every entry is also reachable from the Settings window. */
 export function build_menu(ctx: MenuContext): Menu {
  const s = ctx.settings.get();
@@ -32,8 +45,18 @@ export function build_menu(ctx: MenuContext): Menu {
  for (const entry of ui?.displays ?? []) {
   if (group !== undefined && entry.group !== group) displays.push({ type: 'separator' });
   group = entry.group;
-  displays.push({ label: entry.label, type: 'radio', checked: entry.id === s.display_id, click: () => { set({ display_id: entry.id }); } });
+  // Separators form independent native radio groups, but only one display is active.
+  displays.push({ label: entry.label, type: 'checkbox', checked: entry.id === s.display_id, click: () => { set({ display_id: entry.id }); } });
  }
+ const catalogue = ui?.catalogue ?? [];
+ const builtin_selected = catalogue.some(entry => entry.id === ui?.interface_id);
+ const interfaces = catalogue.map<MenuItemConstructorOptions>(entry => ({
+  label: entry.label,
+  ...(builtin_selected ? { type: 'radio', checked: entry.id === ui?.interface_id } : {}),
+  click: () => { set({ interface_id: entry.id }); },
+ }));
+ if (!builtin_selected && ui?.interface_label) interfaces.unshift({ label: ui.interface_label, enabled: false });
+ const scales = percentage_choices('Current scale', SCALES, s.scale, scale => { set({ scale }); });
  const template: MenuItemConstructorOptions[] = [
   { label: ui ? `${ui.interface_label || 'No interface loaded'}` : 'Smoothie Control', enabled: false },
   { label: ui ? `Machine: ${ui.connection}` : 'Starting…', enabled: false },
@@ -43,13 +66,13 @@ export function build_menu(ctx: MenuContext): Menu {
   { label: 'Connect to machine…', click: open('settings', 'connection') },
   { type: 'separator' },
   { label: 'Interface', submenu: [
-   ...(ui?.catalogue ?? []).map<MenuItemConstructorOptions>(entry => ({ label: entry.label, type: 'radio', checked: entry.id === ui?.interface_id, click: () => { set({ interface_id: entry.id }); } })),
+   ...interfaces,
    { type: 'separator' }, { label: 'Browse and import…', click: open('settings', 'interface') }, { label: 'Reload interface', click: () => ctx.command({ type: 'reload-interface' }) },
   ] },
   { label: 'Display', submenu: [...displays, { type: 'separator' }, { label: 'More display options…', click: open('settings', 'display') }] },
   { label: 'Theme', submenu: (ui?.themes ?? []).map<MenuItemConstructorOptions>(theme => ({ label: theme.label, type: 'radio', checked: theme.id === ui?.theme, click: () => ctx.command({ type: 'set-theme', id: theme.id }) })) },
   { label: 'Size', submenu: [
-   ...SCALES.map<MenuItemConstructorOptions>(scale => ({ label: `${Math.round(scale * 100)}%`, type: 'radio', checked: Math.abs(s.scale - scale) < 0.01, click: () => { set({ scale }); } })),
+   ...scales,
    { type: 'separator' }, { label: 'Fit to screen', click: () => ctx.fit_scale() },
    { label: 'Zoom with Ctrl + mouse wheel', enabled: false },
   ] },
@@ -57,7 +80,7 @@ export function build_menu(ctx: MenuContext): Menu {
    { label: 'Always on top', type: 'checkbox', checked: s.always_on_top, click: () => { set({ always_on_top: !s.always_on_top }); } },
    { label: 'Title bar', type: 'checkbox', checked: s.titlebar, click: () => { set({ titlebar: !s.titlebar }); } },
    { label: 'Shadow', type: 'checkbox', checked: s.shadow, click: () => { set({ shadow: !s.shadow }); } },
-   { label: 'Opacity', submenu: OPACITIES.map<MenuItemConstructorOptions>(value => ({ label: `${Math.round(value * 100)}%`, type: 'radio', checked: Math.abs(s.opacity - value) < 0.01, click: () => { set({ opacity: value }); } })) },
+   { label: 'Opacity', submenu: percentage_choices('Current opacity', OPACITIES, s.opacity, opacity => { set({ opacity }); }) },
    { label: 'Full screen', type: 'checkbox', accelerator: 'F11', registerAccelerator: false, checked: ctx.fullscreen(), click: () => ctx.toggle_fullscreen() },
    { type: 'separator' },
    { label: 'Remember position', type: 'checkbox', checked: s.remember_position, click: () => { set({ remember_position: !s.remember_position }); } },
@@ -74,7 +97,13 @@ export function build_menu(ctx: MenuContext): Menu {
  return Menu.buildFromTemplate(template);
 }
 
-/** Cut/copy/paste menu for text fields in the Settings window. */
-export function build_edit_menu(): Menu {
- return Menu.buildFromTemplate([{ role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { type: 'separator' }, { role: 'selectAll' }]);
+/** Reflect the focused renderer's available editing actions in the native menu. */
+export function build_edit_menu(flags: Electron.EditFlags): Menu {
+ return Menu.buildFromTemplate([
+  { role: 'cut', enabled: flags.canCut },
+  { role: 'copy', enabled: flags.canCopy },
+  { role: 'paste', enabled: flags.canPaste },
+  { type: 'separator' },
+  { role: 'selectAll', enabled: flags.canSelectAll },
+ ]);
 }

@@ -6,9 +6,9 @@ const documents = import.meta.glob<string>('../../demos/3d-printer/*.yaml', {
  eager: true, query: '?raw', import: 'default',
 });
 const icons=import.meta.glob<string>('../../demos/3d-printer/icons/*.png',{eager:true,query:'?inline',import:'default'});
-const shared_documents=import.meta.glob<string>('../../examples/shared-screens/**/*.yaml',{eager:true,query:'?raw',import:'default'});
-const shared_icons=import.meta.glob<string>('../../examples/shared-screens/**/*.png',{eager:true,query:'?inline',import:'default'});
-const shared_licenses=import.meta.glob<string>('../../examples/shared-screens/**/*.txt',{eager:true,query:'?raw',import:'default'});
+const shared_documents=import.meta.glob<string>(['../../examples/shared-screens/**/*.yaml','!../../examples/shared-screens/machine-v1/**'],{eager:true,query:'?raw',import:'default'});
+const shared_icons=import.meta.glob<string>(['../../examples/shared-screens/**/*.png','!../../examples/shared-screens/machine-v1/**'],{eager:true,query:'?inline',import:'default'});
+const shared_licenses=import.meta.glob<string>(['../../examples/shared-screens/**/*.txt','!../../examples/shared-screens/machine-v1/**'],{eager:true,query:'?raw',import:'default'});
 const licenses=import.meta.glob<string>('../../demos/3d-printer/icons/*.txt',{eager:true,query:'?raw',import:'default'});
 export function printer_demo_source(): ReturnType<typeof file_list_source> {
  const files = Object.entries(documents).map(([path, document]) =>

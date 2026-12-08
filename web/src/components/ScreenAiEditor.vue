@@ -222,7 +222,7 @@ function discard(): void {
 .ai-editor>*{margin:0}
 .editor-heading,.editor-actions{padding:14px 18px;background:var(--surface)}
 .editor-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border)}
-.editor-body{display:grid;gap:14px;padding:16px 18px;overflow:auto;min-height:0}
+.editor-body{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 18px;overflow:auto;min-height:0}
 .editor-actions{border-top:1px solid var(--border)}
 .disclosure{display:grid;gap:8px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 textarea{resize:vertical;min-height:96px}

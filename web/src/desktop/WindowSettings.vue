@@ -5,7 +5,7 @@
    <label class="switch"><input type="checkbox" :checked="s.shadow" @change="flag('shadow',$event)"><span><strong>Drop shadow</strong><small>Soft shadow around the panel.</small></span></label>
    <label class="switch"><input type="checkbox" :checked="s.always_on_top" @change="flag('always_on_top',$event)"><span><strong>Keep above other windows</strong><small>Useful next to a CAM program or camera view.</small></span></label>
    <label class="switch"><input type="checkbox" :checked="s.remember_position" @change="flag('remember_position',$event)"><span><strong>Remember window position</strong><small>Restores the place and screen at the next start.</small></span></label>
-   <label class="field">Opacity <output>{{ Math.round(s.opacity*100) }}%</output><input type="range" min="0.3" max="1" step="0.05" :value="s.opacity" @input="desktop.set({opacity:Number(($event.target as HTMLInputElement).value)})"></label>
+   <label class="field" for="desktop-opacity">Opacity <output for="desktop-opacity">{{ Math.round(s.opacity*100) }}%</output><input id="desktop-opacity" type="range" min="0.3" max="1" step="0.05" :value="s.opacity" @input="desktop.set({opacity:Number(($event.target as HTMLInputElement).value)})"></label>
    <div class="actions"><button @click="desktop.bridge.window.center()">Center on screen</button><button @click="desktop.bridge.window.toggleFullscreen()">Full screen (F11)</button></div>
   </section>
   <section class="sw-card"><h2><IconDeviceGamepad2 :size="20" aria-hidden="true"/>Controls window</h2>

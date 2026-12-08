@@ -48,8 +48,28 @@ for(const family of INTERFACE_SETS){
   screen_definitions.set(`${family.id}/${entry.path}`,screen.value);decoded_screens++;family_counts[family.id]=(family_counts[family.id]??0)+1;variant_roots+=screen.value.variants?.length??0;
  }
 }
+// Built-in packages mount the shared library at shared/<relative path>.
+const shared_directory = 'examples/shared-screens';
+const shared_definitions = new Map<string, ScreenDefinition>();
+for (const relative_path of [...new Bun.Glob('**/*.yaml').scanSync(shared_directory)].sort()) {
+ const path = `shared/${relative_path}`;
+ const bytes = new Uint8Array(await Bun.file(`${shared_directory}/${relative_path}`).arrayBuffer());
+ const screen = decode_screen(bytes, DEFAULT_LIMITS, path, {registry: COMPONENT_REGISTRY});
+ checks++;
+ if (!screen.ok) {
+  failures.push({stage:'decoder', subject:path, message:`${screen.error.code}: ${screen.error.message}`});
+  continue;
+ }
+ shared_definitions.set(path, screen.value);
+ decoded_screens++;
+ variant_roots += screen.value.variants?.length ?? 0;
+}
+/** Resolve a package-relative path using the family's authored files and mounted library. */
+function get_screen_definition(family: string, path: string): ScreenDefinition | undefined {
+ return screen_definitions.get(`${family}/${path}`) ?? shared_definitions.get(path);
+}
 function resolve_qualification_route(family: string, path: string) {
- const definition = screen_definitions.get(`${family}/${path}`);
+ const definition = get_screen_definition(family, path);
  if (!definition) throw Error(`Missing decoded screen ${family}/${path}`);
  const alias = definition.extensions?.['smoothie-control:route-alias'];
  if (alias === undefined) return {path, definition, parameters: undefined};
@@ -62,7 +82,7 @@ function resolve_qualification_route(family: string, path: string) {
   if (typeof value !== 'string') throw Error(`Invalid compatibility argument for ${family}/${path}`);
   parameters[name] = value;
  }
- const target = screen_definitions.get(`${family}/${alias.target}`);
+ const target = get_screen_definition(family, alias.target);
  if (!target || target.extensions?.['smoothie-control:route-alias'] !== undefined)
   throw Error(`Missing destination definition for ${family}/${path}`);
  return {path: alias.target, definition: target, parameters};
@@ -88,7 +108,19 @@ try {
   if(!selection.ok){await capture(`${family.id}-rejected`);continue;}
   await ready();const graph=await view.evaluate(()=>window.interface_qualification.graph());
   check(graph.ok,family.id,graph.ok?'':'Graph rejected: '+graph.error.message);
-  if(graph.ok){check(graph.value.nodes.length===family_counts[family.id],family.id,`Graph ${graph.value.nodes.length} nodes differs from decoded ${family_counts[family.id]}`);check(graph.value.warnings.length===0,family.id,'Graph warnings: '+graph.value.warnings.join('; '));
+  if(graph.ok){
+   const prefix = `${family.id}/`;
+   const expected_paths = new Set([...shared_definitions.keys()]);
+   for (const path of screen_definitions.keys()) {
+    if (path.startsWith(prefix)) expected_paths.add(path.slice(prefix.length));
+   }
+   const graph_paths = new Set(graph.value.nodes.map(node => node.path));
+   const missing = [...expected_paths].filter(path => !graph_paths.has(path));
+   const unexpected = [...graph_paths].filter(path => !expected_paths.has(path));
+   const duplicates = graph.value.nodes.length - graph_paths.size;
+   check(!missing.length && !unexpected.length && !duplicates, family.id,
+    `Graph routes differ from decoded paths: missing=${JSON.stringify(missing)}, unexpected=${JSON.stringify(unexpected)}, duplicates=${duplicates}`);
+   check(graph.value.warnings.length===0,family.id,'Graph warnings: '+graph.value.warnings.join('; '));
    const stale=await view.evaluate(({path,revision})=>window.interface_qualification.navigate(path,revision+'-stale'),{path:graph.value.entry_screen,revision:graph.value.interface_id});check(!stale.ok&&stale.error.code==='stale_graph',family.id,'Stale graph revision accepted');
    const unknown=await view.evaluate(revision=>window.interface_qualification.navigate('absent.yaml',revision),graph.value.interface_id);check(!unknown.ok&&unknown.error.code==='unknown_screen',family.id,'Unknown graph path accepted');
   }
@@ -96,15 +128,22 @@ try {
    await view.evaluate(value=>window.interface_qualification.preview(value),{...flags,printer:true,cnc:true,laser:true,plotter:true,lathe:true,extruder:true,heated_bed:true,spindle:true,probe:true,fan:true});
    const path=family.id==='cnc'?'zero-g54.yaml':'move-x-fine.yaml';await navigate(family.id,path,graph.value.interface_id);
    const occlusion=[];
-   for(const width of [390,720,1280]){
-    await view.setViewportSize({width,height:1000});await view.getByLabel('Display size',{exact:true}).selectOption('esp-round');
+   const geometries = [
+    {width:390,height:1000,preset:'esp-round'},
+    {width:720,height:1000,preset:'esp-round'},
+    {width:849,height:850,preset:'panel-landscape'},
+    {width:851,height:850,preset:'panel-landscape'},
+    {width:1280,height:850,preset:'720p'},
+   ];
+   for(const {width,height,preset} of geometries){
+    await view.setViewportSize({width,height});await view.getByLabel('Display size',{exact:true}).selectOption(preset);
     for(const scheme of ['Encoder','Cross','2 buttons','Off']){
      const header=view.locator('.controls-header');if(await header.getAttribute('aria-expanded')!=='true')await header.click();await view.getByRole('group',{name:'Control scheme'}).getByRole('button',{name:scheme,exact:true}).click();
      for(const expanded of [false,true]){
       if((await header.getAttribute('aria-expanded')==='true')!==expanded)await header.click();
       await view.locator('.device-frame').scrollIntoViewIfNeeded();await view.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
       const audit=await view.evaluate(()=>{const card=document.querySelector('.controls-card')!.getBoundingClientRect();const panel=document.querySelector('.device-frame')!.getBoundingClientRect();const overlap=Math.max(0,Math.min(card.right,panel.right)-Math.max(card.left,panel.left))*Math.max(0,Math.min(card.bottom,panel.bottom)-Math.max(card.top,panel.top));const footer=[...document.querySelectorAll<HTMLElement>('.runtime-scene button')].filter(button=>['Back','Stop'].includes(button.textContent?.trim()??''));return {card:card.toJSON(),panel:panel.toJSON(),overlap,footer:footer.map(button=>{const r=button.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {label:button.getAttribute('aria-label')??button.textContent,hit:!!hit&&(hit===button||button.contains(hit)),rect:r.toJSON(),hit_element:hit?.className};})};});
-      check(audit.overlap===0,`${family.id}/${width}/${scheme}/${expanded}`,'Controls card overlaps device frame: '+JSON.stringify(audit));check(audit.footer.length===2&&audit.footer.every(button=>button.hit),`${family.id}/${width}/${scheme}/${expanded}`,'Panel Back/Stop hit targets occluded: '+JSON.stringify(audit));occlusion.push({width,scheme,expanded,...audit});
+      check(audit.overlap===0,`${family.id}/${width}/${scheme}/${expanded}`,'Controls card overlaps device frame: '+JSON.stringify(audit));check(audit.footer.length===2&&audit.footer.every(button=>button.hit),`${family.id}/${width}/${scheme}/${expanded}`,'Panel Back/Stop hit targets occluded: '+JSON.stringify(audit));occlusion.push({width,height,preset,scheme,expanded,...audit});
       if(width===390)await capture(`occlusion-${family.id}-${scheme.replaceAll(' ','-')}-${expanded?'expanded':'collapsed'}-390`);
      }
     }
@@ -171,7 +210,7 @@ try {
  await view.unroute('**/assets/**');await view.locator('#interface-family').selectOption('printer');await view.waitForFunction(()=>window.interface_qualification.snapshot()?.selected_package_id==='smoothie-control.interface.printer');await ready();
  const restored=await view.evaluate(()=>window.interface_qualification.family('universal'));check(restored.ok,'loader','Loading recovery failed');await ready();
  await view.setViewportSize({width:1440,height:1000});await view.getByLabel('Display size',{exact:true}).selectOption('720p');
- const cases=[{id:'unknown',flags:undefined,title:'Universal'},{id:'printer',flags:{...flags,printer:true,extruder:true,heated_bed:true,fan:true},title:'Printer'},{id:'cnc',flags:{...flags,cnc:true,spindle:true,probe:true},title:'Cnc'},{id:'laser',flags:{...flags,laser:true},title:'Laser'},{id:'plotter',flags:{...flags,plotter:true},title:'Plotter'},{id:'lathe',flags:{...flags,lathe:true,spindle:true},title:'Lathe'},{id:'hybrid',flags:{...flags,printer:true,laser:true,extruder:true},title:'Hybrid'},{id:'bed-only',flags:{...flags,heated_bed:true},title:'Universal'}];
+ const cases=[{id:'unknown',flags:undefined,title:'Universal'},{id:'printer',flags:{...flags,printer:true,extruder:true,heated_bed:true,fan:true},title:'Printer'},{id:'cnc',flags:{...flags,cnc:true,spindle:true,probe:true},title:'CNC'},{id:'laser',flags:{...flags,laser:true},title:'Laser'},{id:'plotter',flags:{...flags,plotter:true},title:'Plotter'},{id:'lathe',flags:{...flags,lathe:true,spindle:true},title:'Lathe'},{id:'hybrid',flags:{...flags,printer:true,laser:true,extruder:true},title:'Hybrid'},{id:'bed-only',flags:{...flags,heated_bed:true},title:'Universal'}];
  for(const state of cases){active_stage='preview-state:'+state.id;const result=await view.evaluate(value=>window.interface_qualification.preview(value),state.flags);check(result.ok,state.id,'Preview change rejected');await view.waitForFunction(title=>document.querySelector('.runtime-scene')?.textContent?.includes(title),state.title);check((await view.locator('.runtime-scene').innerText()).includes(state.title),state.id,'Wrong home variant');if(state.id==='laser')check(!(await view.locator('.runtime-scene').innerText()).includes('°C'),'laser','Laser home contains temperature metrics');await capture(`universal-state-${state.id}-desktop`);await view.getByLabel('Display size',{exact:true}).selectOption('esp-round');await capture(`universal-state-${state.id}-round`);await view.getByLabel('Display size',{exact:true}).selectOption('720p');}
  const guard_graph=await view.evaluate(()=>window.interface_qualification.graph());if(!guard_graph.ok)throw new Error('Guard graph failed');await view.evaluate(value=>window.interface_qualification.preview(value),{...flags,printer:true,extruder:true});
  const guard_nav=await view.evaluate(revision=>window.interface_qualification.navigate('temperature.yaml',revision),guard_graph.value.interface_id);check(guard_nav.ok,'guard','Supported temperature navigation failed');await view.locator('.runtime-scene').getByRole('button',{name:'Hotend',exact:true}).waitFor();

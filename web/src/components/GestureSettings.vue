@@ -53,7 +53,16 @@ async function load():Promise<void>{const application=shell.application,requeste
 /** A saved status follows authoritative service readback, not an optimistic UI update. */
 async function save():Promise<void>{if(save_timer!==undefined)clearTimeout(save_timer);save_timer=undefined;const application=shell.application,current=configuration.value,requested_scheme=scheme.value,generation=load_generation;if(!application||!current)return;const value={...current,long_ms:long_ms.value,gap_ms:gap_ms.value};if(!validate_gesture_configuration(value)){error.value='Use long timing 350–3000 ms, click gap 150–1000 ms and valid action parameters.';return;}saving.value=true;error.value=undefined;try{const result=await application.save_gesture_settings(requested_scheme,value);if(disposed||generation!==load_generation||application!==shell.application)return;if(!result.ok){error.value=result.error.message;return;}const readback=await application.read_gesture_settings(requested_scheme);if(disposed||generation!==load_generation||application!==shell.application)return;if(!readback.ok){error.value=readback.error.message;return;}configuration.value=readback.value;pending.value=false;reset_test();}catch{if(generation===load_generation)error.value='Unable to save button preferences. Retry explicitly.';}finally{if(generation===load_generation)saving.value=false;}}
 function schedule_save():void{pending.value=true;cancel_test();if(save_timer!==undefined)clearTimeout(save_timer);save_timer=setTimeout(()=>{save_timer=undefined;void save();},600);}
-async function change_scheme(event:Event):Promise<void>{if(pending.value){await save();if(pending.value)return;}scheme.value=(event.target as HTMLSelectElement).value as ControlScheme;await load();}
+async function change_scheme(event:Event):Promise<void>{
+ const select=event.target as HTMLSelectElement;
+ const requested=select.value as ControlScheme;
+ if(pending.value){
+  await save();
+  if(pending.value){select.value=scheme.value;return;}
+ }
+ scheme.value=requested;
+ await load();
+}
 function binding(button:PressButton,gesture:ExtraPress):GestureAction{return configuration.value?effective_gesture_bindings(configuration.value,scheme.value!=='two_button')[button]?.[gesture]??{kind:'none'}:{kind:'none'};}
 function set_binding(button:PressButton,gesture:ExtraPress,action:GestureAction):void{if(!configuration.value)return;configuration.value={...configuration.value,bindings:{...configuration.value.bindings,[button]:{...configuration.value.bindings[button],[gesture]:action}}};pending.value=true;cancel_test();}
 function initial_action(kind:GestureAction['kind']):GestureAction{switch(kind){case 'parent':return {kind,levels:1};case 'open_screen':{const current=shell.snapshot?.runtime.screen_path;const current_is_authored=Boolean(current&&!current.startsWith('shared/gestures-v1/'));const selected=screens.value.find(screen=>screen.path===current)??screens.value[0];return {kind,path:selected?.path??(current_is_authored?current:'home.yaml')};}case 'run_macro':return {kind,macro_id:'macro'};case 'increment':return {kind,value:1};case 'reorder':return {kind,operation:'open'};case 'brightness_presets':return {kind,values:[25,50,75,100]};default:return {kind};}}

@@ -1,0 +1,15 @@
+[Unit]
+Description=Smoothie Control interactive screen review
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/dev/smoothieware/smoothie-control
+Environment=REVIEW_PORT=18561
+Environment=REVIEW_TRANSCRIPTION_URL=http://127.0.0.1:19388/api/transcribe
+ExecStart=%h/.bun/bin/bun ui/server/main.ts
+Restart=on-failure
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
