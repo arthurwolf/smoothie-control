@@ -18,11 +18,15 @@ The redesign now authors 1,867 screen files with shared dashboards, focused oper
 
 This addition is **source-only and unqualified**: no compilation, tests, browser rendering or firmware flashing were performed for the interface-set request. Unsupported machine-specific routines are visibly unavailable. Existing machine authorization and configured limits still apply.
 
+## Screen files and compilation
+
+Screens are YAML files in `data/screens/src/` on the card. The panel compiles them into packs and recompiles when you edit them. See [screen files and compilation](documentation/screen-files-and-compilation.md) for the card layout, what you may edit, errors and compiling on a computer.
+
 ## Shared device screens
 
-The eleven selectable families link to one Wi-Fi setup, network-selection and interface-selection library under SD card-root `shared/device-v1/responsive/`. Their machine-specific files remain under `interfaces/<family>/`. Common screens inherit the caller's theme, and Back returns to the caller; choosing another interface validates and activates that package through the host.
+The eleven selectable families link to one Wi-Fi setup, network-selection and interface-selection library under `data/screens/src/shared/device-v1/responsive/`. Their machine-specific files remain under `data/screens/src/<family>/`. Common screens inherit the caller's theme, and Back returns to the caller; choosing another interface validates and activates that package through the host.
 
-Shared paths are normalized content-root paths, with every dependency pinned in each consuming manifest. Different hardware geometries can select different library directories explicitly. The staging tool stores shared files once. See [shared screen libraries](docs/shared-screen-libraries.md) for the layout, YAML links, geometry/versioning rules and current software-versus-device verification boundaries. This focused qualification does not establish acceptance of all 1,867 machine-specific screens.
+A screen refers to a shared file with a `shared/...` path. Different hardware geometries can select different library directories explicitly. The staging tool stores shared files once. See [shared screen libraries](docs/shared-screen-libraries.md) for the layout, YAML links, geometry/versioning rules and current software-versus-device verification boundaries. This focused qualification does not establish acceptance of all 1,867 machine-specific screens.
 
 ## Create or improve a panel interface
 

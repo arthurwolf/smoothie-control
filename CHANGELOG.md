@@ -1,10 +1,157 @@
 # Changelog
 
-History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased entries remain unreleased in that archive. Further unreleased entries: [CHANGELOG.unreleased-history.md](CHANGELOG.unreleased-history.md). Older unreleased blocks: [CHANGELOG.unreleased-history-part-2.md](CHANGELOG.unreleased-history-part-2.md).
+History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased entries remain unreleased in that archive. Further unreleased entries: [CHANGELOG.unreleased-history.md](CHANGELOG.unreleased-history.md). Older unreleased blocks: [CHANGELOG.unreleased-history-part-2.md](CHANGELOG.unreleased-history-part-2.md). Continued fixes: [CHANGELOG.unreleased-history-part-3.md](CHANGELOG.unreleased-history-part-3.md). Entries split off on 2026-12-09: [CHANGELOG.unreleased-history-part-4.md](CHANGELOG.unreleased-history-part-4.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Redesigning the interface-set screens group by group (in progress): shared card, button, icon and spacing rules so each display size uses its space and screens state their purpose without instructional text.
+
 ### Added
+
+- The screen reviewer shows, under the display, what each screen is for and up to three routes to reach it. The same notes sit in a comment block at the top of every screen file and do not reset existing review verdicts.
+
+### Added
+
+- A `menu_link` library component (side-menu entry with icon, label, right-pointing triangle and a highlighted current state). The large workspace "Tune job" screen uses it and has a vertical divider between its menu and content; other screens are unchanged pending review.
+
+### Fixed
+
+- The Preparation library and Choose operation screens in single-machine interface sets now list the preparation guides matching the discovered machine, instead of one fixed entry, and explain when none applies. Library entries are drawn as buttons.
+- "Preparation library" and "Guided preparation" now open the preparation checklist directly when only one applies to the machine; the menu appears only for several operations or none.
+
+### Changed
+
+- The side menu (divider, icons, right-pointing triangles, highlighted current section) now covers every large-workspace screen, including Motion, and the 3D printer demo's wide layout. The current work coordinate system and exact-move axis are highlighted instead of greyed out.
+- Explain job-control prerequisites, distinguish unknown alarm and controller capability states, and keep reported numeric readings steady across machine screens.
+
+- Give setup lists larger targets when vertical space permits and distribute jog increments and selected printer demo actions across available row width.
+
+- Clarify work-coordinate readiness and why the current axis is disabled in Exact jog. Keep reported coordinates and override values steady with fixed-width figures where space permits.
+
+- Use monospaced figures for job timing and network and power measurements where the display layout allows, and explain missing timing readings alongside the live values.
+
+- Clarify on override preset screens that the selected percentage is a draft and that the next step opens it for review.
+
+- Add per-display input capability settings and use them to show keyboard instructions only on displays configured with a keyboard.
+
+- Show a shared connection recovery screen when a machine interface loses its controller. Resume the active task after reconnecting and keep connection prompts out of operating screens.
+
+- Use the compact Back, Home and Stop rail with sideways labels on 480 × 220 screen variants.
+
+- Show the current jog step before the choices in Preferences, put Print from media first in Marlin, and separate laser controller readings from physical setup checks.
+- Put CNC work position near Jog, Setup and Programs, link plotter instructions to their controls, and keep print readings close to Pause. Group Prusa Control and Universal Settings, and separate work-system selection from inspection.
+
+- Show a shared orange help bar when Axis observations detects stale position data, with an explanation and recovery steps.
+
+- Give override presets equal-width buttons, add a side-by-side layout for short wide panels, and keep operation names visible when a screen is unavailable.
+- Put axis movement controls before guidance, use live telemetry on Axis observations, and give the long-bar Home Z offset editor a larger, centered value.
+- Group tuning actions by override, list independently mapped cooling fans, and prefer compatible machine samples in screen review.
+
+- Share Preferences and machine file browsing across nine interfaces. Keep each family's theme and job review, preserve the Pi-only program entry where provided, and continue opening the old screen paths.
+
+- Share Inputs, Job timing, and Power observations across nine interfaces while preserving their existing links and display layouts.
+
+- Use shared machine screens for alarms, maintenance, console, work systems, discovery, network status, output editors, and tool selection. Keep the existing interface-specific destinations and access rules.
+
+- Use the same printer playback screen in Marlin, Prusa, and Smoothieware GLCD interfaces.
+
+- Share connection review, diagnostics, machine setup, observed machine state, job recovery, and work-offset navigation across nine interfaces.
+
+- Show operating guidance with the relevant controls, preparation checks, and job status across all eleven interface sets. Open the controls directly from the observation menu.
+
+- Review one case per supported layout, adjust its viewport with size sliders, and save the exact dimensions with feedback.
+
+- Expanded screen review to a full-window workspace with a compact feedback rail and automatic side-by-side or stacked live machine previews.
+
+### Fixed
+
+- Keep compact screen headings readable and make controls reachable by scrolling in the machine component labs.
+
+- Disable Start, Cancel and recovery Refresh while their requests are pending, and distinguish stale job timing from missing readings.
+
+- Use the matching machine fixture first when reviewing a dedicated workspace. The Plotter turning-cycles screen now points to the Lathe interface and links back to the plot workflow.
+
+- Keep the active interface usable when another interface is missing a required shared task or local callback.
+
+- Include screens authored as compact JSON-form YAML in the screen review catalogue.
+
+- Expanded Smoothieware V2 reviewer configuration coverage and enabled the simulated discovery, homing, and job capabilities used by authored screens.
+
+### Added
+
+- Added twelve Smoothieware V2 machine fixtures and a live screen-review carousel that groups matching previews.
+
+- Screen review links reopen the selected screen and display, with browser Back and Forward support.
+
+- Added connected sample and disconnected live screen review modes with simulated controller replies and preview context in saved feedback.
+
+- Added Up Arrow and a Skip button to advance screen review without saving feedback.
+
+- Added a Review later verdict, Down Arrow shortcut, deferred-only review queue and screen grid filter. Added Ctrl+Space dictation with a live transcript and a Ctrl shortcut guide.
+
+- Added a live screen-review workspace with a randomized queue, display matrix, keyboard verdicts and versioned notes, dictation and drawings.
+
+- Generated interface screens use a vertical title and stacked navigation on the 640 × 172 display.
+
+- Added quarter-turn text captions and a short landscape Power observations layout with side controls.
+
+- The firmware startup warning for invalid interface folders can open the interface list directly.
+
+- The firmware web console supports keyboard and touch file and folder copying through the Files tab.
+
+- Move axes links to Filament setup in the printer demo and when a connected machine profile reports an extruder.
+- The printer demo returns from Home axes to the Prepare or Move axes control that opened it.
+- Viewing the printer demo bed mesh from a leveling corner preserves the selected corner on Back.
+- Printer demo temperature and material presets preserve the opener when switching views or going Back.
+
+- The browser and desktop display selectors include both long-bar orientations, the small AMOLED panel and the Pi touch display.
+
+- Compact axis editors share a six-button jog component with one negative and one positive button per step size.
+
+- Configured A, B and C rotary axes offer degree steps and exact entry when the connected controller and profile support bounded rotary jogging.
+
+- Connection includes a firmware check on hosts where the configured controller supports it. The screen reports whether the check has enabled configured rotary or coordinated movement.
+
+- Reference axes, machine status, dashboards, job monitors, probing and calibration use configured axis identifiers. Homing sends the selected configured axis, and position readings show their reported units.
+
+- Work coordinate screens show mapped readings for the active coordinate system and explain how to view readings for an inactive system. Zero-origin confirmation follows the configured axis identifiers.
+
+- On roomy Move axes screens, the reusable Z control places direct Raise and Lower steps around the reported height.
+
+- Cancel confirmation checks that the reviewed job still matches controller playback when the command is sent.
+
+- The interface chooser opens Screen storage on panels that can recheck compiled screens.
+
+- Tool selection shows the controller-reported tool alongside compact choices and enables changes only when the controller is idle and supports tool selection.
+
+- Move axes includes B and C jog shortcuts when those axes are reported. The controls show steps in the configured axis units when the controller supports jogging that axis.
+
+- Absolute move offers a focusable coordinate editor for selecting a target without touching the map.
+
+- Absolute move offers a focusable Move control and one-shot armed tap for eligible controllers. The map shows delivery status and uses newer position readings to confirm arrival.
+
+- The Absolute move preview lets operators select and inspect a target on the work-area map.
+
+- Bundled movement screens link to an Absolute move preview for the reported XY work position.
+
+- Screen design rules and the authoring manual now cover small-panel task flow, touch and physical input, machine-state feedback and recovery.
+
+- Raspberry Pi can request selection of a reviewed program imported from a pinned Smoothieware V1 controller’s USB media.
+
+- The Raspberry Pi desktop image includes a Return to Smoothie Control application launcher.
+- Raspberry Pi console command `smoothie-panel-diagnostics` reports the installed panel build digest, service states, storage capacity and device presence without including raw logs or settings.
+- The Raspberry Pi program library explains that starting playback is a separate step after controller selection.
+- Public guide to screen files, compiled packs, errors and compiling on a computer (`documentation/screen-files-and-compilation.md`), linked from the README.
+- ESP32-S3 can generate AI screen edits using Kilo Gateway directly over TLS.
+- The screen compiler builds as a WebAssembly module (`native/compiler-wasm/build.sh`, output `data/system/screen-compiler-v1.wasm`) that produces the same packs as `sc-compile`. On ESP32-S3 firmware built with `CONFIG_SC_SCREEN_COMPILER_WASM`, the panel compiles and customizes screens with this module from the SD card. The firmware checks the module's SHA-256 before running it, and a missing or different module reports `compiler_missing`. The option is off by default: on the round panel the module took about 9 s to load and crashed the panel on the largest demo screen, so released firmware keeps the built-in compiler.
+- `storage status` reports the compiler backend (`compiler=wasm` or `native`), the module's load and compile times, its memory, and free PSRAM (`psram_free`, `psram_min_free`). `compile PATH` logs its wall time, and `compile_last_ms` and `compile_max_ms` report it.
+- `bun run screens:compile` compiles screen packs on a PC with the same files and output as `sc-compile`, without a native build.
+- Browser: saving a screen edit of an interface opened from an SD folder now writes the YAML back to the folder with its compiled packs, and shows compile errors. The folder picker asks for write access.
+- `build_sd_content.py` stages compiled screen packs for every supported board (needs bun; `--no-packs` omits them).
+- Compiled screen packs: the panel compiles each screen once, opens it from the pack afterwards, checks sources in the background and reloads a displayed screen after an edit. The packs of up to two linked screens are read ahead.
+- A private HTTPS staging listener for testing AI screen generation through the approved Kilo proxy.
 - Configure ESP32-S3 panel navigation and auxiliary controls from YAML, with stock wiring examples for all four supported panels.
 - Raspberry Pi program transfer shows the controller file path for verification and recovery.
 - Raspberry Pi rechecks the controller's installation identity before staging and publishing a program.
@@ -77,47 +224,5 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 
 ### Removed
 
+- Unused internal code left over from the revision store: the legacy package manifest types, the embedded demo revision string, an unused import header and a host-test staging fixture.
 - USB mass storage, the `storage sd|flash host|host-readonly|app` console commands and the `rescue_client.py --allow-sd-write` option; USB file access is MTP.
-
-### Fixed
-- Delayed network requests from an old controller session no longer change or close the current connection.
-- The Raspberry Pi network transport delivers complete WebSocket replies received just before the controller closes the connection.
-- Starting a controller job requires a fresh selection after a failed attempt to select a replacement program.
-- The Raspberry Pi mounted-media picker rejects a selected program if the scanned file identity changes before import.
-- The Raspberry Pi program importer rejects a stale mounted-media path if the volume disappears before the importer opens it.
-- Raspberry Pi cancels active touch gestures when the input stream overruns or reports a read failure.
-- Raspberry Pi clears interrupted keyboard input and keeps modifier state separate for each connected keyboard.
-- The Raspberry Pi mounted-media picker displays candidates returned by the importer.
-- AI screen editing examples show how to place a read-only value in a corner while preserving the existing screen layout.
-- Smoothieware idle playback reports preserve acknowledged selection and explicit completion. An unexplained stop clears stale job progress. V2 elapsed-time reports accept the firmware’s padded percentages.
-- Raspberry Pi program imports serialize free-space checks and file publication. Imports interrupted by removal or replacement of the source file leave no staged entry.
-- Raspberry Pi screen timers advance using elapsed time in the live app and during scripted waits.
-- Raspberry Pi distinguishes firmware verification from USB device identity and displays a saved USB serial mismatch.
-- Moving focus to the item reorder controls preserves the picked entry. The shorter action layout keeps Save and Cancel reachable on round displays.
-- Raspberry Pi rejects malformed controller network origins and ports before opening a connection.
-- Raspberry Pi clears the displayed controller verification and stale telemetry together when the link drops.
-- Raspberry Pi program intake rejects invalid text encoding. Import and library scanning refuse symlinks in place of the program directory, and the list skips filenames with control characters.
-- Raspberry Pi waits progressively longer between repeated controller firmware verification failures, up to 15 seconds.
-- Retired plugin scopes are now unloaded when the navigation stack returns to the depth the plugin started at, and pruned before the retention check, so repeatedly opening and leaving a plugin no longer exhausts the plugin records (100 load/retire cycles verified on the round panel).
-
-- Raspberry Pi emulator downloads report missing files before decompression and leave the existing cache usable when a download fails.
-- Browser package re-import preserves saved screen edits and reports a conflict before replacing an incompatible edited screen.
-- Compiled screen-edit previews reject packs built for a different display size or shape.
-- Parametric screen icons announce the selected axis, coordinate system, tool, or other target to assistive technology.
-- The printer demo's Raspberry Pi Settings links display icons for Ethernet and login.
-- Cold screen loads avoid parsing YAML twice when the compact definition fits the cache budget. A screen that exceeds that budget still loads through normal source validation.
-- Settings > Choose interface on the Linux host now switches to the chosen interface right away and remembers it (the switch was applied only in the live loop, after the touch event).
-
-- Raspberry Pi images start only the selected fullscreen service and preserve the permissions required by the networking helper.
-
-- The design qualification no longer relies on timeouts around Home/Back transitions (it waits on the runtime surface's lifecycle and pending state), and its draft-edit check turns the simulated control scheme off first, because with a control scheme active Enter opens the on-screen entry editor instead of committing in place.
-- Reloading the web app no longer starts the remembered interface by itself: the stored interface is offered under Setup ("Select stored interface") and starts only when chosen. The desktop app still reopens its interface.
-- The design qualification waits for the committed screen (exposed as `data-screen-instance`, `data-lifecycle` and `data-pending` on the display surface) instead of a fixed delay after Home and Back. Fixed type errors in the web test and tools typechecks.
-- The debug console treated `reboot rescue` and `reboot download` as file-shell commands, which broke `rescue_client.py supervise`.
-- MTP uploads whose size plus 12-byte header exactly fill the 4096-byte USB buffer (for example 4,084 bytes) no longer lose data.
-
-### Changed
-- Raspberry Pi Connection screens show the configured controller endpoint and generation separately from the firmware verification result.
-- Raspberry Pi program lists show the size of the highlighted local file.
-
-- ESP32 interface storage: the USB mass-storage backend is replaced by an interface-flash volume (`interface_flash.cpp`) exposed over MTP, with OUT-transfer handling (`mtp_out_transfer.hpp`) and host tests; the rescue client and remote validation tools were updated to match.
