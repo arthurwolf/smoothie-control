@@ -87,3 +87,5 @@ context.onmessage=(event:MessageEvent<unknown>):void=>{
   if(!['load','call','grants'].includes(raw.kind as string))return;
   chain=chain.then(()=>handle(raw as ToWorker)).catch((error:unknown)=>{retired=true;if(identity)send({...header(),kind:'trapped',message:(error instanceof Error?error.message:'Worker engine failure').slice(0,512)});});
 };
+// Static imports finish before the host sends any guest bytes.
+context.postMessage('smoothie-plugin-worker-started');

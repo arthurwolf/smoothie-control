@@ -9,9 +9,9 @@ namespace smoothie_control::detail {
 NodeDefinition copy_node_without_children(const NodeDefinition& node){
  // Decomposition fails to compile when the aggregate gains a field: every
  // authored property must be preserved except descendants, resolved separately.
- const auto& [id, kind, layout, style, visible_when, enabled_when, a11y, bindings, events, on_change, children, text, asset, text_wrap, overflow, text_align, max_lines, component, widget]=node;
+ const auto& [id, kind, layout, style, visible_when, enabled_when, a11y, bindings, events, on_change, children, text, asset, text_wrap, overflow, text_align, max_lines, component, widget, text_rotation, icon_stack]=node;
  (void)children;
- return {id, kind, layout, style, visible_when, enabled_when, a11y, bindings, events, on_change, {}, text, asset, text_wrap, overflow, text_align, max_lines, component, widget};
+ return {id, kind, layout, style, visible_when, enabled_when, a11y, bindings, events, on_change, {}, text, asset, text_wrap, overflow, text_align, max_lines, component, widget, text_rotation, icon_stack};
 }
 /** Bound entries never retain stale actions when their data is missing or malformed. */
 std::optional<std::vector<ListItem>> configurable_items(const JsonValue& value,const Limits& limits){
@@ -46,10 +46,10 @@ void fill_quadrant(double r,double u,double v,double limit_u,double limit_v,int 
  fill_quadrant(r,u,v+side,u+side,limit_v,depth-1,out);
 }
 }
-RoundGeometry round_geometry(const Viewport& v){
+RoundGeometry round_geometry(const Viewport& v,bool include_floats){
  const auto& i=v.safe_insets;const double width=std::max(0.0,v.width-i.left-i.right),height=std::max(0.0,v.height-i.top-i.bottom);
  RoundGeometry g;g.radius=snap(std::min(width,height)/2*(1-0.02));g.cx=i.left+width/2;g.cy=i.top+height/2;
- if(v.round_layout==Viewport::RoundLayout::fractal){
+ if(include_floats&&v.round_layout==Viewport::RoundLayout::fractal){
   std::vector<Rect> quadrant;fill_quadrant(g.radius,0,0,g.radius,g.radius,int(v.round_depth),quadrant);
   constexpr int signs[4][2]={{-1,-1},{1,-1},{-1,1},{1,1}};
   for(const auto& q:quadrant){const double x0=snap(q.x),y0=snap(q.y),w=snap(q.width);
@@ -57,12 +57,24 @@ RoundGeometry round_geometry(const Viewport& v){
  }
  return g;
 }
-std::pair<double,double> round_row_span(const RoundGeometry& g,Viewport::RoundLayout layout,double top,double bottom){
+std::pair<double,double> round_row_span(const RoundGeometry& geometry,const Viewport& viewport,double top,double bottom){
  constexpr double epsilon=1.0/64;
- if(top<g.cy-g.radius-epsilon||bottom>g.cy+g.radius+epsilon)return {g.cx,g.cx};
- if(layout!=Viewport::RoundLayout::fractal){const double far=std::max(std::abs(top-g.cy),std::abs(bottom-g.cy));const double half=far>=g.radius?0.0:std::sqrt(g.radius*g.radius-far*far);return {g.cx-half,g.cx+half};}
- double left=g.cx-g.radius,right=g.cx+g.radius;
- for(const auto& f:g.floats){if(f.y>=bottom||f.y+f.height<=top)continue;if(f.x+f.width/2<g.cx)left=std::max(left,f.x+f.width);else right=std::min(right,f.x);}
+ const auto& [cx,cy,radius,floats]=geometry;
+ if(top<cy-radius-epsilon||bottom>cy+radius+epsilon)return {cx,cx};
+ const double far=std::max(std::abs(top-cy),std::abs(bottom-cy));
+ const double chord_half=far>=radius?0.0:std::sqrt(radius*radius-far*far);
+ if(viewport.round_layout!=Viewport::RoundLayout::fractal)return {cx-chord_half,cx+chord_half};
+
+ // The outside corner squares leave gaps beyond the circle. Round the
+ // chord inward in progressively finer steps so those gaps cannot hide controls.
+ const double step=std::ldexp(radius,-(std::clamp(int(viewport.round_depth),1,4)+1));
+ const double half=chord_half>=step&&step>0?std::floor(chord_half/step)*step:chord_half;
+ double left=cx-half,right=cx+half;
+ for(const auto& corner:floats){
+  if(corner.y>=bottom||corner.y+corner.height<=top)continue;
+  if(corner.x+corner.width/2<cx)left=std::max(left,corner.x+corner.width);
+  else right=std::min(right,corner.x);
+ }
  return {left,right};
 }
 Rect safe_rect(const Viewport& v,bool outer){Rect inset{v.safe_insets.left,v.safe_insets.top,std::max(0.0,v.width-v.safe_insets.left-v.safe_insets.right),std::max(0.0,v.height-v.safe_insets.top-v.safe_insets.bottom)};if(v.shape!=Viewport::Shape::round||outer)return inset;double side=std::min(v.width,v.height)/std::sqrt(2.0);return intersect(inset,{(v.width-side)/2,(v.height-side)/2,side,side});}
@@ -103,7 +115,7 @@ void apply_bound_layout(LayoutDefinition& l,const std::string& key,const BoundVa
  percent_slot.reset();
  if(is_max)(is_width?l.max_width:l.max_height)=*number_value;
  else (is_width?l.min_width:l.min_height)=*number_value;}
-struct Measured {const NodeDefinition* node=nullptr;double width=0,height=0;/** Outer spacing; width/height exclude it. */Insets margin;std::vector<Measured> children;};
+struct Measured {const NodeDefinition* node=nullptr;double width=0,height=0;/** Outer spacing; width/height exclude it. */Insets margin;std::vector<Measured> children;double text_measure_width=0;bool has_wrapped_descendant=false;};
 /** Rectangle of an absolutely positioned node inside `container` (1/64 snapped); mirrors layout/flex.ts absolute_rect. */
 Rect absolute_rect(const Measured& m,const Rect& container){
  const auto& l=m.node->layout;auto left=inset_px(l.left,container.width),right=inset_px(l.right,container.width),top=inset_px(l.top,container.height),bottom=inset_px(l.bottom,container.height);
@@ -149,10 +161,17 @@ struct Builder {
    if(!mode.empty())request.wrap=mode;
    if(n.max_lines)request.max_lines=n.max_lines;
    auto metric=text_memo?text_memo->measure(*config.measurement_port,request,resolved_theme):config.measurement_port->measure_text(request);if(metric.ok&&std::isfinite(metric.value.width)&&std::isfinite(metric.value.height)&&std::isfinite(metric.value.baseline)&&metric.value.width>=0&&metric.value.height>=0&&metric.value.baseline>=0&&metric.value.width<=16777216&&metric.value.height<=16777216&&metric.value.baseline<=16777216){m.width=metric.value.width;m.height=metric.value.height;
+    if(n.text_rotation) std::swap(m.width,m.height);
     // A port may ignore max_lines; clamp the box to the authored line count when it reports lines and line height.
-    if(n.max_lines&&metric.value.lines&&metric.value.line_height&&std::isfinite(*metric.value.lines)&&std::isfinite(*metric.value.line_height)&&*metric.value.line_height>=0&&*metric.value.lines>double(*n.max_lines))m.height=std::min(m.height,double(*n.max_lines)*(*metric.value.line_height));}else result.diagnostics.push_back(sc_error("measurement_failed","Text metric unavailable for "+n.id));}if(!n.asset&&(n.kind==PrimitiveKind::image||n.kind==PrimitiveKind::icon)){m.width=m.height=32;result.diagnostics.push_back(sc_error("measurement_failed","Asset reference unavailable for "+n.id));}if(n.asset){auto metric=config.measurement_port->measure_asset({screen.interface_id,*n.asset});m.width=m.height=32;if(metric.ok&&std::isfinite(metric.value.width)&&std::isfinite(metric.value.height)&&metric.value.width>0&&metric.value.height>0&&metric.value.width<=16777216&&metric.value.height<=16777216){m.width=metric.value.width;m.height=metric.value.height;}else result.diagnostics.push_back(sc_error("measurement_failed","Asset metric unavailable for "+n.id));}
+    if(n.max_lines&&metric.value.lines&&metric.value.line_height&&std::isfinite(*metric.value.lines)&&std::isfinite(*metric.value.line_height)&&*metric.value.line_height>=0&&*metric.value.lines>double(*n.max_lines))m.height=std::min(m.height,double(*n.max_lines)*(*metric.value.line_height));}else result.diagnostics.push_back(sc_error("measurement_failed","Text metric unavailable for "+n.id));}if(!n.asset&&(n.kind==PrimitiveKind::image||n.kind==PrimitiveKind::icon)){m.width=m.height=32;result.diagnostics.push_back(sc_error("measurement_failed","Asset reference unavailable for "+n.id));}if(n.asset){auto metric=config.measurement_port->measure_asset({screen.interface_id,*n.asset});if(n.kind==PrimitiveKind::button&&n.text_rotation){m.width=std::max(11.0,m.width);m.height+=15;}else if(n.icon_stack){m.width=std::max(24.0,m.width)+12;m.height+=28;}else {m.width=m.height=32;if(metric.ok&&std::isfinite(metric.value.width)&&std::isfinite(metric.value.height)&&metric.value.width>0&&metric.value.height>0&&metric.value.width<=16777216&&metric.value.height<=16777216){m.width=metric.value.width;m.height=metric.value.height;}else result.diagnostics.push_back(sc_error("measurement_failed","Asset metric unavailable for "+n.id));}}
   if(n.kind==PrimitiveKind::svg&&n.widget->view_box){m.width=(*n.widget->view_box)[2];m.height=(*n.widget->view_box)[3];}
-  std::size_t flow_count=0;for(const auto& c:m.children)if(!is_absolute(*c.node))flow_count++;
+  m.text_measure_width=iw+p.left+p.right;
+  std::size_t flow_count=0;
+  for(const auto& child:m.children){
+   if(is_absolute(*child.node))continue;
+   flow_count++;
+   m.has_wrapped_descendant|=wraps_text(*child.node)||child.has_wrapped_descendant;
+  }
   if(flow_count&&n.layout.wrap){
    const bool row=row_direction;const double main=row?iw:ih,cross=row?ih:iw;
    double line_main=0,line_cross=0,max_main=0,sum_cross=0;std::size_t count=0,lines=0;
@@ -186,9 +205,13 @@ struct Builder {
   render.style=n.style;render.style.foreground=color(n.style.foreground,themed("foreground","#ffffff"));render.style.background=color(n.style.background,n.component?std::string("#00000000"):themed("surface","#000000"));if(n.style.border_color&&!n.style.border_color->empty())render.style.border_color=color(n.style.border_color,themed("border","#ffffff"));
   auto interaction_it=interactions.find(n.id);if(interaction_it!=interactions.end())render.interaction=interaction_it->second;else{render.interaction.enabled=false;render.interaction.unknown=true;}
   render.interaction.focused=screen.input.focus_id==n.id;render.interaction.pressed=screen.input.pressed_id==n.id;render.interaction.busy=busy.count(n.id)>0;render.style.opacity=render.interaction.enabled?n.style.opacity.value_or(1):theme.states.disabled_opacity;
+  if(!render.interaction.enabled&&n.kind==PrimitiveKind::button&&n.style.background=="accent"){
+   render.style.background=resolve_color(theme,"raised");
+   render.style.foreground=themed("foreground","#ffffff");
+  }
   render.text=n.text;if(!render.text&&(n.kind==PrimitiveKind::value||n.kind==PrimitiveKind::number_input||n.kind==PrimitiveKind::text_input))render.text=n.widget->value&&!std::holds_alternative<std::nullptr_t>(n.widget->value->data)?scalar_text(*n.widget->value):"Unknown";
   if(!wrap_mode(n).empty()){render.text_wrap=wrap_mode(n);}
-  render.text_max_lines=n.max_lines;render.text_overflow=n.overflow;render.text_align=n.text_align;
+  render.text_max_lines=n.max_lines;render.text_overflow=n.overflow;render.text_align=n.text_align; render.text_rotation=n.text_rotation; render.icon_stack=n.icon_stack;
   render.value=n.widget->value;render.min=n.widget->min;render.max=n.widget->max;render.step=n.widget->step;render.max_length=n.widget->max_length;render.placeholder=n.widget->placeholder;if(n.kind==PrimitiveKind::text_input){render.secret=n.widget->secret.value_or(false);render.charset=n.widget->charset;}if(n.widget->selected_key&&!n.widget->selected_key->empty())render.selected_key=n.widget->selected_key;if(n.asset)render.asset=AssetReference{screen.interface_id,*n.asset};
   if(n.widget->draw&&(n.kind==PrimitiveKind::canvas||n.kind==PrimitiveKind::svg)){
    if(record){record->draw_sites.push_back({result.frame.nodes.size(),render.interaction.unknown});record->draw_stamps.push_back({render.interaction.focused,render.interaction.pressed,render.interaction.busy});}
@@ -228,20 +251,53 @@ struct Builder {
     positioned.push_back({child,b,b.x+b.width+child->margin.right-inner.x,b.y+b.height+child->margin.bottom-inner.y});cursor+=size+(row?child->margin.right:child->margin.bottom)+spacing;}
    cross_cursor+=lc+l.gap;}
   double ex=inner.width,ey=inner.height;for(const auto& child:positioned){ex=std::max(ex,child.end_x);ey=std::max(ey,child.end_y);}
-  auto& offset=screen.scroll[n.id];offset.x=l.overflow==LayoutDefinition::Overflow::scroll?clamp(offset.x,0,ex-inner.width):0;offset.y=l.overflow==LayoutDefinition::Overflow::scroll?clamp(offset.y,0,ey-inner.height):0;
-  if(l.overflow==LayoutDefinition::Overflow::scroll)scroll_metrics[n.id]=ScrollMetrics{inner,ex,ey};
-  {HiddenSides sides;constexpr double scroll_epsilon=1.0/64;if(l.overflow==LayoutDefinition::Overflow::scroll){sides.top=offset.y>scroll_epsilon;sides.bottom=ey-inner.height-offset.y>scroll_epsilon;sides.left=offset.x>scroll_epsilon;sides.right=ex-inner.width-offset.x>scroll_epsilon;}
-   if(n.kind==PrimitiveKind::list){if(n.widget->window_start>0)sides.top=true;if(n.widget->window_start+n.widget->window_size<n.widget->items.size())sides.bottom=true;}hidden[at]=sides;}
+  constexpr double scroll_epsilon=1.0/64;
+  const bool scrollable=l.overflow==LayoutDefinition::Overflow::scroll;
+  const bool list_above=n.kind==PrimitiveKind::list&&n.widget->window_start>0;
+  const bool list_below=n.kind==PrimitiveKind::list&&n.widget->window_start+n.widget->window_size<n.widget->items.size();
+  const bool horizontal_gutter=scrollable&&ex-inner.width>scroll_epsilon&&inner.width>3*scroll_marker_depth;
+  const bool vertical_gutter=((scrollable&&ey-inner.height>scroll_epsilon)||list_above||list_below)&&inner.height>3*scroll_marker_depth;
+  const double gx=horizontal_gutter?scroll_marker_depth:0;
+  const double gy=vertical_gutter?scroll_marker_depth:0;
+  const Rect window{inner.x+gx,inner.y+gy,inner.width-2*gx,inner.height-2*gy};
+  auto& offset=screen.scroll[n.id];
+  offset.x=scrollable?clamp(offset.x,0,ex-window.width):0;
+  offset.y=scrollable?clamp(offset.y,0,ey-window.height):0;
+  if(scrollable)scroll_metrics[n.id]=ScrollMetrics{window,ex,ey};
+  if(scrollable&&n.kind==PrimitiveKind::container&&n.a11y.role=="region"&&
+     window.height>0&&ey-window.height>scroll_epsilon)
+   result.frame.nodes[at].interactive=true;
+  hidden[at]=HiddenSides{
+   vertical_gutter&&(offset.y>scroll_epsilon||list_above),
+   vertical_gutter&&((scrollable&&ey-window.height-offset.y>scroll_epsilon)||list_below),
+   horizontal_gutter&&offset.x>scroll_epsilon,
+   horizontal_gutter&&ex-window.width-offset.x>scroll_epsilon,
+   inner,result.frame.nodes[at].clip};
+  if(n.kind==PrimitiveKind::list&&vertical_gutter){
+   auto& list=result.frame.nodes[at];
+   list.bounds.y+=gy;
+   list.bounds.height-=2*gy;
+   list.clip=intersect(list.clip,list.bounds);
+  }
   // Paint order is stable by z over all children; flow children scroll with the content, absolute ones stay on the parent box.
   struct Entry{const Measured* node;Rect bounds,clip;double z;};std::vector<Entry> entries;std::size_t next=0;bool any_z=false;
-  for(const auto& child:m.children){if(is_absolute(*child.node)){entries.push_back({&child,absolute_rect(child,bounds),intersect(clip,bounds),child.node->layout.z});}else{const auto& item=positioned[next++];entries.push_back({item.node,Rect{snap(item.bounds.x-offset.x),snap(item.bounds.y-offset.y),item.bounds.width,item.bounds.height},intersect(clip,inner),child.node->layout.z});}if(entries.back().z!=0)any_z=true;}
+  for(const auto& child:m.children){if(is_absolute(*child.node)){entries.push_back({&child,absolute_rect(child,bounds),intersect(clip,bounds),child.node->layout.z});}else{const auto& item=positioned[next++];entries.push_back({item.node,Rect{snap(item.bounds.x+gx-offset.x),snap(item.bounds.y+gy-offset.y),item.bounds.width,item.bounds.height},intersect(clip,window),child.node->layout.z});}if(entries.back().z!=0)any_z=true;}
   if(any_z)std::stable_sort(entries.begin(),entries.end(),[](const Entry& a,const Entry& b){return a.z<b.z;});
-  for(const auto& entry:entries){if(entry.node->node->layout.wrap){auto settled=measure(*entry.node->node,is_absolute(*entry.node->node)?bounds.width:inner.width,is_absolute(*entry.node->node)?bounds.height:inner.height,entry.bounds.width,entry.bounds.height);place(settled,entry.bounds,entry.clip,busy);}else place(*entry.node,entry.bounds,entry.clip,busy);}}
+  for(const auto& entry:entries){
+   const auto& child=*entry.node;
+   const bool absolute=is_absolute(*child.node);
+   // Flex allocation can narrow a container after its descendants were measured.
+   const bool narrower_wrapped_body=child.has_wrapped_descendant&&entry.bounds.width+1.0/64<child.text_measure_width;
+   if(child.node->layout.wrap||narrower_wrapped_body){
+    auto settled=measure(*child.node,absolute?bounds.width:inner.width,absolute?bounds.height:inner.height,entry.bounds.width,entry.bounds.height);
+    place(settled,entry.bounds,entry.clip,busy);
+   }else place(child,entry.bounds,entry.clip,busy);
+  }}
  /** Round layout of the root's flow children; mirrors layout/round.ts layout_round. Rows are only as wide as the circle
   *  (chord) or the space the corner floats leave (fractal) at their height. */
  void place_round(const Measured& root,const Viewport& vp,const std::set<std::string>& busy){
   const Rect full{0,0,vp.width,vp.height};const RoundGeometry g=round_geometry(vp);const double radius=g.radius,cy=g.cy;
-  auto span_of=[&](double top,double bottom){return round_row_span(g,vp.round_layout,top,bottom);};
+  auto span_of=[&](double top,double bottom){return round_row_span(g,vp,top,bottom);};
   const auto& l=root.node->layout;const auto& pad=l.padding;const double gap=l.gap;
   Measured shell{root.node,root.width,root.height,root.margin,{}};place(shell,full,full,busy);
   std::vector<const Measured*> kids;std::vector<const Measured*> absolute;for(const auto& child:root.children)(is_absolute(*child.node)?absolute:kids).push_back(&child);
@@ -303,8 +359,40 @@ Result<SceneResult> build_scene(ScreenSession& screen,const RuntimeConfig& confi
   // Overlays are laid out against the full safe area and painted after (hit-tested before) everything else.
   Rect container=safe_rect(vp,true);std::vector<Measured> measured_overlays;for(auto overlay:overlays)measured_overlays.push_back(builder.measure(*overlay,container.width,container.height));
   if(chord)builder.place_round(measured,vp,busy);else builder.place(measured,bounds,safe,busy);for(const auto& overlay:measured_overlays){const Rect assigned=absolute_rect(overlay,container);if(overlay.node->layout.wrap){auto settled=builder.measure(*overlay.node,container.width,container.height,assigned.width,assigned.height);builder.place(settled,assigned,container,busy);}else builder.place(overlay,assigned,container,busy);}
-  // Decoration layer: key hints and scroll-more indicators paint last and never take input.
-  scene_profile.mark("scene_place");apply_hint_gutter(builder.result.frame.nodes,config.controls);
+  // Decorations follow content in the frame and never take input. Renderers layer hints with their owners.
+  scene_profile.mark("scene_place");
+  apply_hint_gutter(builder.result.frame.nodes,config.controls,[&](const RenderNode& node,double gutter){
+   // Inputs already reserve a stable strip for their editable value and use
+   // the host's line-entry behavior. Check the static captions on buttons.
+   if(node.kind!=PrimitiveKind::button||!node.text||node.text->empty())return true;
+   const auto role=node.style.text_role.value_or("body");
+   const auto token=resolved_theme.text.find(role);
+   const auto body=resolved_theme.text.find("body");
+   const double em=token!=resolved_theme.text.end()?token->second.size:
+                   body!=resolved_theme.text.end()?body->second.size:16;
+   // Account for ordinary button side padding and the optional inline icon.
+   // Explicitly laid-out captions already paint without button padding.
+   const bool explicit_layout=node.text_wrap||node.text_max_lines||node.text_overflow||node.text_align;
+   const double padding=explicit_layout?0:8;
+   const double icon_width=node.asset?std::max(31.0,1.65*em):0;
+   const double available=intersect(node.bounds,node.clip).width-gutter-padding-icon_width;
+   if(available<=0)return false;
+   TextMeasureRequest caption{*node.text,role,16777216.0,resolved_theme.id,generation,"none",std::nullopt};
+   const auto measure=[&](){
+    return text_memo?text_memo->measure(*config.measurement_port,caption,resolved_theme):
+                     config.measurement_port->measure_text(caption);
+   };
+   const auto single_line=measure();
+   if(!single_line.ok||!std::isfinite(single_line.value.width)||!std::isfinite(single_line.value.height))return false;
+   const double height=intersect(node.bounds,node.clip).height;
+   if(single_line.value.width<=available&&single_line.value.height<=height)return true;
+   if(!node.text_wrap||(*node.text_wrap!="word"&&*node.text_wrap!="char"))return false;
+   caption.max_width=available;
+   caption.wrap=node.text_wrap;
+   const auto wrapped=measure();
+   return wrapped.ok&&std::isfinite(wrapped.value.height)&&wrapped.value.height<=height&&
+          (!node.text_max_lines||(wrapped.value.lines&&*wrapped.value.lines<=double(*node.text_max_lines)));
+  });
   if(record){record->content_count=builder.result.frame.nodes.size();record->hidden=builder.hidden;record->scroll_metrics=builder.scroll_metrics;}
   {auto decorations=build_decorations(builder.result.frame.nodes,builder.hidden,builder.result.definitions,config.controls,snapshot.time?snapshot.time->ms:0,screen.input.focus_id);for(auto& node:decorations)builder.result.frame.nodes.push_back(std::move(node));}}
  scene_profile.mark("scene_decorate");builder.result.frame.dirty_regions=dirty_regions(screen.frame.get(),builder.result.frame,config.limits);scene_profile.mark("scene_damage");if(builder.result.diagnostics.size()>config.limits.max_pending_effects)builder.result.diagnostics.resize(config.limits.max_pending_effects);return Result<SceneResult>::success(std::move(builder.result));}
@@ -313,7 +401,8 @@ Result<SceneResult> build_scene(ScreenSession& screen,const RuntimeConfig& confi
 namespace smoothie_control {
 Result<RenderFrame> render_screen_edit_preview(const Bytes& pack, const RuntimeConfig& config,
                                               const std::map<std::string,std::string>& arguments,
-                                              const MachineSnapshot& machine) {
+                                              const MachineSnapshot& machine,
+                                              bool preserve_visual_interaction) {
  using Output=Result<RenderFrame>;
  auto limits=detail::validate_limits(config.limits);
  if(!limits.ok)return Output::failure(limits.error);
@@ -331,6 +420,7 @@ Result<RenderFrame> render_screen_edit_preview(const Bytes& pack, const RuntimeC
 
  detail::ScreenSession preview;
  preview.definition=std::move(definition.value);
+ if(preserve_visual_interaction)preview.input.focus_id=preview.definition->initial_focus;
  auto resolved=resolve_screen_arguments(*preview.definition,arguments);
  if(!resolved.ok)return Output::failure(resolved.error);
  for(auto& [name,value]:resolved.value)preview.parameters.emplace(name,std::move(value));
@@ -340,10 +430,11 @@ Result<RenderFrame> render_screen_edit_preview(const Bytes& pack, const RuntimeC
      detail::machine_json(machine),config.capabilities,std::nullopt,JsonValue(),JsonValue(),JsonValue(),preview.parameters};
  auto scene=detail::build_scene(preview,config,snapshot,0,0,{});
  if(!scene.ok)return Output::failure(scene.error);
- for(auto& node:scene.value.frame.nodes){
+ if(!preserve_visual_interaction)for(auto& node:scene.value.frame.nodes){
   node.interaction.enabled=false;
   node.interaction.focused=false;
  }
+ if(preserve_visual_interaction)detail::apply_focus_contrast(scene.value.frame);
  return Output::success(std::move(scene.value.frame));
 }
 }

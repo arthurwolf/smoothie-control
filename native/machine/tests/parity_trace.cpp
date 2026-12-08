@@ -42,6 +42,20 @@ JsonValue snapshot(const MachineSnapshot& s){
  if(s.job.path)job["path"]=*s.job.path;
  optional_measure(job,"progress",s.job.progress);optional_measure(job,"total",s.job.total);optional_measure(job,"percent",s.job.percent);optional_measure(job,"elapsed_s",s.job.elapsed_s);optional_measure(job,"remaining_s",s.job.remaining_s);optional_measure(job,"layer",s.job.layer);optional_measure(job,"layer_count",s.job.layer_count);
  O o{{"session_id",double(s.session_id)},{"connection_state",states[int(s.connection_state)]},{"machine_state",s.machine_state},{"timestamp",double(s.timestamp)},{"capabilities",caps},{"axes",measurements(s.axes)},{"work_axes",measurements(s.work_axes)},{"machine_axes",measurements(s.machine_axes)},{"outputs",measurements(s.outputs)},{"temperatures",measurements(s.temperatures)},{"homed",homed},{"endstops",endstops},{"job",job},{"alarms",alarms},{"interface_profile",interface_profile_json(s.interface_profile)}};
+ o["status_work_axes"]=measurements(s.status_work_axes);
+ o["status_machine_axes"]=measurements(s.status_machine_axes);
+ if(s.configured_axes){O axes;for(const auto& [letter,id]:*s.configured_axes)axes[letter]=id;o["configured_axes"]=std::move(axes);}
+ if(!s.configured_axis_limits.empty()){
+  O limits;
+  for(const auto& [axis,limit]:s.configured_axis_limits){
+   O fields;
+   if(limit.min)fields["min"]=*limit.min;
+   if(limit.max)fields["max"]=*limit.max;
+   if(limit.max_feed_rate)fields["max_feed_rate"]=*limit.max_feed_rate;
+   limits[axis]=std::move(fields);
+  }
+  o["configured_axis_limits"]=std::move(limits);
+ }
  if(s.job_listing){A entries;for(const auto& entry:s.job_listing->entries)entries.emplace_back(O{{"path",entry.path},{"kind",entry.kind},{"selectable",entry.selectable}});o["job_listing"]=O{{"entries",entries},{"complete",s.job_listing->complete}};}
  if(!s.targets.empty())o["targets"]=measurements(s.targets);
  if(s.overrides){O p;optional_measure(p,"feed",s.overrides->feed);optional_measure(p,"speed",s.overrides->speed);optional_measure(p,"flow",s.overrides->flow);o["overrides"]=p;}
@@ -65,6 +79,39 @@ std::string json_text(const JsonValue& value){std::ostringstream output;emit(val
 JsonValue checked_snapshot(const MachineSnapshot& value){
  const auto expected=snapshot(value);
  auto expected_consumer=expected;
+ O slots;
+ for(char letter:std::string("XYZABC")){
+  std::string wire(1,letter);
+  std::string axis(1,char(letter-'A'+'a'));
+  if(value.configured_axes){
+   auto mapped=value.configured_axes->find(wire);
+   if(mapped==value.configured_axes->end())continue;
+   axis=mapped->second;
+  }
+  O slot;
+  if(auto found=value.status_work_axes.find(axis);found!=value.status_work_axes.end())slot["work"]=measurement(found->second);
+  if(auto found=value.status_machine_axes.find(axis);found!=value.status_machine_axes.end())slot["machine"]=measurement(found->second);
+  if(value.configured_axis_limits.count(axis))slot["limits"]=std::get<O>(std::get<O>(expected.data).at("configured_axis_limits").data).at(axis);
+  if(!slot.empty()){slot["id"]=axis;slots[wire]=std::move(slot);}
+ }
+ if(!slots.empty())std::get<O>(expected_consumer.data)["axis_slots"]=std::move(slots);
+ A alarm_messages;
+ for(const auto& alarm:value.alarms)
+  alarm_messages.emplace_back(!alarm.message.empty()?alarm.message:!alarm.code.empty()?alarm.code:"Alarm details unavailable");
+ std::get<O>(expected_consumer.data)["alarm_messages"]=std::move(alarm_messages);
+ A fan_choices;
+ O fan_by_slot;
+ if(value.interface_profile.fan_outputs){
+  const auto& outputs=*value.interface_profile.fan_outputs;
+  for(std::size_t index=0;index<outputs.size();++index){
+   const auto& output=outputs[index];
+   const auto slot=std::to_string(index);
+   fan_choices.emplace_back(O{{"key",slot},{"text",output.id}});
+   fan_by_slot.emplace(slot,O{{"id",output.id},{"unit",output.unit}});
+  }
+ }
+ std::get<O>(expected_consumer.data)["fan_choices"]=std::move(fan_choices);
+ std::get<O>(expected_consumer.data)["fan_by_slot"]=std::move(fan_by_slot);
  if(value.job_listing){
   auto& listing=std::get<O>(std::get<O>(expected_consumer.data).at("job_listing").data);
   A items;
@@ -94,6 +141,10 @@ void consumer_regressions(){
  const JsonValue omitted=O{{"kind","set_work_offset"},{"index",1}};
  decoded=detail::decode_intent(omitted,limits);
  if(!decoded.ok||decoded.value.zero_axes_present||detail::machine_intent_json(decoded.value)!=omitted)throw std::runtime_error("omitted zero_axes changed at core content boundary");
+ MachineSnapshot reported;
+ reported.alarms={{"repeat","First report"},{"repeat","Second report"},{"limit",""},{"",""}};
+ reported.interface_profile.fan_outputs=std::vector<FanOutput>{{"part","pwm"},{"case","pwm"}};
+ checked_snapshot(reported);
  MachineSnapshot malformed;
  malformed.probe="invalid";
  if(detail::preflight_machine(malformed,limits).ok)throw std::runtime_error("invalid probe enum accepted");

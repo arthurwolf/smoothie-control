@@ -9,7 +9,7 @@ export type RenderReviewVariant = (arguments_: Readonly<Record<string, string>>)
     Result<{ frame: RenderFrame; baseline_frame: RenderFrame }>;
 
 interface PreviewEnvironment {
-    readonly config: Pick<RuntimeConfig, 'viewport' | 'limits' | 'theme' | 'measurement_port'>;
+    readonly config: Pick<RuntimeConfig, 'viewport' | 'limits' | 'theme' | 'measurement_port' | 'controls'>;
     readonly registry: ComponentRegistry;
     readonly registry_sha256: Bytes;
     readonly machine?: MachineSnapshot;
@@ -24,6 +24,7 @@ export async function build_screen_ai_preview(request: {
     readonly candidate: Bytes;
     readonly arguments: Readonly<Record<string, string>>;
     readonly render_baseline?: boolean;
+    readonly preserve_visual_interaction?: boolean;
     readonly environment: PreviewEnvironment;
 }): Promise<Result<{ frame: RenderFrame; baseline_frame?: RenderFrame; dependencies: readonly ContentFileWrite[]; render_variant?: RenderReviewVariant }>> {
     const { environment, path, original, candidate } = request;
@@ -60,7 +61,10 @@ export async function build_screen_ai_preview(request: {
     let frame: RenderFrame | undefined;
     let candidate_pack: Bytes | undefined;
     const render = (pack: Bytes, arguments_: Readonly<Record<string, string>>) =>
-        render_screen_edit_preview({ pack, arguments: arguments_, config, ...(machine ? { machine } : {}) });
+        render_screen_edit_preview({
+            pack, arguments: arguments_, config, ...(machine ? { machine } : {}),
+            preserve_visual_interaction: request.preserve_visual_interaction,
+        });
     for (let count = 0; count <= config.limits.max_package_files + 1; count++) {
         const compiled = compile_screen_edit_preview({
             path: source_path, original, candidate: frame ? original : candidate, dependencies: files, viewport: config.viewport,

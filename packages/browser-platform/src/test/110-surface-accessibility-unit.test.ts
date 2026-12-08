@@ -77,6 +77,21 @@ describe('accessibility roles from the core scene', () => {
   const disabled = focused(node('b', 'canvas'));
   expect(tab_index({ ...disabled, interaction: { ...disabled.interaction, enabled: false } })).toBe(-1);
  });
+ it('exposes an overflowing reading region as a named keyboard focus target', () => {
+  const document = document_of();
+  const element = document.createElement('div');
+  const reading = focused(node('reading', 'container', {
+   interactive: true,
+   a11y: { label: 'Interface research references', role: 'region' },
+  }));
+  apply_accessibility(element, reading);
+  expect(element.getAttribute('role')).toBe('region');
+  expect(element.getAttribute('aria-label')).toBe('Interface research references');
+  expect(element.dataset.focused).toBe('true');
+  expect(element.tabIndex).toBe(0);
+  apply_accessibility(element, { ...reading, interactive: false });
+  expect(element.tabIndex).toBe(-1);
+ });
  it('should reconcile svg nodes into canvas elements and replace the element when the kind changes', () => {
   const document = document_of();
   const surface = document.createElement('div'); document.body.append(surface);

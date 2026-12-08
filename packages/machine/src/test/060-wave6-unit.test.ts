@@ -1,8 +1,9 @@
 import {describe,expect,it} from 'bun:test';
-import type {MachineConfig,MachineIntent} from '@smoothie-control/contracts';
+import type {MachineConfig,MachineIntent,OutputMapping} from '@smoothie-control/contracts';
 import {TelemetryStore} from '../telemetry_store';
 import {serialize} from '../protocol/gcode_serializer';
 import {create_machine_service} from '../service';
+import {effective_capabilities} from '../capabilities';
 import {config,harness,writes,completions} from './harness';
 
 /** Wave 6: override, babystep, z offset, tool and work offset intents plus extended telemetry. Protocol bytes only. */
@@ -12,6 +13,51 @@ function xyz(extra: Record<string,boolean> = {}, overrides: Partial<MachineConfi
 }
 function idle(c: MachineConfig, line = 'Idle|WPos:0,0,0'): TelemetryStore { const store = new TelemetryStore(c); store.observe('[GC:G21]','modal_state',1); store.observe(line,'status',1); return store; }
 const text = (c: MachineConfig, intent: MachineIntent, store = idle(c)) => { const result = serialize(c,intent,store.export_snapshot()); return result.ok ? result.value.map(command=>command.text).join('') : result.error.code; };
+
+describe('bounded linear jog',()=>{
+  const c = xyz({}, {axis_limits:{x:{min:-5.0000007,max:5.0000007,max_feed_rate:60.0000007}}});
+  const jog = {kind:'jog',axis:'x',delta:5.0000004,feed_rate:60.0000004} as const;
+  it('accepts a command rounded within the configured bounds',()=>{
+    expect(text(c,jog)).toBe('$J -r X5 F60\n');
+  });
+  it('rejects a command rounded outside either travel bound',()=>{
+    expect(text(c,{...jog,delta:5.0000006})).toBe('out_of_range');
+    expect(text(c,{...jog,delta:-5.0000006})).toBe('out_of_range');
+  });
+  it('rejects a feed rounded above the configured limit',()=>{
+    expect(text(c,{...jog,feed_rate:60.0000006})).toBe('out_of_range');
+  });
+});
+
+describe('bounded rotary jog',()=>{
+  it('advertises a bounded rotary-only profile without a linear axis',()=>{
+    const c = xyz({'jog.rotary':true},{
+      axis_map:{turn:'C'}, units:{turn:'degree'}, axis_limits:{turn:{min:-45,max:45,max_feed_rate:60}},
+    });
+    expect(effective_capabilities(c.profile)).toMatchObject({jog:true,'jog.rotary':true});
+    expect(effective_capabilities({...c.profile,axis_limits:{}})).toMatchObject({jog:false,'jog.rotary':false});
+  });
+  for (const firmware_generation of ['v1','v2'] as const) {
+    it(`requires matching controller evidence and bounds on ${firmware_generation}`,()=>{
+      const build = 'rotary-fixture';
+      const c = xyz({'jog.rotary':true},{
+        firmware_generation, firmware_version:build, axis_map:{x:'X',turn:'A'},
+        units:{x:'mm',turn:'degree'}, axis_limits:{turn:{min:-45,max:45.0000007,max_feed_rate:60.0000007}},
+      });
+      const payload = 'Idle|MPos:0,0,0,40';
+      const status = firmware_generation === 'v1' ? `<${payload}>` : payload;
+      const snapshot = idle(c,status).export_snapshot();
+      expect(snapshot.status_machine_axes?.turn).toEqual({value:40,unit:'degree',validity:'known',observed_at:1});
+      const jog = {kind:'jog',axis:'turn',delta:1,feed_rate:30} as const;
+      const result = serialize(c,jog,snapshot,build);
+      expect(result.ok && result.value[0]?.text).toBe('$J -r A1 F30\n');
+      expect(serialize(c,jog,snapshot,'other')).toMatchObject({ok:false,error:{code:'firmware_identity_mismatch'}});
+      expect(serialize(c,jog,{...snapshot,status_machine_axes:{}},build)).toMatchObject({ok:false,error:{code:'busy'}});
+      expect(serialize(c,{...jog,delta:5.0000006},snapshot,build)).toMatchObject({ok:false,error:{code:'out_of_range'}});
+      expect(serialize(c,{...jog,feed_rate:60.0000006},snapshot,build)).toMatchObject({ok:false,error:{code:'out_of_range'}});
+    });
+  }
+});
 
 describe('set_override',()=>{
   it('should map feed to M220 and flow to M221 with rounded percent',()=>{
@@ -41,6 +87,28 @@ describe('set_override',()=>{
     expect(create_machine_service(xyz({},{override_limits:{feed:{min:1,max:1000}}})).ok).toBe(true);
   });
   it('should reject unknown targets',()=>{ expect(text(xyz(),{kind:'set_override',target:'spin',percent:100} as never)).toBe('malformed_request'); });
+});
+
+describe('mapped fan switches',()=>{
+  const fan=(id:string,on_code:string,off_code:string):OutputMapping=>({
+    id,kind:'fan',unit:'pwm',min:0,max:255,write:{on_code,off_code,parameter:'S'},
+  });
+  const primary=fan('part','M106','M107');
+  const secondary=fan('case','M106.1','M107.1');
+  const withFans=(outputs:OutputMapping[]):MachineConfig=>xyz({set_output:true},{
+    units:{x:'mm',y:'mm',z:'mm',part:'pwm',case:'pwm'},output_map:outputs,
+  });
+  it('sends each fan setting and off request to its configured switch',()=>{
+    const config=withFans([primary,secondary]);
+    expect(create_machine_service(config).ok).toBe(true);
+    expect(text(config,{kind:'set_output',output_id:'part',unit:'pwm',value:128})).toBe('M106 S128\n');
+    expect(text(config,{kind:'set_output',output_id:'case',unit:'pwm',value:128})).toBe('M106.1 S128\n');
+    expect(text(config,{kind:'set_output',output_id:'case',unit:'pwm',value:0})).toBe('M107.1\n');
+  });
+  it('rejects shared addresses and mismatched off selectors',()=>{
+    expect(create_machine_service(withFans([primary,fan('case','M106','M107')])).ok).toBe(false);
+    expect(create_machine_service(withFans([primary,fan('case','M106.1','M107')])).ok).toBe(false);
+  });
 });
 
 describe('babystep z offset tool and work offset',()=>{
@@ -142,8 +210,6 @@ describe('telemetry extensions',()=>{
     expect(store.observe('Not SD printing','job_progress',1)).toBe(true);
     expect(store.query_result('job_progress')).toMatchObject({idle_observed_at:null});
     expect(store.observe('SD printing byte 0/100','job_progress',1)).toBe(true);
-    expect(store.observe('file: a,   5.0 % complete, elapsed time: 00:00:13','job_time',1)).toBe(true);
-    expect(store.export_snapshot().job.elapsed_s?.value).toBe(13);
     expect(store.observe('SD print is paused at 0/100','job_time',2)).toBe(true);
     expect(store.export_snapshot().job.elapsed_s).toBeUndefined();
     expect(store.export_snapshot().job).toMatchObject({state:'selected',path:'/sd/part.gcode'});
@@ -158,6 +224,14 @@ describe('telemetry extensions',()=>{
     store.observe('Not currently playing','job_progress',6);
     expect(store.export_snapshot().job.state).toBe('complete');
     expect(store.query_result('job_progress')).toMatchObject({idle_observed_at:6});
+  });
+  it('drops the selected path when V2 reports a different running file',()=>{
+    const store = new TelemetryStore(xyz());
+    store.update({job:{state:'selected',path:'/sd/part.gcode'}});
+    expect(store.observe('file: /sd/other.gcode,   5.0 % complete, elapsed time: 00:00:13','job_time',3)).toBe(true);
+    expect(store.export_snapshot().job.elapsed_s?.value).toBe(13);
+    expect(store.export_snapshot().job.state).toBe('running');
+    expect(store.export_snapshot().job.path).toBeUndefined();
   });
   it('should reject impossible progress lines',()=>{
     const store = new TelemetryStore(xyz());

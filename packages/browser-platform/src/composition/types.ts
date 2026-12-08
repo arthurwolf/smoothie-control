@@ -75,7 +75,7 @@ export interface BrowserApplication {
  get_interface_graph():Promise<Result<InterfaceGraph>>;
  /** Read the stored YAML bytes of an authored screen of the selected interface. */
  read_interface_screen_yaml(path:string,expected_interface_id:string):Promise<Result<Uint8Array>>;
- navigate_interface_screen(path:string,expected_interface_id:string):Result<void>;
+ navigate_interface_screen(path:string,expected_interface_id:string,mode?:"push"|"replace"):Result<void>;
  get_host_snapshot():HostSnapshot;subscribe(listener:(snapshot:HostSnapshot)=>void):()=>void;
  update_settings(settings:BrowserSettings,theme?:ThemeTokens):Promise<Result<void>>;unlock_audio():Promise<Result<void>>;recover_storage(options?:RecoverStorageOptions):Promise<Result<void>>;use_ephemeral_storage():Result<void>;dispose():Promise<Result<void>>;
 }

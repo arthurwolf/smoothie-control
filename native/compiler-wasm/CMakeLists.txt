@@ -1,0 +1,61 @@
+# Linux host harness for the screen compiler module (plan Tasks 6.1-6.2), configured exactly like the firmware's WAMR
+# (firmware/components/wamr/CMakeLists.txt: classic interpreter, bulk memory, no reference types, no WASI/libc), so a
+# module that runs here runs on the device. Built by build.sh inside an ni-build job:
+#   sc-compile                 the native CLI (tools/screen-compiler)
+#   host_run                   the same CLI with every compile inside the module
+#   sc_compiler_module_cases   system_tool profile, imports, digest, timeout and customization cases
+cmake_minimum_required(VERSION 3.20)
+project(sc_compiler_wasm_host LANGUAGES C CXX ASM)
+get_filename_component(SC_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+if(NOT DEFINED WAMR_ROOT)
+  message(FATAL_ERROR "WAMR_ROOT must name the reviewed WAMR-2.4.4 sources")
+endif()
+set(WAMR_ROOT_DIR "${WAMR_ROOT}")
+set(WAMR_BUILD_PLATFORM linux)
+set(WAMR_BUILD_TARGET X86_64)
+set(WAMR_BUILD_INTERP 1)
+set(WAMR_BUILD_FAST_INTERP 0)
+foreach(feature AOT JIT FAST_JIT LIBC_WASI LIBC_BUILTIN MULTI_MODULE SHARED_MEMORY LIB_PTHREAD THREAD_MGR MEMORY64 SIMD GC REF_TYPES)
+  set(WAMR_BUILD_${feature} 0)
+endforeach()
+set(WAMR_BUILD_BULK_MEMORY 1)
+include("${WAMR_ROOT}/build-scripts/runtime_lib.cmake")
+add_library(wamr STATIC ${WAMR_RUNTIME_LIB_SOURCE})
+target_include_directories(wamr PUBLIC "${WAMR_ROOT}/core/iwasm/include")
+target_compile_definitions(wamr PUBLIC WASM_ENABLE_INTERP=1)
+target_link_libraries(wamr PUBLIC m dl pthread)
+add_subdirectory("${SC_ROOT}/contracts/native" contracts)
+add_subdirectory("${SC_ROOT}/native/core" core)
+add_subdirectory("${SC_ROOT}/native/plugins" plugins)
+target_compile_options(sc_plugins PRIVATE -Wall -Werror=misleading-indentation -Werror=dangling-reference)
+
+file(STRINGS "${SC_ROOT}/tools/screen-compiler/targets.txt" target_lines REGEX "^[a-z]")
+set(board_targets "")
+foreach(line ${target_lines})
+  string(REGEX REPLACE " .*" "" key "${line}")
+  list(APPEND board_targets "${key}")
+endforeach()
+list(JOIN board_targets "," board_targets)
+add_executable(sc-compile "${SC_ROOT}/tools/screen-compiler/main.cpp")
+add_executable(host_run host_run.cpp)
+foreach(tool sc-compile host_run)
+  target_include_directories(${tool} PRIVATE "${SC_ROOT}/tools/screen-compiler" "${SC_ROOT}/native/core/src")
+  target_compile_definitions(${tool} PRIVATE "SC_BOARD_TARGETS=\"${board_targets}\"")
+  target_compile_options(${tool} PRIVATE -ffp-contract=off)
+endforeach()
+target_link_libraries(sc-compile PRIVATE sc_core)
+target_link_libraries(host_run PRIVATE sc_plugins sc_core)
+add_executable(sc_compiler_module_cases "${SC_ROOT}/native/plugins/test/system_tool_cases.cpp")
+target_include_directories(sc_compiler_module_cases PRIVATE "${SC_ROOT}/native/plugins/src" "${CMAKE_CURRENT_LIST_DIR}/include")
+target_link_libraries(sc_compiler_module_cases PRIVATE sc_plugins sc_core wamr)
+
+# WasmCompilerBackend host cases (plan Task 6.3): firmware/tests/host/compile_service.test.cpp with the module backend.
+set(sc_platform_dir "${SC_ROOT}/firmware/components/sc_platform")
+add_executable(compile_service_wasm "${SC_ROOT}/firmware/tests/host/compile_service.test.cpp"
+  "${sc_platform_dir}/storage/compile_service.cpp" "${sc_platform_dir}/storage/native_compiler_backend.cpp"
+  "${sc_platform_dir}/storage/wasm_compiler_backend.cpp" "${sc_platform_dir}/storage/content_files.cpp")
+target_include_directories(compile_service_wasm PRIVATE "${SC_ROOT}/firmware/tests/host/include" "${sc_platform_dir}/include"
+  "${SC_ROOT}/native/core/src")
+target_compile_definitions(compile_service_wasm PRIVATE SC_TEST_WASM_BACKEND=1)
+target_compile_options(compile_service_wasm PRIVATE -ffp-contract=off)
+target_link_libraries(compile_service_wasm PRIVATE sc_plugins sc_core crypto pthread)

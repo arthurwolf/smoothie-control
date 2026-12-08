@@ -1,0 +1,106 @@
+kind: menu_link
+title: Menu link
+category: navigation
+summary: >-
+  One entry of a side menu: leading icon, label, a right-pointing triangle, and
+  a filled highlight on the section the operator is in.
+description: >-
+  Use menu links to build a side menu whose entries open content beside or after it. The triangle shows that the
+  entry opens something. Set variant to current on the entry of the section being shown; it is authored, not stored
+  by the component, so Back never leaves the wrong entry marked. Use navigation_rail for a narrow icon column whose
+  selection is kept in state.
+keywords: [side menu, sidebar, entry, chevron, caret, selected, destination]
+props:
+  text:
+    type: text
+    required: true
+    max_length: 40
+    doc: The label of the entry.
+  icon:
+    type: asset
+    doc: Icon shown left of the label.
+events:
+  activate:
+    doc: Raised when the entry is tapped. Attach the navigate action here.
+variants:
+  default: normal
+  values:
+    normal:
+      doc: An entry that is not being shown.
+    current:
+      doc: The entry of the section being shown; filled with the accent color.
+parts:
+  root:
+    doc: The row; carries the current-section fill.
+    defaults: {background: transparent, radius: control}
+    variants:
+      current: {background: accent}
+  icon:
+    doc: The leading icon.
+    defaults: {foreground: foreground}
+    variants:
+      current: {foreground: on_accent}
+  label:
+    doc: The label text.
+    defaults: {foreground: foreground, text_role: button}
+    variants:
+      current: {foreground: on_accent, text_role: section}
+  marker:
+    doc: The right-pointing triangle.
+    defaults: {foreground: muted}
+    variants:
+      current: {foreground: on_accent}
+  destination:
+    doc: The transparent button over the whole row; it takes taps and shows the focus outline.
+    defaults: {background: transparent, radius: control}
+a11y:
+  role: group
+  keyboard: The entry is one focus stop and activates with Enter or Select.
+panels:
+  round: Not recommended near the rim; the triangle is the first thing clipped.
+  small: Keep labels to one word below 320 px.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: center, gap: 10, height: 48, shrink: 0, padding: {top: 0, right: 10, bottom: 0, left: 12}}
+  children:
+    - kind: icon
+      part: icon
+      if: "{{icon}} != unset"
+      asset: "{{icon}}"
+      layout: {width: 24, height: 24, shrink: 0}
+    - kind: text
+      part: label
+      text: "{{text}}"
+      wrap: none
+      overflow: ellipsis
+      layout: {grow: 1, basis: 0, min_width: 0}
+    - kind: canvas
+      part: marker
+      view_box: [0, 0, 10, 12]
+      layout: {width: 10, height: 12, shrink: 0}
+      draw:
+        - {kind: triangle, points: [{x: 0, y: 0}, {x: 10, y: 6}, {x: 0, y: 12}], color: "part:marker"}
+    # Last, so it paints over the content and takes every tap on the row.
+    - kind: button
+      part: destination
+      layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+      a11y: {label: "{{text}}"}
+      events:
+        activate:
+          - {emit: activate}
+example:
+  caption: A two-entry side menu with the first entry current.
+  minimal:
+    id: jobs_link
+    kind: menu_link
+    text: Job
+  complete:
+    id: motion_link
+    kind: menu_link
+    text: Motion
+    icon: icons/arrows-move.png
+    variant: current
+    events:
+      activate:
+        - {kind: navigate, target: motion.yaml, mode: push}

@@ -53,8 +53,14 @@ SC_FIELDS(NodeStyle, foreground, background, border_color, text_role, border_wid
 SC_FIELDS(A11y, label, description, disabled_reason, role)
 SC_FIELDS(GestureAction, kind, levels, path, macro_id, reorder_id, reorder_operation, value, values)
 SC_FIELDS(Tone, frequency_hz, duration_ms)
-SC_FIELDS(MachineIntent, kind, query_kind, axis, output_id, unit, path, text, axes, zero_axes, delta, feed_rate, value, percent, tool, index,
-          target, zero_axes_present)
+// Preserve the layout of previously packed intents. Absolute XY appends a variant payload.
+SC_FIELDS(AbsoluteMoveTarget, x, y, origin_x, origin_y, session_id, work_offset)
+template <class Intent> auto machine_intent_pack_fields(Intent& v) {
+ return std::tie(v.kind, v.query_kind, v.axis, v.output_id, v.unit, v.path, v.text, v.axes, v.zero_axes, v.delta,
+                 v.feed_rate, v.value, v.percent, v.tool, v.index, v.target, v.zero_axes_present);
+}
+auto fields(MachineIntent& v) { return machine_intent_pack_fields(v); }
+auto fields(const MachineIntent& v) { return machine_intent_pack_fields(v); }
 SC_FIELDS(DialogChoice, id, label)
 SC_FIELDS(DialogInput, kind, max_length, min, max)
 SC_FIELDS(DialogDefinition, id, text, choices, cancelable, input)
@@ -68,7 +74,7 @@ SC_FIELDS(ListItem, key, text, value)
 SC_FIELDS(NodeWidget, outlet, placeholder, value, min, max, step, max_length, secret, charset, animate_fps, items, window_start, window_size,
           selected_key, draw, view_box, fit, extensions)
 SC_FIELDS(NodeDefinition, id, kind, layout, style, visible_when, enabled_when, a11y, bindings, events, on_change, children, text, asset,
-          text_wrap, overflow, text_align, max_lines, component, widget)
+          text_wrap, overflow, text_align, max_lines, component, widget, text_rotation, icon_stack)
 SC_FIELDS(ScreenVariant, priority, min_width, max_width, min_height, max_height, density, shape, root, when)
 SC_FIELDS(SourceLocation, path, byte_offset, source_line, source_column, end_byte_offset, end_line, end_column)
 SC_FIELDS(ScreenParameter, values, default_value)
@@ -98,9 +104,9 @@ SC_ENUM(Viewport::Shape, round)
 SC_ENUM(Action::Kind, invoke_entry)
 SC_ENUM(Action::NavigationMode, replace)
 SC_ENUM(Action::Scope, session)
-SC_ENUM(GestureAction::Kind, reorder)
+SC_ENUM(GestureAction::Kind, screen_context_menu)
 SC_ENUM(GestureAction::ReorderOperation, cancel)
-SC_ENUM(MachineIntent::Kind, set_work_offset)
+SC_ENUM(MachineIntent::Kind, move_absolute_xy)
 SC_ENUM(DialogInput::Kind, number)
 #undef SC_ENUM
 
@@ -140,6 +146,8 @@ template <class T> bool same(const T& a, const T& b) {
   for (auto x = a.begin(), y = b.begin(); x != a.end(); ++x, ++y) if (x->first != y->first || !same(x->second, y->second)) return false;
   return true;
  } else if constexpr (has_fields<T>::value) {
+  if constexpr (std::is_same_v<T, MachineIntent>)
+   if (!same(a.absolute_target,b.absolute_target)) return false;
   const auto fa = fields(a), fb = fields(b);
   return same_fields(fa, fb, std::make_index_sequence<std::tuple_size_v<decltype(fa)>>{});
  } else return a == b;   // scalars, enums, strings, JsonValue
@@ -205,6 +213,11 @@ struct Writer {
   else if constexpr (is_string_map<T>::value) { varint(value.size()); for (const auto& [k, item] : value) { text(k); put(item); } }
   else if constexpr (is_std_array<T>::value) { for (const auto& item : value) put(item); }
   else if constexpr (is_shared<T>::value) shared(value);
+  else if constexpr (std::is_same_v<T, MachineIntent>) {
+   record(value);
+   if (value.kind == MachineIntent::Kind::move_absolute_xy)
+    put(value.absolute_target.value_or(AbsoluteMoveTarget{}));
+  }
   else if constexpr (has_fields<T>::value) record(value);
   else static_assert(dependent_false<T>, "no SCPK encoding for this type");
  }
@@ -455,6 +468,10 @@ struct Reader {
    if (node_depth > limits.max_depth) return fail("pack_limits", "node nesting exceeds the depth limit");
    if (++nodes > max_nodes) return fail("pack_limits", "node count exceeds the node limit");
    ++node_depth; const bool ok = record(value); --node_depth; return ok;
+  } else if constexpr (std::is_same_v<T, MachineIntent>) {
+   if (!record(value)) return false;
+   if (value.kind != MachineIntent::Kind::move_absolute_xy) return true;
+   return get(value.absolute_target.emplace());
   } else if constexpr (has_fields<T>::value) return record(value);
   else static_assert(dependent_false<T>, "no SCPK decoding for this type");
  }

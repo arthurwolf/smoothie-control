@@ -7,7 +7,7 @@ function environment() {
  const listeners = new Map<string, Set<() => void>>();
  const frames = new Map<number, () => void>();
  let next = 1; let frame_requests = 0;
- const state = { pads: [] as ({ connected: boolean; axes: number[]; buttons: { pressed: boolean }[] } | null)[], now: 0 };
+ const state = { pads: [] as ({ connected: boolean; axes: number[]; buttons: { pressed: boolean }[] } | null)[], now: 0, focused: true };
  const window = {
   addEventListener: (type: string, listener: () => void) => { (listeners.get(type) ?? listeners.set(type, new Set()).get(type)!).add(listener); },
   removeEventListener: (type: string, listener: () => void) => { listeners.get(type)?.delete(listener); },
@@ -15,7 +15,7 @@ function environment() {
   cancelAnimationFrame: (id: number) => { frames.delete(id); },
  } as unknown as Window;
  const events: InputEvent[] = [];
- const adapter = new GamepadAdapter(window, () => state.pads as never, () => state.now, event => { events.push(event); return { ok: true, value: undefined } as never; }, () => true, () => undefined);
+ const adapter = new GamepadAdapter(window, () => state.pads as never, () => state.now, event => { events.push(event); return { ok: true, value: undefined } as never; }, () => state.focused, () => undefined);
  const run_frame = () => { const [id, callback] = [...frames][0] ?? []; if (id === undefined || !callback) return false; frames.delete(id); callback(); return true; };
  const fire = (type: string) => listeners.get(type)?.forEach(listener => listener());
  return { adapter, state, events, run_frame, fire, listeners, pending: () => frames.size, requests: () => frame_requests };
@@ -50,6 +50,32 @@ describe('gamepad adapter', () => {
   expect(env.pending()).toBe(1);
   env.adapter.set_active(false);
   expect(env.pending()).toBe(0);
+ });
+ it('should require a fresh press after focus returns with the activation button held', () => {
+  const env = environment();
+  const attached = pad();
+  env.state.pads = [attached];
+  env.adapter.set_active(true);
+  env.run_frame();
+  attached.buttons[0].pressed = true;
+  env.run_frame();
+  expect(env.events.at(-1)).toMatchObject({ kind: 'joystick', pressed: true });
+
+  env.state.focused = false;
+  env.run_frame();
+  expect(env.events.at(-1)).toMatchObject({ kind: 'joystick', pressed: false });
+  const count = env.events.length;
+  env.state.focused = true;
+  env.run_frame();
+  expect(env.events).toHaveLength(count);
+
+  attached.buttons[0].pressed = false;
+  env.run_frame();
+  attached.buttons[0].pressed = true;
+  env.run_frame();
+  expect(env.events).toHaveLength(count + 1);
+  expect(env.events.at(-1)).toMatchObject({ kind: 'joystick', pressed: true });
+  env.adapter.dispose();
  });
  it('should remove its listeners and frame on dispose', () => {
   const env = environment();

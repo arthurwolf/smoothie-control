@@ -5,7 +5,8 @@ Result<std::unique_ptr<Runtime>> create_runtime(const RuntimeConfig& config);
 /** Lays out a compiled screen with a resolved theme and an inert machine snapshot. No runtime or input dispatcher is created. */
 Result<RenderFrame> render_screen_edit_preview(const Bytes& pack, const RuntimeConfig& config,
                                               const std::map<std::string,std::string>& arguments,
-                                              const MachineSnapshot& machine);
+                                              const MachineSnapshot& machine,
+                                              bool preserve_visual_interaction = false);
 Result<ContentPath> normalize_content_path(const std::string& path);
 /** Revision of the source bytes used by the screen context menu. */
 std::string screen_source_sha256(const Bytes& source);

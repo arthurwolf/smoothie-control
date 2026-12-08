@@ -12,10 +12,11 @@ const file=(text:string):FileHandle=>({kind:'file',getFile:async()=>new File([te
 const home=JSON.stringify({schema_version:'0.1',id:'home',root:{kind:'button',id:'title',text:'Home',events:{activate:[{kind:'navigate',target:'shared/device-v1/responsive/interfaces.yaml',mode:'push'}]}}});
 const selector=JSON.stringify({schema_version:'0.1',id:'interfaces',root:{kind:'label',id:'title',text:'Interfaces'}});
 /** One interface folder: metadata-only package.yaml (optionally with a legacy `files:` list), interface.yaml and home. */
-function interface_folder(id:string,options:{metadata?:(value:Record<string,unknown>)=>void;legacy_files?:boolean;omit?:string}={}):DirectoryHandle{
+function interface_folder(id:string,options:{metadata?:(value:Record<string,unknown>)=>void;legacy_files?:boolean;omit?:string;required_content?:readonly string[]}={}):DirectoryHandle{
  const metadata:Record<string,unknown>={schema_version:'0.1',id,title:`Workshop ${id}`,description:'Installed independently of built-in families.'};options.metadata?.(metadata);
  const package_yaml:Record<string,unknown>={schema_version:'0.1',package_id:`custom.${id}`,package_version:'1',entry_screen:'home.yaml'};
  if(options.legacy_files)package_yaml.files=[{path:'home.yaml',byte_length:1,sha256:'00'.repeat(32),media_type:'application/yaml'}];
+ if(options.required_content)package_yaml.required_content=options.required_content;
  const files:Record<string,Node>={'package.yaml':file(JSON.stringify(package_yaml)),'interface.yaml':file(JSON.stringify(metadata)),'home.yaml':file(home)};
  if(options.omit)delete files[options.omit];
  return directory(id,files);
@@ -47,6 +48,27 @@ it('should accept a package.yaml that still carries a legacy files list',async()
  const result=await discover_sd_interfaces(card({laser:interface_folder('laser',{legacy_files:true})}));
  expect(result.ok&&result.value.interfaces.map(item=>item.interface_id)).toEqual(['sd:laser']);
  if(result.ok)expect(result.value.interfaces[0]!.package.warnings.length).toBeGreaterThan(0);
+});
+it('rejects a shared-task consumer with a missing callback and keeps standalone packages available',async()=>{
+ const task='shared/machine-v1/jobs.yaml';
+ const result=await discover_sd_interfaces(card({
+  shared:directory('shared',{'machine-v1':directory('machine-v1',{'jobs.yaml':file(home)})}),
+  standalone:interface_folder('standalone'),
+  complete:interface_folder('complete',{required_content:[task,'home.yaml']}),
+  broken:interface_folder('broken',{required_content:[task,'job-review.yaml']}),
+ }));
+ expect(result.ok).toBe(true);
+ if(!result.ok)return;
+ expect(result.value.interfaces.map(item=>item.interface_id)).toEqual(['sd:complete','sd:standalone']);
+ expect(result.value.rejected).toEqual([{id:'broken',interface_id:'sd:broken',message:'Required content job-review.yaml not found.'}]);
+ const signal=new AbortController().signal;
+ const [consumer,standalone]=result.value.interfaces.map(item=>item.source());
+ const consumer_paths=await consumer!.paths(signal);
+ expect(consumer_paths.ok&&consumer_paths.value.includes(task)).toBe(true);
+ expect((await consumer!.read(task,4096,signal)).ok).toBe(true);
+ const paths=await standalone!.paths(signal);
+ expect(paths.ok&&paths.value.includes(task)).toBe(false);
+ expect(await standalone!.read(task,4096,signal)).toMatchObject({ok:false,error:{code:'content_missing'}});
 });
 it('should list invalid folders with their error and never as selectable interfaces',async()=>{
  const result=await discover_sd_interfaces(card({

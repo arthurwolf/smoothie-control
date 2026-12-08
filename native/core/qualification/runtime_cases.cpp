@@ -1,4 +1,5 @@
 #include "internal.hpp"
+#include <smoothie_control/screen_pack.hpp>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -30,6 +31,36 @@ const std::string other=R"({"schema_version":"0.1","id":"other","root":{"id":"ro
 }
 int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
  auto test=[&](const std::string& name,const std::function<void()>& body){try{body();++passed;}catch(const std::exception& error){++failed;std::cerr<<"FAIL native runtime "<<name<<": "<<error.what()<<"\n";}};
+ test("argument-free shared relocation preserves interface and Back",[&]{
+  const auto alias=R"({"schema_version":"0.1","id":"legacy","root":{"kind":"text","id":"fallback","text":"Update Smoothie Control to open this screen."},"extensions":{"smoothie-control:route-alias":{"kind":"navigate","target":"shared/machine-v1/preferences.yaml","arguments":{}}}})";
+  const auto target=R"({"schema_version":"0.1","id":"shared-preferences","initial_focus":"local","root":{"kind":"button","id":"local","text":"Local callback","events":{"activate":[{"kind":"navigate","target":"stop.yaml"}]}}})";
+  Driver driver(root);
+  driver.load(counter,"home.yaml");
+  auto effects=driver.load(alias,"preferences.yaml");
+  auto read=require_effect<ReadContent>(effects);
+  check(read.path=="shared/machine-v1/preferences.yaml"&&read.interface_id=="fixture-revision",
+        "Relocation changed the interface or did not read the shared source");
+  check(read.screen_arguments&&read.screen_arguments->empty(),"Relocation supplied unexpected arguments");
+  driver.send(ContentLoaded{read.key,read.path,encode(target)});
+  check(driver.runtime->get_snapshot().stack_depth==2,"Relocation added a history entry");
+  effects=driver.input(InputEvent::Kind::activate);
+  read=require_effect<ReadContent>(effects);
+  check(read.path=="stop.yaml"&&read.interface_id=="fixture-revision","Callback lost its local context");
+  driver.send(ContentLoaded{read.key,read.path,encode(other)});
+  driver.input(InputEvent::Kind::back);
+  check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("shared-preferences"),
+        "Back did not restore the relocated screen");
+  driver.input(InputEvent::Kind::back);
+  check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("counter"),
+        "Back did not restore the originating screen");
+  effects=driver.load(alias,"preferences.yaml");
+  read=require_effect<ReadContent>(effects);
+  const auto parameterized=R"({"schema_version":"0.1","id":"parameterized","parameters":{"axis":{"values":["x"],"default":"x"}},"root":{"kind":"text","id":"root","text":"Axis"}})";
+  require(decode_screen(encode(parameterized),Limits{}));
+  effects=driver.send(ContentLoaded{read.key,read.path,encode(parameterized)});
+  check(find_effect<Diagnostic>(effects)&&driver.runtime->get_snapshot().stack_depth==1,
+        "An argument-free relocation accepted a parameterized destination");
+ });
  test("active screen source digest follows the loaded instance",[&]{
   Driver driver(root,30000,320,240,true,false,4096,false,true);
   driver.load(counter,"counter.yaml");
@@ -49,6 +80,230 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   check(!require_effect<MachineRequestEffect>(entered).direct_activation,"Screen entry appeared to be direct activation");
   const auto activated=driver.input(InputEvent::Kind::activate);
   check(require_effect<MachineRequestEffect>(activated).direct_activation,"Button activation did not reach the machine effect");
+ });
+ test("jog resolves its configured axis identifier on activation",[&]{
+  const auto screen=R"({"schema_version":"0.1","id":"mapped_jog","initial_focus":"jog","root":{"id":"root","kind":"container","children":[{"id":"jog","kind":"button","text":"Jog X","events":{"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"machine.configured_axes.X"},"delta":0.1,"feed_rate":300}}]}}]}})";
+  Driver driver(root);
+  check(!find_effect<MachineRequestEffect>(driver.load(screen)),"Loading the screen issued a jog");
+  MachineSnapshot machine;
+  machine.configured_axes.emplace();
+  driver.send(CoreMachineSnapshot{machine});
+  check(!find_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)),
+        "An absent configured axis issued a jog");
+  machine.configured_axes->emplace("X","linear");
+  check(!find_effect<MachineRequestEffect>(driver.send(CoreMachineSnapshot{machine})),
+        "Updating the profile mapping issued a jog");
+  const auto effects=driver.input(InputEvent::Kind::activate);
+  const auto& request=require_effect<MachineRequestEffect>(effects);
+  check(request.direct_activation&&request.intent.kind==MachineIntent::Kind::jog&&
+        request.intent.axis=="linear"&&request.intent.delta==0.1&&request.intent.feed_rate==300,
+        "Jog did not preserve the configured axis identifier and signed step");
+ });
+ test("absolute move preserves the selected target through packing and activation",[&]{
+  const auto screen=R"({"schema_version":"0.1","id":"absolute","state_defaults":{"x":12.5,"y":-4.25,"session":305,"offset":3},"initial_focus":"move","root":{"id":"root","kind":"container","children":[{"id":"delivery","kind":"text","bindings":{"text":"screen.absolute_delivery ?? \"\""}},{"id":"move","kind":"button","text":"Move to target","events":{"activate":[{"kind":"machine_request","intent":{"kind":"move_absolute_xy","feed_rate":120,"absolute_target":{"x":{"expr":"screen.x"},"y":{"expr":"screen.y"},"origin_x":-10,"origin_y":45.5,"session_id":{"expr":"screen.session"},"work_offset":{"expr":"screen.offset"}}}}]}}]}})";
+  const auto source=encode(screen);
+  const auto decoded=require(decode_screen(source,Limits{},"absolute.yaml"));
+  PackHeader header;
+  header.target="rect-320x240";
+  header.source_path="absolute.yaml";
+  header.source.size=source.size();
+  const auto pack=encode_pack(header,decoded);
+  const auto restored=require(decode_screen_pack(pack.data(),pack.size(),Limits{}));
+  check(*restored==decoded&&screen_json(*restored)==screen_json(decoded),
+        "Packed absolute intent or its target expressions changed");
+  Driver driver(root);
+  check(!find_effect<MachineRequestEffect>(driver.load(screen)),"Loading the screen issued a move");
+  const auto activated=driver.input(InputEvent::Kind::activate);
+  const auto& request=require_effect<MachineRequestEffect>(activated);
+  const auto& intent=request.intent;
+  check(request.direct_activation&&intent.kind==MachineIntent::Kind::move_absolute_xy&&intent.feed_rate==120,
+        "Expected an explicit typed absolute move");
+  const auto& target=intent.absolute_target;
+  check(target&&target->x==12.5&&target->y==-4.25&&target->origin_x==-10&&target->origin_y==45.5&&
+        target->session_id==305&&target->work_offset==3,"Activated request changed the target or its frame");
+
+  const auto delivery=[](const auto& effects){return find_node(require_effect<Render>(effects).frame,"delivery").text;};
+  check(delivery(activated)==std::optional<std::string>("pending"),"Dispatch did not show pending delivery");
+  check(!find_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)),
+        "An outstanding absolute move allowed duplicate submission");
+  const auto delivered=driver.send(CoreMachineCompleted{request.key,Result<JsonValue>::success({}),DeliveryState::acknowledged});
+  check(delivery(delivered)==std::optional<std::string>("acknowledged"),"Acknowledgment was not shown");
+  const auto retried=driver.input(InputEvent::Kind::activate);
+  const auto retry_key=require_effect<MachineRequestEffect>(retried).key;
+  const auto lost=driver.send(CoreMachineCompleted{retry_key,Result<JsonValue>::failure(sc_error("disconnected","Link lost")),DeliveryState::outcome_unknown});
+  check(delivery(lost)==std::optional<std::string>("uncertain"),"Unknown delivery was not distinguished");
+
+  const auto lifecycle=R"({"schema_version":"0.1","id":"absolute_lifecycle","on_enter":[{"kind":"machine_request","intent":{"kind":"move_absolute_xy","feed_rate":120,"absolute_target":{"x":12.5,"y":-4.25,"origin_x":-10,"origin_y":45.5,"session_id":305,"work_offset":3}}}],"root":{"id":"root","kind":"container"}})";
+  const auto entered=driver.load(lifecycle,"absolute-lifecycle.yaml");
+  check(find_effect<Diagnostic>(entered)&&!find_effect<MachineRequestEffect>(entered),
+        "A lifecycle action issued an absolute move without operator activation");
+
+  std::string bad=screen;
+  bad.replace(bad.find("\"offset\":3"),std::string("\"offset\":3").size(),"\"offset\":7");
+  driver.load(bad,"invalid-absolute.yaml");
+  const auto rejected=driver.input(InputEvent::Kind::activate);
+  check(find_effect<Diagnostic>(rejected)&&!find_effect<MachineRequestEffect>(rejected),
+        "Invalid evaluated coordinate context reached the machine service");
+ });
+ test("absolute move canvas activates only on a captured tap",[&]{
+  const auto screen=R"({"schema_version":"0.1","id":"map_tap","initial_focus":"map","root":{"id":"root","kind":"container","children":[{"id":"map","kind":"canvas","view_box":[0,0,100,100],"layout":{"width":100,"height":100},"events":{"activate":[{"kind":"machine_request","if":"(pointer.x ?? -1) >= 0","intent":{"kind":"move_absolute_xy","feed_rate":120,"absolute_target":{"x":{"expr":"pointer.x"},"y":{"expr":"pointer.y"},"origin_x":0,"origin_y":0,"session_id":1,"work_offset":1}}}]},"draw":[{"kind":"rect","x":0,"y":0,"width":100,"height":100,"fill":"raised"}]}]}})";
+  Driver driver(root);
+  const auto loaded=driver.load(screen);
+  const auto bounds=find_node(require_effect<Render>(loaded).frame,"map").bounds;
+  using K=InputEvent::Kind;
+  const auto touch=[&](K kind,double x,double y){
+   InputEvent event;
+   event.kind=kind;
+   event.source=InputEvent::Source::touch;
+   event.id=1;
+   event.timestamp=driver.now+1;
+   event.x=bounds.x+x;
+   event.y=bounds.y+y;
+   return driver.send(CoreInput{event});
+  };
+  check(!find_effect<MachineRequestEffect>(driver.input(K::activate)),"Focus activation had tap coordinates");
+  check(!find_effect<MachineRequestEffect>(touch(K::pointer_down,20,30)),"Press issued a move");
+  const auto tapped=touch(K::pointer_up,21,31);
+  const auto& request=require_effect<MachineRequestEffect>(tapped);
+  check(request.direct_activation&&request.intent.absolute_target&&request.intent.absolute_target->x==21&&
+        request.intent.absolute_target->y==31,"Tap release did not supply the selected target");
+  driver.send(CoreMachineCompleted{request.key,Result<JsonValue>::success({}),DeliveryState::acknowledged});
+  touch(K::pointer_down,20,30);
+  check(!find_effect<MachineRequestEffect>(touch(K::pointer_up,40,50)),"Dragged release issued a move");
+  touch(K::pointer_down,20,30);
+  check(!find_effect<MachineRequestEffect>(touch(K::pointer_cancel,20,30)),"Cancelled pointer issued a move");
+ });
+ test("authored Absolute move shows observed progress, arrival and uncertainty on return",[&]{
+  Driver driver(root,30000,800,480);
+  const auto screen=file_text(root+"/examples/interface-sets/cnc/absolute-move.yaml");
+  MachineSnapshot machine;
+  machine.session_id=11;
+  machine.connection_state=MachineSnapshot::ConnectionState::connected;
+  machine.machine_state="Idle";
+  machine.job.state="idle";
+  machine.capabilities["move_absolute_xy"]=false;
+  std::string x_id="linear";
+  machine.configured_axes=std::map<std::string,std::string>{{"X",x_id},{"Y","cross"}};
+  machine.configured_axis_limits={{"linear",{0,100,150}},{"cross",{0,100,90}}};
+  const auto observe=[&](double x,double y,std::uint64_t sample){
+   machine.timestamp=sample;
+   machine.work_offset=Measurement{1,"index",sample,Measurement::Validity::known};
+   machine.status_work_axes={{x_id,{x,"mm",sample,Measurement::Validity::known}},
+                             {"cross",{y,"mm",sample,Measurement::Validity::known}}};
+   machine.status_machine_axes={{x_id,{x+10,"mm",sample,Measurement::Validity::known}},
+                                {"cross",{y+20,"mm",sample,Measurement::Validity::known}}};
+   return driver.send(CoreMachineSnapshot{machine});
+  };
+  const auto label=[](const auto& effects,const std::string& text){
+   const auto& nodes=require_effect<Render>(effects).frame.nodes;
+   return std::find_if(nodes.begin(),nodes.end(),[&](const RenderNode& node){return node.text==text;})!=nodes.end();
+  };
+  const auto remaining_path=[](const auto& effects)->const DrawPrimitive*{
+   const auto& map=find_node(require_effect<Render>(effects).frame,"absolute_work_area");
+   const auto path=std::find_if(map.draw.begin(),map.draw.end(),[](const auto& item){
+    return item.kind==DrawPrimitive::Kind::line&&item.points.size()==2&&
+           item.points[0].x!=item.points[1].x&&item.points[0].y!=item.points[1].y;
+   });
+   return path==map.draw.end()?nullptr:&*path;
+  };
+  const auto tap=[&](double x,double y){
+   const auto input=[&](InputEvent::Kind kind){
+    InputEvent event;
+    event.kind=kind;event.source=InputEvent::Source::touch;event.id=1;
+    event.x=x;event.y=y;event.timestamp=driver.now+1;
+    return driver.send(CoreInput{event});
+   };
+   check(!find_effect<MachineRequestEffect>(input(InputEvent::Kind::pointer_down)),"Press dispatched absolute movement");
+   return input(InputEvent::Kind::pointer_up);
+  };
+  driver.load(screen,"absolute-move.yaml");
+  const auto preview=observe(10,20,1);
+  check(label(preview,"Position preview only")&&!label(preview,"Arm tap move")&&!label(preview,"Go"),
+        "Unsupported controller did not remain in preview");
+  const auto preview_map=find_node(require_effect<Render>(preview).frame,"absolute_work_area").bounds;
+  const auto selected=tap(preview_map.x+preview_map.width/2,preview_map.y+preview_map.height/2);
+  check(!find_effect<MachineRequestEffect>(selected),"Selecting a preview target submitted motion");
+
+  machine.capabilities["move_absolute_xy"]=true;
+  const auto ready=observe(10,20,2);
+  const auto& frame=require_effect<Render>(ready).frame;
+  const auto arm=std::find_if(frame.nodes.begin(),frame.nodes.end(),[](const auto& node){return node.text=="Arm tap move";});
+  check(arm!=frame.nodes.end(),"Verified capability did not show an arm control");
+  const auto armed=tap(arm->bounds.x+arm->bounds.width/2,arm->bounds.y+arm->bounds.height/2);
+  check(!find_effect<MachineRequestEffect>(armed)&&label(armed,"Disarm tap move"),"Arm activation was not a safe one-shot setup");
+  x_id="replacement";
+  machine.configured_axes->at("X")=x_id;
+  machine.configured_axis_limits.emplace(x_id,AxisLimits{0,100,150});
+  const auto remapped=observe(10,20,3);
+  check(!find_effect<MachineRequestEffect>(remapped)&&label(remapped,"Arm tap move"),
+        "A changed profile axis kept the map armed");
+  const auto& remapped_frame=require_effect<Render>(remapped).frame;
+  const auto remapped_map=find_node(remapped_frame,"absolute_work_area").bounds;
+  const auto unarmed=tap(remapped_map.x+remapped_map.width/2,remapped_map.y+remapped_map.height/2);
+  check(!find_effect<MachineRequestEffect>(unarmed),"The first tap after remapping issued a move");
+  const auto& remapped_controls=require_effect<Render>(unarmed).frame.nodes;
+  const auto rearm=std::find_if(remapped_controls.begin(),remapped_controls.end(),[](const auto& node){return node.text=="Arm tap move";});
+  check(rearm!=remapped_controls.end(),"Remapped axes did not expose a new arm action");
+  const auto rearmed=tap(rearm->bounds.x+rearm->bounds.width/2,rearm->bounds.y+rearm->bounds.height/2);
+  check(!find_effect<MachineRequestEffect>(rearmed)&&label(rearmed,"Disarm tap move"),"Rearming sent a move");
+  const auto map=find_node(require_effect<Render>(rearmed).frame,"absolute_work_area").bounds;
+  const auto margin=tap(map.x+map.width*0.01,map.y+map.height/2);
+  check(!find_effect<MachineRequestEffect>(margin)&&label(margin,"Disarm tap move"),
+        "Tap outside the drawn work area issued a move or consumed the arm");
+  const auto submitted=tap(map.x+map.width*0.27,map.y+map.height*0.27);
+  const auto& move=require_effect<MachineRequestEffect>(submitted);
+  const auto target=move.intent.absolute_target;
+  check(target&&move.direct_activation&&move.intent.feed_rate==90,"Armed map failed to send one bounded target");
+  check(target->x==25&&target->y==75,"Map tap did not match the drawn work area");
+  check(label(submitted,"Waiting for controller"),"Dispatch did not show waiting");
+  const auto ack=driver.send(CoreMachineCompleted{move.key,Result<JsonValue>::success({}),DeliveryState::acknowledged});
+  check(label(ack,"Command acknowledged")&&!label(ack,"At requested position"),"Acknowledgment implied arrival");
+  check(!remaining_path(ack),"Acknowledgment drew a path before the controller reported motion");
+  machine.machine_state="Run";
+  const auto moving=observe(12,30,4);
+  check(label(moving,"Controller reports motion"),"A fresh Run observation did not show motion");
+  const auto* initial_path=remaining_path(moving);
+  check(initial_path,"Reported motion did not draw the remaining path");
+  const auto progressing=observe(20,60,5);
+  const auto* shorter_path=remaining_path(progressing);
+  check(shorter_path&&shorter_path->points[1].x==initial_path->points[1].x&&
+        shorter_path->points[1].y==initial_path->points[1].y&&
+        shorter_path->points[0].x>initial_path->points[0].x&&
+        shorter_path->points[0].y<initial_path->points[0].y,
+        "New XY observations did not move the remaining path toward the same target");
+  machine.machine_state="Idle";
+  const auto arrived=observe(target->x,target->y,6);
+  check(label(arrived,"At requested position"),"New idle observation at the target did not establish arrival");
+  check(!remaining_path(arrived),"The active path remained visible after arrival");
+
+  const auto& updated=require_effect<Render>(arrived).frame;
+  const auto next_arm=std::find_if(updated.nodes.begin(),updated.nodes.end(),[](const auto& node){return node.text=="Arm tap move";});
+  check(next_arm!=updated.nodes.end(),"Map did not disarm after one submission");
+  const auto next_map=find_node(updated,"absolute_work_area").bounds;
+  const auto second_target=tap(next_map.x+0.55*next_map.width,next_map.y+0.45*next_map.height);
+  check(!find_effect<MachineRequestEffect>(second_target),"The first move left the map armed");
+  const auto& controls=require_effect<Render>(second_target).frame.nodes;
+  const auto go=std::find_if(controls.begin(),controls.end(),[](const auto& node){return node.a11y.label=="Move to selected XY target";});
+  check(go!=controls.end()&&go->interaction.enabled,"A selected target did not enable Move");
+  const auto encoder=[&](InputEvent::Kind kind){
+   InputEvent event;
+   event.kind=kind;event.source=InputEvent::Source::encoder;event.timestamp=driver.now+1;
+   return driver.send(CoreInput{event});
+  };
+  bool focused=false;
+  for(std::size_t step=0;step<controls.size()&&!focused;++step){
+   const auto advanced=encoder(InputEvent::Kind::focus_next);
+   const auto& current=require_effect<Render>(advanced).frame;
+   focused=current.focus_id==go->id;
+  }
+  check(focused,"Encoder focus did not reach Move");
+  const auto pending=encoder(InputEvent::Kind::activate);
+  const auto& focused_move=require_effect<MachineRequestEffect>(pending);
+  check(focused_move.direct_activation&&focused_move.intent.absolute_target&&
+        focused_move.intent.absolute_target->x!=target->x,"Focused Move did not send the newly selected target");
+  driver.load(other,"another.yaml");
+  const auto returned=driver.input(InputEvent::Kind::back);
+  check(label(returned,"Move outcome uncertain"),"Returning to the map showed an abandoned pending request");
  });
  test("screen read announces the exact cached source without skipping a changed reply",[&]{
   Driver driver(root);
@@ -172,6 +427,45 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   const auto& edit=require_effect<ScreenEdit>(effects);
   check(edit.path=="menu.yaml"&&edit.customization.node_id=="entries"&&edit.customization.change.ids==std::vector<std::string>({"second","first"}),"Reorder saved the wrong sibling collection");
  });
+ test("list submit keeps cursor movement separate from confirmation",[&]{
+  Driver driver(root);
+  const auto loaded=driver.load(
+   R"({)"
+   R"("schema_version":"0.1","id":"file-picker","initial_focus":"programs",)"
+   R"("root":{"id":"root","kind":"container","children":[)"
+   R"({"id":"picker","kind":"container","layout":{"direction":"column","height":120},"children":[)"
+   R"({"id":"programs","kind":"list","layout":{"height":72,"shrink":0},"items":[)"
+   R"({"key":"first","text":"First"},{"key":"second","text":"Second"},{"key":"third","text":"Third"})"
+   R"(],"events":{)"
+   R"("change":[{"kind":"set_state","scope":"screen","key":"confirmed","value":{"expr":"screen.draft_programs"}}],)"
+   R"("submit":[{"kind":"set_state","scope":"screen","key":"confirmed","value":{"expr":"screen.draft_programs"}}])"
+   R"(}},)"
+   R"({"id":"confirmed","kind":"text","bindings":{"text":"screen.confirmed ?? 'None'"}})"
+   R"(]})"
+   R"(]})"
+   R"(})","file-picker.yaml");
+  const auto verify=[](const auto& effects,const std::string& cursor,const std::string& confirmed){
+   if(const auto* diagnostic=find_effect<Diagnostic>(effects))throw std::runtime_error(diagnostic->error.message);
+   const auto* render=find_effect<Render>(effects);
+   check(render,"Missing list render for "+cursor+" / "+confirmed);
+   const auto& frame=render->frame;
+   check(find_node(frame,"programs").selected_key==cursor,"List cursor mismatch");
+   check(find_node(frame,"confirmed").text==confirmed,"Confirmed file mismatch");
+   check(!find_effect<MachineRequestEffect>(effects),"Browsing issued a machine request");
+  };
+  verify(loaded,"first","None");
+  const auto encoder=[&](InputEvent::Kind kind){
+   InputEvent event;
+   event.kind=kind;event.source=InputEvent::Source::encoder;event.timestamp=driver.now+1;
+   return driver.send(CoreInput{event});
+  };
+  verify(encoder(InputEvent::Kind::focus_next),"second","None");
+  verify(encoder(InputEvent::Kind::activate),"second","second");
+  verify(encoder(InputEvent::Kind::focus_next),"third","second");
+  InputEvent touch;touch.kind=InputEvent::Kind::select_item;touch.source=InputEvent::Source::touch;
+  touch.node_id="programs";touch.item_key="first";touch.timestamp=driver.now+1;
+  verify(driver.send(CoreInput{touch}),"first","first");
+ });
  test("list change publishes the selected draft before evaluating settings actions",[&]{
   Driver driver(root);driver.load(R"({"schema_version":"0.1","id":"picker","root":{"id":"slots","kind":"list","layout":{"width":200,"height":120},"items":[{"key":"enter-long","text":"Enter long"},{"key":"next-double","text":"Next double"}],"events":{"change":[{"kind":"set_setting","key":"gestures.slot","value_expr":"screen.draft_slots"}]}}})");
   InputEvent event;event.kind=InputEvent::Kind::select_item;event.node_id="slots";event.item_key="next-double";event.timestamp=driver.now+1;
@@ -249,6 +543,29 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   check(target.path=="axis.yaml"&&target.content_sha256==sha256(encode(source)),"Edit lost the source identity");
   check(target.parameters.at("axis")==JsonValue("Z"),"Edit lost the resolved argument");
   check(driver.runtime->get_snapshot().screen_instance_id==origin.screen_instance_id,"Edit did not restore the origin");
+  const auto physical_open=driver.send(CoreGesture{action});
+  const auto& physical_read=require_effect<ReadContent>(physical_open);
+  auto small_menu_source=file_text(root+"/examples/shared-screens/gestures-v1/screen-context.yaml");
+  const auto bindings=small_menu_source.find("      bindings: {items: session.screen_context_entries}");
+  check(bindings!=std::string::npos,"Missing context menu list fixture");
+  small_menu_source.insert(bindings,"      window_size: 2\n");
+  const auto physical_menu=driver.send(ContentLoaded{physical_read.key,physical_read.path,encode(small_menu_source)});
+  const auto& initial=find_node(require_effect<Render>(physical_menu).frame,"screen_context_entries");
+  check(initial.list_keys.size()==2&&initial.list_keys.back()=="machine_status","AI edit row should start outside the list window");
+  InputEvent focus;focus.kind=InputEvent::Kind::focus;focus.node_id="screen_context_entries";focus.timestamp=driver.now+1;
+  driver.send(CoreInput{focus});
+  const std::vector<std::string> expected_rows=initial.selected_key
+      ? std::vector<std::string>{"machine_status","ai_edit"}
+      : std::vector<std::string>{"home","machine_status","ai_edit"};
+  for(const auto& expected:expected_rows){
+   const auto next=driver.input(InputEvent::Kind::focus_next);
+   check(!find_effect<ReadContent>(next)&&!find_effect<OpenScreenAiEditor>(next),"Moving the context cursor invoked a row");
+   const auto& list=find_node(require_effect<Render>(next).frame,"screen_context_entries");
+   check(list.selected_key==expected,"Next did not select the expected context row");
+   check(std::find(list.list_keys.begin(),list.list_keys.end(),expected)!=list.list_keys.end(),"Next did not reveal the selected context row");
+  }
+  const auto activated=driver.input(InputEvent::Kind::activate);
+  check(require_effect<OpenScreenAiEditor>(activated).screen_instance_id==origin.screen_instance_id,"Confirming the focused AI row lost its origin");
  });
  test("pre-decoded screen replies open screens without decoding and keep the source identity",[&]{
   Driver driver(root);driver.load(counter);

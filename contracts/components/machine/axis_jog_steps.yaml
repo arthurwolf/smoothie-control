@@ -1,0 +1,135 @@
+kind: axis_jog_steps
+title: Axis jog steps
+category: machine
+summary: Signed step buttons for one linear or rotary axis on a compact panel.
+description: >-
+  Each row offers the same distance in both directions. The three default rows
+  let the operator move by 0.1, 1 or 10 mm or degrees with one button press.
+keywords: [jog, axis, motion, compact, step]
+actuates: true
+safety: >-
+  Buttons require a current reading in the configured units, a connected idle
+  controller with jog capability and no active job. The machine service
+  still applies authorization, feed and travel limits. Steps outside known configured travel bounds are disabled.
+props:
+  axis:
+    type: string
+    default: x
+    bindable: true
+    max_length: 64
+    doc: Stable identifier of the axis in the active profile.
+  label:
+    type: text
+    default: X
+    max_length: 12
+    doc: Axis name used in the accessible button labels.
+  steps:
+    type: list<number>
+    default: [0.1, 1, 10]
+    max_items: 3
+    doc: Positive distances in the selected axis units. Steps above 10 units are disabled.
+  unit:
+    type: enum
+    values:
+      mm: {doc: Linear position in millimetres., suffix: mm}
+      degree: {doc: Rotary angle in degrees., suffix: "°"}
+    default: mm
+    doc: Display units for linear and explicitly supported rotary axes.
+  feed_rate:
+    type: number
+    default: 300
+    min: 1
+    max: 100000
+    doc: Requested feed in axis units per minute, capped by the configured axis feed limit.
+parts:
+  root:
+    doc: The vertical stack of step pairs.
+  pair:
+    doc: A row for one distance.
+  negative:
+    doc: The negative step.
+    defaults: {background: raised, foreground: foreground, radius: control, text_role: tiny_button}
+  positive:
+    doc: The positive step.
+    defaults: {background: raised, foreground: foreground, radius: control, text_role: tiny_button}
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, shrink: 0}
+  a11y: {role: group}
+  children:
+    - kind: container
+      part: pair
+      for: {each: steps, as: distance}
+      layout: {direction: row, gap: 6, shrink: 0}
+      enabled_when: >-
+        machine.connection_state == 'connected' && machine.machine_state == 'Idle'
+        && (machine.timestamp ?? 0) > 0 && machine.capabilities.jog == true
+        && !contains(split('running starting pause_requested resume_requested cancelling suspended paused', ' '), machine.job.state ?? '')
+        && ({{unit}} == 'mm'
+            ? at(at(machine.axes, {{axis}}), 'unit') == 'mm'
+              && at(at(machine.axes, {{axis}}), 'validity') == 'known'
+            : at(machine.capabilities, 'jog.rotary') == true
+              && at(at(machine.status_machine_axes, {{axis}}), 'unit') == 'degree'
+              && at(at(machine.status_machine_axes, {{axis}}), 'validity') == 'known'
+              && at(at(machine.status_machine_axes, {{axis}}), 'observed_at') == machine.timestamp
+              && at(at(machine.configured_axis_limits, {{axis}}), 'min') != null
+              && at(at(machine.configured_axis_limits, {{axis}}), 'max') != null
+              && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? 0) > 0)
+        && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001
+        && {{distance}} > 0 && {{distance}} <= 10
+      children:
+        - kind: button
+          part: negative
+          text: "−{{distance}} {{unit_suffix}}"
+          a11y: {label: "Jog {{label}} −{{distance}} {{unit_suffix}}", disabled_reason: "Requires an idle controller and a current reading in the configured units."}
+          enabled_when: >-
+            {{unit}} == 'mm' ?
+              ((at(at(machine.configured_axis_limits, {{axis}}), 'min') ?? -1000000001) == -1000000001 ||
+               (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' &&
+                at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') - max({{distance}}, floor({{distance}} * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis}}), 'min'))) :
+              at(at(machine.status_machine_axes, {{axis}}), 'value') - max({{distance}}, floor({{distance}} * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis}}), 'min')
+          layout: {height: 28, grow: 1, basis: 0, shrink: 0}
+          events:
+            activate:
+              - kind: machine_request
+                intent:
+                  kind: jog
+                  axis: {expr: "{{axis}}"}
+                  delta: {expr: "-{{distance}}"}
+                  feed_rate:
+                    expr: "min({{feed_rate}}, floor((at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) * 1000000) / 1000000)"
+        - kind: button
+          part: positive
+          text: "+{{distance}} {{unit_suffix}}"
+          a11y: {label: "Jog {{label}} +{{distance}} {{unit_suffix}}", disabled_reason: "Requires an idle controller and a current reading in the configured units."}
+          enabled_when: >-
+            {{unit}} == 'mm' ?
+              ((at(at(machine.configured_axis_limits, {{axis}}), 'max') ?? 1000000001) == 1000000001 ||
+               (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' &&
+                at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') + max({{distance}}, floor({{distance}} * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis}}), 'max'))) :
+              at(at(machine.status_machine_axes, {{axis}}), 'value') + max({{distance}}, floor({{distance}} * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis}}), 'max')
+          layout: {height: 28, grow: 1, basis: 0, shrink: 0}
+          events:
+            activate:
+              - kind: machine_request
+                intent:
+                  kind: jog
+                  axis: {expr: "{{axis}}"}
+                  delta: {expr: "{{distance}}"}
+                  feed_rate:
+                    expr: "min({{feed_rate}}, floor((at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) * 1000000) / 1000000)"
+example:
+  caption: Default X movement and a slower Z setup.
+  minimal:
+    id: jog_steps
+    kind: axis_jog_steps
+    a11y: {label: X jog steps}
+  complete:
+    id: lift_steps
+    kind: axis_jog_steps
+    axis: z
+    label: Z
+    steps: [0.05, 0.1, 1]
+    feed_rate: 60
+    a11y: {label: Z jog steps}

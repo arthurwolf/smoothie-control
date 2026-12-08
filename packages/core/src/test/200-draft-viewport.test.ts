@@ -2,7 +2,7 @@
 import {describe,expect,it} from 'bun:test';
 // Ours
 import {Driver,config,frame} from './runtime_helpers.ts';
-const NOZZLE='input-cfe63d95b580ee4b';
+const NOZZLE='demo_adjust_nozzle';
 describe('unfinished edit across a viewport change',()=>{
  it('keeps the typed draft in the frame after the display shape changes and back',async()=>{
   const text=await Bun.file(new URL('../../../../demos/3d-printer/temperature.yaml',import.meta.url)).text();

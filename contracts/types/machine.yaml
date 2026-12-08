@@ -1,26 +1,40 @@
 module: machine
 types:
+  - name: AbsoluteMoveTarget
+    doc: "XY work target in millimetres and the controller context in which it was selected."
+    fields:
+      - "x:f64"
+      - "y:f64"
+      - "origin_x:f64"
+      - "origin_y:f64"
+      - "session_id:u32"
+      - "work_offset:u32"
   - name: MachineIntent
     cpp: |-
       struct MachineIntent {
-       enum class Kind{connect,disconnect,refresh_status,query,home,jog,set_output,job_list,job_select,job_start,job_pause,job_resume,job_cancel,stop,console_command,set_override,set_babystep,set_z_offset,set_tool,set_work_offset};
-       Kind kind=Kind::refresh_status;std::string query_kind,axis,output_id,unit,path,text;std::vector<std::string> axes,zero_axes;double delta=0,feed_rate=0,value=0,percent=0,tool=0,index=1;std::string target;bool zero_axes_present=false;
+       enum class Kind{connect,disconnect,refresh_status,query,home,jog,set_output,job_list,job_select,job_start,job_pause,job_resume,job_cancel,stop,console_command,set_override,set_babystep,set_z_offset,set_tool,set_work_offset,move_absolute_xy};
+       Kind kind=Kind::refresh_status;std::string query_kind,axis,output_id,unit,path,text;std::vector<std::string> axes,zero_axes;double delta=0,feed_rate=0,value=0,percent=0,tool=0,index=1;std::string target;bool zero_axes_present=false;std::optional<AbsoluteMoveTarget> absolute_target;
       };
     ts: |-
-      export type MachineIntent = {readonly kind:"connect"|"disconnect"|"refresh_status"|"job_list"|"job_start"|"job_pause"|"job_resume"|"job_cancel"|"stop"} | {readonly kind:"query";readonly query_kind:string} | {readonly kind:"home";readonly axes:readonly string[]} | {readonly kind:"jog";readonly axis:string;readonly delta:number;readonly feed_rate:number} | {readonly kind:"set_output";readonly output_id:string;readonly value:number;readonly unit:string} | {readonly kind:"job_select";readonly path:string} | {readonly kind:"console_command";readonly text:string} | {readonly kind:"set_override";readonly target:"feed"|"speed"|"flow";readonly percent:number} | {readonly kind:"set_babystep";readonly axis:string;readonly delta:number} | {readonly kind:"set_z_offset";readonly value:number} | {readonly kind:"set_tool";readonly tool:number} | {readonly kind:"set_work_offset";readonly index:number;readonly zero_axes?:readonly string[]};
+      export type MachineIntent = {readonly kind:"connect"|"disconnect"|"refresh_status"|"job_list"|"job_pause"|"job_resume"|"stop"} | {readonly kind:"query";readonly query_kind:string} | {readonly kind:"home";readonly axes:readonly string[]} | {readonly kind:"jog";readonly axis:string;readonly delta:number;readonly feed_rate:number} | {readonly kind:"move_absolute_xy";readonly absolute_target:AbsoluteMoveTarget;readonly feed_rate:number} | {readonly kind:"set_output";readonly output_id:string;readonly value:number;readonly unit:string} | {readonly kind:"job_select";readonly path:string} | {readonly kind:"job_start";readonly path?:string} | {readonly kind:"job_cancel";readonly path?:string} | {readonly kind:"console_command";readonly text:string} | {readonly kind:"set_override";readonly target:"feed"|"speed"|"flow";readonly percent:number} | {readonly kind:"set_babystep";readonly axis:string;readonly delta:number} | {readonly kind:"set_z_offset";readonly value:number} | {readonly kind:"set_tool";readonly tool:number} | {readonly kind:"set_work_offset";readonly index:number;readonly zero_axes?:readonly string[]};
   - name: MachineRequest
     fields:
       - "key:RequestKey"
       - "intent:MachineIntent"
       - "origin:Origin"
       - "grant_ref:HostGrantRef"
-      - "cpp:expected_opened_bytes?:u64@cpp(std::optional<std::size_t>) // Set by native hosts after verification to require a matching file-open report."
+      - "cpp:expected_opened_bytes?:u64=std::nullopt@cpp(std::optional<std::size_t>) // Set by native hosts after verification to require a matching file-open report."
   - name: Measurement
     fields:
       - "value:f64@cpp(std::optional<double>)@ts(number|null)"
       - "unit:string"
       - "observed_at:u64=0"
       - "validity:enum Validity(known|unknown|stale)=unknown"
+  - name: FanOutput
+    only: cpp
+    fields:
+      - "id:string"
+      - "unit:string"
   - name: MachineInterfaceProfile
     doc: "Presentation discovery is independent from configured command authority."
     fields:
@@ -43,11 +57,20 @@ types:
       - "hotend_unit:string"
       - "bed_unit:string"
       - "fan_unit:string"
+      - "fan_outputs?:FanOutput[]@cpp(std::optional<std::vector<FanOutput>>)@ts(readonly {readonly id:string;readonly unit:string}[])"
       - "spindle_unit:string"
   - name: interface_profile_json
     only: cpp
     cpp: |-
-      inline JsonValue interface_profile_json(const MachineInterfaceProfile& p){return JsonValue::Object{{"status",p.status},{"source",p.source},{"printer",p.printer},{"cnc",p.cnc},{"laser",p.laser},{"plotter",p.plotter},{"lathe",p.lathe},{"extruder",p.extruder},{"heated_bed",p.heated_bed},{"spindle",p.spindle},{"probe",p.probe},{"fan",p.fan},{"hotend_output",p.hotend_output},{"bed_output",p.bed_output},{"fan_output",p.fan_output},{"spindle_output",p.spindle_output},{"hotend_unit",p.hotend_unit},{"bed_unit",p.bed_unit},{"fan_unit",p.fan_unit},{"spindle_unit",p.spindle_unit}};}
+      inline JsonValue interface_profile_json(const MachineInterfaceProfile& p){
+       JsonValue::Object profile{{"status",p.status},{"source",p.source},{"printer",p.printer},{"cnc",p.cnc},{"laser",p.laser},{"plotter",p.plotter},{"lathe",p.lathe},{"extruder",p.extruder},{"heated_bed",p.heated_bed},{"spindle",p.spindle},{"probe",p.probe},{"fan",p.fan},{"hotend_output",p.hotend_output},{"bed_output",p.bed_output},{"fan_output",p.fan_output},{"spindle_output",p.spindle_output},{"hotend_unit",p.hotend_unit},{"bed_unit",p.bed_unit},{"fan_unit",p.fan_unit},{"spindle_unit",p.spindle_unit}};
+       if(p.fan_outputs){
+        JsonValue::Array fans;
+        for(const auto& fan:*p.fan_outputs) fans.emplace_back(JsonValue::Object{{"id",fan.id},{"unit",fan.unit}});
+        profile["fan_outputs"]=std::move(fans);
+       }
+       return profile;
+      }
   - name: MachineJobListing
     doc: "Bounded root SD listing; false completeness means entries may be omitted."
     fields:
@@ -57,6 +80,11 @@ types:
     only: cpp
     cpp: |-
       inline JsonValue job_listing_json(const MachineJobListing& listing){JsonValue::Array entries;for(const auto& entry:listing.entries)entries.emplace_back(JsonValue::Object{{"path",entry.path},{"kind",entry.kind},{"selectable",entry.selectable}});return JsonValue::Object{{"entries",std::move(entries)},{"complete",listing.complete}};}
+  - name: AxisLimits
+    fields:
+      - "min?:f64"
+      - "max?:f64"
+      - "max_feed_rate?:f64"
   - name: MachineSnapshot
     fields:
       - "session_id:u32=0"
@@ -69,6 +97,10 @@ types:
       - "temperatures:map<Measurement>"
       - "machine_axes?:map<Measurement>"
       - "work_axes?:map<Measurement>"
+      - "status_work_axes?:map<Measurement>"
+      - "status_machine_axes?:map<Measurement>"
+      - "configured_axis_limits?:map<AxisLimits>"
+      - "configured_axes?:map<string>@cpp(std::optional<std::map<std::string,std::string>>) // Controller wire letters mapped to stable profile axis identifiers."
       - "homed?:map<string>@ts(Readonly<Record<string,\"known_homed\"|\"known_unhomed\"|\"unknown\">>)"
       - "endstops?:map<string>@ts(Readonly<Record<string,\"triggered\"|\"open\"|\"unknown\">>)"
       - "job:MachineJob"
@@ -149,11 +181,6 @@ types:
       - "ts:layer_count?:json@ts(number)"
       - "ts:elapsed_s?:json@ts(number)"
       - "ts:remaining_s?:json@ts(number)"
-  - name: AxisLimits
-    fields:
-      - "min?:f64"
-      - "max?:f64"
-      - "max_feed_rate?:f64"
   - name: OutputWrite
     only: cpp
     cpp: "struct OutputWrite {std::string on_code;std::optional<std::string> off_code;std::string parameter=\"S\";};"

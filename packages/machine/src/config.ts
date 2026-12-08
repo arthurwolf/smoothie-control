@@ -46,12 +46,16 @@ export function validate_config(config: MachineConfig): Result<void> {
     if (transport.port_id !== undefined && (transport.port_id.length > 256 || /[\x00-\x1f]/.test(transport.port_id))) return failure('invalid_profile','Serial port identity exceeds bound');
     if (!Number.isSafeInteger(transport.baud_rate) || transport.baud_rate <= 0 || transport.baud_rate > 4000000) return failure('invalid_profile', 'Serial profile needs explicit valid baud rate');
   } else {
+    const websocket = transport.kind === 'websocket';
+    const guidance = websocket
+      ? 'Use a credential-free WebSocket URL ending in /command.'
+      : 'Use a credential-free HTTP or HTTPS URL at the controller root.';
     try {
-      const endpoint = transport.kind === 'http' ? transport.base_url : transport.url;
-      if (!portable_endpoint(endpoint,transport.kind === 'websocket')) return failure('invalid_profile','Endpoint exceeds encoding bound');
-      const url = new URL(transport.kind === 'http' ? transport.base_url : transport.url);
-      if (url.username || url.password || url.search || url.hash || (transport.kind === 'websocket' ? !['ws:','wss:'].includes(url.protocol) || url.pathname !== '/command' : !['http:','https:'].includes(url.protocol) || url.pathname !== '/')) return failure('invalid_profile', 'Endpoint must be credential-free and match the exact transport path');
-    } catch { return failure('invalid_profile', 'Invalid selected endpoint'); }
+      const endpoint = websocket ? transport.url : transport.base_url;
+      if (!portable_endpoint(endpoint, websocket)) return failure('invalid_profile', guidance);
+      const url = new URL(endpoint);
+      if (url.username || url.password || url.search || url.hash || (websocket ? !['ws:','wss:'].includes(url.protocol) || url.pathname !== '/command' : !['http:','https:'].includes(url.protocol) || url.pathname !== '/')) return failure('invalid_profile', guidance);
+    } catch { return failure('invalid_profile', guidance); }
   }
   return {ok:true,value:undefined};
 }

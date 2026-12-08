@@ -36,7 +36,12 @@ export function apply_accessibility(element:HTMLElement,node:RenderNode):void{
  element.dataset.focused=String(node.interaction.focused);element.dataset.unknown=String(node.interaction.unknown);
 }
 /** Focus only the current coherent frame and avoid stealing focus from host settings. */
-export function sync_focus(surface:HTMLElement,frame:RenderFrame,elements:ReadonlyMap<string,HTMLElement>):void{
- if(!frame.focus_id)return;const focused=elements.get(frame.focus_id);if(!focused||focused.tabIndex<0)return;
- const active=surface.ownerDocument.activeElement;if(active===surface||surface.contains(active))focused.focus({preventScroll:true});
+export function sync_focus(surface:HTMLElement,frame:RenderFrame,elements:ReadonlyMap<string,HTMLElement>,had_focus:boolean):void{
+ const document=surface.ownerDocument;
+ const active=document.activeElement;
+ const focus_lost_during_paint=had_focus&&active===document.body;
+ if(!focus_lost_during_paint&&!surface.contains(active))return;
+ const focused=frame.focus_id?elements.get(frame.focus_id):undefined;
+ if(focused&&focused.tabIndex>=0)focused.focus({preventScroll:true});
+ else if(focus_lost_during_paint)surface.focus({preventScroll:true});
 }

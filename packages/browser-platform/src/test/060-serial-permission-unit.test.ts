@@ -30,7 +30,44 @@ describe('serial permission and resource ownership', () => {
    async requestPort() { permissions++; throw new Error('Unexpected permission'); }, async getPorts() { return []; }, addEventListener() {}, removeEventListener() {},
   } }, { limits, now_ms: () => 0, emit: event => { events.push(event); return { ok: true, value: undefined }; } }, () => 'host-token');
   await registry.route({ kind: 'open_transport', key, config: { kind: 'serial', baud_rate: 115200, port_id: 'content-forged-token' } });
-  expect(permissions).toBe(0); expect(events.at(-1)).toMatchObject({ kind: 'transport_error', error: { code: 'serial_permission_required' }, delivery_state: 'not_sent' }); await registry.dispose();
+  expect(permissions).toBe(0); expect(events.at(-1)).toMatchObject({ kind: 'transport_error', error: { code: 'serial_permission_required' }, delivery_state: 'not_sent' });
+  await registry.route({ kind: 'close_transport', key });
+  expect(events).toHaveLength(2);
+  expect(events.at(-1)).toEqual({ kind: 'transport_closed', key, now_ms: 0 });
+  await registry.route({ kind: 'write_bytes', key, bytes: new Uint8Array([1]) });
+  expect(events.at(-1)).toMatchObject({ kind: 'transport_error', error: { code: 'transport_closed' }, delivery_state: 'not_sent' });
+  await registry.dispose();
+ });
+ it('should distinguish chooser cancellation from denial and allow explicit retry', async () => {
+  const refusals = ['NotFoundError', 'AbortError', 'SecurityError', 'NotAllowedError'];
+  const port: SerialPortFacade = {
+   readable: null, writable: null,
+   async open() { throw new Error('Choosing a port must not open it'); },
+   async close() {},
+  };
+  let requests = 0;
+  let tokens = 0;
+  const registry = new TransportRegistry({
+   origin: 'https://host.invalid', secure_context: true, fetch,
+   create_websocket: () => { throw new Error('Unexpected socket'); },
+   serial: {
+    async requestPort() {
+     const name = refusals[requests++];
+     if (name) throw new DOMException('Synthetic chooser refusal', name);
+     return port;
+    },
+    async getPorts() { return []; }, addEventListener() {}, removeEventListener() {},
+   },
+  }, { limits, now_ms: () => 0, emit: () => { throw new Error('Unexpected transport event'); } },
+  () => { tokens++; return 'chosen-port'; });
+  for (const code of ['cancelled', 'cancelled', 'permission_denied', 'permission_denied']) {
+   expect(await registry.pick_serial_port()).toMatchObject({ ok: false, error: { code } });
+  }
+  expect(tokens).toBe(0);
+  expect(await registry.pick_serial_port()).toEqual({ ok: true, value: 'chosen-port' });
+  expect(requests).toBe(5);
+  expect(tokens).toBe(1);
+  await registry.dispose();
  });
  it('should bind grants to owner identity, permitted intent, expiry and revocation', () => {
   const policy = new BrowserAuthorizationPolicy(() => 'opaque-test-token');

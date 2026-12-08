@@ -6,11 +6,13 @@ import { SerialPluginService } from '../service';
 import type { Budgets } from '../limits';
 import type { EnginePort, EnqueuePluginEvent } from '../engine';
 import { valid_from_worker, type ToWorker, type Header } from './worker_protocol';
-interface WorkerOwner { worker:Worker; generation:number; sequence:number; receive_sequence:number; session_id:number; key:RequestKey; limits:Budgets; grants:GrantSnapshot; deadline?:ReturnType<typeof setTimeout>; closed:boolean; ready:boolean; in_flight:boolean; }
+const WORKER_STARTUP_MS = 30_000;
+interface WorkerOwner { worker:Worker; generation:number; sequence:number; receive_sequence:number; session_id:number; key:RequestKey; limits:Budgets; grants:GrantSnapshot; deadline?:ReturnType<typeof setTimeout>; pending_load?:{bytes:ArrayBuffer;delivery_mode:'push'|'pull'}; closed:boolean; ready:boolean; in_flight:boolean; }
 export interface BrowserEngineOptions { worker_url:URL; enqueue:EnqueuePluginEvent; now_ms:()=>number; worker_factory?:(url:URL)=>Worker; log?:(record:{session_id:number;level:number;text:string;dropped:number})=>void; }
 /** Main thread owns termination and policy. Guests never receive DOM or transport handles. */
 export class BrowserWorkerEngine implements EnginePort {
   readonly hard_interruption_supported=true;
+  readonly owns_load_deadline=true;
   private owners=new Map<number,WorkerOwner>();
   private next_generation=1;
   private disposed=false;
@@ -24,9 +26,9 @@ export class BrowserWorkerEngine implements EnginePort {
       worker.onmessage=(event:MessageEvent<unknown>):void=>this.receive(owner,event.data);
       worker.onerror=(event:ErrorEvent):void=>{event.preventDefault();this.fail(owner,'Worker execution error');};
       worker.onmessageerror=():void=>this.fail(owner,'Worker message decode failed');
-      const bytes=input.bytes.slice().buffer as ArrayBuffer;
-      worker.postMessage({...this.header(owner,input.key),kind:'load',bytes,limits:input.limits,grants:input.grants,delivery_mode:input.delivery_mode,now_ms:this.options.now_ms()} satisfies ToWorker,[bytes]);
-      this.deadline(owner,input.key);return {ok:true,value:undefined};
+      owner.pending_load={bytes:input.bytes.slice().buffer as ArrayBuffer,delivery_mode:input.delivery_mode};
+      owner.deadline=setTimeout(()=>this.fail(owner,'Plugin Worker startup timed out'),WORKER_STARTUP_MS);
+      return {ok:true,value:undefined};
     }catch{this.terminate(input.session_id);return failure('unavailable','Cannot create plugin Worker');}
   }
   call(input:{session_id:number;key:RequestKey;method:'sc_init'|'sc_on_event'|'sc_shutdown';envelope?:Json}):Result<void>{
@@ -38,6 +40,7 @@ export class BrowserWorkerEngine implements EnginePort {
   }
   update_grants(session_id:number,grants:GrantSnapshot):void{
     const owner=this.owners.get(session_id);if(!owner||owner.closed)return;owner.grants=grants;
+    if(owner.pending_load)return;
     try{owner.worker.postMessage({...this.header(owner,owner.key),kind:'grants',grants} satisfies ToWorker);}catch{this.fail(owner,'Cannot update Worker policy');}
   }
   terminate(session_id:number):boolean{
@@ -58,6 +61,16 @@ export class BrowserWorkerEngine implements EnginePort {
   }
   private receive(owner:WorkerOwner,value:unknown):void{
     if(owner.closed)return;
+    if(owner.pending_load){
+      if(value!=='smoothie-plugin-worker-started'){this.fail(owner,'Invalid Worker startup message');return;}
+      const {bytes,delivery_mode}=owner.pending_load;
+      owner.pending_load=undefined;
+      try{
+        owner.worker.postMessage({...this.header(owner,owner.key),kind:'load',bytes,limits:owner.limits,grants:owner.grants,delivery_mode,now_ms:this.options.now_ms()} satisfies ToWorker,[bytes]);
+        this.deadline(owner,owner.key);
+      }catch{this.fail(owner,'Cannot schedule Worker load');}
+      return;
+    }
     if(!valid_from_worker(value,owner.limits.json_bytes)||value.session_id!==owner.session_id||value.generation!==owner.generation||value.sequence!==owner.receive_sequence+1){this.fail(owner,'Invalid Worker protocol or generation');return;}
     owner.receive_sequence=value.sequence;
     if(value.kind==='request'){

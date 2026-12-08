@@ -39,6 +39,9 @@ const candidate = original + `    - id: readout
       kind: value
       bindings:
         value: "parameters.axis == 'X' ? machine.axes.x.value : parameters.axis == 'Y' ? machine.axes.y.value : machine.axes.z.value"
+    - id: position-units
+      kind: text
+      text: mm
 `;
 
 test("the browser engine compiles a readout and rejects a changed action", () => {
@@ -107,6 +110,7 @@ test("the compiled preview displays the selected axis with no active controls", 
         if (!frame.ok) throw new Error(frame.error.message);
         expect(frame.value.nodes.find(node => node.id === "readout")?.text).toBe(axis);
         expect(frame.value.nodes.find(node => node.id === "position")?.value).toBe(position);
+        expect(frame.value.nodes.find(node => node.id === "position-units")?.text).toBe(machine.axes.z?.unit);
         expect(frame.value.nodes.find(node => node.id === "back")?.interaction.enabled).toBe(false);
         expect(frame.value.nodes.find(node => node.id === "lifecycle")?.value).toBe(0);
     }

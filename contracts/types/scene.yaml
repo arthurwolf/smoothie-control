@@ -23,7 +23,10 @@ types:
       - "round_layout?:enum RoundLayout(chord|safe_square|fractal)=chord@ts(RoundLayout)"
       - "cpp:round_depth:u8=1"
   - name: RenderNode
+    cpp_members: "int text_rotation=0;bool icon_stack=false;"
     fields:
+      - "ts:text_rotation?:i32@ts(-90|0|90)"
+      - "ts:icon_stack?:bool"
       - "id:string"
       - "kind:PrimitiveKind=PrimitiveKind::container"
       - "bounds:Rect"
@@ -59,6 +62,7 @@ types:
       - "nodes:RenderNode[]"
       - "dirty_regions:Rect[]"
       - "focus_id?:string"
+      - "focus_color?:string // Override when the authored focus color has low contrast against the focused control's solid fill."
       - "screen_instance_id?:u32"
       - "plugin_session_id?:u32"
       - "scene_revision?:u64"

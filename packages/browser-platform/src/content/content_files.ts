@@ -19,6 +19,8 @@ export interface ScreenEditPublication {
  readonly candidate: Uint8Array;
  readonly override?: { readonly identity: ScreenParameterIdentity; readonly expected_edit_id?: string };
 }
+/** Receives the new bytes of an edited file after they are stored (the SD folder an interface was opened from). */
+export type ContentMirror = (path: string, bytes: Uint8Array) => Promise<void>;
 /** Fallback reader for an interface whose source has no complete listing (an HTTP directory); misses are read through it and stored. */
 export type RemoteReader = (path: string, max_bytes: number, signal: AbortSignal) => Promise<Result<Uint8Array>>;
 
@@ -31,6 +33,7 @@ export type RemoteReader = (path: string, max_bytes: number, signal: AbortSignal
 export class ContentFiles {
  private mode: 'persistent' | 'ephemeral' = 'persistent'; private disposed = false;
  private memory = new Map<string, Map<string, ContentFileRecord>>(); private generations = new Map<string, number>(); private remotes = new Map<string, RemoteReader>();
+ private mirrors = new Map<string, ContentMirror>();
  constructor(readonly database: BrowserDatabase, private readonly limits: PackageReadLimits, private readonly now_ms: () => number = () => Date.now()) {}
  get storage_mode(): 'persistent' | 'ephemeral' { return this.mode; }
  /** Ephemeral mode is explicit and never represents durable storage. */
@@ -41,6 +44,14 @@ export class ContentFiles {
  attach_remote(interface_id: string, reader: RemoteReader): () => void {
   this.remotes.set(interface_id, reader);
   return () => { if (this.remotes.get(interface_id) === reader) this.remotes.delete(interface_id); };
+ }
+
+ /**
+  * Replace (or with undefined detach) the mirror of one interface. It is called for screen edits and their undo, not for
+  * imports or per-parameter overrides (which exist only in this browser). It reports its own failures.
+  */
+ attach_mirror(interface_id: string, mirror: ContentMirror | undefined): void {
+  if (mirror) this.mirrors.set(interface_id, mirror); else this.mirrors.delete(interface_id);
  }
 
  /** Read one file; a miss is served by an attached remote reader (and stored) when one exists. */
@@ -206,7 +217,7 @@ export class ContentFiles {
     await screen_edit_undo.put({ interface_id, path: path.value, edit_id, prior });
     return success(edit_id);
    });
-   if (result.ok) this.bump(interface_id);
+   if (result.ok) { this.bump(interface_id); if (!scope) await this.mirrors.get(interface_id)?.(path.value, bytes.slice()); }
    return result;
   } catch (error) { return { ok: false, error: boundary_error(error, 'Publish screen edit') }; }
  }
@@ -256,6 +267,7 @@ export class ContentFiles {
   const key: [string, string] = [interface_id, path.value];
   try {
    const { content_files, screen_edit_undo } = this.database;
+   let restored: Uint8Array | undefined;
    const result = await this.database.transaction('rw', [content_files, screen_edit_undo], async () => {
     const undo = await screen_edit_undo.get(key);
     const files = await content_files.where('interface_id').equals(interface_id).toArray();
@@ -263,10 +275,11 @@ export class ContentFiles {
     if (!undo || undo.edit_id !== edit_id || current?.edit_id !== edit_id) return failure('edit_conflict', 'This edit is no longer the current saved screen.');
     const checked = this.check_folder(files.filter(file => file !== current).concat(undo.prior)); if (!checked.ok) return checked;
     await content_files.put(undo.prior);
+    restored = undo.prior.bytes;
     await screen_edit_undo.delete(key);
     return success(undefined);
    });
-   if (result.ok) this.bump(interface_id);
+   if (result.ok) { this.bump(interface_id); if (restored) await this.mirrors.get(interface_id)?.(path.value, restored.slice()); }
    return result;
   } catch (error) { return { ok: false, error: boundary_error(error, 'Undo screen edit') }; }
  }
@@ -302,12 +315,13 @@ export class ContentFiles {
     }
    });
    if (!outcome.ok) return outcome;
-   const changed = outcome.value.record !== undefined; if (changed) this.bump(interface_id);
+   const changed = outcome.value.record !== undefined;
+   if (changed) { this.bump(interface_id); await this.mirrors.get(interface_id)?.(key.value, outcome.value.bytes.slice()); }
    return success({ bytes: outcome.value.bytes, changed });
   } catch (error) { return { ok: false, error: boundary_error(error, 'Update interface content file') }; }
  }
 
- dispose(): void { this.disposed = true; this.memory.clear(); this.remotes.clear(); }
+ dispose(): void { this.disposed = true; this.memory.clear(); this.remotes.clear(); this.mirrors.clear(); }
 
  private key(interface_id: string, path: string): Result<string> {
   if (!parse_interface_id(interface_id)) return failure('invalid_interface_id', 'Invalid interface id.', false);
@@ -325,7 +339,12 @@ export class ContentFiles {
  private bump(interface_id: string): void { this.generations.set(interface_id, this.generation(interface_id) + 1); }
  private async read_remote(interface_id: string, path: string, max_bytes: number, signal?: AbortSignal): Promise<Result<Uint8Array>> {
   const remote = this.remotes.get(interface_id);
-  if (!remote) return failure('content_missing', `Content file ${path} is not stored for this interface.`, false);
+  if (!remote) {
+   const message = path.startsWith('shared/')
+    ? `Shared file ${path} is missing. Import the package with its shared folder, or select the bundled interface.`
+    : `Content file ${path} is not stored for this interface.`;
+   return failure('content_missing', message, false);
+  }
   const fetched = await remote(path, max_bytes, signal ?? new AbortController().signal); if (!fetched.ok) return fetched;
   // Read-through caching is best effort: a failed store still returns the fetched bytes.
   await this.write(interface_id, path, fetched.value);

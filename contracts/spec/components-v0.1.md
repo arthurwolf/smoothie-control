@@ -443,11 +443,12 @@ The numeric blend is `mix` (section 2.1); the color blend is `mix_color`. There 
   the rest.
 - `{expr: ...}` is accepted in these intent fields in addition to `jog.delta/feed_rate` and `set_output.value`: `console_command.text`,
   `job_select.path`, `home.axes` (a list or an expression yielding a list of axis names), `query.query_kind`, `set_override.percent`,
-  `set_babystep.delta`, `set_z_offset.value`, `set_tool.tool`, `set_work_offset.index`. An expression that is unknown or of the wrong
+  `set_babystep.axis`, `set_babystep.delta`, `set_z_offset.value`, `set_tool.tool`, `set_work_offset.index`. An expression that is unknown or of the wrong
   type skips that action with an `unknown_value` diagnostic effect and the remaining actions still run (the same as for `jog`). Literals are validated at decode time, expressions when
   the action runs.
 - New intents in `machine_request`: `set_override {target: feed|speed|flow, percent}`, `set_babystep {axis, delta}`,
   `set_z_offset {value}`, `set_tool {tool}`, `set_work_offset {index, zero_axes?}` (10.11).
+  The optional `zero_axes` field accepts an event-time expression that must resolve to an axis identifier array.
 - Bindable layout sizes: `bindings.<key>` for `<key>` in `grow shrink basis width height min_width max_width min_height max_height gap`
   evaluates a data-scope expression and overrides the authored layout value when the result is a finite number >= 0 or text of the
   form `NN%` / `NN.N%` (a percent). Unknown or invalid results keep the authored value (no diagnostic is raised, the layout stays
@@ -565,3 +566,30 @@ and `packages/machine/src/test/060`; no cross-implementation fixture format exis
 - Canvas `text` has no wrap or alignment; node-level `text_align` does not affect canvas text.
 - Right-to-left text and bidirectional alignment are not defined.
 - Animation re-renders the whole frame at the requested rate; no per-node dirty animation.
+
+### Quarter-turn text captions
+
+A `text` node can set `text_rotation` to `-90`, `0` or `90` degrees. A
+quarter turn centers a single caption in the node's rectangle. The node's
+height becomes the available line length. Its bounds, clipping and reading
+order stay in screen coordinates. Give the node a narrow width and a height
+that fits the caption along the side of the screen.
+
+Automatic dimensions of a quarter-turn caption use its measured line height
+as the width and its measured line length as the height. A button can set
+`icon_stack: true` to center its asset above the label. Its automatic width
+fits the larger of the icon and the measured label, with room on both sides. A button can also set
+`text_rotation` to `-90` or `90`. Its upright 11 px icon leads the rotated
+label in reading order, with a 4 px gap. The button's rectangle remains
+the activation target. A rotated button uses this placement even when
+`icon_stack` is set.
+
+Packaged screens can opt into the shared short-display chrome with the
+`smoothie-control:short-display-rail` extension. It takes an optional
+package-relative Home target, an optional icon directory with a trailing
+slash, a `machine_status` toggle and a `root` toggle. On a root screen
+(`root: true`, the interface's home) that has no Back button, the rail shows
+the screen's own footer actions (at most two) in place of Back and Home. At exactly 480 × 220 on rectangular
+displays the engine adapts the matching authored layout at its existing
+condition and density. Route aliases use the layout of their destination.
+The Back and Stop controls keep their authored actions and guards.

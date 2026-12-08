@@ -10,15 +10,24 @@ export class DialogService {
   if(this.disposed)return Promise.resolve(failure('disposed','Dialogs are closed.',false));
   if(this.active.size>=this.max_dialogs||this.active.has(key_id(key)))return Promise.resolve(failure('dialog_limit','Too many dialogs are open.'));
   const element=this.document.createElement('dialog');const text=this.document.createElement('p');text.textContent=definition.text;text.id='dialog-'+key_id(key).replace(':','-');element.setAttribute('aria-labelledby',text.id);element.className='runtime-dialog';element.append(text);
+  const reading_dialog=!definition.input&&definition.choices.length===1;
+  if(reading_dialog)element.classList.add('runtime-reading-dialog');
   const previous=this.document.activeElement;let input:HTMLInputElement|undefined;
-  if(definition.input){input=this.document.createElement('input');input.type=definition.input.kind==='number'?'number':'text';input.setAttribute('aria-label',definition.text);if(definition.input.max_length!==undefined)input.maxLength=definition.input.max_length;if(definition.input.min!==undefined)input.min=String(definition.input.min);if(definition.input.max!==undefined)input.max=String(definition.input.max);element.append(input);}
+  if(definition.input){input=this.document.createElement('input');input.type=definition.input.kind==='number'?'number':'text';if(definition.input.kind==='number'){input.required=true;input.step='any';}input.setAttribute('aria-label',definition.text);if(definition.input.max_length!==undefined)input.maxLength=definition.input.max_length;if(definition.input.min!==undefined)input.min=String(definition.input.min);if(definition.input.max!==undefined)input.max=String(definition.input.max);element.append(input);}
   return new Promise(resolve=>{
    let completed=false;const finish=(result:Result<JsonValue>):void=>{if(completed)return;completed=true;this.active.delete(key_id(key));element.removeEventListener('cancel',cancel);element.removeEventListener('keydown',trap);try{element.close();}catch{}element.remove();try{if(previous instanceof HTMLElement&&previous.isConnected)previous.focus({preventScroll:true});}finally{resolve(result);}};
    const cancel=(event:Event):void=>{event.preventDefault();if(definition.cancelable)finish(success(null));};
-   const trap=(event:KeyboardEvent):void=>{if(event.key!=='Tab')return;const focusable=[...element.querySelectorAll<HTMLElement>('button,input')].filter(node=>!node.hasAttribute('disabled'));const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&this.document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&this.document.activeElement===last){event.preventDefault();first?.focus();}};
+   const trap=(event:KeyboardEvent):void=>{if(event.key!=='Tab')return;const focusable=[...element.querySelectorAll<HTMLElement>('p[tabindex="0"],button,input')].filter(node=>!node.hasAttribute('disabled'));const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&this.document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&this.document.activeElement===last){event.preventDefault();first?.focus();}};
    for(const choice of definition.choices){const button=this.document.createElement('button');button.type='button';button.textContent=choice.label;button.addEventListener('click',()=>{if(input&&!input.reportValidity())return;const value:JsonValue=definition.input?.kind==='number'?Number(input?.value):input?.value??null;if(typeof value==='number'&&!Number.isFinite(value))return;finish(success({choice:choice.id,value}));});element.append(button);}
    this.active.set(key_id(key),{key,dialog:definition,resolve:finish,element,cleanup:()=>finish(failure('cancelled','Dialog owner retired.'))});element.addEventListener('cancel',cancel);element.addEventListener('keydown',trap);this.document.body.append(element);
-   try{element.showModal();(input??element.querySelector('button'))?.focus();}catch{finish(failure('dialog_unavailable','This browser cannot open a modal dialog.'));}
+   try{
+    element.showModal();
+    if(reading_dialog&&text.scrollHeight>text.clientHeight){
+     text.tabIndex=0;
+     text.focus({preventScroll:true});
+     text.scrollTop=0;
+    }else (input??element.querySelector('button'))?.focus();
+   }catch{finish(failure('dialog_unavailable','This browser cannot open a modal dialog.'));}
   });
  }
  cancel(key:RequestKey):void{this.active.get(key_id(key))?.cleanup();}

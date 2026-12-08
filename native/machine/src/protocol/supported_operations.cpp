@@ -13,6 +13,7 @@ std::vector<OperationSpec> supported_operations(){return {
  {"job_progress","query.job_progress","Player M27 progress_command -b","Observed file byte position, not time remaining",false},
  {"home","home","Endstops G28 (non-GRBL) / G28.2 (GRBL)","Controller accepted home command; no homed-state inference",true},
  {"jog","jog","SimpleShell/CommandShell $J -r axis F","Controller reply after handler; no independent physical position proof",true},
+ {"move_absolute_xy","move_absolute_xy","Pinned SimpleShell/CommandShell noncontinuous XY delta vector","Controller acknowledged the coordinated request; arrival requires observation",true},
  {"set_output","set_output","Configured Switch/Spindle/TemperatureControl bindings","Setter processed; measured output remains unchanged",true},
  {"job_list","job.list","SimpleShell/CommandShell M20 Begin/End file list","Bounded root listing, no recursive enumeration",false},
  {"job_select","job.select","Player M23/handle_m23","File selected and not started",true},

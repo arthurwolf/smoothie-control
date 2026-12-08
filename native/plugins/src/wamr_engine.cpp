@@ -1,8 +1,8 @@
 #include "wamr_internal.hpp"
+#include "wamr_runtime.hpp"
 #include <smoothie_control/plugin_abi.hpp>
 #include <algorithm>
 namespace smoothie_control::plugins {
-namespace {std::mutex runtime_mutex;bool runtime_owned=false;}
 WamrInstance::~WamrInstance(){
  // A shared execution owner keeps this destructor unreachable while a call runs.
  if(environment)wasm_runtime_destroy_exec_env(environment);
@@ -15,14 +15,11 @@ class WamrEngine final:public Engine,public std::enable_shared_from_this<WamrEng
  bool disposed_=false,owns_runtime_=false;std::atomic<bool> pumping_{false};
  public:
  explicit WamrEngine(WamrOptions options):options_(std::move(options)){}
- ~WamrEngine() override{dispose();if(owns_runtime_){std::lock_guard<std::mutex> lock(runtime_mutex);wasm_runtime_destroy();runtime_owned=false;}}
+ ~WamrEngine() override{dispose();if(owns_runtime_)wamr_runtime::release_plugin();}
  Result<void> initialize(){
   if(!options_.runtime_arena||options_.runtime_arena_bytes<65536||!options_.enqueue||!options_.now_ms)return Result<void>::failure(sc_error("invalid_config","WAMR requires admitted arena and FIFO callbacks"));
-  std::lock_guard<std::mutex> lock(runtime_mutex);if(runtime_owned)return Result<void>::failure(sc_error("unavailable","WAMR global runtime already owned"));
-  RuntimeInitArgs args{};args.mem_alloc_type=Alloc_With_Pool;args.mem_alloc_option.pool.heap_buf=options_.runtime_arena;args.mem_alloc_option.pool.heap_size=options_.runtime_arena_bytes;args.running_mode=Mode_Interp;
-  args.native_module_name=plugin_abi::import_module;args.native_symbols=native_symbols();args.n_native_symbols=native_symbol_count();
-  if(!wasm_runtime_full_init(&args))return Result<void>::failure(sc_error("resource_exhausted","WAMR runtime arena admission failed"));
-  runtime_owned=true;
+  // The global runtime is shared with system tools (wamr_runtime.hpp); the arena stays this engine's WAMR pool.
+  std::string error;if(!wamr_runtime::acquire_plugin(options_.runtime_arena,options_.runtime_arena_bytes,error))return Result<void>::failure(sc_error(error=="WAMR global runtime already owned"?"unavailable":"resource_exhausted",error));
   owns_runtime_=true;
   return Result<void>::success();
  }

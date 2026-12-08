@@ -17,7 +17,7 @@ struct OutputDialect {double scale,ceiling;};
 std::optional<OutputDialect> output_dialect(const MachineProfile&,const OutputMapping&);
 struct MachineModels {std::vector<AxisModel> axes;std::vector<OutputModel> outputs;};
 MachineModels machine_models(const MachineProfile&);
-JsonValue configuration_result(const MachineConfig&,const MachineSnapshot&);
+JsonValue configuration_result(const MachineConfig&,const MachineSnapshot&,const std::optional<std::string>&);
 TransportConfig command_transport(const MachineProfile&);
 Result<void> validate_config(const MachineConfig&);
 Result<void> validate_request(const MachineRequest&);
@@ -51,6 +51,7 @@ public:
 };
 struct LabelField {JsonValue value;std::uint64_t observed_at=0;Validity validity=Validity::known;};
 class TelemetryStore {
+ std::optional<std::string> reported_firmware_version_;
  MachineConfig config_;
  void set_extra(const std::string&,double,const std::string&,std::uint64_t);
  Measurement coordinate(double,const std::string&,const std::string&,bool,std::uint64_t) const;
@@ -69,7 +70,8 @@ public:
 };
 
 class PortableMachineService final:public MachineService {
- MachineConfig config_;bool disposed_=false,dirty_=false,dispatching_=false,snapshot_emitted_=false;std::uint64_t now_=0,transition_started_=0,last_receive_at_=0;
+ std::optional<std::string> reported_firmware_version_;
+ MachineConfig config_;bool disposed_=false,dirty_=false,dispatching_=false,snapshot_emitted_=false;bool initial_greeting_=false,greeting_ack_pending_=false;std::uint64_t now_=0,transition_started_=0,last_receive_at_=0;
  ConnectionState connection_;CommandArbiter arbiter_;TelemetryStore telemetry_;LineDecoder decoder_;PollingScheduler polling_;
  std::deque<RequestKey> terminal_;std::optional<MachineRequest> opening_,closing_;std::vector<MachineEffect> effects_;
  Result<std::vector<MachineEffect>> dispatch_impl(const MachineEvent&);

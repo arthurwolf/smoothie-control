@@ -436,6 +436,7 @@ void commit_scene(ScreenSession& screen, ProducedScene& scene) {
         frame.focus_id.reset();
         for (auto& node : frame.nodes) node.interaction.focused = false;
     }
+    apply_focus_contrast(frame);
     screen.frame = std::make_shared<const RenderFrame>(std::move(frame));
     if (scene_cache_enabled) {
         scene.artifacts->frame = screen.frame;

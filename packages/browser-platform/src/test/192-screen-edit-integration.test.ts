@@ -205,14 +205,42 @@ it('keeps a published base edit and its Undo across an unchanged package re-impo
  }));
  required(await content_files.replace_interface(INTERFACE, [base]));
  expect(required(await content_files.read(INTERFACE, base.path, 10000))).toEqual(candidate);
- const alias = encode('schema_version: "0.1"\nid: replacement\nroot: {kind: text, id: notice, text: Update}\n');
- expect(await content_files.replace_interface(INTERFACE, [{ ...base, bytes: alias }])).toMatchObject({
+ const canonical = { path: 'shared/machine-v1/preferences.yaml', bytes: encode(source.replace('id: home', 'id: shared-preferences')) };
+ const alias = encode('schema_version: "0.1"\nid: home\nroot: {kind: text, id: notice, text: Update}\nextensions:\n  smoothie-control:route-alias: {kind: navigate, target: shared/machine-v1/preferences.yaml, arguments: {}}\n');
+ expect(await content_files.replace_interface(INTERFACE, [{ ...base, bytes: alias }, canonical])).toMatchObject({
   ok: false, error: { code: 'edit_conflict' },
  });
  expect(required(await content_files.read(INTERFACE, base.path, 10000))).toEqual(candidate);
+ expect(await content_files.read(INTERFACE, canonical.path, 10000)).toMatchObject({ok: false});
  expect(await database.screen_edit_undo.count()).toBe(1);
  required(await content_files.undo_screen_edit({ interface_id: INTERFACE, path: base.path, edit_id }));
  expect(required(await content_files.read(INTERFACE, base.path, 10000))).toEqual(base.bytes);
+});
+
+it('keeps exact-version edits and Undo independent for two consumers of one canonical source', async () => {
+ const authored = source.replace('id: home\n', 'id: adjustment\nparameters:\n  axis: {values: [X, Z], default: X}\n');
+ const {content_files, service} = await fixture();
+ const {identify_screen_parameters} = await import('@smoothie-control/core');
+ const base = {path: 'shared/machine-v1/adjustment.yaml', bytes: encode(authored)};
+ const cnc = 'builtin:cnc';
+ const laser = 'builtin:laser';
+ for(const interface_id of [cnc, laser]) required(await content_files.replace_interface(interface_id, [base]));
+ const arguments_ = {axis: 'Z'};
+ const identity = required(identify_screen_parameters({
+  source: base.bytes, path: base.path, arguments: arguments_, limits: DEFAULT_LIMITS,
+ }));
+ const candidate = encode(authored.replace('step: 1 #', 'step: 2 #'));
+ const edit_id = required(await content_files.publish_screen_edit({
+  interface_id: cnc, source: base, candidate, dependencies: [], override: {identity},
+ }));
+ const read = (interface_id: string) => service.read_screen({
+  interface_id, path: base.path, max_bytes: 10000, arguments: arguments_, signal: new AbortController().signal,
+ });
+ expect(required(await read(cnc)).bytes).toEqual(candidate);
+ expect(required(await read(laser)).bytes).toEqual(base.bytes);
+ required(await content_files.undo_screen_override({interface_id: cnc, path: base.path, edit_id, identity}));
+ expect(required(await read(cnc)).bytes).toEqual(base.bytes);
+ expect(required(await read(laser)).bytes).toEqual(base.bytes);
 });
 
 it('retains an exact-version edit across an unchanged import and reports it stale after a base update', async () => {

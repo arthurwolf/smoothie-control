@@ -101,6 +101,7 @@ export class EntryModel {
  private reveal_until = 0;
  private page = 0;
  private shift: ShiftState = 'off';
+ private compact_command_rows = false;
  private row = 0;
  private col = 0;
  private level_value = 1;
@@ -130,6 +131,25 @@ export class EntryModel {
   this.row = this.col = 0;
  }
 
+ /** Match the grid to the viewport while keeping the same selected key. */
+ set_viewport({ width, height, round }: { width: number; height: number; round: boolean }): void {
+  const compact = !round && width > 0 && width < 256 && height >= 208;
+  if (compact === this.compact_command_rows) return;
+
+  const old_rows = this.grid_rows();
+  let index = this.col;
+  for (let row = 0; row < this.row; ++row) index += at(old_rows, row).length;
+  this.compact_command_rows = compact;
+  for (const [row, keys] of this.grid_rows().entries()) {
+   if (index < keys.length) {
+    this.row = row;
+    this.col = index;
+    return;
+   }
+   index -= keys.length;
+  }
+ }
+
  private grid_rows(): Key[][] {
   const characters = (list: string, upper: boolean): Key[] => Array.from(list, ch => {
    const value = upper && ch >= 'a' && ch <= 'z' ? ch.toUpperCase() : ch;
@@ -153,6 +173,10 @@ export class EntryModel {
   } else {
    rows.push(characters('!"#$%&\'()*+', false), characters(',-./:;<=>?@', false), characters('[\\]^_`{|}~', false));
    rows.push([cancel, { label: 'abc', text: '', kind: 'page', weight: 12 }, { label: 'Space', text: ' ', kind: 'space', weight: 32 }, backspace(14), done(18)]);
+  }
+  if (this.compact_command_rows) {
+   const commands = rows.pop()!;
+   for (let first = 0; first < commands.length; first += 3) rows.push(commands.slice(first, first + 3));
   }
   return rows;
  }
@@ -361,6 +385,7 @@ export class EntryModel {
  }
 
  layout(width: number, height: number, round: boolean, now_ms: number, preedit = ''): EntryView {
+  this.set_viewport({ width, height, round });
   if (width <= 0 || height <= 0) { width = height = 360; round = true; }
   const W = width, H = height, S = Math.min(W, H);
   const R = S / 2, cx = W / 2, cy = H / 2;
@@ -378,20 +403,34 @@ export class EntryModel {
    return { x: span[0], y: top, w: Math.max(1, span[1] - span[0]), h: bottom - top };
   };
   let title_top: number, title_bottom: number, draft_top: number, draft_bottom: number, counter_top: number, counter_bottom: number, area_top: number, area_bottom: number;
+  const small_round_number = round && S >= 160 && S < 230 && this.cfg.charset === 'number';
   if (round) {
    title_top = scaled(28); title_bottom = scaled(50); draft_top = scaled(56); draft_bottom = scaled(90);
    counter_top = scaled(91); counter_bottom = scaled(103); area_top = scaled(108); area_bottom = scaled(292);
+   if (small_round_number) {
+    title_top = scaled(50); title_bottom = title_top + 14;
+    draft_top = title_bottom + 1; draft_bottom = draft_top + 16;
+    counter_top = draft_top; counter_bottom = draft_top + 14;
+    area_top = draft_bottom + 2; area_bottom = scaled(315);
+   } else if (S >= 230 && this.cfg.charset === 'number') {
+    counter_bottom = Math.max(counter_bottom, counter_top + 14);
+    area_top = Math.max(area_top, counter_bottom + 2);
+   }
   } else {
    title_top = 4; title_bottom = 22; draft_top = 26; draft_bottom = draft_top + (H >= 200 ? 32 : 26);
    counter_top = draft_bottom + 1; counter_bottom = counter_top + 12; area_top = counter_bottom + 3; area_bottom = H - 4;
   }
   const title_box = box_of(title_top, title_bottom);
-  const draft_box = box_of(draft_top, draft_bottom);
-  const counter_box = box_of(counter_top, counter_bottom);
-  const title = head(this.cfg.title === '' ? 'Edit value' : this.cfg.title, Math.max(4, Math.trunc((title_box.w - 8) / 8)));
-  const draft = tail(this.visible_draft(now_ms) + preedit, Math.max(4, Math.trunc((draft_box.w - 16) / 10))) + '|';
+  let draft_box = box_of(draft_top, draft_bottom);
+  let counter_box = box_of(counter_top, counter_bottom);
   const used = entry_scalar_count(this.draft_text);
   const counter = this.cfg.max_length - Math.min(this.cfg.max_length, used) <= 16 ? `${used}/${this.cfg.max_length}` : '';
+  if (small_round_number && counter !== '') {
+   counter_box = { ...counter_box, x: draft_box.x + draft_box.w - 34, w: 34 };
+   draft_box = { ...draft_box, w: draft_box.w - 36 };
+  }
+  const title = head(this.cfg.title === '' ? 'Edit value' : this.cfg.title, Math.max(4, Math.trunc((title_box.w - 8) / (small_round_number ? 6 : 8))));
+  const draft = tail(this.visible_draft(now_ms) + preedit, Math.max(4, Math.trunc((draft_box.w - 16) / 10))) + '|';
   const cells: EntryCell[] = [];
   // Places weighted cells in one row band; integer arithmetic keeps the C++ twin identical.
   const place = (items: readonly (readonly [string, number])[], kinds: readonly EntryKind[], selected: number, top: number, bottom: number, gap: number): void => {
@@ -415,7 +454,7 @@ export class EntryModel {
    const row_height = Math.min(44, Math.trunc((area_bottom - area_top - gap * (count - 1)) / count));
    const selected_row = Math.min(this.row, rows.length - 1);
    for (let r = 0; r < count; ++r) {
-    const items = at(rows, r).map(key => [key.label, key.weight] as const);
+    const items = at(rows, r).map(key => [key.label, small_round_number && key.kind === 'cancel' ? 14 : key.weight] as const);
     const kinds = at(rows, r).map(key => key.kind);
     const top = area_top + r * (row_height + gap);
     place(items, kinds, r === selected_row ? Math.min(this.col, at(rows, r).length - 1) : -1, top, top + row_height, gap);
@@ -424,7 +463,11 @@ export class EntryModel {
   }
   const entries = this.scan_entries();
   let top: number, bottom: number, hint_box: EntryBox;
-  if (round) { top = scaled(128); bottom = scaled(184); hint_box = box_of(scaled(196), scaled(214)); }
+  if (round) {
+   top = small_round_number ? area_top : scaled(128);
+   bottom = small_round_number ? top + scaled(56) : scaled(184);
+   hint_box = small_round_number ? box_of(bottom + 5, bottom + 19) : box_of(scaled(196), scaled(214));
+  }
   else {
    const band = Math.min(48, area_bottom - area_top);
    top = area_top + Math.trunc((area_bottom - area_top - band) / 3);

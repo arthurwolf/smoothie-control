@@ -13,7 +13,13 @@ export class TransportRegistry {
   try{
    // Called synchronously from the shell gesture, before any other await.
    const pending=this.environment.serial.requestPort();const port=await pending;if(this.disposed)return failure('disposed','Port selection retired while permission was pending.',false);const existing=[...this.ports].find(([,value])=>value===port)?.[0];if(existing)return success(existing);if(this.ports.size>=16)return failure('port_limit','Too many selected ports; reload to release process-local selections.',false);const id=this.token();this.ports.set(id,port);return success(id);
-  }catch(error){return {ok:false,error:boundary_error(error,'Choose serial port')};}
+  }catch(error){
+   if(this.disposed)return failure('disposed','Port selection retired while permission was pending.',false);
+   const name=error instanceof Error?error.name:'';
+   if(name==='NotFoundError'||name==='AbortError')return failure('cancelled','No serial device was selected.',true);
+   if(name==='NotAllowedError'||name==='SecurityError')return failure('permission_denied','Serial access was blocked.',true);
+   return {ok:false,error:boundary_error(error,'Choose serial port')};
+  }
  }
  async granted_ports():Promise<Result<readonly string[]>>{if(this.disposed)return failure('disposed','Port inventory owner is closed.',false);if(!this.environment.serial)return success([]);try{const ports=await this.environment.serial.getPorts();if(this.disposed)return failure('disposed','Port inventory retired during permission lookup.',false);const tokens:string[]=[];for(const port of ports){let id=[...this.ports].find(([,value])=>value===port)?.[0];if(!id){if(this.ports.size>=16)break;id=this.token();this.ports.set(id,port);}tokens.push(id);}return success(tokens);}catch(error){return {ok:false,error:boundary_error(error,'List granted serial ports')};}}
  async route(effect:Extract<MachineEffect,{kind:'open_transport'|'write_bytes'|'websocket_send'|'http_request'|'close_transport'}>):Promise<void>{
@@ -24,10 +30,17 @@ export class TransportRegistry {
    if(config.kind==='serial'){const port=config.port_id?this.ports.get(config.port_id):undefined;if(!port){this.error(effect.key,'serial_permission_required','Choose a serial port explicitly in connection setup.');return;}transport=new SerialTransport(port,owned_context);
     this.serial_disconnect=event=>{if(Object.is(event.target,port)){void transport.close(effect.key).catch(error=>this.error(effect.key,'serial_disconnect',boundary_error(error,'Close disconnected port').message));}};this.environment.serial?.addEventListener('disconnect',this.serial_disconnect);
    }else if(config.kind==='http')transport=new HttpTransport(this.environment,owned_context);else transport=new WebsocketTransport(this.environment,owned_context);
-   this.transport=transport;const result=await transport.open(effect.key,config);if(!result.ok){this.context.emit({kind:'transport_error',key:effect.key,error:result.error,delivery_state:'not_sent',now_ms:this.context.now_ms()});try{await transport.dispose();}finally{if(this.transport===transport)this.transport=undefined;this.remove_disconnect();}}return;
+   this.transport=transport;const result=await transport.open(effect.key,config);if(!result.ok){this.context.emit({kind:'transport_error',key:effect.key,error:result.error,delivery_state:'not_sent',now_ms:this.context.now_ms()});try{await transport.dispose();}finally{if(this.transport===transport){this.transport=undefined;this.remove_disconnect();}}}return;
   }
-  const transport=this.transport;if(!transport){this.error(effect.key,'transport_closed','No transport is open.');return;}
-  if(effect.kind==='close_transport'){this.transport=undefined;try{await transport.close(effect.key);}finally{this.remove_disconnect();}return;}
+  const transport=this.transport;
+  if(effect.kind==='close_transport'){
+   if(!transport){
+    // A failed open can release ownership before the service requests closure.
+    this.context.emit({kind:'transport_closed',key:effect.key,now_ms:this.context.now_ms()});return;
+   }
+   this.transport=undefined;this.remove_disconnect();await transport.close(effect.key);return;
+  }
+  if(!transport){this.error(effect.key,'transport_closed','No transport is open.');return;}
   if(effect.kind==='http_request'){if(transport instanceof HttpTransport)await transport.request(effect);else this.error(effect.key,'unsupported_transport_operation','Selected transport does not accept HTTP requests.');return;}
   await transport.write(effect.key,effect.bytes);
  }

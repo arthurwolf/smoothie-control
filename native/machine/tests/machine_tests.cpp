@@ -1,5 +1,6 @@
 #include <smoothie_control/machine.hpp>
 #include "internal/service.hpp"
+#include <algorithm>
 #include <iostream>
 #include <stdexcept>
 #include <cmath>
@@ -21,7 +22,7 @@ MachineIntent intent(MachineIntent::Kind kind,const std::string& text=""){Machin
 MachineRequest request(U32 id,MachineIntent i){MachineRequest r;r.key={1,id};r.intent=std::move(i);r.origin.service=Origin::Service::platform;r.origin.session_id=1;r.grant_ref={1,"test-only-host-grant"};return r;}
 struct Harness{
  Authority authority;std::unique_ptr<MachineService> service;
- explicit Harness(MachineProfile::Generation generation=MachineProfile::Generation::v2){auto result=create_machine_service(config(authority,generation));check(result.ok,"factory rejected valid config");service=std::move(result.value);}
+ explicit Harness(MachineProfile::Generation generation=MachineProfile::Generation::v2,bool playback_time=false){auto profile=config(authority,generation);if(playback_time)profile.profile.capabilities["query.job_time"]=true;auto result=create_machine_service(profile);check(result.ok,"factory rejected valid config");service=std::move(result.value);}
  template<class E>std::vector<MachineEffect> dispatch(E e,std::uint64_t now=1){MachineEvent event;event.now_ms=now;event.data=std::move(e);auto result=service->dispatch(event);check(result.ok,"dispatch failed");return std::move(result.value);}
  std::vector<MachineEffect> send(U32 id,MachineIntent i,std::uint64_t now=1){return dispatch(MachineRequestEvent{request(id,std::move(i))},now);}
  RequestKey open(){auto effects=send(100,intent(MachineIntent::Kind::connect));for(const auto& effect:effects)if(auto p=std::get_if<OpenTransport>(&effect)){auto key=p->key;dispatch(TransportOpened{key});return key;}throw std::runtime_error("missing open effect");}
@@ -30,6 +31,104 @@ struct Harness{
 std::vector<std::string> writes(const std::vector<MachineEffect>& effects){std::vector<std::string> out;for(const auto& effect:effects){if(auto p=std::get_if<WriteBytes>(&effect))out.emplace_back(p->bytes.begin(),p->bytes.end());if(auto p=std::get_if<WebsocketSend>(&effect))out.emplace_back(p->bytes.begin(),p->bytes.end());}return out;}
 std::vector<MachineRequestCompleted> completions(const std::vector<MachineEffect>& effects){std::vector<MachineRequestCompleted> out;for(const auto& effect:effects)if(auto p=std::get_if<MachineRequestCompleted>(&effect))out.push_back(*p);return out;}
 bool closes(const std::vector<MachineEffect>& effects){for(const auto& effect:effects)if(std::holds_alternative<CloseTransport>(effect))return true;return false;}
+void coordinated_move(){
+ Authority authority;
+ for(const auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){
+  auto c=config(authority,generation);
+  c.profile.firmware_version="fixture-build";
+  c.profile.capabilities["move_absolute_xy"]=true;
+  c.profile.axis_map={{"x","X"},{"y","Y"}};
+  c.profile.units={{"x","mm"},{"y","mm"}};
+  for(const auto* axis:{"x","y"}){
+   c.profile.axis_limits[axis].min=0;
+   c.profile.axis_limits[axis].max=50;
+  }
+  MachineSnapshot s;
+  s.session_id=7;s.connection_state=MachineSnapshot::ConnectionState::connected;
+  s.machine_state="Idle";s.timestamp=100;
+  s.work_offset=Measurement{1,"index",100,Measurement::Validity::known};
+  s.status_work_axes={{"x",{13,"mm",100,Measurement::Validity::known}},{"y",{23,"mm",100,Measurement::Validity::known}}};
+  s.status_machine_axes={{"x",{23,"mm",100,Measurement::Validity::known}},{"y",{43,"mm",100,Measurement::Validity::known}}};
+  auto move=intent(MachineIntent::Kind::move_absolute_xy);
+  move.absolute_target=AbsoluteMoveTarget{25,30,10,20,7,1};
+  move.feed_rate=120;
+  check(!serialize(c,move,s).ok,"absolute move accepted without live identity");
+  auto encoded=serialize(c,move,s,c.profile.firmware_version);
+  check(encoded.ok&&encoded.value.size()==1&&encoded.value.front().text=="$J -r X12 Y7 F120\n","coordinated command differs");
+  c.profile.axis_limits["y"].max_feed_rate=120.0000008;
+  move.feed_rate=120.0000004;
+  auto within_limit=serialize(c,move,s,c.profile.firmware_version);
+  check(within_limit.ok&&within_limit.value.front().text=="$J -r X12 Y7 F120\n","in-range encoded absolute feed rejected");
+  move.feed_rate=120.0000008;
+  const auto rounded_over_limit=serialize(c,move,s,c.profile.firmware_version);
+  check(!rounded_over_limit.ok&&rounded_over_limit.error.code=="out_of_range","absolute move accepted encoded feed above limit");
+  move.feed_rate=120;
+  s.status_machine_axes.clear();
+  check(!serialize(c,move,s,c.profile.firmware_version).ok,"absolute move accepted without paired position");
+ }
+}
+void linear_jog(){
+ Authority authority;
+ for(const auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){
+  auto c=config(authority,generation);
+  c.profile.axis_map={{"x","X"}};
+  c.profile.units={{"x","mm"}};
+  auto& bounds=c.profile.axis_limits["x"];
+  bounds.min=-5.0000007;bounds.max=5.0000007;bounds.max_feed_rate=60.0000007;
+  MachineSnapshot s;
+  s.connection_state=MachineSnapshot::ConnectionState::connected;
+  s.machine_state="Idle";s.timestamp=100;
+  s.axes={{"x",{0,"mm",100,Measurement::Validity::known}}};
+  auto jog=intent(MachineIntent::Kind::jog);
+  jog.axis="x";jog.delta=5.0000004;jog.feed_rate=60.0000004;
+  const auto within=serialize(c,jog,s);
+  check(within.ok&&within.value.front().text=="$J -r X5 F60\n","in-range encoded linear jog rejected");
+  for(const double delta:{5.0000006,-5.0000006}){
+   jog.delta=delta;
+   const auto outside=serialize(c,jog,s);
+   check(!outside.ok&&outside.error.code=="out_of_range","rounded linear jog exceeds travel bound");
+  }
+  jog.delta=1;jog.feed_rate=60.0000006;
+  const auto outside=serialize(c,jog,s);
+  check(!outside.ok&&outside.error.code=="out_of_range","rounded linear jog exceeds feed bound");
+ }
+}
+void rotary_jog(){
+ Authority authority;
+ for(const auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){
+  auto c=config(authority,generation);
+  c.profile.firmware_version="rotary-fixture";
+  c.profile.capabilities["jog.rotary"]=true;
+  c.profile.axis_map={{"turn","A"}};
+  c.profile.units={{"turn","degree"}};
+  const auto without_bounds=effective_capabilities(c.profile);
+  check(!without_bounds.at("jog")&&!without_bounds.at("jog.rotary"),"unbounded rotary-only profile exposes jogging");
+  auto& bounds=c.profile.axis_limits["turn"];
+  bounds.min=-45;bounds.max=45.0000007;bounds.max_feed_rate=60.0000007;
+  const auto with_bounds=effective_capabilities(c.profile);
+  check(with_bounds.at("jog")&&with_bounds.at("jog.rotary"),"bounded rotary-only profile cannot expose jogging");
+  c.profile.capabilities["jog.rotary"]=false;
+  const auto without_opt_in=effective_capabilities(c.profile);
+  check(!without_opt_in.at("jog")&&!without_opt_in.at("jog.rotary"),"rotary-only profile exposes jogging without opt-in");
+  c.profile.capabilities["jog.rotary"]=true;
+  MachineSnapshot s;
+  s.connection_state=MachineSnapshot::ConnectionState::connected;
+  s.machine_state="Idle";s.timestamp=100;
+  s.status_machine_axes={{"turn",{40,"degree",100,Measurement::Validity::known}}};
+  auto jog=intent(MachineIntent::Kind::jog);
+  jog.axis="turn";jog.delta=1;jog.feed_rate=30;
+  const auto encoded=serialize(c,jog,s,c.profile.firmware_version);
+  check(encoded.ok&&encoded.value.size()==1&&encoded.value.front().text=="$J -r A1 F30\n","rotary command differs");
+  check(!serialize(c,jog,s).ok,"rotary jog accepted without matching identity");
+  jog.delta=5.0000006;
+  check(!serialize(c,jog,s,c.profile.firmware_version).ok,"rounded rotary target exceeds bound");
+  jog.delta=1;jog.feed_rate=60.0000006;
+  check(!serialize(c,jog,s,c.profile.firmware_version).ok,"rounded rotary feed exceeds bound");
+  jog.feed_rate=30;
+  s.status_machine_axes.clear();
+  check(!serialize(c,jog,s,c.profile.firmware_version).ok,"rotary jog accepted without position");
+ }
+}
 void protocol(){
  LineDecoder decoder(64,32);Bytes bytes={0x63,0x61,0x66,0xc3};check(decoder.append(bytes).ok,"append failed");bytes.assign(4,0);check(decoder.drain(2,64).value.empty(),"partial UTF8 emitted");decoder.append({0xa9,13});check(decoder.drain(2,64).value.empty(),"partial CRLF emitted");decoder.append({10});auto decoded=decoder.drain(2,64);check(decoded.ok&&decoded.value==std::vector<std::string>{"caf\xc3\xa9"},"fragmented UTF8 corrupted");
  for(const Bytes& input:std::vector<Bytes>{{13,65,10},{255,10},{0,10},{127,10}}){LineDecoder d(32,8);d.append(input);check(!d.drain(4,32).ok,"malformed framing accepted");}
@@ -82,6 +181,15 @@ void protocol(){
  const auto& opened_fields=std::get<JsonValue::Object>(opened_reply.result->value.data);
  check(std::get<std::string>(opened_fields.at("opened_path").data)=="www/part one.gcode"&&
        std::get<double>(opened_fields.at("opened_bytes").data)==42,"file-open evidence was lost");
+ const auto v1=MachineProfile::Generation::v1;
+ ResponseAssembler opened_v1("job_select");
+ opened_v1.accept("File opened:/sd/parts/part one.gcode Size:42",v1,false);
+ opened_v1.accept("File selected",v1,false);
+ const auto v1_reply=opened_v1.accept("ok",v1,false);
+ check(v1_reply.acknowledged&&v1_reply.result&&v1_reply.result->ok,"V1 file-open report rejected");
+ const auto& v1_fields=std::get<JsonValue::Object>(v1_reply.result->value.data);
+ check(std::get<std::string>(v1_fields.at("opened_path").data)=="parts/part one.gcode"&&
+       std::get<double>(v1_fields.at("opened_bytes").data)==42,"V1 file-open evidence was lost");
  for(const auto* bad:{"File opened:www/part.gcode Size:-1","File opened:www/part.gcode Size:9007199254740992",
                       "File opened:www/part.gcode Size:3x","File opened: Size:3"}){
   ResponseAssembler invalid_opened("job_select");
@@ -92,7 +200,28 @@ void protocol(){
  }
  ResponseAssembler selection("job_select");auto selected=selection.accept("ok",MachineProfile::Generation::v2,false);check(selected.result&&!selected.result->ok,"selection accepted without evidence");
 }
+void greeting(){
+ {Harness h;auto channel=h.open();h.send(2,intent(MachineIntent::Kind::query,"temperature"));
+  check(completions(h.data(channel,"Welcome to Smoothie\n")).empty(),"greeting completed query");
+  check(completions(h.data(channel,"ok\n")).empty(),"greeting acknowledgement completed query");
+  auto result=completions(h.data(channel,"T:20 /0\nok\n"));check(result.size()==1&&result[0].result.ok,"query failed after greeting");
+  auto effects=h.data(channel,"Welcome to Smoothie\nok\n");bool closed=false;for(const auto& effect:effects)closed|=std::holds_alternative<CloseTransport>(effect);check(closed,"repeated greeting did not retire session");}
+ {Harness h;auto channel=h.open();auto selection=intent(MachineIntent::Kind::job_select);selection.path="part.nc";h.send(2,selection);
+  auto effects=h.data(channel,"Welcome to Smoothie\nok\n");auto result=completions(effects);check(result.size()==1&&result[0].delivery_state==DeliveryState::outcome_unknown,"greeting did not retire outstanding mutation");}
+}
 void lifecycle(){
+ {Harness h;
+  const auto opening=h.send(1,intent(MachineIntent::Kind::connect));
+  const auto open=std::find_if(opening.begin(),opening.end(),[](const auto& effect){return std::holds_alternative<OpenTransport>(effect);});
+  check(open!=opening.end(),"missing staged connection");
+  const auto key=std::get<OpenTransport>(*open).key;
+  const auto effects=h.dispatch(TransportError{key,{},DeliveryState::not_sent},1);
+  const auto done=completions(effects);
+  check(done.size()==1&&!done[0].result.ok&&done[0].delivery_state==DeliveryState::not_sent&&
+        done[0].result.error.message=="Could not open the controller connection. No commands were sent.",
+        "opening failure lost its no-command explanation");
+  check(closes(effects)&&writes(effects).empty(),"refused connection did not retire without writing");
+ }
  {Harness h;h.authority.allowed=false;auto effects=h.send(1,intent(MachineIntent::Kind::connect));auto completed=completions(effects);check(completed.size()==1&&!completed[0].result.ok&&completed[0].delivery_state==DeliveryState::not_sent,"denied connect escaped");check(writes(effects).empty(),"denied command written");}
  {Harness h;auto effects=h.send(1,intent(MachineIntent::Kind::connect));bool found=false;for(const auto& effect:effects)if(auto p=std::get_if<OpenTransport>(&effect)){found=true;check(p->key.request_id!=1||p->key.session_id!=1,"connect key collision");auto done=completions(h.dispatch(TransportOpened{p->key}));check(done.size()==1&&done[0].key.request_id==1,"connect parent lost");}check(found,"connect not opened");}
  {Harness h;auto channel=h.open();check(writes(h.send(2,intent(MachineIntent::Kind::query,"temperature")))==std::vector<std::string>{"M105\n"},"wrong query");h.send(3,intent(MachineIntent::Kind::query,"endstops"));auto cancelled=completions(h.dispatch(CancelRequest{{1,2}}));check(cancelled.size()==1&&cancelled[0].delivery_state==DeliveryState::outcome_unknown,"active cancellation lied");auto effects=h.data(channel,"T:20 /0\nok\n");check(writes(effects)==std::vector<std::string>{"M119\n"},"cancel did not retain reply owner");check(completions(effects).empty(),"active cancel completed twice");}
@@ -129,7 +258,21 @@ void operations(){
  store.observe("[GC:G21]","modal_state",103);store.observe("Idle|WPos:10,0,0","status",103);auto jog=intent(MachineIntent::Kind::jog);jog.axis="linear";jog.delta=-2;jog.feed_rate=120;auto commands=serialize(c,jog,store.export_snapshot());check(commands.ok&&commands.value[0].text=="$J -r X-2 F120\n","relative jog serialization differs");jog.axis="rotary";check(!serialize(c,jog,store.export_snapshot()).ok,"degree axis admitted to mm jog");
  auto home=intent(MachineIntent::Kind::home);home.axes={"linear"};commands=serialize(c,home,store.export_snapshot());check(commands.ok&&commands.value[0].text=="G28 X0\n","non-GRBL home differs");
  c.profile.capabilities["set_output"]=true;c.profile.units["laser"]="normalized";OutputMapping mapping;mapping.id="laser";mapping.unit="normalized";mapping.max=1;mapping.write.on_code="M3";mapping.write.off_code="M5";c.profile.output_map={mapping};auto output=intent(MachineIntent::Kind::set_output);output.output_id="laser";output.unit="normalized";output.value=.25;commands=serialize(c,output,store.export_snapshot());check(commands.ok&&commands.value[0].text=="M3 S25\n","Switch scale differs");output.value=2;check(!serialize(c,output,store.export_snapshot()).ok,"out-of-range output admitted");
- Harness h;auto channel=h.open();auto selection=intent(MachineIntent::Kind::job_select);selection.path="part one.nc";check(writes(h.send(2,selection))==std::vector<std::string>{"M23 part one.nc\n"},"file identity changed");h.data(channel,"File selected\nok\n");check(writes(h.send(3,intent(MachineIntent::Kind::job_start)))==std::vector<std::string>{"M24\n"},"file not started");h.data(channel,"ok\n");h.send(4,intent(MachineIntent::Kind::query,"job_progress"));h.data(channel,"SD printing byte 20/100\nok\n");check(writes(h.send(5,intent(MachineIntent::Kind::job_pause)))==std::vector<std::string>{"M25\n"},"file not paused");h.data(channel,"ok\n");h.send(6,intent(MachineIntent::Kind::query,"job_progress"));h.data(channel,"SD printing byte 20/100\nok\n");check(writes(h.send(7,intent(MachineIntent::Kind::job_resume)))==std::vector<std::string>{"M24\n"},"file not resumed");h.data(channel,"ok\n");check(writes(h.send(8,intent(MachineIntent::Kind::job_cancel)))==std::vector<std::string>{"abort\n"},"abort mapping changed");auto effects=h.data(channel,"ok\n");bool cancelling=false;for(const auto& effect:effects)if(auto p=std::get_if<SnapshotChanged>(&effect))cancelling=p->snapshot.job.state=="cancelling";check(cancelling,"V2 abort acceptance mistaken for completion");
+ Harness h(MachineProfile::Generation::v2,true);auto channel=h.open();auto selection=intent(MachineIntent::Kind::job_select);selection.path="part one.nc";check(writes(h.send(2,selection))==std::vector<std::string>{"M23 part one.nc\n"},"file identity changed");h.data(channel,"File selected\nok\n");check(writes(h.send(3,intent(MachineIntent::Kind::job_start)))==std::vector<std::string>{"M24\n"},"file not started");h.data(channel,"ok\n");h.send(4,intent(MachineIntent::Kind::query,"job_progress"));h.data(channel,"SD printing byte 20/100\nok\n");h.send(9,intent(MachineIntent::Kind::query,"job_time"));h.data(channel,"file: /sd/part one.nc, 20 % complete, elapsed time: 00:00:01\nok\n");check(writes(h.send(5,intent(MachineIntent::Kind::job_pause)))==std::vector<std::string>{"M25\n"},"file not paused");h.data(channel,"ok\n");h.send(6,intent(MachineIntent::Kind::query,"job_time"));h.data(channel,"SD print is paused at 20/100\nok\n");check(writes(h.send(7,intent(MachineIntent::Kind::job_resume)))==std::vector<std::string>{"M24\n"},"file not resumed");h.data(channel,"ok\n");check(writes(h.send(8,intent(MachineIntent::Kind::job_cancel)))==std::vector<std::string>{"abort\n"},"abort mapping changed");auto effects=h.data(channel,"ok\n");bool cancelling=false;for(const auto& effect:effects)if(auto p=std::get_if<SnapshotChanged>(&effect))cancelling=p->snapshot.job.state=="cancelling";check(cancelling,"V2 abort acceptance mistaken for completion");
+
+ Harness reviewed_cancel(MachineProfile::Generation::v2,true);
+ const auto cancel_channel=reviewed_cancel.open();
+ auto reviewed_file=intent(MachineIntent::Kind::job_select);
+ reviewed_file.path="/sd/reviewed.nc";
+ check(writes(reviewed_cancel.send(5,reviewed_file))==std::vector<std::string>{"M23 reviewed.nc\n"},"reviewed file selection did not dispatch");
+ reviewed_cancel.data(cancel_channel,"File selected\nok\n");
+ reviewed_cancel.send(1,intent(MachineIntent::Kind::query,"job_time"));
+ reviewed_cancel.data(cancel_channel,"file: /sd/reviewed.nc, 20 % complete, elapsed time: 00:00:01\nok\n");
+ check(!writes(reviewed_cancel.send(2,intent(MachineIntent::Kind::query,"job_time"))).empty(),"playback refresh did not start");
+ auto cancel=intent(MachineIntent::Kind::job_cancel);
+ cancel.path="/sd/reviewed.nc";
+ check(writes(reviewed_cancel.send(3,cancel)).empty(),"queued cancellation wrote ahead of playback refresh");
+ check(writes(reviewed_cancel.data(cancel_channel,"file: /sd/replacement.nc, 1 % complete, elapsed time: 00:00:02\nok\n")).empty(),"queued cancellation targeted replacement playback");
 
  Harness replacement;
  auto replacement_channel=replacement.open();
@@ -211,4 +354,4 @@ void trace(){
 }
 void intent_parity_tests();
 void telemetry_parity_tests();
-int main(int argc,char** argv){try{if(argc==2&&std::string(argv[1])=="--trace"){trace();return 0;}protocol();lifecycle();operations();disconnect_cancellation();intent_parity_tests();telemetry_parity_tests();std::cout<<"{\"type\":\"summary\",\"suite\":\"machine-cpp17\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";return 0;}catch(const std::exception& e){std::cerr<<"machine regression failed: "<<e.what()<<"\n";return 1;}}
+int main(int argc,char** argv){try{if(argc==2&&std::string(argv[1])=="--trace"){trace();return 0;}protocol();greeting();lifecycle();operations();coordinated_move();linear_jog();rotary_jog();disconnect_cancellation();intent_parity_tests();telemetry_parity_tests();std::cout<<"{\"type\":\"summary\",\"suite\":\"machine-cpp17\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";return 0;}catch(const std::exception& e){std::cerr<<"machine regression failed: "<<e.what()<<"\n";return 1;}}

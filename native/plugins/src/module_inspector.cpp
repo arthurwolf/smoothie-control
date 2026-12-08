@@ -4,7 +4,7 @@ namespace smoothie_control::plugins {
 namespace {
 struct Signature {std::vector<std::uint8_t> parameters,results;bool operator==(const Signature& o)const{return parameters==o.parameters&&results==o.results;}};
 struct Inspector {
- const Bytes& bytes;const Budgets& limits;std::size_t at=8,end=0;bool valid=true;std::string reason;
+ const Bytes& bytes;const Budgets& limits;ModuleProfile profile=ModuleProfile::plugin;std::size_t at=8,end=0;bool valid=true;std::string reason;
  bool fail(const char* message){valid=false;reason=message;return false;}
  std::uint8_t byte(){if(at>=end){fail("Truncated module section");return 0;}return bytes[at++];}
  U32 u32(){U32 value=0;for(unsigned n=0;n<5;++n){auto b=byte();if(!valid)return 0;if(n==4&&b>15){fail("LEB overflow");return 0;}value|=U32(b&127)<<(n*7);if(!(b&128))return value;}fail("Invalid LEB");return 0;}
@@ -31,8 +31,20 @@ struct Inspector {
  bool run(){
   const Bytes magic={0,97,115,109,1,0,0,0};if(bytes.size()<8||!std::equal(magic.begin(),magic.end(),bytes.begin()))return fail("Expected Wasm v1 bytecode");
   std::vector<Signature> types;std::vector<U32> functions;std::map<std::string,std::pair<unsigned,U32>> exports;
-  const std::map<std::string,Signature> imports={{"host_request",{{0x7f,0x7f},{0x7f}}},{"host_read_event",{{0x7f,0x7f},{0x7f}}},{"host_log",{{0x7f,0x7f,0x7f},{0x7f}}},{"host_now_ms",{{},{0x7c}}}};
-  const std::map<std::string,Signature> required={{"sc_abi_version",{{},{0x7f}}},{"sc_alloc",{{0x7f},{0x7f}}},{"sc_free",{{0x7f,0x7f},{}}},{"sc_init",{{0x7f,0x7f},{0x7f}}},{"sc_on_event",{{0x7f,0x7f},{0x7f}}},{"sc_shutdown",{{},{0x7f}}}};
+  const bool tool=profile==ModuleProfile::system_tool;
+  // Plugin imports are keyed by field (module smoothie_control_v1); system tool imports by "module.field", exactly the
+  // audited list of native/compiler-wasm/IMPORTS.md.
+  const std::map<std::string,Signature> imports=tool?std::map<std::string,Signature>{
+    {"smoothie_compiler_v1.source_size",{{0x7f,0x7f},{0x7e}}},{"smoothie_compiler_v1.source_mtime",{{0x7f,0x7f},{0x7e}}},
+    {"smoothie_compiler_v1.source_read",{{0x7f,0x7f,0x7e,0x7f,0x7f},{0x7f}}},{"smoothie_compiler_v1.output_write",{{0x7f,0x7f},{0x7f}}},
+    {"smoothie_compiler_v1.log",{{0x7f,0x7f,0x7f},{0x7f}}},{"wasi_snapshot_preview1.fd_write",{{0x7f,0x7f,0x7f,0x7f},{0x7f}}},
+    {"wasi_snapshot_preview1.fd_seek",{{0x7f,0x7e,0x7f,0x7f},{0x7f}}},{"wasi_snapshot_preview1.fd_close",{{0x7f},{0x7f}}}}
+   :std::map<std::string,Signature>{{"host_request",{{0x7f,0x7f},{0x7f}}},{"host_read_event",{{0x7f,0x7f},{0x7f}}},{"host_log",{{0x7f,0x7f,0x7f},{0x7f}}},{"host_now_ms",{{},{0x7c}}}};
+  const std::map<std::string,Signature> required=tool?std::map<std::string,Signature>{
+    {"_initialize",{{},{}}},{"scc_abi_version",{{},{0x7f}}},{"scc_alloc",{{0x7f},{0x7f}}},{"scc_free",{{0x7f},{}}},
+    {"scc_compile",{{0x7f,0x7f},{0x7f}}},{"scc_customize",{{0x7f,0x7f},{0x7f}}}}
+   :std::map<std::string,Signature>{{"sc_abi_version",{{},{0x7f}}},{"sc_alloc",{{0x7f},{0x7f}}},{"sc_free",{{0x7f,0x7f},{}}},{"sc_init",{{0x7f,0x7f},{0x7f}}},{"sc_on_event",{{0x7f,0x7f},{0x7f}}},{"sc_shutdown",{{},{0x7f}}}};
+  const U32 max_imports=tool?U32(imports.size()):4;
   std::set<unsigned> seen;unsigned previous=0,memories=0;U32 defined_functions=0,code_bodies=0;
   while(valid&&at<bytes.size()){
    end=bytes.size();auto section=byte();auto size=u32();if(size>end-at)return fail("Truncated section");end=at+size;
@@ -41,7 +53,7 @@ struct Inspector {
    if(section>12)return fail("Unsupported extension");
    if(section==0){auto custom=name();if(custom.rfind("dylink",0)==0)return fail("Dynamic linking prohibited");at=end;}
    else if(section==1){auto count=u32();if(count>4096)return fail("Type count");for(U32 n=0;n<count&&valid;++n){if(byte()!=0x60)return fail("Unsupported type");auto parameters=vector();auto results=vector();for(auto type:parameters)if(!member(type,{0x7f,0x7e,0x7d,0x7c}))return fail("Unsupported value type");for(auto type:results)if(!member(type,{0x7f,0x7e,0x7d,0x7c}))return fail("Unsupported value type");types.push_back({std::move(parameters),std::move(results)});}}
-   else if(section==2){auto count=u32();if(count>4)return fail("Import count");std::set<std::string> names;for(U32 n=0;n<count&&valid;++n){auto module=name(),field=name();auto kind=byte();auto expected=imports.find(field);if(module!="smoothie_control_v1"||kind!=0||expected==imports.end()||names.count(field))return fail("Unsupported import");names.insert(field);auto index=u32();if(index>=types.size()||!(types[index]==expected->second))return fail("Import signature");functions.push_back(index);}}
+   else if(section==2){auto count=u32();if(count>max_imports)return fail("Import count");std::set<std::string> names;for(U32 n=0;n<count&&valid;++n){auto module=name(),field=name();auto kind=byte();auto key=tool?module+"."+field:field;auto expected=imports.find(key);if((!tool&&module!="smoothie_control_v1")||kind!=0||expected==imports.end()||names.count(key))return fail("Unsupported import");names.insert(key);auto index=u32();if(index>=types.size()||!(types[index]==expected->second))return fail("Import signature");functions.push_back(index);}}
    else if(section==3){auto count=u32();defined_functions=count;if(count>16384)return fail("Function count");for(U32 n=0;n<count&&valid;++n)functions.push_back(u32());}
    else if(section==4){auto count=u32();if(count>1)return fail("Table count limit");for(U32 n=0;n<count&&valid;++n){if(byte()!=0x70||u32()!=1)return fail("Bounded funcref table required");auto initial=u32(),maximum=u32();if(initial>maximum||maximum>4096)return fail("Table element budget");}}
    else if(section==5){memories=u32();if(memories!=1||u32()!=1)return fail("One unshared bounded wasm32 memory required");auto initial=u32(),maximum=u32();if(initial>maximum||maximum>limits.memory_pages)return fail("Memory page budget");}
@@ -58,5 +70,5 @@ struct Inspector {
  }
 };
 }
-Result<void> inspect_module(const Bytes& bytes,const Budgets& limits){if(bytes.size()>limits.module_bytes)return Result<void>::failure(sc_error("resource_exhausted","Module bytes"));Inspector inspector{bytes,limits};if(!inspector.run())return Result<void>::failure(sc_error("unsupported_module",inspector.reason));return Result<void>::success();}
+Result<void> inspect_module(const Bytes& bytes,const Budgets& limits,ModuleProfile profile){if(bytes.size()>limits.module_bytes)return Result<void>::failure(sc_error("resource_exhausted","Module bytes"));Inspector inspector{bytes,limits,profile};if(!inspector.run())return Result<void>::failure(sc_error("unsupported_module",inspector.reason));return Result<void>::success();}
 }

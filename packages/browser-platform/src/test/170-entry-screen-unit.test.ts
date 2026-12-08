@@ -145,6 +145,54 @@ describe('entry screen geometry', () => {
   expect(new EntryModel(default_entry_config({ max_length: 20, initial: 'abcde' })).layout(360, 360, true, 0).counter).toBe('5/20');
   expect(new EntryModel(default_entry_config({ initial: 'abcde' })).layout(360, 360, true, 0).counter).toBe('');
  });
+ it('should retain the numeric field and units on a small round panel without shrinking keys', () => {
+  const view = new EntryModel(default_entry_config({ charset: 'number', title: 'X position mm', max_length: 5 })).layout(160, 160, true, 0);
+  expect(view.title).toBe('X position mm');
+  expect(view.title_box.h).toBeGreaterThanOrEqual(14);
+  expect(view.title_box.w).toBeGreaterThanOrEqual(100);
+  expect(view.title_box.y + view.title_box.h).toBeLessThanOrEqual(view.draft_box.y);
+  expect(view.counter).toBe('0/5');
+  expect(view.counter_box.h).toBeGreaterThanOrEqual(14);
+  expect(view.draft_box.x + view.draft_box.w).toBeLessThanOrEqual(view.counter_box.x);
+  expect(view.cells.every(cell => cell.box.h >= 18)).toBe(true);
+  expect(view.cells.find(cell => cell.kind === 'cancel')!.box.w).toBeGreaterThanOrEqual(24);
+  const boundary = new EntryModel(default_entry_config({ charset: 'number', title: 'X position mm', max_length: 5 })).layout(230, 230, true, 0);
+  expect(boundary.counter_box.h).toBeGreaterThanOrEqual(14);
+  expect(boundary.cells.every(cell => cell.box.y >= boundary.counter_box.y + boundary.counter_box.h)).toBe(true);
+ });
+ it('should wrap portrait keyboard commands without changing touch order, directional focus or the draft on resize', () => {
+  const model = new EntryModel(default_entry_config({ charset: 'ssid', initial: 'Panel' }));
+  const commands = model.layout(172, 640, false, 0).cells.slice(-6);
+  expect(commands.map(cell => cell.label)).toEqual(['Esc', 'aA', '123', 'Space', 'Del', 'Done']);
+  expect(commands[0]!.box.y).toBeLessThan(commands[3]!.box.y);
+  expect(commands.every(cell => cell.box.w >= 32)).toBe(true);
+  const wrapped_edge = model.layout(255, 208, false, 0).cells.slice(-6);
+  expect(wrapped_edge[0]!.box.y).toBeLessThan(wrapped_edge[5]!.box.y);
+  const wide_edge = model.layout(256, 208, false, 0).cells.slice(-6);
+  expect(wide_edge[0]!.box.y).toBe(wide_edge[5]!.box.y);
+  model.layout(172, 640, false, 0);
+
+  model.apply({ op: 'previous' });
+  expect(model.focus_label()).toBe('Done');
+  model.apply({ op: 'right' });
+  expect(model.focus_label()).toBe('Space');
+  model.apply({ op: 'up' });
+  expect(model.focus_label()).toBe('Esc');
+  const landscape = model.layout(640, 172, false, 0).cells.slice(-6);
+  expect(landscape[0]!.box.y).toBe(landscape[5]!.box.y);
+  expect(model.focus_label()).toBe('Esc');
+  expect(model.draft).toBe('Panel');
+
+  model.set_viewport({ width: 172, height: 640, round: false });
+  model.apply({ op: 'pick', index: model.key_count() - 4 });
+  expect(model.focus_label()).toBe('abc');
+  const symbols = model.layout(172, 640, false, 0).cells;
+  expect(symbols.at(-5)!.box.y).toBeLessThan(symbols.at(-1)!.box.y);
+  model.apply({ op: 'pick', index: symbols.length - 2 });
+  expect(model.draft).toBe('Pane');
+  model.apply({ op: 'pick', index: symbols.length - 1 });
+  expect(model.outcome).toBe('committed');
+ });
 });
 
 describe('entry screen helpers', () => {
@@ -219,6 +267,15 @@ describe('entry screen controller', () => {
   arrows.intercept({ ...base, kind: 'activate' });
   expect(arrows.mode).toBe('grid');
  });
+ it('should retain the full field name for the accessible editor label', () => {
+  const label = 'Extrusion feedrate mm per second';
+  const description = 'The locally selected feedrate';
+  const small = { ...frame, viewport: { ...frame.viewport, width: 160, height: 160 }, nodes: [{ ...field, a11y: { label, description } }] } as unknown as RenderFrame;
+  const controller = make('cross', small).controller;
+  controller.intercept({ ...base, kind: 'activate' });
+  expect(controller.title).toBe(label);
+  expect(controller.description).toBe(description);
+ });
  it('should type in grid mode and commit focus, text(replace), activate in order', () => {
   const { controller, emitted } = make('cross');
   controller.intercept({ ...base, kind: 'activate' });
@@ -231,6 +288,16 @@ describe('entry screen controller', () => {
   expect(emitted.map(event => event.kind)).toEqual(['focus', 'text', 'activate']);
   expect(emitted[1]).toMatchObject({ kind: 'text', text: 'abx', edit_mode: 'replace' });
   expect(emitted[0]).toMatchObject({ kind: 'focus', node_id: 'ssid' });
+ });
+ it('releases the engine pointer capture when a tap opens the editor', () => {
+  const { controller, emitted } = make('cross');
+  const release = { ...base, kind: 'pointer_up', source: 'pointer', id: 1, x: 25, y: 25 } as const;
+  expect(controller.intercept(release)).toBe(true);
+  expect(controller.is_open).toBe(true);
+  expect(emitted).toEqual([{ ...release, kind: 'pointer_cancel' }]);
+  controller.cancel();
+  expect(controller.intercept({ ...release, x: 200 })).toBe(false);
+  expect(emitted).toHaveLength(1);
  });
  it('should default the length limit to 256 like the firmware when the node declares none', () => {
   const bare = { ...field, kind: 'number_input', text: '200', max_length: undefined, charset: undefined };

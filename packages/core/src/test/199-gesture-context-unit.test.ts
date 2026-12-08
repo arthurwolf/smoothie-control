@@ -39,7 +39,7 @@ it('offers a YAML reorder action for ordered child groups and omits it for a num
  const numeric_list=frame(numeric_opened).nodes.find(node=>node.kind==='list');expect(numeric_list?.list_items?.some(item=>item.key==='reorder')).toBe(false);
 });
 it('reorders an authored list in the YAML utility and emits one screen-edit transaction on Save',async()=>{
- const driver=new Driver({registry:COMPONENT_REGISTRY});
+ const driver=new Driver({registry:COMPONENT_REGISTRY,viewport:{...config().viewport,width:256,height:144}});
  driver.load(screen('menu',[{id:'entries',kind:'list',layout:{width:220,height:120},items:[{key:'first',text:'First'},{key:'second',text:'Second'}]}],{initial_focus:'entries'}));
  const load_template=async(path:string,effects:readonly import('@smoothie-control/contracts').CoreEffect[])=>{
   const read=effects.find(effect=>effect.kind==='read_content');if(!read||read.kind!=='read_content')throw Error(`No content read for ${path}: ${JSON.stringify(effects)}`);
@@ -52,12 +52,17 @@ it('reorders an authored list in the YAML utility and emits one screen-edit tran
  const activate=()=>driver.send({kind:'input',event:{kind:'activate',source:'button',timestamp:driver.now+1,repeat:false}});
  focus('context_entries');effects=select('context_entries','reorder');effects=await load_template('reorder.yaml',effects);
  const ordered=()=>frame(effects).nodes.find(node=>node.id==='reorder_entries')?.list_items?.map(item=>item.key);
+ const position=()=>frame(effects).nodes.find(node=>node.id==='reorder_position');
  expect(ordered()).toEqual(['first','second']);
+ expect(position()?.text).toBe('Position 1 of 2');
  expect(frame(effects).nodes.find(node=>node.id==='reorder_entries')?.bounds.height).toBeGreaterThan(0);
  focus('reorder_entries');expect(driver.runtime.get_snapshot().focus_id).toBe('reorder_entries');effects=select('reorder_entries','second');
  expect(frame(effects).nodes.find(node=>node.id==='reorder_entries')?.list_items?.[1]?.text).toContain('● Second');
+ expect(position()?.text).toBe('Position 2 of 2');
  focus('reorder_move_up');expect(driver.runtime.get_snapshot().focus_id).toBe('reorder_move_up');effects=activate();
  expect(ordered()).toEqual(['second','first']);
+ expect(position()?.text).toBe('Position 1 of 2');
+ expect(position()?.clip?.height).toBeGreaterThan(0);
  focus('reorder_save');effects=activate();
  const edit=effects.find(effect=>effect.kind==='screen_edit');expect(edit).toMatchObject({kind:'screen_edit',path:'menu.yaml',customization:{screen_id:'menu',node_id:'entries',change:{kind:'reorder',ids:['second','first']}}});
  expect(driver.runtime.get_snapshot().screen_path).toBe('menu.yaml');expect(effects.some(effect=>effect.kind==='machine_request')).toBe(false);

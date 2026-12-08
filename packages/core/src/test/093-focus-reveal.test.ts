@@ -56,6 +56,14 @@ describe("focus reveal (controls-and-indicators-v0.1 section 7)", () => {
   expect(current.focus_id).toBe("d");
   expect(whole(current, "d")).toBe(true);
  });
+ it("should keep the retained focus visible when the viewport shrinks", () => {
+  const { driver } = load(buttons(NAMES, { height: 30, shrink: 0 }), { overflow: "scroll", height: { percent: 100 }, direction: "column" });
+  const focused = press(driver, { kind: "focus", node_id: "e" });
+  expect(whole(focused, "e")).toBe(true);
+  const resized = last_frame(driver.send({ kind: "viewport_changed", viewport: { ...focused.viewport, height: 60 } }));
+  expect(resized.focus_id).toBe("e");
+  expect(whole(resized, "e")).toBe(true);
+ });
  it("should wrap from the last entry back to the first and show the top", () => {
   const { driver } = load(buttons(NAMES, { height: 30 }), { overflow: "scroll", height: 60, direction: "column" });
   let current = press(driver, { kind: "focus_previous" });
@@ -63,7 +71,8 @@ describe("focus reveal (controls-and-indicators-v0.1 section 7)", () => {
   expect(whole(current, "e")).toBe(true);
   current = press(driver, { kind: "focus_next" });
   expect(current.focus_id).toBe("a");
-  expect(node(current, "a").bounds.y).toBe(node(current, "sc").bounds.y);
+  expect(whole(current, "a")).toBe(true);
+  expect(node(current, "a").bounds.y).toBe(node(current, "sc").bounds.y + 6);
  });
  it("should reveal along the horizontal axis of a row", () => {
   const { driver } = load(buttons(NAMES, { width: 60 }), { overflow: "scroll", direction: "row", width: 100, height: 40 });
@@ -102,6 +111,24 @@ describe("focus reveal (controls-and-indicators-v0.1 section 7)", () => {
   const current = press(driver, { kind: "scroll", node_id: "sc", dx: 0, dy: 10, source: "pointer" });
   expect(current.focus_id).toBe("a");
  });
+ it("should scroll an enabled container when the wheel is over a disabled child", () => {
+  const controls = buttons(NAMES, { height: 30 }).map(button => ({ ...button, enabled_when: "false" }));
+  const { driver, frame } = load(controls, { overflow: "scroll", height: 60, direction: "column" });
+  expect(whole(frame, "d")).toBe(false);
+  const scrolled = press(driver, { kind: "scroll", node_id: "a", dx: 0, dy: 90, source: "pointer" });
+  expect(whole(scrolled, "d")).toBe(true);
+  expect(node(scrolled, "d").interaction.enabled).toBe(false);
+  expect(scrolled.focus_id).toBeUndefined();
+ });
+ it("should reveal the current focus when explicitly requested after a wheel scroll", () => {
+  const { driver } = load(buttons(NAMES, { height: 30 }), { overflow: "scroll", height: 60, direction: "column" });
+  const scrolled = press(driver, { kind: "scroll", node_id: "sc", dx: 0, dy: 10, source: "pointer" });
+  expect(scrolled.focus_id).toBe("a");
+  expect(whole(scrolled, "a")).toBe(false);
+  const focused = press(driver, { kind: "focus", node_id: "a", source: "platform" });
+  expect(focused.focus_id).toBe("a");
+  expect(whole(focused, "a")).toBe(true);
+ });
  it("should reveal a selected list row below the scrolling viewport", () => {
   const row_height = 22;
   const list: NodeDefinition = {
@@ -120,4 +147,64 @@ describe("focus reveal (controls-and-indicators-v0.1 section 7)", () => {
    expect(top + row_height).toBeLessThanOrEqual(viewport.y + viewport.height);
   }
  });
+});
+
+it("keeps a confirmed list row while the encoder browses other rows", () => {
+ const confirm = { kind: "set_state", scope: "screen", key: "confirmed", value: { expr: "screen.draft_programs" } } as const;
+ const list: NodeDefinition = {
+  id: "programs",
+  kind: "list",
+  items: ["first", "second", "third"].map(key => ({ key, text: key })),
+  layout: { height: 72, shrink: 0 },
+  events: { change: [confirm], submit: [confirm] },
+ };
+ const { driver } = load([
+  list,
+  { id: "confirmed", kind: "text", bindings: { text: 'screen.confirmed ?? "None"' } },
+ ], { height: 120, direction: "column" });
+ const focus_next = { kind: "focus_next", source: "encoder" };
+ const browsing = press(driver, focus_next);
+ expect(node(browsing, "programs").selected_key).toBe("second");
+ expect(node(browsing, "confirmed").text).toBe("None");
+
+ const submitted = press(driver, { kind: "activate", source: "encoder" });
+ expect(node(submitted, "confirmed").text).toBe("second");
+
+ const moved = press(driver, focus_next);
+ expect(node(moved, "programs").selected_key).toBe("third");
+ expect(node(moved, "confirmed").text).toBe("second");
+
+ const tapped = press(driver, { kind: "select_item", source: "touch", node_id: "programs", item_key: "first" });
+ expect(node(tapped, "confirmed").text).toBe("first");
+ driver.runtime.dispose();
+});
+
+it("lets physical focus read an overflowing region before moving to Back", () => {
+ const driver = new Driver({ controls: "encoder", limits: FAST });
+ const region: NodeDefinition = {
+  id: "reading",
+  kind: "container",
+  a11y: { label: "Research references", role: "region" },
+  layout: { height: 64, overflow: "scroll", shrink: 0 },
+  children: [
+   { id: "note", kind: "text", text: "Research references", layout: { height: 144, shrink: 0 } },
+  ],
+ };
+ let current = last_frame(driver.load(screen("reading", [
+  region,
+  { id: "back", kind: "button", text: "Back" },
+ ], { initial_focus: "back" })));
+ expect(current.focus_id).toBe("back");
+
+ const next = () => press(driver, { kind: "focus_next", source: "encoder" });
+ current = next();
+ expect(current.focus_id).toBe("reading");
+ const top = node(current, "note").bounds.y;
+ current = next();
+ expect(current.focus_id).toBe("reading");
+ expect(node(current, "note").bounds.y).toBeLessThan(top);
+ expect(more(current)).toContain("~more.reading.top");
+ for (let i = 0; i < 12 && current.focus_id === "reading"; i++) current = next();
+ expect(current.focus_id).toBe("back");
+ expect(more(current)).not.toContain("~more.reading.bottom");
 });

@@ -22,6 +22,7 @@ JsonValue package_metadata_json(const PackageMetadata& metadata) {
                {"plugins", std::move(plugins)}, {"warnings", strings_json(metadata.warnings)}};
     put_optional(out, "theme", metadata.theme);
     put_optional(out, "frame", metadata.frame);
+    if (!metadata.required_content.empty()) out["required_content"] = strings_json(metadata.required_content);
     return out;
 }
 

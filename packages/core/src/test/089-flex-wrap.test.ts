@@ -56,7 +56,8 @@ describe('multi-line child flex geometry',()=>{
   const d=new Driver({viewport:{...config().viewport,width:84,height:30}});
   d.load(screen('scrollwrap',children,{root:{id:'root',kind:'container',layout:{direction:'row',wrap:true,gap:4,overflow:'scroll'},children}}));
   const f=frame(d.send({kind:'input',event:{kind:'scroll',node_id:'root',source:'pointer',timestamp:1,repeat:false,dx:0,dy:1000}}));
-  expect(box(f,'a').y).toBe(-38);expect(box(f,'e').y).toBe(10);
+  // The overflowing viewport reserves 6 px at each edge until the content fits.
+  expect(box(f,'a').y).toBe(-44);expect(box(f,'e').y).toBe(4);
   const wide=frame(d.send({kind:'viewport_changed',viewport:{...config().viewport,width:240,height:100}}));
   expect(box(wide,'a').y).toBe(0);expect(box(wide,'e').y).toBe(0);
  });
@@ -71,6 +72,26 @@ describe('multi-line child flex geometry',()=>{
   const d=new Driver({viewport:{...config().viewport,width:100,height:200},measurement_port:{...config().measurement_port,measure_text:r=>success({width:Math.min(r.text.length*8,r.max_width),height:Math.ceil(r.text.length*8/Math.max(1,r.max_width))*16,baseline:12})}});
   const f=frame(d.load(screen('textpercent',children,{root:{id:'root',kind:'container',layout:{direction:'row',wrap:true,gap:4},children}})));
   expect(box(f,'text').width).toBe(50);expect(box(f,'text').height).toBe(96);expect(box(f,'after').y).toBe(100);
+ });
+ it('remeasures an advisory inside a sidebar body at its allocated width',()=>{
+  const children:NodeDefinition[]=[
+   {id:'sidebar',kind:'container',layout:{width:40,shrink:0}},
+   {id:'body',kind:'container',layout:{direction:'column',grow:1,basis:0,overflow:'scroll',gap:4},children:[
+    {id:'advisory',kind:'text',text:'x'.repeat(12),wrap:'char',layout:{height:'auto',shrink:0}},
+    button('after'),
+   ]},
+  ];
+  const d=new Driver({viewport:{...config().viewport,width:100,height:140},measurement_port:{...config().measurement_port,measure_text:r=>success({width:Math.min(r.text.length*8,r.max_width),height:Math.ceil(r.text.length*8/Math.max(1,r.max_width))*16,baseline:12})}});
+  const f=frame(d.load(screen('sidebarwrap',children,{root:{id:'root',kind:'container',layout:{direction:'row',align:'stretch',gap:4},children}})));
+  expect(box(f,'body').width).toBe(56);
+  expect(box(f,'advisory').height).toBe(32);
+  expect(box(f,'after').y).toBe(36);
+  const compact=frame(d.send({kind:'viewport_changed',viewport:{...config().viewport,width:100,height:50}}));
+  expect(box(compact,'advisory').height).toBe(32);
+  expect(compact.nodes.find(n=>n.id==='after')!.clip.height).toBeLessThan(20);
+  const end=frame(d.send({kind:'input',event:{kind:'scroll',node_id:'body',source:'pointer',timestamp:1,repeat:false,dx:0,dy:1000}}));
+  expect(end.nodes.find(n=>n.id==='after')!.clip).toEqual(box(end,'after'));
+  expect(box(end,'sidebar')).toEqual(box(compact,'sidebar'));
  });
  it('wraps explicit-width groups inside the allocated chord band',()=>{
   const children:NodeDefinition[]=[{id:'group',kind:'container',layout:{direction:'row',wrap:true,width:200,height:60,gap:4},children:[button('a'),button('b'),button('c')]}];

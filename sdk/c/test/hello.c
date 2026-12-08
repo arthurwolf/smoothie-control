@@ -84,11 +84,11 @@ int32_t sc_application_init(sc_json initialization) {
     (void)initialization;
     sc_set_event_handler(on_event, 0);
     sc_log(1, TEXT("hello guest: init"));
-    present();
     int32_t sound_status = sc_sound_tone(440, 20, (sc_callback){sound_done, 0});
     if (sound_status < 0) { sound_code[0] = 'e'; sound_code[1] = (char)('0' + (-sound_status) % 10); sound_code[2] = 0; }
     int32_t machine_status = sc_machine_request((sc_json){(const uint8_t *)"{\"kind\":\"refresh_status\"}", 25}, (sc_callback){machine_done, 0});
     if (machine_status < 0) { machine_code[0] = 'e'; machine_code[1] = (char)('0' + (-machine_status) % 10); machine_code[2] = 0; }
+    present();
     return 0;
 }
 int32_t sc_application_shutdown(void) {

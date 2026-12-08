@@ -1,4 +1,5 @@
 #include "internal.hpp"
+#include "smoothie_control/input_availability.hpp"
 #include <charconv>
 #include <cctype>
 namespace smoothie_control {
@@ -64,7 +65,19 @@ public:
  if(e.kind==BindingExpression::Kind::lookup){auto missing=[&e]{std::string joined;for(const auto& part:e.path){if(!joined.empty())joined+='.';joined+=part;}return "Missing "+joined;};if(e.path.size()<2)return unknown(missing());const std::string& root=e.path[0];
   if(root=="parameters"){const auto* value=flat_lookup(snapshot_.parameters,e.path);return value?known(*value):unknown(missing());}
   if(root=="screen"||root=="session"){const JsonValue* v=flat_lookup(root=="screen"?snapshot_.screen:snapshot_.session,e.path);return v?known(*v):unknown(missing());}
-  if(root=="capabilities"){auto i=snapshot_.capabilities.find(e.path[1]);if(e.path.size()!=2||i==snapshot_.capabilities.end())return unknown(missing());return known(JsonValue(i->second));}
+  if(root=="capabilities"){
+   if(e.path.size()!=2)return unknown(missing());
+   const auto capability=snapshot_.capabilities.find(e.path[1]);
+   if(const auto* input=input_availability_for(e.path[1])){
+    const auto* declared=step(step(&snapshot_.settings,"inputs"),input->method);
+    if(const auto* setting=declared?std::get_if<std::string>(&declared->data):nullptr){
+     if(*setting=="available")return known(JsonValue(true));
+     if(*setting=="unavailable")return known(JsonValue(false));
+    }
+    return known(JsonValue(capability!=snapshot_.capabilities.end()&&capability->second));
+   }
+   return capability==snapshot_.capabilities.end()?unknown(missing()):known(JsonValue(capability->second));
+  }
   if(root=="time"){if(!snapshot_.time||e.path.size()!=2)return unknown(missing());const std::string& key=e.path[1];if(key=="ms")return known(JsonValue(snapshot_.time->ms));if(key=="s")return known(JsonValue(snapshot_.time->s));if(key=="frame")return known(JsonValue(snapshot_.time->frame));return unknown(missing());}
   const JsonValue* v=root=="machine"?&snapshot_.machine:root=="settings"?&snapshot_.settings:root=="network"?&snapshot_.network:root=="live"?&snapshot_.live:root=="theme"?theme_value():root=="pointer"?context_.pointer:root=="component"?context_.component:nullptr;
   for(std::size_t i=1;i<e.path.size();i++){v=step(v,e.path[i]);if(!v)return unknown(missing());}
@@ -109,7 +122,24 @@ public:
 };
 }
 BoundValue evaluate_binding(const BindingExpression& e,const BindingSnapshot& s,const Limits& l,const EvalContext& context){Evaluator evaluator(s,l,context);return evaluator.visit(e,0);}
-std::set<std::string> dependencies(const BindingExpression& e){std::set<std::string> paths;std::function<void(const BindingExpression&)> walk=[&](const BindingExpression& n){if(n.kind==BindingExpression::Kind::lookup){if(n.path[0]!="theme"&&n.path[0]!="pointer"&&n.path[0]!="component"){std::string path;for(const auto& p:n.path){if(!path.empty())path+='.';path+=p;}paths.insert(path);}}if(n.left)walk(*n.left);if(n.right)walk(*n.right);if(n.third)walk(*n.third);for(const auto& a:n.args)walk(*a);};walk(e);return paths;}
+std::set<std::string> dependencies(const BindingExpression& e){
+ std::set<std::string> paths;
+ std::function<void(const BindingExpression&)> walk=[&](const BindingExpression& n){
+  if(n.kind==BindingExpression::Kind::lookup && !in_list(n.path[0],{"theme","pointer","component"})){
+   std::string path;
+   for(const auto& p:n.path){if(!path.empty())path+='.';path+=p;}
+   paths.insert(path);
+   if(n.path.size()==2&&n.path[0]=="capabilities")
+    if(const auto* input=input_availability_for(n.path[1]))paths.insert(std::string("settings.")+input->setting);
+  }
+  if(n.left)walk(*n.left);
+  if(n.right)walk(*n.right);
+  if(n.third)walk(*n.third);
+  for(const auto& a:n.args)walk(*a);
+ };
+ walk(e);
+ return paths;
+}
 BindingCache::DrawParse BindingCache::parse_draw(const std::string& text,const Limits& limits){auto found=draw_parses->find(text);if(found!=draw_parses->end())return found->second;auto parsed=parse_binding(text,limits,BindingScope::draw);DrawParse result=parsed.ok?DrawParse::success(std::make_shared<const BindingExpression>(std::move(parsed.value))):DrawParse::failure(parsed.error);if(draw_parses->size()>=2048)draw_parses->clear();draw_parses->emplace(text,result);return result;}
 void BindingCache::invalidate(const std::vector<std::string>& paths){for(auto& kv:entries){for(const auto& dependency:kv.second.dependency_paths)for(const auto& path:paths)if(dependency==path||dependency.rfind(path+".",0)==0||path.rfind(dependency+".",0)==0)kv.second.dirty=true;}}
 BoundValue BindingCache::evaluate(const std::string& id,const std::string& text,const BindingSnapshot& s,const Limits& l){auto i=entries.find(id);if(i==entries.end()||i->second.text!=text){auto p=parse_binding(text,l);if(!p.ok)return {false,{},p.error};auto paths=dependencies(p.value);i=entries.insert_or_assign(id,Entry{std::move(p.value),{},true,std::move(paths),text}).first;}if(i->second.dirty){i->second.value=evaluate_binding(i->second.expression,s,l);i->second.dirty=false;}return i->second.value;}

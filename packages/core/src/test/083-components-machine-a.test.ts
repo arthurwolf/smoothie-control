@@ -163,6 +163,49 @@ describe("axis_pad behavior", () => {
   expect(jogs(tap_polar(rendered, "xy_jog.pad", 23, 0))).toEqual([{ kind: "jog", axis: "linear", delta: 0.1, feed_rate: 250 }]);
   expect(jogs(tap_polar(rendered, "xy_jog.pad", 23, 270))).toEqual([{ kind: "jog", axis: "cross", delta: 0.1, feed_rate: 250 }]);
  });
+ it("should use each configured axis feed limit for wheel and encoder jogging", () => {
+  const snapshot = machine_snapshot({ configured_axis_limits: { x: { max_feed_rate: 60.0000007 }, y: { max_feed_rate: 40 } } });
+  const rendered = pad({}, { snapshot });
+  expect(jogs(tap_polar(rendered, "xy_jog.pad", 23, 0))).toEqual([{ kind: "jog", axis: "x", delta: 0.1, feed_rate: 60 }]);
+  expect(jogs(tap_polar(rendered, "xy_jog.pad", 23, 270))).toEqual([{ kind: "jog", axis: "y", delta: 0.1, feed_rate: 40 }]);
+  expect(jogs(adjust(rendered, 1))).toEqual([{ kind: "jog", axis: "x", delta: 0.1, feed_rate: 60 }]);
+ });
+ it("should not issue wheel movement when the configured feed is below command precision", () => {
+  const snapshot = machine_snapshot({ configured_axis_limits: { x: { max_feed_rate: 0.0000005 } } });
+  const rendered = pad({}, { snapshot });
+  expect(jogs(tap_polar(rendered, "xy_jog.pad", 23, 0))).toEqual([]);
+  expect(jogs(adjust(rendered, 1))).toEqual([]);
+ });
+ it("should refuse wheel and encoder jogs beyond a configured axis bound while allowing safe directions", () => {
+  const rendered = pad({}, { snapshot: machine_snapshot({ configured_axis_limits: { x: { min: 120, max: 120.55 } } }) });
+  expect(jogs(tap_polar(rendered, "xy_jog.pad", 23, 0))).toEqual([]);
+  expect(jogs(adjust(rendered, 1))).toEqual([]);
+  expect(jogs(tap_polar(rendered, "xy_jog.pad", 23, 180))).toEqual([{ kind: "jog", axis: "x", delta: -0.1, feed_rate: 1000 }]);
+ });
+ it("should check the second axis, unknown observations and mapped actuator coordinates", () => {
+  const y = pad({}, { snapshot: machine_snapshot({ configured_axis_limits: { y: { min: 80.2, max: 81 } } }) });
+  expect(jogs(tap_polar(y, "xy_jog.pad", 23, 90))).toEqual([]);
+  expect(jogs(tap_polar(y, "xy_jog.pad", 23, 270))).toEqual([{ kind: "jog", axis: "y", delta: 0.1, feed_rate: 1000 }]);
+  const unknown = pad({}, { snapshot: machine_snapshot({ axes: { x: measured(null, "mm", "unknown") }, configured_axis_limits: { x: { max: 121 } } }) });
+  expect(jogs(tap_polar(unknown, "xy_jog.pad", 23, 0))).toEqual([]);
+  expect(jogs(tap_polar(unknown, "xy_jog.pad", 23, 180))).toEqual([{ kind: "jog", axis: "x", delta: -0.1, feed_rate: 1000 }]);
+  const mapped = pad({ axis_x: "lift" }, { snapshot: machine_snapshot({ configured_axes: { A: "lift" }, axes: { lift: measurement(8, "mm") }, machine_axes: { lift: measurement(12.4, "mm") }, configured_axis_limits: { lift: { max: 12.45 } } }) });
+  expect(jogs(tap_polar(mapped, "xy_jog.pad", 23, 0))).toEqual([]);
+  expect(jogs(adjust(mapped, 1))).toEqual([]);
+  expect(jogs(tap_polar(mapped, "xy_jog.pad", 23, 180))).toEqual([{ kind: "jog", axis: "lift", delta: -0.1, feed_rate: 1000 }]);
+ });
+ it("should not arm a large wheel step outside the configured limit", () => {
+  const rendered = pad({ confirm_above: 1 }, { snapshot: machine_snapshot({ configured_axis_limits: { x: { max: 121 } } }) });
+  const initial_count = draw_of(rendered, "xy_jog.pad").length;
+  expect(jogs(tap_polar(rendered, "xy_jog.pad", 43, 0))).toEqual([]);
+  expect(draw_of(rendered, "xy_jog.pad").length).toBe(initial_count);
+  expect(jogs(tap_polar(rendered, "xy_jog.pad", 43, 0))).toEqual([]);
+ });
+ it("should mark wheel sectors that exceed known travel limits", () => {
+  const rendered = pad({}, { snapshot: machine_snapshot({ configured_axis_limits: { x: { max: 120.55 } } }) });
+  expect(texts_of(rendered, "xy_jog.pad").filter(text => text === "×").length).toBe(3);
+  expect(texts_of(rendered, "xy_jog.pad")).toContain("-0.1");
+ });
  it("should send nothing for a touch in the hub or beyond the outer ring", () => {
   const rendered = pad();
   expect(jogs(tap_polar(rendered, "xy_jog.pad", 5, 0))).toEqual([]);
@@ -849,6 +892,38 @@ describe("z_control behavior", () => {
   expect(jog_requests(tap_node(rendered, "z_col.up"))).toEqual([{ kind: "jog", axis: "z", delta: 1, feed_rate: 200 }]);
   expect(jog_requests(tap_node(rendered, "z_col.down"))).toEqual([{ kind: "jog", axis: "z", delta: -1, feed_rate: 200 }]);
  });
+ it("should keep the vertical jog feed within the configured axis limit", () => {
+  const snapshot = machine_snapshot({ configured_axis_limits: { z: { max_feed_rate: 30 } } });
+  const rendered = z({ feed_rate: 200 }, { snapshot });
+  expect(jog_requests(tap_node(rendered, "z_col.up"))).toEqual([{ kind: "jog", axis: "z", delta: 1, feed_rate: 30 }]);
+ });
+ it("should disable vertical steps that exceed configured travel", () => {
+  const snapshot = machine_snapshot({ configured_axis_limits: { z: { min: 12.35, max: 12.45 } } });
+  const standard = z({}, { snapshot });
+  expect(node_now(standard, "z_col.up")?.interaction.enabled).toBe(false);
+  expect(node_now(standard, "z_col.down")?.interaction.enabled).toBe(false);
+  const direct = z({ direct_steps: true }, { snapshot });
+  expect(direct.frame.nodes.find(node => node.a11y.label === "Raise Z by 0.1 mm")?.interaction.enabled).toBe(false);
+  expect(direct.frame.nodes.find(node => node.a11y.label === "Lower Z by 0.1 mm")?.interaction.enabled).toBe(false);
+ });
+ it("should retain safe vertical directions and use actuator coordinates for mapped extra axes", () => {
+  const snapshot = machine_snapshot({ configured_axis_limits: { z: { max: 12.45 } } });
+  const standard = z({}, { snapshot });
+  expect(node_now(standard, "z_col.up")?.interaction.enabled).toBe(false);
+  expect(node_now(standard, "z_col.down")?.interaction.enabled).toBe(true);
+  const direct = z({ direct_steps: true }, { snapshot });
+  expect(direct.frame.nodes.find(node => node.a11y.label === "Raise Z by 0.1 mm")?.interaction.enabled).toBe(false);
+  expect(direct.frame.nodes.find(node => node.a11y.label === "Lower Z by 0.1 mm")?.interaction.enabled).toBe(true);
+  const mapped = machine_snapshot({ configured_axes: { A: "lift" }, axes: { lift: measurement(8, "mm") }, machine_axes: { lift: measurement(12.4, "mm") }, configured_axis_limits: { lift: { max: 12.45 } } });
+  expect(node_now(z({ axis: "lift" }, { snapshot: mapped }), "z_col.up")?.interaction.enabled).toBe(false);
+ });
+ it("should use the configured feed limit for the direct vertical step buttons", () => {
+  const snapshot = machine_snapshot({ configured_axis_limits: { z: { max_feed_rate: 30 } } });
+  const rendered = z({ feed_rate: 200, direct_steps: true }, { snapshot });
+  const button = rendered.frame.nodes.find(node => node.a11y.label === "Raise Z by 0.1 mm");
+  if (!button) throw new Error("Missing direct vertical jog step");
+  expect(jog_requests(tap_node(rendered, button.id))).toEqual([{ kind: "jog", axis: "z", delta: 0.1, feed_rate: 30 }]);
+ });
  it("should refuse Down when the move would end below min_z or when the height is unknown", () => {
   expect(jog_requests(tap_node(z({ min_z: 12 }), "z_col.down"))).toEqual([]);
   expect(jog_requests(tap_node(z({ min_z: 11.4 }), "z_col.down")).length).toBe(1);
@@ -883,6 +958,53 @@ describe("z_control behavior", () => {
   expect(node_now(rendered, "z_col_safe.up")?.text).toBe("Z+1");
   expect(jog_requests(tap_node(rendered, "z_col_safe.up")).length).toBe(0);
   expect(value_of(rendered, "read_z_col_pressed")).toBe(true);
+ });
+});
+
+describe("compact axis jog feed", () => {
+ it("should disable only steps that cross a configured linear travel limit", () => {
+  const snapshot = machine_snapshot({ configured_axis_limits: { x: { min: 120, max: 121 } } });
+  const rendered = render_one({ id: "compact", kind: "axis_jog_steps", axis: "x", label: "X" }, { snapshot });
+  const find = (label: string) => {
+   const button = rendered.frame.nodes.find(node => node.a11y.label === label);
+   if (!button) throw new Error(`Missing ${label}`);
+   return button;
+  };
+  expect(find("Jog X +0.1 mm").interaction.enabled).toBe(true);
+  expect(find("Jog X +1 mm").interaction.enabled).toBe(false);
+  expect(find("Jog X −1 mm").interaction.enabled).toBe(false);
+  expect(requests(tap_node(rendered, find("Jog X +1 mm").id))).toEqual([]);
+ });
+ it("should use actuator position for limits on a mapped linear extra axis", () => {
+  const snapshot = machine_snapshot({ axes: { turn: measurement(10, "mm") }, machine_axes: { turn: measurement(89.5, "mm") }, configured_axes: { A: "turn" }, configured_axis_limits: { turn: { min: 0, max: 90 } } });
+  const rendered = render_one({ id: "compact", kind: "axis_jog_steps", axis: "turn", label: "A" }, { snapshot });
+  const button = rendered.frame.nodes.find(node => node.a11y.label === "Jog A +1 mm");
+  if (!button) throw new Error("Missing mapped extra-axis step");
+  expect(button.interaction.enabled).toBe(false);
+  expect(requests(tap_node(rendered, button.id))).toEqual([]);
+ });
+ it("should use the configured linear axis feed limit for a direct step", () => {
+  const snapshot = machine_snapshot({ configured_axis_limits: { x: { max_feed_rate: 45 } } });
+  const rendered = render_one({ id: "compact", kind: "axis_jog_steps", axis: "x", label: "X", feed_rate: 300 }, { snapshot });
+  const button = rendered.frame.nodes.find(node => node.a11y.label === "Jog X +0.1 mm");
+  if (!button) throw new Error("Missing compact positive jog step");
+  expect(requests(tap_node(rendered, button.id))).toEqual([{ kind: "jog", axis: "x", delta: 0.1, feed_rate: 45 }]);
+ });
+ it("should disable direct steps when the configured feed is below command precision", () => {
+  const snapshot = machine_snapshot({ configured_axis_limits: { x: { max_feed_rate: 0.0000005 } } });
+  const rendered = render_one({ id: "compact", kind: "axis_jog_steps", axis: "x", label: "X" }, { snapshot });
+  const button = rendered.frame.nodes.find(node => node.a11y.label === "Jog X +0.1 mm");
+  if (!button) throw new Error("Missing compact positive jog step");
+  expect(button.interaction.enabled).toBe(false);
+  expect(requests(tap_node(rendered, button.id))).toEqual([]);
+ });
+ it("should use the configured rotary feed limit for a direct step", () => {
+  const position = measurement(10, "degree");
+  const snapshot = machine_snapshot({ capabilities: { jog: true, "jog.rotary": true }, status_machine_axes: { turn: position }, configured_axis_limits: { turn: { min: 0, max: 90, max_feed_rate: 15 } } });
+  const rendered = render_one({ id: "compact", kind: "axis_jog_steps", axis: "turn", label: "A", unit: "degree", feed_rate: 60 }, { snapshot });
+  const button = rendered.frame.nodes.find(node => node.a11y.label === "Jog A +0.1 °");
+  if (!button) throw new Error("Missing compact rotary jog step");
+  expect(requests(tap_node(rendered, button.id))).toEqual([{ kind: "jog", axis: "turn", delta: 0.1, feed_rate: 15 }]);
  });
 });
 

@@ -72,8 +72,19 @@ Result<void> preflight_theme(const ThemeTokens& t,const Limits& limits){
 Result<void> preflight_machine(const MachineSnapshot& s,const Limits& limits){
  EnvelopeBudget budget(limits);bool valid=budget.charge(512)&&std::size_t(s.connection_state)<5&&valid_time(s.timestamp)&&budget.text(s.machine_state)&&budget.text(s.job.state)&&(!s.job.path||budget.text(*s.job.path))&&(!s.job.progress||budget.measurement(*s.job.progress));
  valid=valid&&budget.text(s.interface_profile.status)&&budget.text(s.interface_profile.source)&&budget.text(s.interface_profile.hotend_output)&&budget.text(s.interface_profile.bed_output)&&budget.text(s.interface_profile.fan_output)&&budget.text(s.interface_profile.spindle_output)&&budget.text(s.interface_profile.hotend_unit)&&budget.text(s.interface_profile.bed_unit)&&budget.text(s.interface_profile.fan_unit)&&budget.text(s.interface_profile.spindle_unit)&&budget.charge(160);
+ if(s.interface_profile.fan_outputs){
+  const auto& fans=*s.interface_profile.fan_outputs;
+  valid=valid&&fans.size()<=32;
+  for(const auto& fan:fans) valid=valid&&budget.charge(48)&&budget.text(fan.id)&&budget.text(fan.unit);
+ }
  valid=valid&&budget.map(s.capabilities,[&](bool){return budget.charge(8);});
- for(const auto* values:{&s.axes,&s.outputs,&s.temperatures,&s.machine_axes,&s.work_axes,&s.targets})valid=valid&&budget.map(*values,[&](const Measurement& value){return budget.measurement(value);});
+ if(s.configured_axes)valid=valid&&s.configured_axes->size()<=6&&budget.map(*s.configured_axes,[&](const std::string& id){return !id.empty()&&budget.text(id);});
+ for(const auto* values:{&s.axes,&s.outputs,&s.temperatures,&s.machine_axes,&s.work_axes,&s.status_work_axes,&s.status_machine_axes,&s.targets})valid=valid&&budget.map(*values,[&](const Measurement& value){return budget.measurement(value);});
+ valid=valid&&budget.map(s.configured_axis_limits,[&](const AxisLimits& bounds){
+  return budget.charge(32)&&(!bounds.min||std::isfinite(*bounds.min))&&(!bounds.max||std::isfinite(*bounds.max))&&
+   (!bounds.min||!bounds.max||*bounds.min<=*bounds.max)&&
+   (!bounds.max_feed_rate||(std::isfinite(*bounds.max_feed_rate)&&*bounds.max_feed_rate>0));
+ });
  for(const auto* values:{&s.homed,&s.endstops})valid=valid&&budget.map(*values,[&](const std::string& value){return budget.text(value);});
  const auto measurement=[&](const std::optional<Measurement>& value){return !value||budget.measurement(*value);};
  for(const auto* value:{&s.job.total,&s.job.percent,&s.job.elapsed_s,&s.job.remaining_s,&s.job.layer,&s.job.layer_count,&s.tool,&s.work_offset})valid=valid&&measurement(*value);

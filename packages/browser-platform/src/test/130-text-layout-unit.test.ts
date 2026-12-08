@@ -65,13 +65,23 @@ describe('text breaking (components-v0.1 section 10.2)', () => {
 });
 
 const theme = { id: 'fake', text: { body: { size: 16, weight: 400, line_height: 1.5 }, title: { size: 24, weight: 700, line_height: 1.25 } }, colors: {}, focus: { color: '#ffffff', width: 2 } } as unknown as ThemeTokens;
-function fake_document(font_log: string[] = []) {
- const context = { font: '', measureText: (text: string) => { font_log.push(context.font); return { width: [...text].length * CHAR, actualBoundingBoxAscent: 11 }; } };
+function fake_document(font_log: string[] = [], measure_width = measure) {
+ const context = { font: '', measureText: (text: string) => { font_log.push(context.font); return { width: measure_width(text), actualBoundingBoxAscent: 11 }; } };
  return { createElement: () => ({ getContext: () => context }) } as unknown as Document;
 }
 const request = (extra: Partial<TextMeasureRequest> = {}): TextMeasureRequest => ({ text: 'one two three four five', text_role: 'body', max_width: 10 * CHAR, theme_id: 'fake', generation: 0, ...extra });
 
 describe('browser measurement port', () => {
+ it('should retain a single line when the engine snaps a fractional intrinsic width', () => {
+  const port = new TextMeasurement(fake_document([], text => [...text].length * CHAR + 0.005), theme, () => undefined, () => undefined);
+  for (const text of ['unknown', 'Reported job state']) {
+   const measured = port.measure_text(request({ text, max_width: 256, wrap: 'word' }));
+   if (!measured.ok) throw new Error('Expected a measured width');
+   const width = Math.round(measured.value.width * 64) / 64;
+   expect(port.layout(text, theme.text.body!, { max_width: width, wrap: 'word' })?.lines).toEqual([text]);
+   expect(port.layout(text, theme.text.body!, { max_width: width - 1 / 64, wrap: 'word' })?.lines.length).toBeGreaterThan(1);
+  }
+ });
  it('should return lines and line_height and honor wrap and max_lines', () => {
   const port = new TextMeasurement(fake_document(), theme, () => undefined, () => undefined);
   const wrapped = port.measure_text(request({ wrap: 'word' }));
@@ -192,6 +202,30 @@ describe('scene renderer text', () => {
   const { renderer, element } = renderer_environment(true);
   renderer.render(frame([node('a', 'value', { text: '12', text_wrap: 'word', interaction: { enabled: true, focused: false, pressed: false, busy: false, unknown: true } })]));
   expect(element('a').textContent).toBe('Unknown');
+ });
+ it('should keep list options attached through repaints with the same keys', () => {
+  const { renderer, element } = renderer_environment(false);
+  const first = { key: 'first', text: 'First' };
+  const second = { key: 'second', text: 'Second' };
+  renderer.render(frame([node('list', 'list', { list_items: [first, second], selected_key: first.key })]));
+  const list = element('list');
+  const first_option = list.children[0];
+  const second_option = list.children[1];
+
+  renderer.render({ ...frame([node('list', 'list', {
+   list_items: [first, { ...second, text: 'Second updated' }], selected_key: second.key,
+  })]), revision: 2 });
+  expect(list.children[0] === first_option).toBe(true);
+  expect(list.children[1] === second_option).toBe(true);
+  expect(first_option.getAttribute('aria-selected')).toBe('false');
+  expect(second_option.getAttribute('aria-selected')).toBe('true');
+  expect(second_option.textContent).toBe('Second updated');
+  expect(list.getAttribute('aria-activedescendant')).toBe('runtime-option-list-second');
+
+  renderer.render({ ...frame([node('list', 'list', { list_items: [second] })]), revision: 3 });
+  expect(list.children).toHaveLength(1);
+  expect(list.children[0].textContent).toBe('Second');
+  expect(list.getAttribute('aria-activedescendant')).toBeNull();
  });
  it('should keep button content clear of the hint gutter and reset it when the node loses the field', () => {
   const { renderer, element } = renderer_environment(true);

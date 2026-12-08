@@ -50,7 +50,7 @@ it('should emit defaults, validate against the registry and reject bad writes wi
  h.preview.write_setting('display.brightness', 40);
  expect(h.last('settings')?.value).toMatchObject({display: {brightness: 40}});
  expect(JSON.parse(h.store.get(STORAGE_KEY)!)['display.brightness']).toBe(40);
- for (const [key, value, text] of [['display.brightness', 3, 'between 5 and 100'], ['display.brightness', 'high', 'must be a number'], ['sound.enabled', 1, 'true or false'], ['wifi.ssid', '', '1 to 32'], ['wifi.password', 'x'.repeat(64), '0 to 63'], ['network.hostname', 'bad name!', 'not allowed'], ['unknown.key', 1, 'unknown setting']] as const) {
+ for (const [key, value, text] of [['display.brightness', 3, 'between 5 and 100'], ['display.brightness', 'high', 'must be a number'], ['sound.enabled', 1, 'true or false'], ['wifi.ssid', 'x'.repeat(33), '0 to 32'], ['wifi.password', 'x'.repeat(64), '0 to 63'], ['network.hostname', 'bad name!', 'not allowed'], ['unknown.key', 1, 'unknown setting']] as const) {
   h.preview.write_setting(key, value);
   const reply = h.last('settings')!;
   expect(reply.rejected?.[0]?.key).toBe(key);
@@ -73,6 +73,20 @@ it('should restore persisted values, ignore invalid stored entries and survive b
  const corrupt = harness({storage: new Map([[STORAGE_KEY, '{not json']])});
  corrupt.preview.start();
  expect(corrupt.last('settings')?.value).toMatchObject({display: {brightness: 80}});
+});
+
+it('should publish and persist input declarations without accepting invalid modes', () => {
+ const h = harness();
+ h.preview.start();
+ expect(h.last('settings')?.value).toMatchObject({inputs: {keyboard: 'auto', touch: 'auto'}});
+ h.preview.write_setting('inputs.keyboard', 'available');
+ h.preview.write_setting('inputs.touch', 'unavailable');
+ h.preview.write_setting('inputs.keyboard', true);
+ expect(h.last('settings')?.rejected?.[0]?.key).toBe('inputs.keyboard');
+ expect(h.last('settings')?.value).toMatchObject({inputs: {keyboard: 'available', touch: 'unavailable'}});
+ const reopened = harness({storage: h.store});
+ reopened.preview.start();
+ expect(reopened.last('settings')?.value).toMatchObject({inputs: {keyboard: 'available', touch: 'unavailable'}});
 });
 
 it('should cycle off, no credentials, connecting, connected and online with a strongest-first network list', async () => {
@@ -126,6 +140,44 @@ it('should debounce typing, fail on a short password for a secure network or an 
  expect(h.last('network')?.value).toMatchObject({state: 'connected', internet: 'online'});
 });
 
+it('should disconnect and reconnect the simulated network and forget its saved name', async () => {
+ const h = harness();
+ await online_fixture(h);
+ const credentials = h.store.get(STORAGE_KEY);
+ h.preview.write_setting('network.disconnect', true);
+ await h.advance(3500);
+ expect(h.last('network')?.value).toMatchObject({state: 'disconnected', ssid: 'Workshop WiFi', internet: 'unknown'});
+ expect(h.store.get(STORAGE_KEY)).toBe(credentials);
+ h.preview.write_setting('network.connect', true);
+ await h.advance(2700);
+ expect(h.last('network')?.value).toMatchObject({state: 'connected', internet: 'online'});
+ h.preview.write_setting('wifi.password', '');
+ h.preview.write_setting('wifi.ssid', '');
+ await h.advance(800);
+ expect(h.last('network')?.value).toMatchObject({state: 'no_credentials'});
+ expect(JSON.parse(h.store.get(STORAGE_KEY)!)['wifi.ssid']).toBe('');
+ h.preview.dispose();
+});
+
+it('should report the synthetic internet test and invalidate it on disconnect', async () => {
+ const h = harness({fetch: () => Promise.reject(new Error('blocked'))});
+ await online_fixture(h);
+ h.preview.write_setting('network.test', true);
+ expect(h.last('live')?.value).toMatchObject({ip_test: 'checking', source: 'preview-mock'});
+ await h.advance(1200);
+ expect(h.last('live')?.value).toMatchObject({ip_test: 'success', public_ip: '198.51.100.10', source: 'preview-mock'});
+ h.preview.write_setting('network.test', true);
+ h.preview.write_setting('network.disconnect', true);
+ await h.advance(1200);
+ expect(h.last('live')?.value).not.toHaveProperty('ip_test');
+ expect(h.last('live')?.value).not.toHaveProperty('public_ip');
+ h.preview.write_setting('network.test', true);
+ await h.advance(1200);
+ expect(h.last('live')?.value).toMatchObject({ip_test: 'failure', ip_test_error: 'Simulated network is offline'});
+ expect(h.last('live')?.value).not.toHaveProperty('public_ip');
+ h.preview.dispose();
+});
+
 it('should use the labelled mock orbit when the fetch is blocked and poll again every ten seconds', async () => {
  const h = harness({fetch: () => Promise.reject(new Error('mixed content'))});
  await online_fixture(h);
@@ -162,8 +214,10 @@ it('should reset to defaults and remove the stored copy', async () => {
  const h = harness();
  h.preview.start();
  h.preview.write_setting('display.brightness', 20);
+ h.preview.set_network_override('failed');
  h.preview.reset_settings();
  expect(h.last('settings')?.value).toMatchObject({display: {brightness: 80}});
+ expect(h.preview.state().network_override).toBe('auto');
  expect(h.store.has(STORAGE_KEY)).toBe(false);
  h.preview.dispose();
  const count = h.emitted.length;
@@ -239,13 +293,23 @@ it('should ask the host to scan from the Scan button before opening the list', a
 it('should write the chosen network name from the scan list screen, one row per network', async () => {
  const h = harness();
  await online_fixture(h);
- const {driver} = await demo_driver('wifi-networks.yaml', h);
+ /** The scan list returns through history, so enter it using the authored Wi-Fi action. */
+ const open_scan = async () => {
+  const {driver} = await demo_driver('wifi.yaml', h);
+  const read = activate(driver, 'wifi_scan').find(effect => effect.kind === 'read_content');
+  if (!read || read.path !== 'wifi-networks.yaml') throw new Error('Expected the Wi-Fi network list');
+  const bytes = new Uint8Array(await Bun.file(new URL(read.path, root)).arrayBuffer());
+  const loaded = driver.send({kind: 'content_loaded', key: read.key, path: read.path, bytes});
+  return {driver, loaded};
+ };
+ const {driver} = await open_scan();
  // An open network also clears the stored password.
  const second = activate(driver, 'network_slot_1');
  // The two writes are independent settings; their order is not part of the contract.
  expect([...second.filter(effect => effect.kind === 'setting_write')].sort((a, b) => String((a as {key: string}).key).localeCompare(String((b as {key: string}).key)))).toMatchObject([{key: 'wifi.password', value: ''}, {key: 'wifi.ssid', value: PREVIEW_NETWORKS[1]!.ssid}]);
+ expect(driver.runtime.get_snapshot().screen_id).toBe('wifi');
  // The list scrolls continuously (one row per network, no page buttons): the third network has its own row.
- const scrolled = await demo_driver('wifi-networks.yaml', h);
+ const scrolled = await open_scan();
  expect(texts(scrolled.loaded)['network_slot_2']).toContain(PREVIEW_NETWORKS[2]!.ssid);
  const third = activate(scrolled.driver, 'network_slot_2');
  expect(third.find(effect => effect.kind === 'setting_write' && effect.key === 'wifi.ssid')).toMatchObject({value: PREVIEW_NETWORKS[2]!.ssid});

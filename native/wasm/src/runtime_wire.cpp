@@ -156,6 +156,8 @@ JsonValue render_node_json(const RenderNode& node) {
     if (node.text_max_lines) out["text_max_lines"] = double(*node.text_max_lines);
     put_optional(out, "text_overflow", node.text_overflow);
     put_optional(out, "text_align", node.text_align);
+    if (node.text_rotation) out["text_rotation"] = double(node.text_rotation);
+    if (node.icon_stack) out["icon_stack"] = true;
     return out;
 }
 
@@ -166,6 +168,7 @@ JsonValue render_frame_json(const RenderFrame& frame) {
     for (const auto& rect : frame.dirty_regions) dirty.push_back(rect_json(rect));
     Object out{{"revision", double(frame.revision)}, {"viewport", viewport_json(frame.viewport)}, {"nodes", std::move(nodes)}, {"dirty_regions", std::move(dirty)}};
     put_optional(out, "focus_id", frame.focus_id);
+    put_optional(out, "focus_color", frame.focus_color);
     if (frame.screen_instance_id) out["screen_instance_id"] = double(*frame.screen_instance_id);
     if (frame.plugin_session_id) out["plugin_session_id"] = double(*frame.plugin_session_id);
     if (frame.scene_revision) out["scene_revision"] = double(*frame.scene_revision);
@@ -251,6 +254,20 @@ MachineSnapshot machine_snapshot_value(const JsonValue& value) {
     measurement_map(value, "temperatures", s.temperatures);
     measurement_map(value, "machine_axes", s.machine_axes);
     measurement_map(value, "work_axes", s.work_axes);
+    measurement_map(value, "status_work_axes", s.status_work_axes);
+    measurement_map(value, "status_machine_axes", s.status_machine_axes);
+    if (const auto* axes = object_of(member(value, "configured_axes"))) {
+        s.configured_axes.emplace();
+        for (const auto& [letter, id] : *axes) {
+            if (const auto* name = std::get_if<std::string>(&id.data)) s.configured_axes->emplace(letter, *name);
+        }
+    }
+    if (const auto* limits = object_of(member(value, "configured_axis_limits"))) {
+        for (const auto& [axis, item] : *limits) {
+            s.configured_axis_limits.emplace(axis, AxisLimits{
+                number_member(item, "min"), number_member(item, "max"), number_member(item, "max_feed_rate")});
+        }
+    }
     measurement_map(value, "targets", s.targets);
     for (const auto& [key, target] : {std::pair<const char*, std::map<std::string, std::string>*>{"homed", &s.homed}, {"endstops", &s.endstops}}) {
         if (const auto* object = object_of(member(value, key))) {
@@ -286,6 +303,12 @@ MachineSnapshot machine_snapshot_value(const JsonValue& value) {
                                         {"fan_output", &profile.fan_output}, {"spindle_output", &profile.spindle_output}, {"hotend_unit", &profile.hotend_unit},
                                         {"bed_unit", &profile.bed_unit}, {"fan_unit", &profile.fan_unit}, {"spindle_unit", &profile.spindle_unit}}) {
             *text = string_member(*p, key);
+        }
+        if (const auto* fans = array_of(member(*p, "fan_outputs"))) {
+            std::vector<FanOutput> outputs;
+            outputs.reserve(fans->size());
+            for (const auto& fan : *fans) outputs.push_back({string_member(fan, "id"), string_member(fan, "unit")});
+            profile.fan_outputs = std::move(outputs);
         }
     }
     if (const auto* listing = member(value, "job_listing")) {

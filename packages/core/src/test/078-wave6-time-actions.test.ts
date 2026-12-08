@@ -162,6 +162,11 @@ describe("expression-valued machine intents", () => {
   expect(request({ kind: "home", axes: { expr: "split('x,y', ',')" } })).toEqual([{ kind: "home", axes: ["x", "y"] }]);
   expect(request({ kind: "set_work_offset", index: 3, zero_axes: ["x", "y"] })).toEqual([{ kind: "set_work_offset", index: 3, zero_axes: ["x", "y"] }]);
  });
+ it("should resolve and validate configured axes before requesting a work origin change", () => {
+  expect(request({ kind: "set_work_offset", index: 3, zero_axes: { expr: "split('gantry,lift', ',')" } }))
+   .toEqual([{ kind: "set_work_offset", index: 3, zero_axes: ["gantry", "lift"] }]);
+  expect(request({ kind: "set_work_offset", index: 3, zero_axes: { expr: "'gantry'" } })).toEqual([]);
+ });
  it("should reject unknown targets and fields at decode", () => {
   for (const intent of [{ kind: "set_override", target: "spin", percent: 100 }, { kind: "set_override", target: "feed" }, { kind: "set_babystep", delta: 1 }, { kind: "set_tool", tool: 1, grant_ref: "x" }])
    expect(decode_screen_value(make([button([{ kind: "machine_request", intent }])]) as never, DEFAULT_LIMITS, "").ok).toBe(false);

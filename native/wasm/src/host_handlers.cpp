@@ -398,7 +398,16 @@ void register_host_handlers(HandlerTable& table) {
         const auto* evaluation = member(args, "evaluation_limits");
         if (!evaluation) evaluation = member(args, "limits");
         const Limits limits = evaluation ? limits_value(*evaluation) : Limits{};
-        return success_json(double(detail::select_screen_variant(screen.value, viewport.value, snapshot, limits)));
+        const auto selected = detail::select_screen_variant(screen.value, viewport.value, snapshot, limits);
+        if (selected && screen.value.variants[selected-1].root.id == "short-rail-frame") {
+            // Generated chrome has no authored YAML variant index. Send just
+            // this resolved root and keep editing tied to authored variants.
+            ScreenDefinition layout;
+            layout.root = std::move(screen.value.variants[selected-1].root);
+            auto encoded = detail::screen_json(layout);
+            return success_json(std::move(std::get<Object>(encoded.data).at("root")));
+        }
+        return success_json(double(selected));
     });
     // args: {viewport}; the circle and, for the fractal layout, its corner floats (display previews draw them).
     table.add("round_geometry", [](const JsonValue& args) {

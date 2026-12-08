@@ -71,10 +71,12 @@ Draw records require kind and all geometry/color/asset/text fields shown as requ
 | run_plugin | Required declared plugin_id and entry; payload optional inert data. Task 04 owns execution/ABI. |
 | machine_request | Required typed MachineIntent only. No grant/origin field is accepted from content. Host authorization and Task 05 remain authoritative. |
 | play_sound | Exactly one path asset or tone. Tone requires frequency_hz in [20,20000], duration_ms in [1,60000]. Sound assets retain package revision. |
-| show_dialog | Required dialog. Owner/key assigned by core; global live modal IDs unique, max_dialogs applies. |
+| show_dialog | Required dialog. Optional `text_expr` evaluates in event scope when the dialog opens. A nonempty string within the configured text limit replaces the authored dialog text for this opening. The authored text is the fallback. The core assigns the owner and key, enforces unique live modal IDs and applies max_dialogs. |
 | close_dialog | Required dialog_id, result optional. Missing/null means allowed cancellation; a value must match choices/input. Foreign/current-owner mismatch fails. |
 
 Dialog id/text/choices are required; choices are nonempty bounded records with unique id and label. cancelable defaults false. Optional input requires kind text/number; text length defaults max_string_bytes and supplied integer max_length is 1..max_string_bytes. Numeric range defaults +/-16777216 with min <= max. Results are a declared choice string or {choice,value}; declared input requires a correctly typed bounded value. Cancellation, failure, timeout and owner retirement terminate the key. A result is not a permanent authorization grant.
+
+The current screen's `job_start_delivery` and `job_cancel_delivery` state fields reflect correlated Start and Cancel request delivery. They can be absent, `pending`, `not_sent`, `acknowledged` or `uncertain`. Read the machine snapshot for the reported playback or cancellation state.
 
 MachineIntent fields are exact kind-specific fields in the schema/canonical union: payloadless connect/disconnect/refresh_status/job_list/job_start/job_pause/job_resume/job_cancel/stop; query requires query_kind; home requires axes; jog requires axis/delta/positive feed_rate; set_output requires output_id/value/unit; job_select requires path; console_command requires text. Core validates shape/finite payload, while Task 05 validates profile units, board paths, ranges, permissions and actual transport operation support. Content cannot select a transport or smuggle host grants through an intent.
 

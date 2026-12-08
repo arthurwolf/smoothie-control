@@ -47,6 +47,8 @@ export class EntryScreenController {
  get is_open(): boolean { return this.model !== undefined; }
  get mode(): EntryMode | undefined { return this.model?.mode; }
  get draft(): string | undefined { return this.model?.draft; }
+ get title(): string | undefined { return this.model?.config.title; }
+ get description(): string | undefined { return this.config.frame()?.nodes.find(node => node.id === this.node_id)?.a11y.description; }
 
  /** Layout for the current state, or undefined while closed. */
  view(): EntryView | undefined {
@@ -84,6 +86,11 @@ export class EntryScreenController {
     && event.x >= node.bounds.x && event.x < node.bounds.x + node.bounds.width && event.y >= node.bounds.y && event.y < node.bounds.y + node.bounds.height);
   }
   if (!is_entry_target(target)) return false;
+  if (event.kind === 'pointer_up') {
+   // The engine received the press. Release its capture without activating the
+   // field, since this interceptor owns the editor for this gesture.
+   this.config.emit({ ...event, kind: 'pointer_cancel', repeat: false });
+  }
   const numeric = target.kind === 'number_input';
   const initial = target.text ?? (typeof target.value === 'string' || typeof target.value === 'number' ? String(target.value) : '');
   this.model = new EntryModel(default_entry_config({
@@ -154,6 +161,8 @@ export class EntryScreenController {
  private apply(step: { op: EntryOp; text?: string; index?: number }): void {
   const model = this.model;
   if (!model) return;
+  const viewport = this.config.frame()?.viewport;
+  if (viewport) model.set_viewport({ width: viewport.width, height: viewport.height, round: viewport.shape === 'round' });
   model.apply({ ...step, now_ms: this.config.now_ms() });
   if (model.outcome === 'editing') {
    this.arm_reveal();
@@ -218,7 +227,9 @@ export class EntryOverlay {
   const { width, height, shape } = frame.viewport;
   this.root.hidden = false;
   this.root.dataset.mode = view.mode;
-  this.root.setAttribute('aria-label', view.title);
+  this.root.setAttribute('aria-label', this.controller.title || view.title);
+  if (this.controller.description) this.root.setAttribute('aria-description', this.controller.description);
+  else this.root.removeAttribute('aria-description');
   Object.assign(this.root.style, { width: `${width}px`, height: `${height}px`, borderRadius: shape === 'round' ? '50%' : '0' });
   const place = (el: HTMLElement, box: { x: number; y: number; w: number; h: number }): void => {
    Object.assign(el.style, { position: 'absolute', left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px`, boxSizing: 'border-box', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', textAlign: 'center', display: 'block' });
@@ -233,8 +244,8 @@ export class EntryOverlay {
    return el;
   };
   const children: HTMLElement[] = [
-   text_box('entry-title', view.title, view.title_box, { fontWeight: '600', fontSize: '13px' }),
-   text_box('entry-draft', view.draft, view.draft_box, { border: '1px solid var(--border, #39404f)', borderRadius: '6px', fontFamily: 'monospace', fontSize: '14px', background: 'var(--field, #0d1016)' }),
+   text_box('entry-title', view.title, view.title_box, { fontWeight: '600', fontSize: shape === 'round' && Math.min(width, height) >= 160 && Math.min(width, height) < 230 ? '12px' : '13px' }),
+   text_box('entry-draft', view.draft, view.draft_box, { border: '1px solid var(--border, #39404f)', borderRadius: '6px', fontFamily: 'monospace', fontSize: view.draft_box.h <= 16 ? '12px' : '14px', lineHeight: `${Math.max(1, view.draft_box.h - 2)}px`, background: 'var(--field, #0d1016)' }),
   ];
   if (view.counter) children.push(text_box('entry-counter', view.counter, view.counter_box, { fontSize: '11px', opacity: '0.7' }));
   children.push(text_box('entry-hint', view.hint, view.hint_box, { fontSize: '11px', opacity: '0.7' }));

@@ -21,6 +21,44 @@ std::optional<std::string> theme_color(const ThemeTokens& theme,const std::strin
  if(name=="transparent")return std::string("#00000000");
  return std::nullopt;}
 std::string resolve_color(const ThemeTokens& theme,const std::string& text){auto c=theme_color(theme,text);return c?*c:text;}
+
+namespace {
+double relative_luminance(const Rgba& color) {
+    const auto linear = [](int channel) {
+        const double srgb = channel / 255.0;
+        return srgb <= 0.04045 ? srgb / 12.92 : std::pow((srgb + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b);
+}
+}
+
+void apply_focus_contrast(RenderFrame& frame) {
+    frame.focus_color.reset();
+    if (!frame.focus_id || !frame.theme_tokens) return;
+    for (const auto& node : frame.nodes) {
+        if (node.id != *frame.focus_id) continue;
+        if (!node.style.background || node.style.opacity.value_or(1) < 1) return;
+        const auto fill = parse_hex(*node.style.background);
+        if (!fill || fill->a != 255) return;
+
+        const double fill_luminance = relative_luminance(*fill);
+        const auto contrast = [&](const std::string& text) {
+            const auto color = parse_hex(text);
+            if (!color || color->a != 255) return 0.0;
+            const double luminance = relative_luminance(*color);
+            return (std::max(luminance, fill_luminance) + 0.05) /
+                   (std::min(luminance, fill_luminance) + 0.05);
+        };
+        if (contrast(frame.theme_tokens->focus.color) >= 3) return;
+        if (node.style.foreground && contrast(*node.style.foreground) >= 3) {
+            frame.focus_color = node.style.foreground;
+            return;
+        }
+        frame.focus_color = contrast("#000000") >= contrast("#ffffff") ? "#000000" : "#ffffff";
+        return;
+    }
+}
+
 std::string with_alpha(const std::string& color,double alpha){if(alpha>=1)return color;auto p=parse_hex(color);if(!p)return color;double u=alpha<0?0:alpha;Rgba q=*p;q.a=int(std::floor(double(p->a)*u+0.5));return format_hex(q);}
 PartStyle part_style(const ComponentOrigin* origin,const ThemeTokens& theme,const std::string* part){
  if(!origin)return PartStyle();

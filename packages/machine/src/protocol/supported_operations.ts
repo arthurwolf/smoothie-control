@@ -13,6 +13,7 @@ export const supported_operations: readonly OperationSpec[] = Object.freeze([
   {kind:'job_time',capability:'query.job_time',mutating:false,evidence:'Player progress_command (Player.cpp:362)',meaning:'Observed elapsed and estimated remaining seconds of the board-resident file'},
   {kind:'home',capability:'home',mutating:true,evidence:'Endstops G28.2 (GRBL home) or G28 (non-GRBL); $H excluded because it clears halt',meaning:'Controller accepted home command; no homed-state inference'},
   {kind:'jog',capability:'jog',mutating:true,evidence:'SimpleShell/CommandShell $J -r axis F; bounded noncontinuous relative delta',meaning:'Controller reply after handler; no independent physical position proof'},
+  {kind:'move_absolute_xy',capability:'move_absolute_xy',mutating:true,evidence:'Pinned SimpleShell/CommandShell noncontinuous XY delta vector',meaning:'Controller acknowledged the coordinated request; arrival requires observation'},
   {kind:'set_output',capability:'set_output',mutating:true,evidence:'Configured Switch/Spindle/TemperatureControl command bindings',meaning:'Setter processed; measured output remains unchanged'},
   {kind:'job_list',capability:'job.list',mutating:false,evidence:'SimpleShell/CommandShell M20; Begin/End file list',meaning:'Bounded root listing, no recursive enumeration'},
   {kind:'job_select',capability:'job.select',mutating:true,evidence:'Player M23/handle_m23',meaning:'File selected and not started'},

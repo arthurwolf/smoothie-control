@@ -12,22 +12,12 @@ types:
     fields:
       - "interface_id:string"
       - "path:path"
-  - name: FileRecord
-    only: cpp
-    cpp: |-
-      /** Legacy declared-file record; kept only for the firmware prefetcher/screen-cache headers until compiled-screens plan Task 4.7 deletes them. */
-      struct FileRecord {ContentPath path;std::uint64_t byte_length=0;std::string sha256,media_type;};
   - name: PluginDeclaration
     fields:
       - "id:string"
       - "wasm_path:path"
       - "permissions:string[]"
       - "limits:map<f64>"
-  - name: PackageManifest
-    only: cpp
-    cpp: |-
-      /** Legacy manifest shape; the engine no longer decodes it. Kept only for firmware/main/accounting.hpp `accounting::manifest` (no callers); delete both together. */
-      struct PackageManifest {std::string schema_version="0.1",package_id,package_version;ContentPath entry_screen;std::vector<FileRecord> files;std::optional<ContentPath> theme;std::vector<std::string> required_capabilities;std::vector<PluginDeclaration> plugins;};
   - name: PackageMetadata
     doc: |-
       package.yaml read as plain metadata (compiled-screens plan Task 1.4): no file inventory or hashes. A legacy `files:` list is accepted and ignored with one warning.
@@ -39,8 +29,10 @@ types:
       - "theme?:path"
       - "cpp:frame?:path // Default frame (screen-frames plan section 3.1): a screen-shaped document with one outlet container."
       - "required_capabilities:string[]"
+      - "ts:required_content?:path[]"
       - "plugins:PluginDeclaration[]"
       - "warnings:string[]"
+      - "cpp:required_content?:path[]"
   - name: Length
     cpp: |-
       struct Length {enum class Kind{automatic,fixed,percent};Kind kind=Kind::automatic;double value=0;static Length fixed(double v){return {Kind::fixed,v};}static Length percent(double v){return {Kind::percent,v};}};
@@ -167,7 +159,7 @@ types:
   - name: ActionBody
     only: ts
     ts: |-
-      export type ActionBody = {readonly kind:"invoke_entry"} | {readonly kind:"gesture";readonly action:GestureAction} | {readonly kind:"start_timer";readonly key:string;readonly delay_ms:number;readonly repeat?:boolean;readonly then?:readonly Action[]} | {readonly kind:"cancel_timer";readonly key:string} | {readonly kind:"navigate";readonly target:ContentPath;readonly mode:"push"|"replace";readonly arguments?:Readonly<Record<string,string|{readonly expr:string}>>} | {readonly kind:"back"} | {readonly kind:"set_state";readonly scope:"screen"|"session";readonly key:string;readonly value:JsonValue;readonly value_expr?:string} | {readonly kind:"set_setting";readonly key:string;readonly value:JsonValue;readonly value_expr?:string} | {readonly kind:"run_plugin";readonly plugin_id:string;readonly entry:string;readonly payload?:JsonValue} | {readonly kind:"machine_request";readonly intent:MachineIntent;readonly expressions?:Readonly<Record<string,string>>} | {readonly kind:"play_sound";readonly asset?:ContentPath;readonly tone?:Tone} | {readonly kind:"show_dialog";readonly dialog:DialogDefinition} | {readonly kind:"close_dialog";readonly dialog_id:string;readonly result?:JsonValue};
+      export type ActionBody = {readonly kind:"invoke_entry"} | {readonly kind:"gesture";readonly action:GestureAction} | {readonly kind:"start_timer";readonly key:string;readonly delay_ms:number;readonly repeat?:boolean;readonly then?:readonly Action[]} | {readonly kind:"cancel_timer";readonly key:string} | {readonly kind:"navigate";readonly target:ContentPath;readonly mode:"push"|"replace";readonly arguments?:Readonly<Record<string,string|{readonly expr:string}>>} | {readonly kind:"back"} | {readonly kind:"set_state";readonly scope:"screen"|"session";readonly key:string;readonly value:JsonValue;readonly value_expr?:string} | {readonly kind:"set_setting";readonly key:string;readonly value:JsonValue;readonly value_expr?:string} | {readonly kind:"run_plugin";readonly plugin_id:string;readonly entry:string;readonly payload?:JsonValue} | {readonly kind:"machine_request";readonly intent:MachineIntent;readonly expressions?:Readonly<Record<string,string>>} | {readonly kind:"play_sound";readonly asset?:ContentPath;readonly tone?:Tone} | {readonly kind:"show_dialog";readonly dialog:DialogDefinition;readonly text_expr?:string} | {readonly kind:"close_dialog";readonly dialog_id:string;readonly result?:JsonValue};
   - name: PrimitiveKind
     enum:
       - container
@@ -277,7 +269,10 @@ types:
       - "initial?:bool=false"
       - "then:Action[]"
   - name: NodeDefinition
+    cpp_members: " int text_rotation=0;bool icon_stack=false;"
     fields:
+      - "ts:text_rotation?:i32@ts(-90|0|90)"
+      - "ts:icon_stack?:bool"
       - "id:string"
       - "kind:PrimitiveKind=PrimitiveKind::container"
       - "layout?:LayoutDefinition@cpp(LayoutDefinition)"

@@ -50,3 +50,26 @@ describe("component style precedence in the scene", () => {
   expect(render(themed, chip()).nodes.find(n => n.id === "c")?.style.background).toBe("#abcdef");
  });
 });
+
+it("shows unavailable accent buttons with the ordinary disabled palette", async () => {
+ for (const name of ["light", "material-dark", "cyberpunk-dark", "blueprint-dark"]) {
+  const source = Bun.file(new URL(`../../../../themes/${name}.yaml`, import.meta.url));
+  const themed = required(decode_theme(new Uint8Array(await source.arrayBuffer()), DEFAULT_LIMITS));
+  const accent = { background: "accent", foreground: "on_accent" };
+  const ordinary = { background: "raised", foreground: "foreground" };
+  const nodes: NodeDefinition[] = [
+   { id: "available", kind: "button", text: "Available", style: accent },
+   { id: "unavailable", kind: "button", text: "Unavailable", style: accent, enabled_when: "false" },
+   { id: "ordinary", kind: "button", text: "Ordinary", style: ordinary, enabled_when: "false" },
+  ];
+  const result = frame(new Driver({ theme: themed }).load(screen("disabled_accent", nodes)));
+  const available = result.nodes.find(node => node.id === "available")!;
+  const unavailable = result.nodes.find(node => node.id === "unavailable")!;
+  const disabled = result.nodes.find(node => node.id === "ordinary")!;
+  expect(available.style.background).toBe(themed.colors.accent);
+  expect(unavailable.interaction.enabled).toBe(false);
+  expect(unavailable.style.background).toBe(disabled.style.background);
+  expect(unavailable.style.foreground).toBe(disabled.style.foreground);
+  expect(unavailable.style.opacity).toBe(disabled.style.opacity);
+ }
+});

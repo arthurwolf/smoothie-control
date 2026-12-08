@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { Window } from 'happy-dom';
 import type { InputEvent, RenderFrame, RenderNode, Result } from '@smoothie-control/contracts';
+import { bind_focus } from '../input/focus_adapter';
 import { bind_keyboard } from '../input/keyboard_adapter';
 import { bind_pointer } from '../input/pointer_adapter';
 import { bind_scroll } from '../input/scroll_adapter';
@@ -40,6 +41,21 @@ const pointer = (window: Window, type: string, target: unknown, init: Record<str
  return event;
 };
 const kinds = (events: { event: InputEvent }[]) => events.map(item => item.event.kind);
+
+it('ignores focus echoed by painting but forwards native focus on a different node', () => {
+ const env = environment(() => frame([node('painted', 'button'), node('requested', 'button')], 'painted'));
+ cleanups.push(bind_focus(env));
+ const painted = env.surface.querySelector<HTMLElement>('[data-node-id="painted"]')!;
+ const requested = env.surface.querySelector<HTMLElement>('[data-node-id="requested"]')!;
+ painted.dataset.focused = 'true';
+ requested.dataset.focused = 'false';
+ painted.dispatchEvent(new env.window.FocusEvent('focusin', { bubbles: true }) as unknown as Event);
+ expect(env.events).toEqual([]);
+ requested.dispatchEvent(new env.window.FocusEvent('focusin', { bubbles: true }) as unknown as Event);
+ expect(env.events.map(item => item.event)).toEqual([
+  { kind: 'focus', node_id: 'requested', source: 'platform', timestamp: 1, repeat: false },
+ ]);
+});
 
 describe('canvas pointer capture', () => {
  const board = () => frame([node('board', 'canvas'), node('plain', 'container')], 'board');
@@ -163,6 +179,14 @@ describe('wheel, keyboard and encoder style adjustment', () => {
   cleanups.push(bind_scroll({ surface, frame: current, now_ms, emit }));
   wheel(window, surface.querySelector('[data-node-id="board"]'), 100);
   expect(events.at(-1)?.event.kind).toBe('scroll');
+ });
+ it('should forward wheel intent over a disabled control without adjusting it', () => {
+  const interaction = { enabled: false, focused: false, pressed: false, busy: false, unknown: false };
+  const current = () => frame([node('disabled-canvas', 'canvas', { interaction })], 'disabled-canvas');
+  const { window, surface, events, emit, now_ms } = environment(current);
+  cleanups.push(bind_scroll({ surface, frame: current, now_ms, emit }));
+  wheel(window, surface.querySelector('[data-node-id="disabled-canvas"]'), 100);
+  expect(events.map(item => item.event)).toMatchObject([{ kind: 'scroll', node_id: 'disabled-canvas', dx: 0, dy: 100 }]);
  });
  const key = (window: Window, surface: HTMLElement, init: Record<string, unknown>) => {
   const event = new window.KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });

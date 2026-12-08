@@ -1,6 +1,6 @@
 import {expect,it} from 'bun:test';
 import {COMPONENT_REGISTRY,type GestureConfiguration} from '@smoothie-control/contracts';
-import {Driver,frame,screen} from './runtime_helpers';
+import {config,Driver,frame,screen} from './runtime_helpers';
 const configuration:GestureConfiguration={version:1,long_ms:900,gap_ms:350,bindings:{enter:{long:{kind:'home'}},next:{double:{kind:'open_screen',path:'prepare.yaml'}}}};
 it('populates authored help from active bindings and never invokes illustrative commands',async()=>{
  const driver=new Driver({registry:COMPONENT_REGISTRY,controls:'two_button'});driver.load(screen('home'));
@@ -63,4 +63,22 @@ it('shows history Back in wheel help when no dedicated Back control is attached'
  const bytes=new Uint8Array(await Bun.file(new URL('../../../../examples/shared-screens/gestures-v1/gesture-help.yaml',import.meta.url)).arrayBuffer());
  const opened=driver.send({kind:'content_loaded',key:read.key,path:read.path,bytes});
  expect(frame(opened).nodes.find(node=>node.id==='gesture_help_entries')?.list_items?.[1]?.text).toContain('History Back');
+});
+
+it('shows empty help without leaving space for a list or illustration', async () => {
+ const driver = new Driver({ viewport: { ...config().viewport, width: 256, height: 144 } });
+ try {
+  driver.load(screen('caller'));
+  const read = driver.send({ kind: 'navigate', target: 'shared/gestures-v1/gesture-help.yaml', mode: 'push' })
+   .find(effect => effect.kind === 'read_content');
+  if (!read) throw new Error('Expected the help content request');
+  const bytes = await Bun.file(new URL('../../../../examples/shared-screens/gestures-v1/gesture-help.yaml', import.meta.url)).bytes();
+  const rendered = frame(driver.send({ kind: 'content_loaded', key: read.key, path: read.path, bytes }));
+  const caption = rendered.nodes.find(node => node.id === 'gesture_help_caption');
+  expect(caption?.text).toBe('No special presses to show.');
+  expect(caption?.clip.height).toBe(caption?.bounds.height);
+  expect(rendered.nodes.some(node => node.id === 'gesture_help_entries' || node.id === 'gesture_help_demo')).toBe(false);
+ } finally {
+  driver.runtime.dispose();
+ }
 });

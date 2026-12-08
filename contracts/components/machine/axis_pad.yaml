@@ -13,8 +13,8 @@ description: >-
   and a second touch of the same segment moves. Corner buttons choose which axis a rotary encoder jogs: turning the
   encoder (or the keyboard step input) while the pad is focused jogs the selected axis by encoder_step per detent, up to
   five detents per input. The buttons and the segments are inactive unless the machine is connected and Idle. The pad
-  reads no machine value; show positions with axis_position beside it. Use jog_pad for three axes and joystick for an
-  analog drag.
+  checks configured travel bounds against the relevant live axis position and marks unavailable segments with ×; show the positions with
+  axis_position beside it. Use jog_pad for three axes and joystick for an analog drag.
 keywords: [jog, xy pad, axis pad, pronterface, directional pad, move, home, cross, step rings, d-pad]
 actuates: true
 safety: >-
@@ -29,7 +29,8 @@ props:
   axis_x:
     type: string
     default: x
-    max_length: 8
+    bindable: true
+    max_length: 64
     doc: >-
       Identifier of the axis that the left and right segments move, as named in
       the machine profile. The default Smoothieware profile uses x, but a
@@ -37,7 +38,8 @@ props:
   axis_y:
     type: string
     default: y
-    max_length: 8
+    bindable: true
+    max_length: 64
     doc: >-
       Identifier of the axis that the up and down segments move, as named in the
       machine profile. The default Smoothieware profile uses y.
@@ -84,8 +86,8 @@ props:
     min: 1
     max: 100000
     doc: >-
-      Feed rate of every jog in millimetres per minute. The machine service also
-      enforces its maximum feed rate.
+      Requested feed rate in millimetres per minute. Each axis uses at most its
+      configured feed limit; the machine service checks the command again.
   encoder_step:
     type: number
     default: 0.1
@@ -177,6 +179,22 @@ state:
     scope: screen
     default: 0
     doc: Axis that the encoder jogs, 0 for the first axis and 1 for the second.
+  travel_x_available:
+    scope: screen
+    default: false
+    doc: Whether the requested first-axis movement is within known limits.
+  travel_y_available:
+    scope: screen
+    default: false
+    doc: Whether the requested second-axis movement is within known limits.
+  feed_x_available:
+    scope: screen
+    default: false
+    doc: Whether the first axis has a representable configured jog feed.
+  feed_y_available:
+    scope: screen
+    default: false
+    doc: Whether the second axis has a representable configured jog feed.
 parts:
   root:
     doc: The square that holds the pad, the hub and the corner buttons.
@@ -232,53 +250,62 @@ expand:
       part: pad
       view_box: [0, 0, 100, 100]
       fit: meet
-      a11y: {label: Jog segments}
+      extensions: {"smoothie-control:hint-placement": "bottom-right"}
+      a11y: {label: "Jog segments; × marks unavailable travel"}
       layout: {grow: 1}
       events:
         press:
+          - {kind: set_state, scope: "{{state.feed_x_available.scope}}", key: "{{state.feed_x_available.key}}", value: {expr: "(at(at(machine.configured_axis_limits, {{axis_x}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001"}}
+          - {kind: set_state, scope: "{{state.feed_y_available.scope}}", key: "{{state.feed_y_available.key}}", value: {expr: "(at(at(machine.configured_axis_limits, {{axis_y}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001"}}
           - {kind: set_state, scope: "{{state.sel.scope}}", key: "{{state.sel.key}}", value: {expr: "(sqrt(pow(pointer.u * 100 - 50, 2) + pow(pointer.v * 100 - 50, 2)) >= 18 && sqrt(pow(pointer.u * 100 - 50, 2) + pow(pointer.v * 100 - 50, 2)) < 48) ? floor((sqrt(pow(pointer.u * 100 - 50, 2) + pow(pointer.v * 100 - 50, 2)) - 18) / (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3))) * 4 + mod(floor((atan2(pointer.v * 100 - 50, pointer.u * 100 - 50) + 45) / 90), 4) : -1"}}
           - {kind: set_state, scope: "{{state.step_used.scope}}", key: "{{state.step_used.key}}", value: {expr: "{{state.sel}} < 0 ? 0 : (floor({{state.sel}} / 4) == 0 ? {{step_1}} : floor({{state.sel}} / 4) == 1 ? {{step_2}} : floor({{state.sel}} / 4) == 2 ? {{step_3}} : {{step_4}})"}}
           - {kind: set_state, scope: "{{state.go.scope}}", key: "{{state.go.key}}", value: {expr: "({{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.sel}} >= 0 && {{state.step_used}} <= {{max_step}} && ({{state.step_used}} <= {{confirm_above}} || {{state.armed}} == {{state.sel}})) ? 1 : 0"}}
+          - {kind: set_state, scope: "{{state.travel_x_available.scope}}", key: "{{state.travel_x_available.key}}", value: {expr: "(((mod({{state.sel}}, 4) == 0 ? {{state.step_used}} : -{{state.step_used}})) >= 0 ? ((at(at(machine.configured_axis_limits, {{axis_x}}), 'max') ?? 1000000001) == 1000000001 || ((at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'validity') == 'known' && at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'unit') == 'mm' && at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'value') + max(abs((mod({{state.sel}}, 4) == 0 ? {{state.step_used}} : -{{state.step_used}})), floor(abs((mod({{state.sel}}, 4) == 0 ? {{state.step_used}} : -{{state.step_used}})) * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis_x}}), 'max')))) : ((at(at(machine.configured_axis_limits, {{axis_x}}), 'min') ?? -1000000001) == -1000000001 || ((at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'validity') == 'known' && at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'unit') == 'mm' && at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'value') - max(abs((mod({{state.sel}}, 4) == 0 ? {{state.step_used}} : -{{state.step_used}})), floor(abs((mod({{state.sel}}, 4) == 0 ? {{state.step_used}} : -{{state.step_used}})) * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis_x}}), 'min')))))"}}
+          - {kind: set_state, scope: "{{state.travel_y_available.scope}}", key: "{{state.travel_y_available.key}}", value: {expr: "(((mod({{state.sel}}, 4) == 3 ? {{state.step_used}} : -{{state.step_used}})) >= 0 ? ((at(at(machine.configured_axis_limits, {{axis_y}}), 'max') ?? 1000000001) == 1000000001 || ((at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'validity') == 'known' && at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'unit') == 'mm' && at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'value') + max(abs((mod({{state.sel}}, 4) == 3 ? {{state.step_used}} : -{{state.step_used}})), floor(abs((mod({{state.sel}}, 4) == 3 ? {{state.step_used}} : -{{state.step_used}})) * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis_y}}), 'max')))) : ((at(at(machine.configured_axis_limits, {{axis_y}}), 'min') ?? -1000000001) == -1000000001 || ((at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'validity') == 'known' && at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'unit') == 'mm' && at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'value') - max(abs((mod({{state.sel}}, 4) == 3 ? {{state.step_used}} : -{{state.step_used}})), floor(abs((mod({{state.sel}}, 4) == 3 ? {{state.step_used}} : -{{state.step_used}})) * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis_y}}), 'min')))))"}}
           - kind: machine_request
             if: >-
-              ({{state.go}} == 1 && mod({{state.sel}}, 4) == 0) || ({{state.go}}
-              == 1 && mod({{state.sel}}, 4) == 2)
+              {{state.feed_x_available}} && {{state.travel_x_available}} && (({{state.go}} == 1 && mod({{state.sel}}, 4) == 0) || ({{state.go}}
+              == 1 && mod({{state.sel}}, 4) == 2))
             intent:
               kind: jog
-              axis: "{{axis_x}}"
+              axis: {expr: "{{axis_x}}"}
               delta: {expr: "({{state.go}} == 1 && mod({{state.sel}}, 4) == 0) ? {{state.step_used}} : -{{state.step_used}}"}
-              feed_rate: {expr: "{{feed_rate}}"}
+              feed_rate: {expr: "min({{feed_rate}}, floor((at(at(machine.configured_axis_limits, {{axis_x}}), 'max_feed_rate') ?? {{feed_rate}}) * 1000000) / 1000000)"}
           - kind: machine_request
             if: >-
-              ({{state.go}} == 1 && mod({{state.sel}}, 4) == 3) || ({{state.go}}
-              == 1 && mod({{state.sel}}, 4) == 1)
+              {{state.feed_y_available}} && {{state.travel_y_available}} && (({{state.go}} == 1 && mod({{state.sel}}, 4) == 3) || ({{state.go}}
+              == 1 && mod({{state.sel}}, 4) == 1))
             intent:
               kind: jog
-              axis: "{{axis_y}}"
+              axis: {expr: "{{axis_y}}"}
               delta: {expr: "({{state.go}} == 1 && mod({{state.sel}}, 4) == 3) ? {{state.step_used}} : -{{state.step_used}}"}
-              feed_rate: {expr: "{{feed_rate}}"}
-          - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "({{state.sel}} >= 0 && {{state.step_used}} > {{confirm_above}} && {{state.armed}} != {{state.sel}}) ? {{state.sel}} : -1"}}
+              feed_rate: {expr: "min({{feed_rate}}, floor((at(at(machine.configured_axis_limits, {{axis_y}}), 'max_feed_rate') ?? {{feed_rate}}) * 1000000) / 1000000)"}
+          - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "({{state.sel}} >= 0 && ((mod({{state.sel}}, 4) == 0 || mod({{state.sel}}, 4) == 2) ? {{state.travel_x_available}} : {{state.travel_y_available}}) && {{state.step_used}} > {{confirm_above}} && {{state.armed}} != {{state.sel}}) ? {{state.sel}} : -1"}}
           - {kind: set_state, scope: "{{state.home_armed.scope}}", key: "{{state.home_armed.key}}", value: false}
           - {emit: press}
         adjust:
+          - {kind: set_state, scope: "{{state.feed_x_available.scope}}", key: "{{state.feed_x_available.key}}", value: {expr: "(at(at(machine.configured_axis_limits, {{axis_x}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001"}}
+          - {kind: set_state, scope: "{{state.feed_y_available.scope}}", key: "{{state.feed_y_available.key}}", value: {expr: "(at(at(machine.configured_axis_limits, {{axis_y}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001"}}
+          - {kind: set_state, scope: "{{state.travel_x_available.scope}}", key: "{{state.travel_x_available.key}}", value: {expr: "(((clamp(delta, -5, 5) * {{encoder_step}})) >= 0 ? ((at(at(machine.configured_axis_limits, {{axis_x}}), 'max') ?? 1000000001) == 1000000001 || ((at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'validity') == 'known' && at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'unit') == 'mm' && at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'value') + max(abs((clamp(delta, -5, 5) * {{encoder_step}})), floor(abs((clamp(delta, -5, 5) * {{encoder_step}})) * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis_x}}), 'max')))) : ((at(at(machine.configured_axis_limits, {{axis_x}}), 'min') ?? -1000000001) == -1000000001 || ((at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'validity') == 'known' && at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'unit') == 'mm' && at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'value') - max(abs((clamp(delta, -5, 5) * {{encoder_step}})), floor(abs((clamp(delta, -5, 5) * {{encoder_step}})) * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis_x}}), 'min')))))"}}
+          - {kind: set_state, scope: "{{state.travel_y_available.scope}}", key: "{{state.travel_y_available.key}}", value: {expr: "(((clamp(delta, -5, 5) * {{encoder_step}})) >= 0 ? ((at(at(machine.configured_axis_limits, {{axis_y}}), 'max') ?? 1000000001) == 1000000001 || ((at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'validity') == 'known' && at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'unit') == 'mm' && at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'value') + max(abs((clamp(delta, -5, 5) * {{encoder_step}})), floor(abs((clamp(delta, -5, 5) * {{encoder_step}})) * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis_y}}), 'max')))) : ((at(at(machine.configured_axis_limits, {{axis_y}}), 'min') ?? -1000000001) == -1000000001 || ((at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'validity') == 'known' && at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'unit') == 'mm' && at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'value') - max(abs((clamp(delta, -5, 5) * {{encoder_step}})), floor(abs((clamp(delta, -5, 5) * {{encoder_step}})) * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis_y}}), 'min')))))"}}
           - kind: machine_request
             if: >-
               {{disabled}} == false && machine.connection_state == 'connected'
-              && machine.machine_state == 'Idle' && {{state.axis_sel}} == 0
+              && machine.machine_state == 'Idle' && {{state.feed_x_available}} && {{state.travel_x_available}} && {{state.axis_sel}} == 0
             intent:
               kind: jog
-              axis: "{{axis_x}}"
+              axis: {expr: "{{axis_x}}"}
               delta: {expr: "clamp(delta, -5, 5) * {{encoder_step}}"}
-              feed_rate: {expr: "{{feed_rate}}"}
+              feed_rate: {expr: "min({{feed_rate}}, floor((at(at(machine.configured_axis_limits, {{axis_x}}), 'max_feed_rate') ?? {{feed_rate}}) * 1000000) / 1000000)"}
           - kind: machine_request
             if: >-
               {{disabled}} == false && machine.connection_state == 'connected'
-              && machine.machine_state == 'Idle' && {{state.axis_sel}} == 1
+              && machine.machine_state == 'Idle' && {{state.feed_y_available}} && {{state.travel_y_available}} && {{state.axis_sel}} == 1
             intent:
               kind: jog
-              axis: "{{axis_y}}"
+              axis: {expr: "{{axis_y}}"}
               delta: {expr: "clamp(delta, -5, 5) * {{encoder_step}}"}
-              feed_rate: {expr: "{{feed_rate}}"}
+              feed_rate: {expr: "min({{feed_rate}}, floor((at(at(machine.configured_axis_limits, {{axis_y}}), 'max_feed_rate') ?? {{feed_rate}}) * 1000000) / 1000000)"}
       draw:
         - kind: repeat
           count: "=(({{step_4}} ?? 0) > 0 ? 4 : 3)"
@@ -290,7 +317,10 @@ expand:
               items:
                 - {kind: ring, x: 50, y: 50, radius: "=18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)", thickness: "=30 / (({{step_4}} ?? 0) > 0 ? 4 : 3) - 1.5", start_angle: "=-45 + 90 * j + 1.5", end_angle: "=45 + 90 * j - 1.5", color: "part:sector", opacity: "=({{variant_sector_opacity}}) * (0.5 + 0.5 * (i + 1) / (({{step_4}} ?? 0) > 0 ? 4 : 3))"}
                 - {kind: ring, if: "={{state.armed}} == i * 4 + j", x: 50, y: 50, radius: "=18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)", thickness: "=30 / (({{step_4}} ?? 0) > 0 ? 4 : 3) - 1.5", start_angle: "=-45 + 90 * j + 1.5", end_angle: "=45 + 90 * j - 1.5", color: "part:armed"}
-                - {kind: text, when: "{{show_labels}} == true", x: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * cos(90 * j)", y: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * sin(90 * j)", text: "=concat((j == 0 || j == 3) ? '+' : '-', fmt(i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}))", text_role: micro, anchor: middle, baseline: middle, color: "part:label"}
+                - {kind: text, if: "=j == 0", x: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * cos(90 * j)", y: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * sin(90 * j)", text: "=((at(at(machine.configured_axis_limits, {{axis_x}}), 'max') ?? 1000000001) == 1000000001 || (at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'validity') == 'known' && at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'unit') == 'mm' && at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'value') + max((i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}), floor((i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}) * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis_x}}), 'max'))) ? ({{show_labels}} == true ? concat('+', fmt((i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}))) : '') : '×'", text_role: tiny_button, anchor: middle, baseline: middle, color: "part:label"}
+                - {kind: text, if: "=j == 1", x: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * cos(90 * j)", y: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * sin(90 * j)", text: "=((at(at(machine.configured_axis_limits, {{axis_y}}), 'min') ?? -1000000001) == -1000000001 || (at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'validity') == 'known' && at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'unit') == 'mm' && at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'value') - max((i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}), floor((i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}) * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis_y}}), 'min'))) ? ({{show_labels}} == true ? concat('-', fmt((i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}))) : '') : '×'", text_role: tiny_button, anchor: middle, baseline: middle, color: "part:label"}
+                - {kind: text, if: "=j == 2", x: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * cos(90 * j)", y: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * sin(90 * j)", text: "=((at(at(machine.configured_axis_limits, {{axis_x}}), 'min') ?? -1000000001) == -1000000001 || (at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'validity') == 'known' && at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'unit') == 'mm' && at((({{axis_x}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_x}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_x}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_x}}) : at(machine.axes, {{axis_x}})), 'value') - max((i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}), floor((i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}) * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis_x}}), 'min'))) ? ({{show_labels}} == true ? concat('-', fmt((i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}))) : '') : '×'", text_role: tiny_button, anchor: middle, baseline: middle, color: "part:label"}
+                - {kind: text, if: "=j == 3", x: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * cos(90 * j)", y: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * sin(90 * j)", text: "=((at(at(machine.configured_axis_limits, {{axis_y}}), 'max') ?? 1000000001) == 1000000001 || (at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'validity') == 'known' && at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'unit') == 'mm' && at((({{axis_y}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis_y}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis_y}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis_y}}) : at(machine.axes, {{axis_y}})), 'value') + max((i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}), floor((i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}) * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis_y}}), 'max'))) ? ({{show_labels}} == true ? concat('+', fmt((i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}))) : '') : '×'", text_role: tiny_button, anchor: middle, baseline: middle, color: "part:label"}
         - {kind: ring, if: "=component.focused", x: 50, y: 50, radius: 49, thickness: 2, color: "part:focus"}
     - kind: button
       part: hub
@@ -320,7 +350,7 @@ expand:
       events:
         activate:
           - {kind: set_state, scope: "{{state.home_armed.scope}}", key: "{{state.home_armed.key}}", value: false}
-          - {kind: machine_request, intent: {kind: home, axes: ["{{axis_x}}", "{{axis_y}}"]}}
+          - {kind: machine_request, intent: {kind: home, axes: {expr: "split(concat({{axis_x}}, ' ', {{axis_y}}), ' ')"}}}
           - {emit: home}
     - kind: button
       part: encoder_x

@@ -24,7 +24,10 @@ export class TextMeasurement implements MeasurementPort {
   if(!laid)return failure('measurement_unavailable','Canvas text measurement is unavailable.',false);
   context.font=font_of(style);const font_metrics=context.measureText('Mg');const baseline=Number.isFinite(font_metrics.actualBoundingBoxAscent)?font_metrics.actualBoundingBoxAscent:style.size*0.8;
   const line_height=style.size*style.line_height;
-  const result={width:Math.min(request.max_width,laid.widest),height:Math.max(1,laid.lines.length)*line_height,baseline,lines:laid.total_lines,line_height};
+  // Round the intrinsic advance up to the engine's 1/64 px grid. Rounding it down during
+  // layout would make an exact-fit word wrap again when the browser paints the assigned box.
+  const width=Math.min(request.max_width,Math.ceil(laid.widest*64)/64);
+  const result={width,height:Math.max(1,laid.lines.length)*line_height,baseline,lines:laid.total_lines,line_height};
   if(this.cache.size>=this.max_entries)this.cache.delete(this.cache.keys().next().value??'');this.cache.set(key,result);return success(result);
  }
  /** Lines to paint for a node: the same breaker, font and widths as `measure_text`, so paint matches the measured box. Undefined when no canvas context exists (the caller falls back to CSS wrapping). */

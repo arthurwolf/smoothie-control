@@ -9,15 +9,16 @@ import { BrowserDatabase } from '../storage/browser_database';
 import { ContentFiles } from '../content/content_files';
 import { file_list_source } from '../content/file_list_source';
 import { DEFAULT_PACKAGE_LIMITS, type PackageSource } from '../content/source';
+import { FakeCard } from './support/fake_card';
 import { theme, config, required, screen } from '../../../core/src/test/runtime_helpers';
 
 const cleanups:(()=>Promise<unknown>)[]=[];
 const dependencies={...Dexie.dependencies};
 afterEach(async()=>{for(const cleanup of cleanups.splice(0).reverse())await cleanup();Object.assign(Dexie.dependencies,dependencies);});
 /** Isolated interface (metadata-only package.yaml) whose initial button emits the shared host command. */
-function source(id:string,family='printer',home_path='home.yaml'):PackageSource{
+function source(id:string,family='printer',home_path='home.yaml',required_content?:readonly string[]):PackageSource{
  const bytes=JSON.stringify(screen('home',[{id:'switch',kind:'button',text:'Switch interface',events:{activate:[{kind:'set_setting',key:'interface.select',value:family}]}}],{initial_focus:'switch'}));
- const manifest={schema_version:'0.1',package_id:id,package_version:'1.0.0',entry_screen:home_path};
+ const manifest={schema_version:'0.1',package_id:id,package_version:'1.0.0',entry_screen:home_path,required_content};
  return required(file_list_source([new File([JSON.stringify(manifest)],'package.yaml'),new File([bytes],home_path)],DEFAULT_PACKAGE_LIMITS));
 }
 /** The interface id remembered in persisted settings (the browser equivalent of the firmware's stored choice). */
@@ -56,11 +57,47 @@ it('should switch interfaces without retaining the command as a setting',async()
  expect(app.get_host_snapshot().machine).toBeUndefined();
 });
 
+it('preserves the visible interface when an incoming shared task lacks its local callback',async()=>{
+ let database!:BrowserDatabase;
+ const app=application(async()=>({ok:true,value:source('unused')}),value=>{database=value;});
+ required(await app.select_package({kind:'source',source:source('callback-retained')}));
+ const before=await until(app,s=>s.runtime.lifecycle==='visible');
+ const result=await app.select_package({kind:'source',source:source(
+  'callback-missing','cnc','home.yaml',['job-review.yaml']
+ )});
+ expect(result).toMatchObject({ok:false,error:{code:'missing_file',message:expect.stringContaining('job-review.yaml')}});
+ const after=app.get_host_snapshot();
+ expect(after.runtime.interface_id).toBe(before.runtime.interface_id);
+ expect(after.runtime.screen_path).toBe(before.runtime.screen_path);
+ expect(await remembered(database)).toBe(before.selected_interface_id);
+ expect(await database.content_files.where('interface_id').equals('browser:callback-missing').count()).toBe(0);
+});
+
 it('should retain the active interface when a family is unknown, its resolver rejects or admission fails',async()=>{
  let mode:'unknown'|'throw'|'bad'='unknown';
- const app=application(async()=>{if(mode==='throw')throw new Error('Resolver failed');if(mode==='bad')return {ok:true,value:{label:'bad',inventory:'complete',paths:async()=>({ok:true,value:[]}),read:async()=>({ok:false,error:{code:'missing',message:'missing',retryable:false}}),dispose(){}}};return {ok:false,error:{code:'unknown_interface',message:'Unknown family',retryable:false}};});
- required(await app.select_package({kind:'source',source:source('retained')}));await until(app,s=>s.runtime.lifecycle==='visible');const revision=app.get_host_snapshot().selected_interface_id;
- for(const next of ['unknown','throw','bad'] as const){mode=next;const count=app.get_host_snapshot().diagnostics.length;const failed=until(app,s=>s.diagnostics.length>count);activate(app);await failed;expect(app.get_host_snapshot().selected_interface_id).toBe(revision);}
+ const app=application(async()=>({ok:false,error:{code:'unused',message:'Unused resolver',retryable:false}}));
+ const resolver_error = async () => {
+  if(mode==='throw')throw new Error('Resolver failed');
+  if(mode==='bad')return {ok:true as const,value:{label:'bad',inventory:'complete' as const,paths:async()=>({ok:true as const,value:[]}),read:async()=>({ok:false as const,error:{code:'missing',message:'missing',retryable:false}}),dispose(){}}};
+  return {ok:false as const,error:{code:'unknown_interface',message:'Unknown family',retryable:false}};
+ };
+ required(await app.select_package({kind:'source',source:{...source('retained'),interface_id:'builtin:printer'}}));
+ await until(app,s=>s.runtime.lifecycle==='visible');
+ required(app.set_interface_catalogue([{schema_version:'0.1',id:'printer',title:'Printer',description:'Printer fixture'}],resolver_error));
+ const revision=app.get_host_snapshot().selected_interface_id;
+ const selection_error=(snapshot:HostSnapshot):string|undefined=>{
+  const catalogue=snapshot.host_preview?.settings.interfaces;
+  return catalogue && typeof catalogue==='object' && 'error' in catalogue && typeof catalogue.error==='string' ? catalogue.error : undefined;
+ };
+ for(const next of ['unknown','throw','bad'] as const){
+  mode=next;
+  const previous=selection_error(app.get_host_snapshot());
+  const failed=until(app,s=>{const message=selection_error(s);return message!==undefined&&message!==previous;});
+  activate(app);
+  const result=await failed;
+  expect(result.selected_interface_id).toBe(revision);
+  expect(result.host_preview?.settings.interfaces).toMatchObject({active:'printer',error:expect.any(String)});
+ }
 });
 
 it('should reject overlapping selection and retire a source resolved after disposal',async()=>{
@@ -276,4 +313,21 @@ it('publishes only persisted gesture preferences to live controls and isolates s
  unsubscribe();await app.dispose();
  expect((await app.read_gesture_settings('two_button')).ok).toBe(false);
  expect((await app.save_gesture_settings('two_button',changed)).ok).toBe(false);
+});
+
+it('should write a stored edit of an SD interface back to its card with a pack for the previewed board',async()=>{
+ let content_files!:ContentFiles;
+ const app=application(async()=>({ok:true,value:source('unused')}),undefined,undefined,undefined,undefined,value=>{content_files=value;});
+ const card=new FakeCard();
+ card.add('data/screens/src/cnc/home.yaml',new TextEncoder().encode('installed'));
+ const base=source('card-edit');
+ required(await app.select_package({kind:'source',source:{...base,interface_id:'sd:cnc',card:card.handle()}}));
+ await until(app,s=>s.runtime.lifecycle==='visible');
+ const edited=new TextEncoder().encode(JSON.stringify(screen('home',[{id:'label',kind:'text',text:'Edited on the card'}])));
+ required(await content_files.update('sd:cnc','home.yaml',()=>({ok:true,value:edited})));
+ expect(card.files.get('data/screens/src/cnc/home.yaml')).toEqual(edited);
+ const packs=[...card.files.keys()].filter(path=>path.endsWith('.scpk'));
+ expect(packs).toHaveLength(1);
+ expect(packs[0]).toMatch(/^data\/screens\/compiled\/(rect-\d+x\d+|round-\d+)\/cnc\/home\.scpk$/u);
+ expect(Buffer.from(card.files.get(packs[0]!)!).includes('Edited on the card')).toBe(true);
 });

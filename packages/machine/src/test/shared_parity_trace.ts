@@ -1,5 +1,5 @@
 import {deepStrictEqual} from 'node:assert/strict';
-import type {MachineConfig,MachineEffect,MachineEvent,MachineIntent,ScError} from '@smoothie-control/contracts';
+import type {MachineConfig,MachineEffect,MachineEvent,MachineIntent,MachineSnapshot,ScError} from '@smoothie-control/contracts';
 import {config,harness} from './harness';
 
 interface TraceEvent {kind:string;now_ms?:number;id?:number;session_id?:number;intent?:MachineIntent;text?:string;channel?:number;allowed?:boolean;observation?:unknown;accepted_bytes?:number;delivery_state?:string;error?:string;expect_commands?:string[];expect_error?:string;expect_snapshot?:Record<string,unknown>;expect_result?:Record<string,unknown>}
@@ -14,10 +14,18 @@ function without_error_messages(value:unknown):unknown {
 }
 /** Preserve machine-readable failure semantics, canonicalizing absent details to an empty object. */
 function failure(error:ScError):unknown {return {code:error.code,retryable:error.retryable??false,...(error.path===undefined?{}:{path:error.path}),...(error.source_line===undefined?{}:{source_line:error.source_line}),...(error.source_column===undefined?{}:{source_column:error.source_column}),details:without_error_messages(error.details??{})};}
+/** Before the first status report, an absent coordinate map and an empty map carry the same observation. */
+function trace_snapshot(snapshot:MachineSnapshot):MachineSnapshot {
+ return {
+  ...snapshot,
+  status_work_axes: snapshot.status_work_axes ?? {},
+  status_machine_axes: snapshot.status_machine_axes ?? {},
+ };
+}
 /** Keep every snapshot field and result value; omit only human diagnostic wording. */
 function normalize(effects:readonly MachineEffect[]):unknown[] {
  return effects.map(effect=>{
-  if(effect.kind==='snapshot_changed')return {kind:effect.kind,snapshot:effect.snapshot};
+  if(effect.kind==='snapshot_changed')return {kind:effect.kind,snapshot:trace_snapshot(effect.snapshot)};
   if(effect.kind==='diagnostic')return {kind:effect.kind,error:effect.error.code,failure:failure(effect.error)};
   if(effect.kind==='request_completed')return {kind:effect.kind,key:effect.key,ok:effect.result.ok,value:effect.result.ok?without_error_messages(effect.result.value):null,failure:effect.result.ok?null:failure(effect.result.error),error:effect.result.ok?null:effect.result.error.code,delivery_state:effect.delivery_state,acknowledged_meaning:effect.acknowledged_meaning??null};
   if(effect.kind==='write_bytes'||effect.kind==='websocket_send')return {kind:effect.kind,key:effect.key,text:new TextDecoder().decode(effect.bytes)};
@@ -45,7 +53,7 @@ function run(scenario:Scenario):unknown {
   else event={kind:entry.kind,key:entry.kind==='cancel_request'?{session_id:entry.session_id??1,request_id:entry.id??0}:key,now_ms} as MachineEvent;
   const result=h.service.dispatch(event);const effects=result.ok?result.value:[];
   for(const effect of effects)if(effect.kind==='open_transport')channels.set(++next_channel,effect.key);
-  for(const effect of effects)if(effect.kind==='snapshot_changed')snapshot=effect.snapshot;
+  for(const effect of effects)if(effect.kind==='snapshot_changed')snapshot=trace_snapshot(effect.snapshot);
   const normalized=normalize(effects);
   if(entry.expect_commands)deepStrictEqual(effects.flatMap(effect=>effect.kind==='write_bytes'||effect.kind==='websocket_send'?[new TextDecoder().decode(effect.bytes)]:[]),entry.expect_commands,`${scenario.name}: command expectation ${JSON.stringify(normalized)}`);
   if(entry.expect_error){const errors=effects.flatMap(effect=>effect.kind==='diagnostic'?[effect.error.code]:effect.kind==='request_completed'&&!effect.result.ok?[effect.result.error.code]:[]);if(!errors.includes(entry.expect_error))throw new Error(`${scenario.name}: missing ${entry.expect_error}: ${JSON.stringify(normalized)}`);}

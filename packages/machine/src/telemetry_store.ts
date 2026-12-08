@@ -28,6 +28,8 @@ export class TelemetryStore {
     const axes: Record<string,Measurement> = {};
     for (const [id] of Object.entries(config.profile.axis_map)) axes[id] = {value:null,unit:config.profile.units[id] ?? '',observed_at:0,validity:'unknown'};
     this.snapshot = {job_listing:{entries:[],complete:false},interface_profile:unknown_interface_profile(),session_id:0,connection_state:'disconnected',machine_state:'unknown',timestamp:0,capabilities:effective_capabilities(config.profile),axes,outputs:Object.fromEntries(machine_models(config.profile).outputs.map(output => [output.id,{value:null,unit:output.unit,observed_at:0,validity:'unknown' as const}])),temperatures:{},job:{state:'unknown'},alarms:[]};
+    this.update({configured_axes:Object.fromEntries(Object.entries(config.profile.axis_map).map(([id,letter])=>[letter,id]))});
+    if (config.profile.axis_limits) this.update({configured_axis_limits:structuredClone(config.profile.axis_limits)});
   }
   /** Detached snapshot state for atomic turn execution. */
   copy(): TelemetryStore { const next = new TelemetryStore(this.config); next.snapshot = structuredClone(this.snapshot); next.status_observed_at = this.status_observed_at; next.playback_idle_observed_at = this.playback_idle_observed_at; next.paused_by_service = this.paused_by_service; next.machine_axes = structuredClone(this.machine_axes); next.homed = structuredClone(this.homed); next.endstops = structuredClone(this.endstops); next.temperature_targets = structuredClone(this.temperature_targets); next.length_mode = this.length_mode; next.length_mode_at = this.length_mode_at; next.job_total = this.job_total ? {...this.job_total} : undefined; next.extras = structuredClone(this.extras); next.labels = structuredClone(this.labels); next.host_keys = new Set(this.host_keys); return next; }
@@ -37,7 +39,7 @@ export class TelemetryStore {
   release_observations(): void {
     this.machine_axes = {}; this.homed = {}; this.endstops = {}; this.temperature_targets = {}; this.job_total = undefined; this.extras = {}; this.labels = {}; this.host_keys = new Set();
     this.length_mode = undefined; this.length_mode_at = undefined; this.status_observed_at = undefined; this.playback_idle_observed_at = undefined; this.paused_by_service = false;
-    this.snapshot = {...this.snapshot,job_listing:{entries:[],complete:false},axes:{},outputs:{},temperatures:{},job:{state:'unknown'},alarms:[]};
+    this.snapshot = {...this.snapshot,job_listing:{entries:[],complete:false},axes:{},status_work_axes:{},status_machine_axes:{},outputs:{},temperatures:{},job:{state:'unknown'},alarms:[]};
   }
   /** Export a detached immutable ownership tree rather than internal mutable maps. */
   export_snapshot(): MachineSnapshot {
@@ -125,7 +127,8 @@ export class TelemetryStore {
     if (progress?.validity === 'known' && (force || now_ms - progress.observed_at >= this.config.telemetry_policy.stale_after_ms)) { progress = {...progress,validity:'stale'}; changed = true; }
     if (force || this.playback_idle_observed_at !== undefined && now_ms - this.playback_idle_observed_at >= this.config.telemetry_policy.stale_after_ms) this.playback_idle_observed_at = undefined;
     if (force || this.status_observed_at !== undefined && now_ms - this.status_observed_at >= this.config.telemetry_policy.stale_after_ms) {
-      changed ||= this.snapshot.machine_state !== 'unknown'; this.update({machine_state:'unknown'}); this.status_observed_at = undefined;
+      changed ||= this.snapshot.machine_state !== 'unknown' || Object.keys(this.snapshot.status_work_axes ?? {}).length > 0 || Object.keys(this.snapshot.status_machine_axes ?? {}).length > 0;
+      this.update({machine_state:'unknown',status_work_axes:{},status_machine_axes:{}}); this.status_observed_at = undefined;
     }
     if (changed) this.update({axes,outputs,temperatures,job:progress ? {...this.snapshot.job,progress} : this.snapshot.job});
     return changed;
@@ -133,7 +136,7 @@ export class TelemetryStore {
   /** Attempted motion invalidates remembered positions even when its delivery later becomes uncertain. */
   invalidate_motion(): void {
     const invalidate = (fields: Readonly<Record<string,Measurement>>): Record<string,Measurement> => Object.fromEntries(Object.entries(fields).map(([id,field])=>[id,field.validity === 'known' ? {...field,validity:'stale' as const} : field]));
-    this.update({axes:invalidate(this.snapshot.axes),machine_state:'unknown'}); this.machine_axes = invalidate(this.machine_axes); this.homed = invalidate(this.homed);
+    this.update({axes:invalidate(this.snapshot.axes),status_work_axes:{},status_machine_axes:{},machine_state:'unknown'}); this.machine_axes = invalidate(this.machine_axes); this.homed = invalidate(this.homed);
     this.status_observed_at = undefined; this.length_mode = undefined; this.length_mode_at = undefined;
   }
   /** Retire the previous observation before a new playback query or controller write. */
@@ -143,12 +146,22 @@ export class TelemetryStore {
   observe(line: string, kind: string, now_ms: number): boolean {
     if (line === '!!' || line === 'Entering Alarm/Halt state' || line.startsWith('ok Emergency Stop Requested') || /^ALARM:|^error:Alarm lock/.test(line)) {
       const alarms = [...this.snapshot.alarms,{code:'controller_alarm',message:'Controller reports alarm/halt'}].slice(-service_limits(this.config).max_errors);
-      this.update({machine_state:'Alarm',alarms,timestamp:now_ms}); this.status_observed_at = now_ms; return true;
+      this.update({machine_state:'Alarm',status_work_axes:{},status_machine_axes:{},alarms,timestamp:now_ms}); this.status_observed_at = now_ms; return true;
     }
     if (line === 'File selected' && kind !== 'job_select') { this.playback_idle_observed_at = undefined; this.update({job:{state:'unknown'},timestamp:now_ms}); this.paused_by_service = false; return true; }
     if (kind === 'modal_state' && /^\[GC:[^\[\]]+\]$/.test(line)) {
-      const modes = line.slice(4,-1).split(/[ \t]+/).filter(token=>token === 'G20' || token === 'G21');
-      if (modes.length !== 1) return false; this.length_mode = modes[0] === 'G20' ? 'in' : 'mm'; this.length_mode_at = now_ms; return true;
+      const tokens = line.slice(4,-1).split(/[ \t]+/);
+      const modes = tokens.filter(token=>token === 'G20' || token === 'G21');
+      if (modes.length !== 1) return false;
+      this.length_mode = modes[0] === 'G20' ? 'in' : 'mm';
+      this.length_mode_at = now_ms;
+      const offsets = tokens.filter(token=>/^G5[4-9]$/.test(token));
+      if (offsets.length === 1) this.set_extra('work_offset',Number(offsets[0]!.slice(1))-53,'index',now_ms);
+      else if (offsets.length > 1 || !this.host_keys.has('work_offset')) {
+        delete this.extras.work_offset;
+        this.host_keys.delete('work_offset');
+      }
+      return true;
     }
     if (line === 'Suspended') {
       this.playback_idle_observed_at = undefined;
@@ -166,7 +179,9 @@ export class TelemetryStore {
       const fields = payload.split('|'); if (fields.length > service_limits(this.config).max_fields) return false; const state = fields[0];
       if (!state || !/^(Idle|Run|Hold|Home|Alarm|Sleep|Jog|Door|Check)(?::\d+)?$/.test(state)) return false;
       this.status_observed_at = now_ms;
-      this.update({machine_state:state,timestamp:now_ms});
+      const status_work_axes: Record<string,Measurement> = {};
+      const status_machine_axes: Record<string,Measurement> = {};
+      this.update({machine_state:state,timestamp:now_ms,status_work_axes,status_machine_axes});
       // Separate machine/work positions are never silently collapsed. Legacy axes = work positions.
       for (const coordinate of ['WPos','MPos']) {
         const encoded = fields.filter(field => field.startsWith(`${coordinate}:`));
@@ -176,7 +191,13 @@ export class TelemetryStore {
         const axes = coordinate === 'WPos' ? {...this.snapshot.axes} : {...this.machine_axes};
         for (const [id,letter] of Object.entries(this.config.profile.axis_map)) {
           const text = values[order.indexOf(letter)]; if (text === undefined) continue;
-          const number = parse_decimal(text); if (number.ok) axes[id] = this.coordinate(number.value,id,letter,coordinate === 'MPos',now_ms);
+          const number = parse_decimal(text);
+          if (number.ok) {
+            const observed = this.coordinate(number.value,id,letter,coordinate === 'MPos',now_ms);
+            axes[id] = observed;
+            const sample = coordinate === 'WPos' ? status_work_axes : status_machine_axes;
+            sample[id] = observed;
+          }
         }
         if (coordinate === 'WPos') this.update({axes}); else this.machine_axes = axes;
       }
@@ -219,7 +240,7 @@ export class TelemetryStore {
         }
         if (this.snapshot.job.state === 'selected' || this.snapshot.job.state === 'complete') { this.update({job:{state:'unknown'}}); this.paused_by_service = false; }
         this.job_total = {value:total,unit:'byte',observed_at:now_ms,validity:'known'};
-        this.update({job:{...this.snapshot.job,state:this.snapshot.job.state === 'cancelling' ? 'cancelling' : this.paused_by_service?'paused':'running',progress:{value:current,unit:'byte',observed_at:now_ms,validity:'known'}},timestamp:now_ms}); return true;
+        this.update({job:{...this.snapshot.job,state:this.config.profile.firmware_generation === 'v2' || this.config.profile.capabilities['query.job_time'] === true ? this.snapshot.job.state : this.snapshot.job.state === 'cancelling' ? 'cancelling' : this.paused_by_service?'paused':'running',progress:{value:current,unit:'byte',observed_at:now_ms,validity:'known'}},timestamp:now_ms}); return true;
       }
       if (line === 'Not SD printing' || line === 'Not currently playing') {
         // A negative playback report does not contradict an acknowledged selection or an explicit completion.
@@ -245,11 +266,19 @@ export class TelemetryStore {
     }
     if (kind === 'job_time') {
       // Player::progress_command: "file: <name>, <n> % complete, elapsed time: hh:mm:ss[, est time: hh:mm:ss]"
-      const match = /^file: [\x20-\x7e]{0,255},  *(\d{1,3})(?:[.]0)? % complete, elapsed time: (\d{2,6}):(\d{2}):(\d{2})(?:, est time: (\d{2,6}):(\d{2}):(\d{2}))?$/.exec(line);
+      const match = /^file: ([\x20-\x7e]{0,255}),  *(\d{1,3})(?:[.]0)? % complete, elapsed time: (\d{2,6}):(\d{2}):(\d{2})(?:, est time: (\d{2,6}):(\d{2}):(\d{2}))?$/.exec(line);
       if (match) {
         const seconds = (h: string|undefined, m: string|undefined, s: string|undefined): number | undefined => { const hh = Number(h), mm = Number(m), ss = Number(s); return mm < 60 && ss < 60 ? hh*3600+mm*60+ss : undefined; };
-        const elapsed = seconds(match[2],match[3],match[4]), remaining = match[5] === undefined ? undefined : seconds(match[5],match[6],match[7]), percent = Number(match[1]);
-        if (elapsed === undefined || percent > 100 || match[5] !== undefined && remaining === undefined) return false;
+        const elapsed = seconds(match[3],match[4],match[5]), remaining = match[6] === undefined ? undefined : seconds(match[6],match[7],match[8]), percent = Number(match[2]);
+        if (elapsed === undefined || percent > 100 || match[6] !== undefined && remaining === undefined) return false;
+        // Byte reports also describe paused files. Use named timing when available.
+        const job = this.snapshot.job;
+        if ((this.config.profile.firmware_generation === 'v2' || this.config.profile.capabilities['query.job_time'] === true) && match[1] && job.state !== 'cancelling') {
+          const {path, ...observations} = job;
+          this.update({job:{...observations,state:'running',...(path === match[1] ? {path} : {})}});
+          this.paused_by_service = false;
+          this.playback_idle_observed_at = undefined;
+        }
         this.set_extra('job.elapsed_s',elapsed,'second',now_ms); this.set_extra('job.percent',percent,'percent',now_ms);
         if (remaining === undefined) {
           delete this.extras['job.remaining_s'];
@@ -257,8 +286,17 @@ export class TelemetryStore {
         } else this.set_extra('job.remaining_s',remaining,'second',now_ms);
         this.update({timestamp:now_ms}); return true;
       }
-      // A selected file also produces this response. Only the absence of timing is established.
-      if (line === 'Not currently playing' || line === 'File size is unknown' || /^SD print is paused at \d{1,20}\/\d{1,20}$/.test(line)) {
+      const paused_report = /^SD print is paused at \d{1,20}\/\d{1,20}$/.test(line);
+      if (paused_report) {
+        const job = this.snapshot.job;
+        if (job.state !== 'selected' && job.state !== 'cancelling') {
+          const {path, ...observations} = job;
+          this.update({job:{...observations,state:'paused',...(this.paused_by_service && path ? {path} : {})}});
+        }
+        this.playback_idle_observed_at = undefined;
+        this.update({timestamp:now_ms});
+      }
+      if (line === 'Not currently playing' || line === 'File size is unknown' || paused_report) {
         for (const key of ['job.elapsed_s','job.remaining_s','job.percent']) {
           delete this.extras[key];
           this.host_keys.delete(key);

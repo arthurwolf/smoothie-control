@@ -10,6 +10,9 @@ import type { TransportRegistry } from '../transport/transport_registry';
 import type { AudioService } from '../platform/audio_service';
 import type { DialogService } from '../platform/dialog_service';
 import type { ScreenEditService } from '../content/screen_edit_service';
+import type { ContentMirror } from '../content/content_files';
+import type { DirectoryHandle } from '../content/directory_source';
+import { save_card_source } from '../content/sd_card_screens';
 import type { PackageSource } from '../content/source';
 import type { ContentFileWrite } from '../content/content_files';
 import { browser_interface_id, parse_interface_id } from '../content/interface_ids';
@@ -36,6 +39,8 @@ export interface EffectRouterPorts {
  /** Host handler for the `set_setting` effect; the browser preview simulates config.yaml persistence here. */
  readonly setting_write?:(key:string,value:JsonValue)=>void;
  readonly plugin_capabilities:(session_id:number,permissions:readonly string[])=>void;
+ /** Board target key of the previewed viewport, compiled for SD cards without a target folder. */
+ readonly preview_target:()=>string;
 }
 /** All effects are routed synchronously in order; async results reenter the pump. */
 export class EffectRouter {
@@ -96,7 +101,20 @@ export class EffectRouter {
        active.interface_id===effect.interface_id&&active.screen_path===effect.path)p.open_screen_ai_editor?.(effect);
     return;
    }
-   case 'machine_request':this.machine_request('core',effect.key,effect.intent);return;
+   case 'machine_request':{
+    if(effect.intent.kind==='move_absolute_xy'){
+     const active=p.snapshot();
+     const origin=effect.origin;
+     if(!effect.direct_activation||origin.service!=='core'||origin.session_id!==effect.key.session_id||
+        origin.screen_instance_id!==active.screen_instance_id||!origin.node_id||origin.plugin_id){
+      this.enqueue({service:'core',event:{kind:'machine_completed',key:effect.key,
+       result:failure('permission_denied','Absolute move requires an active operator control.',false),
+       delivery_state:'not_sent',now_ms:this.now()}});
+      return;
+     }
+    }
+    this.machine_request('core',effect.key,effect.intent);return;
+   }
    case 'plugin_request':{
     const request=effect.request;
     if(request.kind==='event'&&request.event&&typeof request.event==='object'&&!Array.isArray(request.event)&&'kind'in request.event&&request.event.kind==='retire'){this.retire_plugin(request.session_id);return;}
@@ -173,6 +191,10 @@ export class EffectRouter {
  machine_request(service:'core'|'plugin'|'platform',key:RequestKey,intent:MachineIntent,plugin_session_id?:number):void{
   const p=this.ports;const snapshot=p.snapshot();let origin:Origin;
   if(service==='core'){if(snapshot.shutdown||!snapshot.screen_instance_id||key.session_id!==snapshot.session_id){this.enqueue({service:'core',event:{kind:'machine_completed',key,result:failure('retired_session','Screen owner retired.',false),delivery_state:'not_sent',now_ms:this.now()}});return;}origin={service:'core',session_id:snapshot.session_id,screen_instance_id:snapshot.screen_instance_id};}
+  else if(service==='plugin'&&intent.kind==='move_absolute_xy'){
+   this.plugin_response(key,failure('permission_denied','Absolute move requires an active operator control.',false),'not_sent');
+   return;
+  }
   else if(service==='plugin'){const owner=plugin_session_id===undefined?undefined:this.plugin_sessions.get(plugin_session_id);if(!owner){this.plugin_response(key,failure('retired_session','Plugin owner retired.',false),'not_sent');return;}origin={service:'plugin',session_id:plugin_session_id??key.session_id,plugin_id:owner.plugin_id};}
   else origin={service:'platform',session_id:key.session_id};
   const child=p.registry.route(service,key,'machine',plugin_session_id);if(!child.ok){if(service==='platform')p.host_completed(key,child);else if(service==='plugin')this.plugin_response(key,child,'not_sent');else this.enqueue({service:'core',event:{kind:'machine_completed',key,result:child,delivery_state:'not_sent',now_ms:this.now()}});return;}
@@ -199,7 +221,7 @@ export class EffectRouter {
  private broadcast_machine(snapshot:Extract<MachineEffect,{kind:'snapshot_changed'}>['snapshot'],replace_key:string):void{
   const measurement=(value:Extract<MachineEffect,{kind:'snapshot_changed'}>['snapshot']['axes'][string]):JsonValue=>({value:value.value,unit:value.unit,observed_at:value.observed_at,validity:value.validity});
   const measurements=(values:typeof snapshot.axes):JsonValue=>Object.fromEntries(Object.entries(values).map(([id,value])=>[id,measurement(value)]));
-  const event:JsonValue={kind:'machine_snapshot',session_id:snapshot.session_id,connection_state:snapshot.connection_state,machine_state:snapshot.machine_state,timestamp:snapshot.timestamp,capabilities:{...snapshot.capabilities},axes:measurements(snapshot.axes),...(snapshot.machine_axes?{machine_axes:measurements(snapshot.machine_axes)}:{}),...(snapshot.work_axes?{work_axes:measurements(snapshot.work_axes)}:{}),...(snapshot.homed?{homed:{...snapshot.homed}}:{}),...(snapshot.endstops?{endstops:{...snapshot.endstops}}:{}),outputs:measurements(snapshot.outputs),temperatures:measurements(snapshot.temperatures),job:{state:snapshot.job.state,...(snapshot.job.path?{path:snapshot.job.path}:{}),...(snapshot.job.progress?{progress:measurement(snapshot.job.progress)}:{})},alarms:snapshot.alarms.map(alarm=>({code:alarm.code,message:alarm.message}))};
+  const event:JsonValue={kind:'machine_snapshot',session_id:snapshot.session_id,connection_state:snapshot.connection_state,machine_state:snapshot.machine_state,timestamp:snapshot.timestamp,capabilities:{...snapshot.capabilities},axes:measurements(snapshot.axes),...(snapshot.machine_axes?{machine_axes:measurements(snapshot.machine_axes)}:{}),...(snapshot.work_axes?{work_axes:measurements(snapshot.work_axes)}:{}),...(snapshot.status_work_axes?{status_work_axes:measurements(snapshot.status_work_axes)}:{}),...(snapshot.status_machine_axes?{status_machine_axes:measurements(snapshot.status_machine_axes)}:{}),...(snapshot.homed?{homed:{...snapshot.homed}}:{}),...(snapshot.endstops?{endstops:{...snapshot.endstops}}:{}),outputs:measurements(snapshot.outputs),temperatures:measurements(snapshot.temperatures),job:{state:snapshot.job.state,...(snapshot.job.path?{path:snapshot.job.path}:{}),...(snapshot.job.progress?{progress:measurement(snapshot.job.progress)}:{})},alarms:snapshot.alarms.map(alarm=>({code:alarm.code,message:alarm.message}))};
   for(const [session_id,owner]of this.plugin_sessions){this.ports.plugin_capabilities(session_id,owner.permissions);if(!owner.permissions.includes('machine.observe'))continue;const key=this.ports.registry.allocate();if(!key.ok){this.ports.report('plugin','snapshot',key.error);return;}this.enqueue({service:'plugin',event:{kind:'request',key:key.value,request:{kind:'event',session_id,event},now_ms:this.now()}},replace_key+':plugin:'+session_id);}
  }
  /**
@@ -245,8 +267,16 @@ export class EffectRouter {
   }
   if(!paths.includes('package.yaml'))return failure('missing_manifest','Selected interface must include package.yaml at its root.',false);
   const package_bytes=await source.read('package.yaml',this.ports.config.limits.max_document_bytes,signal);if(!package_bytes.ok)return package_bytes;
-  const metadata=decode_package_metadata(package_bytes.value,this.ports.config.limits);if(!metadata.ok)return metadata;
+  const metadata=this.decode_manifest(package_bytes.value);if(!metadata.ok)return metadata;
   if(source.inventory==='complete'&&!paths.includes(metadata.value.entry_screen))return failure('missing_file',`Entry screen ${metadata.value.entry_screen} is not in the selected interface.`,false);
+  for(const path of metadata.value.required_content??[]){
+   if(source.inventory==='complete'){
+    if(!paths.includes(path))return failure('missing_file',`Required content ${path} is not in the selected interface.`,false);
+   }else{
+    const required=await source.read(path,limits.max_file_bytes,signal);
+    if(!required.ok)return required;
+   }
+  }
   const interface_id=requested_id??source.interface_id??browser_interface_id(metadata.value.package_id);
   if(!parse_interface_id(interface_id))return failure('invalid_interface_id',`Invalid interface id ${interface_id}.`,false);
   // Read every byte before the storage transaction: IndexedDB transactions close across unrelated awaits.
@@ -260,14 +290,39 @@ export class EffectRouter {
   }
   if(signal.aborted||this.closed)return failure('cancelled','Interface import retired.');
   const stored=await this.ports.config.content_files.replace_interface(interface_id,files);if(!stored.ok)return stored;
+  // A re-import from anywhere else detaches the previous card.
+  this.ports.config.content_files.attach_mirror(interface_id,source.card?this.card_mirror(interface_id,source.card):undefined);
   const keep_source=source.inventory!=='complete';
   if(keep_source){this.drop_remote();this.remote={interface_id,source,detach:this.ports.config.content_files.attach_remote(interface_id,(path,max,read_signal)=>source.read(path,max,read_signal))};}
   return success({interface_id,metadata:metadata.value,keep_source});
  }
+ /** Save each stored screen edit back to the SD folder the interface came from, one at a time. */
+ private card_mirror(interface_id:string,root:DirectoryHandle):ContentMirror{
+  let queue:Promise<void>=Promise.resolve();
+  return (path,bytes)=>{
+   queue=queue.then(async()=>{
+    const saved=await save_card_source({root,interface_id,path,bytes,preview_target:this.ports.preview_target()});
+    if(!saved.ok){this.ports.report('content','sd_save',saved.error);return;}
+    const first=saved.value.diagnostics[0];
+    if(first)this.ports.report('content','sd_compile',{code:first.code,message:`Saved ${path} to the SD folder, but it does not compile (${first.target}): ${first.path}:${first.line}:${first.column}: ${first.message}`,retryable:false});
+   });
+   return queue;
+  };
+ }
+ /** Keep parser diagnostics and identify the package file the user needs to inspect. */
+ private decode_manifest(bytes:Uint8Array):Result<PackageMetadata>{
+  const result=decode_package_metadata(bytes,this.ports.config.limits);
+  if(result.ok)return result;
+  return {ok:false,error:{...result.error,message:`Could not read package.yaml. ${result.error.message}`}};
+ }
  /** Reopen an interface already in content storage (restart recovery, explicit stored selection). */
  private async read_stored(interface_id:string,signal:AbortSignal):Promise<Result<AdmittedInterface>>{
   const bytes=await this.ports.config.content_files.read(interface_id,'package.yaml',this.ports.config.limits.max_document_bytes,signal);if(!bytes.ok)return bytes;
-  const metadata=decode_package_metadata(bytes.value,this.ports.config.limits);if(!metadata.ok)return metadata;
+  const metadata=this.decode_manifest(bytes.value);if(!metadata.ok)return metadata;
+  for(const path of metadata.value.required_content??[]){
+   const required=await this.ports.config.content_files.read(interface_id,path,this.ports.config.package_limits.max_file_bytes,signal);
+   if(!required.ok)return required;
+  }
   return success({interface_id,metadata:metadata.value,keep_source:false});
  }
  /** Start the runtime on the interface and wait for its home screen; restart the previous interface on failure. */

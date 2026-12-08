@@ -20,6 +20,36 @@ export function screen(id:string,children:readonly NodeDefinition[]=[],extra:Par
 export function frame(effects:readonly CoreEffect[]):RenderFrame {
  const render=effects.find(effect=>effect.kind==="render");if(!render||render.kind!=="render")throw new Error("Expected a rendered frame");return render.frame;
 }
+/** Read a checked-out screen using the same family and shared roots as the staged card. */
+export function authored_screen_bytes(request:Extract<CoreEffect,{kind:"read_content"}>):Promise<Uint8Array> {
+ const relative=request.path.startsWith("shared/")
+  ? `shared-screens/${request.path.slice("shared/".length)}`
+  : `interface-sets/${request.interface_id}/${request.path}`;
+ return Bun.file(new URL(`../../../../examples/${relative}`,import.meta.url)).bytes();
+}
+/** Deliver one authored screen and its expected one-hop compatibility redirect. */
+export async function load_authored_screen(driver:Driver,request:Extract<CoreEffect,{kind:"read_content"}>,expected_redirect:string) {
+ const load=async (read:typeof request)=>driver.send({
+  kind:"content_loaded",key:read.key,path:read.path,bytes:await authored_screen_bytes(read),
+ });
+ const effects=await load(request);
+ const relocation=effects.find(effect=>effect.kind==="read_content");
+ if(!relocation)return effects;
+ if(relocation.path!==expected_redirect||relocation.interface_id!==request.interface_id)
+  throw new Error(`Unexpected redirect from ${request.interface_id}/${request.path} to ${relocation.interface_id}/${relocation.path}`);
+ return load(relocation);
+}
+/** Open an authored route through a controller-required package entry. */
+export async function load_controller_screen(driver:Driver,interface_id:string,path:string,expected_redirect:string) {
+ const entry=driver.send({kind:"start",interface_id,entry_screen:"entry.yaml"})
+  .find(effect=>effect.kind==="read_content");
+ if(!entry)throw new Error("Missing controller interface entry request");
+ const definition=screen("controller-entry",[],{extensions:{"smoothie:requires-controller":true}});
+ driver.send({kind:"content_loaded",key:entry.key,path:entry.path,bytes:encode(JSON.stringify(definition))});
+ const request=driver.send({kind:"navigate",target:path,mode:"push"}).find(effect=>effect.kind==="read_content");
+ if(!request)throw new Error("Missing authored controller screen request");
+ return load_authored_screen(driver,request,expected_redirect);
+}
 /** Drive only public events with an explicit monotonic fake clock. */
 export class Driver {
  readonly runtime:Runtime;now=0;

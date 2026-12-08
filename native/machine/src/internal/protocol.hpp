@@ -26,7 +26,7 @@ std::vector<OperationSpec> supported_operations();
 ProtocolProfile smoothieware_v1();
 ProtocolProfile smoothieware_v2();
 Result<ProtocolProfile> resolve_profile(const MachineProfile& profile);
-Result<std::vector<WireCommand>> serialize(const MachineConfig&,const MachineIntent&,const MachineSnapshot&);
+Result<std::vector<WireCommand>> serialize(const MachineConfig&,const MachineIntent&,const MachineSnapshot&,const std::optional<std::string>& reported_build=std::nullopt);
 
 class LineDecoder {
  std::vector<std::uint8_t> pending_;std::string line_;bool carriage_return_=false;std::size_t max_receive_,max_line_;bool file_transfer_=false;

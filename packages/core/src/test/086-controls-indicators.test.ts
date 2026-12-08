@@ -85,6 +85,22 @@ describe("control schemes and key hints (sections 2 and 4)", () => {
   expect(glyph("~hint.a").points[0]).toEqual({ x: 3.515625, y: 8 });
   expect(glyph("~hint.c").points[0]).toEqual({ x: 12.484375, y: 8 });
  });
+ it("should prefer a button in the same row over a closer diagonal action", () => {
+  const corner = (id: string): NodeDefinition => ({ id, kind: "button", layout: { basis: 0, grow: 1, height: 44 } });
+  const { driver, frame } = loaded([], { controls: "cross", viewport: { ...config().viewport, width: 460 } }, {
+   initial_focus: "rear-right",
+   root: {
+    id: "root", kind: "container", layout: { direction: "column", width: 460, gap: 6 },
+    children: [
+     { id: "rear-row", kind: "container", layout: { direction: "row", height: 44, gap: 6 },
+      children: [corner("rear-left"), corner("rear-right")] },
+     { id: "mesh", kind: "button", layout: { height: 44 } },
+    ],
+   },
+  });
+  expect(ids(decorations(frame, "~hint."))).toContain("~hint.rear-left");
+  expect(last_frame(press(driver, { kind: "focus_move", direction: "left", source: "button" })).focus_id).toBe("rear-left");
+ });
  it("should hint next as cw and previous as ccw for the encoder with a ring arc", () => {
   const { frame } = loaded(menu(), { controls: "encoder" });
   expect(ids(decorations(frame, "~hint."))).toEqual(["~hint.a", "~hint.c"]);
@@ -133,6 +149,18 @@ describe("control schemes and key hints (sections 2 and 4)", () => {
   expect(next.focus_id).toBe("c");
   expect(ids(decorations(next, "~hint."))).toEqual(["~hint.b"]);
  });
+ it("should keep passive canvases reachable without painting a hint over their artwork", () => {
+  const { driver, frame } = loaded([
+   { id: "b", kind: "button", text: "First", layout: { height: 30 } },
+   { id: "illustration", kind: "canvas", layout: { height: 50 } },
+   { id: "surface", kind: "canvas", layout: { height: 50 }, events: { press: [{ kind: "back" }] } },
+  ], { controls: "two_button" });
+  expect(ids(decorations(frame, "~hint."))).toEqual([]);
+  const illustration = last_frame(press(driver, { kind: "focus_next" }));
+  expect(illustration.focus_id).toBe("illustration");
+  expect(ids(decorations(illustration, "~hint."))).toEqual(["~hint.surface"]);
+  expect(last_frame(press(driver, { kind: "focus_next" })).focus_id).toBe("surface");
+ });
 });
 
 describe("focus_move routing (section 2)", () => {
@@ -163,6 +191,24 @@ describe("scroll-more indicators (section 5)", () => {
   expect(more(scrolled(driver, 1 / 64))).toEqual(["~more.sc.bottom"]);
   expect(more(scrolled(driver, 1 / 64))).toEqual(["~more.sc.top", "~more.sc.bottom"]);
  });
+ it("should keep scroll indicators clear of visible rows throughout scroll travel", () => {
+  const { driver, frame } = loaded(scroller(), {}, { initial_focus: undefined });
+  const frames = [frame, scrolled(driver, 40), scrolled(driver, 1000)];
+  for (const current of frames) {
+   const rows = current.nodes.filter(node => node.kind === "button" && node.clip.width > 0 && node.clip.height > 0);
+   const indicators = decorations(current, "~more.sc.");
+   expect(rows.length).toBeGreaterThan(0);
+   expect(indicators.length).toBeGreaterThan(0);
+   for (const marker of indicators) {
+    for (const row of rows) {
+     const overlapWidth = Math.min(row.clip.x + row.clip.width, marker.clip.x + marker.clip.width) - Math.max(row.clip.x, marker.clip.x);
+     const overlapHeight = Math.min(row.clip.y + row.clip.height, marker.clip.y + marker.clip.height) - Math.max(row.clip.y, marker.clip.y);
+     expect({ row: row.id, marker: marker.id, overlaps: overlapWidth > 0 && overlapHeight > 0 })
+      .toEqual({ row: row.id, marker: marker.id, overlaps: false });
+    }
+   }
+  }
+ });
  it("should show the right indicator for a horizontal overflow", () => {
   const row = [{ id: "sc", kind: "container", style: lit(), layout: { overflow: "scroll", direction: "row", width: 100, height: 40 }, children: ["x", "y", "z"].map(id => ({ id, kind: "button", layout: { width: 60, height: 40 } })) } as unknown as NodeDefinition];
   const { driver, frame } = loaded(row, {}, { initial_focus: undefined });
@@ -176,7 +222,14 @@ describe("scroll-more indicators (section 5)", () => {
  it("should mark hidden items of a windowed list", () => {
   const list = (window_start: number, selected_key?: string) => [{ id: "list", kind: "list", style: lit(), items: items(10), window_size: 4, window_start, ...(selected_key ? { selected_key } : {}), layout: { height: 80 } } as unknown as NodeDefinition];
   expect(more(loaded(list(0, "k0"), {}, { initial_focus: undefined }).frame)).toEqual(["~more.list.bottom"]);
-  expect(more(loaded(list(3, "k4"), {}, { initial_focus: undefined }).frame)).toEqual(["~more.list.top", "~more.list.bottom"]);
+  const { frame } = loaded(list(3, "k4"), {}, { initial_focus: undefined });
+  expect(more(frame)).toEqual(["~more.list.top", "~more.list.bottom"]);
+  const visible = frame.nodes.find(node => node.id === "list") as RenderNode;
+  expect(visible.list_keys).toEqual(["k3", "k4", "k5", "k6"]);
+  expect(visible.selected_key).toBe("k4");
+  const [top, bottom] = decorations(frame, "~more.list.") as [RenderNode, RenderNode];
+  expect(top.clip.y + top.clip.height).toBeLessThanOrEqual(visible.clip.y);
+  expect(bottom.clip.y).toBeGreaterThanOrEqual(visible.clip.y + visible.clip.height);
   expect(more(loaded(list(6, "k9"), {}, { initial_focus: undefined }).frame)).toEqual(["~more.list.top"]);
   const all = [{ id: "list", kind: "list", style: lit(), items: items(3), window_size: 4, layout: { height: 80 } } as unknown as NodeDefinition];
   expect(more(loaded(all, {}, { initial_focus: undefined }).frame)).toEqual([]);
@@ -188,15 +241,15 @@ describe("scroll-more indicators (section 5)", () => {
   // now_ms = 1000: phase 0, offset 0. The container is 320 x 60 at the origin.
   const top = frame.nodes.find(node => node.id === "~more.sc.top") as RenderNode;
   const bottom = frame.nodes.find(node => node.id === "~more.sc.bottom") as RenderNode;
-  expect(top.bounds).toEqual(box(146, 0, 28, 14));
-  expect(bottom.bounds).toEqual(box(146, 46, 28, 14));
+  expect(top.bounds).toEqual(box(146, 0, 28, 6));
+  expect(bottom.bounds).toEqual(box(146, 54, 28, 6));
   expect(top.draw).toEqual([
-   { kind: "rounded_rect", x: 0, y: 4, width: 28, height: 10, radius: 5, color: "#11223359" },
-   { kind: "polyline", points: [{ x: 10, y: 11 }, { x: 14, y: 7 }, { x: 18, y: 11 }], color: "#112233b3", width: 2 },
+   { kind: "rounded_rect", x: 0, y: 1, width: 28, height: 5, radius: 2.5, color: "#11223359" },
+   { kind: "polyline", points: [{ x: 10, y: 4.5 }, { x: 14, y: 2.5 }, { x: 18, y: 4.5 }], color: "#112233b3", width: 1 },
   ]);
   expect(bottom.draw).toEqual([
-   { kind: "rounded_rect", x: 0, y: 0, width: 28, height: 10, radius: 5, color: "#11223359" },
-   { kind: "polyline", points: [{ x: 10, y: 3 }, { x: 14, y: 7 }, { x: 18, y: 3 }], color: "#112233b3", width: 2 },
+   { kind: "rounded_rect", x: 0, y: 0, width: 28, height: 5, radius: 2.5, color: "#11223359" },
+   { kind: "polyline", points: [{ x: 10, y: 1.5 }, { x: 14, y: 3.5 }, { x: 18, y: 1.5 }], color: "#112233b3", width: 1 },
   ]);
  });
  it("should orient side indicators vertically with the chevron pointing outward", () => {
@@ -206,12 +259,12 @@ describe("scroll-more indicators (section 5)", () => {
   const frame = last_frame(press(driver, { kind: "scroll", node_id: "sc", dx: 30, dy: 0 }, 1));
   const left = frame.nodes.find(node => node.id === "~more.sc.left") as RenderNode;
   const right = frame.nodes.find(node => node.id === "~more.sc.right") as RenderNode;
-  expect(left.bounds).toEqual(box(0, 6, 14, 28));
-  expect(right.bounds).toEqual(box(86, 6, 14, 28));
-  expect(left.draw?.[0]).toEqual({ kind: "rounded_rect", x: 4, y: 0, width: 10, height: 28, radius: 5, color: "#11223359" });
-  expect(left.draw?.[1]).toMatchObject({ points: [{ x: 11, y: 10 }, { x: 7, y: 14 }, { x: 11, y: 18 }] });
-  expect(right.draw?.[0]).toMatchObject({ x: 0, y: 0, width: 10, height: 28 });
-  expect(right.draw?.[1]).toMatchObject({ points: [{ x: 3, y: 10 }, { x: 7, y: 14 }, { x: 3, y: 18 }] });
+  expect(left.bounds).toEqual(box(0, 6, 6, 28));
+  expect(right.bounds).toEqual(box(94, 6, 6, 28));
+  expect(left.draw?.[0]).toEqual({ kind: "rounded_rect", x: 1, y: 0, width: 5, height: 28, radius: 2.5, color: "#11223359" });
+  expect(left.draw?.[1]).toMatchObject({ points: [{ x: 4.5, y: 10 }, { x: 2.5, y: 14 }, { x: 4.5, y: 18 }] });
+  expect(right.draw?.[0]).toMatchObject({ x: 0, y: 0, width: 5, height: 28 });
+  expect(right.draw?.[1]).toMatchObject({ points: [{ x: 1.5, y: 10 }, { x: 3.5, y: 14 }, { x: 1.5, y: 18 }] });
  });
  it("should append hints before indicators in owner order", () => {
   const children = [...scroller(), { id: "tail", kind: "button", style: lit(), layout: { height: 20 } } as NodeDefinition];
@@ -221,8 +274,8 @@ describe("scroll-more indicators (section 5)", () => {
 });
 
 describe("blip animation (section 5)", () => {
- it("should move the pill by 4 * e pixels toward the hidden edge at phases 0, 0.25, 0.5 and 0.75", () => {
-  const rows = [["0", 1000, 4, 28], ["0.25", 1125, 2, 28], ["0.5", 1250, 0, 28], ["0.75", 1375, 2, 28]] as const;
+ it("should move the pill by e pixels toward the hidden edge at phases 0, 0.25, 0.5 and 0.75", () => {
+  const rows = [["0", 1000, 1], ["0.25", 1125, 0.5], ["0.5", 1250, 0], ["0.75", 1375, 0.5]] as const;
   const { driver } = loaded([{ id: "sc", kind: "container", style: lit(), layout: { overflow: "scroll", height: 60, direction: "column" }, children: ["x", "y", "z", "w", "v"].map(id => ({ id, kind: "button", layout: { height: 30 } })) } as unknown as NodeDefinition], {}, { initial_focus: undefined });
   press(driver, { kind: "scroll", node_id: "sc", dx: 0, dy: 40 });
   for (const [, at, top_y] of rows) {
@@ -230,7 +283,7 @@ describe("blip animation (section 5)", () => {
    const top = frame.nodes.find(node => node.id === "~more.sc.top") as RenderNode;
    const bottom = frame.nodes.find(node => node.id === "~more.sc.bottom") as RenderNode;
    expect((top.draw?.[0] as { y: number }).y).toBe(top_y);
-   expect((bottom.draw?.[0] as { y: number }).y).toBe(4 - top_y);
+   expect((bottom.draw?.[0] as { y: number }).y).toBe(1 - top_y);
   }
  });
  it("should produce a new frame on ticks at most once per 50 ms while an indicator is visible", () => {
@@ -271,9 +324,61 @@ describe("reserved hint gutter (section 2.1)", () => {
   expect(["a", "b", "c"].map(id => inset(after, id))).toEqual(before);
   expect(before).toEqual([24, 24, 24]);
  });
- it("should skip nodes narrower than three gutters", () => {
-  const narrow = ["a", "b"].map(id => ({ id, kind: "button", text: id, style: lit(), layout: { height: 30, width: 60 } }) as NodeDefinition);
-  const { frame } = loaded(narrow, { controls: "cross" });
-  expect([inset(frame, "a"), inset(frame, "b")]).toEqual([undefined, undefined]);
+ it("should reserve the hint gutter on editable values even before they receive a hint", () => {
+  const editable = [
+   { id: "a", kind: "text_input", value: "Synthetic long field value", layout: { height: 36, width: 144 } },
+   { id: "b", kind: "button", text: "Review", layout: { height: 30, width: 90 } },
+   { id: "c", kind: "number_input", value: 123456789.1, layout: { height: 32, width: 108 } },
+  ] satisfies NodeDefinition[];
+  const { driver, frame } = loaded(editable, { controls: "cross" });
+  expect([inset(frame, "a"), inset(frame, "c")]).toEqual([24, 24]);
+  expect(ids(decorations(frame, "~hint."))).toEqual(["~hint.a", "~hint.c"]);
+  const moved = last_frame(press(driver, { kind: "focus_move", direction: "down" }));
+  expect([inset(moved, "a"), inset(moved, "c")]).toEqual([24, 24]);
+  expect(ids(decorations(moved, "~hint."))).not.toContain("~hint.c");
  });
+ it("should keep medium captions readable while directional hints are enabled", () => {
+  const caption = [
+   { id: "a", kind: "button", text: "Job details", layout: { height: 40, width: 110 } },
+   { id: "b", kind: "button", text: "Tool options", layout: { height: 40, width: 120 } },
+   { id: "c", kind: "button", text: "Tool options", layout: { height: 40, width: 160 } },
+  ] satisfies NodeDefinition[];
+  const { driver, frame } = loaded(caption, { controls: "cross" });
+  try {
+   expect([inset(frame, "a"), inset(frame, "b"), inset(frame, "c")])
+    .toEqual([undefined, undefined, 24]);
+   const moved = last_frame(press(driver, { kind: "focus_move", direction: "up" }));
+   expect(moved.focus_id).toBe("a");
+   expect([inset(moved, "a"), inset(moved, "b"), inset(moved, "c")])
+    .toEqual([undefined, undefined, 24]);
+  } finally { driver.runtime.dispose(); }
+ });
+ it("should fade a key hint that shares an unreserved caption area", () => {
+  const narrow: NodeDefinition[] = [
+   { id: "a", kind: "button", text: "Refresh", style: lit(), layout: { height: 30, width: 65 } },
+   { id: "b", kind: "button", text: "Review", style: lit(), layout: { height: 30, width: 60 } },
+   { id: "c", kind: "button", text: "Continue", style: lit(), layout: { height: 30, width: 90 } },
+  ];
+  const { driver, frame } = loaded(narrow, { controls: "cross" });
+  expect([inset(frame, "a"), inset(frame, "b")]).toEqual([undefined, undefined]);
+  const hints = decorations(frame, "~hint.");
+  expect(ids(hints)).toEqual(["~hint.a", "~hint.c"]);
+  expect(hints[0]?.draw?.[0]).toMatchObject({ kind: "rounded_rect", color: "#11223312" });
+  expect(hints[0]?.draw?.[1]).toMatchObject({ kind: "triangle", color: "#1122333b" });
+  const moved = last_frame(press(driver, { kind: "focus_move", direction: "up" }));
+  expect(moved.focus_id).toBe("a");
+ });
+});
+
+it("keeps a navigation hint out of a canvas's central movement region when the canvas reserves a corner", () => {
+ const { frame } = loaded([
+  { id: "b", kind: "button", text: "First", layout: { height: 30 } },
+  { id: "surface", kind: "canvas", layout: { height: 260, width: 260 },
+   extensions: { "smoothie-control:hint-placement": "bottom-right" }, events: { press: [{ kind: "back" }] } },
+ ], { controls: "two_button" });
+ const surface = frame.nodes.find(node => node.id === "surface");
+ const hint = frame.nodes.find(node => node.id === "~hint.surface");
+ if (!surface || !hint) throw new Error("Missing interactive canvas or navigation hint");
+ expect(hint.bounds.y).toBeGreaterThanOrEqual(surface.bounds.y + surface.bounds.height - 24);
+ expect(hint.clip).toEqual(hint.bounds);
 });

@@ -51,5 +51,54 @@ int run_adaptive_variant_cases(const std::string& root){
   RuntimeConfig fixed=config;fixed.prune_unreachable_variants=true;auto pinned=required(create_runtime(fixed));
   Viewport same=fixed.viewport;check(pinned->dispatch(CoreEvent{++now,ViewportChanged{same}}).ok,"unchanged viewport accepted while pruning");
   Viewport wider=fixed.viewport;wider.width+=10;auto refused=pinned->dispatch(CoreEvent{++now,ViewportChanged{wider}});check(!refused.ok&&refused.error.code=="invalid_config","resized viewport refused while pruning");}
+ {
+  const std::string source=R"YAML(schema_version: "0.1"
+id: short-rail-test
+initial_focus: stop
+extensions:
+  smoothie-control:short-display-rail: {home: home.yaml, icons: icons/, machine_status: true}
+root:
+  id: root
+  kind: container
+  children:
+    - {id: title, kind: text, text: Observations}
+    - {id: warning, kind: text, text: "Position data is stale", visible_when: screen.stale}
+    - id: footer
+      kind: container
+      children:
+        - id: back
+          kind: button
+          text: Back
+          events: {activate: [{kind: back}]}
+        - {id: apply, kind: button, text: Apply}
+        - id: stop
+          kind: button
+          text: Stop
+          enabled_when: screen.authorized
+          events: {activate: [{kind: navigate, target: stop.yaml}]}
+)YAML";
+  const Bytes bytes(source.begin(),source.end());
+  const auto screen=required(decode_screen_bytes(bytes,Limits{},"rail.yaml",nullptr));
+  Viewport short_panel;short_panel.width=480;short_panel.height=220;short_panel.shape=Viewport::Shape::rect;
+  const auto short_index=select_screen_variant(screen,short_panel,BindingSnapshot{},Limits{});
+  check(short_index>0,"short rail selected at 480 x 220");
+  if(short_index){
+   const auto& rail=screen.variants[short_index-1].root.children.back();
+   const auto& control=rail.children.back();
+   check(rail.children.size()==3&&control.id=="stop"&&control.text_rotation==-90&&
+         control.events.at("activate").front().target=="stop.yaml"&&control.enabled_when=="screen.authorized",
+         "rail keeps original Stop identity, action and guard");
+   check(rail.children[1].events.at("activate").front().target=="home.yaml",
+         "rail Home targets interface home");
+   check(screen.variants[short_index-1].root.children[0].children[1].children.back().children[0].id=="apply",
+         "task action remains in content");
+  }
+  short_panel.height=221;
+  check(!select_screen_variant(screen,short_panel,BindingSnapshot{},Limits{}),"rail limited to exact viewport");
+  const auto fixed=required(decode_screen_bytes(bytes,Limits{},"rail.yaml",nullptr,&short_panel));
+  check(fixed.variants.empty(),"other fixed viewport does not materialize rail");
+  check(decode(R"JSON({"schema_version":"0.1","id":"rotation","root":{"id":"button","kind":"button","text":"Home","text_rotation":-90}})JSON").ok,
+        "authored button supports rotation");
+ }
  std::cout<<"Native adaptive variants: "<<(checks-failures)<<" passed, "<<failures<<" failed\n";return failures;
 }

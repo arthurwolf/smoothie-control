@@ -15,10 +15,15 @@ operation = parser.add_mutually_exclusive_group()
 operation.add_argument("--check-types", action="store_true")
 operation.add_argument("--check-native", action="store_true")
 operation.add_argument("--build-wasm", action="store_true")
-parser.add_argument("--emsdk-root", help="Remote Emscripten installation for --build-wasm")
+sdk = parser.add_mutually_exclusive_group()
+sdk.add_argument("--emsdk-root", help="Remote Emscripten installation for --build-wasm")
+sdk.add_argument("--bootstrap-emsdk", help="Fresh remote scratch directory for the pinned SDK and both Wasm builds")
+parser.add_argument("--with-screen-compiler", action="store_true", help="Also build the browser screen compiler")
 args = parser.parse_args()
-if args.emsdk_root and not args.build_wasm:
-    parser.error("--emsdk-root requires --build-wasm")
+if (args.emsdk_root or args.bootstrap_emsdk) and not args.build_wasm:
+    parser.error("SDK options require --build-wasm")
+if args.with_screen_compiler and not args.build_wasm:
+    parser.error("--with-screen-compiler requires --build-wasm")
 root = Path(__file__).resolve().parents[3]
 out = Path(args.out).resolve()
 if out.parent != Path("/media/arthur/build") or not out.name.startswith("smoothie-control-qualification-"):
@@ -42,6 +47,8 @@ trees = ["contracts", "packages/contracts", "packages/core", "native/core", "the
 if args.build_wasm:
     trees = ["contracts/native/include", "native/core", "native/wasm"]
 files = [] if args.build_wasm else ["package.json", "tsconfig.json", "tools/screen-compiler/targets.txt", "packages/plugins/src/abi/abi.ts"]
+if args.bootstrap_emsdk or args.with_screen_compiler:
+    files = ["tools/screen-compiler/cli_support.hpp", "tools/screen-compiler/targets.txt"]
 for relative in trees:
     destination = snapshot / relative
     destination.parent.mkdir(parents=True,exist_ok=True)
@@ -55,9 +62,18 @@ command = ["ni-build","arm","--root",str(snapshot),"--out",str(artifacts)]
 for relative in trees + files:
     command += ["--include",relative]
 if args.build_wasm:
-    command += ["--","bash","native/wasm/build.sh"]
-    if args.emsdk_root:
-        command.append(args.emsdk_root)
+    if args.bootstrap_emsdk:
+        command += ["--", "bash", "native/wasm/build_with_isolated_sdk.sh", args.bootstrap_emsdk]
+    elif args.with_screen_compiler:
+        command += ["--", "bash", "-c",
+                    'bash native/wasm/build.sh "$@" && bash native/wasm/build_screen_compiler.sh "$@"',
+                    "build-wasm"]
+        if args.emsdk_root:
+            command.append(args.emsdk_root)
+    else:
+        command += ["--", "bash", "native/wasm/build.sh"]
+        if args.emsdk_root:
+            command.append(args.emsdk_root)
     report("running",35,"Building the browser screen engine remotely - step 2 of 3")
 else:
     script = "check_types.sh" if args.check_types else "check_native.sh" if args.check_native else "run.sh"

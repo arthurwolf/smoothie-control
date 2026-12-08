@@ -34,6 +34,39 @@ describe("set_setting action and host-owned roots", () => {
     expect(text_of(effects, "shown")).toBe("10");
     expect(effects.find(effect => effect.kind === "diagnostic")).toEqual({kind:"diagnostic",error:{code:"setting_rejected",message:"x: out of range",retryable:false}});
   });
+  it("should restore the saved numeric value after refusing a submitted edit", () => {
+    const driver = new Driver();
+    driver.load(screen("settings", [{
+      id:"brightness",kind:"number_input",min:5,max:100,step:5,
+      bindings:{value:"settings.display.brightness ?? 80"},
+      events:{change:[{kind:"set_setting",key:"display.brightness",value_expr:"screen.draft_brightness"}]},
+    }], {initial_focus:"brightness"}));
+    const host_value = (brightness:number) => ({display:{brightness}});
+    const edit = (text:string) => driver.send({kind:"input",event:{
+      kind:"text",source:"keyboard",text,edit_mode:"replace",timestamp:driver.now+1,repeat:false,
+    }});
+    const value = (effects:ReturnType<Driver["send"]>) =>
+      frame(effects).nodes.find(node=>node.id==="brightness")?.value;
+
+    driver.send({kind:"host_root_changed",root:"settings",value:host_value(80)});
+    edit("75");
+    const written=activate(driver);
+    if (!written.ok) throw new Error(written.error.message);
+    expect(written.value).toContainEqual({kind:"setting_write",key:"display.brightness",value:75});
+    expect(value(written.value)).toBe(75);
+    const denied=driver.send({kind:"host_root_changed",root:"settings",value:host_value(80),
+      rejected:[{key:"display.brightness",message:"Fixture denied write"}]});
+    expect(value(denied)).toBe(80);
+
+    edit("70");
+    const refresh=driver.send({kind:"host_root_changed",root:"settings",value:host_value(85)});
+    expect(refresh.some(effect=>effect.kind==="setting_write")).toBe(false);
+    const next=activate(driver);
+    if (!next.ok) throw new Error(next.error.message);
+    expect(next.value).toContainEqual({kind:"setting_write",key:"display.brightness",value:70});
+    expect(value(driver.send({kind:"host_root_changed",root:"settings",value:host_value(70)}))).toBe(70);
+    driver.runtime.dispose();
+  });
   it("should flip a settings-bound toggle on every activation, not only the first", () => {
     const driver = new Driver();
     driver.load(screen("s", [{id:"t",kind:"toggle",text:"Wi-Fi",bindings:{value:"settings.wifi.enabled"},events:{change:[{kind:"set_setting",key:"wifi.enabled",value_expr:"screen.draft_t"}]}} as never], {initial_focus:"t"}));

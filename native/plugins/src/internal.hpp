@@ -30,7 +30,9 @@ bool valid_capabilities(const std::vector<std::string>&);
 Result<GuestRequest> decode_request(const Bytes&,const Budgets&);
 Result<JsonValue> asset_result(const Bytes&,double offset,bool text);
 std::string delivery_name(DeliveryState);
-Result<void> inspect_module(const Bytes&,const Budgets&);
+/** plugin: the plugin ABI rules. system_tool: the audited screen compiler imports and exports (Task 6.2). */
+enum class ModuleProfile{plugin,system_tool};
+Result<void> inspect_module(const Bytes&,const Budgets&,ModuleProfile profile=ModuleProfile::plugin);
 I32 abi_status(const ScError&);
 bool utf8(const std::string&);
 const JsonValue* field(const JsonValue&,const std::string&);

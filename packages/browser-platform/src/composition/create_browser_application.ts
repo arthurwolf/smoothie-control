@@ -71,7 +71,9 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
   let measurement_generation=0;
   const measurement=new TextMeasurement(config.document,current_theme,reference=>assets.metrics_for(reference),generation=>{const result=enqueue({service:'core',event:{kind:'measurements_changed',generation:++measurement_generation,now_ms:config.now_ms()}},'measurements');if(!result.ok)report('renderer','font_metrics',result.error);},1024,error=>report('renderer','measurement',error));construction_cleanup.push(()=>measurement.dispose());
   const component_registry=config.registry??COMPONENT_REGISTRY;
-  const created=create_runtime({registry:component_registry,limits:config.limits,viewport:config.viewport,theme:current_theme,measurement_port:measurement,capabilities:{serial:config.capabilities.serial,worker:config.capabilities.worker,wasm:config.capabilities.wasm,audio:config.capabilities.audio,indexed_db:config.capabilities.indexed_db,motion:config.capabilities.motion??true,screen_ai_edit:config.content_files.storage_mode==='persistent'&&config.screen_ai_editor!==undefined}});
+  const created=create_runtime({registry:component_registry,limits:config.limits,viewport:config.viewport,theme:current_theme,measurement_port:measurement,capabilities:{serial:config.capabilities.serial,worker:config.capabilities.worker,wasm:config.capabilities.wasm,audio:config.capabilities.audio,indexed_db:config.capabilities.indexed_db,motion:config.capabilities.motion??true,controller_recovery_host_setup:true,screen_ai_edit:config.content_files.storage_mode==='persistent'&&config.screen_ai_editor!==undefined,
+   input_touch:config.window.navigator.maxTouchPoints>0,
+   input_pointer:config.window.matchMedia?.('(any-pointer: fine)').matches===true}});
   if(!created.ok){for(const cleanup of construction_cleanup.reverse())cleanup();return created;}const runtime=created.value;construction_cleanup.push(()=>runtime.dispose());
   const plugins_created=create_plugin_service({registry:component_registry,...config.plugin_config});if(!plugins_created.ok){for(const cleanup of construction_cleanup.reverse())cleanup();return plugins_created;}const plugins=plugins_created.value;construction_cleanup.push(()=>plugins.dispose());
   const bound=bind_browser_engine(plugins,{worker_url:config.plugin_worker_url,now_ms:config.now_ms,enqueue:event=>{const accepted=enqueue({service:'plugin',event});if(!accepted.ok){report('plugin','worker_queue',accepted.error);if('session_id'in event)bound.ok&&bound.value.terminate(event.session_id);}},...(config.worker_factory?{worker_factory:config.worker_factory}:{})});
@@ -168,15 +170,17 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
   host_preview=new HostPreview({now_ms:config.now_ms,set_timeout:(callback,delay)=>config.window.setTimeout(callback,delay),clear_timeout:handle=>{if(handle!==undefined)config.window.clearTimeout(handle as number);},
    select_interface:request_interface_selection,
    interface_catalogue:config.interface_catalogue,
+   active_interface:()=>selected_interface_id?.replace(/^builtin:/,''),
    storage:(()=>{try{return config.window.localStorage;}catch{return undefined;}})(),
    ...(typeof config.window.fetch==='function'?{fetch:(url:string,init:{signal:AbortSignal})=>config.window.fetch(url,{signal:init.signal,cache:'no-store'})}:{}),
    emit:(root,value,rejected)=>{const result=enqueue({service:'core',event:{kind:'host_root_changed',root,value,...(rejected&&rejected.length?{rejected:[...rejected]}:{}),now_ms:config.now_ms()}},root==='settings'?undefined:'host-root:'+root);if(!result.ok)report('platform','host_root',result.error);},changed:()=>notify()});
   router=new EffectRouter({config,registry,authorization,transport,audio,dialogs,screen_edits,enqueue,snapshot:()=>runtime.get_snapshot(),report,
+   preview_target:()=>{const {shape,width,height}=last_frame?.viewport??config.viewport;return shape==='round'?`round-${Math.round(width)}`:`rect-${Math.round(width)}x${Math.round(height)}`;},
    render:effect=>{const revision=runtime.get_snapshot().interface_id;if(revision&&revision!==visible_revision){visible_revision=revision;renderer?.set_interface_id(revision);}if(effect.frame.theme_tokens&&effect.frame.theme_tokens!==current_theme){current_theme=effect.frame.theme_tokens;measurement.set_theme(current_theme);}last_frame=effect.frame;const result=renderer?.render(effect.frame);if(result&&!result.ok){report('renderer','render',result.error);throw new Error(result.error.message);}},
    machine_changed:effect=>{machine_snapshot=effect.snapshot;notify();},
    activated:async(interface_id,metadata,signal)=>{package_theme=await load_package_theme({content_files:config.content_files,interface_id,metadata,base:config.initial_theme,user_override:config.themes?.[settings.theme]??config.initial_theme,limits:config.limits,signal,report:error=>report('theme','package',error)});if(signal.aborted)return;current_theme=package_theme;measurement.set_theme(current_theme);renderer?.set_theme(current_theme);const themed=enqueue({service:'core',event:{kind:'theme_changed',tokens:current_theme,now_ms:config.now_ms()}});if(!themed.ok)throw new Error('Theme delivery failed');if(controls!=='none')send_controls();},
    prepare_assets:async(interface_id)=>{const listed=await config.content_files.paths(interface_id);if(!listed.ok)return listed;for(const path of listed.value){if(!media_type_for(path).startsWith('image/'))continue;const decoded=await assets.acquire({interface_id,path});if(!decoded.ok)return decoded;decoded.value.release();}return success(undefined);},
-   committed:(interface_id,metadata)=>{selected_metadata=metadata;selected_interface_id=interface_id;stored_interface_id=undefined;interface_graph=undefined;phase='ready';authorization.revoke_all();settings={...settings,selected_interface_id:interface_id};void save_settings(settings).catch(error=>report('settings','selection',boundary_error(error,'Save selected interface')));notify();},
+   committed:(interface_id,metadata)=>{selected_metadata=metadata;selected_interface_id=interface_id;stored_interface_id=undefined;interface_graph=undefined;phase='ready';authorization.revoke_all();settings={...settings,selected_interface_id:interface_id};void save_settings(settings).catch(error=>report('settings','selection',boundary_error(error,'Save selected interface')));host_preview?.publish_interface_result();notify();},
    open_screen_ai_editor:target=>{void open_ai_editor(target).catch(error=>report('platform','screen_ai_edit',boundary_error(error,'Open screen editor')));},
    content_changed:()=>{interface_graph=undefined;notify();},
    setting_write:(key,value)=>host_preview?.write_setting(key,value),host_completed:complete_host,allowed_intents:()=>machine_preview_flags?[]:allowed_intents,
@@ -203,7 +207,7 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
   pump=new EventPump(callback=>{const timer=config.window.setTimeout(callback,0);return ()=>config.window.clearTimeout(timer);},consume,error=>report('pump','dispatch',error),config.limits.max_pending_effects,32);
   host_preview.start();
   const tick=():void=>{const now_ms=config.now_ms();router?.tick(now_ms);for(const service of ['core','machine','plugin'] as const){const result=enqueue({service,event:{kind:'tick',now_ms}},'tick:'+service);if(!result.ok)report(service,'tick',result.error);}};
-  lifecycle_cleanup=bind_visibility({document:config.document,window:config.window,tick_ms:250,tick,changed:visible=>{deadlines.refresh();renderer?.set_visible(visible);gamepad?.set_active(visible);if(visible)notify();},unloading:()=>{prior_outcome_unknown=machine_snapshot?.connection_state==='connected'||machine_snapshot?.connection_state==='connecting';if(prior_outcome_unknown)void config.database.settings.put({key:'prior-session.v1',version:1,value:'outcome_unknown'}).catch(()=>undefined);void dispose().catch(()=>undefined);}});
+  lifecycle_cleanup=bind_visibility({document:config.document,window:config.window,tick_ms:250,tick,changed:visible=>{deadlines.refresh();renderer?.set_visible(visible);gamepad?.set_active(visible);if(visible)notify();},unloading:()=>{if(machine_snapshot?.connection_state==='connected')void config.database.settings.put({key:'prior-session.v1',version:1,value:'outcome_unknown'}).catch(()=>undefined);void dispose().catch(()=>undefined);}});
   async function save_settings(value:BrowserSettings):Promise<Result<void>>{
    if(pending_settings_writes>=32){const result=failure('settings_busy','Preference save queue is full. Retry the latest preference after storage becomes available.');if(!result.ok)report('settings','save',result.error);return result;}
    pending_settings_writes++;saving=true;notify();const serialized={theme:value.theme,density:value.density,sound:value.sound,volume:value.volume,...(value.selected_interface_id?{selected_interface_id:value.selected_interface_id}:{})};
@@ -317,13 +321,15 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
    if(is_closed()||selecting||selected_interface_id!==expected_interface_id||runtime.get_snapshot().interface_id!==expected_interface_id)return failure('stale_graph','The interface changed while its screen YAML was being read.');
    return result;
   }
-  function navigate_interface_screen(path:string,expected_interface_id:string):Result<void>{
+  function navigate_interface_screen(path:string,expected_interface_id:string,mode:"push"|"replace"="replace"):Result<void>{
    if(is_closed())return failure('disposed','Browser application is closed.',false);
    if(selecting||selected_interface_id!==expected_interface_id||runtime.get_snapshot().interface_id!==expected_interface_id)return failure('stale_graph','The interface changed. Reopen its graph before navigating.');
    if(graph_navigation)return failure('navigation_busy','A graph navigation request is already queued.');
    if(interface_graph?.interface_id!==expected_interface_id||!interface_graph.nodes.some(node=>node.path===path))return failure('unknown_screen','Choose a decoded screen from the current interface graph.',false);
-   if(runtime.get_snapshot().screen_path===path)return success(undefined);
-   const event:Extract<import('@smoothie-control/contracts').CoreEvent,{kind:'navigate'}>={kind:'navigate',target:path,mode:'replace',now_ms:config.now_ms()};
+   const current=runtime.get_snapshot();
+   if(current.screen_path===path)return success(undefined);
+   if(mode==='push'&&current.stack_depth>=config.limits.max_navigation_depth)return failure('limit_exceeded','Use Back in the preview before opening another screen.');
+   const event:Extract<import('@smoothie-control/contracts').CoreEvent,{kind:'navigate'}>={kind:'navigate',target:path,mode,now_ms:config.now_ms()};
    const result=enqueue({service:'core',event});
    if(result.ok)graph_navigation={event,interface_id:expected_interface_id};return result;
   }
@@ -345,11 +351,16 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
     operation.lookup_timer=config.window.setTimeout(()=>{
      if(interface_selection!==operation||is_closed())return;
      retire_interface_lookup(operation);
-     report('package','interface_source',{code:'interface_source_timeout',message:'Interface source lookup timed out. The current interface is unchanged; retry explicitly.',retryable:true});
+     const message='Interface source lookup timed out. Try again.';
+     host_preview?.publish_interface_result(message);
+     report('package','interface_source',{code:'interface_source_timeout',message,retryable:true});
     },30000);
     void resolve_interface_selection(family,operation).catch(error=>{
      if(interface_selection!==operation||is_closed())return;
-     retire_interface_lookup(operation);report('package','interface_select',boundary_error(error,'Select interface'));
+     retire_interface_lookup(operation);
+     const failure=boundary_error(error,'Select interface');
+     host_preview?.publish_interface_result(failure.message);
+     report('package','interface_select',failure);
     });
    },0);
    return success(undefined);
@@ -360,8 +371,9 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
    const source=await interface_source!(family);
    if(is_closed()||interface_selection!==operation){if(source.ok)source.value.dispose();return;}
    retire_interface_lookup(operation);
-   if(!source.ok){report('package','interface_source',source.error);return;}
-   await select_package({kind:'source',source:source.value});
+   if(!source.ok){host_preview?.publish_interface_result(source.error.message);report('package','interface_source',source.error);return;}
+   const selected=await select_package({kind:'source',source:source.value});
+   if(!selected.ok)host_preview?.publish_interface_result(selected.error.message);
   }
   async function select_package(selection:PackageSelection):Promise<Result<void>>{
    if(selecting||interface_selection||is_closed()){if(selection.kind==='source')selection.source.dispose();return is_closed()?failure('disposed','Browser application is closed.',false):failure('package_busy','A package selection is already in progress.');}
@@ -377,8 +389,15 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
    if(is_closed())return failure('disposed','Browser application is closed.',false);
    if(connection_changing||machine_snapshot&& !['disconnected','error'].includes(machine_snapshot.connection_state))return failure('connection_busy','Disconnect the owned machine session before changing profiles.');
    connection_changing=true;
-   try{if(machine){enqueue({service:'machine',event:{kind:'shutdown',now_ms:config.now_ms()}});pump!.drain_shutdown();await transport.close_owned();if(is_closed())return failure('disposed','Connection change retired during cleanup.',false);machine.dispose();}machine=undefined;machine_snapshot=undefined;authorization.revoke_all();allowed_intents=selection.allowed_intents.filter(kind=>!['connect','disconnect'].includes(kind));
-    const created_machine=create_machine_service({profile:{...selection.profile,capabilities:{...selection.profile.capabilities,'query.machine_config':selection.profile.firmware_generation!=='unknown'}},limits:config.transport_limits,telemetry_policy:{stale_after_ms:5000,poll_interval_ms:1000},authorization_port:authorization});if(!created_machine.ok){report('machine','configuration',created_machine.error);return created_machine;}machine=created_machine.value;try{await config.database.settings.put({key:'prior-session.v1',version:1,value:'outcome_unknown'});}catch(error){report('storage','session_receipt',boundary_error(error,'Save prior-session uncertainty marker'));}if(is_closed())return failure('disposed','Connection change retired.',false);return await host_machine({kind:'connect'});
+   try{if(machine){enqueue({service:'machine',event:{kind:'shutdown',now_ms:config.now_ms()}});pump!.drain_shutdown();await transport.close_owned();if(is_closed())return failure('disposed','Connection change retired during cleanup.',false);machine.dispose();}machine=undefined;machine_snapshot=undefined;authorization.revoke_all();allowed_intents=[];
+    const created_machine=create_machine_service({profile:{...selection.profile,capabilities:{...selection.profile.capabilities,'query.machine_config':selection.profile.firmware_generation!=='unknown'}},limits:config.transport_limits,telemetry_policy:{stale_after_ms:5000,poll_interval_ms:1000},authorization_port:authorization});if(!created_machine.ok){report('machine','configuration',created_machine.error);return created_machine;}machine=created_machine.value;
+    const opened=await host_machine({kind:'connect'});
+    if(!opened.ok)return opened;
+    // Record a session that could carry commands before granting content or plugins command authority.
+    try{await config.database.settings.put({key:'prior-session.v1',version:1,value:'outcome_unknown'});}catch(error){report('storage','session_receipt',boundary_error(error,'Save prior-session uncertainty marker'));}
+    if(is_closed())return failure('disposed','Connection change retired.',false);
+    allowed_intents=selection.allowed_intents.filter(kind=>!['connect','disconnect'].includes(kind));
+    return opened;
    }catch(error){const result={ok:false as const,error:boundary_error(error,'Configure machine connection')};report('machine','connection',result.error);return result;}finally{connection_changing=false;notify();}
   }
   function recover_storage(options:RecoverStorageOptions={}):Promise<Result<void>>{

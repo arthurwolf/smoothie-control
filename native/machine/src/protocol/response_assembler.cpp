@@ -57,10 +57,12 @@ ReplyProgress ResponseAssembler::accept(const std::string& line,MachineProfile::
  if(generation==MachineProfile::Generation::v2&&(line=="error:Invalid statement"||starts(line,"error:Unsupported command - ")||line=="Entering Alarm/Halt state"))return {true,false,Result<JsonValue>::failure(error("command_rejected","Controller rejected command without trailing acknowledgment"))};
  auto lower=line;std::transform(lower.begin(),lower.end(),lower.begin(),[](unsigned char c){return char(std::tolower(c));});
  if(starts(lower,"error:")||starts(lower,"error ")||line=="!!"||starts(lower,"file.open failed")||starts(lower,"no file loaded")||starts(lower,"currently printing")||(lower.find(" command ")!=std::string::npos&&lower.find("ignored")!=std::string::npos))error_=error("command_rejected","Firmware rejected operation; raw text withheld");
- if(kind_=="job_select"&&generation==MachineProfile::Generation::v2&&starts(line,"File opened:")){
-  constexpr std::string_view prefix="File opened:", separator=" Size:";
+ if(kind_=="job_select"&&starts(line,"File opened:")){
+  // V1 reports the absolute SD path. V2 reports the relative path.
+  const std::string_view prefix=generation==MachineProfile::Generation::v1?"File opened:/sd/":"File opened:";
+  constexpr std::string_view separator=" Size:";
   const auto at=line.rfind(separator);
-  if(opened_file_||selected_||at==std::string::npos||at<=prefix.size()||at-prefix.size()>120){
+  if(opened_file_||selected_||!starts(line,prefix)||at==std::string::npos||at<=prefix.size()||at-prefix.size()>120){
    error_=error("malformed_response","Invalid or repeated file-open report");
   }else{
    const auto* begin=line.data()+at+separator.size();

@@ -21,7 +21,7 @@
 #include <vector>
 
 namespace smoothie_control {
-inline constexpr std::uint16_t kPackFormatVersion = 1;
+inline constexpr std::uint16_t kPackFormatVersion = 2;
 /** Bump on any change to body semantics: the field lists in screen_pack.cpp mirror contracts.hpp declaration order. */
 inline constexpr std::uint32_t kCompilerAbi = 3;
 inline constexpr char kAdaptivePackTarget[] = "adaptive";

@@ -160,7 +160,7 @@ void wrong_abi_or_magic_rejected(const std::string& root){
  const auto pack=sample_pack(root);
  {auto bad=pack;bad[0]='X';check(outcome(decode_screen_pack(bad.data(),bad.size(),Limits{}))=="pack_magic","bad magic accepted");check(outcome(read_pack_header(bad.data(),bad.size(),Limits{}))=="pack_magic","header read accepted bad magic");}
  {auto bad=pack;put_u32_at(bad,12,kCompilerAbi+1);check(outcome(decode_screen_pack(bad.data(),bad.size(),Limits{}))=="pack_abi","other ABI accepted");check(outcome(read_pack_header(bad.data(),bad.size(),Limits{}))=="pack_abi","header read accepted other ABI");}
- {auto bad=pack;bad[4]=2;check(outcome(decode_screen_pack(bad.data(),bad.size(),Limits{}))=="pack_version","other format version accepted");}
+ {auto bad=pack;bad[4]=255;check(outcome(decode_screen_pack(bad.data(),bad.size(),Limits{}))=="pack_version","other format version accepted");}
  {auto bad=pack;bad[8]=3;check(outcome(read_pack_header(bad.data(),bad.size(),Limits{}))=="pack_kind","reserved kind accepted");}
  {auto bad=pack;bad[9]=2;check(outcome(read_pack_header(bad.data(),bad.size(),Limits{}))=="pack_layout","unknown stamp origin accepted");}
  {auto bad=pack;bad[6]^=0x02;check(outcome(read_pack_header(bad.data(),bad.size(),Limits{}))!="ok","misaligned header size accepted");}
@@ -244,7 +244,11 @@ ThemeTokens full_theme(){
  return t;}
 
 void every_field_round_trips(){
- const auto screen=full_screen();
+ auto screen=full_screen();
+ Action open_context;
+ open_context.kind=Action::Kind::gesture;
+ open_context.gesture.kind=GestureAction::Kind::screen_context_menu;
+ screen.root.events["activate"].push_back(open_context);
  PackHeader h;h.target="rect-800x480";h.source_path="cnc/full.yaml";
  const auto pack=encode_pack(h,screen);
  auto back=decode_screen_pack(pack.data(),pack.size(),Limits{});
@@ -299,6 +303,20 @@ void corrupt_body_with_valid_digest_fails_closed(const std::string& root){
  std::cout<<"SCPK corrupt bodies with valid digests: "<<rejected<<" rejected, "<<accepted<<" decoded (no crash)\n";}
 }
 
+void reviewed_cancel_round_trips(){
+ const std::string source=R"json({"schema_version":"0.1","id":"cancel","root":{"kind":"button","id":"confirm","text":"Cancel","events":{"activate":[{"kind":"machine_request","intent":{"kind":"job_cancel","path":{"expr":"screen.cancel_path"}}}]}}})json";
+ const auto decoded=decode_screen(Bytes(source.begin(),source.end()),Limits{});
+ check(decoded.ok,"reviewed Cancel action cannot be decoded");
+ PackHeader header;header.target="rect-800x480";header.source_path="cnc/cancel-confirm.yaml";
+ const auto packed=encode_pack(header,decoded.value);
+ const auto restored=decode_screen_pack(packed.data(),packed.size(),Limits{});
+ check(restored.ok,"reviewed Cancel action cannot be read from its pack");
+ const auto& action=restored.value->root.events.at("activate").front();
+ check(action.intent.kind==MachineIntent::Kind::job_cancel,"packed action lost its Cancel intent");
+ check(action.expressions.at("path")=="screen.cancel_path","packed action lost the reviewed-job path binding");
+ check(screen_json(*restored.value)==screen_json(decoded.value),"packed Cancel projection differs from source");
+}
+
 int run_screen_pack_cases(const std::string& root){
  int failed=0,passed=0;
  const std::pair<const char*,std::function<void()>> cases[]={
@@ -310,6 +328,7 @@ int run_screen_pack_cases(const std::string& root){
   {"restamp_changes_only_header",[&]{restamp_changes_only_header(root);}},
   {"target_key_grammar",target_key_grammar},
   {"every_field_round_trips",every_field_round_trips},
+  {"reviewed_cancel_round_trips",reviewed_cancel_round_trips},
   {"limits_fail_closed",[&]{limits_fail_closed(root);}},
   {"corrupt_body_with_valid_digest_fails_closed",[&]{corrupt_body_with_valid_digest_fails_closed(root);}},
  };

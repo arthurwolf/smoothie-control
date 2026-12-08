@@ -6,9 +6,9 @@ export function bind_scroll(input:{surface:HTMLElement;frame:()=>RenderFrame|und
   if(event.ctrlKey||event.metaKey)return;
   const target=event.target instanceof Element?event.target.closest<HTMLElement>('[data-node-id]'):null;
   const frame=input.frame();const node=frame?.nodes.find(candidate=>candidate.id===target?.dataset.nodeId);
-  if(!node?.interaction.enabled||!target||!input.surface.contains(target))return;
+  if(!node||!target||!input.surface.contains(target))return;
   // A focused canvas or interactive svg takes the wheel as an encoder-like adjust (one detent per event); everything else scrolls.
-  if((node.kind==='canvas'||node.kind==='svg')&&is_interactive(node)&&frame!.focus_id===node.id){
+  if(node.interaction.enabled&&(node.kind==='canvas'||node.kind==='svg')&&is_interactive(node)&&frame!.focus_id===node.id){
    const step=-Math.sign(event.deltaY||event.deltaX);if(step===0)return;
    const adjusted=input.emit({kind:'adjust',delta:step,source:'pointer',timestamp:input.now_ms(),repeat:false});
    if(adjusted.ok)event.preventDefault();return;

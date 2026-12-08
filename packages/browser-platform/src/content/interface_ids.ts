@@ -13,6 +13,10 @@ export type InterfaceRoot = typeof INTERFACE_ROOTS[number];
 /** Source tree of every root (plan §3.1); `shared/` is the reserved library folder. */
 export const SOURCE_PREFIX = 'data/screens/src/';
 export const SHARED_FOLDER = 'shared';
+/** Device library files are common; machine task files belong to their declared consumers. */
+export function shared_package_path(path: string, required: ReadonlySet<string>): boolean {
+ return !path.startsWith(`${SHARED_FOLDER}/machine-v1/`) || required.has(path);
+}
 export const BUILTIN_INTERFACE_ID = 'builtin:demo';
 /** At most this many interfaces are listed per catalogue (firmware `InterfaceCatalogue::kMaxInterfaces`). */
 export const MAX_INTERFACES = 64;

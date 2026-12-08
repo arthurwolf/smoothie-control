@@ -26,6 +26,7 @@ export interface HostPreviewState {
 }
 export interface HostPreviewPorts {
  readonly interface_catalogue?:readonly InterfaceMetadata[];
+ readonly active_interface?: () => string | undefined;
  readonly storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
  readonly now_ms: () => number;
  /** Wall clock for the mock orbit and its `iss_time`; defaults to Date.now. */
@@ -42,13 +43,19 @@ export interface HostPreviewPorts {
 }
 
 /** Same registry as the firmware (docs/wifi-setup/DESIGN.md section 2). */
-type Rule = {readonly kind: 'number'; readonly min: number; readonly max: number; readonly default: number} | {readonly kind: 'boolean'; readonly default: boolean} | {readonly kind: 'string'; readonly min: number; readonly max: number; readonly default: string; readonly pattern?: RegExp};
+type Rule = {readonly kind: 'number'; readonly min: number; readonly max: number; readonly default: number}
+ | {readonly kind: 'boolean'; readonly default: boolean}
+ | {readonly kind: 'string'; readonly min: number; readonly max: number; readonly default: string; readonly pattern?: RegExp}
+ | {readonly kind: 'input_availability'; readonly default: 'auto'};
+const INPUT_METHODS = ['keyboard', 'touch', 'pointer', 'buttons', 'encoder', 'joystick', 'gamepad'] as const;
+const INPUT_RULE: Rule = {kind: 'input_availability', default: 'auto'};
 export const SETTINGS_REGISTRY: Readonly<Record<string, Rule>> = {
+ ...Object.fromEntries(INPUT_METHODS.map(method => [`inputs.${method}`, INPUT_RULE])),
  'display.brightness': {kind: 'number', min: 5, max: 100, default: 80},
  'display.timeout_s': {kind: 'number', min: 0, max: 3600, default: 0},
  'sound.enabled': {kind: 'boolean', default: true},
  'wifi.enabled': {kind: 'boolean', default: true},
- 'wifi.ssid': {kind: 'string', min: 1, max: 32, default: ''},
+ 'wifi.ssid': {kind: 'string', min: 0, max: 32, default: ''},
  'wifi.password': {kind: 'string', min: 0, max: 63, default: ''},
  'network.hostname': {kind: 'string', min: 1, max: 32, default: 'smoothie-control', pattern: /^[A-Za-z0-9][A-Za-z0-9-]*$/},
  'live.enabled': {kind: 'boolean', default: true},
@@ -61,11 +68,16 @@ export const PREVIEW_NETWORKS: readonly {ssid: string; rssi: number; secure: boo
 ];
 export const LIVE_URLS = {position: 'http://api.open-notify.org/iss-now.json', crew: 'http://api.open-notify.org/astros.json'} as const;
 const SCAN_MS = 1200, CONNECT_MS = 1500, PROBE_MS = 1200, DEBOUNCE_MS = 800, LIVE_POLL_MS = 10_000, FETCH_TIMEOUT_MS = 4000;
+const PREVIEW_PUBLIC_IP = '198.51.100.10';
 
 const is_object = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 function validate(key: string, value: JsonValue): {ok: true; value: JsonValue} | {ok: false; message: string} {
  const rule = SETTINGS_REGISTRY[key];
  if (!rule) return {ok: false, message: 'unknown setting'};
+ if (rule.kind === 'input_availability') {
+  if (value === 'auto' || value === 'available' || value === 'unavailable') return {ok: true, value};
+  return {ok: false, message: 'must be auto, available or unavailable'};
+ }
  if (rule.kind === 'boolean') return typeof value === 'boolean' ? {ok: true, value} : {ok: false, message: 'must be true or false'};
  if (rule.kind === 'number') {
   if (typeof value !== 'number' || !Number.isFinite(value)) return {ok: false, message: 'must be a number'};
@@ -94,6 +106,9 @@ export class HostPreview {
  private override: NetworkOverride = 'auto';
  private network: JsonObject = {state: 'off', internet: 'unknown', scanning: false, networks: []};
  private live: JsonObject = {status: 'idle'};
+ private connection_paused = false;
+ private internet_test: JsonObject = {};
+ private internet_test_timer: unknown;
  private live_source: LiveSource = 'none';
  private network_timer: unknown;private scan_timer: unknown;private debounce_timer: unknown;private live_timer: unknown;private live_abort?: AbortController;
  private started = false;private disposed = false;private live_generation = 0;
@@ -123,10 +138,19 @@ export class HostPreview {
  }
 
  private interface_catalogue:readonly InterfaceMetadata[]|undefined;
+ private interface_error = '';
+
+ /** Publish the latest selection result with the authoritative catalogue. */
+ publish_interface_result(message = ''): void {
+  if (this.disposed) return;
+  this.interface_error = message;
+  this.ports.emit('settings', this.settings_root());
+  this.ports.changed?.();
+ }
  /** Read-only catalogue is host-owned and is never persisted as arbitrary settings. */
  set_interface_catalogue(entries:readonly InterfaceMetadata[]):void{this.interface_catalogue=entries;this.ports.emit('settings',this.settings_root());}
- settings_root(): JsonObject {const entries=this.interface_catalogue??this.ports.interface_catalogue??[];return {...nest(this.flat), available: this.storage_available,interfaces:{count:entries.length,entries:Object.fromEntries(entries.map((entry,index)=>[String(index),{id:entry.id,title:entry.title,description:entry.description}]))}};}
- state(): HostPreviewState {return {settings: this.settings_root(), network: this.network, live: this.live, network_override: this.override, live_source: this.live_source, storage_available: this.storage_available};}
+ settings_root(): JsonObject {const entries=this.interface_catalogue??this.ports.interface_catalogue??[];const active=this.ports.active_interface?.();return {...nest(this.flat), available: this.storage_available,interfaces:{count:entries.length,...(active && entries.some(entry=>entry.id===active) ? {active} : {}),...(this.interface_error ? {error:this.interface_error} : {}),entries:Object.fromEntries(entries.map((entry,index)=>[String(index),{id:entry.id,title:entry.title,description:entry.description}]))}};}
+ state(): HostPreviewState {return {settings: this.settings_root(), network: this.network, live: this.live_root(), network_override: this.override, live_source: this.live_source, storage_available: this.storage_available};}
 
  /** Deliver the three roots; called once when the application is created. */
  start(): void {
@@ -140,12 +164,18 @@ export class HostPreview {
  write_setting(key: string, value: JsonValue): void {
   if (this.disposed) return;
   if (key === 'interface.select') {
+   this.interface_error = '';
    const result = typeof value === 'string' && value.length > 0 ? this.ports.select_interface?.(value) : undefined;
    const message = result ? result.ok ? undefined : result.error.message : 'Interface selection is unavailable or invalid';
+   this.interface_error = message ?? '';
    this.ports.emit('settings', this.settings_root(), message ? [{key, message}] : undefined);
    return;
   }
   if (key === 'network.scan') {this.scan(value);return;}
+  if (key === 'network.connect' || key === 'network.disconnect' || key === 'network.test') {
+   this.run_network_command(key, value);
+   return;
+  }
   const checked = validate(key, value);
   if (!checked.ok) {
    this.ports.emit('settings', this.settings_root(), [{key, message: checked.message}]);
@@ -157,7 +187,10 @@ export class HostPreview {
   this.ports.emit('settings', this.settings_root());
   this.ports.changed?.();
   if (!changed) return;
-  if (key.startsWith('wifi.')) this.schedule_network_restart();
+  if (key.startsWith('wifi.')) {
+   this.connection_paused = false;
+   this.schedule_network_restart();
+  }
   else if (key === 'live.enabled') this.refresh_live();
  }
 
@@ -182,9 +215,11 @@ export class HostPreview {
   this.restart_network();
  }
 
- /** Forget every simulated setting and return to the registry defaults. */
+ /** Forget saved preview settings and restore normal simulated network behavior. */
  reset_settings(): void {
   if (this.disposed) return;
+  this.connection_paused = false;
+  this.override = 'auto';
   for (const [key, rule] of Object.entries(SETTINGS_REGISTRY)) this.flat[key] = rule.default;
   const storage = this.ports.storage;
   try {storage?.removeItem(STORAGE_KEY);} catch { /* nothing persisted to forget */ }
@@ -193,11 +228,44 @@ export class HostPreview {
  }
 
  // ---- Simulated network -------------------------------------------------------------------------------------
+ /** Apply transient panel commands without changing the saved network credentials. */
+ private run_network_command(key: 'network.connect' | 'network.disconnect' | 'network.test', value: JsonValue): void {
+  if (value !== true) {
+   this.ports.emit('settings', this.settings_root(), [{key, message: 'must be true'}]);
+   return;
+  }
+  this.ports.emit('settings', this.settings_root());
+  if (key === 'network.test') {
+   if (this.internet_test.ip_test === 'checking') return;
+   this.publish_internet_test({ip_test: 'checking'});
+   this.internet_test_timer = this.ports.set_timeout(() => {
+    const online = this.network.internet === 'online';
+    this.publish_internet_test(online ? {ip_test: 'success', public_ip: PREVIEW_PUBLIC_IP} :
+     {ip_test: 'failure', ip_test_error: 'Simulated network is offline'});
+   }, PROBE_MS);
+   return;
+  }
+  this.connection_paused = key === 'network.disconnect';
+  this.restart_network();
+ }
+
+ /** Keep the Wi-Fi test and the live-data feed in the same full-root publication. */
+ private publish_internet_test(value: JsonObject): void {
+  this.internet_test = value;
+  this.ports.emit('live', this.live_root());
+  this.ports.changed?.();
+ }
+
+ /** Snapshot the independent live feed and Wi-Fi probe results. */
+ private live_root(): JsonObject {return {...this.live, ...this.internet_test};}
+
  private schedule_network_restart(): void {
   this.ports.clear_timeout(this.debounce_timer);
   this.debounce_timer = this.ports.set_timeout(() => this.restart_network(), DEBOUNCE_MS);
  }
  private publish_network(value: JsonObject): void {
+  this.ports.clear_timeout(this.internet_test_timer);
+  if (this.internet_test.ip_test) this.publish_internet_test({});
   this.network = {...value, scanning: false, networks: PREVIEW_NETWORKS.map(item => ({...item}))};
   this.ports.emit('network', this.network);
   this.ports.changed?.();
@@ -209,6 +277,7 @@ export class HostPreview {
   const password = String(this.flat['wifi.password'] ?? '');
   if (!enabled) {this.publish_network({state: 'off', internet: 'unknown'});this.refresh_live();return;}
   if (ssid === '') {this.publish_network({state: 'no_credentials', internet: 'unknown'});this.refresh_live();return;}
+  if (this.connection_paused) {this.publish_network({state: 'disconnected', ssid, internet: 'unknown'});this.refresh_live();return;}
   this.publish_network({state: 'connecting', ssid, internet: 'unknown'});this.refresh_live();
   this.network_timer = this.ports.set_timeout(() => {
    const known = PREVIEW_NETWORKS.find(item => item.ssid === ssid);
@@ -233,7 +302,7 @@ export class HostPreview {
  }
  private publish_live(value: JsonObject, source: LiveSource): void {
   this.live = value;this.live_source = source;
-  this.ports.emit('live', value);this.ports.changed?.();
+  this.ports.emit('live', this.live_root());this.ports.changed?.();
  }
  private refresh_live(): void {
   const wanted = this.network['internet'] === 'online' && this.flat['live.enabled'] === true;
@@ -286,5 +355,6 @@ export class HostPreview {
   this.disposed = true;
   this.stop_live();
   this.ports.clear_timeout(this.network_timer);this.ports.clear_timeout(this.debounce_timer);this.ports.clear_timeout(this.scan_timer);
+  this.ports.clear_timeout(this.internet_test_timer);
  }
 }

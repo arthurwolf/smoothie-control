@@ -8,7 +8,13 @@ export function effective_capabilities(profile: MachineProfile): Readonly<Record
   if (resolved.ok) for (const operation of resolved.value.operations) result[operation.capability] = profile.capabilities[operation.capability] === true;
   if (resolved.ok) {
     result.home = result.home === true && Object.keys(profile.axis_map).length > 0 && profile.capabilities['protocol.grbl_mode'] !== undefined;
-    result.jog = result.jog === true && Object.keys(profile.axis_map).some(id=>profile.units[id] === 'mm');
+    const rotary = profile.capabilities['jog.rotary'] === true && Object.entries(profile.axis_map).some(([id,letter])=>{
+      const bounds = profile.axis_limits?.[id];
+      return /^[ABC]$/.test(letter) && profile.units[id] === 'degree' &&
+        bounds?.min !== undefined && bounds.max !== undefined && (bounds.max_feed_rate ?? 0) > 0;
+    });
+    result.jog = result.jog === true && (rotary || Object.keys(profile.axis_map).some(id=>profile.units[id] === 'mm'));
+    if ('jog.rotary' in profile.capabilities) result['jog.rotary'] = result.jog && rotary;
     result.set_output = result.set_output === true && (profile.output_map ?? []).some(output=>output_dialect(profile,output) !== undefined);
     if (profile.firmware_generation === 'v2' && profile.capabilities['protocol.grbl_mode'] !== false) result['job.list'] = false;
     // Sub-capabilities exist only when the host declared them, and never without their parent operation.
@@ -31,7 +37,11 @@ export function output_dialect(profile: MachineProfile, mapping: NonNullable<Mac
     if (mapping.unit === 'normalized') return {scale:100,ceiling:1}; // configured Switch HWPWM consumes percentage
   }
   if (mapping.kind === 'heater' && (code === 'M104' || code === 'M140') && off === undefined && mapping.unit === 'celsius') return {scale:1,ceiling:1000};
-  if (mapping.kind === 'fan' && code === 'M106' && off === 'M107' && mapping.unit === 'pwm') return {scale:1,ceiling:255}; // configured Switch SIGMADELTA
+  if (mapping.kind === 'fan' && mapping.unit === 'pwm') {
+    if (code === 'M106' && off === 'M107') return {scale:1,ceiling:255};
+    const selector = /^M106\.([1-9][0-9]{0,2})$/.exec(code)?.[1];
+    if (selector && Number(selector) <= 255 && off === 'M107.' + selector) return {scale:1,ceiling:255};
+  }
   return undefined;
 }
 /** Stable identities and ranges are host configuration, never inferred from machine type or names. */

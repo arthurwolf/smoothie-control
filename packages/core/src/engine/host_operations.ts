@@ -198,7 +198,8 @@ export function select_root(screen: ScreenDefinition, viewport: Viewport, snapsh
     const source = screen_source(screen);
     if (!source) throw new Error("select_root needs a definition decoded by @smoothie-control/core");
     // Variant conditions evaluate under `limits` when given; the screen is re-decoded with its original limits.
-    const selected = required("select_screen_variant", invoke_engine<Result<number>>("select_screen_variant", { ...source, viewport, snapshot, ...(limits ? { evaluation_limits: limits } : {}) }));
+    const selected = required("select_screen_variant", invoke_engine<Result<number | NodeDefinition>>("select_screen_variant", { ...source, viewport, snapshot, ...(limits ? { evaluation_limits: limits } : {}) }));
+    if (typeof selected !== "number") return selected;
     return selected === 0 ? screen.root : screen.variants![selected - 1]!.root;
 }
 

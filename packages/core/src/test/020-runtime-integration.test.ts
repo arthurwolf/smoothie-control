@@ -11,6 +11,117 @@ const counter = () => screen("counter",[
  {id:"increment",kind:"button",text:"Increment",events:{activate:[{kind:"set_state",scope:"screen",key:"count",value:3}]}}
 ],{state_defaults:{count:1},initial_focus:"increment"});
 describe("public runtime transactions",()=>{
+ for(const zeroFirst of [true,false]){
+  it(`tracks setpoint and zero-output delivery independently with ${zeroFirst?"zero":"setpoint"} completing first`,()=>{
+   const driver=new Driver();
+   try {
+    driver.load(screen("output-editor",[
+     {id:"setpoint-status",kind:"text",bindings:{text:"screen.output_setpoint_delivery"}},
+     {id:"zero-status",kind:"text",bindings:{text:"screen.output_zero_delivery"}},
+     {id:"apply",kind:"button",text:"Apply",events:{activate:[{kind:"machine_request",intent:{kind:"set_output",output_id:"heater",unit:"celsius",value:185}}]}},
+     {id:"off",kind:"button",text:"Off",events:{activate:[{kind:"machine_request",intent:{kind:"set_output",output_id:"heater",unit:"celsius",value:0}}]}},
+    ],{state_defaults:{output_setpoint_delivery:"",output_zero_delivery:""},initial_focus:"apply"}));
+    const activate=()=>driver.send({kind:"input",event:{kind:"activate",source:"button",timestamp:driver.now+1,repeat:false}});
+    const request=(effects:readonly CoreEffect[])=>{
+     const effect=effects.find(candidate=>candidate.kind==="machine_request");
+     if(effect?.kind!=="machine_request")throw new Error("Missing output request");
+     return effect;
+    };
+    const status=(effects:readonly CoreEffect[],id:string)=>frame(effects).nodes.find(node=>node.id===id)?.text;
+    const submitted=activate();
+    const apply=request(submitted);
+    expect(status(submitted,"setpoint-status")).toBe("pending");
+    expect(activate().some(effect=>effect.kind==="machine_request")).toBe(false);
+    driver.send({kind:"input",event:{kind:"focus",node_id:"off",source:"button",timestamp:driver.now+1,repeat:false}});
+    const switchedOff=activate();
+    const off=request(switchedOff);
+    expect(status(switchedOff,"zero-status")).toBe("pending");
+    expect(activate().some(effect=>effect.kind==="machine_request")).toBe(false);
+    const settleApply=()=>driver.send({kind:"machine_completed",key:apply.key,delivery_state:"not_sent",
+     result:{ok:false,error:{code:"permission_denied",message:"Fixture denied request",retryable:false}}});
+    const settleOff=()=>driver.send({kind:"machine_completed",key:off.key,delivery_state:"acknowledged",result:{ok:true,value:null}});
+    const first=zeroFirst?settleOff():settleApply();
+    expect(status(first,zeroFirst?"setpoint-status":"zero-status")).toBe("pending");
+    const last=zeroFirst?settleApply():settleOff();
+    expect(status(last,"setpoint-status")).toBe("not_sent");
+    expect(status(last,"zero-status")).toBe("acknowledged");
+    expect(driver.runtime.get_snapshot().pending_count).toBe(0);
+   } finally { driver.runtime.dispose(); }
+  });
+ }
+ it("shares pending override delivery across navigation and keeps channels independent",()=>{
+  const driver=new Driver();
+  const defaults={override_feed_delivery:"",override_flow_delivery:""};
+  const editor=(target:"feed"|"flow",percent:number)=>screen(target,[
+   ...(["feed","flow"] as const).map(channel=>({id:channel,kind:"text" as const,bindings:{text:`session.override_${channel}_delivery`}})),
+   {id:"apply",kind:"button",text:"Apply",events:{activate:[{kind:"machine_request",intent:{kind:"set_override",target,percent}}]}},
+  ],{session_defaults:defaults,initial_focus:"apply"});
+  const press=(kind:"activate"|"back")=>driver.send({kind:"input",event:{kind,source:"button",timestamp:driver.now+1,repeat:false}});
+  const request=(effects:readonly CoreEffect[])=>{
+   const effect=effects.find(candidate=>candidate.kind==="machine_request");
+   if(effect?.kind!=="machine_request")throw new Error("Missing override request");
+   return effect;
+  };
+  const status=(effects:readonly CoreEffect[],id:string)=>frame(effects).nodes.find(node=>node.id===id)?.text;
+  const open=(target:"feed"|"flow")=>{
+   const read=read_effect(driver.send({kind:"navigate",target:`${target}.yaml`,mode:"push"}));
+   const effects=driver.send({kind:"content_loaded",key:read.key,path:read.path,bytes:encode(JSON.stringify(editor(target,95)))});
+   expect(effects.some(effect=>effect.kind==="cancel")).toBe(false);
+   return effects;
+  };
+  try {
+   driver.load(editor("feed",50));
+   const submitted=request(press("activate"));
+   expect(status(open("feed"),"feed")).toBe("pending");
+   expect(press("activate").some(effect=>effect.kind==="machine_request")).toBe(false);
+   open("flow");
+   const flow=request(press("activate"));
+   const settled=driver.send({kind:"machine_completed",key:submitted.key,delivery_state:"not_sent",
+    result:{ok:false,error:{code:"permission_denied",message:"Fixture denied request",retryable:false}}});
+   expect(status(settled,"feed")).toBe("not_sent");
+   expect(status(settled,"flow")).toBe("pending");
+   expect(status(press("back"),"flow")).toBe("pending");
+   const retry=request(press("activate"));
+   expect(retry.intent).toEqual({kind:"set_override",target:"feed",percent:95});
+   const flowSettled=driver.send({kind:"machine_completed",key:flow.key,delivery_state:"acknowledged",result:{ok:true,value:null}});
+   expect(status(flowSettled,"flow")).toBe("acknowledged");
+   expect(status(flowSettled,"feed")).toBe("pending");
+   const feedSettled=driver.send({kind:"machine_completed",key:retry.key,delivery_state:"outcome_unknown",
+    result:{ok:false,error:{code:"timeout",message:"Fixture lost acknowledgement",retryable:true}}});
+   expect(status(feedSettled,"feed")).toBe("uncertain");
+   expect(driver.runtime.get_snapshot().pending_count).toBe(0);
+  } finally { driver.runtime.dispose(); }
+ });
+ for (const kind of ["job_start", "job_cancel"] as const) {
+  it(`should keep one ${kind} request pending until the service responds`,()=> {
+   const driver=new Driver();
+   driver.load(screen("job-action",[
+    {id:"delivery",kind:"text",bindings:{text:`screen.${kind}_delivery ?? "ready"`}},
+    {id:"submit",kind:"button",text:"Submit",events:{activate:[{kind:"machine_request",intent:{kind}}]}},
+   ],{initial_focus:"submit"}));
+   const activate=()=>driver.send({kind:"input",event:{
+    kind:"activate",source:"button",timestamp:driver.now+1,repeat:false,
+   }});
+   const submitted=activate();
+   const request=submitted.find(effect=>effect.kind==="machine_request");
+   if(request?.kind!=="machine_request") throw new Error("Missing first machine request");
+   expect(frame(submitted).nodes.find(node=>node.id==="delivery")?.text).toBe("pending");
+   expect(activate().some(effect=>effect.kind==="machine_request")).toBe(false);
+   expect(driver.runtime.get_snapshot().pending_count).toBe(1);
+   const refused=driver.send({kind:"machine_completed",key:request.key,delivery_state:"not_sent",
+    result:{ok:false,error:{code:"permission_denied",message:"Fixture denied request",retryable:false}}});
+   expect(frame(refused).nodes.find(node=>node.id==="delivery")?.text).toBe("not_sent");
+   expect(driver.runtime.get_snapshot().pending_count).toBe(0);
+   const retry=activate().find(effect=>effect.kind==="machine_request");
+   expect(retry?.kind).toBe("machine_request");
+   if(retry?.kind!=="machine_request") throw new Error("Missing retried machine request");
+   expect(retry.key).not.toEqual(request.key);
+   const uncertain=driver.send({kind:"machine_completed",key:retry.key,delivery_state:"outcome_unknown",
+    result:{ok:false,error:{code:"timeout",message:"Fixture lost acknowledgement",retryable:false}}});
+   expect(frame(uncertain).nodes.find(node=>node.id==="delivery")?.text).toBe("uncertain");
+   driver.runtime.dispose();
+  });
+ }
  it("should retain screen instance and local state when returning from a pushed screen",()=>{
   const driver=new Driver();const initial=frame(driver.load(counter()));const instance=initial.screen_instance_id;
   const changed=frame(driver.send({kind:"input",event:{kind:"activate",source:"button",timestamp:driver.now+1,repeat:false}}));
@@ -53,6 +164,22 @@ describe("public runtime transactions",()=>{
   const driver=new Driver();driver.load(counter());const before=driver.runtime.get_snapshot();const result=driver.runtime.dispatch({kind:"theme_changed",tokens:{...theme,colors:{}},now_ms:driver.now+1});expect(result.ok).toBe(true);if(result.ok){expect(result.value.some(effect=>effect.kind==="diagnostic"&&effect.error.code==="invalid_theme")).toBe(true);expect(result.value.some(effect=>effect.kind==="render")).toBe(false);}
   // The engine reports the rejected theme only as a diagnostic effect; runtime state, including last_error, is unchanged.
   expect(driver.runtime.get_snapshot()).toEqual(before);
+ });
+ it("should open a long reading dialog with current text and restore focus on close",()=>{
+  const driver=new Driver();
+  driver.load(screen("reading",[{id:"read",kind:"button",text:"Read alarms",events:{activate:[{
+   kind:"show_dialog",text_expr:"screen.observations",dialog:{
+    id:"read-alarms",text:"Alarm observations unavailable",choices:[{id:"done",label:"Done"}],cancelable:true,
+   },
+  }]}}],{initial_focus:"read",state_defaults:{observations:"First observation\n\nLast observation"}}));
+  const opened=driver.send({kind:"input",event:{
+   kind:"activate",source:"encoder",timestamp:driver.now+1,repeat:false,
+  }});
+  const modal=opened.find(effect=>effect.kind==="platform_dialog");
+  expect(modal?.dialog.text).toBe("First observation\n\nLast observation");
+  if(!modal)throw Error("Expected an open reading dialog");
+  const closed=driver.send({kind:"dialog_result",key:modal.key,dialog_id:modal.dialog.id,result:"done"});
+  expect(frame(closed).focus_id).toBe("read");
  });
  it("should terminate an owned modal when replacement disposes its screen",()=>{
   const driver=new Driver();driver.load(screen("modal",[{id:"open",kind:"button",text:"Open",events:{activate:[{kind:"show_dialog",dialog:{id:"question",text:"Fixture",cancelable:true,choices:[{id:"ok",label:"Accept"}]}}]}}],{initial_focus:"open"}));

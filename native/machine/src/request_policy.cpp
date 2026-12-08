@@ -1,4 +1,5 @@
 #include "internal/service.hpp"
+#include <cmath>
 namespace smoothie_control::machine_detail {
 bool valid_key(const RequestKey& key){return key.session_id!=0&&key.request_id!=0;}
 bool same_key(const RequestKey& a,const RequestKey& b){return a.session_id==b.session_id&&a.request_id==b.request_id;}
@@ -10,8 +11,15 @@ Result<void> validate_request(const MachineRequest& request){
  if(intent.kind==K::set_override&&intent.target!="feed"&&intent.target!="speed"&&intent.target!="flow")return Result<void>::failure(error("malformed_request","Override target malformed"));
  if(intent.kind==K::set_work_offset){if(intent.zero_axes.size()>3)return Result<void>::failure(error("malformed_request","Work offset axes exceed bounds"));for(const auto& axis:intent.zero_axes)if(axis.size()>64)return Result<void>::failure(error("malformed_request","Work offset axis exceeds bound"));}
  if((intent.kind==K::jog||intent.kind==K::set_babystep)&&intent.axis.size()>64)return Result<void>::failure(error("invalid_axis","Jog axis exceeds bound"));
+ if(intent.kind==K::move_absolute_xy){
+  const auto& target=intent.absolute_target;
+  if(!target||target->session_id==0||target->work_offset<1||target->work_offset>6||
+     !std::isfinite(target->x)||!std::isfinite(target->y)||!std::isfinite(target->origin_x)||!std::isfinite(target->origin_y)||
+     !std::isfinite(intent.feed_rate)||intent.feed_rate<=0)
+   return Result<void>::failure(error("malformed_request","Invalid absolute XY target, coordinate context or feed rate"));
+ }
  if(intent.kind==K::set_output&&(intent.output_id.size()>64||intent.unit.size()>32))return Result<void>::failure(error("malformed_request","Output identity exceeds bounds"));
- if((intent.kind==K::query&&intent.query_kind.size()>64)||(intent.kind==K::console_command&&intent.text.size()>127)||(intent.kind==K::job_select&&intent.path.size()>124))return Result<void>::failure(error("malformed_request","Intent text exceeds bounds"));
+ if((intent.kind==K::query&&intent.query_kind.size()>64)||(intent.kind==K::console_command&&intent.text.size()>127)||((intent.kind==K::job_select||intent.kind==K::job_start||intent.kind==K::job_cancel)&&intent.path.size()>124))return Result<void>::failure(error("malformed_request","Intent text exceeds bounds"));
  return Result<void>::success();
 }
 Result<void> authorize(const MachineConfig& config,const MachineRequest& request,std::uint64_t now){

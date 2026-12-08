@@ -4,6 +4,44 @@ import { expect, it } from "bun:test";
 import { COMPONENT_REGISTRY, DEFAULT_LIMITS } from "@smoothie-control/contracts";
 import { Driver, frame } from "./runtime_helpers";
 
+it("opens Screen storage from the chooser only when its host advertises recheck support", async () => {
+ const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "two_button" });
+ const chooser = new Uint8Array(await Bun.file(new URL("../../../../examples/shared-screens/device-v1/responsive/interfaces.yaml", import.meta.url)).arrayBuffer());
+ const storage = new Uint8Array(await Bun.file(new URL("../../../../examples/shared-screens/device-v1/responsive/storage.yaml", import.meta.url)).arrayBuffer());
+ const settings = { interfaces: { count: 0, entries: {} } };
+ driver.send({ kind: "host_root_changed", root: "settings", value: settings, rejected: [] });
+ const chooser_read = driver.send({ kind: "start", interface_id: "fixture", entry_screen: "interfaces.yaml" })
+  .find(effect => effect.kind === "read_content");
+ if (!chooser_read) throw new Error("Expected the interface chooser read");
+ const initial = frame(driver.send({ kind: "content_loaded", key: chooser_read.key, path: chooser_read.path, bytes: chooser }));
+ expect(initial.nodes.some(node => node.id === "shared_interface_storage")).toBe(false);
+
+ const supported = frame(driver.send({
+  kind: "host_root_changed", root: "settings", value: { ...settings, storage_recheck_available: true }, rejected: [],
+ }));
+ expect(supported.nodes.find(node => node.id === "shared_interface_storage")?.interaction.enabled).toBe(true);
+ driver.send({ kind: "input", event: { kind: "focus", node_id: "shared_interface_storage", timestamp: driver.now + 1, source: "button", repeat: false } });
+ const opened = driver.send({ kind: "input", event: { kind: "activate", timestamp: driver.now + 1, source: "button", repeat: false } });
+ const storage_read = opened.find(effect => effect.kind === "read_content");
+ if (!storage_read) throw new Error("Expected the Screen storage read");
+ expect(storage_read.path).toBe("shared/device-v1/responsive/storage.yaml");
+ expect(opened.some(effect => effect.kind === "setting_write")).toBe(false);
+ const ready = frame(driver.send({ kind: "content_loaded", key: storage_read.key, path: storage_read.path, bytes: storage }));
+ expect(ready.nodes.find(node => node.id === "shared_storage_recheck")?.interaction.enabled).toBe(true);
+ driver.send({ kind: "input", event: { kind: "focus", node_id: "shared_storage_recheck", timestamp: driver.now + 1, source: "button", repeat: false } });
+ const rechecked = driver.send({ kind: "input", event: { kind: "activate", timestamp: driver.now + 1, source: "button", repeat: false } });
+ expect(rechecked.filter(effect => effect.kind === "setting_write"))
+  .toEqual([{ kind: "setting_write", key: "storage.recheck", value: true }]);
+
+ const unavailable = frame(driver.send({ kind: "host_root_changed", root: "settings", value: settings, rejected: [] }));
+ expect(unavailable.nodes.find(node => node.id === "shared_storage_recheck")?.interaction.enabled).toBe(false);
+ const refused = driver.send({ kind: "input", event: { kind: "activate", timestamp: driver.now + 1, source: "button", repeat: false } });
+ expect(refused.some(effect => effect.kind === "setting_write")).toBe(false);
+ driver.send({ kind: "input", event: { kind: "back", timestamp: driver.now + 1, source: "button", repeat: false } });
+ expect(driver.runtime.get_snapshot().screen_instance_id).toBe(initial.screen_instance_id);
+ driver.runtime.dispose();
+});
+
 it("reaches and selects an initially offscreen SD interface with physical focus", async () => {
  const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "two_button" });
  const entries: Record<string, { id: string; title: string; description: string }> = {};

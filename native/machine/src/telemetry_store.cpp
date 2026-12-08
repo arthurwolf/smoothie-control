@@ -7,6 +7,9 @@ namespace {
 Measurement known(double value,const std::string& unit,std::uint64_t now){Measurement m;m.value=value;m.unit=unit;m.observed_at=now;m.validity=Validity::known;return m;}
 }
 TelemetryStore::TelemetryStore(const MachineConfig& config):config_(config){
+ snapshot.configured_axis_limits=config.profile.axis_limits;
+ snapshot.configured_axes.emplace();
+ for(const auto& [id,letter]:config.profile.axis_map)snapshot.configured_axes->emplace(letter,id);
  snapshot.capabilities=effective_capabilities(config.profile);for(const auto& axis:config.profile.axis_map){Measurement m;m.unit=config.profile.units.at(axis.first);snapshot.axes.emplace(axis.first,std::move(m));}for(const auto& output:machine_models(config.profile).outputs){Measurement m;m.unit=output.unit;snapshot.outputs.emplace(output.id,std::move(m));}
 }
 void TelemetryStore::release_observations(){
@@ -23,16 +26,37 @@ bool TelemetryStore::stale(std::uint64_t now,bool force){
  expire(snapshot.axes);expire(snapshot.outputs);expire(snapshot.temperatures);
  if(snapshot.job.progress&&snapshot.job.progress->validity==Validity::known&&(force||(now>=snapshot.job.progress->observed_at&&now-snapshot.job.progress->observed_at>=config_.telemetry_policy.stale_after_ms))){snapshot.job.progress->validity=Validity::stale;changed=true;}
  if(force||(playback_idle_observed_at&&now-*playback_idle_observed_at>=config_.telemetry_policy.stale_after_ms))playback_idle_observed_at.reset();
- if(force||(status_observed_at&&now-*status_observed_at>=config_.telemetry_policy.stale_after_ms)){changed=changed||snapshot.machine_state!="unknown";snapshot.machine_state="unknown";status_observed_at.reset();}return changed;
+ if(force||(status_observed_at&&now-*status_observed_at>=config_.telemetry_policy.stale_after_ms)){
+  changed=changed||snapshot.machine_state!="unknown"||!snapshot.status_work_axes.empty()||!snapshot.status_machine_axes.empty();
+  snapshot.machine_state="unknown";snapshot.status_work_axes.clear();snapshot.status_machine_axes.clear();status_observed_at.reset();
+ }
+ return changed;
 }
 void TelemetryStore::invalidate_motion(){
  const auto invalidate=[](std::map<std::string,Measurement>& fields){for(auto& field:fields)if(field.second.validity==Validity::known)field.second.validity=Validity::stale;};
- invalidate(snapshot.axes);invalidate(machine_axes);invalidate(homed);snapshot.machine_state="unknown";status_observed_at.reset();length_mode.reset();length_mode_at.reset();
+ snapshot.status_work_axes.clear();snapshot.status_machine_axes.clear();invalidate(snapshot.axes);invalidate(machine_axes);invalidate(homed);snapshot.machine_state="unknown";status_observed_at.reset();length_mode.reset();length_mode_at.reset();
 }
 bool TelemetryStore::observe(const std::string& line,const std::string& kind,std::uint64_t now){
- if(line=="!!"||line=="Entering Alarm/Halt state"||starts(line,"ok Emergency Stop Requested")||starts(line,"ALARM:")||starts(line,"error:Alarm lock")){snapshot.machine_state="Alarm";status_observed_at=now;snapshot.timestamp=now;if(snapshot.alarms.size()==service_limits(config_).max_errors)snapshot.alarms.erase(snapshot.alarms.begin());snapshot.alarms.push_back({"controller_alarm","Controller reports alarm/halt"});return true;}
+ if(line=="!!"||line=="Entering Alarm/Halt state"||starts(line,"ok Emergency Stop Requested")||starts(line,"ALARM:")||starts(line,"error:Alarm lock")){snapshot.machine_state="Alarm";snapshot.status_work_axes.clear();snapshot.status_machine_axes.clear();status_observed_at=now;snapshot.timestamp=now;if(snapshot.alarms.size()==service_limits(config_).max_errors)snapshot.alarms.erase(snapshot.alarms.begin());snapshot.alarms.push_back({"controller_alarm","Controller reports alarm/halt"});return true;}
  if(line=="File selected"&&kind!="job_select"){snapshot.job=MachineJob{};playback_idle_observed_at.reset();snapshot.timestamp=now;paused_by_service=false;return true;}
- if(kind=="modal_state"&&starts(line,"[GC:")&&line.size()>5&&line.back()==']'){auto modal=line.substr(4,line.size()-5);if(modal.find_first_of("[]")!=std::string::npos)return false;std::replace(modal.begin(),modal.end(),'\t',' ');auto tokens=split(modal,' ');std::size_t found=0;std::string mode;for(const auto& token:tokens)if(token=="G20"||token=="G21"){found++;mode=token=="G20"?"in":"mm";}if(found!=1)return false;length_mode=mode;length_mode_at=now;return true;}
+ if(kind=="modal_state"&&starts(line,"[GC:")&&line.size()>5&&line.back()==']'){
+  auto modal=line.substr(4,line.size()-5);
+  if(modal.find_first_of("[]")!=std::string::npos)return false;
+  std::replace(modal.begin(),modal.end(),'\t',' ');
+  auto tokens=split(modal,' ');
+  std::size_t modes=0,offsets=0;std::string mode;int offset=0;
+  for(const auto& token:tokens){
+   if(token=="G20"||token=="G21"){++modes;mode=token=="G20"?"in":"mm";}
+   if(token.size()==3&&token[0]=='G'&&token[1]=='5'&&token[2]>='4'&&token[2]<='9'){
+    ++offsets;offset=token[2]-'3';
+   }
+  }
+  if(modes!=1)return false;
+  length_mode=mode;length_mode_at=now;
+  if(offsets==1)set_extra("work_offset",offset,"index",now);
+  else if(offsets>1||!host_keys.count("work_offset")){extras.erase("work_offset");host_keys.erase("work_offset");}
+  return true;
+ }
  if(line=="Suspended"){playback_idle_observed_at.reset();snapshot.job.state="suspended";snapshot.timestamp=now;paused_by_service=false;for(const auto& key:{"job.elapsed_s","job.remaining_s","job.percent"}){extras.erase(key);host_keys.erase(key);}return true;}
  if(line=="Done printing file"||line=="Done printing file."){snapshot.job.state="complete";playback_idle_observed_at.reset();snapshot.timestamp=now;return true;}
  if(kind=="status"&&!line.empty()&&(config_.profile.firmware_generation==MachineProfile::Generation::v2||(line.size()>2&&line.front()=='<'&&line.back()=='>'))){
@@ -40,7 +64,9 @@ bool TelemetryStore::observe(const std::string& line,const std::string& kind,std
   const auto payload=line.front()=='<'&&line.back()=='>'?std::string_view(line).substr(1,line.size()-2):std::string_view(line);
   const auto fields=split(payload,'|');if(fields.size()>service_limits(config_).max_fields||fields.empty())return false;const auto state_parts=split(fields[0],':');const std::set<std::string> valid{"Idle","Run","Hold","Home","Alarm","Sleep","Jog","Door","Check"};if(!valid.count(state_parts[0])||state_parts.size()>2)return false;if(state_parts.size()==2){if(state_parts[1].empty())return false;for(char c:state_parts[1])if(c<'0'||c>'9')return false;}
   snapshot.machine_state=fields[0];snapshot.timestamp=now;status_observed_at=now;
-  for(const auto& coordinate_kind:{"WPos:","MPos:"}){std::size_t count=0;std::string encoded;for(const auto& field:fields)if(starts(field,coordinate_kind)){count++;encoded=field;}if(count!=1)continue;auto values=split(std::string_view(encoded).substr(5),',');auto& axes=std::string(coordinate_kind)=="WPos:"?snapshot.axes:machine_axes;for(const auto& axis:config_.profile.axis_map){const auto offset=std::string("XYZABC").find(axis.second);if(offset>=values.size())continue;auto number=parse_decimal(values[offset]);if(number.ok)axes[axis.first]=coordinate(number.value,axis.first,axis.second,std::string(coordinate_kind)=="MPos:",now);}}
+  // Retain both coordinate frames from this response only.
+  snapshot.status_work_axes.clear();snapshot.status_machine_axes.clear();
+  for(const auto& coordinate_kind:{"WPos:","MPos:"}){std::size_t count=0;std::string encoded;for(const auto& field:fields)if(starts(field,coordinate_kind)){count++;encoded=field;}if(count!=1)continue;auto values=split(std::string_view(encoded).substr(5),',');auto& axes=std::string(coordinate_kind)=="WPos:"?snapshot.axes:machine_axes;for(const auto& axis:config_.profile.axis_map){const auto offset=std::string("XYZABC").find(axis.second);if(offset>=values.size())continue;auto number=parse_decimal(values[offset]);if(number.ok){auto observed=coordinate(number.value,axis.first,axis.second,std::string(coordinate_kind)=="MPos:",now);axes[axis.first]=observed;auto& sample=std::string(coordinate_kind)=="WPos:"?snapshot.status_work_axes:snapshot.status_machine_axes;sample[axis.first]=observed;}}}
   const auto single=[&](const std::string& prefix)->std::optional<std::string>{std::optional<std::string> value;std::size_t count=0;for(const auto& field:fields)if(starts(field,prefix)){value=field.substr(prefix.size());++count;}return count==1?value:std::nullopt;};
   const auto feed=single("F:");if(feed){const auto parts=split(*feed,',');if(parts.size()>=2&&parts.size()<=3){const auto value=parse_decimal(parts.back());if(value.ok&&value.value>=0&&value.value<=10000)set_extra("override.feed",value.value,"percent",now);}}
   const auto laser=single("L:"),spindle=single("S:");if(laser){const auto value=parse_decimal(*laser);if(value.ok&&value.value>=0&&value.value<=100)set_extra("laser.power",value.value,"percent",now);extras.erase("spindle.speed");host_keys.erase("spindle.speed");}else if(spindle){const auto value=parse_decimal(*spindle);if(value.ok&&value.value>=0&&value.value<=1000000)set_extra("spindle.speed",value.value,"rpm",now);}
@@ -56,7 +82,7 @@ bool TelemetryStore::observe(const std::string& line,const std::string& kind,std
    const auto marker=field.first+":";auto at=line.find(marker);if(at!=std::string::npos&&(at==0||line[at-1]==' '||line[at-1]=='\t')){at+=marker.size();auto slash=line.find('/',at);auto next=line.find(':',at);if(slash!=std::string::npos&&(next==std::string::npos||slash<next)){auto start=slash+1;while(start<line.size()&&(line[start]==' '||line[start]=='\t'))start++;auto end=line.find_first_of(" \t",start);auto target=parse_decimal(std::string_view(line).substr(start,end==std::string::npos?std::string::npos:end-start));if(target.ok)temperature_targets[field.first]=known(target.value,"celsius",now);}}}if(found)snapshot.timestamp=now;return found;
  }
  if(kind=="job_progress"){
-  if(starts(line,"SD printing byte ")){auto values=split(std::string_view(line).substr(17),'/');if(values.size()!=2)return false;for(const auto& part:values){if(part.empty())return false;for(char c:part)if(c<'0'||c>'9')return false;}auto current=parse_decimal(values[0]),total=parse_decimal(values[1]);if(!current.ok||!total.ok||current.value<0||total.value<=0||current.value>total.value||total.value>9007199254740991.0)return false;playback_idle_observed_at.reset();if(snapshot.job.state=="selected"&&current.value==0){snapshot.timestamp=now;return true;}if(snapshot.job.state=="selected"||snapshot.job.state=="complete"){snapshot.job=MachineJob{};paused_by_service=false;}job_total=known(total.value,"byte",now);snapshot.job.state=snapshot.job.state=="cancelling"?"cancelling":paused_by_service?"paused":"running";snapshot.job.progress=known(current.value,"byte",now);snapshot.timestamp=now;return true;}
+  if(starts(line,"SD printing byte ")){auto values=split(std::string_view(line).substr(17),'/');if(values.size()!=2)return false;for(const auto& part:values){if(part.empty())return false;for(char c:part)if(c<'0'||c>'9')return false;}auto current=parse_decimal(values[0]),total=parse_decimal(values[1]);if(!current.ok||!total.ok||current.value<0||total.value<=0||current.value>total.value||total.value>9007199254740991.0)return false;playback_idle_observed_at.reset();if(snapshot.job.state=="selected"&&current.value==0){snapshot.timestamp=now;return true;}if(snapshot.job.state=="selected"||snapshot.job.state=="complete"){snapshot.job=MachineJob{};paused_by_service=false;}job_total=known(total.value,"byte",now);if(config_.profile.firmware_generation!=MachineProfile::Generation::v2&&!capability(config_.profile,"query.job_time"))snapshot.job.state=snapshot.job.state=="cancelling"?"cancelling":paused_by_service?"paused":"running";snapshot.job.progress=known(current.value,"byte",now);snapshot.timestamp=now;return true;}
   if(line=="Not SD printing"||line=="Not currently playing"){
    auto& job=snapshot.job;
    playback_idle_observed_at.reset();
@@ -70,16 +96,28 @@ bool TelemetryStore::observe(const std::string& line,const std::string& kind,std
   }
  }
  if(kind=="job_time"){
-  std::smatch match;const std::regex pattern("^file: [ -~]{0,255},  *([0-9]{1,3})(?:[.]0)? % complete, elapsed time: ([0-9]{2,6}):([0-9]{2}):([0-9]{2})(?:, est time: ([0-9]{2,6}):([0-9]{2}):([0-9]{2}))?$");
+  std::smatch match;const std::regex pattern("^file: ([ -~]{0,255}),  *([0-9]{1,3})(?:[.]0)? % complete, elapsed time: ([0-9]{2,6}):([0-9]{2}):([0-9]{2})(?:, est time: ([0-9]{2,6}):([0-9]{2}):([0-9]{2}))?$");
   if(std::regex_match(line,match,pattern)){
    const auto seconds=[&](int index)->std::optional<double>{const auto h=parse_decimal(match[index].str()),m=parse_decimal(match[index+1].str()),sec=parse_decimal(match[index+2].str());if(!h.ok||!m.ok||!sec.ok||m.value>=60||sec.value>=60)return std::nullopt;return h.value*3600+m.value*60+sec.value;};
-   const auto elapsed=seconds(2);const auto percent=parse_decimal(match[1].str());const auto remaining=match[5].matched?seconds(5):std::nullopt;
-   if(!elapsed||!percent.ok||percent.value>100||(match[5].matched&&!remaining))return false;
+   const auto elapsed=seconds(3);const auto percent=parse_decimal(match[2].str());const auto remaining=match[6].matched?seconds(6):std::nullopt;
+   if(!elapsed||!percent.ok||percent.value>100||(match[6].matched&&!remaining))return false;
+   // Byte reports also describe paused files. Use named timing when available.
+   if((config_.profile.firmware_generation==MachineProfile::Generation::v2||capability(config_.profile,"query.job_time"))&&!match[1].str().empty()&&snapshot.job.state!="cancelling"){
+    if(snapshot.job.path&&*snapshot.job.path!=match[1].str())snapshot.job.path.reset();
+    snapshot.job.state="running";paused_by_service=false;playback_idle_observed_at.reset();
+   }
    set_extra("job.elapsed_s",*elapsed,"second",now);set_extra("job.percent",percent.value,"percent",now);if(remaining)set_extra("job.remaining_s",*remaining,"second",now);else{extras.erase("job.remaining_s");host_keys.erase("job.remaining_s");}snapshot.timestamp=now;return true;
   }
   static const std::regex paused("^SD print is paused at [0-9]{1,20}/[0-9]{1,20}$");
-  // A selected file also produces this response. Only the absence of timing is established.
-  if(line=="Not currently playing"||line=="File size is unknown"||std::regex_match(line,paused)){for(const auto& key:{"job.elapsed_s","job.remaining_s","job.percent"}){extras.erase(key);host_keys.erase(key);}return true;}
+  const bool paused_report=std::regex_match(line,paused);
+  if(paused_report){
+   if(snapshot.job.state!="selected"&&snapshot.job.state!="cancelling"){
+    snapshot.job.state="paused";
+    if(!paused_by_service)snapshot.job.path.reset();
+   }
+   playback_idle_observed_at.reset();snapshot.timestamp=now;
+  }
+  if(line=="Not currently playing"||line=="File size is unknown"||paused_report){for(const auto& key:{"job.elapsed_s","job.remaining_s","job.percent"}){extras.erase(key);host_keys.erase(key);}return true;}
  }
  if(kind=="endstops"||kind=="homing"){
   auto fields=numeric_fields(line);if(!fields.ok)return false;bool found=false;

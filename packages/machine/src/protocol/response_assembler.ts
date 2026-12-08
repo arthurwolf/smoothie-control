@@ -71,14 +71,15 @@ export class ResponseAssembler {
     if (generation === 'v2' && (line === 'error:Invalid statement' || line.startsWith('error:Unsupported command - ') || line === 'Entering Alarm/Halt state')) return {terminal:true,acknowledged:false,result:{ok:false,error:machine_error('command_rejected','Controller rejected command without trailing acknowledgment')}};
     const lower = line.toLowerCase();
     if (lower.startsWith('error:') || lower.startsWith('error ') || line === '!!' || lower.startsWith('file.open failed') || lower.startsWith('no file loaded') || lower.startsWith('currently printing') || /^(?:warning: )?.* command .*ignored/.test(lower)) this.error = machine_error('command_rejected','Firmware rejected operation; raw text withheld');
-    if (this.kind === 'job_select' && generation === 'v2' && line.startsWith('File opened:')) {
-      const prefix = 'File opened:';
+    if (this.kind === 'job_select' && line.startsWith('File opened:')) {
+      // V1 reports the absolute SD path. V2 reports the relative path.
+      const prefix = generation === 'v1' ? 'File opened:/sd/' : 'File opened:';
       const separator = ' Size:';
       const at = line.lastIndexOf(separator);
       const path = line.slice(prefix.length, at);
       const size = line.slice(at + separator.length);
       const bytes = Number(size);
-      if (this.opened_file || this.selected || at <= prefix.length ||
+      if (this.opened_file || this.selected || !line.startsWith(prefix) || at <= prefix.length ||
           new TextEncoder().encode(path).length > 120)
         this.error = machine_error('malformed_response','Invalid or repeated file-open report');
       else if (!size || /[^0-9]/.test(size) || !Number.isSafeInteger(bytes))

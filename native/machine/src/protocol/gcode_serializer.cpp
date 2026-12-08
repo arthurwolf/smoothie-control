@@ -4,12 +4,12 @@
 #include <regex>
 namespace smoothie_control::machine_detail {
 namespace {
-std::string operation_kind(const MachineIntent& intent){using K=MachineIntent::Kind;switch(intent.kind){case K::query:return intent.query_kind;case K::home:return "home";case K::jog:return "jog";case K::set_output:return "set_output";case K::job_list:return "job_list";case K::job_select:return "job_select";case K::job_start:return "job_start";case K::job_pause:return "job_pause";case K::job_resume:return "job_resume";case K::job_cancel:return "job_cancel";case K::stop:return "stop";case K::set_override:return "set_override";case K::set_babystep:return "set_babystep";case K::set_z_offset:return "set_z_offset";case K::set_tool:return "set_tool";case K::set_work_offset:return "set_work_offset";case K::console_command:return "console_command";default:return "";}}
+std::string operation_kind(const MachineIntent& intent){using K=MachineIntent::Kind;switch(intent.kind){case K::query:return intent.query_kind;case K::home:return "home";case K::jog:return "jog";case K::move_absolute_xy:return "move_absolute_xy";case K::set_output:return "set_output";case K::job_list:return "job_list";case K::job_select:return "job_select";case K::job_start:return "job_start";case K::job_pause:return "job_pause";case K::job_resume:return "job_resume";case K::job_cancel:return "job_cancel";case K::stop:return "stop";case K::set_override:return "set_override";case K::set_babystep:return "set_babystep";case K::set_z_offset:return "set_z_offset";case K::set_tool:return "set_tool";case K::set_work_offset:return "set_work_offset";case K::console_command:return "console_command";default:return "";}}
 bool idle_without_file(const MachineSnapshot& s){return s.machine_state=="Idle"&&s.timestamp!=0&&s.job.state!="running"&&s.job.state!="starting"&&s.job.state!="pause_requested"&&s.job.state!="resume_requested"&&s.job.state!="cancelling"&&s.job.state!="suspended"&&s.job.state!="paused";}
 Result<std::vector<WireCommand>> reject(const std::string& code,const std::string& message){return Result<std::vector<WireCommand>>::failure(error(code,message));}
 
 }
-Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const MachineIntent& intent,const MachineSnapshot& snapshot){
+Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const MachineIntent& intent,const MachineSnapshot& snapshot,const std::optional<std::string>& reported_build){
  const auto resolved=resolve_profile(config.profile);if(!resolved.ok)return Result<std::vector<WireCommand>>::failure(resolved.error);
  auto kind=operation_kind(intent);const auto spec=std::find_if(resolved.value.operations.begin(),resolved.value.operations.end(),[&](const OperationSpec& v){return v.kind==kind;});
  if(spec==resolved.value.operations.end())return reject("unsupported_operation","No evidenced operation mapping");
@@ -26,21 +26,91 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
   auto grbl=config.profile.capabilities.find("protocol.grbl_mode");if(grbl==config.profile.capabilities.end())return reject("invalid_profile","Homing requires explicit protocol.grbl_mode");text=(grbl->second?"G28.2":"G28")+letters;break;
  }
  case K::jog:{
-  auto axis=config.profile.axis_map.find(intent.axis);if(axis==config.profile.axis_map.end())return reject("invalid_axis","Unknown jog axis");auto unit=config.profile.units.find(intent.axis);if(unit==config.profile.units.end()||unit->second!="mm")return reject("invalid_unit","Evidenced jog requires millimetre axes");
+  auto axis=config.profile.axis_map.find(intent.axis);
+  if(axis==config.profile.axis_map.end())return reject("invalid_axis","Unknown jog axis");
+  const bool rotary_letter=axis->second=="A"||axis->second=="B"||axis->second=="C";
+  auto unit=config.profile.units.find(intent.axis);
+  const bool rotary=rotary_letter&&unit!=config.profile.units.end()&&unit->second=="degree";
+  if(unit==config.profile.units.end()||(unit->second!="mm"&&!rotary))return reject("invalid_unit","Jog requires millimetres or a rotary A/B/C axis in degrees");
+  auto support=config.profile.capabilities.find("jog.rotary");
+  if(rotary&&(support==config.profile.capabilities.end()||!support->second))return reject("unsupported_operation","Rotary jogging requires explicit profile support");
+  if(rotary&&(!reported_build||reported_build->empty()||reported_build!=config.profile.firmware_version))
+   return reject("firmware_identity_mismatch","Rotary jogging requires the configured build on the live transport");
   if(snapshot.machine_state!="Idle"||(snapshot.job.state=="running"||snapshot.job.state=="starting"||snapshot.job.state=="pause_requested"||snapshot.job.state=="resume_requested"||snapshot.job.state=="cancelling"||snapshot.job.state=="suspended"||snapshot.job.state=="paused")||snapshot.timestamp==0)return reject("busy","Jog requires a current observed Idle state");
-  if(!std::isfinite(intent.delta)||intent.delta==0||!std::isfinite(intent.feed_rate)||intent.feed_rate<=0)return reject("out_of_range","Jog requires finite nonzero delta and positive mm/min feed");
+  if(!std::isfinite(intent.delta)||intent.delta==0||!std::isfinite(intent.feed_rate)||intent.feed_rate<=0)return reject("out_of_range","Jog requires finite nonzero delta and positive feed per minute");
   auto range=config.profile.axis_limits.find(intent.axis);
-  if(range!=config.profile.axis_limits.end()){if(range->second.max_feed_rate&&intent.feed_rate>*range->second.max_feed_rate)return reject("out_of_range","Jog exceeds configured feed bound");
-  if(range->second.min||range->second.max){const auto& positions=(axis->second=="A"||axis->second=="B"||axis->second=="C")?snapshot.machine_axes:snapshot.axes;
-  auto position=positions.find(intent.axis);
-  if(position==positions.end()||position->second.validity!=Validity::known||!position->second.value||position->second.unit!="mm")return reject("busy","Bounded jog requires fresh known work position");
-  const double target=*position->second.value+intent.delta;
-  if(!std::isfinite(target)||(range->second.min&&target<*range->second.min)||(range->second.max&&target>*range->second.max))return reject("out_of_range","Jog exceeds configured work-coordinate range");
-  }}auto delta=format_decimal(intent.delta),feed=format_decimal(intent.feed_rate);
+  if(rotary&&(range==config.profile.axis_limits.end()||!range->second.min||!range->second.max||!range->second.max_feed_rate))
+   return reject("invalid_profile","Rotary jogging requires position and feed bounds");
+  auto delta=format_decimal(intent.delta),feed=format_decimal(intent.feed_rate);
   if(!delta.ok)return Result<std::vector<WireCommand>>::failure(delta.error);
   if(!feed.ok)return Result<std::vector<WireCommand>>::failure(feed.error);
   if(delta.value=="0"||feed.value=="0")return reject("out_of_range","Jog below command precision");
+  if(range!=config.profile.axis_limits.end()){
+   const auto encoded_delta=parse_decimal(delta.value),encoded_feed=parse_decimal(feed.value);
+   if(!encoded_delta.ok)return Result<std::vector<WireCommand>>::failure(encoded_delta.error);
+   if(!encoded_feed.ok)return Result<std::vector<WireCommand>>::failure(encoded_feed.error);
+   if(range->second.max_feed_rate&&std::max(intent.feed_rate,encoded_feed.value)>*range->second.max_feed_rate)
+    return reject("out_of_range","Jog exceeds configured feed bound");
+   if(range->second.min||range->second.max){
+    const auto& positions=rotary?snapshot.status_machine_axes:rotary_letter?snapshot.machine_axes:snapshot.axes;
+    auto position=positions.find(intent.axis);
+    if(position==positions.end()||position->second.validity!=Validity::known||!position->second.value||position->second.unit!=unit->second||
+       (rotary&&position->second.observed_at!=snapshot.timestamp))return reject("busy","Bounded jog requires a fresh position in the configured units");
+    const double target=*position->second.value+intent.delta,encoded_target=*position->second.value+encoded_delta.value;
+    if(!std::isfinite(target)||(range->second.min&&std::min(target,encoded_target)<*range->second.min)||
+       (range->second.max&&std::max(target,encoded_target)>*range->second.max))
+     return reject("out_of_range","Jog exceeds configured axis range");
+   }
+  }
   text="$J -r "+axis->second+delta.value+" F"+feed.value;
+  break;
+ }
+ case K::move_absolute_xy:{
+  const auto& target=intent.absolute_target;
+  if(!target)return reject("malformed_request","Absolute move target is missing");
+  if(!reported_build||reported_build->empty()||reported_build!=config.profile.firmware_version)
+   return reject("firmware_identity_mismatch","Coordinated movement requires the configured build on the live transport");
+  if(snapshot.connection_state!=MachineSnapshot::ConnectionState::connected||!idle_without_file(snapshot)||
+     target->session_id!=snapshot.session_id||!snapshot.work_offset||
+     snapshot.work_offset->validity!=Measurement::Validity::known||snapshot.work_offset->value!=double(target->work_offset))
+   return reject("busy","Absolute move requires an idle controller in the selected session and work frame");
+  const auto current_mm=[&](const auto& axes,const std::string& id)->std::optional<double>{
+   auto field=axes.find(id);
+   if(field==axes.end()||field->second.validity!=Measurement::Validity::known||field->second.unit!="mm"||
+      field->second.observed_at!=snapshot.timestamp)return std::nullopt;
+   return field->second.value;
+  };
+  const auto feed=format_decimal(intent.feed_rate);
+  if(!feed.ok)return Result<std::vector<WireCommand>>::failure(feed.error);
+  const auto encoded_feed=parse_decimal(feed.value);
+  if(!encoded_feed.ok)return Result<std::vector<WireCommand>>::failure(encoded_feed.error);
+  std::string words;
+  for(const char axis:std::string("XY")){
+   const auto mapped=std::find_if(config.profile.axis_map.begin(),config.profile.axis_map.end(),
+      [&](const auto& entry){return entry.second.size()==1&&entry.second.front()==axis;});
+   if(mapped==config.profile.axis_map.end())return reject("invalid_axis","Absolute move requires mapped millimetre XY axes");
+   const auto& id=mapped->first;const auto unit=config.profile.units.find(id);
+   if(unit==config.profile.units.end()||unit->second!="mm")return reject("invalid_axis","Absolute move requires mapped millimetre XY axes");
+   const auto work=current_mm(snapshot.status_work_axes,id),machine=current_mm(snapshot.status_machine_axes,id);
+   const double value=axis=='X'?target->x:target->y,origin=axis=='X'?target->origin_x:target->origin_y;
+   if(!work||!machine||std::abs(*machine-*work-origin)>0.01)
+    return reject("busy","Absolute move requires a current paired XY position in the selected origin");
+   const auto limits=config.profile.axis_limits.find(id);
+   if(limits==config.profile.axis_limits.end()||!limits->second.min||!limits->second.max)
+    return reject("out_of_range","Absolute move requires configured travel bounds");
+   const auto& range=limits->second;
+   if(value<*range.min||value>*range.max||*work<*range.min||*work>*range.max||
+      (range.max_feed_rate&&std::max(intent.feed_rate,encoded_feed.value)>*range.max_feed_rate))
+    return reject("out_of_range","Absolute move is outside configured travel or feed bounds");
+   const auto delta=format_decimal(value-*work);
+   if(!delta.ok)return Result<std::vector<WireCommand>>::failure(delta.error);
+   const auto encoded=parse_decimal(delta.value);
+   if(!encoded.ok||*work+encoded.value<*range.min||*work+encoded.value>*range.max)
+    return reject("out_of_range","Encoded absolute move exceeds configured travel bounds");
+   if(delta.value!="0")words+=" "+mapped->second+delta.value;
+  }
+  if(words.empty()||intent.feed_rate<=0||feed.value=="0")return reject("out_of_range","Absolute move is below command precision");
+  text="$J -r"+words+" F"+feed.value;
   break;
  }
  case K::set_output:{
@@ -54,10 +124,13 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
  }
  case K::job_list:{auto mode=config.profile.capabilities.find("protocol.grbl_mode");if(config.profile.firmware_generation==MachineProfile::Generation::v2&&(mode==config.profile.capabilities.end()||mode->second))return reject("unsupported_operation","M20 requires explicitly non-GRBL profile");text="M20";break;}
  case K::job_select:{auto path=board_path(intent.path,120,config.profile.firmware_generation);if(!path.ok)return Result<std::vector<WireCommand>>::failure(path.error);if(snapshot.job.state=="running"||snapshot.job.state=="starting"||snapshot.job.state=="pause_requested"||snapshot.job.state=="resume_requested"||snapshot.job.state=="cancelling"||snapshot.job.state=="suspended"||snapshot.job.state=="paused")return reject("busy","Abort active file workflow before selection");text="M23 "+path.value.relative;break;}
- case K::job_start:if(snapshot.job.state!="selected"||!snapshot.job.path)return reject("busy","Start requires acknowledged selection");text="M24";break;
+ case K::job_start:if(snapshot.job.state!="selected"||!snapshot.job.path)return reject("busy","Start requires acknowledged selection");if(!intent.path.empty()&&intent.path!=*snapshot.job.path)return reject("selection_changed","Reviewed program no longer matches controller selection");text="M24";break;
  case K::job_pause:if(snapshot.job.state!="running")return reject("busy","Pause requires observed running file");text="M25";break;
  case K::job_resume:if(snapshot.job.state!="paused"||!snapshot.job.path)return reject("busy","Resume requires observed M25 pause of selected file");text="M24";break;
- case K::job_cancel:text="abort";response="abort";break;
+ case K::job_cancel:
+  if(!intent.path.empty()&&(!snapshot.job.path||intent.path!=*snapshot.job.path))return reject("selection_changed","Reviewed job no longer matches controller playback");
+  if(!intent.path.empty()&&snapshot.job.state!="running"&&snapshot.job.state!="paused"&&snapshot.job.state!="suspended"&&snapshot.job.state!="pause_requested"&&snapshot.job.state!="resume_requested")return reject("busy","Reviewed job is no longer active");
+  text="abort";response="abort";break;
  case K::stop:if(config.profile.firmware_generation==MachineProfile::Generation::v2)return Result<std::vector<WireCommand>>::success({WireCommand{std::string(1,char(24)),"halt_v2",spec->meaning,true}});text="M112";break;
  case K::set_override:{
   if(intent.target!="feed"&&intent.target!="speed"&&intent.target!="flow")return reject("malformed_request","Override target must be feed, speed or flow");

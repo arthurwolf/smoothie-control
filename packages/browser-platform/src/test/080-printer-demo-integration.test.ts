@@ -1,16 +1,20 @@
 import { it, expect } from 'bun:test';
 import { decode_package_metadata, decode_screen } from '@smoothie-control/core';
 import { folder_inventory } from './support/folder_inventory';
+import { shared_package_path } from '../content/interface_ids';
 import { COMPONENT_REGISTRY, DEFAULT_LIMITS, type NodeDefinition } from '@smoothie-control/contracts';
 const root = new URL('../../../../demos/3d-printer/', import.meta.url);
 const shared = new URL('../../../../examples/shared-screens/', import.meta.url);
 const alias_key = 'smoothie-control:route-alias';
+// These routes configure or observe the host, so their headings describe real
+// device settings rather than claiming that the page is a machine simulation.
+const host_pages = new Set(['display-settings.yaml', 'wifi.yaml', 'wifi-networks.yaml', 'live-iss.yaml']);
 const legacy_routes = {
- 'move-x.yaml': {kind:'navigate', target:'demo-move-axis.yaml', arguments:{axis:'x'}},
- 'move-y.yaml': {kind:'navigate', target:'demo-move-axis.yaml', arguments:{axis:'y'}},
- 'move-z.yaml': {kind:'navigate', target:'demo-move-axis.yaml', arguments:{axis:'z'}},
- 'load.yaml': {kind:'navigate', target:'filament-guide.yaml', arguments:{operation:'load'}},
- 'unload.yaml': {kind:'navigate', target:'filament-guide.yaml', arguments:{operation:'unload'}},
+ 'move-x.yaml': {kind:'navigate', target:'demo-move-axis.yaml', arguments:{axis:'x',return_path:'history'}},
+ 'move-y.yaml': {kind:'navigate', target:'demo-move-axis.yaml', arguments:{axis:'y',return_path:'history'}},
+ 'move-z.yaml': {kind:'navigate', target:'demo-move-axis.yaml', arguments:{axis:'z',return_path:'history'}},
+ 'load.yaml': {kind:'navigate', target:'filament-guide.yaml', arguments:{operation:'load',return_path:'history'}},
+ 'unload.yaml': {kind:'navigate', target:'filament-guide.yaml', arguments:{operation:'unload',return_path:'history'}},
 } as const;
 
 it('should validate all printer screens and reachable routes without machine actions', async () => {
@@ -18,9 +22,12 @@ it('should validate all printer screens and reachable routes without machine act
  const manifest = decode_package_metadata(files.get('package.yaml')!, DEFAULT_LIMITS);
  if (!manifest.ok) throw new Error(JSON.stringify(manifest.error));
  const authored_screens=[...files.keys()].filter(path=>path.endsWith('.yaml')&&path!=='interface.yaml'&&path!=='package.yaml'&&!path.startsWith('shared/')).map(path=>({path}));
- expect(authored_screens.length).toBe(36);
+ expect(authored_screens).toContainEqual({path:"absolute-move.yaml"});
+ expect(authored_screens.length).toBe(37);
  const graph = new Map<string, string[]>();
+ const required = new Set(manifest.value.required_content);
  for (const [path, bytes] of files) {
+  if (!shared_package_path(path, required)) continue;
   const record = { path };
   if(!record.path.endsWith('.yaml')||record.path==='interface.yaml'||record.path==='package.yaml')continue;
   // Shared gesture screens use host-only actions; they are reachable leaves for this demo's route check.
@@ -42,15 +49,16 @@ it('should validate all printer screens and reachable routes without machine act
   const demo_screen=!record.path.startsWith('shared/');
   const targets: string[] = []; let warning = false; let buttons = 0;
   function visit(node: NodeDefinition): void {
-   if (demo_screen&&node.text === 'DEMO · No machine commands') warning = true;
+   if (demo_screen && (node.text === 'DEMO · No machine commands' || node.text === 'Simulated work coordinates (mm)' ||
+    (record.path === 'settings.yaml' && node.text === 'Demo + device settings'))) warning = true;
    if (demo_screen&&node.kind === 'button') buttons++;
    for (const actions of Object.values(node.events ?? {})) for (const action of actions) {
-    expect(['navigate', 'back', 'set_state', 'set_setting']).toContain(action.kind);
+    expect(['navigate', 'back', 'set_state', 'set_setting'], path).toContain(action.kind);
     if (action.kind === 'navigate') { expect(['replace','push']).toContain(action.mode); targets.push(action.target); }
    }
    for (const child of node.children ?? []) visit(child);
   }
-  visit(screen.value.root); if(demo_screen){expect(warning).toBe(true);expect(buttons).toBeGreaterThanOrEqual(2);}
+  visit(screen.value.root); if(demo_screen){if(!host_pages.has(record.path)) expect(warning, record.path).toBe(true);expect(buttons, record.path).toBeGreaterThanOrEqual(2);}
   graph.set(record.path, targets);
  }
  const reached = new Set<string>(); const queue = [manifest.value.entry_screen];
@@ -79,13 +87,29 @@ it('should define adaptive roots for every demo page and preserve each action in
   // The four host-root screens (Wi-Fi, networks, display, live data) ship five variants to fit the firmware application slot.
   if(variants.length>5)expect(variants.some(variant=>variant.min_width===1800)).toBe(true);
   for(const variant of variants){
-   const actions:string[]=[];const ids=new Set<string>();let icons=0;
+   const actions:string[]=[];const ids=new Set<string>();const titles:NodeDefinition[]=[];let icons=0;
    function visit(node:NodeDefinition):void{
-    expect(ids.has(node.id)).toBe(false);ids.add(node.id);if(node.kind==='icon')icons++;if(node.asset)expect(files.some(file=>file.path===node.asset&&file.media_type==='image/png')).toBe(true);if(node.kind==='button'){expect(node.asset).toBeDefined();expect(node.a11y?.label).toBeDefined();}
-    for(const list of Object.values(node.events??{}))for(const action of list){expect(['navigate','set_state','set_setting']).toContain(action.kind);if(action.kind==='navigate'){expect(['replace','push']).toContain(action.mode);actions.push(action.target);}}
+    if(node.id==='n2')titles.push(node);
+    expect(ids.has(node.id)).toBe(false);ids.add(node.id);if(node.kind==='icon')icons++;if(node.asset)expect(files.some(file=>file.path===node.asset&&file.media_type==='image/png')).toBe(true);if(node.kind==='button'){
+     expect(Boolean(node.asset || node.text)).toBe(true);
+     // A bound button caption supplies the accessible name when the action
+     // changes to its confirmation, so the two names stay in sync.
+     expect(Boolean(node.a11y?.label || (node.text && node.bindings?.text))).toBe(true);
+    }
+    for(const list of Object.values(node.events??{}))for(const action of list){expect(['navigate','back','set_state','set_setting']).toContain(action.kind);if(action.kind==='navigate'){expect(['replace','push']).toContain(action.mode);actions.push(action.target);}}
     for(const child of node.children??[])visit(child);
    }
-   visit(variant.root);expect(icons).toBeGreaterThanOrEqual(1);expect(ids.has('n2')).toBe(true);expect(ids.has('n3')).toBe(true);expect(ids.has('n4')).toBe(true);if(file.path!=='home.yaml')expect(actions).toContain('home.yaml');
+   visit(variant.root);
+   // The smallest round variants intentionally use a text heading without icons.
+   if (icons === 0) { expect(variant.shape).toBe('round'); expect(variant.max_height ?? Infinity).toBeLessThanOrEqual(359); }
+   else expect(icons).toBeGreaterThanOrEqual(1);
+   expect(ids.has('n2')).toBe(true);
+   if(file.path==='prepare.yaml' && variant.shape==='round' && (variant.max_height ?? Infinity)<=299){
+    expect(titles[0]?.text).toContain('Demo');
+    expect(titles[0]?.a11y?.label).toContain('No machine commands');
+   }
+   if(file.path!=='demo-move-axis.yaml'||variant.shape!=='round')expect(ids.has('n3')).toBe(true);
+   expect(ids.has('n4')).toBe(true);if(file.path==='absolute-move.yaml')expect(actions).toContain('move.yaml');else if(file.path!=='home.yaml')expect(actions).toContain('home.yaml');
   }
  }
 });

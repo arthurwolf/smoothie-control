@@ -1,6 +1,6 @@
 // Interfaces as plain folders under data/screens/src/ (plan §3.2, Task 1.10). Mirrors the firmware
 // InterfaceCatalogue (firmware/components/sc_platform/storage/interface_folders.cpp): it reads only package.yaml
-// (metadata, any legacy `files:` list ignored), interface.yaml and the entry screen's existence. No hashes, no screen
+// (metadata, any legacy `files:` list ignored), interface.yaml and required file existence. No hashes, no screen
 // decoding: screens are checked when they are opened.
 // External
 import { decode_interface_metadata, decode_package_metadata } from '@smoothie-control/core';
@@ -9,7 +9,7 @@ import { DEFAULT_LIMITS, type InterfaceMetadata, type PackageMetadata, type Resu
 import { success, failure, boundary_error } from '../result';
 import { directory_source, type DirectoryHandle } from './directory_source';
 import { bounded_stream, DEFAULT_PACKAGE_LIMITS, type PackageSource } from './source';
-import { interface_content_path, interface_id_for, is_catalogue_folder, MAX_INTERFACES, SHARED_FOLDER, SOURCE_PREFIX, valid_interface_folder } from './interface_ids';
+import { interface_content_path, interface_id_for, is_catalogue_folder, MAX_INTERFACES, SHARED_FOLDER, shared_package_path, SOURCE_PREFIX, valid_interface_folder } from './interface_ids';
 
 const METADATA_LIMIT = 262144;
 const INTERFACE_YAML_LIMIT = 4096;
@@ -50,18 +50,20 @@ async function file_exists(directory:DirectoryHandle,relative:string):Promise<bo
  * The PackageSource of one interface folder: its own files plus the card-wide shared library as `shared/<rest>`
  * (firmware `interface_content_path`). A local `shared/` subfolder is unreachable on the device and is not listed.
  */
-function folder_source(input:{interface_id:string;title:string;folder:DirectoryHandle;shared?:DirectoryHandle}):PackageSource{
+function folder_source(input:{interface_id:string;title:string;card:DirectoryHandle;folder:DirectoryHandle;shared?:DirectoryHandle;required:ReadonlySet<string>}):PackageSource{
  const local=directory_source(input.folder,DEFAULT_PACKAGE_LIMITS);const shared=input.shared?directory_source(input.shared,DEFAULT_PACKAGE_LIMITS):undefined;let disposed=false;
  const prefix=`${SHARED_FOLDER}/`;
- return {label:input.title,inventory:'complete',interface_id:input.interface_id,
+ return {label:input.title,inventory:'complete',interface_id:input.interface_id,card:input.card,
   async paths(signal){
    if(disposed)return failure('disposed','SD source closed.',false);
    const own=await local.paths(signal);if(!own.ok)return own;
    const library=shared?await shared.paths(signal):success<readonly string[]>([]);if(!library.ok)return library;
-   return success([...own.value.filter(path=>!path.startsWith(prefix)),...library.value.map(path=>prefix+path)]);
+   return success([...own.value.filter(path=>!path.startsWith(prefix)),
+    ...library.value.map(path=>prefix+path).filter(path=>shared_package_path(path,input.required))]);
   },
   async read(path,max_bytes,signal){
    if(disposed||signal.aborted)return failure('cancelled','SD source closed or cancelled.');
+   if(!shared_package_path(path,input.required))return failure('content_missing','The interface does not use this shared machine task.',false);
    const mapped=interface_content_path(input.interface_id,path);if(!mapped)return failure('invalid_path',`Invalid interface path ${path}.`,false);
    if(mapped.startsWith(SOURCE_PREFIX+prefix))return shared?shared.read(path.slice(prefix.length),max_bytes,signal):failure('content_missing','The SD card has no shared library.',false);
    return local.read(path,max_bytes,signal);
@@ -104,8 +106,20 @@ export async function discover_sd_interfaces(root:DirectoryHandle,content_root:'
    const entry=package_metadata.value.entry_screen;const mapped=interface_content_path(interface_id,entry);
    const entry_exists=mapped!==undefined&&(entry.startsWith(`${SHARED_FOLDER}/`)?shared!==undefined&&await file_exists(shared,entry.slice(SHARED_FOLDER.length+1)):await file_exists(handle,entry));
    if(!entry_exists){reject(`Entry screen ${entry} not found.`);continue;}
+   let missing:string|undefined;
+   for(const path of package_metadata.value.required_content??[]){
+    const is_shared=path.startsWith(`${SHARED_FOLDER}/`);
+    const directory=is_shared?shared:handle;
+    if(!interface_content_path(interface_id,path)||!directory||
+       !await file_exists(directory,is_shared?path.slice(SHARED_FOLDER.length+1):path)){
+     missing=path;
+     break;
+    }
+   }
+   if(missing){reject(`Required content ${missing} not found.`);continue;}
    const folder_handle=handle;const shared_handle=shared;
-   interfaces.push({interface_id,folder,metadata:metadata.value,package:package_metadata.value,source:()=>folder_source({interface_id,title:metadata.value.title,folder:folder_handle,...(shared_handle?{shared:shared_handle}:{})})});
+   const required=new Set(package_metadata.value.required_content);
+   interfaces.push({interface_id,folder,metadata:metadata.value,package:package_metadata.value,source:()=>folder_source({interface_id,title:metadata.value.title,card:root,folder:folder_handle,required,...(shared_handle?{shared:shared_handle}:{})})});
   }
   return success({interfaces,rejected});
  }catch(error){return {ok:false,error:boundary_error(error,'Discover SD interfaces')};}

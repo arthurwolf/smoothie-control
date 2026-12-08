@@ -64,12 +64,14 @@ export function render_screen_edit_preview(args: {
     pack: Bytes;
     arguments?: Readonly<Record<string, string>>;
     machine?: MachineSnapshot;
-    config: Pick<RuntimeConfig, "viewport" | "limits" | "theme" | "measurement_port">;
+    preserve_visual_interaction?: boolean;
+    config: Pick<RuntimeConfig, "viewport" | "limits" | "theme" | "measurement_port" | "controls">;
 }): Result<RenderFrame> {
     const { measurement_port, ...config } = args.config;
     return with_measurement_port<Result<RenderFrame>>(measurement_port, () => {
         const result = invoke_engine<Result<RenderFrame>>("render_screen_edit_preview", {
-            pack: args.pack, arguments: args.arguments, machine: args.machine, ...config,
+            pack: args.pack, arguments: args.arguments, machine: args.machine,
+            preserve_visual_interaction: args.preserve_visual_interaction, ...config,
         });
         return { value: result.ok ? { ok: true, value: { ...result.value, theme_tokens: config.theme } } : result };
     });

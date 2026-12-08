@@ -11,8 +11,10 @@ export class FavoritesRepository {
   try {
    const record=await this.database.settings.get(KEY);
    if(!record)return success({version:1,entries:[]});
-   const value:unknown=JSON.parse(record.value);
-   return record.version===1&&validate_favorite_configuration(value)?success(value):failure('favorites_invalid','Saved favorites are invalid or use a newer version; their data was preserved.',false);
+   if(record.version!==1)return failure('favorites_version','Saved favorites use an unsupported version. Their data was preserved.',false);
+   let value:unknown;
+   try {value=JSON.parse(record.value);}catch{return failure('favorites_invalid','Saved favorites could not be read. Their data was preserved.',false);}
+   return validate_favorite_configuration(value)?success(value):failure('favorites_invalid','Saved favorites are invalid or use a newer version; their data was preserved.',false);
   }catch(error){return {ok:false,error:boundary_error(error,'Read favorites')};}
  }
  async write(value:FavoriteConfiguration):Promise<Result<void>> {

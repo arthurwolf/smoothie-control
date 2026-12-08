@@ -1,6 +1,7 @@
 import {expect,it} from 'bun:test';
 import {decode_package_metadata,decode_screen,decode_theme,valid_interface_settings} from '@smoothie-control/core';
 import {folder_inventory} from './support/folder_inventory';
+import {shared_package_path} from '../content/interface_ids';
 import {COMPONENT_REGISTRY,DEFAULT_LIMITS,type ScreenDefinition,type ThemeTokens} from '@smoothie-control/contracts';
 import {required} from '../../../core/src/test/runtime_helpers';
 
@@ -13,9 +14,15 @@ for(const {id} of catalogue.interfaces)it(`should admit all declared screen refe
  const manifest=required(decode_package_metadata(files.get('package.yaml')!,DEFAULT_LIMITS));
  const screens=new Map<string,ScreenDefinition>();
  const themes=new Map<string,ThemeTokens>();
+ const required_content=new Set(manifest.required_content);
  for(const [path,bytes] of files){
+  if(!shared_package_path(path,required_content))continue;
   if(path===manifest.theme)themes.set(path,required(decode_theme(bytes,DEFAULT_LIMITS)));
-  else if(path!=='interface.yaml'&&path!=='package.yaml'&&path.endsWith('.yaml'))screens.set(path,required(decode_screen(bytes,DEFAULT_LIMITS,path,{registry:COMPONENT_REGISTRY})));
+  else if(path!=='interface.yaml'&&path!=='package.yaml'&&path.endsWith('.yaml')){
+   const decoded=decode_screen(bytes,DEFAULT_LIMITS,path,{registry:COMPONENT_REGISTRY});
+   if(!decoded.ok)throw Error(`${id}/${path}: ${decoded.error.code}: ${decoded.error.message}`);
+   screens.set(path,decoded.value);
+  }
  }
  expect(valid_interface_settings(screens.get('settings.yaml')!)).toBe(true);
  expect(valid_interface_settings(screens.get(manifest.entry_screen)!,'settings.yaml')).toBe(true);

@@ -275,7 +275,7 @@ void pc_stamps_flag_written(const std::string& root){
  check(compile_source(in).header.registry_sha256==other,"registry digest not written");
  in.registry_sha256.reset();
  const auto missing=compile_source(in);check(!missing.ok&&missing.diagnostics.size()==1&&missing.diagnostics[0].code=="registry_missing","a compile without a registry digest succeeded");
- check(compiled_format_line(generated_registry_sha256_bytes())=="scpk 1 abi "+std::to_string(kCompilerAbi)+" registry "+std::string(generated_component_registry_binary_sha256()),"FORMAT line differs");}
+ check(compiled_format_line(generated_registry_sha256_bytes())=="scpk "+std::to_string(kPackFormatVersion)+" abi "+std::to_string(kCompilerAbi)+" registry "+std::string(generated_component_registry_binary_sha256()),"FORMAT line differs");}
 
 void customize_source_wraps_customize_screen_yaml(const std::string& root){
  const auto bytes=read_file(std::filesystem::path(root)/"demos/3d-printer/print-confirm.yaml");

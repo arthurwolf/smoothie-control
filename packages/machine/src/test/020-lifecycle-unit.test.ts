@@ -20,6 +20,18 @@ describe('public service authority and correlation',()=>{
     const effects=h.dispatch({kind:'request',request:{...req,grant_ref:{session_id:2,token:'mismatch'}},now_ms:1});
     expect(writes(effects)).toEqual([]);expect(completions(effects)[0]?.delivery_state).toBe('not_sent');
   });
+  it('should distinguish a refused connection from an interrupted command',()=>{
+    const h=harness();
+    const open=h.send(1,{kind:'connect'}).find(effect=>effect.kind==='open_transport');
+    if(!open||open.kind!=='open_transport')throw new Error('missing open');
+    const effects=h.dispatch({kind:'transport_error',key:open.key,now_ms:1,delivery_state:'not_sent',
+      error:{code:'adapter',message:'Untrusted adapter text',retryable:true}});
+    const error={code:'transport_error',message:'Could not open the controller connection. No commands were sent.'};
+    expect(completions(effects)).toMatchObject([{delivery_state:'not_sent',result:{ok:false,error}}]);
+    expect(effects).toContainEqual({kind:'close_transport',key:open.key});
+    expect(effects.find(effect=>effect.kind==='diagnostic')).toMatchObject({error});
+    expect(writes(effects)).toEqual([]);
+  });
   it('should recheck revoked authority before handing off a queued mutation',()=>{
     let allowed=true;const h=harness({...config(),authorization_port:{authorize:()=>({ok:true,value:{allowed}})}});const channel=h.open();
     expect(writes(h.send(2,{kind:'query',query_kind:'temperature'}))).toEqual(['M105\n']);
@@ -48,6 +60,45 @@ describe('cancellation, uncertainty and retirement',()=>{
     const reconnect=h.send(3,{kind:'connect'},3);expect(writes(reconnect)).toEqual([]);
     const open=reconnect.find(effect=>effect.kind==='open_transport');if(!open||open.kind!=='open_transport')throw new Error('missing reconnect');
     expect(writes(h.dispatch({kind:'transport_opened',key:open.key,now_ms:3}))).toEqual([]);
+  });
+  it('should require firmware identity from the new transport after reconnect', () => {
+    const base = config('v1');
+    const h = harness({...base, profile:{...base.profile, firmware_version:'initial-build',
+      capabilities:{...base.profile.capabilities,'query.firmware_identity':true,move_absolute_xy:true}}});
+    const old = h.open();
+    const identity = {kind:'query', query_kind:'firmware_identity'} as const;
+    const report = (build:string) => `FIRMWARE_NAME:Smoothieware, FIRMWARE_VERSION:${build}\n`;
+    const capabilities = (id:number, now:number) =>
+      completions(h.send(id,{kind:'query',query_kind:'capabilities'},now))[0]?.result;
+    expect(capabilities(10,1)).toMatchObject({ok:true,value:{firmware_version:'initial-build',reported_firmware_version:null}});
+    expect(writes(h.send(11,identity))).toEqual(['M115\n']);
+    expect(h.data(old,report('initial-build')+'ok\n').find(effect=>effect.kind==='snapshot_changed'))
+      .toMatchObject({snapshot:{capabilities:{move_absolute_xy:true}}});
+    expect(capabilities(12,1)).toMatchObject({ok:true,value:{reported_firmware_version:'initial-build'}});
+    expect(writes(h.send(2,identity))).toEqual(['M115\n']);
+    expect(completions(h.data(old,report('old-build')))).toEqual([]);
+    const closed = h.dispatch({kind:'transport_closed',key:old,now_ms:2});
+    expect(completions(closed)[0]?.result).toMatchObject({ok:false});
+    expect(closed.find(effect=>effect.kind==='snapshot_changed'))
+      .toMatchObject({snapshot:{capabilities:{move_absolute_xy:false}}});
+    expect(capabilities(13,2)).toMatchObject({ok:true,value:{reported_firmware_version:null}});
+
+    const open = h.send(3,{kind:'connect'},3).find(effect=>effect.kind==='open_transport');
+    if (!open) throw new Error('Expected reconnect transport');
+    expect(open.key.session_id).not.toBe(old.session_id);
+    expect(h.dispatch({kind:'transport_opened',key:open.key,now_ms:3}).find(effect=>effect.kind==='snapshot_changed'))
+      .toMatchObject({snapshot:{capabilities:{move_absolute_xy:false}}});
+    expect(capabilities(14,3)).toMatchObject({ok:true,value:{reported_firmware_version:null}});
+    expect(writes(h.send(4,identity,4))).toEqual(['M115\n']);
+    expect(h.data(old,report('old-build')+'ok\n',5)).toEqual([
+      expect.objectContaining({kind:'diagnostic',error:expect.objectContaining({code:'stale_callback'})}),
+    ]);
+    const replied = h.data(open.key,report('new-build')+'ok\n',6);
+    expect(completions(replied)[0]?.result)
+      .toEqual({ok:true,value:{generation:'v1',firmware_version:'new-build'}});
+    expect(replied.find(effect=>effect.kind==='snapshot_changed'))
+      .toMatchObject({snapshot:{capabilities:{move_absolute_xy:false}}});
+    expect(capabilities(15,6)).toMatchObject({ok:true,value:{reported_firmware_version:'new-build'}});
   });
   it.each(['v1','v2'] as const)('should retire rejected privileged console in %s',generation=>{
     const h=harness(config(generation));const channel=h.open();h.send(2,{kind:'console_command',text:'version'});h.send(3,{kind:'query',query_kind:'temperature'});

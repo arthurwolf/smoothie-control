@@ -90,5 +90,10 @@ Result<std::string> encode_screen_ai_request(std::string_view request_id, const 
     const ScreenAiEditSession::Attempt& attempt, std::size_t max_source_bytes, const Viewport& viewport);
 /** Verify the echoed identity and extract one model-generated YAML document. */
 Result<Bytes> decode_screen_ai_reply(const std::string& body, std::string_view request_id, std::size_t max_source_bytes);
+Result<std::string> build_kilo_screen_edit_prompt(const OpenScreenAiEditor& origin,
+    const ScreenAiEditSession::Attempt& attempt, std::size_t max_source_bytes, const Viewport& viewport,
+    const ComponentRegistry* registry = nullptr);
+Result<std::string> encode_kilo_screen_edit(std::string_view prompt);
+Result<Bytes> decode_kilo_screen_edit(const std::string& body, std::size_t max_source_bytes);
 
 }

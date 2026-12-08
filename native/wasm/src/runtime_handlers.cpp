@@ -167,6 +167,13 @@ void register_runtime_handlers(HandlerTable& table) {
         if (!tokens.ok) return failure_json(tokens.error);
         config.theme = std::move(tokens.value);
 
+        const auto controls = string_member(args, "controls", "none");
+        for (std::size_t i = 0; i < std::size(kControlSchemes); ++i) {
+            if (controls == kControlSchemes[i]) config.controls = ControlScheme(i);
+        }
+        const auto* preserve = member(args, "preserve_visual_interaction");
+        const bool preserve_visual_interaction = preserve && std::get_if<bool>(&preserve->data) && std::get<bool>(preserve->data);
+
         std::map<std::string,std::string> arguments;
         if (const auto* raw = member(args, "arguments")) {
             const auto* fields = std::get_if<Object>(&raw->data);
@@ -185,7 +192,7 @@ void register_runtime_handlers(HandlerTable& table) {
         }
         HostMeasurement measurement;
         config.measurement_port = &measurement;
-        auto frame = render_screen_edit_preview(bytes_value(*pack), config, arguments, machine);
+        auto frame = render_screen_edit_preview(bytes_value(*pack), config, arguments, machine, preserve_visual_interaction);
         if (!frame.ok) return failure_json(frame.error);
         const auto json = core_effect_json(Render{std::move(frame.value)});
         if (!json.ok) return failure_json(json.error);

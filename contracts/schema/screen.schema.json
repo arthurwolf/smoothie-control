@@ -18,10 +18,15 @@
       "description": "Named finite string parameters. Each default must be one of the declared values.",
       "type": "object",
       "maxProperties": 16,
-      "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+      "propertyNames": {
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+      },
       "additionalProperties": {
         "type": "object",
-        "required": ["values", "default"],
+        "required": [
+          "values",
+          "default"
+        ],
         "additionalProperties": false,
         "properties": {
           "values": {
@@ -29,9 +34,17 @@
             "minItems": 1,
             "maxItems": 32,
             "uniqueItems": true,
-            "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
           },
-          "default": { "type": "string", "minLength": 1, "maxLength": 64 }
+          "default": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
         }
       }
     },
@@ -494,9 +507,16 @@
               "const": "jog"
             },
             "axis": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 16384
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16384
+                },
+                {
+                  "$ref": "#/$defs/event_expression"
+                }
+              ]
             },
             "delta": {
               "oneOf": [
@@ -653,6 +673,18 @@
           "properties": {
             "kind": {
               "const": "job_cancel"
+            },
+            "path": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 124
+                },
+                {
+                  "$ref": "#/$defs/event_expression"
+                }
+              ]
             }
           },
           "required": [
@@ -837,13 +869,20 @@
               ]
             },
             "zero_axes": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 16384
-              },
-              "maxItems": 16
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 16384
+                  },
+                  "maxItems": 16
+                },
+                {
+                  "$ref": "#/$defs/event_expression"
+                }
+              ]
             }
           },
           "required": [
@@ -852,6 +891,118 @@
           ],
           "additionalProperties": false,
           "maxProperties": 256
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "move_absolute_xy"
+            },
+            "feed_rate": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "maximum": 16777216,
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "$ref": "#/$defs/event_expression"
+                }
+              ]
+            },
+            "absolute_target": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "oneOf": [
+                    {
+                      "type": "number",
+                      "minimum": -16777216,
+                      "maximum": 16777216
+                    },
+                    {
+                      "$ref": "#/$defs/event_expression"
+                    }
+                  ]
+                },
+                "y": {
+                  "oneOf": [
+                    {
+                      "type": "number",
+                      "minimum": -16777216,
+                      "maximum": 16777216
+                    },
+                    {
+                      "$ref": "#/$defs/event_expression"
+                    }
+                  ]
+                },
+                "origin_x": {
+                  "oneOf": [
+                    {
+                      "type": "number",
+                      "minimum": -16777216,
+                      "maximum": 16777216
+                    },
+                    {
+                      "$ref": "#/$defs/event_expression"
+                    }
+                  ]
+                },
+                "origin_y": {
+                  "oneOf": [
+                    {
+                      "type": "number",
+                      "minimum": -16777216,
+                      "maximum": 16777216
+                    },
+                    {
+                      "$ref": "#/$defs/event_expression"
+                    }
+                  ]
+                },
+                "session_id": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4294967295
+                    },
+                    {
+                      "$ref": "#/$defs/event_expression"
+                    }
+                  ]
+                },
+                "work_offset": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 6
+                    },
+                    {
+                      "$ref": "#/$defs/event_expression"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "origin_x",
+                "origin_y",
+                "session_id",
+                "work_offset"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "kind",
+            "feed_rate",
+            "absolute_target"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -994,11 +1145,19 @@
             "arguments": {
               "type": "object",
               "maxProperties": 16,
-              "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+              "propertyNames": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+              },
               "additionalProperties": {
                 "oneOf": [
-                  { "type": "string", "minLength": 1, "maxLength": 64 },
-                  { "$ref": "#/$defs/event_expression" }
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  {
+                    "$ref": "#/$defs/event_expression"
+                  }
                 ]
               }
             },
@@ -6495,6 +6654,7 @@
             "avatar",
             "avatar_group",
             "axis_control",
+            "axis_jog_steps",
             "axis_pad",
             "axis_position",
             "babystep_control",
@@ -6565,6 +6725,7 @@
             "machine_state_badge",
             "macro_grid",
             "menu",
+            "menu_link",
             "meter",
             "multiselect",
             "navigation_rail",
@@ -6764,6 +6925,21 @@
           },
           "then": {
             "$ref": "#/$defs/components/properties/axis_control"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "axis_jog_steps"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/components/properties/axis_jog_steps"
           }
         },
         {
@@ -7814,6 +7990,21 @@
           },
           "then": {
             "$ref": "#/$defs/components/properties/menu"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "menu_link"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/components/properties/menu_link"
           }
         },
         {
@@ -9992,18 +10183,88 @@
           },
           "required": []
         },
+        "axis_jog_steps": {
+          "type": "object",
+          "properties": {
+            "axis": {
+              "type": "string",
+              "maxLength": 64,
+              "default": "x",
+              "description": "Stable identifier of the axis in the active profile."
+            },
+            "feed_rate": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 300,
+              "description": "Requested feed in axis units per minute, capped by the configured axis feed limit."
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 12,
+              "default": "X",
+              "description": "Axis name used in the accessible button labels."
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -16777216,
+                "maximum": 16777216
+              },
+              "maxItems": 3,
+              "default": [
+                0.1,
+                1,
+                10
+              ],
+              "description": "Positive distances in the selected axis units. Steps above 10 units are disabled."
+            },
+            "unit": {
+              "enum": [
+                "degree",
+                "mm"
+              ],
+              "default": "mm",
+              "description": "Display units for linear and explicitly supported rotary axes."
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "axis": {
+                  "$ref": "#/$defs/library_types/properties/expression"
+                },
+                "enabled": {
+                  "$ref": "#/$defs/library_types/properties/expression"
+                },
+                "visible": {
+                  "$ref": "#/$defs/library_types/properties/expression"
+                }
+              },
+              "additionalProperties": false,
+              "maxProperties": 256
+            },
+            "events": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false,
+              "maxProperties": 256
+            }
+          },
+          "required": []
+        },
         "axis_pad": {
           "type": "object",
           "properties": {
             "axis_x": {
               "type": "string",
-              "maxLength": 8,
+              "maxLength": 64,
               "default": "x",
               "description": "Identifier of the axis that the left and right segments move, as named in the machine profile. The default Smoothieware profile uses x, but a profile may name its axes differently, so check the axis map."
             },
             "axis_y": {
               "type": "string",
-              "maxLength": 8,
+              "maxLength": 64,
               "default": "y",
               "description": "Identifier of the axis that the up and down segments move, as named in the machine profile. The default Smoothieware profile uses y."
             },
@@ -10031,7 +10292,7 @@
               "minimum": 1,
               "maximum": 100000,
               "default": 1000,
-              "description": "Feed rate of every jog in millimetres per minute. The machine service also enforces its maximum feed rate."
+              "description": "Requested feed rate in millimetres per minute. Each axis uses at most its configured feed limit; the machine service checks the command again."
             },
             "max_step": {
               "type": "number",
@@ -10106,6 +10367,12 @@
             "bindings": {
               "type": "object",
               "properties": {
+                "axis_x": {
+                  "$ref": "#/$defs/library_types/properties/expression"
+                },
+                "axis_y": {
+                  "$ref": "#/$defs/library_types/properties/expression"
+                },
                 "enabled": {
                   "$ref": "#/$defs/library_types/properties/expression"
                 },
@@ -18327,6 +18594,57 @@
           "required": [
             "items",
             "title"
+          ]
+        },
+        "menu_link": {
+          "type": "object",
+          "properties": {
+            "icon": {
+              "$ref": "#/$defs/library_types/properties/asset",
+              "description": "Icon shown left of the label."
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "The label of the entry."
+            },
+            "variant": {
+              "enum": [
+                "current",
+                "normal"
+              ],
+              "default": "normal"
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "$ref": "#/$defs/library_types/properties/expression"
+                },
+                "visible": {
+                  "$ref": "#/$defs/library_types/properties/expression"
+                }
+              },
+              "additionalProperties": false,
+              "maxProperties": 256
+            },
+            "events": {
+              "type": "object",
+              "properties": {
+                "activate": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/action"
+                  },
+                  "maxItems": 64
+                }
+              },
+              "additionalProperties": false,
+              "maxProperties": 256
+            }
+          },
+          "required": [
+            "text"
           ]
         },
         "meter": {
@@ -26668,7 +26986,7 @@
           "properties": {
             "axis": {
               "type": "string",
-              "maxLength": 8,
+              "maxLength": 64,
               "default": "z",
               "description": "Identifier of the vertical axis in the machine profile; every jog and home request names it. The default Smoothieware profile uses z, but a profile may name its axes differently, so check the axis map."
             },
@@ -26686,6 +27004,11 @@
               "default": 2,
               "description": "Digits printed after the decimal point in the height."
             },
+            "direct_steps": {
+              "type": "boolean",
+              "default": false,
+              "description": "Show a Raise and Lower button for each configured step around the live height."
+            },
             "disabled": {
               "type": "boolean",
               "default": false,
@@ -26696,7 +27019,7 @@
               "minimum": 1,
               "maximum": 100000,
               "default": 300,
-              "description": "Feed rate of the jog in millimetres per minute. The default is slow because Z moves into material. The machine service also enforces its maximum feed rate."
+              "description": "Requested feed rate in millimetres per minute, capped by the configured axis feed limit. The machine service checks the command again."
             },
             "initial_step": {
               "type": "number",
@@ -26771,7 +27094,7 @@
               "type": "number",
               "minimum": -16777216,
               "maximum": 16777216,
-              "description": "Height of the axis in the unit of the machine. Leave it out to read machine.axes.z.value; bind it for another axis id."
+              "description": "Height of the axis in the unit of the machine. Leave it out to read the configured axis position."
             },
             "variant": {
               "enum": [
@@ -26792,6 +27115,9 @@
             "bindings": {
               "type": "object",
               "properties": {
+                "axis": {
+                  "$ref": "#/$defs/library_types/properties/expression"
+                },
                 "enabled": {
                   "$ref": "#/$defs/library_types/properties/expression"
                 },

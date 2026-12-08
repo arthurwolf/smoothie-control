@@ -5,8 +5,54 @@ using namespace smoothie_control;
 using namespace smoothie_control::machine_detail;
 namespace {
 void check(bool condition){if(!condition)throw std::runtime_error("machine telemetry parity regression");}
+void check_status_work_axes(MachineProfile::Generation generation){
+ MachineConfig config;
+ config.profile.firmware_generation=generation;
+ config.profile.axis_map={{"x","X"},{"y","Y"}};
+ config.profile.units={{"x","mm"},{"y","mm"}};
+ config.profile.axis_limits["x"].min=-20;
+ config.profile.axis_limits["x"].max=150;
+ config.profile.axis_limits["y"].max=90;
+ config.telemetry_policy.stale_after_ms=100;
+ TelemetryStore store(config);
+ const auto work=[&]{return store.export_snapshot().status_work_axes;};
+ check(store.observe("[GC:G21]","modal_state",1));
+ check(store.observe("<Run|WPos:10,20,0>","status",2));
+ check(work().at("x").value==10&&work().at("y").observed_at==2);
+ check(work().at("y").validity==Validity::unknown);
+ check(store.observe("[GC:G55 G21]","modal_state",2));
+ check(store.export_snapshot().work_offset->value==2);
+ check(store.observe("<Idle|WPos:10,20,0|MPos:30,40,0>","status",2));
+ check(store.export_snapshot().status_machine_axes.at("x").value==30);
+ check(store.observe("<Idle|WPos:10,20,0>","status",2));
+ check(store.export_snapshot().status_machine_axes.empty());
+ check(store.export_snapshot().machine_axes.at("x").value==30);
+ check(store.observe("[GC:G54 G55 G21]","modal_state",2));
+ check(!store.export_snapshot().work_offset);
+ check(store.observe("X:99 Y:98","position",3));
+ check(store.export_snapshot().axes.at("x").value==99&&work().at("x").value==10);
+ check(store.observe("<Run|WPos:11>","status",4));
+ check(work().count("x")==1&&work().count("y")==0);
+ check(store.observe("<Run|WPos:11,20|WPos:12,21>","status",5));
+ check(work().empty());
+ check(store.observe("<Idle|WPos:15,25,0>","status",6));
+ check(work().at("y").value==25&&work().at("y").validity==Validity::known);
+ check(store.stale(7,true)&&work().empty());
+ check(store.observe("[GC:G21]","modal_state",8));
+ check(store.observe("<Idle|WPos:15,25,0>","status",9));
+ store.invalidate_motion();
+ check(work().empty());
+ check(store.observe("ALARM:fixture","status",10)&&work().empty());
+ check(store.observe("<Run|WPos:18,28,0>","status",11));
+ check(work().at("x").validity==Validity::unknown);
+ check(store.stale(111)&&work().empty());
+ const auto bounds=store.export_snapshot().configured_axis_limits;
+ check(bounds.at("x").min==-20&&bounds.at("x").max==150&&!bounds.at("y").min&&bounds.at("y").max==90);
+}
 }
 void telemetry_parity_tests(){
+ check_status_work_axes(MachineProfile::Generation::v1);
+ check_status_work_axes(MachineProfile::Generation::v2);
  MachineConfig config;config.profile.id="telemetry-parity";config.profile.axis_map={{"x","X"}};config.profile.units={{"x","mm"}};config.telemetry_policy.stale_after_ms=100;
  TelemetryStore store(config);
  JsonValue::Object observation{{"probe","triggered"},{"door","closed"},{"sd_present",true},{"coolant","on"},{"light","off"},{"spindle_rpm",1000},{"laser_power",25},{"tool",2},{"work_offset",3},{"layer",5},{"layer_count",10},{"elapsed_s",12},{"remaining_s",30},{"overrides",JsonValue::Object{{"feed",120},{"speed",90},{"flow",105}}},{"power",JsonValue::Object{{"state","on"},{"voltage",24},{"current",2}}},{"network",JsonValue::Object{{"connected",true},{"ssid","workshop"},{"ip","192.168.1.2"},{"rssi",-50}}},{"fans",JsonValue::Array{JsonValue::Object{{"id","part.cooling"},{"percent",50},{"rpm",1200}}}}};
@@ -49,4 +95,29 @@ void telemetry_parity_tests(){
  check(std::get<double>(std::get<JsonValue::Object>(store.query_result("job_progress").data).at("idle_observed_at").data)==305);
  check(store.export_snapshot().job.state=="complete");
  store.release_observations();check(store.extras.empty()&&store.labels.empty()&&store.host_keys.empty()&&store.fan_order.empty());
+
+ MachineConfig v2_config=config;
+ v2_config.profile.firmware_generation=MachineProfile::Generation::v2;
+ TelemetryStore v2(v2_config);
+ // Captured on the V2 firmware: a paused open file answers M27 with bytes.
+ check(v2.observe("SD printing byte 1316/2000000","job_progress",310));
+ if(v2.export_snapshot().job.state=="running")
+  throw std::runtime_error("Smoothieware V2 byte count misclassified a paused file as running");
+ check(v2.observe("SD print is paused at 1316/2000000","job_time",311));
+ check(v2.export_snapshot().job.state=="paused");
+ check(v2.observe("file: /sd/reviewed.gcode,   0.0 % complete, elapsed time: 00:00:00","job_time",312));
+ check(v2.export_snapshot().job.state=="running");
+
+ MachineConfig v1_config=config;
+ v1_config.profile.firmware_generation=MachineProfile::Generation::v1;
+ v1_config.profile.capabilities["query.job_time"]=true;
+ TelemetryStore v1(v1_config);
+ check(v1.observe("SD printing byte 25/100","job_progress",320));
+ check(v1.export_snapshot().job.state=="unknown");
+ check(v1.observe("SD print is paused at 25/100","job_time",321));
+ check(v1.export_snapshot().job.state=="paused"&&!v1.export_snapshot().job.path);
+ check(v1.observe("SD printing byte 25/100","job_progress",322));
+ check(v1.export_snapshot().job.state=="paused");
+ check(v1.observe("file: /sd/part.gcode, 25 % complete, elapsed time: 00:01:02","job_time",323));
+ check(v1.export_snapshot().job.state=="running");
 }

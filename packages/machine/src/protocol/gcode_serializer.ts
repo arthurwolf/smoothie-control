@@ -15,7 +15,7 @@ export function override_bounds(config: MachineConfig, target: 'feed'|'speed'|'f
   return {min:limit?.min ?? 10,max:limit?.max ?? 200};
 }
 /** Resolve a typed operation before admission; no user value becomes command grammar. */
-export function serialize(config: MachineConfig, intent: MachineIntent, snapshot: MachineSnapshot): Result<readonly WireCommand[]> {
+export function serialize(config: MachineConfig, intent: MachineIntent, snapshot: MachineSnapshot, reported_build: string | null = null): Result<readonly WireCommand[]> {
   const resolved = resolve_profile(config.profile);
   if (!resolved.ok) return resolved;
   const query = intent.kind === 'query' ? intent.query_kind : intent.kind;
@@ -47,21 +47,68 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
     case 'jog': {
       const letter = config.profile.axis_map[intent.axis];
       if (!letter || !/^[XYZABC]$/.test(letter)) return failure('invalid_axis', 'Unknown or unsupported jog axis');
-      if (config.profile.units[intent.axis] !== 'mm') return failure('invalid_unit', 'This evidenced jog dialect requires configured millimetre axes');
+      const rotary_letter = /^[ABC]$/.test(letter);
+      const unit = config.profile.units[intent.axis];
+      const rotary = rotary_letter && unit === 'degree';
+      if (unit !== 'mm' && !rotary) return failure('invalid_unit', 'Jog requires millimetres or a rotary A/B/C axis in degrees');
+      if (rotary && config.profile.capabilities['jog.rotary'] !== true) return failure('unsupported_operation', 'Rotary jogging requires explicit profile support');
+      if (rotary && (!reported_build || reported_build !== config.profile.firmware_version))
+        return failure('firmware_identity_mismatch','Rotary jogging requires the configured build on the live transport');
       if (snapshot.machine_state !== 'Idle' || ['running','starting','pause_requested','resume_requested','cancelling','suspended','paused'].includes(snapshot.job.state) || snapshot.timestamp === 0) return failure('busy', 'Jog requires a current observed Idle state');
-      if (!Number.isFinite(intent.delta) || intent.delta === 0 || !Number.isFinite(intent.feed_rate) || intent.feed_rate <= 0) return failure('out_of_range', 'Jog requires finite nonzero delta and positive mm/min feed');
+      if (!Number.isFinite(intent.delta) || intent.delta === 0 || !Number.isFinite(intent.feed_rate) || intent.feed_rate <= 0) return failure('out_of_range', 'Jog requires finite nonzero delta and positive feed per minute');
       const range = config.profile.axis_limits?.[intent.axis];
-      if (range?.max_feed_rate !== undefined && intent.feed_rate > range.max_feed_rate) return failure('out_of_range','Jog exceeds configured feed bound');
-      if (range?.min !== undefined || range?.max !== undefined) {
-        const position = /^[ABC]$/.test(letter) ? snapshot.machine_axes?.[intent.axis] : snapshot.axes[intent.axis];
-        if (position?.validity !== 'known' || position.value === null || position.unit !== 'mm') return failure('busy','Bounded jog requires known fresh work position');
-        const target = position.value + intent.delta;
-        if (!Number.isFinite(target) || range.min !== undefined && target < range.min || range.max !== undefined && target > range.max) return failure('out_of_range','Jog exceeds configured work-coordinate range');
-      }
+      if (rotary && (range?.min === undefined || range.max === undefined || range.max_feed_rate === undefined))
+        return failure('invalid_profile', 'Rotary jogging requires position and feed bounds');
       const delta = format_decimal(intent.delta); const feed = format_decimal(intent.feed_rate);
       if (!delta.ok) return delta; if (!feed.ok) return feed;
       if (delta.value === '0' || feed.value === '0') return failure('out_of_range', 'Jog is below command precision');
+      if (range?.max_feed_rate !== undefined && Math.max(intent.feed_rate, Number(feed.value)) > range.max_feed_rate)
+        return failure('out_of_range','Jog exceeds configured feed bound');
+      if (range?.min !== undefined || range?.max !== undefined) {
+        const position = rotary ? snapshot.status_machine_axes?.[intent.axis] :
+          rotary_letter ? snapshot.machine_axes?.[intent.axis] : snapshot.axes[intent.axis];
+        if (position?.validity !== 'known' || position.value === null || position.unit !== unit ||
+            rotary && position.observed_at !== snapshot.timestamp) return failure('busy','Bounded jog requires a fresh position in the configured units');
+        const target = position.value + intent.delta;
+        const encoded_target = position.value + Number(delta.value);
+        if (!Number.isFinite(target) || range.min !== undefined && Math.min(target, encoded_target) < range.min ||
+            range.max !== undefined && Math.max(target, encoded_target) > range.max) return failure('out_of_range','Jog exceeds configured axis range');
+      }
       text = `$J -r ${letter}${delta.value} F${feed.value}`; break;
+    }
+    case 'move_absolute_xy': {
+      const {profile} = config;
+      const target = intent.absolute_target;
+      if (!reported_build || reported_build !== profile.firmware_version)
+        return failure('firmware_identity_mismatch','Coordinated movement requires the configured build on the live transport');
+      if (snapshot.connection_state !== 'connected' || !idle_without_file(snapshot) || target.session_id !== snapshot.session_id ||
+          snapshot.work_offset?.validity !== 'known' || snapshot.work_offset.value !== target.work_offset)
+        return failure('busy','Absolute move requires an idle controller in the selected session and work frame');
+      const feed = format_decimal(intent.feed_rate);
+      if (!feed.ok) return feed;
+      const encoded_feed = Number(feed.value);
+      const words: string[] = [];
+      for (const [wire_axis, value, origin] of [['X', target.x, target.origin_x], ['Y', target.y, target.origin_y]] as const) {
+        const id = Object.keys(profile.axis_map).find(axis => profile.axis_map[axis] === wire_axis);
+        if (!id || profile.units[id] !== 'mm') return failure('invalid_axis','Absolute move requires mapped millimetre XY axes');
+        const work = snapshot.status_work_axes?.[id], machine = snapshot.status_machine_axes?.[id];
+        if (!work || !machine || work.validity !== 'known' || machine.validity !== 'known' || work.unit !== 'mm' ||
+            machine.unit !== 'mm' || work.observed_at !== snapshot.timestamp || machine.observed_at !== snapshot.timestamp ||
+            work.value === null || machine.value === null || Math.abs(machine.value - work.value - origin) > 0.01)
+          return failure('busy','Absolute move requires a current paired XY position in the selected origin');
+        const range = profile.axis_limits?.[id];
+        if (range?.min === undefined || range.max === undefined || value < range.min || value > range.max ||
+            work.value < range.min || work.value > range.max || (range.max_feed_rate !== undefined && Math.max(intent.feed_rate, encoded_feed) > range.max_feed_rate))
+          return failure('out_of_range','Absolute move is outside configured travel or feed bounds');
+        const delta = format_decimal(value - work.value);
+        if (!delta.ok) return delta;
+        const encoded_target = work.value + Number(delta.value);
+        if (encoded_target < range.min || encoded_target > range.max)
+          return failure('out_of_range','Encoded absolute move exceeds configured travel bounds');
+        if (delta.value !== '0') words.push(wire_axis + delta.value);
+      }
+      if (!words.length || intent.feed_rate <= 0 || feed.value === '0') return failure('out_of_range','Absolute move is below command precision');
+      text = `$J -r ${words.join(' ')} F${feed.value}`; break;
     }
     case 'set_output': return serialize_output(config, intent, spec.meaning);
     case 'job_list':
@@ -75,6 +122,7 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
     }
     case 'job_start':
       if (snapshot.job.state !== 'selected' || !snapshot.job.path) return failure('busy', 'Start requires an acknowledged selected file');
+      if (intent.path !== undefined && intent.path !== snapshot.job.path) return failure('selection_changed', 'Reviewed program no longer matches controller selection');
       text = 'M24'; break;
     case 'job_pause':
       if (snapshot.job.state !== 'running') return failure('busy', 'Pause requires observed running file');
@@ -82,7 +130,10 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
     case 'job_resume':
       if (snapshot.job.state !== 'paused' || !snapshot.job.path) return failure('busy', 'Resume requires observed M25 pause on the selected file');
       text = 'M24'; break;
-    case 'job_cancel': text = 'abort'; response_kind = 'abort'; break;
+    case 'job_cancel':
+      if (intent.path !== undefined && intent.path !== snapshot.job.path) return failure('selection_changed', 'Reviewed job no longer matches controller playback');
+      if (intent.path !== undefined && !['running','paused','suspended','pause_requested','resume_requested'].includes(snapshot.job.state)) return failure('busy', 'Reviewed job is no longer active');
+      text = 'abort'; response_kind = 'abort'; break;
     case 'stop':
       if (config.profile.firmware_generation === 'v2') return {ok:true,value:[{text:'\x18',response_kind:'halt_v2',mutating:true,meaning:spec.meaning}]};
       text = 'M112'; break;

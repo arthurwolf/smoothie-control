@@ -4,7 +4,7 @@
 namespace smoothie_control::detail {
 namespace {
 bool interactive(PrimitiveKind kind){return kind==PrimitiveKind::button||kind==PrimitiveKind::toggle||kind==PrimitiveKind::number_input||kind==PrimitiveKind::text_input||kind==PrimitiveKind::list||kind==PrimitiveKind::canvas;}
-bool interactive(const RenderNode& n){return interactive(n.kind)||(n.kind==PrimitiveKind::svg&&n.interactive);}
+bool interactive(const RenderNode& n){return interactive(n.kind)||((n.kind==PrimitiveKind::svg||n.kind==PrimitiveKind::container)&&n.interactive);}
 /** Parent id of every node in a definition map. */
 std::map<std::string,std::string> parent_map(const NodeDefinitions& defs){std::map<std::string,std::string> parents;for(const auto& entry:defs)for(const auto& child:entry.second->children)if(defs.count(child.id))parents[child.id]=entry.first;return parents;}
 /** A node a scroll window hides entirely stays focusable: scrolling brings it in (controls-and-indicators-v0.1 section 7). Lookup tables are built only when such a node appears. */
@@ -17,11 +17,16 @@ struct ScrolledOutCheck{
   auto at=parents.find(n.id);
   for(std::size_t depth=0;at!=parents.end()&&depth<=defs.size();depth++){const auto& id=at->second;auto def=defs.find(id);auto holder=by_id.find(id);if(def!=defs.end()&&def->second->layout.overflow==LayoutDefinition::Overflow::scroll&&holder!=by_id.end()&&holder->second->clip.width>0&&holder->second->clip.height>0)return true;at=parents.find(id);}
   return false;}};
-/** Pointer region (controls-and-indicators-v0.1 section 6): the full chord circle of round viewports laid out as chords, the safe rectangle otherwise. */
-bool in_pointer_region(const Viewport& v,double x,double y){
- if(v.shape==Viewport::Shape::round&&v.round_layout==Viewport::RoundLayout::chord){const auto& i=v.safe_insets;const double width=std::max(0.0,v.width-i.left-i.right),height=std::max(0.0,v.height-i.top-i.bottom);const double radius=snap(std::min(width,height)/2*(1-0.02)),cx=i.left+width/2,cy=i.top+height/2;const double dx=x-cx,dy=y-cy;return dx*dx+dy*dy<=radius*radius;}
- return contains(safe_rect(v),x,y);}
-const RenderNode* hit(const RenderFrame& frame,double x,double y){if(!in_pointer_region(frame.viewport,x,y))return nullptr;for(auto i=frame.nodes.rbegin();i!=frame.nodes.rend();i++)if(i->interaction.enabled&&interactive(*i)&&contains(i->bounds,x,y)&&contains(i->clip,x,y))return &*i;return nullptr;}
+/** Admit pointers over the full visible circle for round layouts using its side bands. */
+bool in_pointer_region(const Viewport& viewport,double x,double y){
+ if(viewport.shape!=Viewport::Shape::round||viewport.round_layout==Viewport::RoundLayout::safe_square){
+  return contains(safe_rect(viewport),x,y);
+ }
+ const auto circle=round_geometry(viewport,false);
+ const double dx=x-circle.cx,dy=y-circle.cy;
+ return dx*dx+dy*dy<=circle.radius*circle.radius;
+}
+const RenderNode* hit(const RenderFrame& frame,double x,double y){if(!in_pointer_region(frame.viewport,x,y))return nullptr;for(auto i=frame.nodes.rbegin();i!=frame.nodes.rend();i++)if(i->interaction.enabled&&i->kind!=PrimitiveKind::container&&interactive(*i)&&contains(i->bounds,x,y)&&contains(i->clip,x,y))return &*i;return nullptr;}
 std::optional<std::string> move(const std::vector<std::string>& order,const std::optional<std::string>& focus,int delta){return move_focus(order,focus,delta);}
 constexpr double drag_threshold=8;
 bool is_surface(const RenderNode* n){return n&&(n->kind==PrimitiveKind::canvas||n->kind==PrimitiveKind::svg);}
@@ -45,6 +50,9 @@ std::optional<std::string> spatial_target(const std::vector<RenderNode>& nodes,c
  const bool forward=direction==D::down||direction==D::right;
  if(!from){if(order.empty())return {};return forward?order.front():order.back();}
  const double fx=from->bounds.x+from->bounds.width/2,fy=from->bounds.y+from->bounds.height/2;std::optional<std::string> best;double best_score=0;
+ const bool vertical=direction==D::up||direction==D::down;
+ const auto cross_start=[vertical](const Rect& r){return vertical?r.x:r.y;};
+ const auto cross_end=[vertical](const Rect& r){return vertical?r.x+r.width:r.y+r.height;};
  for(const auto& id:order){
   if(focus&&id==*focus)continue;
   auto found=by_id.find(id);
@@ -52,7 +60,11 @@ std::optional<std::string> spatial_target(const std::vector<RenderNode>& nodes,c
   const RenderNode& n=*found->second;
   const double cx=n.bounds.x+n.bounds.width/2,cy=n.bounds.y+n.bounds.height/2;
   const double primary=direction==D::up?fy-cy:direction==D::down?cy-fy:direction==D::left?fx-cx:cx-fx;if(!(primary>1.0/64))continue;
-  const double score=primary+2*std::abs(direction==D::up||direction==D::down?cx-fx:cy-fy);
+  // Prefer aligned controls without ignoring a much closer diagonal connection.
+  const bool aligned=std::min(cross_end(from->bounds),cross_end(n.bounds))-
+                     std::max(cross_start(from->bounds),cross_start(n.bounds))>1.0/64;
+  const double diagonal_penalty=aligned?1.0:1.3;
+  const double score=(primary+2*std::abs(vertical?cx-fx:cy-fy))*diagonal_penalty;
   if(!best||score<best_score){best=id;best_score=score;}}
  return best;}
 std::vector<std::string> focus_order(const RenderFrame& frame,const NodeDefinitions& defs){return focus_order(frame.nodes,defs);}
@@ -65,11 +77,60 @@ bool allows_context_hold(const InputEvent& event,const RenderFrame& frame,const 
  const auto definition=definitions.find(node->id);
  return definition==definitions.end()||!definition->second->events.count("press");
 }
-RoutedInput route_input(const InputEvent& e,const InputState& original,const RenderFrame& frame,const NodeDefinitions& defs,U32 instance){RoutedInput r;r.state=original;auto order=focus_order(frame,defs);if(r.state.focus_id&&std::find(order.begin(),order.end(),*r.state.focus_id)==order.end())r.state.focus_id.reset();auto focus=r.state.focus_id;using K=InputEvent::Kind;constexpr std::uint64_t long_press_ms=600,repeat_delay_ms=350,repeat_interval_ms=80;
+RoutedInput route_input(const InputEvent& e,const InputState& original,const RenderFrame& frame,const NodeDefinitions& defs,U32 instance,const ScrollMetricsMap* metrics,const std::map<std::string,ScrollOffset>& offsets){RoutedInput r;r.state=original;auto order=focus_order(frame,defs);if(r.state.focus_id&&std::find(order.begin(),order.end(),*r.state.focus_id)==order.end())r.state.focus_id.reset();auto focus=r.state.focus_id;using K=InputEvent::Kind;constexpr std::uint64_t long_press_ms=600,repeat_delay_ms=350,repeat_interval_ms=80;
  bool repeatable=e.kind==K::focus_next||e.kind==K::focus_previous||e.kind==K::focus_move||e.kind==K::adjust||(e.kind==K::key&&e.pressed&&(e.key=="Tab"||e.key=="ArrowDown"||e.key=="ArrowRight"||e.key=="ArrowUp"||e.key=="ArrowLeft"));
- if(repeatable){auto signature=std::to_string(int(e.kind))+":"+std::to_string(int(e.source))+":"+(e.kind==K::key?e.key:e.kind==K::adjust?std::to_string(e.delta<0?-1:e.delta>0?1:0):e.kind==K::focus_move?std::string(e.direction==InputEvent::Direction::up?"up":e.direction==InputEvent::Direction::down?"down":e.direction==InputEvent::Direction::left?"left":"right"):std::string());auto& gate=r.state.repeat_gate;if(e.repeat){if(!gate||gate->signature!=signature||e.timestamp<gate->started_at||e.timestamp<gate->last_at||e.timestamp-gate->started_at<repeat_delay_ms||e.timestamp-gate->last_at<repeat_interval_ms)return r;gate->last_at=e.timestamp;}else gate=InputState::RepeatGate{signature,e.timestamp,e.timestamp};}else if(!e.repeat)r.state.repeat_gate.reset();switch(e.kind){case K::pointer_down:if(!r.state.capture){auto n=hit(frame,e.x,e.y);if(n){r.state.capture=InputState::Capture{e.id,n->id,instance,e.timestamp,std::nullopt};r.state.pressed_id=n->id;r.state.focus_id=n->id;if(is_surface(n)){auto p=local(*n,e.x,e.y,snap(e.x-n->bounds.x),snap(e.y-n->bounds.y),PointerRoute::Phase::press,true);r.state.capture->surface=InputState::Surface{p.x,p.y,p.x,p.y,false};r.pointer=p;}}}break;case K::pointer_move:if(r.state.capture&&r.state.capture->id==e.id){auto node=r.state.capture->surface?find_node(frame,r.state.capture->node_id):nullptr;if(r.state.capture->surface&&is_surface(node)){auto& surface=*r.state.capture->surface;auto p=local(*node,e.x,e.y,surface.last_x,surface.last_y,PointerRoute::Phase::drag,true);bool moved=surface.moved||std::abs(p.x-surface.start_x)>drag_threshold||std::abs(p.y-surface.start_y)>drag_threshold;surface.last_x=p.x;surface.last_y=p.y;surface.moved=moved;r.state.pressed_id=node->id;r.pointer=p;}else{auto n=hit(frame,e.x,e.y);if(n&&n->id==r.state.capture->node_id)r.state.pressed_id=n->id;else r.state.pressed_id.reset();}}break;case K::pointer_up:if(r.state.capture&&r.state.capture->id==e.id){auto n=hit(frame,e.x,e.y);auto node=r.state.capture->surface?find_node(frame,r.state.capture->node_id):nullptr;bool moved=r.state.capture->surface&&r.state.capture->surface->moved;if(r.state.capture->surface&&is_surface(node))r.pointer=local(*node,e.x,e.y,r.state.capture->surface->last_x,r.state.capture->surface->last_y,PointerRoute::Phase::release,false);if(!e.repeat&&e.timestamp>=r.state.capture->started_at&&e.timestamp-r.state.capture->started_at<long_press_ms&&n&&n->id==r.state.capture->node_id&&r.state.capture->instance_id==instance&&!moved)r.activate_id=n->id;r.state.capture.reset();r.state.pressed_id.reset();}break;case K::pointer_cancel:{auto node=r.state.capture&&r.state.capture->surface?find_node(frame,r.state.capture->node_id):nullptr;if(r.state.capture&&r.state.capture->surface&&is_surface(node)){const auto& surface=*r.state.capture->surface;r.pointer=local(*node,node->bounds.x+surface.last_x,node->bounds.y+surface.last_y,surface.last_x,surface.last_y,PointerRoute::Phase::release,false);}r.state.capture.reset();r.state.pressed_id.reset();break;}case K::select_item:{auto def=defs.find(e.node_id);auto rendered=std::find_if(frame.nodes.begin(),frame.nodes.end(),[&](const RenderNode& n){return n.id==e.node_id;});if(def!=defs.end()&&def->second->kind==PrimitiveKind::list&&rendered!=frame.nodes.end()&&std::find(order.begin(),order.end(),e.node_id)!=order.end()&&std::find(rendered->list_keys.begin(),rendered->list_keys.end(),e.item_key)!=rendered->list_keys.end()){r.state.focus_id=e.node_id;r.select=std::make_pair(e.node_id,e.item_key);}break;}
- case K::scroll:{std::map<std::string,std::string> parents;for(const auto& entry:defs)for(const auto& child:entry.second->children)if(defs.count(child.id))parents[child.id]=entry.first;auto id=e.node_id;for(std::size_t depth=0;depth<=defs.size();depth++){auto def=defs.find(id);auto rendered=std::find_if(frame.nodes.begin(),frame.nodes.end(),[&](const RenderNode& n){return n.id==id;});if(rendered==frame.nodes.end()||!rendered->interaction.enabled||rendered->clip.width<=0||rendered->clip.height<=0)break;if(def!=defs.end()&&def->second->layout.overflow==LayoutDefinition::Overflow::scroll){r.scroll=RoutedInput::Scroll{id,e.dx,e.dy};break;}auto parent=parents.find(id);if(parent==parents.end())break;id=parent->second;}break;}
- case K::focus:if(std::find(order.begin(),order.end(),e.node_id)!=order.end())r.state.focus_id=e.node_id;break;case K::focus_move:{if((e.direction==InputEvent::Direction::up||e.direction==InputEvent::Direction::down)&&step_list_selection(e.direction==InputEvent::Direction::up?-1:1,focus,frame,defs,r))break;auto target=spatial_target(frame.nodes,order,focus,e.direction);if(target)r.state.focus_id=target;break;}case K::focus_next:if(!step_list_selection(1,focus,frame,defs,r))r.state.focus_id=move(order,focus,1);break;case K::focus_previous:if(!step_list_selection(-1,focus,frame,defs,r))r.state.focus_id=move(order,focus,-1);break;case K::activate:if(!e.repeat)r.activate_id=focus;break;case K::back:r.back=true;break;case K::adjust:if(focus){auto kind=defs.at(*focus)->kind;if(kind==PrimitiveKind::number_input||kind==PrimitiveKind::toggle||kind==PrimitiveKind::list)r.adjust=std::make_pair(*focus,e.delta);else if(kind==PrimitiveKind::canvas||kind==PrimitiveKind::svg)r.surface_adjust=std::make_pair(*focus,e.delta);}break;case K::key:if(e.pressed){if(!e.repeat&&focus&&(e.key=="Enter"||(e.key==" "&&defs.at(*focus)->kind!=PrimitiveKind::text_input&&defs.at(*focus)->kind!=PrimitiveKind::number_input))){r.activate_id=focus;r.submit=e.key=="Enter";}else if(e.key=="Escape")r.back=true;else if(e.key=="Tab"){bool reverse=std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();r.state.focus_id=move(order,focus,reverse?-1:1);}else if(e.key=="ArrowDown"||e.key=="ArrowUp"){int direction=e.key=="ArrowDown"?1:-1;if(!step_list_selection(direction,focus,frame,defs,r)){bool reverse=direction<0||std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();r.state.focus_id=move(order,focus,reverse?-1:1);}}else if(e.key=="ArrowRight"||e.key=="ArrowLeft"){bool reverse=e.key=="ArrowLeft"||std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();r.state.focus_id=move(order,focus,reverse?-1:1);}else if(e.key=="Backspace"&&focus)r.text=std::make_pair(*focus,e);}break;case K::text:case K::composition_start:case K::composition_update:case K::composition_end:if(focus)r.text=std::make_pair(*focus,e);break;case K::joystick:{double axis=std::abs(e.y)>=std::abs(e.x)?e.y:e.x;int direction=std::abs(axis)>0.5?(axis<0?-1:1):0;if(direction&&direction!=r.state.joystick_direction&&!step_list_selection(direction<0?-1:1,focus,frame,defs,r))r.state.focus_id=move(order,focus,direction);if(e.pressed&&!r.state.joystick_pressed&&!e.repeat)r.activate_id=focus;r.state.joystick_direction=direction;r.state.joystick_pressed=e.pressed;break;}}return r;}
+ if(repeatable){auto signature=std::to_string(int(e.kind))+":"+std::to_string(int(e.source))+":"+(e.kind==K::key?e.key:e.kind==K::adjust?std::to_string(e.delta<0?-1:e.delta>0?1:0):e.kind==K::focus_move?std::string(e.direction==InputEvent::Direction::up?"up":e.direction==InputEvent::Direction::down?"down":e.direction==InputEvent::Direction::left?"left":"right"):std::string());auto& gate=r.state.repeat_gate;if(e.repeat){if(!gate||gate->signature!=signature||e.timestamp<gate->started_at||e.timestamp<gate->last_at||e.timestamp-gate->started_at<repeat_delay_ms||e.timestamp-gate->last_at<repeat_interval_ms)return r;gate->last_at=e.timestamp;}else gate=InputState::RepeatGate{signature,e.timestamp,e.timestamp};}else if(!e.repeat)r.state.repeat_gate.reset();
+ const double joystick_axis=e.kind==K::joystick?(std::abs(e.y)>=std::abs(e.x)?e.y:e.x):0;
+ const int joystick_direction=std::abs(joystick_axis)>0.5?(joystick_axis<0?-1:1):0;
+ // Browser gamepads begin with joystick input and hold with focus-repeat events.
+ if(!e.repeat&&joystick_direction&&joystick_direction!=original.joystick_direction){
+  const auto kind=joystick_direction>0?K::focus_next:K::focus_previous;
+  r.state.repeat_gate=InputState::RepeatGate{std::to_string(int(kind))+":"+std::to_string(int(e.source))+":",e.timestamp,e.timestamp};
+ }
+ const auto* focused=focus?find_node(frame,*focus):nullptr;
+const auto action_focus=focused&&focused->kind==PrimitiveKind::container?std::nullopt:focus;
+auto scroll_reading=[&](int direction){
+ const auto* node=focused;
+ if(!metrics||!node||node->kind!=PrimitiveKind::container||!node->interactive)return false;
+ const auto found=metrics->find(node->id);
+ if(found==metrics->end())return false;
+ const auto& layout=found->second;
+ const auto offset=offsets.find(node->id);
+ const double current=offset==offsets.end()?0:offset->second.y;
+ const double next=snap(clamp(current+direction*std::max(1.0,layout.window.height*0.75),
+                              0,layout.extent_y-layout.window.height));
+ if(next==current)return false;
+ r.scroll=RoutedInput::Scroll{node->id,0,next-current};
+ return true;
+};
+switch(e.kind){case K::pointer_down:if(!r.state.capture){auto n=hit(frame,e.x,e.y);if(n){r.state.capture=InputState::Capture{e.id,n->id,instance,e.timestamp,std::nullopt};r.state.pressed_id=n->id;r.state.focus_id=n->id;if(is_surface(n)){auto p=local(*n,e.x,e.y,snap(e.x-n->bounds.x),snap(e.y-n->bounds.y),PointerRoute::Phase::press,true);r.state.capture->surface=InputState::Surface{p.x,p.y,p.x,p.y,false};r.pointer=p;}}}break;case K::pointer_move:if(r.state.capture&&r.state.capture->id==e.id){auto node=r.state.capture->surface?find_node(frame,r.state.capture->node_id):nullptr;if(r.state.capture->surface&&is_surface(node)){auto& surface=*r.state.capture->surface;auto p=local(*node,e.x,e.y,surface.last_x,surface.last_y,PointerRoute::Phase::drag,true);bool moved=surface.moved||std::abs(p.x-surface.start_x)>drag_threshold||std::abs(p.y-surface.start_y)>drag_threshold;surface.last_x=p.x;surface.last_y=p.y;surface.moved=moved;r.state.pressed_id=node->id;r.pointer=p;}else{auto n=hit(frame,e.x,e.y);if(n&&n->id==r.state.capture->node_id)r.state.pressed_id=n->id;else r.state.pressed_id.reset();}}break;case K::pointer_up:if(r.state.capture&&r.state.capture->id==e.id){auto n=hit(frame,e.x,e.y);auto node=r.state.capture->surface?find_node(frame,r.state.capture->node_id):nullptr;bool moved=r.state.capture->surface&&r.state.capture->surface->moved;if(r.state.capture->surface&&is_surface(node)){
+ const auto& surface=*r.state.capture->surface;
+ r.pointer=local(*node,e.x,e.y,surface.last_x,surface.last_y,PointerRoute::Phase::release,false);
+ moved=moved||std::abs(r.pointer->x-surface.start_x)>drag_threshold||
+              std::abs(r.pointer->y-surface.start_y)>drag_threshold;
+}if(!e.repeat&&e.timestamp>=r.state.capture->started_at&&e.timestamp-r.state.capture->started_at<long_press_ms&&n&&n->id==r.state.capture->node_id&&r.state.capture->instance_id==instance&&!moved)r.activate_id=n->id;r.state.capture.reset();r.state.pressed_id.reset();}break;case K::pointer_cancel:{auto node=r.state.capture&&r.state.capture->surface?find_node(frame,r.state.capture->node_id):nullptr;if(r.state.capture&&r.state.capture->surface&&is_surface(node)){const auto& surface=*r.state.capture->surface;r.pointer=local(*node,node->bounds.x+surface.last_x,node->bounds.y+surface.last_y,surface.last_x,surface.last_y,PointerRoute::Phase::release,false);}r.state.capture.reset();r.state.pressed_id.reset();break;}case K::select_item:{auto def=defs.find(e.node_id);auto rendered=std::find_if(frame.nodes.begin(),frame.nodes.end(),[&](const RenderNode& n){return n.id==e.node_id;});if(def!=defs.end()&&def->second->kind==PrimitiveKind::list&&rendered!=frame.nodes.end()&&std::find(order.begin(),order.end(),e.node_id)!=order.end()&&std::find(rendered->list_keys.begin(),rendered->list_keys.end(),e.item_key)!=rendered->list_keys.end()){r.state.focus_id=e.node_id;r.select=std::make_pair(e.node_id,e.item_key);}break;}
+ case K::scroll: {
+  std::map<std::string,std::string> parents;
+  for(const auto& entry:defs)for(const auto& child:entry.second->children)
+   if(defs.count(child.id))parents[child.id]=entry.first;
+  auto id=e.node_id;
+  for(std::size_t depth=0;depth<=defs.size();depth++){
+   const auto rendered=std::find_if(frame.nodes.begin(),frame.nodes.end(),[&](const RenderNode& n){return n.id==id;});
+   if(rendered==frame.nodes.end()||rendered->clip.width<=0||rendered->clip.height<=0)break;
+   const auto def=defs.find(id);
+   // A disabled child can cover the viewport. Let the wheel reach its
+   // enabled scroller without routing focus or activation to that child.
+   if(rendered->interaction.enabled&&def!=defs.end()&&def->second->layout.overflow==LayoutDefinition::Overflow::scroll){
+    r.scroll=RoutedInput::Scroll{id,e.dx,e.dy};
+    break;
+   }
+   const auto parent=parents.find(id);
+   if(parent==parents.end())break;
+   id=parent->second;
+  }
+  break;
+ }
+ case K::focus:if(std::find(order.begin(),order.end(),e.node_id)!=order.end()){r.state.focus_id=e.node_id;r.explicit_focus=true;}break;case K::focus_move:{if((e.direction==InputEvent::Direction::up||e.direction==InputEvent::Direction::down)&&(scroll_reading(e.direction==InputEvent::Direction::up?-1:1)||step_list_selection(e.direction==InputEvent::Direction::up?-1:1,focus,frame,defs,r)))break;auto target=spatial_target(frame.nodes,order,focus,e.direction);if(target)r.state.focus_id=target;break;}case K::focus_next:if(!scroll_reading(1)&&!step_list_selection(1,focus,frame,defs,r))r.state.focus_id=move(order,focus,1);break;case K::focus_previous:if(!scroll_reading(-1)&&!step_list_selection(-1,focus,frame,defs,r))r.state.focus_id=move(order,focus,-1);break;case K::activate:if(!e.repeat)r.activate_id=action_focus;break;case K::back:r.back=true;break;case K::adjust:if(focus){auto kind=defs.at(*focus)->kind;if(kind==PrimitiveKind::number_input||kind==PrimitiveKind::toggle||kind==PrimitiveKind::list)r.adjust=std::make_pair(*focus,e.delta);else if(kind==PrimitiveKind::canvas||kind==PrimitiveKind::svg)r.surface_adjust=std::make_pair(*focus,e.delta);}break;case K::key:if(e.pressed){if(!e.repeat&&action_focus&&(e.key=="Enter"||(e.key==" "&&defs.at(*focus)->kind!=PrimitiveKind::text_input&&defs.at(*focus)->kind!=PrimitiveKind::number_input))){r.activate_id=action_focus;r.submit=e.key=="Enter";}else if(e.key=="Escape")r.back=true;else if(e.key=="Tab"){bool reverse=std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();r.state.focus_id=move(order,focus,reverse?-1:1);}else if(e.key=="ArrowDown"||e.key=="ArrowUp"){int direction=e.key=="ArrowDown"?1:-1;if(!scroll_reading(direction)&&!step_list_selection(direction,focus,frame,defs,r)){bool reverse=direction<0||std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();r.state.focus_id=move(order,focus,reverse?-1:1);}}else if(e.key=="ArrowRight"||e.key=="ArrowLeft"){bool reverse=e.key=="ArrowLeft"||std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();r.state.focus_id=move(order,focus,reverse?-1:1);}else if(e.key=="Backspace"&&focus)r.text=std::make_pair(*focus,e);}break;case K::text:case K::composition_start:case K::composition_update:case K::composition_end:if(focus)r.text=std::make_pair(*focus,e);break;case K::joystick:{const int direction=joystick_direction;if(direction&&direction!=r.state.joystick_direction&&!scroll_reading(direction<0?-1:1)&&!step_list_selection(direction<0?-1:1,focus,frame,defs,r))r.state.focus_id=move(order,focus,direction);if(e.pressed&&!r.state.joystick_pressed&&!e.repeat)r.activate_id=focus;r.state.joystick_direction=direction;r.state.joystick_pressed=e.pressed;break;}}return r;}
 /** Offset that brings [start, start+size) into the window with the reveal margin (section 7); unchanged when it already fits. */
 static double revealed_offset(double start,double size,double window_start,double window_size,double offset){
  constexpr double reveal_margin=8;const double free=window_size-size;if(free<=0)return offset+(start-window_start);
@@ -77,17 +138,46 @@ static double revealed_offset(double start,double size,double window_start,doubl
  if(start<low)return offset+(start-low);
  if(start+size>high)return offset+(start+size-high);
  return offset;}
+/** An authored readback can share a focus reveal with its sibling button. */
+static std::optional<Rect> focus_context_bounds(const std::vector<RenderNode>& nodes,const NodeDefinitions& definitions,
+ const std::map<std::string,std::string>& parents,const RenderNode& target,const Rect& target_bounds){
+ if(target.kind!=PrimitiveKind::button)return std::nullopt;
+ const auto definition=definitions.find(target.id);
+ if(definition==definitions.end())return std::nullopt;
+ const auto& extensions=definition->second->widget->extensions;
+ const auto setting=extensions.find("smoothie-control:focus-context");
+ if(setting==extensions.end())return std::nullopt;
+ const auto* context_id=std::get_if<std::string>(&setting->second.data);
+ if(!context_id)return std::nullopt;
+ const auto parent=parents.find(target.id);
+ const auto context_parent=parents.find(*context_id);
+ if(parent==parents.end()||context_parent==parents.end()||parent->second!=context_parent->second)return std::nullopt;
+ const auto context=std::find_if(nodes.begin(),nodes.end(),[&](const RenderNode& node){return node.id==*context_id;});
+ if(context==nodes.end()||context->kind!=PrimitiveKind::text||context->bounds.width<=0||context->bounds.height<=0)
+  return std::nullopt;
+ const Rect& text=context->bounds;
+ const double left=std::min(target_bounds.x,text.x),top=std::min(target_bounds.y,text.y);
+ return Rect{left,top,std::max(target_bounds.x+target_bounds.width,text.x+text.width)-left,
+                      std::max(target_bounds.y+target_bounds.height,text.y+text.height)-top};
+}
 bool reveal_node(const std::vector<RenderNode>& nodes,const NodeDefinitions& defs,const ScrollMetricsMap& metrics,std::map<std::string,ScrollOffset>& scroll,const std::string& target_id,std::optional<Rect> target_bounds){
  const RenderNode* target=nullptr;for(const auto& n:nodes)if(n.id==target_id){target=&n;break;}
  if(!target||target->bounds.width<=0||target->bounds.height<=0)return false;
  const auto parents=parent_map(defs);Rect rect=target_bounds.value_or(target->bounds);bool changed=false;auto at=parents.find(target_id);
+ auto context_bounds=focus_context_bounds(nodes,defs,parents,*target,rect);
  for(std::size_t depth=0;at!=parents.end()&&depth<=defs.size();depth++){
   const std::string id=at->second;auto found=metrics.find(id);
   if(found!=metrics.end()){
    const auto& m=found->second;ScrollOffset old;auto existing=scroll.find(id);if(existing!=scroll.end())old=existing->second;
-   const double next_x=snap(clamp(revealed_offset(rect.x,rect.width,m.window.x,m.window.width,old.x),0,m.extent_x-m.window.width));
-   const double next_y=snap(clamp(revealed_offset(rect.y,rect.height,m.window.y,m.window.height,old.y),0,m.extent_y-m.window.height));
-   if(next_x!=old.x||next_y!=old.y){rect.x-=next_x-old.x;rect.y-=next_y-old.y;scroll[id]=ScrollOffset{next_x,next_y};changed=true;}}
+   const Rect& reveal=context_bounds&&context_bounds->width<=m.window.width&&context_bounds->height<=m.window.height?*context_bounds:rect;
+   const double next_x=snap(clamp(revealed_offset(reveal.x,reveal.width,m.window.x,m.window.width,old.x),0,m.extent_x-m.window.width));
+   const double next_y=snap(clamp(revealed_offset(reveal.y,reveal.height,m.window.y,m.window.height,old.y),0,m.extent_y-m.window.height));
+   if(next_x!=old.x||next_y!=old.y){
+    const double dx=next_x-old.x,dy=next_y-old.y;
+    rect.x-=dx;rect.y-=dy;
+    if(context_bounds){context_bounds->x-=dx;context_bounds->y-=dy;}
+    scroll[id]=ScrollOffset{next_x,next_y};changed=true;
+   }}
   at=parents.find(id);}
  return changed;}
 std::optional<std::string> follow_scroll_target(const std::vector<RenderNode>& nodes,const NodeDefinitions& defs,const std::string& focus){

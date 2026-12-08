@@ -1,4 +1,5 @@
 import type { MachineInterfaceProfile, MachineProfile } from '@smoothie-control/contracts';
+import { output_dialect } from './capabilities';
 
 /** Presentation hints only: never extend command grants or output mappings. */
 export function unknown_interface_profile(status: MachineInterfaceProfile['status'] = 'unknown', source = ''): MachineInterfaceProfile {
@@ -27,8 +28,11 @@ export function parse_interface_profile(text: string, profile: MachineProfile, s
   // The controller cannot distinguish a plotter or lathe from arbitrary CNC wiring.
   // An optional author-declared UI hint supplies those identities without granting commands.
   const type = (values.get('ui.machine_type') ?? values.get('machine_type') ?? '').toLowerCase().split(/[, +]+/);
+  // A spindle implies milling unless the declared type says the machine is a lathe.
   const outputs = profile.output_map ?? [];
   const output = (kind: string, code?: string): string => outputs.find(item=>item.kind === kind && (code === undefined || item.write.on_code === code))?.id ?? '';
   const unit = (id: string): string => outputs.find(item=>item.id === id)?.unit ?? '';
-  return {...unknown_interface_profile(values.size ? 'ready' : 'unknown',source),extruder,printer:extruder || type.includes('printer'),laser:laser || type.includes('laser'),spindle,heated_bed,fan,probe:active(/^(?:zprobe|probe)\.enable$/),cnc:spindle || type.includes('cnc'),plotter:type.includes('plotter'),lathe:type.includes('lathe'),hotend_output:output('heater','M104'),bed_output:output('heater','M140'),fan_output:output('fan'),spindle_output:output('spindle'),hotend_unit:unit(output('heater','M104')),bed_unit:unit(output('heater','M140')),fan_unit:unit(output('fan')),spindle_unit:unit(output('spindle'))};
+  const fans = outputs.filter(item => item.kind === 'fan' && output_dialect(profile, item))
+    .map(({id,unit}) => ({id,unit}));
+  return {...unknown_interface_profile(values.size ? 'ready' : 'unknown',source),extruder,printer:extruder || type.includes('printer'),laser:laser || type.includes('laser'),spindle,heated_bed,fan:fan || fans.length > 0,probe:active(/^(?:zprobe|probe)\.enable$/),cnc:type.includes('cnc') || (spindle && !type.includes('lathe')),plotter:type.includes('plotter'),lathe:type.includes('lathe'),hotend_output:output('heater','M104'),bed_output:output('heater','M140'),fan_output:fans[0]?.id ?? '',spindle_output:output('spindle'),hotend_unit:unit(output('heater','M104')),bed_unit:unit(output('heater','M140')),fan_unit:fans[0]?.unit ?? '',...(fans.length ? {fan_outputs:fans} : {}),spindle_unit:unit(output('spindle'))};
 }

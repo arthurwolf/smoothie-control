@@ -57,6 +57,11 @@ it('persists favorite labels, targets and order across reopen without changing c
 });
 it('preserves corrupt and future favorites and rolls back failed authoritative readback',async()=>{
  const {database}=storage(),repository=new FavoritesRepository(database);
+ const future={key:'favorites.v1',version:2,value:'future payload'};
+ await database.settings.put(future);
+ expect(await repository.read()).toMatchObject({ok:false,error:{code:'favorites_version',retryable:false}});
+ expect(await repository.write({version:1,entries:[]})).toMatchObject({ok:false,error:{code:'favorites_version',retryable:false}});
+ expect(await database.settings.get(future.key)).toEqual(future);
  for(const record of [{version:2,value:'{"version":2,"entries":[]}'},{version:1,value:'{broken'}]){
   await database.settings.put({key:'favorites.v1',...record});expect((await repository.read()).ok).toBe(false);expect((await repository.write({version:1,entries:[]})).ok).toBe(false);expect(await database.settings.get('favorites.v1')).toEqual({key:'favorites.v1',...record});
  }

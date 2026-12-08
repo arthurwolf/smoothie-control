@@ -39,6 +39,7 @@ PathResult flatten_path(const std::string& d,std::size_t max_segments,std::size_
 // Part style resolution (part_style.cpp, components-v0.1 section 6).
 std::optional<std::string> theme_color(const ThemeTokens& theme,const std::string& name,int depth=0);
 std::string resolve_color(const ThemeTokens& theme,const std::string& text);
+void apply_focus_contrast(RenderFrame& frame);
 std::string with_alpha(const std::string& color,double alpha);
 PartStyle part_style(const ComponentOrigin* origin,const ThemeTokens& theme,const std::string* part=nullptr);
 NodeStyle node_style_for_part(const ComponentOrigin& origin,const ThemeTokens& theme);

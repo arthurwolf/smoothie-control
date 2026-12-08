@@ -18,7 +18,7 @@ interface Instance extends OperationScope {
   staged: {id:number;request:GuestRequest}[]; staged_bytes:number; grants: GrantSnapshot; pending: Map<number, Pending>; events: Json[]; event_bytes: number;
   call?: { key: RequestKey; method: 'load'|'sc_init'|'sc_on_event'|'sc_shutdown'; delivered_id?: number };
   next_event: number; last_request: number; scene_candidate?: number; finish_after_delivery?: { id: number; result: JsonValue }; unload_requested?: boolean; fatal?:ScError; next_call: number;
-  deadline: number; delivery_mode: 'push'|'pull'; trusted: boolean; retired: boolean;
+  deadline?: number; delivery_mode: 'push'|'pull'; trusted: boolean; retired: boolean;
 }
 /** Logical owner; all async engine/platform returns reenter through the platform FIFO. */
 export class SerialPluginService implements PluginService {
@@ -98,7 +98,7 @@ export class SerialPluginService implements PluginService {
       } else if (event.kind === 'deadline_expired') {
         const instance = this.instances.get(event.key.session_id); if (instance?.call && same_key(instance.call.key,event.key)) this.finish(instance,failure('execution_timeout','Guest execution deadline'),effects);
       } else if (event.kind === 'tick') {
-        for (const instance of this.instances.values()) if (instance.call && event.now_ms >= instance.deadline) this.finish(instance,failure('execution_timeout','Guest execution deadline'),effects);
+        for (const instance of this.instances.values()) if (instance.call && instance.deadline !== undefined && event.now_ms >= instance.deadline) this.finish(instance,failure('execution_timeout','Guest execution deadline'),effects);
       }
       for (const instance of this.instances.values()){if(instance.fatal)this.finish(instance,{ok:false,error:instance.fatal},effects);this.pump(instance,effects);}
       return { ok: true, value: effects };
@@ -203,7 +203,8 @@ export class SerialPluginService implements PluginService {
     if (!instance.trusted && (!this.engine!.hard_interruption_supported || !this.config.engine_options.allow_untrusted)) { const error=failure<JsonValue>('containment_unavailable','Embedded cooperative-only admission requires explicit trusted policy'); this.finish(instance,error,effects);return {ok:true,value:undefined}; }
     instance.package_id=record.package_id ?? instance.interface_id; instance.delivery_mode=record.delivery_mode ?? 'push'; instance.bytes=record.bytes.slice();
     const engine_key={session_id:instance.session_id,request_id:instance.next_call++};
-    instance.call={key:engine_key,method:'load'};instance.deadline=this.clock+instance.limits.deadline_ms;
+    instance.call={key:engine_key,method:'load'};
+    instance.deadline=this.engine!.owns_load_deadline ? undefined : this.clock+instance.limits.deadline_ms;
     const loaded=this.engine!.load({session_id:instance.session_id,key:engine_key,bytes:instance.bytes,limits:instance.limits,grants:instance.grants,delivery_mode:instance.delivery_mode});
     if (!loaded.ok) {instance.call=undefined;this.finish(instance,loaded,effects);return {ok:true,value:undefined};}
     return {ok:true,value:undefined};

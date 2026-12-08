@@ -1,5 +1,5 @@
 #pragma once
-#include "protocol.hpp"
+#include "service.hpp"
 #include <cctype>
 namespace smoothie_control::machine_detail {
 inline std::string config_trim(std::string value){const auto first=value.find_first_not_of(" \t\r\n");if(first==std::string::npos)return {};return value.substr(first,value.find_last_not_of(" \t\r\n")-first+1);}
@@ -38,13 +38,20 @@ inline MachineInterfaceProfile parse_interface_profile(const std::string& text,c
   }
  }
  auto types=config_lower(lookup("ui.machine_type"));if(types.empty())types=config_lower(lookup("machine_type"));for(auto& c:types)if(c==','||c=='+')c=' ';
- result.printer=result.extruder;result.cnc=result.spindle;
+ result.printer=result.extruder;result.cnc=false;
  for(const auto& type:split(types,' ')){result.printer=result.printer||type=="printer";result.cnc=result.cnc||type=="cnc";result.laser=result.laser||type=="laser";result.plotter=result.plotter||type=="plotter";result.lathe=result.lathe||type=="lathe";}
+ // A spindle implies milling unless the declared type says the machine is a lathe.
+ result.cnc=result.cnc||(result.spindle&&!result.lathe);
  // Output identities come only from host mappings, never from downloaded config.
  for(const auto& output:profile.output_map){
   if(output.kind==OutputMapping::Kind::heater&&output.write.on_code=="M104"&&result.hotend_output.empty()){result.hotend_output=output.id;result.hotend_unit=output.unit;}
   if(output.kind==OutputMapping::Kind::heater&&output.write.on_code=="M140"&&result.bed_output.empty()){result.bed_output=output.id;result.bed_unit=output.unit;}
-  if(output.kind==OutputMapping::Kind::fan&&result.fan_output.empty()){result.fan_output=output.id;result.fan_unit=output.unit;}
+  if(output.kind==OutputMapping::Kind::fan&&output_dialect(profile,output)){
+   if(result.fan_output.empty()){result.fan_output=output.id;result.fan_unit=output.unit;}
+   if(!result.fan_outputs)result.fan_outputs.emplace();
+   result.fan_outputs->push_back({output.id,output.unit});
+   result.fan=true;
+  }
   if(output.kind==OutputMapping::Kind::spindle&&result.spindle_output.empty()){result.spindle_output=output.id;result.spindle_unit=output.unit;}
  }
  return result;

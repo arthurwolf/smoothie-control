@@ -23,12 +23,19 @@ export function validate_request(request: MachineRequest): Result<void> {
   if (origin.node_id !== undefined && (typeof origin.node_id !== 'string' || origin.node_id.length > 128) || origin.plugin_id !== undefined && (typeof origin.plugin_id !== 'string' || origin.plugin_id.length > 128) || origin.screen_instance_id !== undefined && (!Number.isInteger(origin.screen_instance_id) || origin.screen_instance_id <= 0 || origin.screen_instance_id > 0xffffffff)) return failure('malformed_request','Host origin exceeds bounds');
   if (intent.kind === 'home' && (!Array.isArray(intent.axes) || intent.axes.length > 6 || intent.axes.some(axis=>typeof axis !== 'string' || axis.length > 64))) return failure('invalid_axis','Home axes exceed bounds');
   if (intent.kind === 'jog' && (typeof intent.axis !== 'string' || intent.axis.length > 64)) return failure('invalid_axis','Jog axis exceeds bound');
+  if (intent.kind === 'move_absolute_xy') {
+    const target = intent.absolute_target;
+    if (!target || !Number.isInteger(target.session_id) || target.session_id < 1 || target.session_id > 0xffffffff ||
+        !Number.isInteger(target.work_offset) || target.work_offset < 1 || target.work_offset > 6 ||
+        ![target.x, target.y, target.origin_x, target.origin_y, intent.feed_rate].every(Number.isFinite) || intent.feed_rate <= 0)
+      return failure('malformed_request','Invalid absolute XY target, coordinate context or feed rate');
+  }
   if (intent.kind === 'set_output' && (typeof intent.output_id !== 'string' || intent.output_id.length > 64 || typeof intent.unit !== 'string' || intent.unit.length > 32)) return failure('malformed_request','Output identity exceeds bounds');
   if (intent.kind === 'set_override' && (typeof intent.target !== 'string' || !['feed','speed','flow'].includes(intent.target) || typeof intent.percent !== 'number')) return failure('malformed_request','Override target or percent malformed');
   if (intent.kind === 'set_babystep' && (typeof intent.axis !== 'string' || intent.axis.length > 64 || typeof intent.delta !== 'number')) return failure('invalid_axis','Babystep axis or delta malformed');
   if (intent.kind === 'set_z_offset' && typeof intent.value !== 'number') return failure('malformed_request','Z offset must be a number');
   if (intent.kind === 'set_tool' && typeof intent.tool !== 'number') return failure('malformed_request','Tool must be a number');
   if (intent.kind === 'set_work_offset' && (typeof intent.index !== 'number' || intent.zero_axes !== undefined && (!Array.isArray(intent.zero_axes) || intent.zero_axes.length > 3 || intent.zero_axes.some(axis=>typeof axis !== 'string' || axis.length > 64)))) return failure('malformed_request','Work offset index or axes malformed');
-  if (intent.kind === 'query' && (typeof intent.query_kind !== 'string' || intent.query_kind.length > 64) || intent.kind === 'console_command' && (typeof intent.text !== 'string' || intent.text.length > 127) || intent.kind === 'job_select' && (typeof intent.path !== 'string' || intent.path.length > 124)) return failure('malformed_request','Intent text exceeds bounds');
+  if (intent.kind === 'query' && (typeof intent.query_kind !== 'string' || intent.query_kind.length > 64) || intent.kind === 'console_command' && (typeof intent.text !== 'string' || intent.text.length > 127) || intent.kind === 'job_select' && (typeof intent.path !== 'string' || intent.path.length > 124) || (intent.kind === 'job_start' || intent.kind === 'job_cancel') && intent.path !== undefined && (typeof intent.path !== 'string' || intent.path.length === 0 || intent.path.length > 124)) return failure('malformed_request','Intent text exceeds bounds');
   return {ok:true,value:undefined};
 }

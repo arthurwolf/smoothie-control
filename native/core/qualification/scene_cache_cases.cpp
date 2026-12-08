@@ -606,6 +606,43 @@ int run_scene_cache_cases(const std::string &root) {
     const Library library = fixture_library();
     auto cached_host = [&](const Scenario &scenario) { return std::make_unique<Host>(root, scenario, library, true); };
 
+    test("focus reveal keeps a fitting readback with its button", [&] {
+        NodeDefinition text;
+        text.id = "readback";
+        text.kind = PrimitiveKind::text;
+        NodeDefinition button;
+        button.id = "review";
+        button.kind = PrimitiveKind::button;
+        button.widget.edit().extensions["smoothie-control:focus-context"] = text.id;
+        NodeDefinition scroller;
+        scroller.id = "scroll";
+        scroller.children = {text, button};
+        const NodeDefinitions definitions = {
+            {text.id, std::make_shared<NodeDefinition>(text)},
+            {button.id, std::make_shared<NodeDefinition>(button)},
+            {scroller.id, std::make_shared<NodeDefinition>(scroller)},
+        };
+        RenderNode readback;
+        readback.id = text.id;
+        readback.kind = text.kind;
+        readback.bounds = {0, -30, 80, 20};
+        RenderNode review;
+        review.id = button.id;
+        review.kind = button.kind;
+        review.bounds = {0, -6, 80, 28};
+        const ScrollMetricsMap metrics = {{scroller.id, {{0, 0, 80, 60}, 80, 300}}};
+        const auto reveal = [&](const std::vector<RenderNode>& nodes) {
+            std::map<std::string, ScrollOffset> scroll = {{scroller.id, {0, 100}}};
+            check(reveal_node(nodes, definitions, metrics, scroll, review.id), "focus did not scroll");
+            return scroll.at(scroller.id).y;
+        };
+        check(reveal({readback, review}) == 66, "fitting readback was clipped");
+        readback.bounds.y = -70;
+        readback.bounds.height = 60;
+        check(reveal({readback, review}) == 86, "oversized readback displaced the button");
+        check(reveal({review}) == 86, "absent readback changed the button reveal");
+    });
+
     test("focus moves reuse the retained layout", [&] {
         auto host = cached_host(first_scenario());
         host->start("dashboard.yaml");
@@ -630,17 +667,17 @@ int run_scene_cache_cases(const std::string &root) {
         // Same numbers the TypeScript core produces (packages/core/src/test/093-focus-reveal.test.ts).
         host->press_key(InputEvent::Kind::focus_next);
         check(host->frame()->focus_id == std::optional<std::string>("b"), "focus did not reach b");
-        check(top("a") == -8 && top("b") == 22 && clip("b") == 30 && clip("c") == 8, "step to b did not reveal it");
+        check(top("a") == -14 && top("b") == 16 && clip("b") == 30 && clip("c") == 8, "step to b did not reveal it");
         host->press_key(InputEvent::Kind::focus_next);
         host->press_key(InputEvent::Kind::focus_next);
         host->press_key(InputEvent::Kind::focus_next);
         check(host->frame()->focus_id == std::optional<std::string>("e"), "focus did not reach e");
-        check(top("d") == 0 && top("e") == 30 && clip("e") == 30, "last entry not fully revealed");
+        check(top("d") == -6 && top("e") == 24 && clip("e") == 30, "last entry not fully revealed");
         host->press_key(InputEvent::Kind::focus_next);
-        check(host->frame()->focus_id == std::optional<std::string>("a") && top("a") == 0, "wrap did not scroll back to the top");
+        check(host->frame()->focus_id == std::optional<std::string>("a") && top("a") == 6, "wrap did not scroll back to the top");
         host->press_key(InputEvent::Kind::focus_previous);
         host->press_key(InputEvent::Kind::focus_previous);
-        check(host->frame()->focus_id == std::optional<std::string>("d") && top("d") == 8 && clip("e") == 22,
+        check(host->frame()->focus_id == std::optional<std::string>("d") && top("d") == 14 && clip("d") == 30 && clip("e") == 10,
               "stepping back did not reveal d with its margin");
     });
 
