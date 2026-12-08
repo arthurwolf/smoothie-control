@@ -17,6 +17,7 @@ Unknown ordinary fields are rejected.
 | `schema_version` | yes | exactly "0.1" |
 | `id` | yes | string; min characters 1; max characters 16384 |
 | `root` | yes | reference node |
+| `parameters` | no | object; max properties 16 |
 | `title` | no | string; min characters 1; max characters 16384 |
 | `theme` | no | string; min characters 1; max characters 1024; pattern constrained (see schema download) |
 | `variants` | no | array; max items 4096; items: object; max properties 256 |
@@ -52,6 +53,69 @@ Unknown ordinary fields are rejected.
 | Field | Required | Shape and constraints |
 | --- | --- | --- |
 | `fps` | yes | integer; min 1; max 60 |
+
+## gesture_action alternative 1
+
+Unknown ordinary fields are rejected.
+
+| Field | Required | Shape and constraints |
+| --- | --- | --- |
+| `kind` | yes | none / home / history_back / previous_screen / favorites / context_menu / screen_context_menu / item_help / gesture_help / fine_coarse / reset_default / revert_edit / first / last / machine_controls / brightness |
+
+## gesture_action alternative 2
+
+Unknown ordinary fields are rejected.
+
+| Field | Required | Shape and constraints |
+| --- | --- | --- |
+| `kind` | yes | exactly "parent" |
+| `levels` | yes | integer; min 1; max 32 |
+
+## gesture_action alternative 3
+
+Unknown ordinary fields are rejected.
+
+| Field | Required | Shape and constraints |
+| --- | --- | --- |
+| `kind` | yes | exactly "open_screen" |
+| `path` | yes | string; min characters 1; max characters 256; pattern constrained (see schema download) |
+
+## gesture_action alternative 4
+
+Unknown ordinary fields are rejected.
+
+| Field | Required | Shape and constraints |
+| --- | --- | --- |
+| `kind` | yes | exactly "run_macro" |
+| `macro_id` | yes | string; pattern constrained (see schema download) |
+
+## gesture_action alternative 5
+
+Unknown ordinary fields are rejected.
+
+| Field | Required | Shape and constraints |
+| --- | --- | --- |
+| `kind` | yes | exactly "increment" |
+| `value` | yes | number; max 1000000000 |
+
+## gesture_action alternative 6
+
+Unknown ordinary fields are rejected.
+
+| Field | Required | Shape and constraints |
+| --- | --- | --- |
+| `kind` | yes | exactly "brightness_presets" |
+| `values` | yes | array; min items 1; max items 16; items: number; min 0; max 100 |
+
+## gesture_action alternative 7
+
+Unknown ordinary fields are rejected.
+
+| Field | Required | Shape and constraints |
+| --- | --- | --- |
+| `kind` | yes | exactly "reorder" |
+| `operation` | yes | open / select / move_up / move_down / save / cancel |
+| `id` | no | string; min characters 1; max characters 128; pattern constrained (see schema download) |
 
 ## intent alternative 1
 
@@ -102,7 +166,7 @@ Unknown ordinary fields are rejected.
 | Field | Required | Shape and constraints |
 | --- | --- | --- |
 | `kind` | yes | exactly "jog" |
-| `axis` | yes | string; min characters 1; max characters 16384 |
+| `axis` | yes | one of: string; min characters 1; max characters 16384; reference event_expression |
 | `delta` | yes | one of: number; min -16777216; max 16777216; reference event_expression |
 | `feed_rate` | yes | one of: number; max 16777216; reference event_expression |
 
@@ -165,6 +229,7 @@ Unknown ordinary fields are rejected.
 | Field | Required | Shape and constraints |
 | --- | --- | --- |
 | `kind` | yes | exactly "job_cancel" |
+| `path` | no | one of: string; min characters 1; max characters 124; reference event_expression |
 
 ## intent alternative 14
 
@@ -229,7 +294,30 @@ Unknown ordinary fields are rejected.
 | --- | --- | --- |
 | `kind` | yes | exactly "set_work_offset" |
 | `index` | yes | one of: number; min 1; max 6; reference event_expression |
-| `zero_axes` | no | array; max items 16; items: string; min characters 1; max characters 16384 |
+| `zero_axes` | no | one of: array; max items 16; items: string; min characters 1; max characters 16384; reference event_expression |
+
+## intent alternative 21
+
+Unknown ordinary fields are rejected.
+
+| Field | Required | Shape and constraints |
+| --- | --- | --- |
+| `kind` | yes | exactly "move_absolute_xy" |
+| `feed_rate` | yes | one of: number; max 16777216; reference event_expression |
+| `absolute_target` | yes | object |
+
+## intent alternative 21.absolute_target
+
+Unknown ordinary fields are rejected.
+
+| Field | Required | Shape and constraints |
+| --- | --- | --- |
+| `x` | yes | one of: number; min -16777216; max 16777216; reference event_expression |
+| `y` | yes | one of: number; min -16777216; max 16777216; reference event_expression |
+| `origin_x` | yes | one of: number; min -16777216; max 16777216; reference event_expression |
+| `origin_y` | yes | one of: number; min -16777216; max 16777216; reference event_expression |
+| `session_id` | yes | one of: integer; min 1; max 4294967295; reference event_expression |
+| `work_offset` | yes | one of: integer; min 1; max 6; reference event_expression |
 
 ## dialog
 
@@ -269,9 +357,7 @@ Unknown ordinary fields are rejected.
 
 | Field | Required | Shape and constraints |
 | --- | --- | --- |
-| `kind` | yes | exactly "navigate" |
-| `target` | yes | string; min characters 1; max characters 1024; pattern constrained (see schema download) |
-| `mode` | no | push / replace; default "push" |
+| `kind` | yes | exactly "invoke_entry" |
 | `if` | no | string; min characters 1; max characters 16384 |
 
 ## action alternative 2
@@ -280,10 +366,32 @@ Unknown ordinary fields are rejected.
 
 | Field | Required | Shape and constraints |
 | --- | --- | --- |
-| `kind` | yes | exactly "back" |
+| `kind` | yes | exactly "gesture" |
+| `action` | yes | reference gesture_action |
 | `if` | no | string; min characters 1; max characters 16384 |
 
 ## action alternative 3
+
+Unknown ordinary fields are rejected.
+
+| Field | Required | Shape and constraints |
+| --- | --- | --- |
+| `kind` | yes | exactly "navigate" |
+| `target` | yes | string; min characters 1; max characters 1024; pattern constrained (see schema download) |
+| `arguments` | no | object; max properties 16 |
+| `mode` | no | push / replace; default "push" |
+| `if` | no | string; min characters 1; max characters 16384 |
+
+## action alternative 4
+
+Unknown ordinary fields are rejected.
+
+| Field | Required | Shape and constraints |
+| --- | --- | --- |
+| `kind` | yes | exactly "back" |
+| `if` | no | string; min characters 1; max characters 16384 |
+
+## action alternative 5
 
 Unknown ordinary fields are rejected.
 
@@ -295,7 +403,7 @@ Unknown ordinary fields are rejected.
 | `value` | yes | one or more: reference json; reference event_expression |
 | `if` | no | string; min characters 1; max characters 16384 |
 
-## action alternative 4
+## action alternative 6
 
 Unknown ordinary fields are rejected.
 
@@ -307,7 +415,7 @@ Unknown ordinary fields are rejected.
 | `value_expr` | no | string; min characters 1; max characters 16384 |
 | `if` | no | string; min characters 1; max characters 16384 |
 
-## action alternative 5
+## action alternative 7
 
 Unknown ordinary fields are rejected.
 
@@ -319,7 +427,7 @@ Unknown ordinary fields are rejected.
 | `payload` | no | reference json |
 | `if` | no | string; min characters 1; max characters 16384 |
 
-## action alternative 6
+## action alternative 8
 
 Unknown ordinary fields are rejected.
 
@@ -329,7 +437,7 @@ Unknown ordinary fields are rejected.
 | `intent` | yes | reference intent |
 | `if` | no | string; min characters 1; max characters 16384 |
 
-## action alternative 7
+## action alternative 9
 
 Unknown ordinary fields are rejected.
 
@@ -340,7 +448,7 @@ Unknown ordinary fields are rejected.
 | `tone` | no | object; max properties 256 |
 | `if` | no | string; min characters 1; max characters 16384 |
 
-## action alternative 7.tone
+## action alternative 9.tone
 
 Unknown ordinary fields are rejected.
 
@@ -349,7 +457,7 @@ Unknown ordinary fields are rejected.
 | `frequency_hz` | yes | number; min 20; max 20000 |
 | `duration_ms` | yes | number; min 1; max 60000 |
 
-## action alternative 8
+## action alternative 10
 
 Unknown ordinary fields are rejected.
 
@@ -359,7 +467,7 @@ Unknown ordinary fields are rejected.
 | `dialog` | yes | reference dialog |
 | `if` | no | string; min characters 1; max characters 16384 |
 
-## action alternative 9
+## action alternative 11
 
 Unknown ordinary fields are rejected.
 
@@ -370,7 +478,7 @@ Unknown ordinary fields are rejected.
 | `result` | no | reference json |
 | `if` | no | string; min characters 1; max characters 16384 |
 
-## action alternative 10
+## action alternative 12
 
 Unknown ordinary fields are rejected.
 
@@ -383,7 +491,7 @@ Unknown ordinary fields are rejected.
 | `then` | no | array; max items 64; items: reference action |
 | `if` | no | string; min characters 1; max characters 16384 |
 
-## action alternative 11
+## action alternative 13
 
 Unknown ordinary fields are rejected.
 
@@ -1760,6 +1868,7 @@ Unknown ordinary fields are rejected.
 | `value` | no | string; min characters 1; max characters 16384 |
 | `visible` | no | string; min characters 1; max characters 16384 |
 | `enabled` | no | string; min characters 1; max characters 16384 |
+| `items` | no | string; min characters 1; max characters 16384 |
 | `selected_key` | no | string; min characters 1; max characters 16384 |
 | `grow` | no | string; min characters 1; max characters 16384 |
 | `shrink` | no | string; min characters 1; max characters 16384 |
@@ -1909,7 +2018,7 @@ Unknown ordinary fields are rejected.
 | `on_change` | no | array; max items 32; items: reference change_trigger |
 | `a11y` | no | object; max properties 256 |
 | `extensions` | no | object; max properties 256 |
-| `kind` | yes | accordion / alarm_banner / alert / app_bar / autocomplete / avatar / axis_control / axis_pad / axis_position / babystep_control / badge / banner / bar_chart / bed_view / bottom_nav / bottom_sheet / breadcrumbs / button_group / card / carousel / checkbox / chip / clock / code / color_picker / combobox / console_log / context_menu / coolant_control / data_table / date_picker / definition_list / divider / donut_chart / door_status / drawer / dropdown_button / emergency_stop / empty_state / endstop_status / extruder_control / fab / fan_control / feed_override / fieldset / filament_control / flow_override / footer / gauge / gcode_preview / heading / heater_card / histogram / hold_button / home_buttons / icon_button / io_status / job_progress / jog_cluster / jog_pad / joystick / kbd / key_value / keyboard / knob / label / laser_control / laser_test_fire / layer_progress / leveling_heatmap / light_control / line_chart / listbox / machine_state_badge / macro_grid / menu / meter / navigation_rail / network_status / numeric_keypad / page_indicator / pagination / panel / password_input / pie_chart / pin_input / popover / power_status / print_status / probe_status / progress_circular / progress_steps / radio / radio_group / range_slider / rating / rating_display / scroll_area / sd_status / search_input / section / segmented_control / select / sheet / skeleton / slide_to_confirm / slider / snackbar / spacer / sparkline / speed_dial / speed_override / spindle_control / spindle_gauge / splitter / stack / stat / status_bar / status_led / step_selector / stepper / stepper_input / switch / table / tabs / tag / tag_input / temperature_control / temperature_graph / temperature_view / textarea / time_picker / time_remaining / timeline / timeline_chart / toast / toggle_button / tool_selector / toolbar / toolpath_view / tooltip / tree_view / wifi_status / wizard / work_offset_selector / xy_pad / z_control / z_offset_control |
+| `kind` | yes | accordion / alarm_banner / alert / app_bar / autocomplete / avatar / avatar_group / axis_control / axis_jog_steps / axis_pad / axis_position / babystep_control / badge / banner / bar_chart / bed_view / bottom_nav / bottom_sheet / breadcrumbs / button_group / card / carousel / checkbox / chip / clock / code / color_picker / combobox / configurable_entry_list / console_log / context_menu / coolant_control / data_table / date_picker / definition_list / divider / donut_chart / door_status / drawer / dropdown_button / emergency_stop / empty_state / endstop_status / extruder_control / fab / fan_control / feed_override / fieldset / filament_control / flow_override / footer / gauge / gcode_preview / heading / heater_card / histogram / hold_button / home_buttons / icon_button / io_status / job_progress / jog_cluster / jog_pad / joystick / kbd / key_value / keyboard / knob / label / laser_control / laser_test_fire / layer_progress / leveling_heatmap / light_control / line_chart / listbox / machine_state_badge / macro_grid / menu / menu_link / meter / multiselect / navigation_rail / network_status / numeric_keypad / page_indicator / pagination / panel / password_input / pie_chart / pin_input / popover / power_status / print_status / probe_status / progress_circular / progress_steps / radio / radio_group / range_slider / rating / rating_display / scroll_area / sd_status / search_input / section / segmented_control / select / sheet / skeleton / slide_to_confirm / slider / snackbar / spacer / sparkline / speed_dial / speed_override / spindle_control / spindle_gauge / splitter / stack / stat / status_bar / status_led / step_selector / stepper / stepper_input / switch / table / tabs / tag / tag_input / temperature_control / temperature_graph / temperature_view / textarea / time_picker / time_remaining / timeline / timeline_chart / toast / toggle_button / tool_selector / toolbar / toolpath_view / tooltip / tree_view / wifi_status / wizard / work_offset_selector / xy_pad / z_control / z_offset_control |
 
 ## library_component.a11y
 

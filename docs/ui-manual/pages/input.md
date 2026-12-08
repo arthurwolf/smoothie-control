@@ -32,6 +32,10 @@ Use a coherent focus order matching visual reading order. Keep controls large en
 
 Numeric and text inputs have explicit drafts. A committed draft is written to `screen.draft_<id>`. Arrows and encoder adjustments do not imply machine motion. A text input's placeholder is not its accessible name. Escape first cancels unfinished editing, preserving the operator's ability to leave without applying a value.
 
+Choose an editor by the range and required precision. Use visible presets for common values, coarse and fine steps for broad ranges, and exact entry when rounding matters. Keep units, bounds and applied values visible while editing. Verify that focus and increment changes leave a draft until deliberate commitment.
+
+For consequential numeric changes, present the current and proposed values together, with units and valid bounds. Choose a keypad that supports the field’s accepted sign, decimal and range. Explain unusual permitted values separately from invalid values and preserve the draft while correcting errors.
+
 ## Scrolling
 
 Scrolling is bounded by the node's clipping region and content. Put long content in an overflow-scroll container while persistent navigation remains outside. Browser wheel input is normalized; do not depend on a particular wheel pixel delta as application state.

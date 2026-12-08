@@ -1,0 +1,84 @@
+# Screen files and compilation
+
+Screens are YAML files that you can read and edit. The panel does not display the YAML directly: each screen is first compiled into a binary "pack" for the panel's display size. This page describes where both kinds of file live, which ones you edit, and when compilation happens.
+
+Installing, selecting and copying whole interfaces is described in [Interface installation](interface-installation.md).
+
+## Files on the card
+
+```text
+config.yaml                      device configuration
+data/
+  fonts/                         font files
+  screens/
+    src/                         your screens (edit these)
+      shared/                    screens and libraries shared between interfaces
+      <interface>/               one folder per interface
+        package.yaml             interface metadata
+        interface.yaml           title and description in the interface list
+        theme.yaml
+        home.yaml                screens, in this folder or in subfolders
+        ...                      images, sounds and plugins stay beside the YAML
+    compiled/                    generated packs (safe to delete)
+      FORMAT                     pack format, compiler version and component library
+      <target>/                  one folder per display size, such as round-360
+        shared/...
+        <interface>/home.scpk
+```
+
+The interface flash inside the panel uses the same layout.
+
+The panel firmware also carries a demo interface that works without a card.
+
+## What you may edit
+
+Edit anything under `data/screens/src/` with a text editor, through a card reader, over USB (MTP, on panels with native USB), or with the console file commands. There is no file list or checksum to update.
+
+Do not edit `data/screens/compiled/`. Everything in it is derived from `src/`, and deleting the whole folder is always safe: the panel compiles the screens again. A pack built for one display size is ignored by panels of another size, so one card can move between panels.
+
+| Display size folder | Panel |
+|---|---|
+| `round-360` | 1.85-inch round |
+| `rect-172x640` | 3.49-inch long bar |
+| `rect-600x450` | 2.41-inch AMOLED |
+| `rect-800x480` | CrowPanel Advance 5-inch |
+
+## Compiling on the panel
+
+When you open a screen, the panel reads its pack. The first time after a start or a card change, it also checks that the YAML and the files it depends on (theme, shared libraries, frame) still match the pack. File size and modification time are compared first, and file contents are hashed when those differ. After that first check, reopening the screen reads only the pack.
+
+A screen without a current pack is compiled when you open it. A placeholder is shown meanwhile, then the screen. While the panel is idle it also compiles linked screens and the rest of the active interface in the background.
+
+- An edit made through the panel, the console or USB deletes the affected pack before the file changes, so a reset in the middle never shows the old screen as current. If the edited screen is on display, it reloads by itself.
+- A card reader or computer edit is picked up by the stamp check after the card is inserted again or the panel restarts. The idle background check also re-reads every file in turn (by default each pass is at least ten minutes apart), which catches an edit that kept both the size and the modification time.
+- An edit made by the panel's own screen editor keeps the previous version as `<file>.yaml.bak`.
+
+## Errors
+
+If a screen does not compile, the panel shows an error screen with the file, line, column and message. Fix the YAML and save it again. **Back** returns to the previous screen; if there is none, the interface restarts at its home screen.
+
+On the serial console, `storage status` shows the compile and check counters, and `compile <path>` compiles one screen. Add `--machine` for a compact reply.
+
+## Compiling on a computer
+
+Packs made on a computer save the panel the first compile. The panel checks their contents once before trusting them.
+
+`bun run screens:compile` needs [Bun](https://bun.sh) and the repository. `--src` is the folder that contains `src/`, and `--out` is the folder that receives `compiled/`. With the card mounted at `/media/$USER/PANEL`:
+
+```sh
+bun run screens:compile --src "/media/$USER/PANEL/data/screens" --out "/media/$USER/PANEL/data/screens" --target round-360
+```
+
+Repeat `--target` for more display sizes, or use `--all-board-targets`. It exits with status 0 when every screen compiled, 2 when some screens have errors, and 3 for a wrong argument or a file error.
+
+The native command `sc-compile` takes the same options and writes the same files; build it with `tools/screen-compiler/build.sh` on the build server.
+
+`python3 firmware/tools/build_sd_content.py` stages a complete card, including packs for every supported panel (`--no-packs` leaves them out).
+
+In the browser app, **Open SD interfaces** asks for write access to the card. Saving a screen edit then writes the YAML and its packs back to the card and reports compile errors. After a page reload you must grant access again; until then edits stay in the browser.
+
+## Panels and firmware updates
+
+Standard firmware has the screen compiler built in. Firmware built with `CONFIG_SC_SCREEN_COMPILER_WASM` (off by default, and not yet fast enough for large screens) loads the compiler from the card instead; see [the screen compiler file](interface-installation.md#the-screen-compiler-file).
+
+After a firmware update that changes the compiler or the component library, old packs are treated as stale and compiled again.

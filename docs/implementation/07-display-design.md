@@ -12,6 +12,14 @@ Sixteen presets include the documented 360 × 360 round ESP32 display, its squar
 
 Round content respects the core's inscribed interaction-safe square. Compact, standard and expansive content variants adapt hierarchy and menu organization; they do not globally shrink a desktop screen into a circle. Very short screens keep essential navigation and independently scroll their main content.
 
+## Review new adaptive designs
+
+Use the [screen design rules](../screen-design-rules.md) for current authoring policy. The display model above records the redesign's original baseline. Current round layouts use the shared engine's chord default, with safe-square and fractal available as explicit choices.
+
+For new or revised screens, compare the primary task and reading order across round, short and wide variants. Retain the same action meanings, return routes and active context. Review logical geometry and then separately check physical hit areas, mounting angle, viewing distance and input behavior on target panels.
+
+For operator-facing views, allocate the compact layout first to persistent machine state, active alarms and the current task. Wider variants can show supporting previews or diagnostics beside the task. Exercise combined faults, uncertain delivery and operator recovery in fixtures before evaluating behavior under physical shop conditions.
+
 ## Plan and acceptance
 
 - [x] Add logical display presets, fit/actual-size workbench, theme switcher and optional setup inspector.

@@ -24,9 +24,21 @@ kind: carousel
 count: 2
 a11y: {label: Quick tips}
 slide_1:
-  - {id: tour_one, kind: label, text: Home before you jog}
+  - id: tour_one
+    kind: text
+    text: Home before you jog
+    wrap: word
+    max_lines: 4
+    layout: {height: auto, min_height: 64, shrink: 0}
+    style: {background: transparent}
 slide_2:
-  - {id: tour_two, kind: label, text: Probe the bed once a day}
+  - id: tour_two
+    kind: text
+    text: Probe the bed once a day
+    wrap: word
+    max_lines: 4
+    layout: {height: auto, min_height: 64, shrink: 0}
+    style: {background: transparent}
 ```
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
@@ -347,13 +359,37 @@ events:
     - {kind: set_state, scope: session, key: quick_start_changed, value: true}
 a11y: {label: Quick start cards}
 slide_1:
-  - {id: quick_start_a, kind: label, text: Level the bed}
+  - id: quick_start_a
+    kind: text
+    text: Level the bed
+    wrap: word
+    max_lines: 4
+    layout: {height: auto, min_height: 64, shrink: 0}
+    style: {background: transparent}
 slide_2:
-  - {id: quick_start_b, kind: label, text: Heat the nozzle}
+  - id: quick_start_b
+    kind: text
+    text: Heat the nozzle
+    wrap: word
+    max_lines: 4
+    layout: {height: auto, min_height: 64, shrink: 0}
+    style: {background: transparent}
 slide_3:
-  - {id: quick_start_c, kind: label, text: Load the filament}
+  - id: quick_start_c
+    kind: text
+    text: Load the filament
+    wrap: word
+    max_lines: 4
+    layout: {height: auto, min_height: 64, shrink: 0}
+    style: {background: transparent}
 slide_4:
-  - {id: quick_start_d, kind: label, text: Start the print}
+  - id: quick_start_d
+    kind: text
+    text: Start the print
+    wrap: word
+    max_lines: 4
+    layout: {height: auto, min_height: 64, shrink: 0}
+    style: {background: transparent}
 ```
 
 ## How it expands
@@ -434,8 +470,6 @@ children:
   - kind: canvas
     part: dots
     if: "{{show_dots}} == true"
-    view_box: [0, 0, 100, 10]
-    fit: stretch
     layout: {width: {percent: 100}, height: 12, shrink: 0}
     draw:
       - kind: repeat

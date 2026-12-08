@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen help and template review</title><style>
+:root{color-scheme:dark;background:#14151b;color:#f5f2ee;font:100%/1.6 system-ui,sans-serif}
+body{max-width:60rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+h1,h2,h3{line-height:1.2}h1{font-size:clamp(2rem,5vw,3.2rem)}
+h2{margin-top:2rem}a{color:#ffd096}a:focus-visible,summary:focus-visible{outline:2px solid #ffc278;outline-offset:4px}
+details{border-block-start:1px solid #4d4651;padding-block:1rem}
+summary{cursor:pointer;font-weight:650}blockquote{white-space:pre-wrap;overflow-wrap:anywhere;border-inline-start:3px solid #bd884c;margin-inline:0;padding-inline:1rem;color:#ddd5dc}
+.source{overflow-wrap:anywhere;color:#bab1bd;font-size:.81rem}
+section article{border:1px solid #4d4651;border-radius:12px;padding:1rem 1.25rem;margin-block:1rem;background:#1f1e28}
+article h3{margin-top:0}article p:last-child{margin-bottom:0}
+
+.mockup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1.25rem}
+.mockup-grid figure{margin:0}
+.mockup-grid h3{margin:.5rem 0}
+.mockup{display:block;width:100%;padding:0;border:0;border-radius:12px;background:none;cursor:zoom-in}
+.mockup img{display:block;width:100%;height:auto;border-radius:inherit}
+.mockup:focus-visible{outline:2px solid #ffc278;outline-offset:4px}
+dialog{max-width:95vw;max-height:95vh;padding:0;border:0;background:transparent;overflow:visible}
+dialog::backdrop{background:#000d}
+dialog img{display:block;max-width:95vw;max-height:95vh;object-fit:contain;cursor:zoom-out}
+
+.help-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}
+.help-example{scroll-margin:1rem}
+.warning-mockup{position:relative}
+.warning-hotspot{position:absolute;inset:36.67% 4.17% 35.33%;border-radius:8px}
+.warning-hotspot:hover,.warning-hotspot:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.destination-preview{border:1px solid #66546b;border-radius:10px;padding:1rem;background:#171520}
+.destination-preview h4{margin:0 0 .75rem;font-size:1.12rem}
+.destination-preview h5{margin:.65rem 0 0;font-size:.95rem}
+.destination-preview p{margin:.25rem 0;font-size:.94rem}
+</style>
+<main><h1>Screen help and template review</h1><details><summary>Operator screens and shared patterns · 2026-12-07</summary><details><summary>Original request</summary><blockquote>at the bottom of  file:///home/arthur/dev/smoothieware/smoothie-control/docs/short-display-layout-review.htmlit shows &quot;position data is stale&quot; in a callout in some of the screens, in all screens, when that is shown, first it should be shown in the same way as a orange card-like/callout bar, second it should have a &quot;i&quot; icon for information, and third, to the right of it should be a &quot;question mark&quot; icon. when the bar is clicked, it should go to a new page, that explains what it means for the position data to be stale, how this happens/when, and how to prevent/resolve the situation, for users who don&#x27;t understand what it means. make that a thing for all screens, maybe even make it a re-usable template or a component or something we can easily re-use at least, ideally something that&#x27;s edited only in one place but used in multiple places. once that&#x27;s done and applied to all pages where it matters/makes sense, then ALSO hunt around for ANY other situations similar to this pone, where something might be unclear to users, and situations where there is something that should be &quot;re-used across many pages&quot; as a template, and create ah tml file under docs/ where you present those cases for me for review, and give me the full path to that html document</blockquote><p class="source"><code>/home/arthur/.codex/sessions/2026/12/07/rollout-2026-12-07T05-24-17-01a24ebe-cfe0-77a1-ad18-aced1cf46edc.jsonl</code></p></details><p>The stale-position warning is the first example. These are review candidates from the interface-set authoring sources and the short-display layouts.</p><p><a href="short-display-layout-review.html#stale-position-callout">Try the stale-position warning</a></p><section><h2>Cases for review</h2><article><h3>Connected, but controls are unavailable</h3><p><strong>Seen on</strong><br>Connection and discovery, the Home workspace, Jog and mapped output screens</p><p><strong>Help</strong><br>Explain the actual blocker and give the next step. Distinguish connecting, missing device configuration, unsupported commands, host permission and controller state.</p><p><strong>Reuse</strong><br>Reuse a readiness callout with a reason and a destination. A connected controller can still be unable to accept a particular request.</p><p><a href="../examples/interface-sets/generate.py">generate.py</a> · jog_unavailable_reason and connection_status_expression</p></article><article><h3>Request acknowledged or outcome unknown</h3><p><strong>Seen on</strong><br>Override, output, tool selection and job controls</p><p><strong>Help</strong><br>Explain when a request was sent, acknowledged or left uncertain. Direct the operator to check the reported value or job state before deciding whether to retry.</p><p><strong>Reuse</strong><br>Reuse the delivery feedback helper with operation-specific wording and readback. The acknowledgement and observed machine change are separate states.</p><p><a href="../examples/interface-sets/design_system.py">design_system.py</a> · request_delivery_status, output_delivery_status and compact_tool_selection_status</p></article><article><h3>Blank, unavailable or old readings</h3><p><strong>Seen on</strong><br>Thermal and fan readouts, job timing, output editors and spindle observation</p><p><strong>Help</strong><br>Explain whether a reading expired, has never arrived, lacks units or is unsupported. Put a sensible refresh or connection route beside the affected group.</p><p><strong>Reuse</strong><br>Reuse the freshness callout layout and measurement formatting. Give temperatures, progress and positions their own help about what the missing reading prevents.</p><p><a href="../examples/interface-sets/design_system.py">design_system.py</a> · axis_observation_template, live-job-time and the output reading helpers</p></article><article><h3>Unknown reference, endstop or coordinate frame</h3><p><strong>Seen on</strong><br>Axis observations, Homing, Work systems, Set work origin and Probe</p><p><strong>Help</strong><br>Explain machine coordinates versus work coordinates, and distinguish unknown reference from a confirmed unreferenced axis. Link the right observation for each task.</p><p><strong>Reuse</strong><br>Reuse a coordinate observation card with explicit frame, units and reference state. Keep axis-specific and machine-specific procedures in their own help.</p><p><a href="../examples/interface-sets/design_system.py">design_system.py</a> · axis_observation_template and coordinate-system</p></article><article><h3>Controller output, requested value and units</h3><p><strong>Seen on</strong><br>Cooling, heaters, spindle, overrides and tool selection</p><p><strong>Help</strong><br>Label the reported value and editable request separately. Explain percent, temperature and spindle speed in context, including when a mapping is missing.</p><p><strong>Reuse</strong><br>Reuse a reported/requested value group with a unit label and a delivery status slot.</p><p><a href="../examples/interface-sets/design_system.py">design_system.py</a> · output-editors, override_delivery_status and compact_heater_presets</p></article><article><h3>Selected, running, paused or complete job</h3><p><strong>Seen on</strong><br>File browser, job review, playback and recovery</p><p><strong>Help</strong><br>Explain the difference between selecting a file and starting motion. When playback status is uncertain, show the observation needed before a repeat request.</p><p><strong>Reuse</strong><br>Reuse the job identity and current-state row across the workflow. Preserve the existing review and start steps.</p><p><a href="../examples/interface-sets/design_system.py">design_system.py</a> · job state, completion and Start outcome bindings</p></article><article><h3>Unknown protective input or active alarm</h3><p><strong>Seen on</strong><br>Alarms, Probe, laser enclosure and preparation, and machine diagnostics</p><p><strong>Help</strong><br>Identify the affected input or alarm, what the controller reports, and the next safe inspection. An unknown door observation does not establish that the door is closed.</p><p><strong>Reuse</strong><br>Reuse a condition card with source, affected subsystem, consequence and next action. Keep active alarms visually stronger than informational help.</p><p><a href="../examples/interface-sets/generate.py">generate.py</a> · alarm_actions and laser-material</p></article><article><h3>Repeated compact screen structure</h3><p><strong>Seen on</strong><br>Axis observations, display settings, job review and numeric editors</p><p><strong>Help</strong><br>Keep the title and urgent actions in stable locations while the content scrolls. Returning from help should restore the same screen and context.</p><p><strong>Reuse</strong><br>Reuse responsive screen chrome, the scroll body and temporary help route instead of rebuilding each layout. Keep the screen’s primary interaction in its own authoring template.</p><p><a href="../examples/interface-sets/generate.py">generate.py</a> · make_root and compact screen variants</p></article><article><h3>Wi-Fi status and network discovery</h3><p><strong>Seen on</strong><br>Wi-Fi setup, network selection and live network information</p><p><strong>Help</strong><br>Distinguish a powered-off radio, no saved network, a failed connection and an empty scan. Explain what to do for the current state, such as enabling the radio or scanning again.</p><p><strong>Reuse</strong><br>Reuse a connection-state callout with separate topics for the panel network and controller connection.</p><p><a href="../examples/shared-screens/device-v1/responsive/wifi.yaml">Wi-Fi setup source</a></p></article><article><h3>Screen storage recheck</h3><p><strong>Seen on</strong><br>Interface selection and Screen storage</p><p><strong>Help</strong><br>Explain when copied screen files need a recheck, what the background check does, and where the result will appear.</p><p><strong>Reuse</strong><br>Reuse a background operation status row with separate requested, running, complete and failed labels wherever the host reports those states.</p><p><a href="../examples/shared-screens/device-v1/responsive/storage.yaml">Screen storage source</a></p></article><article><h3>Which interface is active</h3><p><strong>Seen on</strong><br>Interface picker and the operator workspace</p><p><strong>Help</strong><br>Explain that changing the active interface changes the screens and controls presented on the panel. Keep machine connection and active interface visible as separate facts.</p><p><strong>Reuse</strong><br>Reuse an active-interface summary wherever the panel offers a switch or shows the current workspace.</p><p><a href="../examples/shared-screens/device-v1/responsive/interfaces.yaml">Interface picker source</a></p></article></section><details><summary>Review scope</summary><p>The interface families share authoring helpers. The review covers connection and discovery, observations, motion, outputs, jobs, diagnostics, device setup, interface switching, and screen structure. Related cases are grouped by the decision the operator needs to make.</p></details></details>
+<details id="visual-examples">
+  <summary>Visual examples · 2026-12-07</summary>
+  <details><summary>Original request</summary><blockquote>I see zero images on that html page...</blockquote><p class="source"><code>/home/arthur/.codex/sessions/2026/12/07/rollout-2026-12-07T05-24-17-01a24ebe-cfe0-77a1-ad18-aced1cf46edc.jsonl</code></p></details>
+  <p>These 11 mockups show the proposed wording and placement on a panel. Select any image to enlarge it.</p>
+  <div class="mockup-grid"><figure><h3>Connected, but controls are unavailable</h3><button class="mockup" type="button" aria-label="Enlarge Jog mockup"><img src="screen-help-and-template-review/readiness.png" width="960" height="450" alt="Jog mockup. Connected to controller. Jog is unavailable. The controller must report Idle before jogging. View controller status."></button></figure><figure><h3>Request acknowledged or outcome unknown</h3><button class="mockup" type="button" aria-label="Enlarge Feed override mockup"><img src="screen-help-and-template-review/delivery.png" width="960" height="450" alt="Feed override mockup. Requested 85%   •   Last reported 100%. Delivery unknown. Check the controller reading before sending again. Refresh reading."></button></figure><figure><h3>Blank, unavailable or old readings</h3><button class="mockup" type="button" aria-label="Enlarge Thermal readings mockup"><img src="screen-help-and-template-review/freshness.png" width="960" height="450" alt="Thermal readings mockup. Hotend —   •   Build plate 60 °C. Hotend reading is stale. The panel is waiting for a current temperature. Refresh readings."></button></figure><figure><h3>Unknown reference, endstop or coordinate frame</h3><button class="mockup" type="button" aria-label="Enlarge Axis observations mockup"><img src="screen-help-and-template-review/coordinates.png" width="960" height="450" alt="Axis observations mockup. Machine X 42 mm   •   Work X 12 mm. X reference is unknown. The controller has not confirmed the axis reference. Understand coordinate readings."></button></figure><figure><h3>Controller output, requested value and units</h3><button class="mockup" type="button" aria-label="Enlarge Cooling fan mockup"><img src="screen-help-and-template-review/setpoints.png" width="960" height="450" alt="Cooling fan mockup. Reported 30%   •   Requested 50%. What does 50% mean?. The percentage refers to the configured output range. View output mapping."></button></figure><figure><h3>Selected, running, paused or complete job</h3><button class="mockup" type="button" aria-label="Enlarge Job review mockup"><img src="screen-help-and-template-review/jobs.png" width="960" height="450" alt="Job review mockup. bracket.gcode   •   Selected. File selected. Review the file and setup before starting the job. Review startup checks."></button></figure><figure><h3>Unknown protective input or active alarm</h3><button class="mockup" type="button" aria-label="Enlarge Machine diagnostics mockup"><img src="screen-help-and-template-review/alarms.png" width="960" height="450" alt="Machine diagnostics mockup. Enclosure door   •   Status unknown. Door position unavailable. Inspect the enclosure and its configured input. View door input details."></button></figure><figure><h3>Repeated compact screen structure</h3><button class="mockup" type="button" aria-label="Enlarge Display settings mockup"><img src="screen-help-and-template-review/chrome.png" width="960" height="450" alt="Display settings mockup. Title stays visible while settings scroll. Brightness. The body scrolls. Back and Stop stay in reach. Open display help."></button></figure><figure><h3>Wi-Fi status and network discovery</h3><button class="mockup" type="button" aria-label="Enlarge Wi-Fi setup mockup"><img src="screen-help-and-template-review/wifi.png" width="960" height="450" alt="Wi-Fi setup mockup. Radio is on   •   No network selected. Choose a network. Scan for a nearby network to connect the panel. Scan for networks."></button></figure><figure><h3>Screen storage recheck</h3><button class="mockup" type="button" aria-label="Enlarge Screen storage mockup"><img src="screen-help-and-template-review/storage.png" width="960" height="450" alt="Screen storage mockup. Screen sources   •   Check in progress. Rechecking screen files. The panel is checking the files in the background. View recheck status."></button></figure><figure><h3>Which interface is active</h3><button class="mockup" type="button" aria-label="Enlarge Choose interface mockup"><img src="screen-help-and-template-review/interface.png" width="960" height="450" alt="Choose interface mockup. Active interface   •   Universal Small. Switch to Laser?. This changes the screens shown on this panel. Review interface."></button></figure></div>
+</details>
+
+<details id="revised-shortlist">
+  <summary>Revised shortlist · 2026-12-07</summary>
+  <details><summary>Original request</summary><blockquote>ok some ofe these are incredibly stupid, like they are an insurt to the user. &quot;what does 50% mean&quot; ? like who doesn&#x27;t know wahat 50% means, in reference to a fan ??? it seems most of the oranges are reasonnable and most of the blues are stupid. look at this critically, and create a better list for me to review where you remove those you undertsand to be stupid, and keep those you understand to make sense</blockquote><p class="source"><code>/home/arthur/.codex/sessions/2026/12/07/rollout-2026-12-07T05-24-17-01a24ebe-cfe0-77a1-ad18-aced1cf46edc.jsonl</code></p></details>
+  <p>Five cases are worth reviewing. Each addresses a point where the operator needs more information to decide what to do next. Select a mockup to enlarge it.</p>
+  <section class="mockup-grid" aria-label="Five help cases for review">
+    <article>
+  <h3>Command outcome unknown</h3>
+  <p><strong>Keep</strong></p>
+  <p>A timeout can leave the operator unsure whether Start, a tool change or a setpoint request took effect. Show which request is uncertain and point to the controller readback before the operator retries. A normal acknowledgment needs only a status line.</p>
+  <button class="mockup" type="button" aria-label="Enlarge Command outcome unknown mockup">
+    <img src="screen-help-and-template-review/delivery.png" width="960" height="450" alt="Panel mockup illustrating command outcome unknown">
+  </button>
+</article><article>
+  <h3>Axis reference is unknown</h3>
+  <p><strong>Keep</strong></p>
+  <p>An unknown reference and a confirmed unreferenced axis call for different checks. Show the affected axis. Explain how to verify its reference before using absolute coordinates or setting the work origin. Ordinary coordinate labels can stand on their own.</p>
+  <button class="mockup" type="button" aria-label="Enlarge Axis reference is unknown mockup">
+    <img src="screen-help-and-template-review/coordinates.png" width="960" height="450" alt="Panel mockup illustrating axis reference is unknown">
+  </button>
+</article><article>
+  <h3>Protective input status unavailable</h3>
+  <p><strong>Keep</strong></p>
+  <p>An unavailable door or probe reading leaves the operator without confirmation of the physical state. Identify the affected input and offer the relevant inspection or diagnostics. An active alarm should retain its own severity and recovery instructions.</p>
+  <button class="mockup" type="button" aria-label="Enlarge Protective input status unavailable mockup">
+    <img src="screen-help-and-template-review/alarms.png" width="960" height="450" alt="Panel mockup illustrating protective input status unavailable">
+  </button>
+</article><article>
+  <h3>Control is blocked for a reason the screen cannot show briefly</h3>
+  <p><strong>Keep with a narrower trigger</strong></p>
+  <p>Give the actual reason next to the disabled control. A short message such as “Controller must be idle” is enough when the next step is obvious. Offer help when recovery depends on configuration, authority or a controller state that needs investigation.</p>
+  <button class="mockup" type="button" aria-label="Enlarge Control is blocked for a reason the screen cannot show briefly mockup">
+    <img src="screen-help-and-template-review/readiness.png" width="960" height="450" alt="Panel mockup illustrating control is blocked for a reason the screen cannot show briefly">
+  </button>
+</article><article>
+  <h3>A stale reading affects an operator decision</h3>
+  <p><strong>Keep with a narrower trigger</strong></p>
+  <p>Reuse the position warning for other readings only when their age matters to the task. For example, an old hotend temperature cannot confirm that the heater has reached its target. Give the relevant readback or connection check. A lone missing value can use a short inline label.</p>
+  <button class="mockup" type="button" aria-label="Enlarge A stale reading affects an operator decision mockup">
+    <img src="screen-help-and-template-review/freshness.png" width="960" height="450" alt="Panel mockup illustrating a stale reading affects an operator decision">
+  </button>
+</article>
+  </section>
+  <h3>Shared pattern</h3>
+  <p>Reuse one warning bar for a consequential condition the operator can investigate. Show the affected reading or operation in the bar. The help page should explain what to check next and return to the same screen.</p>
+  <h3>Dropped from the shortlist</h3>
+  <p>Fan percentages, ordinary file selection, Wi-Fi scanning and interface selection are clear with familiar labels. Screen storage recheck already has an inline explanation where it is used. Compact screen chrome belongs in the shared layout.</p>
+</details>
+
+<details id="warning-help-previews" open>
+  <summary>Warnings and their help pages · 2026-12-07</summary>
+  <details><summary>Original request</summary><blockquote>ok and for each show also the page that we see when we click on the link/block</blockquote><p class="source"><code>/home/arthur/.codex/sessions/2026/12/07/rollout-2026-12-07T05-24-17-01a24ebe-cfe0-77a1-ad18-aced1cf46edc.jsonl</code></p></details>
+  <p>Select the orange warning in a mockup to open its proposed help page. The full text is also shown alongside each mockup for comparison.</p>
+  <p><a href="screen-help-modal-review.html">Compare three help overlays at three panel sizes</a></p>
+  <section aria-label="Warning and help page pairs">
+<article id="example-delivery" class="help-example">
+  <h3>Command outcome unknown</h3>
+  <div class="help-pair">
+    <div>
+      <div class="warning-mockup">
+        <button class="mockup" type="button" aria-label="Enlarge Command outcome unknown mockup"><img src="screen-help-and-template-review/delivery.png" width="960" height="450" alt="Panel mockup showing the Delivery unknown warning"></button>
+        <a class="warning-hotspot" href="screen-help-destination-preview.html#delivery" aria-label="Delivery unknown. Open help"></a>
+      </div>
+      <p><a href="screen-help-destination-preview.html#delivery">Open this help page</a></p>
+    </div>
+    <div class="destination-preview"><h4>Command outcome unknown</h4><section><h5>What happened</h5><p>The panel sent your request but could not confirm what the controller did. The command may already have taken effect.</p></section><section><h5>What to check</h5><p>Before sending it again, compare the controller’s reported state with what you requested. For a feed override, check the reported percentage. For a job command, check whether the job is running or paused.</p></section><section><h5>If the reading is unavailable</h5><p>Check the controller directly. Wait until you can verify its state before repeating the request.</p></section></div>
+  </div>
+</article>
+<article id="example-coordinates" class="help-example">
+  <h3>Axis reference unknown</h3>
+  <div class="help-pair">
+    <div>
+      <div class="warning-mockup">
+        <button class="mockup" type="button" aria-label="Enlarge Axis reference unknown mockup"><img src="screen-help-and-template-review/coordinates.png" width="960" height="450" alt="Panel mockup showing the X reference is unknown warning"></button>
+        <a class="warning-hotspot" href="screen-help-destination-preview.html#coordinates" aria-label="X reference is unknown. Open help"></a>
+      </div>
+      <p><a href="screen-help-destination-preview.html#coordinates">Open this help page</a></p>
+    </div>
+    <div class="destination-preview"><h4>Axis reference unknown</h4><section><h5>What happened</h5><p>The controller has not confirmed whether the axis has established its machine reference. You may still see a coordinate on the panel.</p></section><section><h5>What to check</h5><p>Refresh Axis observations and check the Reference row for that axis. Use the machine’s documented referencing procedure if the controller reports that the axis is unreferenced.</p></section><section><h5>Before using the coordinates</h5><p>Confirm the reference and the active work coordinate system before relying on an absolute position.</p></section></div>
+  </div>
+</article>
+<article id="example-alarms" class="help-example">
+  <h3>Door status unavailable</h3>
+  <div class="help-pair">
+    <div>
+      <div class="warning-mockup">
+        <button class="mockup" type="button" aria-label="Enlarge Door status unavailable mockup"><img src="screen-help-and-template-review/alarms.png" width="960" height="450" alt="Panel mockup showing the Door position unavailable warning"></button>
+        <a class="warning-hotspot" href="screen-help-destination-preview.html#alarms" aria-label="Door position unavailable. Open help"></a>
+      </div>
+      <p><a href="screen-help-destination-preview.html#alarms">Open this help page</a></p>
+    </div>
+    <div class="destination-preview"><h4>Door status unavailable</h4><section><h5>What happened</h5><p>The panel has no current reading for the enclosure door input. The door could be open or closed.</p></section><section><h5>What to check</h5><p>Check the door at the machine. Open the controller’s input diagnostics and look for the configured door input. Follow the machine’s service procedure if the input remains unavailable.</p></section><section><h5>Before continuing</h5><p>Verify the condition at the machine and follow its operating procedure before using the enclosed equipment.</p></section></div>
+  </div>
+</article>
+<article id="example-readiness" class="help-example">
+  <h3>Jog unavailable</h3>
+  <div class="help-pair">
+    <div>
+      <div class="warning-mockup">
+        <button class="mockup" type="button" aria-label="Enlarge Jog unavailable mockup"><img src="screen-help-and-template-review/readiness.png" width="960" height="450" alt="Panel mockup showing the Jog is unavailable warning"></button>
+        <a class="warning-hotspot" href="screen-help-destination-preview.html#readiness" aria-label="Jog is unavailable. Open help"></a>
+      </div>
+      <p><a href="screen-help-destination-preview.html#readiness">Open this help page</a></p>
+    </div>
+    <div class="destination-preview"><h4>Jog unavailable</h4><section><h5>What to check first</h5><p>Open controller status to see the specific reason. If a job is active or the controller is moving, wait for the applicable operation to finish and confirm that the controller reports Idle.</p></section><section><h5>If the controller is idle</h5><p>Check whether the chosen axis is reported and whether the current connection permits jog requests. If an alarm is active, read its recovery instructions.</p></section></div>
+  </div>
+</article>
+<article id="example-freshness" class="help-example">
+  <h3>Hotend temperature is stale</h3>
+  <div class="help-pair">
+    <div>
+      <div class="warning-mockup">
+        <button class="mockup" type="button" aria-label="Enlarge Hotend temperature is stale mockup"><img src="screen-help-and-template-review/freshness.png" width="960" height="450" alt="Panel mockup showing the Hotend reading is stale warning"></button>
+        <a class="warning-hotspot" href="screen-help-destination-preview.html#freshness" aria-label="Hotend reading is stale. Open help"></a>
+      </div>
+      <p><a href="screen-help-destination-preview.html#freshness">Open this help page</a></p>
+    </div>
+    <div class="destination-preview"><h4>Hotend temperature is stale</h4><section><h5>What happened</h5><p>The displayed temperature is from an older controller reading. It cannot confirm whether the hotend has reached its target.</p></section><section><h5>What to check</h5><p>Refresh the temperature reading and wait for a current value. If updates do not resume, check the controller connection and its temperature status.</p></section><section><h5>Before continuing</h5><p>Use a current controller reading and follow the printer’s normal procedure before proceeding with a temperature-dependent step.</p></section></div>
+  </div>
+</article></section>
+</details>
+<dialog aria-label="Full-size panel mockup"><img alt=""></dialog>
+<script>
+const viewer = document.querySelector("dialog");
+const enlarged = viewer.querySelector("img");
+let trigger;
+for (const button of document.querySelectorAll(".mockup")) {
+  button.addEventListener("click", () => {
+    trigger = button;
+    const source = button.querySelector("img");
+    enlarged.src = source.currentSrc;
+    enlarged.alt = source.alt;
+    viewer.showModal();
+  });
+}
+viewer.addEventListener("click", () => viewer.close());
+viewer.addEventListener("close", () => {
+  enlarged.removeAttribute("src");
+  trigger?.focus();
+});
+</script>
+</main></html>

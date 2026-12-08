@@ -53,6 +53,8 @@ The wording names both the object and the consequence. A real machine mutation s
 
 The current declarative action model does not attach an action list to a dialog choice or automatically write the reply to a named state key. A plugin can request a dialog and process the terminal response; a host integration can do the same. Do not put a machine request immediately after `show_dialog` and assume it waits for confirmation.
 
+Reserve confirmations for consequential choices. State the affected item and result, and label the affirmative action with its effect. Preserve drafts and focus on cancellation where appropriate. Report submission and completion as separate states when the operation is asynchronous.
+
 ## Test cancellation and ownership
 
 Open the modal, press Escape, navigate/retire its owner and test a failed platform open. A display acknowledgement must not be treated as user confirmation. A stale reply cannot complete a newer dialog with the same apparent label.

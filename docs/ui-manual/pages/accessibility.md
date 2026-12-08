@@ -33,6 +33,10 @@ Do not use color alone to indicate a fault, selected item or completion. Keep te
 
 Choose target sizes for the actual panel and viewing distance. A 256 × 144 geometry preset can expose clipping but cannot prove comfortable physical touch. Keep persistent return controls and avoid crowded critical actions. Provide scroll affordances through layout rather than shrinking every control indefinitely.
 
+Measure the active hit area and gaps on the target panel, particularly at clipped round edges. Check a full task in the expected lighting, viewing position and grip, including gloves if applicable. Give essential gestures a visible alternative and keep feedback understandable with reduced motion.
+
+Check target separation while neighboring controls are active. Look for clipped hit regions on round displays and verify high-consequence actions remain easy to distinguish under glare, vibration or gloves. Treat mobile platform dimensions as reference points and choose physical targets through panel-specific testing.
+
 ## Practical review
 
 1. Read the page with images mentally removed: is every action understandable?

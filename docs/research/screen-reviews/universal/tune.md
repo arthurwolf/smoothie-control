@@ -1,0 +1,17 @@
+# Tune
+
+Source is `examples/interface-sets/universal/tune.yaml`. Historical initial browser capture configured for the 360×360 round panel (JPEG 540×541, SHA256 `6a95d9f681d5a56ed62a520ea0dd38ec050b5e210e44c9860f1219cc71126e43`). Laser power scale, Extrusion flow and Feed override fit. Lower links need scrolling. Back and Stop remain visible. No action was invoked. Current runtime, other geometries and interaction remain open.
+
+Historical compact Universal browser replay JPEG SHA-256 `0d27a6a837d43af529c936da03354296ecf25c2b065022e140c38fbed6e2d72e`. Feed override repeats among running adjustments; distinguish only with confirmed binding evidence.
+
+Historical desktop Universal browser replay JPEG SHA-256 `598bbcc5c22bdf2980480c72b0b61b6d1678c971b7345f890d527b1ef368eb03`. Three adjustment labels repeat in this historical frame; inspect generator bindings before changing the labels.
+
+Current source trace: the first three links go directly to adjustment with the `speed`, `flow`, and `feed` arguments and use the explicit captions “Adjust laser %”, “Adjust flow %”, and “Adjust feed %”. The later links retain the overview captions and open the corresponding `override-overview.yaml` argument. The caption distinction comes from `examples/interface-sets/design_system.py` and is present in the generated Universal YAML. Confirm these captions and both navigation paths in a current browser replay. The archived duplicate labels describe the earlier rendering.
+
+The rebuilt browser archive contains byte-identical Universal Tune YAML (SHA-256 `a6f1e95f39ebd0d1132b33178045dfd9ebf41af9b4de5cf700feb5f163ed1d79`). A headless Chrome replay lost its browser target before recording a result. The independent Electron replay exited 143 before emitting a frame. The packaged captions and arguments are verified by readback. Rendered captions and navigation remain open; use the isolated remote browser replay route for the next attempt.
+
+The [shared caption repair replay](../cnc/tune.md#shared-generator-repair) already includes Universal at 256×144, 360×360 round and 1280×720. All six captions were distinct in that replay, and both Feed links navigated to their respective destinations at each size. This supplies rendered and interaction evidence from the repair snapshot. The latest-bundle attempts above leave a fresh runtime comparison and explicit Flow and Laser click checks open.
+
+The isolated Playwright Chromium headless shell reached the current 1280×720 Tune scene (PNG `0e95e306e0218c15ee03110bd297327bb2c46514e7c1ec4ead7f05f7a8e6be0f`) and clicked Adjust laser %. It opened `override-adjust.yaml` and displayed Laser scale %, confirming the bound speed argument. The next case timed out waiting for Adjust flow %. Check the synthetic profile's detected extruder capability and reveal the offscreen control before retrying. The replay connected only to a disposable loopback fixture.
+
+The missing Flow controls were due to the synthetic machine configuration. A hotend temperature setting alone does not declare an extruder. With `extruder.hotend.enable true` in the loopback fixture, the current YAML replay passed all 18 navigation cases: each of the three direct adjustment links and each of the three overview links at 256×144, 360×360 round and 1280×720. Destination paths and rendered headings confirmed the speed, flow and feed arguments. The replay clicked menu links only.

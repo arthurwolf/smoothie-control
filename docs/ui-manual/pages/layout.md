@@ -51,6 +51,8 @@ This is an explanatory CSS model of grow weights, not the canonical runtime. Ver
 
 ## Wrapping and scrolling
 
+Author panel lists as one continuous viewport. Keep Back, Cancel and Apply outside the list where practical. Physical focus must reach and reveal offscreen items, and returning from a detail view should restore the list context. A wizard can use separate screens for distinct decisions. Overflowing rows stay in the same list.
+
 `layout.wrap: true` packs child widgets into multiple rows or columns; exact fits stay together, constraints apply before packing, and each line gets its own grow/shrink and alignment. See [child wrapping](../layout-additions/#wrapping-a-row-of-children) for sizing and round-display rules. `overflow: scroll` enables bounded scrolling of overflowing content; `clip` is the default containment behavior. A practical page has a fixed heading, a growing scroll body and a fixed footer, rather than scrolling the only Back button out of reach.
 
 ```yaml

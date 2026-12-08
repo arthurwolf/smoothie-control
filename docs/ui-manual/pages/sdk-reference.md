@@ -42,7 +42,7 @@ JSON is strict UTF-8 with scalar Unicode, duplicate decoded key rejection, no tr
 
 ## Initialization and asynchronous envelopes
 
-Initialization contains `abi_version`, `instance_id`, `session_id`, pinned `package_revision`, `entry`, initial `payload`, effective `capabilities`, admitted `limits`, and `delivery_mode`. Host-set `locale`, `theme_id` and canonical `viewport` are null when the composition root has not supplied a context. Null is unknown metadata, not a fabricated display configuration.
+Initialization contains `abi_version`, `instance_id`, `session_id`, `interface_id` (the interface the plugin belongs to, such as `sd:workshop`), `entry`, initial `payload`, effective `capabilities`, admitted `limits`, and `delivery_mode`. Host-set `locale`, `theme_id` and canonical `viewport` are null when the composition root has not supplied a context. Null is unknown metadata, not a fabricated display configuration.
 
 Submit `{abi_version:1,request_id:0,operation,payload}`. Zero asks the host to allocate a local ID. Positive submitted IDs are invalid. A positive import return in 1…2,147,483,647 means local copy, validation and queue reservation, **not** external authorization or completed work. IDs increase within the session and are never reused. The composition FIFO may later deny the accepted request after checking current policy.
 
@@ -68,7 +68,7 @@ Push is the default. The host removes one FIFO head when assigning it to `sc_on_
 | `state.set` | `{key,value}` | Same session namespace; no durable store, machine state write or arbitrary filesystem access. |
 | `machine.request` | `{intent:MachineIntent}` | Task 05 authorizes and executes. Host constructs origin; platform attaches host-only grant reference. Guest authority fields are rejected. |
 | `sound.play` | Exactly `{asset:path}` or `{tone:{frequency_hz,duration_ms}}` | Platform policy and user preferences; 20…20,000 Hz and 1…10,000 ms. Result reports adapter outcome, not guaranteed audible sound. |
-| `asset.read` | `{path,offset,length,encoding:"bytes"|"utf8"}` | Immutable, manifest-listed pinned content; 1…1,024 bytes per chunk. Platform transfers real Bytes; the guest sees bounded JSON. |
+| `asset.read` | `{path,offset,length,encoding:"bytes"|"utf8"}` | A file of the running interface, read by path; 1…1,024 bytes per chunk. There is no file inventory. Platform transfers real Bytes; the guest sees bounded JSON. |
 | `lifecycle.finish` | `{result?}` | Host queues terminal acknowledgement, delivers it, then settles the parent and retires the scope once. |
 
 The wire field is `encoding` consistently in both hosts and every SDK. Task 04's prose once called this `format`; no alias or second operation schema exists.
@@ -79,9 +79,9 @@ Machine terminal success preserves `{result,delivery_state}` when delivery metad
 
 ## Capabilities, lifecycle and limits
 
-Effective authority intersects manifest declaration, host policy, current user authorization, selected machine capabilities and active session. Available names: `scene`, `navigation`, `dialogs`, `state`, `assets`, `sound`, `machine.observe`, `machine.movement`, `machine.homing`, `machine.output`, `machine.console`, `machine.job`, `machine.connection`. `lifecycle.finish` needs an active session but no separate privileged capability. Grants start with empty user/machine sets. A host snapshot must explicitly enable them. Revocation updates authoritative policy before guest notification and cannot be blocked by a full application queue. Task 05 always rechecks machine policy.
+Effective authority intersects the `package.yaml` declaration, host policy, current user authorization, selected machine capabilities and active session. Available names: `scene`, `navigation`, `dialogs`, `state`, `assets`, `sound`, `machine.observe`, `machine.movement`, `machine.homing`, `machine.output`, `machine.console`, `machine.job`, `machine.connection`. `lifecycle.finish` needs an active session but no separate privileged capability. Grants start with empty user/machine sets. A host snapshot must explicitly enable them. Revocation updates authoritative policy before guest notification and cannot be blocked by a full application queue. Task 05 always rechecks machine policy.
 
-States are unloaded/loading/validated/initializing/running/stopping/stopped/failed/disposed. Load obtains verified immutable Bytes and finishes only when the engine has loaded and checked the version export. Start is valid after that completion. Initialization requests are staged and cannot emit cross-service effects until initialization returns success. Input is admitted only while running, with the adopted scene revision. Stop retires admission and cross-service scope, settles the parent, and attempts cooperative shutdown when safe. Unload releases an idle instance, or marks it for release after execution returns. Late results cannot resurrect a retired session. Stop is idempotent; there is no automatic replay or restart of mutating work.
+States are unloaded/loading/validated/initializing/running/stopping/stopped/failed/disposed. Load obtains the module bytes, which the host must mark as integrity-verified, and finishes only when the engine has loaded and checked the version export. Start is valid after that completion. Initialization requests are staged and cannot emit cross-service effects until initialization returns success. Input is admitted only while running, with the adopted scene revision. Stop retires admission and cross-service scope, settles the parent, and attempts cooperative shutdown when safe. Unload releases an idle instance, or marks it for release after execution returns. Late results cannot resurrect a retired session. Stop is idempotent; there is no automatic replay or restart of mutating work.
 
 | Portable ceiling/default | Amount |
 |---|---|

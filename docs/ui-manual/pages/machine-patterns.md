@@ -48,6 +48,14 @@ An output request uses a configured `output_id`, value and unit. Its allowed ran
 
 Use printer/cube for additive manufacture, hammer-drill/tools for machining, focus-2/scan for laser-oriented pages, arrows-move and axis-x/axis-y for motion, ruler-measure for offsets, thermometer/flame for thermal controls, and folder/file-3d for job browsing. Keep visible labels: a focus symbol is not a universally understood laser-enable symbol.
 
+## Operator awareness
+
+Keep machine identity, relevant operating mode and local, remote or automated control authority visible when those distinctions affect a decision. Keep important faults perceivable while an operator visits settings or diagnostics. Show severity, affected subsystem and an actionable next step. Acknowledging a message and resolving the underlying condition are separate outcomes.
+
+## Readiness and alarms
+
+Show the prerequisites the controller can establish and explain unavailable checks. Keep review and controller selection separate from starting a job. For response-required alarms, describe the condition, affected subsystem, consequence and next action. Preserve active-alarm visibility and timestamp related events where the host supplies history.
+
 ## Failure recovery
 
 Show a disconnected, stale, rejected or uncertain state in plain language. After partial/unacknowledged delivery, inspect actual controller state before retrying. The screen's disappearance, a guest shutdown or a closed browser tab cannot establish that physical motion/output stopped.

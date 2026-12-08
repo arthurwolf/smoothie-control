@@ -1,0 +1,15 @@
+# Spindle 0–1
+
+Historical round browser first frame at 360×360 with the synthetic profile (JPEG `b9112d6e40b05c31a26d86e14401770c358a0a49b3773fedb14199a797d52144`). The normalized title, ±0.05 controls, Apply and Off are distinct and fully visible. See the [shared spindle editor review](../host/spindle-editor-captions.md). Back and Stop remain visible. No action was invoked. Current runtime, other geometries and interaction remain open.
+
+## Historical desktop output and tool review
+
+1280×720 engine viewport, scaled overview, synthetic fixture. The 0–1 title, signed 0.05 increments, unset observations and normalized mapping fit. The populated unit check is in the [output editor review](../host/spindle-editor-captions.md#output-readout-unit-matching). No control was activated. JPEG SHA-256 `e771576a3e029d2d2ae75e76bd9ea0811a60347930641a4f8f1d874fc4c4a2ec`.
+
+## Historical compact observation and editor review
+
+256×144 engine viewport, retained browser preview, synthetic fixture. Byte-identical to the [inspected initial frame](../smoothie-glcd/setpoint-spindle-normalized.md#historical-compact-observation-and-editor-review). No control was activated. JPEG SHA-256 `b3b3c330f4dddeeb2c8c02570f2d8b6ba8d92d09c2aa94ea1f3ccc4e10451c41`.
+
+## Current alias verification
+
+**Disposition: keep the alias.** Its literal argument selects `spindle-normalized` on the [shared output editor](output-setpoint.md). Current alias SHA-256 `b13bd120c681c327cde0351b32cae8d30d487bd829483c2d64b4d0aa3c1258f3`. The shared engine loaded the current alias and destination and returned to the exact synthetic caller frame and focus after panel Back at 256×144, 360×360 round, 800×480, 172×640 and 640×172. All five journeys emitted no machine or plugin requests. See the destination review for editor states and remaining host and input checks.

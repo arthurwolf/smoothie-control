@@ -1,7 +1,7 @@
 ---
 title: "Component catalogue"
 section: "Components"
-description: "Twelve built-in primitives plus 151 library components cover structure, display, interaction and drawing."
+description: "Twelve built-in primitives plus 153 library components cover structure, display, interaction and drawing."
 permalink: /pages/components/
 ---
 
@@ -128,6 +128,7 @@ permalink: /pages/components/
 | [`breadcrumbs`](breadcrumbs/) | A trail of path segments, such as Files / Projects / Benchy, in which every segment but the last is a link back. |
 | [`carousel`](carousel/) | A stage that shows one slide at a time, with previous and next arrows and a row of position dots. |
 | [`configurable_entry_list`](configurable_entry_list/) | A reusable menu whose labels and validated gesture commands come from bounded configuration data. |
+| [`menu_link`](menu_link/) | One entry of a side menu: leading icon, label, a right-pointing triangle, and a filled highlight on the section the operator is in. |
 | [`page_indicator`](page_indicator/) | A row or column of small dots, or pills, that shows which of several pages is current. |
 | [`pagination`](pagination/) | Previous and next buttons with page numbers, for stepping through a long list in pages. |
 | [`stepper`](stepper/) | A numbered line of steps in which the operator can see the current step and tap another one to go there. |
@@ -157,6 +158,7 @@ permalink: /pages/components/
 | --- | --- |
 | [`alarm_banner`](alarm_banner/) | A prominent banner that appears while the machine is in alarm, with severity, code, message, a confirmed Clear and a Details panel. |
 | [`axis_control`](axis_control/) | Controls for one axis with its live position, minus and plus jog buttons using the current step, and a confirmed home button. |
+| [`axis_jog_steps`](axis_jog_steps/) | Signed step buttons for one linear or rotary axis on a compact panel. |
 | [`axis_pad`](axis_pad/) | A circular XY jog pad of concentric step rings in four directions with a Home hub in the middle, like the pad of Pronterface. |
 | [`axis_position`](axis_position/) | A digital readout of the machine axes with their live positions, units and a marker for homed axes. |
 | [`babystep_control`](babystep_control/) | Four buttons that nudge the first layer height by tiny steps while a print runs, with the running total and a reset. |

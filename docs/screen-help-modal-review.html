@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smoothie Control help overlays</title>
+<style>
+:root{color-scheme:dark;background:#14151b;color:#f5f2ee;font:100%/1.5 system-ui,sans-serif}
+body{max-width:76rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+h1,h2{line-height:1.15}h1{font-size:clamp(1.9rem,5vw,3.2rem)}
+a{color:#ffd096}summary{cursor:pointer}blockquote,code{overflow-wrap:anywhere}blockquote{white-space:pre-wrap}
+.look{padding-block:1.25rem;border-top:1px solid #49424f}
+.devices{display:flex;flex-wrap:wrap;align-items:flex-start;gap:1rem}
+figure{margin:0;max-width:100%;width:var(--width)}
+figcaption{margin-bottom:.4rem;font-weight:650}
+.viewport{position:relative;overflow:hidden;background:#171520;outline:1px solid #5b5063;border-radius:12px;width:100%}
+.round .viewport{border-radius:50%}
+iframe{position:absolute;inset:0;border:0;transform-origin:top left}
+</style>
+<main>
+<h1>Help over the current screen</h1>
+<details open><summary>Three interactive overlay designs</summary>
+<details><summary>Original request</summary><blockquote>those back pages should have a &quot;back&quot; or close&quot; button, in fact maybe they need to be &quot;modals&quot; that dispaly &quot;above&quot; the current screen and we can still see a bait of the screen but with a dark layer or blur, &quot;around&quot; the modal? do we have a modal component? can you add one? propose several ways to make this happen/several different looks, and show each look at different screen sizes, so I can decide which is best.</blockquote><p><code>/home/arthur/.codex/sessions/2026/12/07/rollout-2026-12-07T05-24-17-01a24ebe-cfe0-77a1-ad18-aced1cf46edc.jsonl</code></p></details>
+<p>Each preview opens on the same axis-reference help topic so you can compare placement and screen visibility. Use <strong>Close</strong> to return to the panel, then select its warning to reopen the help.</p>
+<div id="looks"></div>
+<details><summary>Existing Smoothie Control support</summary>
+<p>The component library already has <strong>Sheet</strong> for centered content and <strong>Bottom sheet</strong> for a lower overlay. The shared runtime also supports <code>show_dialog</code>, with separate browser and firmware presentation. The previews use one reusable browser dialog per panel. Product integration can reuse the existing modal support once a layout is chosen.</p>
+<p><a href="../contracts/components/registry.json">Component catalogue</a> · <a href="../firmware/components/sc_platform/display/dialog.cpp">Firmware dialog renderer</a> · <a href="screen-help-and-template-review.html#warning-help-previews">Return to the warning review</a></p>
+</details>
+</details>
+</main>
+<template id="panel">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#171520;color:#f5edf6;font:15px/1.35 system-ui,sans-serif}
+.machine{position:absolute;inset:0;display:grid;place-items:center;background:center / cover no-repeat url("screen-help-modal-review/axis-observations.png")}
+.machine button{align-self:center;background:#ffb15e;color:#321b11;border:0;border-radius:8px;font-weight:750;padding:.62em .7em;cursor:pointer;font-size:inherit}
+dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(78%,520px);max-width:none;max-height:86%;color:inherit;background:#26202e;border:1px solid #866d91;border-radius:13px;overflow:hidden}
+dialog::backdrop{background:rgb(13 10 18 / .59)}
+.shell{display:flex;flex-direction:column;max-height:inherit}
+header,footer{padding:9px 13px;flex:none}
+header{border-bottom:1px solid #4f405a}
+h1{font-size:1.08em;line-height:1.15;margin:0}
+.reading{padding:3px 13px;overflow:auto;min-height:0}
+p{margin:.5em 0}
+footer{display:flex;justify-content:flex-end;border-top:1px solid #4f405a}
+footer button{border:1px solid #bca3cb;border-radius:8px;background:#44354e;color:#fff;padding:.35em 1em;font:inherit;font-weight:670;cursor:pointer;min-height:32px}
+button:focus-visible,.reading:focus-visible{outline:2px solid #ffc278;outline-offset:-2px}
+body.bottom dialog{inset:auto 0 0;width:100%;max-height:72%;border-radius:15px 15px 0 0}
+body.bottom dialog::backdrop{background:rgb(14 10 19 / .36);backdrop-filter:blur(2px)}
+body.side dialog{inset:0 10px 0 auto;width:min(64%,455px);max-height:92%;border-inline-start:4px solid #ffb15e}
+body.side dialog::backdrop{background:rgb(13 10 18 / .48)}
+@media(max-height:240px){header,footer{padding:5px 10px}.reading{padding-inline:10px}body{font-size:13px}}
+body.round{font-size:11px}
+body.round dialog{width:128px;max-height:106px;max-width:none}
+body.round header,body.round footer{padding:4px 8px}
+body.round .reading{padding-inline:8px}
+body.round footer{justify-content:center}
+body.round footer button{min-height:25px;padding:.2em 1em}
+body.round.bottom dialog{inset:auto 0 17px;width:113px;max-height:98px;border-radius:10px}
+body.round.side dialog{inset:0 12px 0 auto;width:119px;max-height:104px}
+@media(min-height:300px){header,footer{padding:14px 17px}.reading{padding-inline:17px}}
+</style>
+<main class="machine" aria-label="Axis observations panel">
+  <button type="button" class="open">ⓘ X reference is unknown &nbsp;?</button>
+</main>
+<dialog aria-labelledby="help-title">
+  <div class="shell">
+    <header><h1 id="help-title">Axis reference unknown</h1></header>
+    <div class="reading" tabindex="0" aria-label="Help text">
+      <p>The controller has not confirmed the axis reference.</p>
+      <p>Refresh Axis observations and check the Reference row before relying on absolute coordinates.</p>
+    </div>
+    <footer><form method="dialog"><button autofocus>Close</button></form></footer>
+  </div>
+</dialog>
+</template>
+<script>
+const looks = [
+  ["center", "Centered card", "A dimmed backdrop keeps context visible on every side. The card gives the help a clear focal point."],
+  ["bottom", "Bottom sheet", "A light blur separates help from the panel. The top of the original screen remains visible."],
+  ["side", "Side panel", "Help sits on the right, with a larger portion of the source screen visible on the left. The round display uses a narrower card."]
+];
+const sizes = [["round",160,160,"Small round"],["short",480,220,"Short wide"],["large",800,480,"Large rectangular"]];
+const host = document.querySelector("#looks");
+const panel = document.querySelector("#panel").innerHTML;
+const behavior = function () {
+  const modal = document.querySelector("dialog");
+  const trigger = document.querySelector(".open");
+  trigger.addEventListener("click", () => modal.showModal());
+  modal.addEventListener("close", () => trigger.focus({preventScroll:true}));
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && modal.open) { event.preventDefault(); modal.close(); }
+  });
+  modal.showModal();
+};
+for (const [kind,title,description] of looks) {
+  const section = document.createElement("section");
+  section.className = "look";
+  section.innerHTML = '<h2>' + title + '</h2><p>' + description + '</p><div class="devices"></div>';
+  for (const [shape,width,height,label] of sizes) {
+    const figure = document.createElement("figure");
+    figure.className = shape;
+    figure.style.setProperty("--width", width + "px");
+    figure.innerHTML = '<figcaption>' + label + ' · ' + width + ' × ' + height + '</figcaption><div class="viewport"></div>';
+    const viewport = figure.querySelector(".viewport");
+    const frame = document.createElement("iframe");
+    frame.title = title + " on " + label.toLowerCase();
+    frame.width = width;
+    frame.height = height;
+    frame.srcdoc = '<!doctype html><html lang="en"><meta charset="utf-8"><body class="' + kind + ' ' + shape + '">' + panel + '<scr' + 'ipt>(' + behavior.toString() + ')();</scr' + 'ipt>';
+    viewport.append(frame);
+    new ResizeObserver(() => {
+      const scale = viewport.clientWidth / width;
+      viewport.style.height = height * scale + "px";
+      frame.style.transform = "scale(" + scale + ")";
+    }).observe(viewport);
+    section.querySelector(".devices").append(figure);
+  }
+  host.append(section);
+}
+</script>
+</html>

@@ -59,6 +59,8 @@ Measurement names depend on the configured profile. Do not invent a universal he
 
 Serial selection requires an explicit browser user gesture and permission. HTTP must satisfy readable CORS responses and mixed-content restrictions. WebSocket endpoints must meet origin/protocol policy; browsers do not expose arbitrary raw TCP sockets. A secure UI cannot silently bypass a controller's insecure-origin constraints. Select an approved connection profile in Setup rather than placing credentials in a package.
 
+Use the supplied semantic snapshot for operator status. Show connection, operating mode, authority and relevant interlock signals as separate facts whenever the profile supplies them. A missing signal stays unavailable. Show a pending operation and avoid duplicate activation while its request is unresolved. Report acceptance and completion separately when the controller exposes both.
+
 ## Delivery and retries
 
 A request can be `not_sent`, `partially_sent`, `sent_unacknowledged`, `acknowledged` or `outcome_unknown`. A lost connection after writing bytes does not prove the controller did nothing. An acknowledgement may mean protocol acceptance, not completed motion. Retiring a screen/plugin cannot undo a delivered command.

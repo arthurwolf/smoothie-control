@@ -1,0 +1,12 @@
+# Small round Machine SD and Work offsets
+
+At 160 px diameter, Back and Stop wrapped on all 22 initial frames and the coordinate-system link wrapped on eleven. At 240 px the CNC Work coordinates heading truncated. The shared author lifts the footer into a wider part of the circle, removes the decorative heading icon, and uses Work offsets and Choose system on the priority-25 roots. The latter keeps its descriptive accessibility label. Exactly 22 routes changed across eleven packages. Comparing parsed generated outputs confirmed identical non-target roots and actions remain in their original positions.
+
+The current engine passed 308 marked-root comparisons at fourteen rectangular and round sizes with all source digests matched. Chromium painted 44 frames at 160 and 240 px diameters across all eleven interface families. The results and PNG digests matched, with zero caption findings and full-height 28 px Back and Stop controls. Direct visual comparison of the CNC pilot confirmed readable captions and the complete Work offsets heading.
+
+The ni-build pack receipt `0fe470ca9e5645b59b524a799ab35f7b` passed. The returned 110 packs match the 22 source files, five target keys, receipt artifact digests and embedded integrity hashes. A simulated journey replay passed all 44 route and diameter combinations with current source digests. Machine SD highlighted a file without issuing a request, selected that exact file, opened Job review and returned to the same caller instance, focus and selected file. Work offsets opened Choose system, restored the exact caller and focus, issued one simulated G59 request and showed pending and denied feedback. The replay verified full target reveal on focus before each activation. Physical input and host-specific gesture behavior remain open.
+
+The 22 changes required 440 replacements in the exact-preset caption geometry matrix. The merged replay matches all 2,564 keys and 2,091 source digests for 51,280 frames on the qualified engine, with zero diagnostics.
+ The changed routes also passed 528 controller-state frames across four presets and six simulated states, with current digests and zero findings or diagnostics.
+
+The 256×144 and 360×360 round catalogue capture refresh passed all 44 frames. Each image was byte-identical to its prior capture, with matching theme, fixture and route. The ledger records the new source hashes for the 22 affected cases. Reconciliation matched all 2,091 source files and 2,564 cases.

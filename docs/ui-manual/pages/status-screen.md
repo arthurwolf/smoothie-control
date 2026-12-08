@@ -36,6 +36,8 @@ The zero fallback here means an unset local target, not a cold measured heater. 
 
 Use the selected profile's actual measurement IDs, check `validity`, and show stale/unknown distinctly. A `MachineSnapshot` connection field is `connection_state`. Capabilities come from the host/service and cannot be fabricated by content.
 
+Choose the view by the operator's question. A labeled value answers what the reading is now, a target and range show how it compares, and a trend shows where it is going. Keep source and freshness visible when loss of live data changes the decision. Show unknown explicitly whenever a measurement is unavailable.
+
 ## Review before connecting
 
 Every displayed number should answer: target or observation, what unit, what source, what freshness, and what happens if unavailable? If the UI cannot answer those questions, improve the labels and state before adding machine actions.

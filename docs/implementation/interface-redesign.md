@@ -35,6 +35,10 @@ The normal `root` remains the fallback. Existing size, shape and density filters
 
 The browser's **Machine & peripherals** panel shows automatic discovery and lets the operator explicitly preview printer, mill/router, laser, plotter, lathe or hybrid flags. Simulation is temporary and clearly labelled. Reset returns to the latest real configuration; host diagnostics and plugins retain real observations throughout. Simulated flags never become controller configuration or grant machine authority.
 
+For new revisions, review the entire operator route from entry through completion, Back and recovery. Keep the current mode, authority and urgent status visible where they affect the next action. Use the [screen design rules](../screen-design-rules.md) and [small-screen guidance](../research/small-screen-ui-guidance.md) to review variants and record physical acceptance separately from previews.
+
+For job routes, review readiness before the final action. Test that the operator can identify the selected job, understand missing prerequisites, correct an individual issue and return to the same review. Include alarm visibility and acknowledgment versus clearance in the route review.
+
 ## Source integration outcome
 
 The generator authored 1,867 screens across all eleven families: 169 each for universal, printer, CNC, plotter, laser, lathe, universal-small and universal-large; 172 each for Marlin and Smoothie GLCD; 171 for Prusa. Shared pages include focused operator controls and inspection/reference guides, not claims that unsupported controller functions exist. After workflow and round-home corrections, the largest authored document is universal-large/home.yaml at 211,424 bytes, below the 262,144-byte document ceiling; this byte inventory is not parser or runtime qualification. Recognized universal homes retain process-specific responsive layouts; large-family wide homes restore the desktop sidebar within the embedded document budget. Home footers now use equal-width Setup and Stop controls, with machine health first in Settings; final pixel qualification remains pending.

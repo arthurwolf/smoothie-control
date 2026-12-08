@@ -2,6 +2,71 @@
 
 History: see TODO.archive.md, TODO.archive-part-5.md
 
+## Shared screen migration (2026-12-07)
+
+- [x] Freeze the live baseline, reconcile retired screens and classify consumer routes. Ledger covers 2,032 physical and historical identities and names the checks required by unresolved rows.
+- [x] Qualify the shared Preferences and machine file browser pilots. Chromium replayed both consumer workflows, and source, staged target packs, browser admission and the firmware catalogue passed.
+- [x] Migrate the approved source files in dependency order and qualify each batch. Five waves verified, all 8,155 target packs passed, and the focused history retry passed.
+- [x] Rebuild and reconcile all shipped content, then hand the verified route map to the all-size screen review. Source identities, production browser, cold activation, 441 browser package tests, native/Wasm parity and all supported pack targets verified. Supplemental ESP32-S3 application build tracked separately.
+
+## All-size operator screen improvements (2026-12-07)
+
+- [x] Reconcile the live post-migration inventory of 851 canonical screens and 785 aliases. The catalogue passed 115,687 initial-frame cases, and the ten named workflows have interactive replays and eight-layout comparisons.
+- [x] Apply the ten proposal improvements through the current authoritative sources and regenerate the 47 affected screens.
+- [x] Qualify the changes in the browser, through 240 simulated focus cases, and in staged packs for every supported firmware target. Physical controls, standalone desktop execution and exhaustive manual replay remain unverified.
+- [x] Publish the before/after review, full browser evidence and verification limits in the [execution record](plan/2026-12-07-all-size-screen-improvements-execution.md).
+
+## Short rectangular control rail rollout (2026-12-07)
+
+- [x] Add real rotated button captions to the shared decoder, browser renderer and ESP32 renderer. The browser engine rebuilt, all 30 focused native adaptive tests passed, and the ESP32-S3 build passed its 24 emulated SDK tests. Physical panel testing remains open.
+- [x] Apply exact 480 × 220 variants to screen definitions and preserve original actions and other viewport branches. Reconciled 861 definitions and 785 aliases, including shared screens and demos. All concrete screen sources fit the firmware byte limit.
+- [x] Verify layout selection and controls in the compiled browser engine. All 861 definitions passed the exact-size and adjacent-height checks. Chromium verified button alignment, icon spacing and the stale title indicator. A simulated laser replay resolved the observation alias, scrolled the body, reached the existing Stop confirmation and exercised Back and Home.
+
+The broader qualification run reported three native and four browser-engine screen-context failures. The new rail fixture was corrected and the focused adaptive suite passed on the updated source.
+
+## Short rectangular display layout review (2026-12-07)
+
+- [x] Capture and measure the live 480 × 220 laser observation screen.
+- [x] Render four reusable layout concepts with observation, menu and settings examples.
+- [x] Verify layouts, reachability and screenshot viewing offline in Chromium. The review contains 26 screenshots and passed offline image and dialog checks at 1280 and 390 CSS pixels. See [Short-display layout review](short-display-layout-review.html).
+- [x] Share the stale-position warning and help across axis observation screens. The shared engine passed 66 help-and-return checks across eleven interface families and three viewport sizes. The compact Laser screen was inspected in Chromium at 480 × 220.
+- [x] Audit reusable help and screen patterns. The [screen help and template review](screen-help-and-template-review.html) covers eleven cases. The clickable preview, help page and review passed offline Chromium checks at 390 and 1050 CSS pixels.
+
+## Interactive screen review
+- [x] Compare two current and proposed screens for each of five design rules in the [screen design rule gallery](screen-design-rule-comparisons.html). The Smoothie Control reviewer rendered 14 pairs across ten screens. Chromium verified all 28 images offline at 1366 and 390 CSS pixels.
+- [x] Add five measured horizontal growth comparisons to the [paired screenshot gallery](layout-grow-screen-comparisons.html#horizontal). Chromium loaded all 30 captures offline at 1366 and 390 CSS pixels and checked the shared touch-target overlay and full-size image viewer.
+- [x] Review ten distinct screens for layout growth in the [paired screenshot gallery](layout-grow-screen-comparisons.html). Chromium loaded all 20 captures offline at 1366 and 390 CSS pixels and verified the touch-target overlay and full-size image viewer.
+- [x] Apply the saved December screen feedback across the affected authored templates. Chromium passed ten live review cases and verified that switching off the second simulated fan leaves the first unchanged. All 410 affected screens decoded. Three compiled-engine regressions, 142 TypeScript tests, and 325 native machine checks passed. Native and browser parity passed 45 scenarios and 478 turns. Review build receipt `35ffd09433c14452a1d061be24f0e2f3`; parity receipt `0a567a76151c4f23a7dc29a504835eae`. Physical controller verification remains unperformed.
+- [x] Verify that the Plotter long-bar deep link explains the Lathe-only turning-cycles route, opens Plot workflow directly and uses the Pen plotter sample when opening scenes are identical. Chromium passed connected and disconnected live long-bar replays and opened the Lathe screen with its CNC lathe sample. The candidate also passed small-round and large-workspace recovery. Reviewer type checks and production build passed in receipt `e1ea3cdd1fcb4b97be90c42fe1ab2490`.
+- [x] Verify and publish eight layouts per screen (16,672 cases). Remote build receipt `704aca8096b6450892a8ab9e1ec951db` passed. Chromium verified all representative sizes, keyboard slider input, deep-link reload, reset, grid and narrow viewport. Isolated feedback verified exact size persistence and invalid dimensions rejection.
+- [x] Verify and publish the full-window reviewer and adaptive machine preview comparison. Remote build receipt `e0d020ce56e245a8bdce4e499c6a0b3a` passed. Chromium verified one to three visible variants, single-view switching, carousel buttons and wheel, draft locks, Escape and isolated feedback with the selected machine ID and screenshot.
+- [x] Inventory firmware configuration sections and authored capability/query bindings. Verified 40 named firmware sections across twelve review fixtures, three leveling methods, all 15 literal keyed capabilities and all three screen query kinds.
+- [x] Verify and publish the expanded reviewer, build receipt `438003e8dc1e44e29f4485050b65b330`. Chromium verified the Discovery read button in both modes, lathe Pause and Resume, and the fan Off control. Reply tests covered probe and leveling diagnostics, current reports, temperature-driven fan transitions, and stop.
+- [x] Author twelve Smoothieware V2 reviewer profiles. Verified 31 configuration sections, ten probe-equipped profiles, independently addressed printer fans and the five-axis mill with probe and coolant.
+- [x] Compare all twelve initial scenes for each screen/display and show each distinct connected variant in the live carousel.
+- [x] Verify and publish the machine configuration carousel. Remote build receipt `9c10b08d65ef4812a8f004ce0db05270` passed. Chromium opened all 896 catalogue screens with machine bindings at their first preset; a focused recheck confirmed the printer setpoint has a supported hotend variant. Live tests covered all 20 fan preset layouts at 390 CSS pixels, one-slide grouping on About, four-slide grouping and simulated fan Off, carousel buttons and background wheel, in-preview wheel ownership, draft protection and Escape.
+- [x] Survey the existing connected-state bindings and confirm the reviewer can supply state through the existing runtime.
+- [x] Integrate reviewer-only sample data and simulated controller replies with the two preview modes.
+- [x] Verify and publish the connected sample preview without changing authored screens. Remote build receipt `50bb7bde36594dc68e74162cab5fc71b` passed. Chromium verified tool selection, Escape mode switching, and isolated feedback export with mode, fixture ID, source digest and commit. The live review route passed the tool and mode checks.
+- [x] Add Down Arrow deferral, deferred queue and grid filters, Ctrl shortcut guide, and Ctrl+Space live dictation. Verified with isolated browser feedback and simulated microphone input, then verified the published reviewer (build receipt `772434fd2ed24a1bb7897d2180532fa3`).
+- [x] Locate both reference review surfaces and the existing Smoothie Control rendering pipeline.
+- [x] Implement current-source screen inventory, interactive preview and versioned feedback.
+- [x] Verify and publish the final bundle at http://smoothie-control.localhost/review/. Remote type checks and browser build passed (receipt `6e66d32d2ad7444599d22dd4f2a1fb99`).
+- [x] Reconcile all 2,084 authored files, source digests and 20 display presets. Chromium verified representative round, long-bar, compact, desktop and 4K previews, scrolling and navigation, note/drawing export, cross-screen scope, both keyboard verdicts, stale-digest rejection, reload persistence, simulated microphone dictation and the published route at 390 CSS pixels. Production feedback starts empty.
+
+## Two session screen comparisons (2026-12-06)
+- [x] Trace both sessions and select 40 comparisons each.
+- [x] Render and audit 80 before-and-after pairs with the shared browser engine.
+- [x] Verify both standalone reports in `screen-comparisons/` at 1280 and 390 CSS pixels. All 160 embedded images decoded offline, and filter, links and zoom passed.
+
+## Power observations side controls (2026-12-06)
+- [x] Author the short landscape variant with a rotated title, folder icon and equal-height controls.
+- [x] Rebuild the browser engine and capture with native caption sizing and stacked icons.
+- [ ] Verify rotated text on the ESP32 display.
+
+## Compiled screens, plain content folders and MTP (2026-11-20)
+Status and remaining items: docs/plan/2026-11-20-compiled-screens-plain-folders.md (unticked steps and the Progress log at its end). Open: CrowPanel content migration (Task 8.5, hardware), board timings, main-stack lowering, the Wasm compiler speed gate.
+
 ## Four-display Wi-Fi (2026-11-10)
 - [ ] IN PROGRESS: qualify the round display first, then long-bar, five-inch and 2.41-inch. Expanded allowance: at least 12 hours per screen; current milestone, source/receipt reconciliation and evidence are tracked in docs/plan/2026-11-16-wifi-four-display-bounded.md; broader history remains in docs/plan/2026-11-07-wifi-round-screen.md.
 
@@ -45,14 +110,7 @@ Latest emulator evidence: receipt `4f731786ba0344929dfb444159da2372` reaches rea
 Current qualification: real-demo emulator receipt `2ad4f9c342f04cd686f5d1422c03bd4f` exits0/cleanupverified; inspected Home and Print icons/text. Prior emulator-owner dependencies below are historical: this lane now repairs the emulator directly. Settings/asset-status/return capture extension is authored and awaits execution; physical console, Wi-Fi appearance and combined-image acceptance remain open.
 - [ ] In progress: qualify the asset-read coalescing repair across real demo navigation and Wi-Fi. Emulator receipt `60249b818e5643f89207cb0435e30e34` passes with Settings row icons restored and no asset rejection; repeated frame reads had exhausted the storage backlog. Emulator receipt `20faeb8e0ad24087ae71740b6a3378b9` passes Home/Print/Settings captures. Pixel comparison confirms intact shared “Printer” prefixes; apparent missing-letter reports were visual-reading errors, so no speculative clipping workaround was applied. Combined emulator receipt `b0d96a7a81f5460ebe1e642960769805` passes eight inspected captures and all 16 SDK cases, cleanup verified: five BOOT taps scroll focus to Wi-Fi, PWR opens Wi-Fi with correct icons, asset failure count 0, Home restores. Physical original-S3 target receipt `0d37afad2c2e4f6a8142cda5c46a973a` also passes compilation/SDK16, not flashed. S3 is absent from USB; its authorized reset helper refuses serial-not-found, custody released. Physical combined-image qualification and loading measurements remain open pending reconnection; neither board is held. Investigation history: docs/TODO.archive.md.
 
-## Physical panel black-screen repair (2026-10-18)
-  - Diagnostic USB-console boot confirmed SD mount and application polling; `content_selection_missing` was incorrectly shown as unavailable card. Corrected message and retained startup stages compile with all 15 SDK tests passing (receipt `88a41bf9e82a4b188b69321b1630035e`). App SHA256 `e4f6979f4d343e9066b093e2ec30ad4b109f6c9712d020add9e3006e6705314c` flashed with hash verification; composite application USB still disappears. Await screen-stage observation and BOOT recovery to read retained marker. Compiler reports USB task frame 576 bytes, so oversized aggregate temporary remains unsupported; full power/touch/navigation restoration still required.
-
 ## ESP32 screen-transition latency (2026-10-16)
-- Hardware acceptance update (2026-10-17): recovery owner reports the Wi-Fi startup candidate was flashed/hash-verified at 08:12 but also left the USB hub without surviving app enumeration. Neither font-thread correction nor delayed/unconfigured Wi-Fi startup has resolved boot; no reset reason or UART evidence establishes the cause. Current shared composition contains an owner-authored temporary `kBisectSkipPowerTouchNav=true`; preserve that diagnostic work, but restore required power/touch/navigation before final acceptance. `debug_stage` is a RAM-only pointer, so it cannot retain a failed-stage breadcrumb across power loss/reset; this limitation was sent to recovery owner. Custody watcher is live after another Ilium restart, restored monitor 3; no release received, no serial access from this lane. Next: owner diagnostic boot evidence, then restore full candidate and collect actual cold/warm/new/back latency and pixels.
-- Startup recovery follow-up (2026-10-17): SD owner flashed/hash-verified the scheduler-font candidate but reports no surviving app USB; the thread correction did not resolve boot. Wi-Fi owner changed radio startup to require a configured SSID and delay boot application by 15 s; power-related failure remains a hypothesis. Combined confirmed-board candidate receipt `d03c1e2a1dc541d4835f111ba8124a44` passes 15 SDK tests, terminal marker and remote cleanup; app SHA256 `b6c675b0e63800019c34c88a4a8279934c760ea29a0345e903c5b410797fbcd5`. Compiled composition/settings sources match current source; handed to recovery owner pane3907, installation/boot/timing unverified. Custody release watcher survived Ilium restart and was restored as monitor 2. Completed build monitor 37 cleared; previous build monitor 802 was cleared with the matching previous CLI before the restart. No device access from navigation lane.
-- Startup thread correction qualified (2026-10-17): confirmed-board/debug-USB/size-optimized target receipt `02e94ab083404da9a1e3342a7ec167c7` passes all 15 SDK cases, terminal marker, dispatcher exit 0 and remote cleanup verification. App 3,373,920 bytes, SHA256 `3687649f9f7490bf61aafabba0781cb7e2c6a5a6e92acc74bf86f1b5d265558e`; binary/configuration artifacts match receipt and current composition matches compiled source manifest. Handed to SD recovery owner pane3907 in chat; no installation, stable boot or performance claim. Exact deployed binary-font inputs remain needed for loader/raster QEMU coverage. Completed progress monitor 802 could not be cleared because Ilium reports client/server mismatch; no job restart or server restart performed.
-- Startup dependency update (2026-10-17): confirmed-board target receipt `648a349518e04a21a36e4ca6c2993c81` passes 15 SDK tests and dispatcher cleanup; app SHA256 `b1a1eecc55753ed199efa1642132af81e266424c494cc3ba77fd8b0fcb4f3561` was reported flashed/hash-verified by SD owner pane3907, but application USB disconnects shortly after startup. Custody remains with that owner. Independent startup review found font creation on the storage worker concurrent with scheduler LVGL calls under `LV_OS_NONE`; font loading is now moved into scheduler `RecoveryListReady`, preserving missing-font handling. This corrects thread ownership but does not establish the disconnect cause. Pending: combined target qualification, stable installed boot, actual binary-font loader coverage, then cold/warm/new/back timing and screenshot acceptance.
 - [ ] In progress: establish cold, warm and retained-screen navigation timing with exact input admission, target screen/frame identity, asset readiness and final flush completion. Existing focus-only measurements do not qualify screen changes. Navigation implementation owner is pane3906; preserve its runtime/definition-cache/prefetch/input changes. Independent evidence tooling owner is pane3569.
 - [ ] Idle-time content work (code written, no hardware run): no boot-time per-member package validation, idle prefetch of reachable screens (depth 1, 2 supported, 512 KiB PSRAM cache, decode-ahead) and a core decoded-screen cache; design in `firmware/docs/integration.md` "Idle-time content work". Open: device cold/warm timing of the new nav marks (nav_storage_read, nav_activate, nav_present, nav_lcd) and the scene lane hook `BackgroundContentEnvironment::on_screen_prepared`.
 - [ ] Integrate dominant-cost fixes with navigation owner, qualify shared runtime and target, then compare actual cold/warm/new/back transitions and check final pixels. Device acceptance currently awaits recovery: SD owner pane3907 retains USB after a hash-verified shared-image flash on 2026-10-16 22:41 followed by absent USB enumeration. No boot log or exact retained installed hash is available; source-only startup review found USB gated on hardware/display readiness, while SD-font loading occurs later. Coordinate explicit custody return and verify a surviving qualified artifact before timing; do not infer installed success from compilation. User superseded the manual BOOT/PWR prerequisite with complete serial button-trigger control and screenshot-driven UI testing; manual-press reservation released, serial testing still requires explicit coordination with the panel acceptance owner. New diagnostic presentation/submission identities are under remote target qualification; The analyzer now requires an exact nav_origin link to input admission, matching nav_activate/nav_present request IDs and the immediately preceding target frame_scene; collector verification of the target screen and settling remains required. Filtered navigation trace host qualification passes receipt `82cc5fcc20dc41cc9da346b1a812405c` (protocol/USB/storage regressions plus nine client tests, cleanup verified), including retention of `nav_*` stages without scheduler noise. Target retry follows correction of undefined helper calls, the asynchronous interface-family capture, and explicit LVGL 9.2.2 memfs drive configuration in both firmware and SDK-test projects.
@@ -234,65 +292,37 @@ Completed adaptive input refinement (2026-10-23): see TODO.archive.md and adapti
 - [ ] Physical check of the panel (screen, orientation, touch) through the framed debug client; release the resource and post the chatroom release
 - [ ] End-of-work size measurement against mainstream Smoothie (optimized and unoptimized), then delete scratch builds
 
-## Screen YAML RAM reductions, items 1-5 (2026-11-20)
-Owner: this goal. Item 6 (shared variant subtrees, a content-format change) was dropped by the user; no YAML or SD-card content changes. Native core only; TypeScript semantics unchanged.
-- [x] 1. Device decode path (load_screen) keeps no source locations; on failure re-run the legacy whole-tree path with locations for the exact error.
-- [x] 3. Cursor line reader over the original bytes: no text copy, no per-line table.
-- [x] 4. Streaming node-at-a-time screen decode (success-only fast path, legacy fallback for errors); differential test against the legacy path over all corpus YAML.
-- [x] 2. Opt-in viewport variant filtering: impossible variants are validated then kept as empty placeholders (indices unchanged); prune viewport fixed per runtime (not in the cache key); ViewportChanged altering size/shape/density refused while pruning; firmware enables it.
-- [x] 5. Compact NodeDefinition: rare fields out of line (host sizeof 1,760 -> 1,312 B; static default widget costs 304 B DRAM on the S3).
-- [x] Qualification (run_remote.py, check_native, TS parity), heap probe before/after, firmware size before/after, CHANGELOG.
-
 ## Screen frames and embedded screens (2026-11-20)
 Plan: docs/plan/2026-11-20-screen-frames-and-embedded-screens.md (progress ledger at its top). Owner: /goal in this checkout.
 - [ ] IN PROGRESS: Task 1-2 compile check through ni-build of the frame data model and decoder edits, then composition wiring (Tasks 4-5). Nothing built or tested yet.
 
 ## Targets and Raspberry Pi (2026-11-21)
 Plan: docs/plan/2026-11-21-targets-manifest-and-raspberry-pi.md (steps and gates are in its section 10).
-- [x] 9. Pi emulator script distribution/pi-qemu/run.sh (QEMU window, virtio-gpu + tablet); headless --test passes (click reaches Print screen); GTK window on the user's desktop unverified
-- [x] 1. Glossary, targets/ schema, nine manifests, tools/targets/targets.py (--write/--check), documentation/targets.md, firmware/tests/tooling/test_targets.py (8 tooling tests pass with test_list_targets).
-- [x] 2. Dependency-direction check tools/targets/check_dependencies.py (one allow-listed violation: native/core/src/internal.hpp debug hook, expires 2026-12-31, fixed in step 4); 4 tests.
-- [x] 3. Host-capability vocabulary + generated schema, TypeScript and C++ header; C++ test passed on ni-vm (job b0363989627c4b9586b825b57b53535c), bun test 2 pass.
 - [ ] IN PROGRESS: 4. Linux host: renderer, engine fixtures (14.6) and live engine-driven demo render with assets and tap navigation (14.12) pass on x86_64 headless (SDL substituted). Remaining: WAMR Linux port, then a runnable host app (`--drm/--touch` live loop compiled, unrun) wiring transports.
-- [x] 5. Linux transports: serial/UART, HTTP, V2 WebSocket, machine-service replay over a pty; ASan/UBSan clean (plan 14.8-14.10). Hardware checks unverified.
-- [x] 6. DRM/KMS backend, evdev input, aarch64 build through ni-build (plan 14.11; aarch64 ELF linked, not run; DRM/evdev unverified on hardware: no Pi).
-- [x] 7. Pi image (rootless assembly on ni-vm, plan 14.14): builds; boot, exit-to-desktop and power-cut tests unverified (no Pi), manual steps in documentation/targets.md.
-- [x] 8. Measured results in documentation/targets.md, changelog entries, CLAUDE.md glossary pointer.
+
+## Raspberry Pi daily machine operation (2026-11-24)
+
+Plan: docs/plan/2026-11-24-raspberry-pi-daily-machine-operation.md.
+- [ ] IN PROGRESS: qualify selection, review, verified publication and controller selection through the packaged Raspberry Pi app. Keyboard review passed on the reconstructed image. The disposable V2 firmware replay passed publication, selection and independent byte comparison. The fresh touch replay passed selection and completed review. Packaged link interruption passed the rendered and byte-readback checks. Independent command observation confirmed zero selection or playback commands during that replay. Physical coverage remains open.
+- [ ] Complete the remaining operator, appliance and qualification checks in the plan, including reproducible release packaging and physical Raspberry Pi and real-machine workflows for each advertised combination.
 
 ## Screen context menu (2026-11-21)
 
-- [x] Implemented and qualified the three entry paths and read-only menu. The [implementation plan](plan/2026-11-21-screen-context-menu.md) records browser, native, WebAssembly, ESP32-S3 build and emulator outcomes, plus the physical verification limits.
 
 ## Edit screen with AI (2026-11-21)
 
 See the [implementation plan and verification ledger](plan/2026-11-21-ai-screen-editing.md).
 
-- [x] Qualify the mounted browser workflow and guarded firmware override replacement in host tests.
-- [x] Qualify ESP32-S3 editor presentation, fixture generation, preview, base publication, reload and undo through the normal round emulator workflow.
-- [x] Verify both edit scopes and stale override handling in the round emulator.
-- [x] Verify a live public fixture through the Kilo Auto Free adapter and an approved paid proxy. The Smoothieware primary is optional for this qualification.
-- [x] Reconcile the physical 2.41-inch ESP32-S3 fixture run, including native menu entry, scoped Apply, independent SD readback and Undo.
-- [x] Fix the existing reorder regression and rerun the full browser gesture suite. All 91 checks passed, including reorder persistence and Cancel in eight layout/theme combinations.
-- [ ] IN PROGRESS: Qualify the current diagnostic image with working panel console access and verify actual touch and physical controls. Physical HTTPS remains separate from the verified live Kilo route and emulator HTTPS scenario.
+- [ ] Verify electrical input from the physical touch sensor and buttons during the editor workflow. Firmware input handling has been exercised through the supported debug interface.
 
 ## Raspberry Pi network settings (2026-11-22)
 
 See [implementation and qualification plan](plan/2026-11-22-pi-network-settings.md).
 
-- [x] Connect Pi Wi-Fi settings to NetworkManager and the QEMU simulation. Verified the guest's virtual Ethernet traffic and the simulated Wi-Fi flow, including a wrong password and successful reconnect after an offline reboot.
-- [x] Add the target-gated Ethernet entry and client/router controls to all shipped interfaces. Audited 42 Settings layouts across 12 interfaces and opened the Ethernet screen in the CNC guest.
-- [x] Verify the packaged Pi image boots unchanged in QEMU and reports its wired DHCP connection through the panel account.
 - [ ] Qualify real Wi-Fi association, wired DHCP, and wired sharing from a physical Pi. No Pi was available for the network image qualification.
-- [x] Add password login to the Pi Settings layouts and make the verified image the launcher default. QEMU passed touchscreen setup, wrong-password rejection, successful SSH login, reboot persistence, and disabling login.
 
 ## Parametric screens (2026-11-22)
 
-- [x] Inventory screen families and legacy routes, and capture source and pack baselines. Track verification in [the parametric screens plan](plan/2026-11-22-parametric-screens.md).
-- [x] Verify expression arguments, version identity and saved edits through the shared engine and mounted browser.
-- [x] Run the shared-engine axis pilot, migrate all 14 screen groups and regenerate interface packages.
-- [x] Verify ESP32-S3 SDK tests, emulated X and Z movement, and firmware host edit persistence.
-- [x] Compare cold axis observations and printer Move X on the machine-disabled 2.41-inch panel. Restore and verify the original firmware.
-- [x] Verify scoped preview, Save, reload and Undo on the machine-disabled 2.41-inch panel with a temporary SD fixture.
 - [ ] In progress: reconcile browser cold-source performance and the remaining compatibility checks.
   - The first physical edit diagnostic failed to compile because it accessed a string path as an object (receipt `6ab45fa2267d4476a71bf271cbdab3d3`). The corrected diagnostic and physical Save and Undo evidence are in the plan archive.
   - The restored 2.41-inch panel still has an uncleared workload registration. Ilium's public release command requires server-verified stop evidence, and the checked-out server only calls its clearance method from a test. Preserve the reservation until the server has a supported clearance route.
@@ -310,3 +340,92 @@ See [implementation and qualification plan](plan/2026-11-22-pi-network-settings.
   - On the rebuilt WebAssembly engine, 30 alternating fresh-runtime samples gave median cold times of 12.2 → 13.5 ms for Z observation, 8.3 → 26.1 ms for fine X movement, 10.2 → 23.7 ms for spindle setpoint and 9.0 → 9.0 ms for unchanged Home. The fine X template repeats axis comparisons for text that varies only by mode. Factoring those generated expressions is a candidate for reducing definition decoding cost while leaving the literal controller actions intact.
   - An isolated generator run factored repeated text selectors by parameter across all 11 families. Fine movement dropped from 165,858 to 155,664 source bytes, and spindle setpoint dropped from 150,817 to 150,013. Thirty alternating cold runs with the same engine gave 30.64 → 28.76 ms median and 37.52 → 37.53 ms p95 for fine movement, and 24.13 → 23.57 ms median for spindle. The change stays out of the authoring tree because it leaves the baseline gap largely intact. The compiled edit-preview entry point rejects adaptive packs with its fixed-viewport gate as designed. Measuring adaptive packs during ordinary navigation requires a separate trusted admission path, including fallback when a saved edit changes the effective source.
   - An isolated benchmark engine rendered the current adaptive packs and original fixed packs at the same 360-pixel round viewport (receipt `dcb3ec61479e4130a90cf0b37103c65a`). All eight route text comparisons matched. Across 30 alternating samples, adaptive median/p95 was 4.61/12.20 ms for fine movement and 2.22/5.62 ms for spindle. Original fixed packs measured 2.06/5.45 ms and 1.48/4.59 ms. These are pack decode and render timings through the preview call, including its WebAssembly boundary. They exclude browser storage, trusted admission, and navigation. Keep fixed edit-preview admission in production. For the live pilot, pass admitted definitions through normal candidate activation while retaining the effective YAML revision for caches, draft identity, and editor readback.
+
+## Smoothie Control screen review and repair (2026-11-28)
+
+The [execution plan](plan/2026-12-02-research-led-screen-improvement.md) and [coverage ledger](research/screen-reviews/coverage.md) track 2,091 authored routes, 2,650 current browser catalogue cases and 10,455 historical baseline packs. The [job workflow ledger](research/screen-reviews/inventory/job-workflows.md) includes the four verified short-round layouts. See TODO.archive-part-5.md for the previous checkpoint.
+
+- [ ] In progress: verify remaining authored and programmatic screens. The [screen review checkpoint](TODO.archive-part-5.md#archived-2026-12-05--screen-review-checkpoint) retains earlier results. The [utility review](research/screen-reviews/host/utility-footers.md#small-round-gesture-utilities) records verified small-round changes. Continue remaining visual, state, host, input and firmware coverage. Track physical acceptance separately.
+
+## Smoothie Control operator workflow redesign (2026-12-02)
+- [ ] In progress: finish the shipped-surface inventory and representative baseline journeys. The coverage ledger reconciles 2,091 current authored routes with the 2,056-route historical review and identifies the additional motion, argument and shared Display settings cases. All 24 top-level host surface names map to a disposition, with nested and separately shipped surfaces listed below them in the ledger. Use the disposition rules in docs/plan/2026-12-02-operator-workflow-coverage.md.
+- [ ] Implement direct adaptive jogging, then precise and absolute movement.
+  - Verified compact jog through exact entry, configured rotary steps, and the Absolute move touch replay. Connection exposes the firmware check on compatible hosts. Rebuilt the browser engine and both screen compilers after build-host recovery. The focused browser replay passed 74 tests, including mapped movement and renamed-axis G54 confirmation. Verified 8,404 regenerated packs across four layouts. The firmware loader passed 644 packs across four layouts, and adapter parity passed 45 scenarios. Refreshed all three compiler artifacts for homing feedback and verified the next 8,404-pack build with 488 updated inputs, 8,320 dependency digests and 27,463 links. The refreshed runtime and physical panel checks remain open.
+  - The dedicated Lathe workspace now exposes configured Y for a verified hybrid profile. The 176-scene profile replay, signed +1 mm interaction in three compact geometries, browser serializer for both controller generations, 70 rebuilt screen packs and 56 native host loader replays passed. The [coverage ledger](plan/2026-12-02-operator-workflow-coverage.archive-part-5.md) tracks native machine adapter and physical acceptance separately.
+- [ ] Recompose preparation, machine setup, calibration and live tuning.
+  - Homing and work-coordinate qualification passed the full native suite, 2,009 browser tests, and 796 firmware loader replays. The tool selection update passed pack verification across four layouts and three interactive synthetic journeys including Tool detail, uncertain delivery, and return focus. See [the qualification evidence](plan/2026-12-02-operator-workflow-coverage.archive-part-3.md). Physical verification remains open.
+  - The current machine-disabled round firmware passed the preparation return journey, including Home axes from Prepare and Move axes, Temperature through Material presets, and View mesh back to its original leveling corner. Verified 17 captures, 24 firmware tests, and current embedded source identity. The [full-app replay evidence](plan/2026-12-02-operator-workflow-coverage.archive-part-5.md) records the touch and focus paths. Physical verification remains open.
+  - Work offset status passed Chromium text-fit and label-clipping comparisons in all eleven generated families at 160 and 240 px round. See [the painted-output evidence](plan/2026-12-02-operator-workflow-coverage.archive-part-6.md#round-work-offset-glyph-clipping). The native panel paint remains open.
+- [ ] Recompose file selection, job review, operation and recovery.
+  - Verified short-landscape playback and completion in 306 synthetic journeys and verified the newer refresh-feedback sources in 330 regenerated packs. The matching engine passed the refresh-delivery regression and integrated native and browser qualification. The round firmware emulator verified startup-warning acknowledgement, exact return from invalid catalogue details and return from diagnostics through the visible action and panel Back. Physical panels remain open.
+  - Completed replay and compiler checkpoints are preserved in [the December screen-review archive](TODO.archive-part-5.md#archived-2026-12-04--screen-review-checkpoints).
+- [ ] Improve navigation, diagnostics, device settings, shortcuts and editing.
+- [ ] Regenerate, update the changelog and reconcile software and physical verification against docs/plan/2026-12-02-operator-workflow-redesign.md.
+  - Verified structural layout for 51,520 frames across 2,576 catalogue cases and all 20 advertised presets. Exact source and engine digests match after focused replays. The current axis, Status, Work origin and tool compiler comparisons passed. Reconciled browser captures for Tools, Tool detail, Reference axes, Jog axis, Status and Work offset. Refreshed structural geometry for 220 superseded cases. Fine and Travel positioning and axis-readout browser entries now have current scene-equivalence evidence. The latest readiness and setpoint geometry reconciles the full catalogue. All four machine-disabled panel builds and their emulated SDK suites passed. Verified 352 setpoint and override review entries against their retained scenes or refreshed captures. The catalogue compiler comparison covered 2,091 source routes across five targets (10,455 route and target keys). Focused comparisons refreshed the 165 override and 55 Reference axes packs after their sources changed. The native and browser runtime qualification, 2,668 firmware loader replays and pinned round full-app emulation passed. Verified all 252 browser captures for the 126 updated process and setup entries. The 33 revised Extensions, Discovery and Zero confirmation layouts passed all 660 structural cases. See [the current verification evidence](plan/2026-12-02-operator-workflow-coverage.archive-part-8.md). This check uses deterministic text metrics and a connected synthetic profile. See [the workflow ledger](plan/2026-12-02-operator-workflow-coverage.archive-part-6.md#current-catalogue-layout-and-compiler-requalification).
+  - The latest 108 preparation and settings sources passed 2,616 synthetic controller-state frames, 540 matching native and browser packs, and 432 firmware-loader replays. The current [root inventory and verification](plan/2026-12-02-operator-workflow-coverage.archive-part-9.md#preparation-and-settings-source-refresh) also records remaining conditional-root coverage.
+  - Reconciled all 2,091 source digests with the route ledger. Current round Fine and Travel positioning passed 420 button journeys, Chromium entry visibility, native/browser pack parity and firmware loading. The current override adjustment, overview and preset packs matched across five targets. See the [focused verification evidence](plan/2026-12-02-operator-workflow-coverage.archive-part-9.md#current-fine-and-travel-positioning-menus).
+  - Verified bundled Plugin Hello in cold production Chromium and Electron sessions. The original round panel enumerates over USB but did not answer the framed read-only handshake under exclusive custody. Its running image, machine authorization and physical screen behavior remain open.
+
+## Inline guidance in operator screens
+
+- [x] Inventory guidance-only routes in Universal Small and compare all eleven families.
+- [x] Move guidance into operator screens and replace guide links with direct destinations.
+- [x] Regenerate all eleven packages and verify retired destinations, document size limits, and the spindle journey in the live browser review.
+  - Retired 495 generated guide screens. The review catalogue returned matching source digests for 44 representative screens. Chromium opened Spindle directly from Observed machine state at 964 × 600 and showed the inline units guidance. Full visual and hardware coverage remains unverified.
+
+## Controller connection recovery
+
+- [x] Inventory link-state checks and confirm which input information screens can read.
+- [x] Qualify shared recovery and reconcile the generated operating screens with the screen-design guidance.
+  - Regenerated operating screens across all eleven interface sets. The authored-screen validation and the follow-up validation of the refined screens passed. The shared engine passed 462 integration tests, with focused coverage for retained drafts and keyboard input blocked during recovery.
+  - The browser build passed, and headless Chromium verified offline startup, modal input capture, connection loss, and return to the same task after reconnecting to a synthetic controller. Build receipts are `464f7eaaa2c44a9e827876ad7e7264cf` for the shared engine and `0e910d71e9e54c36b6b856298948ba86` for the web application. Physical panel testing and deployment were outside this check.
+
+## Configurable input capabilities
+
+- [x] Implement and verify shared capability settings and bindings.
+  - The native settings tests passed 234 checks. The browser engine source hash matches the rebuilt module.
+- [x] Add settings navigation and capability-aware operator hints.
+  - Added the settings route to all eleven controller interfaces and the offline printer demo. The focused run passed 35 tests, including the authored selector on four display layouts and the hotend hint with both keyboard detection and an explicit override.
+- [x] Verify the packaged screens, host builds and documentation.
+  - All 35 changed screens decoded with the rebuilt engine. The route audit checked 1,667 distinct YAML files across the twelve interfaces and found zero missing references. The regression run passed all 241 tests.
+  - The browser build and Chromium settings round trip passed. The Raspberry Pi source passed the syntax check against the pinned display library. Physical panels were not exercised.
+  - The ESP32-S3 target built and passed 24 SDK tests in QEMU (ni-build receipt `a666d283ab0d4b97b1a8af05e4a742c4`). The host-side panel tests passed 491 input checks and 106 button-gesture checks. The browser build receipt is `f655a4159ec44252860f0b4e9f0709e9`.
+
+## Same-filename screen design pilot
+
+- [x] Inventory the eleven override preset screens and locate their shared generator.
+- [x] Clarify the draft and review labels in the shared definition and reconcile all eleven generated files.
+- [x] Compare isolated before and after generation and verify that the generated changes are limited to the two labels. Visual layout review was outside this check.
+
+## All-screen design pass by filename
+
+- [x] Inventory screen definitions under `examples/` and `demos/` by filename. Found 858 screen bodies and 785 aliases in scope, plus four retired C6 demo screens. The supported screen bodies use 152 filenames. Audit alias destinations with their screen bodies.
+- [x] Review each filename group for growth and wrapping, in-context guidance and recovery, stable live values, and behavior on narrow, short and round displays. Update the shared authoring source first, then reconcile the generated files while preserving local changes.
+  - First source updates cover `live-job-time.yaml`, `live-network.yaml` and `live-power.yaml`. Verified generation, seven changed screen bodies and unchanged binding expressions or text-role-only changes. Compact variants that use smaller text roles still need visual review.
+  - Updated `coordinate-system.yaml` and `override-adjust.yaml` across the eleven machine families. Work coordinates explains why positions are unavailable for an inactive system. Reference readings and reported overrides use monospaced figures in applicable variants.
+  - Live review loaded Universal Large Job timing, Network observations, Power observations and Work coordinates at 319 × 320, 480 × 220 and 240 × 240 round. The round Power case split the original missing-reading label. After shortening it, the same render showed both missing values on one line each.
+  - Updated `jog-axis.yaml` and `absolute-move.yaml` across eleven machine families. The selected Exact jog axis now explains why it cannot be selected again. Absolute move points to position and configured limits when XY cannot be shown.
+  - Updated horizontal growth in the printer demo's `complete.yaml`, `leveling.yaml`, `preheat.yaml` and `level-point.yaml`. The workspace preview measured 936 px for each lone final-row action and 462 px for a Preheat choice.
+  - Updated capped vertical growth in `laser-setup.yaml` and `media.yaml` across ten families. Live Laser and Plotter previews measured 64 px targets on the standard panel, 48 px on the short panel and 28 px on the small round panel.
+  - Updated `preferences.yaml` through three screen bodies and nine aliases. Live previews showed four 114 px choices on the standard panel, four 74 px choices on narrow, and two pairs of 87 px choices on the small round panel.
+  - Updated job prerequisites in eight filename groups, 75 generated bodies. The old and new generated YAML matched after excluding only disabled-action descriptions. The browser review exposed the new prerequisite on a disabled CNC Pause control.
+  - Updated capped growth in the Temperature, Filament, Prepare, Bed and calibration, Work coordinates and Installed peripherals filename groups. The standard preview measured 60, 52, 56, 58, 56 and 56 px, using Cooling fan for Installed peripherals.
+  - Moved the Work coordinates datum explanation just above the G54 origin review action. Updated the two Universal variants and canonical shared screen, keeping the other nine aliases.
+  - Updated Tool detail with a reserved value slot. Updated the Printer demo confirmation to use a two-line filename and paired Start and Cancel actions. Live review measured paired 122 px actions on micro and 90 px actions on small round.
+  - Updated job start guidance, alarm and controller-capability unknown states, and console prerequisites. Shortened stock, media load and laser material headings for constrained round layouts.
+  - Applied monospaced roles to live numeric progress, cooling, voltage, axis and jog-step readbacks in 96 files across 83 filename groups. The generated comparison checked that these changes only affected the intended text roles.
+  - Reviewed 22 device and gesture screens at narrow, short, small round and large sizes. Updated 11 device screen groups. Reviewed 32 printer demo filenames on micro displays and checked selected changed screens on other display shapes. On micro, verified Stop opens confirmation and Keep job returns to Printing.
+  - Verified literal navigation across 12 interfaces and 1,667 distinct YAML files with zero broken references. The shared engine decoded all 1,643 supported screen files successfully in the full pass. The later alarm follow-up was exercised separately with a missing machine snapshot at 240 and 480 px.
+  - Exercised the standalone Alarm latching and Disarming examples through simulated panel input. Verified that a simulated alarm reveals guidance and disables acknowledgment, and that removing and restoring the local prerequisite updates the available action.
+  - The browser catalogue became stale during edits. Reloading it recovered all 20 cases in the retry pilot. Use fresh catalogue data for the remaining preview checks.
+  - Shortened compact Filament, Material and Load media headings, keeping their full accessible names. Confirmed each heading in the small-round browser preview. Job timing now distinguishes stale numbers and missing data in the engine at 240, 480 and 1,024 px.
+  - Attached the inline explanation to disabled controls in seven filename groups, updating 59 screen bodies. Decoded those bodies and nine related aliases. Verified that the Plotter media-load preview exposes the crop-mark alignment prerequisite on the disabled button.
+  - Updated 25 job screen bodies so Start, Cancel and recovery Refresh disable while their requests are pending. Exercised all three transitions with simulated controller and panel input at 480 × 220 and 240 × 240 round.
+  - Rendered the 12 standalone change-trigger, component-lab and flex-wrap examples through the shared engine at all four geometries. On the real printer setpoint route, verified that a keyboard configuration change controls the Enter hint and reconnection restores the same task instance.
+  - The shared engine produced 3,432 frames for 858 screen bodies at four geometries with zero diagnostics. This exposed three initially clipped machine-lab cases. Moved the examples into growing scroll containers and verified that buttons are visible or can be scrolled into view in all eight retests.
+  - The representative browser sweep reached 124 filename groups at four geometries, including Jog via the Jog X route. Fixed truncated compact headings in the follow-up and verified the Settings and Preferences headings on the small-round preview.
+  - Verified nine shared workflow, diagnostic and connection screens through their normal interface aliases at all four geometries, with all 36 browser previews rendering.
+- [x] Finish the filename-group render pass and exercise the changed state-dependent flows. The final engine run covered all 858 bodies at four geometries with zero diagnostics. Browser checks used representative routes. Interaction checks used simulated controllers and panel input for the changed flows, including missing and stale readings, pending delivery, and reconnect. Physical devices and an exhaustive input-by-machine-state matrix remain unverified.
+
+- [x] Side menu rollout (large workspace, 3D printer demo, G54/axis selectors): after the user reviewed `universal-large/tune.yaml` (divider + `menu_link` entries), apply to the other large-workspace screens (`examples/interface-sets/section_menu.py`, derive the current section from the generator `parents` map). Native C++ parity and firmware build of `menu_link` are not yet run.
+- [ ] `menu_link`: run the native C++ parity comparison and a firmware build.

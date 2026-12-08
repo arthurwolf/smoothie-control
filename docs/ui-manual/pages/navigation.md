@@ -45,6 +45,8 @@ A target is loaded and validated before becoming visible. A missing document, in
 
 A newly created instance starts with `state_defaults`. Retained parent instances keep their state and editor drafts. A replaced screen reopened later is a new instance. Session state remains across ordinary screen transitions within the runtime. A page title is not a route and a screen ID is not a file path.
 
+Plan return behavior before choosing a navigation mode. A file detail view generally returns to the selected file and saved scroll position. A replaced screen needs deliberate restoration if it should reconstruct filters, selection or drafts. Keep Back and Home recognizable across variants and test a pending load failure as part of the route.
+
 ## Avoid these traps
 
 - Do not create a push loop for Home → Prepare → Home. Use Back or replace where appropriate.

@@ -1,0 +1,37 @@
+# shared (21 authored route files)
+
+| Runtime route | Repository source | Authored variants or alias | Review |
+| --- | --- | --- | --- |
+| `shared/device-v1/responsive/controller-profile.yaml` | `examples/shared-screens/device-v1/responsive/controller-profile.yaml` | Pi form, non-Pi fallback | [Controller identity and fallback replay](../shared/controller-profile.md#firmware-identity-and-unsupported-hosts) |
+| `shared/device-v1/responsive/display-settings.yaml` | `examples/shared-screens/device-v1/responsive/display-settings.yaml` | Base; wide, compact width, round and short landscape | All eleven package Settings menus link to this page. [Current initial frames and write replay](#shared-display-settings) |
+| `shared/device-v1/responsive/ethernet.yaml` | `examples/shared-screens/device-v1/responsive/ethernet.yaml` | Pi base and non-Pi fallback | Improve. [Fixed Back and verified software states](geometry-boundaries.md#back-on-compact-ethernet-and-pi-login). [Historical evidence](../shared/ethernet.md). |
+| `shared/device-v1/responsive/interfaces.yaml` | `examples/shared-screens/device-v1/responsive/interfaces.yaml` | Base | [Initial browser evidence](../shared/interfaces.md) |
+| `shared/device-v1/responsive/local-programs.yaml` | `examples/shared-screens/device-v1/responsive/local-programs.yaml` | Base | [Initial browser evidence](../shared/local-programs.md) and [native missing-file recovery](../host/pi-settings-software.md#native-review-disappearance-and-recovery) |
+| `shared/device-v1/responsive/mounted-programs.yaml` | `examples/shared-screens/device-v1/responsive/mounted-programs.yaml` | Base | [Initial browser evidence](../shared/mounted-programs.md) and [native scan and stale selection recovery](../shared/program-library-layout.md#mounted-media-scan-failure-and-stale-selection) |
+| `shared/device-v1/responsive/raspberry-login.yaml` | `examples/shared-screens/device-v1/responsive/raspberry-login.yaml` | Pi base and non-Pi fallback | Improve. [Fixed Back and verified software states](geometry-boundaries.md#back-on-compact-ethernet-and-pi-login). [Historical evidence](../shared/raspberry-login.md). |
+| `shared/device-v1/responsive/storage.yaml` | `examples/shared-screens/device-v1/responsive/storage.yaml` | Base | [Initial browser evidence](../shared/storage.md) |
+| `shared/device-v1/responsive/wifi-networks.yaml` | `examples/shared-screens/device-v1/responsive/wifi-networks.yaml` | Base; priority=10, min_width=1100, min_height=420 / priority=20, max_width=799 / priority=30, shape=round / priority=40, max_height=200 | Improve. [Verified scan states, exact selection and full focus reveal](../shared/wifi-networks.md#focus-and-scan-states-on-short-displays). |
+| `shared/device-v1/responsive/wifi.yaml` | `examples/shared-screens/device-v1/responsive/wifi.yaml` | Base; wide, compact width, round and short landscape; priority 45 round up to 359 px; priority 46 round up to 200 px | Improve. [Compact round rendering, keyboard focus, keyboard and simulated touch Back return, and pack evidence](../host/native-input-padding.md). Other actions, states, input methods and real-host return remain open. [Earlier radio evidence](../demo/wifi.md#radio-status-and-action-labels). |
+| `shared/gestures-v1/brightness.yaml` | `examples/shared-screens/gestures-v1/brightness.yaml` | Base and 160–240 px round | [Initial browser evidence](../shared/brightness.md) |
+| `shared/gestures-v1/context.yaml` | `examples/shared-screens/gestures-v1/context.yaml` | Base and 160–240 px round | [Initial browser evidence](../shared/context.md) |
+| `shared/gestures-v1/favorite-settings.yaml` | `examples/shared-screens/gestures-v1/favorite-settings.yaml` | Base and 160–240 px round | [Initial browser evidence](../shared/favorite-settings.md) |
+| `shared/gestures-v1/favorites.yaml` | `examples/shared-screens/gestures-v1/favorites.yaml` | Base and 160–240 px round | [Initial browser evidence](../shared/favorites.md) |
+| `shared/gestures-v1/gesture-help.yaml` | `examples/shared-screens/gestures-v1/gesture-help.yaml` | Base and 160–240 px round | [Initial browser evidence](../shared/gesture-help.md) |
+| `shared/gestures-v1/item-help.yaml` | `examples/shared-screens/gestures-v1/item-help.yaml` | Base and 160–240 px round | [Initial browser evidence](../shared/item-help.md) |
+| `shared/gestures-v1/machine-controls.yaml` | `examples/shared-screens/gestures-v1/machine-controls.yaml` | Base and 160–240 px round | [Initial browser evidence](../shared/machine-controls.md) |
+| `shared/gestures-v1/machine-status.yaml` | `examples/shared-screens/gestures-v1/machine-status.yaml` | Base and 160–240 px round | [Current browser and navigation evidence](../shared/machine-status.md#small-round-readings) |
+| `shared/gestures-v1/reorder.yaml` | `examples/shared-screens/gestures-v1/reorder.yaml` | Base and 160–319 px round | [Initial browser evidence](../shared/reorder.md) |
+| `shared/gestures-v1/screen-context.yaml` | `examples/shared-screens/gestures-v1/screen-context.yaml` | Base and 160–240 px round | [Current browser and navigation evidence](../shared/screen-context.md#small-round-populated-menu) |
+| `shared/gestures-v1/settings.yaml` | `examples/shared-screens/gestures-v1/settings.yaml` | Base and 160–240 px round | [Initial browser evidence](../shared/gesture-settings.md) |
+
+[Initial browser dispositions](shared-initial-dispositions.md) cover all 21 source routes, including exact fallback image reuse.
+
+## Shared Display settings
+
+The current Chromium renderer opened Display at 256×144, 360×360 round, 640×172, 172×640, 800×480 and 1280×720. It found no clipped action captions. Inspection of the round and smallest rectangular views showed both numeric editors and Back in the first frame. Sound sits below the initial scroll boundary on the two short rectangles. The unplugged software replay reproduced the submitted brightness blocking the saved value after a simulated refusal. The repair passed its WebAssembly regression and all 1,594 tests in the first combined remote snapshot. The same receipt (`22fb9f5e47884ed3979b52191f9867d1`) failed native qualification on the pre-correction file-list fixture. The subsequent shared-engine qualification passed 676 native component checks, 55 native runtime checks and all 1,601 WebAssembly tests, including the setting denial regression (receipt `fdb00961a07e4b4b92e404b3441e7bca`). A fresh engine replay from Settings through Display and Back passed all 220 combinations across the eleven bundled interfaces and twenty presets. It restored the authoritative brightness after refusal, accepted timeout zero, submitted the sound toggle and restored focus to Display. Actual persistent writes and hardware brightness remain open.
+
+## Display and Wi-Fi current initial captures
+
+The 256×144 and 360×360 round Chromium refresh matched both current source digests and all four previous image digests. The complete catalogue readback found zero stale cases across 2,574 route and argument entries.
+
+Keep the Display initial views. The brightness and timeout fields retain labels and values at both sizes, and the compact scroll edge exposes more content above the fixed Back action. Keep the Wi-Fi initial views for the synthetic connection fixture. The unknown status is visible before the radio and Scan actions. The radio caption reflects the configured Wi-Fi setting, while the status reports the service observation. Both screens keep Back visible. These dispositions cover the inspected initial pixels.

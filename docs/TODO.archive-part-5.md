@@ -19,3 +19,112 @@
 - Diagnostic target receipt `df733083b25f4a529edf90536360d17b` passed 13 SDK tests and remote cleanup; app SHA-256 `868973e3c95bd304af0e130cb41758a585a20d3b2274d32aec7cc3c05879840c`, flash verified and normal mode restored. Ten steady render traces: config copy 10.2 ms, theme resolution 25.3 ms, scene build 123.9 ms, frame/index storage 6.0 ms, focus order 0.45 ms, render-effect copy 11.1 ms.
 - Repaint regressions reproduced over-invalidation on hint replacement and missed full damage on retained-node reorder with unequal counts (red receipt `eb76ba85a6fd41548640063f7b2b7ca6`). Corrected native/TS algorithms compare retained-node relative order; sanitizer/parity and target runs pending. Initial real-focus test used unsupported control name; corrected to encoder before green run. Independent source review found no correctness issue.
 - Theme-cache source now resolves immutable screen themes once, invalidates every stack entry on valid theme changes and invalidates adopted theme chains/plugin screens. Scene builder borrows config with explicit effective theme; current/suspended theme regression added. Independent source review found no missing invalidation; sanitizer/parity and target runs pending.
+
+## Archived 2026-11-28
+
+## Screen YAML RAM reductions, items 1-5 (2026-11-20)
+Owner: this goal. Item 6 (shared variant subtrees, a content-format change) was dropped by the user; no YAML or SD-card content changes. Native core only; TypeScript semantics unchanged.
+- [x] 1. Device decode path (load_screen) keeps no source locations; on failure re-run the legacy whole-tree path with locations for the exact error.
+- [x] 3. Cursor line reader over the original bytes: no text copy, no per-line table.
+- [x] 4. Streaming node-at-a-time screen decode (success-only fast path, legacy fallback for errors); differential test against the legacy path over all corpus YAML.
+- [x] 2. Opt-in viewport variant filtering: impossible variants are validated then kept as empty placeholders (indices unchanged); prune viewport fixed per runtime (not in the cache key); ViewportChanged altering size/shape/density refused while pruning; firmware enables it.
+- [x] 5. Compact NodeDefinition: rare fields out of line (host sizeof 1,760 -> 1,312 B; static default widget costs 304 B DRAM on the S3).
+- [x] Qualification (run_remote.py, check_native, TS parity), heap probe before/after, firmware size before/after, CHANGELOG.
+
+## Targets and Raspberry Pi (2026-11-21)
+Plan: docs/plan/2026-11-21-targets-manifest-and-raspberry-pi.md (steps and gates are in its section 10).
+- [x] 9. Pi emulator script distribution/pi-qemu/run.sh (QEMU window, virtio-gpu + tablet); headless --test passes (click reaches Print screen); GTK window on the user's desktop unverified
+- [x] 1. Glossary, targets/ schema, nine manifests, tools/targets/targets.py (--write/--check), documentation/targets.md, firmware/tests/tooling/test_targets.py (8 tooling tests pass with test_list_targets).
+- [x] 2. Dependency-direction check tools/targets/check_dependencies.py (one allow-listed violation: native/core/src/internal.hpp debug hook, expires 2026-12-31, fixed in step 4); 4 tests.
+- [x] 3. Host-capability vocabulary + generated schema, TypeScript and C++ header; C++ test passed on ni-vm (job b0363989627c4b9586b825b57b53535c), bun test 2 pass.
+- [x] 5. Linux transports: serial/UART, HTTP, V2 WebSocket, machine-service replay over a pty; ASan/UBSan clean (plan 14.8-14.10). Hardware checks unverified.
+- [x] 6. DRM/KMS backend, evdev input, aarch64 build through ni-build (plan 14.11; aarch64 ELF linked, not run; DRM/evdev unverified on hardware: no Pi).
+- [x] 7. Pi image (rootless assembly on ni-vm, plan 14.14): builds; boot, exit-to-desktop and power-cut tests unverified (no Pi), manual steps in documentation/targets.md.
+- [x] 8. Measured results in documentation/targets.md, changelog entries, CLAUDE.md glossary pointer.
+
+
+
+## Archived 2026-11-28
+
+### ESP32 screen-transition latency qualification history
+
+- Hardware acceptance update (2026-10-17): recovery owner reports the Wi-Fi startup candidate was flashed/hash-verified at 08:12 but also left the USB hub without surviving app enumeration. Neither font-thread correction nor delayed/unconfigured Wi-Fi startup has resolved boot; no reset reason or UART evidence establishes the cause. Current shared composition contains an owner-authored temporary `kBisectSkipPowerTouchNav=true`; preserve that diagnostic work, but restore required power/touch/navigation before final acceptance. `debug_stage` is a RAM-only pointer, so it cannot retain a failed-stage breadcrumb across power loss/reset; this limitation was sent to recovery owner. Custody watcher is live after another Ilium restart, restored monitor 3; no release received, no serial access from this lane. Next: owner diagnostic boot evidence, then restore full candidate and collect actual cold/warm/new/back latency and pixels.
+- Startup recovery follow-up (2026-10-17): SD owner flashed/hash-verified the scheduler-font candidate but reports no surviving app USB; the thread correction did not resolve boot. Wi-Fi owner changed radio startup to require a configured SSID and delay boot application by 15 s; power-related failure remains a hypothesis. Combined confirmed-board candidate receipt `d03c1e2a1dc541d4835f111ba8124a44` passes 15 SDK tests, terminal marker and remote cleanup; app SHA256 `b6c675b0e63800019c34c88a4a8279934c760ea29a0345e903c5b410797fbcd5`. Compiled composition/settings sources match current source; handed to recovery owner pane3907, installation/boot/timing unverified. Custody release watcher survived Ilium restart and was restored as monitor 2. Completed build monitor 37 cleared; previous build monitor 802 was cleared with the matching previous CLI before the restart. No device access from navigation lane.
+- Startup thread correction qualified (2026-10-17): confirmed-board/debug-USB/size-optimized target receipt `02e94ab083404da9a1e3342a7ec167c7` passes all 15 SDK cases, terminal marker, dispatcher exit 0 and remote cleanup verification. App 3,373,920 bytes, SHA256 `3687649f9f7490bf61aafabba0781cb7e2c6a5a6e92acc74bf86f1b5d265558e`; binary/configuration artifacts match receipt and current composition matches compiled source manifest. Handed to SD recovery owner pane3907 in chat; no installation, stable boot or performance claim. Exact deployed binary-font inputs remain needed for loader/raster QEMU coverage. Completed progress monitor 802 could not be cleared because Ilium reports client/server mismatch; no job restart or server restart performed.
+- Startup dependency update (2026-10-17): confirmed-board target receipt `648a349518e04a21a36e4ca6c2993c81` passes 15 SDK tests and dispatcher cleanup; app SHA256 `b1a1eecc55753ed199efa1642132af81e266424c494cc3ba77fd8b0fcb4f3561` was reported flashed/hash-verified by SD owner pane3907, but application USB disconnects shortly after startup. Custody remains with that owner. Independent startup review found font creation on the storage worker concurrent with scheduler LVGL calls under `LV_OS_NONE`; font loading is now moved into scheduler `RecoveryListReady`, preserving missing-font handling. This corrects thread ownership but does not establish the disconnect cause. Pending: combined target qualification, stable installed boot, actual binary-font loader coverage, then cold/warm/new/back timing and screenshot acceptance.
+
+
+## Archived 2026-12-02
+
+## Kilo screenshot review experiment
+- [x] Capture and validate 20 stratified screen frames in an isolated preview (CRITICAL: Don't use main dev server on port 5173. Set PORT=0, run separate server.)
+- [x] Run the shared screenshot rubric with three reference reviewers and every scanner-proven vision route. Verified 160 structured reviews.
+- [x] Verify and deliver the offline screenshot and response gallery. All 20 images and 160 review panels verified at desktop and mobile widths.
+
+## Full Smoothie Control visual review runner
+- [x] Standardize the prompt from the existing 493 graded comments and fix shared headers and physical-control hint painting. The focused engine suites passed 38 tests and the native renderer passed 25 fixtures plus a caption overlap check.
+- [x] Build the on-demand matrix runner and terminal progress interface, with resumable per-case results and exact model routing. Validated the terminal display, failed-review retry, and renderer revision invalidation.
+- [x] Verify representative fresh screenshots and bounded end-to-end runs, then hand off the full run command. The normal launcher built and captured Jog Z, and a separate live pilot saved all three gateway reviews. The full sweep is reserved for the user.
+- [x] Resume matching full-run reviews across renderer rebuilds, add a configurable limit of 12 concurrent model requests, and stop on capture browser loss. Mock reviews exercised both concurrency limits, partial resume and capture failure. Four fresh Chromium screenshots matched archived inputs and recovered six saved model reviews.
+
+## Archived 2026-12-02
+
+### Smoothie Control screen review checkpoint
+
+The research-led continuation uses [the current execution plan](plan/2026-12-02-research-led-screen-improvement.md) and [pilot evidence](research/screen-reviews/research-led-pilot.md). The current census covers 2,090 authored routes, 50,660 initial engine geometry frames and 10,450 compiled packs in the verified snapshot. The ledger records draft, workflow, capture freshness and host-state checks separately.
+
+The census has 2,548 route cases and 45,984 controller-state checks. The focus resize repair, caption pass and firmware recovery replay still need verification.
+
+- [ ] In progress: reconcile authored and programmatic coverage while reviewing the captured browser corpus. Route notes now cover 2,056 of 2,056 authored routes. Canvas artwork, the shared Machine SD path placeholder, the rebuilt connection option, and the shared spindle editor captions have matched software evidence. The browser list repaint regression and full browser qualification passed. Matched row attachment passed in Special presses and the screen context menu. Output Reference has matched native and browser replays and 55 verified packs. The disabled-control wheel repair passed browser qualification, native/WebAssembly parity and a matched round browser replay. Compact wheel delivery to the intended disabled button remains open. The staged ESP32 plugin retry verified the round guest, pointer events, Back and reload. Its rebuilt fixture shows immediate denial labels and visible memory refusal in the round emulator. All 49 unsettled supplementary captures were recovered, for 3,642 initial frames across six interface families and 2,330 unique images. Rebuilt browser focus passed all 6,722 checks and the matched compact/round replay. All 10,150 screen packs passed. Shared portrait keyboard checks passed in native/browser models, exact-size renders and viewport neighbors. Browser graph fit passes at mobile and desktop. The shared More controls caption passed nine visual pairs, three browser navigations and all 15 packs. Reviewed compact consequence and status screens across six families, plus the round consequence frames. The field gutter passed 32 WebAssembly tests. Native comparison cleared the hint overlap and exposed wrapping on long values. The native follow-up renders long values with visible one-line ellipses and leaves both no-hint frames pixel-identical. The rebuilt browser passed 6,722 broad checks. Targeted browser input padding and compact Wi-Fi fit checks passed on the demo, with 280 demo/shared packs passing. The narrow-caption regression passed the focused Wasm suite. Matched native renders verify narrow caption visibility and key navigation. Full native and WebAssembly parity and 6,722 browser checks passed. The package chooser baseline captured a malformed-manifest error at two sizes. The rebuilt chooser identifies the malformed package at both widths and keeps the previous interface. Stored reopen rejects a corrupt local fixture with the same contextual error. The seven utility footers passed pack checks, with matched browser and native Back evidence on the documented consumers. The Special presses illustration and caption passed compact, round and wide browser scrolling checks, native portrait fit and all five compiled packs. The round browser selection replay confirmed inert preview behavior. The shared canvas hint fix now has native/WebAssembly parity and matched browser evidence. The shared sidebar wrap repair has seven matched desktop consumers. The disabled accent repair has matched desktop, compact and round browser evidence and focused theme tests. The native qualification exposed a pre-existing generated header mismatch, now corrected at the canonical contract. The matched-source WebAssembly rebuild returned byte-identical browser output. Complete the full parity rerun. Continue grouped route and state inspection and software scroll replays. Keep software evidence separate from physical and full guest gaps. Continue through docs/plan/2026-12-02-research-led-screen-improvement.md and the coverage ledger.
+
+## Archived 2026-12-04
+
+### Screen context menu (2026-11-21)
+- [x] Implemented and qualified the three entry paths and read-only menu. The [implementation plan](plan/2026-11-21-screen-context-menu.md) records browser, native, WebAssembly, ESP32-S3 build and emulator outcomes, plus the physical verification limits.
+
+### Edit screen with AI (2026-11-21)
+- [x] Qualify the mounted browser workflow and guarded firmware override replacement in host tests.
+- [x] Qualify ESP32-S3 editor presentation, fixture generation, preview, base publication, reload and undo through the normal round emulator workflow.
+- [x] Verify both edit scopes and stale override handling in the round emulator.
+- [x] Verify a live public fixture through the Kilo Auto Free adapter and an approved paid proxy. The Smoothieware primary is optional for this qualification.
+- [x] Reconcile the physical 2.41-inch ESP32-S3 fixture run, including native menu entry, scoped Apply, independent SD readback and Undo.
+- [x] Fix the existing reorder regression and rerun the full browser gesture suite. All 91 checks passed, including reorder persistence and Cancel in eight layout/theme combinations.
+- [x] Qualify the direct panel-to-Kilo code in the ESP32-S3 emulator for Z-only Apply, reload and Undo, and All versions Apply, reload and stale-override reporting.
+- [x] Qualify direct Kilo Gateway generation over normal Wi-Fi on the physical round ESP32-S3. Opened the editor via injected touch, entered a multiline prompt, refined a live preview, and applied, reloaded and undid Z-only and all-versions edits. Verified persisted source over USB with machine access disabled.
+
+### Raspberry Pi network settings (2026-11-22)
+- [x] Connect Pi Wi-Fi settings to NetworkManager and the QEMU simulation. Verified the guest's virtual Ethernet traffic and the simulated Wi-Fi flow, including a wrong password and successful reconnect after an offline reboot.
+- [x] Add the target-gated Ethernet entry and client/router controls to all shipped interfaces. Audited 42 Settings layouts across 12 interfaces and opened the Ethernet screen in the CNC guest.
+- [x] Verify the packaged Pi image boots unchanged in QEMU and reports its wired DHCP connection through the panel account.
+- [x] Add password login to the Pi Settings layouts and make the verified image the launcher default. QEMU passed touchscreen setup, wrong-password rejection, successful SSH login, reboot persistence, and disabling login.
+
+### Parametric screens (2026-11-22)
+- [x] Inventory screen families and legacy routes, and capture source and pack baselines. Track verification in [the parametric screens plan](plan/2026-11-22-parametric-screens.md).
+- [x] Verify expression arguments, version identity and saved edits through the shared engine and mounted browser.
+- [x] Run the shared-engine axis pilot, migrate all 14 screen groups and regenerate interface packages.
+- [x] Verify ESP32-S3 SDK tests, emulated X and Z movement, and firmware host edit persistence.
+- [x] Compare cold axis observations and printer Move X on the machine-disabled 2.41-inch panel. Restore and verify the original firmware.
+- [x] Verify scoped preview, Save, reload and Undo on the machine-disabled 2.41-inch panel with a temporary SD fixture.
+
+## Archived 2026-12-04 — screen review checkpoints
+
+- Machine settings and Reorder passed 240 revised Chromium first frames across twenty presets and 672 simulated directional actions across seven presets. Reorder passed 40 populated engine journeys and the compact production browser checks for the live position, saved order after reload and Cancel preserving the saved source. Current Reorder, machine settings and Universal Home sources compiled for all five pack targets. Universal Home caption reconciliation passed across twenty presets and five job phases. The three rectangular presets now have 7,647 exact-source Chromium caption results with zero clipped or shortened actions. Targeted geometry and focus replacements passed. The full controller-state replay reconciled all 61,536 frames. Round and short-screen caption reconciliation passed all 5,098 initial cases. The production browser and desktop Settings window verified HTTP and WebSocket endpoint guidance. The current pack qualification reconciles all 2,091 documents across five targets. Shared native and WebAssembly parity passed. Finish remaining screen dispositions.
+- The current scope includes 51,480 route and display combinations after adding the printer-demo Wi-Fi and Settings history returns. The browser index now includes the seven printer-demo return keys, verified with 14 Chromium captures, and omits the two superseded implicit keys. The Wi-Fi and Settings return qualifications add 24 captures across the compact and round sizes. The ledger records the exact delta and the disposition of the nested recovery states, firmware web console and optional Raspberry Pi launcher.
+- The revised long-bar Absolute move map passed 44 browser journeys, all 11 rotation replays, 11 Chromium captures and readback of 55 replacement packs. See [the workflow ledger](plan/2026-12-02-operator-workflow-coverage.archive-part-4.md) for the engine identity and physical acceptance boundaries.
+- Verified 10,510 identical native and browser packs across five targets from the same current catalogue. Both compilers rejected five deliberately invalid fixtures. The regenerated compiler fingerprints pass their freshness checks.
+- Reconciled the structural baseline to 51,280 frames, 2,564 route and argument combinations, 2,091 source documents and 20 presets. That baseline used one connected-idle fixture and the engine digest beginning `72f58775`. Input, painted text and physical acceptance are tracked separately.
+
+## Physical panel black-screen repair (2026-10-18)
+  - Diagnostic USB-console boot confirmed SD mount and application polling; `content_selection_missing` was incorrectly shown as unavailable card. Corrected message and retained startup stages compile with all 15 SDK tests passing (receipt `88a41bf9e82a4b188b69321b1630035e`). App SHA256 `e4f6979f4d343e9066b093e2ec30ad4b109f6c9712d020add9e3006e6705314c` flashed with hash verification; composite application USB still disappears. Await screen-stage observation and BOOT recovery to read retained marker. Compiler reports USB task frame 576 bytes, so oversized aggregate temporary remains unsupported; full power/touch/navigation restoration still required.
+
+
+## Archived 2026-12-04 — operator job workflow evidence
+
+  - The printer demo retains job identity and simulated progress across Pause, Stop confirmation and Complete. Fifteen simulation journeys, eight Chromium captures and fifteen compiled packs passed. See [the workflow ledger](plan/2026-12-02-operator-workflow-coverage.archive-part-6.md#printer-demo-job-identity-through-pause-stop-and-completion).
+  - The current Job review replay passed 44 cases across eleven families. It verifies focus traversal and restoration on three rectangular geometries and the 360 × 360 round viewport, dedicated and hybrid setup return, retained file identity, a profile change within the review, and refusal to dispatch after disconnect. Physical acceptance remains open. See [the workflow ledger](plan/2026-12-02-operator-workflow-coverage.archive-part-6.md#job-review-setup-return-and-changing-profiles).
+
+## Archived 2026-12-05 — screen review checkpoint
+
+- [ ] In progress: finish evidence-backed dispositions and workflow qualification for every applicable authored and programmatic screen. The current plan and ledger record round, compact, alarm, job and Display replays, the 11,540 verified Favorites returns across all 577 current aliases and twenty presets, the fixed Back footer on both Pi settings forms, and the 360 controller identity observations and verified replacement packs. The 2,564-case geometry baseline passed all 51,280 frames. The later Printer demo reconciliation verified 140 frames for seven explicit cases that replaced two implicit entries. The updated round firmware chooser passed all 24 SDK tests and returned to the exact selected row and Home. The programmatic inventory now includes the five embedded web console tabs. Finish firmware qualification and remaining visual, state and host dispositions. Track physical acceptance separately.
+
+  - The [motion review ledger](research/screen-reviews/inventory/motion-status-initial-dispositions.md) records 1,056 axis and 1,760 control recovery cases and their affected packs. Qualify the [short round fallback and recovery destinations](research/screen-reviews/shared-causes.md#interface-exclusion-and-controller-profile-availability), then continue remaining host and input coverage. [Reading and zero-origin evidence](research/screen-reviews/inventory/round-reading-controls.md).

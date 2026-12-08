@@ -1,0 +1,7 @@
+# plugin-hello (1 authored route file)
+
+| Runtime route | Repository source | Authored variants or alias | Review |
+| --- | --- | --- | --- |
+| `home.yaml` | `demos/plugin-hello/home.yaml` | Base | [Native before/after](../plugin-hello/home.md) · initial round guest, input and return reviewed |
+
+Retain the authored Plugin Hello entry and its permission boundaries. The synthetic host replay exercised success, refusal and exact return across six display geometries. The separate production Chromium and Electron replays imported the bundle through their package pickers and verified cold Worker startup, guest rendering, permission denial indicators, pointer input and Escape return. Both build receipts still match all 30 submitted plugin runtime sources. The demo itself was imported by the replay, outside the build inputs, so its digest is not established by those receipts. The machine-disabled round firmware replay verified the exact staged demo bundle, visually confirmed both permission denials, and exercised pointer input, memory-growth refusal, Back and reload. The two Back captures matched the initial Home pixels. Other firmware display geometries and physical input remain open. [Browser and desktop evidence](../../../plan/2026-12-02-operator-workflow-coverage.archive-part-4.md) · [Round firmware evidence](../../../plan/2026-12-02-operator-workflow-coverage.archive-part-6.md#machine-disabled-plugin-hello-firmware-replay)

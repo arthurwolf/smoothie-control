@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smoothie Control · Short-display layout review</title>
+<style>
+:root{color-scheme:dark;--ink:#f2eee7;--muted:#b7c0c6;--line:#36434a;--accent:#8adbc9;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#131a1f;color:var(--ink)}
+main{max-width:1120px;margin:auto;padding:clamp(16px,4vw,48px)}
+h1{font-size:clamp(2rem,4vw,3.35rem);line-height:1.04;font-weight:650;letter-spacing:-.043em;margin:.2em 0 .45em}
+h2{font-size:1.3rem;margin:0}
+h3{font-size:1.35rem;margin:0;letter-spacing:-.018em}
+p{margin:.5em 0 1em;max-width:76ch}
+header p,.eyeline,figcaption,.method,.sizes{color:var(--muted)}
+.eyeline{font-size:.875rem;margin:0}
+a{color:var(--accent)}
+.chapter{border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
+.chapter > summary{list-style-position:inside;cursor:pointer;font-size:1.15rem;font-weight:660}
+.chapter > summary time{color:var(--muted);font-size:.85rem;font-weight:500;display:inline-block;margin-left:8px}
+.chapter > div > * + *{margin-top:14px}
+.request{font-size:.86rem;color:var(--muted)}
+.request summary,.method summary,.sizes summary{cursor:pointer}
+blockquote{margin:12px 0;padding-left:13px;border-left:2px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+code{overflow-wrap:anywhere}
+.recommendation{padding:10px 14px;border-left:2px solid var(--accent);background:#1b292e}
+table{width:100%;border-collapse:collapse;font-size:.94rem;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:8px;border-bottom:1px solid var(--line)}
+thead th{font-size:.85rem;color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:16px}
+figure{margin:0;max-width:640px;min-width:0}
+.shot{display:block;width:fit-content;max-width:100%;background:#100f19;padding:0;border:1px solid #46535a;cursor:zoom-in;border-radius:4px;overflow:hidden}
+.shot:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+img{display:block;max-width:100%;height:auto}
+figcaption{font-size:.875rem;padding:5px 0 0}
+article{border-top:1px solid var(--line);margin-top:27px;padding-top:18px}
+.sizes{margin-top:14px}
+.sizes .gallery{margin-top:10px}
+.method{border-top:1px solid var(--line);padding-top:14px}
+dialog{inset:0;max-width:100vw;max-height:100dvh;border:0;padding:12px;background:transparent;overflow:visible}
+dialog::backdrop{background:#05080bea}
+dialog img{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);width:auto;height:auto;object-fit:contain;cursor:zoom-out}
+@media(max-width:500px){table{font-size:.82rem}th,td{padding:6px 4px}thead th{font-size:.78rem}}
+
+.position-preview{max-width:480px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#171421}
+.position-preview h3{margin:0 0 8px}
+.position-preview ul{display:grid;gap:4px;margin:8px 0 0;padding:0;list-style:none}
+.position-preview li{display:flex;justify-content:space-between;gap:12px;padding:6px 9px;border-radius:6px;background:#292437}
+.position-warning{display:flex;align-items:center;gap:9px;min-height:44px;box-sizing:border-box;padding:6px 10px;border-radius:8px;color:#281605;background:#ffb15e;font-weight:700;text-decoration:none}
+.position-warning:hover{background:#ffc789}
+.position-warning:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.position-warning svg{width:22px;height:22px;flex:none}
+.position-warning svg:last-child{margin-inline-start:auto}
+.source{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="eyeline">Smoothie Control · 480 × 220 touch display</p>
+  <h1>More room for the machine screen</h1>
+  <p>Compare four layouts for short landscape panels. Select any screenshot to open it at native size, scaled down only if needed to fit your window.</p>
+</header>
+<details class="chapter">
+  <summary>Short-display layout comparison <time datetime="2026-12-07">2026-12-07</time></summary>
+  <div>
+    <details class="request"><summary>Original request</summary><blockquote>in the 480x220 size like http://smoothie-control.localhost/review/#examples/interface-sets/laser/observe-y.yaml?display=layout-short seem to waste a lot of space, the header at the top, and the back/stop buttons at the bottom take nearly 50% of the screen &quot;real estate&quot;. can you come up with alternative solutions that could be used across pages/sizes that are created for  this specfiic size, that use less real estate but are still a great user experience and still readable and still usable etc? come up with a set of solutions and test/render them in a html file under docs/ and then give me the full path to that file so I can review the screenshots and decide wihch to use</blockquote><code>/home/arthur/.codex/sessions/2026/12/07/rollout-2026-12-07T04-57-45-01a24ea6-84be-7161-9057-59ceb772fdf8.jsonl</code></details>
+    <p class="recommendation"><strong>Suggested default · Single top bar.</strong> It gives back 40 full-width pixels of scrolling height and keeps the title, status and both controls visible. The side rail gives the most scrolling height for pages that can spare the width.</p>
+    <section aria-labelledby="measure">
+      <h2 id="measure">Space available for content</h2>
+      <table>
+        <thead><tr><th scope="col">Layout</th><th scope="col">Content in px</th><th scope="col">Screen area</th><th scope="col">Area gain</th></tr></thead>
+        <tbody><tr><th scope="row">Live baseline</th><td>464 × 124</td><td>54%</td><td>—</td></tr><tr><th scope="row"><a href="#top">Single top bar</a></th><td>464 × 164</td><td>72%</td><td>+32%</td></tr><tr><th scope="row"><a href="#split">Opposite corners</a></th><td>374 × 168</td><td>60%</td><td>+9%</td></tr><tr><th scope="row"><a href="#rail">Side rail</a></th><td>370 × 220</td><td>77%</td><td>+41%</td></tr><tr><th scope="row"><a href="#inline">Scrolling title and bottom dock</a></th><td>464 × 164</td><td>72%</td><td>+32%</td></tr></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="baseline">
+      <h2 id="baseline">Current screen and content-only comparison</h2>
+      <p>The live screen starts with status and a full-width Refresh button. Its first position values begin below the visible area. The comparison frame keeps the stacked top and bottom bands and uses the same dense readout rows as the four concepts. This isolates what changing the content can achieve on its own.</p>
+      <div class="gallery"><figure><button class="shot" type="button" aria-label="Enlarge Live review · 480 × 220"><img src="short-display-layout-review/baseline.png" width="480" height="220" alt="Live review · 480 × 220"></button><figcaption>Live review · 480 × 220</figcaption></figure><figure><button class="shot" type="button" aria-label="Enlarge Same stacked bands, denser readout · 480 × 220"><img src="short-display-layout-review/control-observe-480x220.png" width="480" height="220" alt="Same stacked bands, denser readout · 480 × 220"></button><figcaption>Same stacked bands, denser readout · 480 × 220</figcaption></figure></div>
+    </section>
+    
+<article id="top">
+  <h3>Single top bar</h3>
+  <p>Back, title, machine status and Stop share one stable row. Best general default. Short titles and wide lists fit well. Give long titles a tested abbreviation or a separate layout.</p>
+  <div class="gallery">
+    <figure><button class="shot" type="button" aria-label="Enlarge Y observations · 480 × 220"><img src="short-display-layout-review/top-observe-480x220.png" width="480" height="220" alt="Y observations · 480 × 220"></button><figcaption>Y observations · 480 × 220</figcaption></figure>
+    <figure><button class="shot" type="button" aria-label="Enlarge Diagnostics menu · 480 × 220"><img src="short-display-layout-review/top-menu-480x220.png" width="480" height="220" alt="Diagnostics menu · 480 × 220"></button><figcaption>Diagnostics menu · 480 × 220</figcaption></figure>
+    <figure><button class="shot" type="button" aria-label="Enlarge Display settings · 480 × 220"><img src="short-display-layout-review/top-settings-480x220.png" width="480" height="220" alt="Display settings · 480 × 220"></button><figcaption>Display settings · 480 × 220</figcaption></figure>
+    <figure><button class="shot" type="button" aria-label="Enlarge Stale readings · 480 × 220"><img src="short-display-layout-review/top-observe-480x220-stale.png" width="480" height="220" alt="Stale readings · 480 × 220"></button><figcaption>Stale readings · 480 × 220</figcaption></figure>
+  </div>
+  <details class="sizes"><summary>Compare 400 × 180 and 640 × 300</summary>
+    <div class="gallery">
+      <figure><button class="shot" type="button" aria-label="Enlarge Y observations · 400 × 180"><img src="short-display-layout-review/top-observe-400x180.png" width="400" height="180" alt="Y observations · 400 × 180"></button><figcaption>Y observations · 400 × 180</figcaption></figure>
+      <figure><button class="shot" type="button" aria-label="Enlarge Display settings · 640 × 300"><img src="short-display-layout-review/top-settings-640x300.png" width="640" height="300" alt="Display settings · 640 × 300"></button><figcaption>Display settings · 640 × 300</figcaption></figure>
+    </div>
+  </details>
+</article>
+<article id="split">
+  <h3>Opposite corners</h3>
+  <p>Back and title stay at the top. Stop has a clear zone at the lower right. Best when separating navigation and Stop is the main priority. The right edge is reserved for Stop, so the content column is narrower.</p>
+  <div class="gallery">
+    <figure><button class="shot" type="button" aria-label="Enlarge Y observations · 480 × 220"><img src="short-display-layout-review/split-observe-480x220.png" width="480" height="220" alt="Y observations · 480 × 220"></button><figcaption>Y observations · 480 × 220</figcaption></figure>
+    <figure><button class="shot" type="button" aria-label="Enlarge Diagnostics menu · 480 × 220"><img src="short-display-layout-review/split-menu-480x220.png" width="480" height="220" alt="Diagnostics menu · 480 × 220"></button><figcaption>Diagnostics menu · 480 × 220</figcaption></figure>
+    <figure><button class="shot" type="button" aria-label="Enlarge Display settings · 480 × 220"><img src="short-display-layout-review/split-settings-480x220.png" width="480" height="220" alt="Display settings · 480 × 220"></button><figcaption>Display settings · 480 × 220</figcaption></figure>
+    <figure><button class="shot" type="button" aria-label="Enlarge Stale readings · 480 × 220"><img src="short-display-layout-review/split-observe-480x220-stale.png" width="480" height="220" alt="Stale readings · 480 × 220"></button><figcaption>Stale readings · 480 × 220</figcaption></figure>
+  </div>
+  <details class="sizes"><summary>Compare 400 × 180 and 640 × 300</summary>
+    <div class="gallery">
+      <figure><button class="shot" type="button" aria-label="Enlarge Y observations · 400 × 180"><img src="short-display-layout-review/split-observe-400x180.png" width="400" height="180" alt="Y observations · 400 × 180"></button><figcaption>Y observations · 400 × 180</figcaption></figure>
+      <figure><button class="shot" type="button" aria-label="Enlarge Display settings · 640 × 300"><img src="short-display-layout-review/split-settings-640x300.png" width="640" height="300" alt="Display settings · 640 × 300"></button><figcaption>Display settings · 640 × 300</figcaption></figure>
+    </div>
+  </details>
+</article>
+<article id="rail">
+  <h3>Side rail</h3>
+  <p>Back, machine status and Stop stack at the right. The title scrolls with the content. Best for tall lists and readouts on wide panels. Loses width for long labels or multi-column settings.</p>
+  <div class="gallery">
+    <figure><button class="shot" type="button" aria-label="Enlarge Y observations · 480 × 220"><img src="short-display-layout-review/rail-observe-480x220.png" width="480" height="220" alt="Y observations · 480 × 220"></button><figcaption>Y observations · 480 × 220</figcaption></figure>
+    <figure><button class="shot" type="button" aria-label="Enlarge Diagnostics menu · 480 × 220"><img src="short-display-layout-review/rail-menu-480x220.png" width="480" height="220" alt="Diagnostics menu · 480 × 220"></button><figcaption>Diagnostics menu · 480 × 220</figcaption></figure>
+    <figure><button class="shot" type="button" aria-label="Enlarge Display settings · 480 × 220"><img src="short-display-layout-review/rail-settings-480x220.png" width="480" height="220" alt="Display settings · 480 × 220"></button><figcaption>Display settings · 480 × 220</figcaption></figure>
+    <figure><button class="shot" type="button" aria-label="Enlarge Stale readings · 480 × 220"><img src="short-display-layout-review/rail-observe-480x220-stale.png" width="480" height="220" alt="Stale readings · 480 × 220"></button><figcaption>Stale readings · 480 × 220</figcaption></figure>
+  </div>
+  <details class="sizes"><summary>Compare 400 × 180 and 640 × 300</summary>
+    <div class="gallery">
+      <figure><button class="shot" type="button" aria-label="Enlarge Y observations · 400 × 180"><img src="short-display-layout-review/rail-observe-400x180.png" width="400" height="180" alt="Y observations · 400 × 180"></button><figcaption>Y observations · 400 × 180</figcaption></figure>
+      <figure><button class="shot" type="button" aria-label="Enlarge Display settings · 640 × 300"><img src="short-display-layout-review/rail-settings-640x300.png" width="640" height="300" alt="Display settings · 640 × 300"></button><figcaption>Display settings · 640 × 300</figcaption></figure>
+    </div>
+  </details>
+</article>
+<article id="inline">
+  <h3>Scrolling title and bottom dock</h3>
+  <p>The title opens the content. Back, status and Stop stay below it. Best when bottom-edge controls are familiar and the page needs full width. Deep scroll positions lose the page title.</p>
+  <div class="gallery">
+    <figure><button class="shot" type="button" aria-label="Enlarge Y observations · 480 × 220"><img src="short-display-layout-review/inline-observe-480x220.png" width="480" height="220" alt="Y observations · 480 × 220"></button><figcaption>Y observations · 480 × 220</figcaption></figure>
+    <figure><button class="shot" type="button" aria-label="Enlarge Diagnostics menu · 480 × 220"><img src="short-display-layout-review/inline-menu-480x220.png" width="480" height="220" alt="Diagnostics menu · 480 × 220"></button><figcaption>Diagnostics menu · 480 × 220</figcaption></figure>
+    <figure><button class="shot" type="button" aria-label="Enlarge Display settings · 480 × 220"><img src="short-display-layout-review/inline-settings-480x220.png" width="480" height="220" alt="Display settings · 480 × 220"></button><figcaption>Display settings · 480 × 220</figcaption></figure>
+    <figure><button class="shot" type="button" aria-label="Enlarge Stale readings · 480 × 220"><img src="short-display-layout-review/inline-observe-480x220-stale.png" width="480" height="220" alt="Stale readings · 480 × 220"></button><figcaption>Stale readings · 480 × 220</figcaption></figure>
+  </div>
+  <details class="sizes"><summary>Compare 400 × 180 and 640 × 300</summary>
+    <div class="gallery">
+      <figure><button class="shot" type="button" aria-label="Enlarge Y observations · 400 × 180"><img src="short-display-layout-review/inline-observe-400x180.png" width="400" height="180" alt="Y observations · 400 × 180"></button><figcaption>Y observations · 400 × 180</figcaption></figure>
+      <figure><button class="shot" type="button" aria-label="Enlarge Display settings · 640 × 300"><img src="short-display-layout-review/inline-settings-640x300.png" width="640" height="300" alt="Display settings · 640 × 300"></button><figcaption>Display settings · 640 × 300</figcaption></figure>
+    </div>
+  </details>
+</article>
+    <details class="method">
+      <summary>Measurement, interaction checks and rollout notes</summary>
+      <p>The baseline is a 1:1 capture of the live review route for <a href="../examples/interface-sets/laser/observe-y.yaml">laser Y observations</a> in its connected sample state. Its scroll clip is 464 × 124 px. Concept dimensions come from Chromium layout, with the 8 px side padding excluded on each side. Heights describe scrolling viewports and include any title that scrolls with the content. Area gain is relative to the live baseline. The side rail trades 94 px of width for 96 px of height before other spacing.</p>
+      <p>Every concept uses the same simulated values and controls. The compact examples keep all three position frames, units, reference and endstops in one continuous scroll, with Refresh immediately after the positions. The stale frames show a persistent status, suppress simulated stale numbers and put Refresh first.</p>
+      <p>Chromium checked 25 prototype frames, including focus revealing an offscreen menu item, keyboard activation, wheel scrolling, Back and Stop staying fixed through scroll, simulated Stop feedback and settings adjustments. The 480 × 220 concepts pair 44 px-high Back and Stop targets with visible labels. The examples also check the observation layout at 400 × 180 and the settings layout at 640 × 300. The four schemes are browser prototypes. Native layout, encoder input, gloved touch and physical panel readability remain unverified.</p>
+      <p>For a shared short-landscape implementation, keep Stop placement consistent within a display profile, including when a page has no Back action. Keep active alarms visible outside scrolling content. The simulated Stop state illustrates request feedback only. Actual labels and outcomes depend on controller capabilities and the command sent. Use the existing layout for taller and round profiles until those profiles have their own review.</p>
+    </details>
+  </div>
+</details>
+
+<details class="chapter" id="narrow-rail">
+  <summary>Narrower side rails with vertical text <time datetime="2026-12-07">2026-12-07</time></summary>
+  <div>
+    <details class="request"><summary>Original request</summary><blockquote>in &quot;side rail&quot; there is still a lot of empty space, can you make it even more compact amybe by making the text vertical?</blockquote><code>/home/arthur/.codex/sessions/2026/12/07/rollout-2026-12-07T04-57-45-01a24ea6-84be-7161-9057-59ceb772fdf8.jsonl</code></details>
+    <p class="recommendation"><strong>Suggested default · 60 px rail.</strong> Rotate the status and keep Back and Stop upright. This gives content 34 px more width than the original 94 px rail. Rotating both controls saves another 8 px, with sideways labels.</p>
+    <div class="gallery">
+      <figure><button class="shot" type="button" aria-label="Enlarge Original 94 px rail · 370 px content"><img src="short-display-layout-review/rail-observe-480x220.png" width="480" height="220" alt="Original 94 px rail · 370 px content"></button><figcaption>Original 94 px rail · 370 px content</figcaption></figure>
+      <figure><button class="shot" type="button" aria-label="Enlarge 60 px rail · 404 px content · upright Back and Stop"><img src="short-display-layout-review/rail-60-idle.png" width="480" height="220" alt="60 px rail · 404 px content · upright Back and Stop"></button><figcaption>60 px rail · 404 px content · upright Back and Stop</figcaption></figure>
+      <figure><button class="shot" type="button" aria-label="Enlarge 52 px rail · 412 px content · rotated Back and Stop"><img src="short-display-layout-review/rail-52-idle.png" width="480" height="220" alt="52 px rail · 412 px content · rotated Back and Stop"></button><figcaption>52 px rail · 412 px content · rotated Back and Stop</figcaption></figure>
+      <figure><button class="shot" type="button" aria-label="Enlarge 60 px rail · stale sample"><img src="short-display-layout-review/rail-60-stale.png" width="480" height="220" alt="60 px rail · stale sample"></button><figcaption>60 px rail · stale sample</figcaption></figure>
+      <figure><button class="shot" type="button" aria-label="Enlarge 52 px rail · stale sample"><img src="short-display-layout-review/rail-52-stale.png" width="480" height="220" alt="52 px rail · stale sample"></button><figcaption>52 px rail · stale sample</figcaption></figure>
+    </div>
+    <p>The 60 px rail uses 52 × 48 px targets. The 52 px rail uses 44 × 64 px targets. In Chromium both rails stayed fixed as the content scrolled. The text is rotated as a word. Physical panel legibility and touch remain unverified.</p>
+  </div>
+</details>
+
+<details class="chapter" id="stacked-rail">
+  <summary>Stacked-letter rail with Home <time datetime="2026-12-07">2026-12-07</time></summary>
+  <div>
+    <details class="request"><summary>Original request</summary><blockquote>ok I like the 5th one, but I&#x27;d like the text to be &quot;one letter above the other&quot;, not fully routted 90 degrees, you know like a hotel sign or whatever. also &quot;stale&quot; should go to the right of the title bar, and where stale is now should go a &quot;home&quot; button, and all 3 buttons should have an icon even if it means the text is a but smaller.</blockquote><code>/home/arthur/.codex/sessions/2026/12/07/rollout-2026-12-07T04-57-45-01a24ea6-84be-7161-9057-59ceb772fdf8.jsonl</code></details>
+    <p>The 52 px rail uses 44 × 68 px targets for Back, Home and Stop. Each has an icon above four upright letters. The status sits at the right of the title, leaving 412 px of content width.</p>
+    <div class="gallery"><figure><button class="shot" type="button" aria-label="Enlarge Stacked letters · stale sample"><img src="short-display-layout-review/rail-stacked-stale.png" width="480" height="220" alt="Stacked letters · stale sample"></button><figcaption>Stacked letters · stale sample</figcaption></figure><figure><button class="shot" type="button" aria-label="Enlarge Stacked letters · idle sample"><img src="short-display-layout-review/rail-stacked-idle.png" width="480" height="220" alt="Stacked letters · idle sample"></button><figcaption>Stacked letters · idle sample</figcaption></figure></div>
+    <p>These are visual prototypes. Legibility and touch on the physical panel remain unverified.</p>
+  </div>
+</details>
+<details class="chapter" id="sideways-rail-icons"><summary>Sideways labels with smaller icons <time datetime="2026-12-07">2026-12-07</time></summary><div><details class="request"><summary>Original request</summary><blockquote>ok no the text like that is ugly, move it back to the text on the side, but keep the icons, maybe make then a tiny bit smaller</blockquote><code>/home/arthur/.codex/sessions/2026/12/07/rollout-2026-12-07T04-57-45-01a24ea6-84be-7161-9057-59ceb772fdf8.jsonl</code></details><p>Back, Home and Stop read as sideways words with smaller upright icons above them. The 52 px rail still has three 44 × 68 px targets. Status is at the right of the title.</p><div class="gallery"><figure><button class="shot" type="button" aria-label="Enlarge Sideways labels with smaller icons · stale"><img src="short-display-layout-review/rail-side-icons-stale.png" width="480" height="220" alt="Sideways labels with smaller icons · stale"></button><figcaption>Sideways labels with smaller icons · stale</figcaption></figure><figure><button class="shot" type="button" aria-label="Enlarge Sideways labels with smaller icons · idle"><img src="short-display-layout-review/rail-side-icons-idle.png" width="480" height="220" alt="Sideways labels with smaller icons · idle"></button><figcaption>Sideways labels with smaller icons · idle</figcaption></figure></div></div></details>
+<details class="chapter" id="engine-aligned-rail" open><summary>Aligned icon and label pairs <time datetime="2026-12-07">2026-12-07</time></summary><div><details class="request"><summary>Original request</summary><blockquote>the icons should be to the left (bottom) of the text, and the icon and text should be aligned and symetrical and have equal spacing, and generalyl a nicer layout, are you using our real layout system? it&#x27;s weird the way it&#x27;s now, figure out how to make it look nice</blockquote><code>/home/arthur/.codex/sessions/2026/12/07/rollout-2026-12-07T04-57-45-01a24ea6-84be-7161-9057-59ceb772fdf8.jsonl</code></details><p>Each upright icon sits below its sideways label, where the leading icon belongs when read from the side. The icon and label share a centerline, with a 4 px gap. Smoothie Control’s layout engine centers each pair inside an identical 44 × 68 px tile.</p><div class="gallery"><figure><button class="shot" type="button" aria-label="Enlarge Engine-rendered aligned rail · stale"><img src="short-display-layout-review/rail-engine-stale.png" width="480" height="220" alt="Engine-rendered aligned rail · stale"></button><figcaption>Engine-rendered aligned rail · stale</figcaption></figure><figure><button class="shot" type="button" aria-label="Enlarge Engine-rendered aligned rail · idle"><img src="short-display-layout-review/rail-engine-idle.png" width="480" height="220" alt="Engine-rendered aligned rail · idle"></button><figcaption>Engine-rendered aligned rail · idle</figcaption></figure></div><p>These screenshots use the shared C++ engine compiled to WebAssembly and painted by the real browser renderer. The rail is an authored visual prototype. This renderer supports rotating text primitives, so the preview uses separate icon and text nodes inside each tile. Control activation and physical panel behavior remain unverified.</p></div></details>
+
+<details class="chapter" id="stale-position-callout" open>
+  <summary>Stale position warning with help <time datetime="2026-12-07">2026-12-07</time></summary>
+  <div>
+    <details class="request"><summary>Original request</summary><blockquote>at the bottom of  file:///home/arthur/dev/smoothieware/smoothie-control/docs/short-display-layout-review.htmlit shows &quot;position data is stale&quot; in a callout in some of the screens, in all screens, when that is shown, first it should be shown in the same way as a orange card-like/callout bar, second it should have a &quot;i&quot; icon for information, and third, to the right of it should be a &quot;question mark&quot; icon. when the bar is clicked, it should go to a new page, that explains what it means for the position data to be stale, how this happens/when, and how to prevent/resolve the situation, for users who don&#x27;t understand what it means. make that a thing for all screens, maybe even make it a re-usable template or a component or something we can easily re-use at least, ideally something that&#x27;s edited only in one place but used in multiple places. once that&#x27;s done and applied to all pages where it matters/makes sense, then ALSO hunt around for ANY other situations similar to this pone, where something might be unclear to users, and situations where there is something that should be &quot;re-used across many pages&quot; as a template, and create ah tml file under docs/ where you present those cases for me for review, and give me the full path to that html document</blockquote><p class="source"><code>/home/arthur/.codex/sessions/2026/12/07/rollout-2026-12-07T05-24-17-01a24ebe-cfe0-77a1-ad18-aced1cf46edc.jsonl</code></p></details>
+    <p>Click the orange bar to open the explanation. The preview uses simulated readings.</p>
+    <section class="position-preview" aria-label="Interactive short-display preview">
+      <h3>Y observations</h3>
+      <a class="position-warning" href="stale-position-help.html" aria-label="Position data is stale. Open help"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11h.01M11 12h1v4m-1 0h2m-1-8h.01"/></svg><span>Position data is stale</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 9a2 2 0 1 1 3.2 1.6C12.4 11.2 12 11.5 12 13m0 3h.01"/></svg></a>
+      <ul><li>Displayed position <span>Stale</span></li><li>Machine position <span>Stale</span></li><li>Work position <span>Stale</span></li></ul>
+    </section>
+    <p><a href="screen-help-and-template-review.html">Review other help and template candidates</a></p>
+  </div>
+</details>
+</main>
+<dialog aria-label="Full-size screenshot"><img alt=""></dialog>
+<script>
+const viewer = document.querySelector("dialog");
+const enlarged = viewer.querySelector("img");
+let trigger;
+for (const button of document.querySelectorAll(".shot")) {
+  button.addEventListener("click", () => {
+    trigger = button;
+    const source = button.querySelector("img");
+    enlarged.src = source.currentSrc;
+    enlarged.alt = source.alt;
+    viewer.showModal();
+  });
+}
+viewer.addEventListener("click", () => viewer.close());
+viewer.addEventListener("close", () => {
+  enlarged.removeAttribute("src");
+  trigger?.focus();
+});
+</script>
+</body>
+</html>

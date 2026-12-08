@@ -1,5 +1,7 @@
 # Plan: per-size screen files with build-time includes
 
+Note (2026-11-26): with compiled screen packs (`docs/plan/2026-11-20-compiled-screens-plain-folders.md`), variant pruning now happens at compile time for each target viewport. Per-size files remain an authoring choice. The manifest file list this plan refers to no longer exists.
+
 Companion study: `docs/per-size-screen-files-study.md`. Package size is not a constraint (user decision 2026-10-20). Runs on its own branch, separate from the Wi-Fi slowness investigation.
 
 ## Goal

@@ -15,7 +15,7 @@ You will make a screen with a heading, a **Mark ready** button and a label that 
 4. Wait for validation and activation, then press **Mark ready**. You should see **Ready** appear beneath the button.
 
 <figure>
-<img src="{{ '/assets/diagrams/first-screen-loop.svg' | relative_url }}" alt="Start with the extracted Hello package, import its folder in Package setup, then press Mark ready to reveal Ready. To change the screen, edit home.yaml, regenerate the manifest and import again.">
+<img src="{{ '/assets/diagrams/first-screen-loop.svg' | relative_url }}" alt="Start with the extracted Hello package, import its folder in Package setup, then press Mark ready to reveal Ready. To change the screen, edit home.yaml, copy the folder again and import again.">
 <figcaption>Your first authoring loop. This is an explanatory diagram; the screenshot below shows the actual browser renderer.</figcaption>
 </figure>
 

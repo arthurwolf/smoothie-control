@@ -4,9 +4,9 @@ title: Settings example
 root:
   id: page
   kind: container
-  layout: {direction: column, padding: 12, gap: 8}
+  layout: {direction: column, padding: 12, gap: 8, overflow: scroll}
   children:
-    - {id: title, kind: text, text: Settings example, style: {text_role: title, foreground: accent}}
+    - {id: title, kind: text, text: Settings, style: {text_role: title, foreground: accent}}
     - id: brightness_label
       kind: text
       text: Brightness (%)
@@ -39,8 +39,9 @@ root:
           - {kind: navigate, target: wifi.yaml}
     - id: no_sd
       kind: text
-      text: No SD card. Changes last until restart.
+      text: Settings storage unavailable. Changes last until restart.
       visible_when: '(settings.available ?? true) == false'
     - id: note
       kind: text
-      text: Saved by the host in config.yaml. No Save button.
+      text: Changes save automatically.
+      visible_when: '(settings.available ?? true) == true'

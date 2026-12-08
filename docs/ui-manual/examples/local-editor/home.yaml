@@ -3,7 +3,7 @@ id: draft_setting
 root:
   id: page
   kind: container
-  layout: {direction: column, padding: 16, gap: 12}
+  layout: {direction: column, padding: 12, gap: 8, overflow: scroll}
   children:
     - {id: title, kind: text, text: Draft temperature}
     - id: target
@@ -12,6 +12,7 @@ root:
       min: 0
       max: 250
       step: 1
+      layout: {height: 44, shrink: 0}
       a11y: {label: Local draft temperature in degrees Celsius}
       events: {submit: []}
     - id: committed
@@ -20,4 +21,4 @@ root:
         text: 'unit(screen.draft_target ?? 200, "°C", 0)'
     - id: note
       kind: text
-      text: Local demonstration only; no machine command.
+      text: Local draft only.

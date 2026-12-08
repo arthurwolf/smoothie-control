@@ -14,7 +14,7 @@ Category: Machine. Kind: `z_control`. Source: `contracts/components/machine/z_co
 
 ## Purpose
 
-A Z control is the vertical column that printer and CNC panels give the Z axis: a large Up button on top, the live height in the middle, a large Down button underneath, a row of step buttons and a Home button. Z is the axis where a wrong move does the most damage, a nozzle or a tool driven into the bed or the work, so the control is more careful than a plain axis_control: Down is refused when the move would end below min_z (and while the height is unknown), steps larger than confirm_above need the same button pressed twice, and the default feed rate is slow. The step is a number stored under step_key, so a step_selector elsewhere can share it; the step row can be turned on with show_steps. Home is two presses (Home, then Confirm home). The height is read from machine.axes.z.value unless you bind value, and every request names the axis in the axis prop. The buttons are offered only while the machine is connected and Idle.
+A Z control is the vertical column that printer and CNC panels give the Z axis: a large Up button on top, the live height in the middle, a large Down button underneath, a row of step buttons and a Home button. Z is the axis where a wrong move does the most damage, a nozzle or a tool driven into the bed or the work, so the control is more careful than a plain axis_control: Down is refused when the move would end below min_z (and while the height is unknown), steps larger than confirm_above need the same button pressed twice, and the default feed rate is slow. The step is a number stored under step_key, so a step_selector elsewhere can share it; the step row can be turned on with show_steps. Home is two presses (Home, then Confirm home). The height uses the configured axis unless you bind value, and every request names the axis in the axis prop. The buttons are offered only while the machine is connected and Idle.
 
 ## Minimal example
 
@@ -169,16 +169,17 @@ content:
 
 | Prop | Type | Default | Bindable | Description |
 | --- | --- | --- | --- | --- |
-| `axis` | `string` (max 8 chars) | `"z"` | no | Identifier of the vertical axis in the machine profile; every jog and home request names it. The default Smoothieware profile uses z, but a profile may name its axes differently, so check the axis map. |
-| `value` | `number` | unset | yes | Height of the axis in the unit of the machine. Leave it out to read machine.axes.z.value; bind it for another axis id. |
+| `axis` | `string` (max 64 chars) | `"z"` | yes | Identifier of the vertical axis in the machine profile; every jog and home request names it. The default Smoothieware profile uses z, but a profile may name its axes differently, so check the axis map. |
+| `value` | `number` | unset | yes | Height of the axis in the unit of the machine. Leave it out to read the configured axis position. |
 | `step_key` | `state_key` | unset | no | State key that holds the current step as a number. Give the same key to a step_selector and to other jog widgets so they follow one step; the default key is generated from the id. |
 | `initial_step` | `number` (0.001 to ...) | `1` | no | Step used before the operator picks one, in the unit of the machine. Keep it conservative. |
 | `steps` | `list<number>` (max 5) | `[0.1,1,10]` | no | Steps offered by the step row when show_steps is on. |
 | `show_steps` | `boolean` | `false` | no | Whether the step row is shown in the column. Leave it off when a step_selector elsewhere shares the step_key, which saves 48 px of height on a 240 px panel. |
+| `direct_steps` | `boolean` | `false` | no | Show a Raise and Lower button for each configured step around the live height. |
 | `max_step` | `number` (0.001 to ...) | `50` | no | Largest step the buttons accept. When the current step is larger the Up and Down buttons are inactive. |
 | `confirm_above` | `number` (0 to ...) | `5` | no | Steps larger than this need the same button pressed twice. Set it to the largest step that is safe to run unconfirmed. |
 | `min_z` | `number` | `-1000` | no | Lowest height the Down button may reach. A Down move that would end below it, and every Down while the height is unknown, is refused. The default means no limit, so set it for your machine. |
-| `feed_rate` | `number` (1 to 100000) | `300` | no | Feed rate of the jog in millimetres per minute. The default is slow because Z moves into material. The machine service also enforces its maximum feed rate. |
+| `feed_rate` | `number` (1 to 100000) | `300` | no | Requested feed rate in millimetres per minute, capped by the configured axis feed limit. The machine service checks the command again. |
 | `decimals` | `integer` (0 to 4) | `2` | no | Digits printed after the decimal point in the height. |
 | `show_home` | `boolean` | `true` | no | Whether the Home row is shown. Turn it off when homing is offered elsewhere. |
 | `unit` | `enum` | `"mm"` | no | Unit symbol printed after the height. It is a label only. |
@@ -225,11 +226,15 @@ Each part is a theme slot: a theme restyles it under `components.z_control.<part
 | --- | --- | --- | --- |
 | `root` | The card that holds the whole column. | `background: raised, border_color: border, border_width: 0, radius: panel` | `filled: background: surface; tonal: background: raised; outlined: background: transparent, border_width: thin; text: background: transparent` |
 | `up` | The large button that raises Z by the current step. | `background: surface, foreground: foreground, radius: control, text_role: {{size_role}}` |  |
+| `up_steps` | The row of direct Raise steps. |  |  |
+| `raise_step` | A direct Raise button for one configured step. | `background: surface, foreground: foreground, radius: control, text_role: {{size_role}}` |  |
 | `readout` | The row with the axis name, the height and the unit. |  |  |
 | `name` | The axis name Z. | `foreground: muted, text_role: label` |  |
 | `value` | The height digits, or two dashes while unknown. | `foreground: foreground, text_role: title` |  |
 | `unit` | The unit symbol after the height. | `foreground: muted, text_role: caption` |  |
 | `down` | The large button that lowers Z by the current step. | `background: surface, foreground: foreground, radius: control, text_role: {{size_role}}` |  |
+| `down_steps` | The row of direct Lower steps. |  |  |
+| `lower_step` | A direct Lower button for one configured step. | `background: surface, foreground: foreground, radius: control, text_role: {{size_role}}` |  |
 | `steps` | The embedded step selector. |  |  |
 | `home_row` | The row with the Home buttons. |  |  |
 | `home` | The Home button; the first press arms homing. | `background: surface, foreground: foreground, radius: control, text_role: {{size_role}}` |  |
@@ -267,7 +272,7 @@ Small panels: Use size small, or size medium with show_steps off and a shared st
 
 This component can cause machine motion or output. It must never act on a bare touch of a decorative element.
 
-Up and Down move the machine by the current step at feed_rate. Down is inactive while the height is unknown or when the move would end below min_z, set min_z to the lowest height that is safe for your machine. Steps above max_step are never sent and steps above confirm_above need two presses of the same button, the first only arms it; changing the step disarms it. Home needs two presses because homing drives the axis into its endstop; Cancel disarms it. Nothing is sent unless the machine is connected and Idle and the control is not disabled. The machine service applies its own limits and may refuse a request; the height shown is the real position reported by the machine.
+Up and Down move the machine by the current step at feed_rate. A direction is inactive when its step would exceed a configured axis travel bound. Down is also inactive while the height is unknown or when the move would end below min_z, set min_z to the lowest height that is safe for your machine. Steps above max_step are never sent and steps above confirm_above need two presses of the same button, the first only arms it; changing the step disarms it. Home needs two presses because homing drives the axis into its endstop; Cancel disarms it. Nothing is sent unless the machine is connected and Idle and the control is not disabled. The machine service applies its own limits and may refuse a request; the height shown is the real position reported by the machine.
 
 ## Complete example
 
@@ -299,7 +304,7 @@ events:
 
 ## How it expands
 
-The registry stores one template that the decoder expands into ordinary primitives before the screen is used. The template is worst-case 30 nodes per use (limit 512 for a whole screen), with library nesting depth 2.
+The registry stores one template that the decoder expands into ordinary primitives before the screen is used. The template is worst-case 42 nodes per use (limit 512 for a whole screen), with library nesting depth 2.
 
 ```yaml
 kind: container
@@ -309,12 +314,30 @@ a11y: {role: group}
 children:
   - kind: button
     part: up
+    if: "{{direct_steps}} == false"
     text: Z+
     a11y: {label: Raise Z by one step}
     layout: {height: "{{size_px}}"}
     enabled_when: >-
       {{disabled}} == false && machine.connection_state == 'connected' &&
-      machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}
+      machine.machine_state == 'Idle' && (at(at(machine.configured_axis_limits,
+      {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 &&
+      {{state.step}} <= {{max_step}} && ((at(at(machine.configured_axis_limits,
+      {{axis}}), 'max') ?? 1000000001) == 1000000001 || (at((({{axis}} ==
+      (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} ==
+      (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
+      (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+      {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' &&
+      at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} ==
+      (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
+      (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+      {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' && at((({{axis}}
+      == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} ==
+      (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
+      (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+      {{axis}}) : at(machine.axes, {{axis}})), 'value') + max({{state.step}},
+      floor({{state.step}} * 1000000 + 0.5) / 1000000) <=
+      at(at(machine.configured_axis_limits, {{axis}}), 'max')))
     bindings:
       text: >-
         {{state.armed}} == {{state.step}} ? concat('Confirm Z+',
@@ -325,9 +348,13 @@ children:
           if: "{{state.step}} <= {{confirm_above}} || {{state.armed}} == {{state.step}}"
           intent:
             kind: jog
-            axis: "{{axis}}"
+            axis: {expr: "{{axis}}"}
             delta: {expr: "{{state.step}}"}
-            feed_rate: {expr: "{{feed_rate}}"}
+            feed_rate:
+              expr: >-
+                min({{feed_rate}}, floor((at(at(machine.configured_axis_limits,
+                {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) * 1000000) /
+                1000000)
         - kind: set_state
           scope: "{{state.armed.scope}}"
           key: "{{state.armed.key}}"
@@ -337,6 +364,61 @@ children:
               {{state.step}}) ? {{state.step}} : 0
         - {emit: press}
   - kind: container
+    part: up_steps
+    if: "{{direct_steps}} == true"
+    layout: {direction: row, gap: 6}
+    children:
+      - kind: button
+        part: raise_step
+        for: {each: steps, as: amount}
+        text: "+{{amount}}"
+        a11y: {label: "Raise Z by {{amount}} {{unit_suffix}}"}
+        layout: {height: "{{size_px}}", grow: 1, basis: 0}
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle' &&
+          (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ??
+          {{feed_rate}}) >= 0.000001 && {{amount}} > 0 && {{amount}} <=
+          {{max_step}} && ((at(at(machine.configured_axis_limits, {{axis}}),
+          'max') ?? 1000000001) == 1000000001 || (at((({{axis}} ==
+          (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} ==
+          (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
+          (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+          {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' &&
+          at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}}
+          == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
+          (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+          {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' &&
+          at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}}
+          == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
+          (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+          {{axis}}) : at(machine.axes, {{axis}})), 'value') + max({{amount}},
+          floor({{amount}} * 1000000 + 0.5) / 1000000) <=
+          at(at(machine.configured_axis_limits, {{axis}}), 'max')))
+        bindings:
+          text: "{{state.armed}} == {{amount}} ? 'Confirm' : '+{{amount}}'"
+        events:
+          activate:
+            - kind: machine_request
+              if: "{{amount}} <= {{confirm_above}} || {{state.armed}} == {{amount}}"
+              intent:
+                kind: jog
+                axis: {expr: "{{axis}}"}
+                delta: {expr: "{{amount}}"}
+                feed_rate:
+                  expr: >-
+                    min({{feed_rate}},
+                    floor((at(at(machine.configured_axis_limits, {{axis}}),
+                    'max_feed_rate') ?? {{feed_rate}}) * 1000000) / 1000000)
+            - kind: set_state
+              scope: "{{state.armed.scope}}"
+              key: "{{state.armed.key}}"
+              value:
+                expr: >-
+                  ({{amount}} > {{confirm_above}} && {{state.armed}} !=
+                  {{amount}}) ? {{amount}} : 0
+            - {emit: press}
+  - kind: container
     part: readout
     layout: {direction: row, align: end, justify: center, gap: 6}
     children:
@@ -345,21 +427,38 @@ children:
         part: value
         text: "--"
         bindings:
-          text: "fmt({{value}} ?? machine.axes.z.value, {{decimals}}) ?? '--'"
+          text: "fmt({{value}} ?? at(at(machine.axes, {{axis}}), 'value'), {{decimals}}) ?? '--'"
       - kind: text
         part: unit
         if: "{{unit_suffix}} != ''"
         text: "{{unit_suffix}}"
   - kind: button
     part: down
+    if: "{{direct_steps}} == false"
     text: Z-
     a11y: {label: Lower Z by one step}
     layout: {height: "{{size_px}}"}
     enabled_when: >-
       {{disabled}} == false && machine.connection_state == 'connected' &&
-      machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}} &&
-      (({{value}} ?? machine.axes.z.value) ?? -99999) - {{state.step}} >=
-      {{min_z}}
+      machine.machine_state == 'Idle' && (at(at(machine.configured_axis_limits,
+      {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 &&
+      {{state.step}} <= {{max_step}} && (({{value}} ?? at(at(machine.axes,
+      {{axis}}), 'value')) ?? -99999) - {{state.step}} >= {{min_z}} &&
+      ((at(at(machine.configured_axis_limits, {{axis}}), 'min') ?? -1000000001)
+      == -1000000001 || (at((({{axis}} == (at(machine.configured_axes, 'A') ??
+      'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}}
+      == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+      {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' &&
+      at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} ==
+      (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
+      (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+      {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' && at((({{axis}}
+      == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} ==
+      (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
+      (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+      {{axis}}) : at(machine.axes, {{axis}})), 'value') - max({{state.step}},
+      floor({{state.step}} * 1000000 + 0.5) / 1000000) >=
+      at(at(machine.configured_axis_limits, {{axis}}), 'min')))
     bindings:
       text: >-
         {{state.armed}} == -{{state.step}} ? concat('Confirm Z-',
@@ -370,9 +469,13 @@ children:
           if: "{{state.step}} <= {{confirm_above}} || {{state.armed}} == -{{state.step}}"
           intent:
             kind: jog
-            axis: "{{axis}}"
+            axis: {expr: "{{axis}}"}
             delta: {expr: "-{{state.step}}"}
-            feed_rate: {expr: "{{feed_rate}}"}
+            feed_rate:
+              expr: >-
+                min({{feed_rate}}, floor((at(at(machine.configured_axis_limits,
+                {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) * 1000000) /
+                1000000)
         - kind: set_state
           scope: "{{state.armed.scope}}"
           key: "{{state.armed.key}}"
@@ -381,9 +484,66 @@ children:
               ({{state.step}} > {{confirm_above}} && {{state.armed}} !=
               -{{state.step}}) ? -{{state.step}} : 0
         - {emit: press}
+  - kind: container
+    part: down_steps
+    if: "{{direct_steps}} == true"
+    layout: {direction: row, gap: 6}
+    children:
+      - kind: button
+        part: lower_step
+        for: {each: steps, as: amount}
+        text: "−{{amount}}"
+        a11y: {label: "Lower Z by {{amount}} {{unit_suffix}}"}
+        layout: {height: "{{size_px}}", grow: 1, basis: 0}
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle' &&
+          (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ??
+          {{feed_rate}}) >= 0.000001 && {{amount}} > 0 && {{amount}} <=
+          {{max_step}} && (({{value}} ?? at(at(machine.axes, {{axis}}),
+          'value')) ?? -99999) - {{amount}} >= {{min_z}} &&
+          ((at(at(machine.configured_axis_limits, {{axis}}), 'min') ??
+          -1000000001) == -1000000001 || (at((({{axis}} ==
+          (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} ==
+          (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
+          (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+          {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' &&
+          at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}}
+          == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
+          (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+          {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' &&
+          at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}}
+          == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
+          (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+          {{axis}}) : at(machine.axes, {{axis}})), 'value') - max({{amount}},
+          floor({{amount}} * 1000000 + 0.5) / 1000000) >=
+          at(at(machine.configured_axis_limits, {{axis}}), 'min')))
+        bindings:
+          text: "{{state.armed}} == -{{amount}} ? 'Confirm' : '−{{amount}}'"
+        events:
+          activate:
+            - kind: machine_request
+              if: "{{amount}} <= {{confirm_above}} || {{state.armed}} == -{{amount}}"
+              intent:
+                kind: jog
+                axis: {expr: "{{axis}}"}
+                delta: {expr: "-{{amount}}"}
+                feed_rate:
+                  expr: >-
+                    min({{feed_rate}},
+                    floor((at(at(machine.configured_axis_limits, {{axis}}),
+                    'max_feed_rate') ?? {{feed_rate}}) * 1000000) / 1000000)
+            - kind: set_state
+              scope: "{{state.armed.scope}}"
+              key: "{{state.armed.key}}"
+              value:
+                expr: >-
+                  ({{amount}} > {{confirm_above}} && {{state.armed}} !=
+                  -{{amount}}) ? -{{amount}} : 0
+            - {emit: press}
   - kind: step_selector
     part: steps
-    if: "{{show_steps}} == true"
+    if: "{{show_steps}} == true && {{direct_steps}} == false"
     steps: "{{steps}}"
     initial: "{{initial_step}}"
     step_key: "{{state.step.key}}"
@@ -425,7 +585,9 @@ children:
               key: "{{state.home_armed.key}}"
               value: false
             - kind: machine_request
-              intent: {kind: home, axes: ["{{axis}}"]}
+              intent:
+                kind: home
+                axes: {expr: "split({{axis}}, ' ')"}
             - {emit: home}
       - kind: button
         part: home_cancel

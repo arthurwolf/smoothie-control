@@ -1,0 +1,11 @@
+# Lathe drawing finish
+
+## Browser initial 256×144
+
+The unavailable capability state and Available tools link fit.
+
+[Isolated capture context](../inventory/laser-lathe-browser.md). JPEG SHA-256 `c51238e7074b5898f69e6d78f7e429556d59aba57226e530ed10951291c1988f`.
+
+Historical round Lathe browser replay JPEG SHA-256 `8f7cb6d420ef9d11720f2c96cfd8b3e710a33169f7e9a1a728ac999735f21198`. The capability-gated screen shows the unavailable explanation, Available tools, Back and Stop.
+
+Historical desktop Lathe browser replay JPEG SHA-256 `68e89a4d2a626be6198822c61611843cb7d2940a530a288215e4252de644ac4a`. Unavailable explanation and Available tools fit above Back and Stop.

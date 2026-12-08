@@ -922,9 +922,21 @@ kind: carousel
 count: 2
 a11y: {label: Quick tips}
 slide_1:
-  - {id: tour_one, kind: label, text: Home before you jog}
+  - id: tour_one
+    kind: text
+    text: Home before you jog
+    wrap: word
+    max_lines: 4
+    layout: {height: auto, min_height: 64, shrink: 0}
+    style: {background: transparent}
 slide_2:
-  - {id: tour_two, kind: label, text: Probe the bed once a day}
+  - id: tour_two
+    kind: text
+    text: Probe the bed once a day
+    wrap: word
+    max_lines: 4
+    layout: {height: auto, min_height: 64, shrink: 0}
+    style: {background: transparent}
 ```
 
 ### [Configurable entry list](../components/configurable_entry_list/)
@@ -935,6 +947,16 @@ A reusable menu whose labels and validated gesture commands come from bounded co
 id: favorites
 kind: configurable_entry_list
 bindings: {source: session.favorite_entries}
+```
+
+### [Menu link](../components/menu_link/)
+
+One entry of a side menu: leading icon, label, a right-pointing triangle, and a filled highlight on the section the operator is in.
+
+```yaml
+id: jobs_link
+kind: menu_link
+text: Job
 ```
 
 ### [Page indicator](../components/page_indicator/)
@@ -1165,6 +1187,16 @@ Controls for one axis with its live position, minus and plus jog buttons using t
 id: x_axis
 kind: axis_control
 a11y: {label: X axis control}
+```
+
+### [Axis jog steps](../components/axis_jog_steps/)
+
+Signed step buttons for one linear or rotary axis on a compact panel.
+
+```yaml
+id: jog_steps
+kind: axis_jog_steps
+a11y: {label: X jog steps}
 ```
 
 ### [Axis pad](../components/axis_pad/)

@@ -18,14 +18,11 @@ Unknown ordinary fields are rejected.
 | `package_id` | yes | string; min characters 1; max characters 16384 |
 | `package_version` | yes | string; min characters 1; max characters 16384 |
 | `entry_screen` | yes | string; min characters 1; max characters 1024; pattern constrained (see schema download) |
-| `files` | no | legacy list from older packages; ignored with a warning (see the next section) |
+| `files` | no | array |
 | `theme` | no | string; min characters 1; max characters 1024; pattern constrained (see schema download) |
 | `required_capabilities` | no | array; max items 4096; items: string; min characters 1; max characters 16384 |
+| `required_content` | no | array; max items 256; items: string; min characters 1; max characters 1024 |
 | `plugins` | no | array; max items 4096; items: object; max properties 256 |
-
-## package.files (legacy)
-
-`files` is optional and ignored. Older packages listed every file with `path`, `byte_length`, `sha256` and `media_type`; none of those values is checked or required now, and the files in the folder are the content. The key is accepted with a warning so old packages still load; new packages should omit it.
 
 ## package.plugins item
 

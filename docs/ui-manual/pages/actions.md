@@ -133,13 +133,15 @@ The editable reorder screen is `shared/gestures-v1/reorder.yaml`. Its internal `
 
 ### Saved favorites
 
-The browser's Setup drawer includes a Favorites editor, including an Open Favorites button independent of gesture bindings. Add screen shortcuts or named macros, edit labels and destinations, move entries up/down, or remove them. Buttons and selections save immediately; text fields save after 600 ms and show their saving state. Opening the Favorites screen does not activate its entries. A macro identifier resolves against the originating screen's authored macros and retains normal permission and confirmation checks. The editable screen template is `shared/gestures-v1/favorites.yaml`; favorites data is stored separately from that presentation YAML and its list remains inert until the selected entry is activated. Browser persistence and mobile/desktop interaction have prior test evidence. Device favorites settings decoding is covered by firmware source/tests, but the current-source C6 build and physical rendering remain pending.
+The browser's Setup drawer includes a Favorites editor, including an Open Favorites button independent of gesture bindings. Add screen shortcuts or named macros, edit labels and destinations, move entries up/down, or remove them. Buttons and selections save immediately; text fields save after 600 ms and show their saving state. Opening the Favorites screen does not activate its entries. When you open a screen shortcut, Back returns to the screen and focused control you had before opening Favorites. A macro identifier resolves against the originating screen's authored macros and retains normal permission and confirmation checks. The editable screen template is `shared/gestures-v1/favorites.yaml`; favorites data is stored separately from that presentation YAML and its list remains inert until the selected entry is activated. Browser persistence and mobile/desktop interaction have prior test evidence. Device favorites settings decoding is covered by firmware source/tests, but the current-source C6 build and physical rendering remain pending.
 
 ### Editing authored screen YAML
 
-Remembered fine/coarse increments and collection ordering are authored screen edits, not a separate overlay. A change rereads the base screen and current active revision, validates the stable screen/component identifiers, updates only the requested YAML fields and preserves unrelated comments and text. If another revision of the same package was published after the editor opened, nonconflicting edits are merged onto that revision; a change to the same authored field or a different active package is reported as a conflict. The new immutable package revision is integrity-checked and selected only after every staged file has passed readback. Cancel, invalid identifiers, interrupted writes, quota/read-only storage and conflicts leave the previous selected revision intact.
+Remembered fine/coarse increments and collection ordering are authored screen edits, not a separate overlay. A change rereads the screen file, validates the stable screen/component identifiers, updates only the requested YAML fields and preserves unrelated comments and text. Edits apply in order; there is no revision history or edit-conflict detection. Cancel, invalid identifiers and read-only storage leave the file unchanged.
 
-In the browser, authoritative bytes live in the package repository in IndexedDB; this does not write arbitrary files on the host computer. Open **Screen graph** and use **Download YAML** beside a screen to read back its exact, manifest-verified bytes from the active revision. This downloads a copy through the browser and cannot overwrite the source folder. A stale revision, missing screen or integrity failure prevents export. On the ESP32, the edited immutable revision and its manifest live on the interface storage volume and are activated through the existing selected-revision record. The actual running panel's touch/reorder interaction and SD persistence still require device qualification; compilation or host storage tests alone do not establish that acceptance.
+On the ESP32 the previous bytes are first saved as `<file>.yaml.bak` (one level of undo), then the screen file is replaced and compiled again; see `documentation/screen-files-and-compilation.md` in the repository. The actual running panel's touch/reorder interaction still requires device qualification; compilation or host storage tests alone do not establish that acceptance.
+
+In the browser, the stored file in IndexedDB is rewritten. Saving an edit of an interface opened from an SD folder also writes the YAML and its compiled packs back to that folder. Open **Screen graph** and use **Download YAML** beside a screen to download a copy of its current bytes.
 
 Preferences use this separate versioned shape, described by `contracts/schema/favorites.schema.json`:
 
@@ -182,7 +184,7 @@ Help entries derive from the active bindings and retain inert action-type metada
   payload: {mode: inspect}
 ```
 
-The plugin must be declared in the manifest and pass binary admission. `entry` is initialization metadata delivered to the guest; it is not a promise that a Wasm export with that name exists. The ABI's exports remain fixed.
+The plugin must be declared in `package.yaml` and pass binary admission. `entry` is initialization metadata delivered to the guest; it is not a promise that a Wasm export with that name exists. The ABI's exports remain fixed.
 
 ## Sound
 
