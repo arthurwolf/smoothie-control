@@ -4,6 +4,11 @@
 `generate.py`. Shared construction keeps spacing, hierarchy, observations and
 navigation consistent while manufacturing workflows retain their own language.
 
+Every generated machine interface requires a controller at its entry screen.
+The runtime owns controller recovery and resumes the same task after reconnecting.
+Operating screens show machine observations and readiness. Authoring details are in the
+[screen design rules](../../docs/screen-design-rules.md#recover-controller-connections-at-the-system-level).
+
 The dashboard leads with machine state, then preparation, file selection and
 current-job actions, followed by relevant observations. Laser dashboards have no
 temperature cards. Printer thermal cards require detected extruder/bed modules.
@@ -63,7 +68,7 @@ count does not establish usability.
 
 Home headers use concise family names; all headers use a single line with ellipsis
 rather than clipping a wrapped second line. The dashboard hero leads with full-width
-machine state and connection, beside a labelled schematic. Four concise operating
+machine state beside a labelled schematic. Four concise operating
 actions and a Health/Settings pair replace nested descriptive cards on the first
 viewport. Detailed explanation stays on the destination task. Shared tonal cards
 use 8 px padding and 6 px internal rhythm.

@@ -1,3 +1,8 @@
+# --- screen notes ---
+# description: "Device settings for brightness, screen timeout and sound."
+# paths:
+#   - "Printer status > [Settings] Printer settings > [Display] Display"
+# --- end screen notes ---
 schema_version: "0.1"
 id: "display-settings"
 title: "Display"
@@ -13,13 +18,14 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "text", text: "Device settings", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
     -
       kind: "container"
       children:
+        - {kind: "text", id: "display_card_note", text: "Settings storage unavailable. Changes last until restart.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, visible_when: "(settings.available ?? true) == false"}
         -
           kind: "container"
           children:
@@ -54,7 +60,7 @@ root:
                   step: 15
                   layout: {height: 52, shrink: 0}
                   style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
-                  a11y: {label: "Screen timeout seconds"}
+                  a11y: {label: "Screen timeout seconds, zero means never"}
                   events: {change: [{kind: "set_setting", key: "display.timeout_s", value_expr: "screen.draft_screen_timeout"}]}
               layout: {direction: "column", gap: 8, shrink: 0, grow: 1, basis: 0}
               style: {background: "transparent"}
@@ -72,7 +78,6 @@ root:
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Sound"}
           events: {activate: [{kind: "set_setting", key: "sound.enabled", value_expr: "!(settings.sound.enabled ?? true)"}]}
-        - {kind: "text", id: "display_card_note", text: "No SD card: changes last until restart.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, visible_when: "(settings.available ?? true) == false"}
       layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
       style: {background: "surface", radius: 14}
       id: "n4"
@@ -80,7 +85,15 @@ root:
       kind: "container"
       children:
         - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-15"}
-        - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "standard-16"}
+        -
+          kind: "button"
+          asset: "icons/arrow-left.png"
+          text: "Back"
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+          a11y: {label: "Back"}
+          events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+          id: "standard-16"
         - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-17"}
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
       style: {background: "transparent"}
@@ -101,15 +114,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 48, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "current", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 190, padding: 20, gap: 10, shrink: 0}
+          layout: {direction: "column", width: 200, padding: 10, gap: 6, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -118,17 +132,18 @@ variants:
               children:
                 -
                   kind: "container"
-                  children: [{kind: "icon", asset: "icons/sun.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "sun"}, id: "wide-23"}, {kind: "text", text: "Display", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  children: [{kind: "icon", asset: "icons/sun.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "sun"}, id: "wide-24"}, {kind: "text", text: "Display", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                  id: "wide-23"
+                - {kind: "text", text: "Device settings", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
+                - {kind: "text", id: "display_card_note", text: "Settings storage unavailable. Changes last until restart.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, visible_when: "(settings.available ?? true) == false"}
                 -
                   kind: "container"
                   children:
@@ -163,7 +178,7 @@ variants:
                           step: 15
                           layout: {height: 52, shrink: 0}
                           style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
-                          a11y: {label: "Screen timeout seconds"}
+                          a11y: {label: "Screen timeout seconds, zero means never"}
                           events: {change: [{kind: "set_setting", key: "display.timeout_s", value_expr: "screen.draft_screen_timeout"}]}
                       layout: {direction: "column", gap: 8, shrink: 0, grow: 1, basis: 0}
                       style: {background: "transparent"}
@@ -181,22 +196,29 @@ variants:
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Sound"}
                   events: {activate: [{kind: "set_setting", key: "sound.enabled", value_expr: "!(settings.sound.enabled ?? true)"}]}
-                - {kind: "text", id: "display_card_note", text: "No SD card: changes last until restart.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, visible_when: "(settings.available ?? true) == false"}
               layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
               style: {background: "surface", radius: 14}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-25"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-26"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-27"}
+                - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-26"}
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                  id: "wide-27"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-28"}
               layout: {direction: "row", height: 44, gap: 8, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-24"
+              id: "wide-25"
           layout: {direction: "column", grow: 1, gap: 18, padding: 24}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -215,13 +237,14 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Device settings", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
+            - {kind: "text", id: "display_card_note", text: "Settings storage unavailable. Changes last until restart.", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, visible_when: "(settings.available ?? true) == false"}
             -
               kind: "container"
               children:
@@ -240,13 +263,13 @@ variants:
                       style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
                       a11y: {label: "Brightness percent"}
                       events: {change: [{kind: "set_setting", key: "display.brightness", value_expr: "screen.draft_brightness"}]}
-                  layout: {direction: "column", gap: 2, shrink: 0, grow: 1, basis: 0}
+                  layout: {direction: "column", gap: 2, shrink: 0, grow: 1, basis: 0, min_width: 120}
                   style: {background: "transparent"}
                   id: "brightness_field"
                 -
                   kind: "container"
                   children:
-                    - {kind: "text", id: "timeout_field_label", text: "Timeout (s, 0 = never)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}}
+                    - {kind: "text", id: "timeout_field_label", text: "Timeout (s), 0 = never", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}}
                     -
                       kind: "number_input"
                       id: "screen_timeout"
@@ -256,12 +279,12 @@ variants:
                       step: 15
                       layout: {height: 36, shrink: 0}
                       style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
-                      a11y: {label: "Screen timeout seconds"}
+                      a11y: {label: "Screen timeout seconds, zero means never"}
                       events: {change: [{kind: "set_setting", key: "display.timeout_s", value_expr: "screen.draft_screen_timeout"}]}
-                  layout: {direction: "column", gap: 2, shrink: 0, grow: 1, basis: 0}
+                  layout: {direction: "column", gap: 2, shrink: 0, grow: 1, basis: 0, min_width: 120}
                   style: {background: "transparent"}
                   id: "timeout_field"
-              layout: {direction: "row", align: "start", gap: 6, shrink: 0}
+              layout: {direction: "row", align: "start", gap: 6, shrink: 0, wrap: true}
               style: {background: "transparent"}
               id: "display_row"
             -
@@ -274,23 +297,23 @@ variants:
               style: {background: "raised", foreground: "foreground", radius: 6, text_role: "label"}
               a11y: {label: "Sound"}
               events: {activate: [{kind: "set_setting", key: "sound.enabled", value_expr: "!(settings.sound.enabled ?? true)"}]}
-            - {kind: "text", id: "display_card_note", text: "No SD card: changes last until restart.", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, visible_when: "(settings.available ?? true) == false"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-15"}
             -
-              kind: "container"
-              children:
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "compact-17"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-18"}
-              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-16"
-          layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+              kind: "button"
+              asset: "icons/arrow-left.png"
+              text: "Back"
+              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              id: "compact-15"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-14"
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
@@ -311,13 +334,14 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Device settings", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
+            - {kind: "text", id: "display_card_note", text: "Settings storage unavailable. Changes last until restart.", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, visible_when: "(settings.available ?? true) == false"}
             -
               kind: "container"
               children:
@@ -342,7 +366,7 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "text", id: "timeout_field_label", text: "Timeout (s, 0 = never)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}}
+                    - {kind: "text", id: "timeout_field_label", text: "Timeout (s), 0 = never", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}}
                     -
                       kind: "number_input"
                       id: "screen_timeout"
@@ -352,7 +376,7 @@ variants:
                       step: 15
                       layout: {height: 36, shrink: 0}
                       style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
-                      a11y: {label: "Screen timeout seconds"}
+                      a11y: {label: "Screen timeout seconds, zero means never"}
                       events: {change: [{kind: "set_setting", key: "display.timeout_s", value_expr: "screen.draft_screen_timeout"}]}
                   layout: {direction: "column", gap: 2, shrink: 0, grow: 1, basis: 0}
                   style: {background: "transparent"}
@@ -370,23 +394,23 @@ variants:
               style: {background: "raised", foreground: "foreground", radius: 6, text_role: "label"}
               a11y: {label: "Sound"}
               events: {activate: [{kind: "set_setting", key: "sound.enabled", value_expr: "!(settings.sound.enabled ?? true)"}]}
-            - {kind: "text", id: "display_card_note", text: "No SD card: changes last until restart.", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, visible_when: "(settings.available ?? true) == false"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-15"}
             -
-              kind: "container"
-              children:
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "compact-17"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-18"}
-              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-16"
-          layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+              kind: "button"
+              asset: "icons/arrow-left.png"
+              text: "Back"
+              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              id: "compact-15"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-14"
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
@@ -407,13 +431,14 @@ variants:
               layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 10, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Device settings", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
+            - {kind: "text", id: "display_card_note", text: "Settings storage unavailable. Changes last until restart.", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, visible_when: "(settings.available ?? true) == false"}
             -
               kind: "container"
               children:
@@ -438,7 +463,7 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "text", id: "timeout_field_label", text: "Timeout (s, 0 = never)", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}}
+                    - {kind: "text", id: "timeout_field_label", text: "Timeout s · 0=never", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}}
                     -
                       kind: "number_input"
                       id: "screen_timeout"
@@ -448,7 +473,7 @@ variants:
                       step: 15
                       layout: {height: 28, shrink: 0}
                       style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "tiny_button"}
-                      a11y: {label: "Screen timeout seconds"}
+                      a11y: {label: "Timeout s;0=off", description: "Screen timeout seconds, zero means never"}
                       events: {change: [{kind: "set_setting", key: "display.timeout_s", value_expr: "screen.draft_screen_timeout"}]}
                   layout: {direction: "column", gap: 2, shrink: 0, grow: 1, basis: 0}
                   style: {background: "transparent"}
@@ -466,14 +491,21 @@ variants:
               style: {background: "raised", foreground: "foreground", radius: 6, text_role: "tiny_button"}
               a11y: {label: "Sound"}
               events: {activate: [{kind: "set_setting", key: "sound.enabled", value_expr: "!(settings.sound.enabled ?? true)"}]}
-            - {kind: "text", id: "display_card_note", text: "No SD card: changes last until restart.", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, visible_when: "(settings.available ?? true) == false"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "compact-15"}
+            -
+              kind: "button"
+              asset: "icons/arrow-left.png"
+              text: "Back"
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              id: "compact-15"
             - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16"}
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
@@ -481,3 +513,90 @@ variants:
       layout: {direction: "column", grow: 1, gap: 4, padding: 4, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
+  -
+    priority: 45
+    shape: "round"
+    max_height: 359
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "text", text: "Display", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "n2", a11y: {label: "Display device settings."}, wrap: "none", max_lines: 1}]
+              layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "Device settings", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", id: "display_card_note", text: "Settings storage unavailable. Changes last until restart.", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, visible_when: "(settings.available ?? true) == false"}
+            -
+              kind: "container"
+              children:
+                - {kind: "text", id: "brightness_field_label", text: "Bright %", layout: {height: 32, min_height: 14, shrink: 0, width: 60}, style: {background: "transparent", foreground: "muted", text_role: "micro"}}
+                -
+                  kind: "number_input"
+                  id: "brightness"
+                  bindings: {value: "settings.display.brightness ?? 80"}
+                  min: 5
+                  max: 100
+                  step: 5
+                  layout: {height: 28, shrink: 0, width: 60, grow: 0, basis: "auto"}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "tiny_button"}
+                  a11y: {label: "Brightness percent"}
+                  events: {change: [{kind: "set_setting", key: "display.brightness", value_expr: "screen.draft_brightness"}]}
+              layout: {direction: "row", gap: 4, shrink: 0, align: "center", height: 32}
+              style: {background: "transparent"}
+              id: "brightness_field"
+            -
+              kind: "container"
+              children:
+                - {kind: "text", id: "timeout_field_label", text: "Timeout s\n0=never", layout: {height: 32, min_height: 14, shrink: 0, width: 60}, style: {background: "transparent", foreground: "muted", text_role: "micro"}}
+                -
+                  kind: "number_input"
+                  id: "screen_timeout"
+                  bindings: {value: "settings.display.timeout_s ?? 0"}
+                  min: 0
+                  max: 3600
+                  step: 15
+                  layout: {height: 28, shrink: 0, width: 60, grow: 0, basis: "auto"}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "tiny_button"}
+                  a11y: {label: "Timeout s;0=off", description: "Screen timeout seconds, zero means never"}
+                  events: {change: [{kind: "set_setting", key: "display.timeout_s", value_expr: "screen.draft_screen_timeout"}]}
+              layout: {direction: "row", gap: 4, shrink: 0, align: "center", height: 32}
+              style: {background: "transparent"}
+              id: "timeout_field"
+            - {kind: "button", id: "sound_enabled", text: "Sound", bindings: {text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""}, layout: {height: 28, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 6, text_role: "tiny_button"}, a11y: {label: "Sound"}, events: {activate: [{kind: "set_setting", key: "sound.enabled", value_expr: "!(settings.sound.enabled ?? true)"}]}}
+          layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              id: "compact-15"
+              wrap: "none"
+              max_lines: 1
+            - {kind: "button", text: "Home", layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16", wrap: "none", max_lines: 1}
+          layout: {direction: "row", height: 24, gap: 4, shrink: 0, justify: "center"}
+          style: {background: "transparent"}
+          id: "compact-14"
+      layout: {direction: "column", grow: 1, gap: 0, padding: {top: 14, right: 3, bottom: 12, left: 3}, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+parameters: {return_path: {values: ["menu", "history"], default: "menu"}}
+extensions:
+  smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}

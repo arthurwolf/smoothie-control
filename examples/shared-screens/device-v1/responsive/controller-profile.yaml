@@ -1,3 +1,8 @@
+# --- screen notes ---
+# description: "Panel setup for which controller to talk to (Smoothieware V1 or V2, serial or network, address, axes)."
+# paths:
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Connection] Connection > [Controller setup] Controller setup"
+# --- end screen notes ---
 schema_version: "0.1"
 id: pi-controller-profile
 title: Controller setup
@@ -10,7 +15,7 @@ root:
     - id: profile_title
       kind: text
       text: Controller setup
-      layout: {height: 28, shrink: 0}
+      layout: {shrink: 0}
       style: {foreground: foreground, text_role: section}
     - id: profile_fields
       kind: container
@@ -18,22 +23,24 @@ root:
       children:
         - id: profile_generation
           kind: select
+          bind: picked_profile_generation
+          events: {change: [{kind: set_state, scope: screen, key: draft_profile_generation, value: {expr: "screen.picked_profile_generation"}}]}
           label: Smoothieware generation
           initial: v1
           items:
             - {key: v1, text: Smoothieware V1}
             - {key: v2, text: Smoothieware V2}
-          bindings: {value: 'live.controller_profile.generation ?? "v1"'}
-          layout: {height: 48, shrink: 0}
+          bindings: {value: 'screen.draft_profile_generation ?? (live.controller_profile.generation ?? "v1")'}
         - id: profile_transport
           kind: select
+          bind: picked_profile_transport
+          events: {change: [{kind: set_state, scope: screen, key: draft_profile_transport, value: {expr: "screen.picked_profile_transport"}}]}
           label: Connection type
           initial: serial
           items:
             - {key: serial, text: Serial}
             - {key: http, text: Network (V2)}
-          bindings: {value: 'live.controller_profile.transport == "HTTP" ? "http" : "serial"'}
-          layout: {height: 48, shrink: 0}
+          bindings: {value: 'screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")'}
         - id: profile_endpoint
           kind: text_input
           placeholder: Serial device or HTTP origin
@@ -44,7 +51,7 @@ root:
           style: {background: raised, foreground: foreground}
         - id: profile_baud
           kind: text_input
-          visible_when: '(screen.draft_profile_transport ?? (live.controller_profile.transport == "HTTP" ? "http" : "serial")) == "serial"'
+          visible_when: '(screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "serial"'
           placeholder: Serial baud rate (default 115200)
           a11y: {label: Serial baud rate}
           max_length: 7
@@ -53,7 +60,7 @@ root:
           style: {background: raised, foreground: foreground}
         - id: profile_usb
           kind: text_input
-          visible_when: '(screen.draft_profile_transport ?? (live.controller_profile.transport == "HTTP" ? "http" : "serial")) == "serial"'
+          visible_when: '(screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "serial"'
           placeholder: Expected USB serial (optional)
           a11y: {label: Expected USB serial}
           max_length: 256
@@ -62,7 +69,7 @@ root:
           style: {background: raised, foreground: foreground}
         - id: profile_installation_id
           kind: text_input
-          visible_when: '(screen.draft_profile_generation ?? live.controller_profile.generation ?? "v1") == "v2" && (screen.draft_profile_transport ?? (live.controller_profile.transport == "HTTP" ? "http" : "serial")) == "http"'
+          visible_when: '(screen.draft_profile_generation ?? live.controller_profile.generation ?? "v1") == "v2" && (screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "http"'
           placeholder: Installation ID (32 lowercase hex digits)
           a11y: {label: Expected V2 installation ID}
           max_length: 32
@@ -79,22 +86,24 @@ root:
           style: {background: raised, foreground: foreground}
         - id: profile_observe_endstops
           kind: select
+          bind: picked_profile_observe_endstops
+          events: {change: [{kind: set_state, scope: screen, key: draft_profile_observe_endstops, value: {expr: "screen.picked_profile_observe_endstops"}}]}
           label: Homing and endstop reports
           initial: "off"
           items:
             - {key: "off", text: Disabled}
             - {key: "on", text: Enabled (firmware endstops module)}
-          bindings: {value: 'live.controller_profile.observe_endstops ?? "off"'}
-          layout: {height: 48, shrink: 0}
+          bindings: {value: 'screen.draft_profile_observe_endstops ?? (live.controller_profile.observe_endstops ?? "off")'}
         - id: profile_allow_job_pause
           kind: select
+          bind: picked_profile_allow_job_pause
+          events: {change: [{kind: set_state, scope: screen, key: draft_profile_allow_job_pause, value: {expr: "screen.picked_profile_allow_job_pause"}}]}
           label: Job pause (V1 USB)
           initial: "off"
           items:
             - {key: "off", text: Disabled}
             - {key: "on", text: Enabled for the saved USB serial}
-          bindings: {value: 'live.controller_profile.allow_job_pause ?? "off"'}
-          layout: {height: 48, shrink: 0}
+          bindings: {value: 'screen.draft_profile_allow_job_pause ?? (live.controller_profile.allow_job_pause ?? "off")'}
         - id: profile_load_error
           kind: text
           text: Controller profile could not be loaded
@@ -176,7 +185,7 @@ root:
                 key: controller_profile.save
                 value_expr: >-
                   concat(screen.draft_profile_generation ?? live.controller_profile.generation ?? "v1", "\n",
-                  screen.draft_profile_transport ?? (live.controller_profile.transport == "HTTP" ? "http" : "serial"), "\n",
+                  screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial"), "\n",
                   screen.draft_profile_endpoint ?? live.controller_profile.endpoint ?? "", "\n",
                   screen.draft_profile_baud ?? live.controller_profile.baud ?? "", "\n",
                   screen.draft_profile_usb ?? live.controller_profile.usb_serial ?? "", "\n",
@@ -184,7 +193,7 @@ root:
                   screen.draft_profile_observe_endstops ?? live.controller_profile.observe_endstops ?? "off", "\n",
                   concat(screen.draft_profile_allow_job_pause ?? live.controller_profile.allow_job_pause ?? "off", "\n",
                   (screen.draft_profile_generation ?? live.controller_profile.generation ?? "v1") == "v2" &&
-                  (screen.draft_profile_transport ?? (live.controller_profile.transport == "HTTP" ? "http" : "serial")) == "http" ?
+                  (screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "http" ?
                   (screen.draft_profile_installation_id ?? live.controller_profile.installation_id ?? "") : ""))
         - id: profile_back
           kind: button
@@ -192,3 +201,36 @@ root:
           layout: {height: 40, grow: 1}
           style: {background: raised, foreground: foreground, radius: 8}
           events: {activate: [{kind: back}]}
+
+variants:
+  - when: "!(capabilities.target_pi ?? false)"
+    root:
+      kind: container
+      id: profile_unavailable
+      layout: {direction: column, height: {percent: 100}, width: {percent: 100}, gap: 6, padding: 10}
+      style: {background: background}
+      children:
+        - kind: container
+          id: profile_unavailable_body
+          layout: {direction: column, width: {percent: 100}, grow: 1, min_height: 0, gap: 8, overflow: scroll}
+          children:
+            - kind: text
+              id: profile_unavailable_title
+              text: Unavailable
+              wrap: word
+              layout: {height: auto, shrink: 0}
+              style: {text_role: section, foreground: foreground}
+            - kind: text
+              id: profile_unavailable_reason
+              wrap: word
+              text: "Requires Raspberry Pi."
+              layout: {height: auto, shrink: 0}
+        - kind: button
+          id: profile_unavailable_back
+          text: Back
+          layout: {height: 36, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          a11y: {label: Back}
+          events: {activate: [{kind: back}]}
+extensions:
+  smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}

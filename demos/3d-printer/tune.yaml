@@ -1,3 +1,10 @@
+# --- screen notes ---
+# description: "Demo printer menu of adjustments during a print."
+# paths:
+#   - "Printer status > [Tune] Tune print"
+#   - "Printer status > [Print] Demo files > [Tune] Tune print"
+#   - "Printer status > [Prepare] Prepare > [Tune] Tune print"
+# --- end screen notes ---
 schema_version: "0.1"
 id: "tune"
 title: "Tune print"
@@ -25,11 +32,11 @@ root:
         -
           kind: "container"
           children:
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Temperature", layout: {height: 72, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "replace"}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "standard-15"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Part cooling fan", layout: {height: 72, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "replace"}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "standard-16"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Speed and flow", layout: {height: 72, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "replace"}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "standard-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Live Z offset", layout: {height: 72, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "replace"}]}, a11y: {label: "Live Z offset"}, asset: "icons/ruler-measure.png", id: "standard-18"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Return to print", layout: {height: 72, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", id: "standard-19"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Temperature", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "standard-15"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Part cooling fan", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "standard-16"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Speed and flow", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "standard-17"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Live Z offset", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live Z offset"}, asset: "icons/ruler-measure.png", id: "standard-18"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Return to print", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "back"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", visible_when: "parameters.return_path == \"history\"", id: "standard-19"}
           layout: {direction: "row", wrap: true, gap: 12, height: 240, shrink: 0}
           style: {background: "transparent"}
           id: "standard-14"
@@ -39,8 +46,15 @@ root:
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Fine-tune the current job", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-21"}
-        - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-22"}
+        -
+          kind: "button"
+          asset: "icons/arrow-left.png"
+          text: "Back"
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+          a11y: {label: "Back"}
+          events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+          id: "standard-22"
         - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-23"}
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
       style: {background: "transparent"}
@@ -61,15 +75,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 48, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "current", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 190, padding: 20, gap: 10, shrink: 0}
+          layout: {direction: "column", width: 200, padding: 10, gap: 6, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -79,44 +94,51 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "icon", asset: "icons/adjustments-horizontal.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "adjustments horizontal"}, id: "wide-23"}
+                    - {kind: "icon", asset: "icons/adjustments-horizontal.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "adjustments horizontal"}, id: "wide-24"}
                     - {kind: "text", text: "Tune print", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
+                  id: "wide-23"
                 - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
                 -
                   kind: "container"
                   children:
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Temperature", layout: {height: 72, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "replace"}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "wide-25"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Part cooling fan", layout: {height: 72, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "replace"}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "wide-26"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Speed and flow", layout: {height: 72, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "replace"}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "wide-27"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Live Z offset", layout: {height: 72, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "replace"}]}, a11y: {label: "Live Z offset"}, asset: "icons/ruler-measure.png", id: "wide-28"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Return to print", layout: {height: 72, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", id: "wide-29"}
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Temperature", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "wide-26"}
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Part cooling fan", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "wide-27"}
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Speed and flow", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "wide-28"}
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Live Z offset", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live Z offset"}, asset: "icons/ruler-measure.png", id: "wide-29"}
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Return to print", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "back"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", visible_when: "parameters.return_path == \"history\"", id: "wide-30"}
                   layout: {direction: "row", wrap: true, gap: 12, height: 240, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-24"
+                  id: "wide-25"
               layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
               style: {background: "surface", radius: 14}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Fine-tune the current job", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-32"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-33"}
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                  id: "wide-33"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
               layout: {direction: "row", height: 44, gap: 8, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-30"
+              id: "wide-31"
           layout: {direction: "column", grow: 1, gap: 18, padding: 24}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -132,15 +154,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 44.8, shrink: 0}, style: {text_role: "medium_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 36.4, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 67.2, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "current", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 33.6, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 266.0, padding: 28.0, gap: 14.0, shrink: 0}
+          layout: {direction: "column", width: 280.0, padding: 14.0, gap: 8.4, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -150,44 +173,83 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "icon", asset: "icons/adjustments-horizontal.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "adjustments horizontal"}, id: "wide-23"}
+                    - {kind: "icon", asset: "icons/adjustments-horizontal.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "adjustments horizontal"}, id: "wide-24"}
                     - {kind: "text", text: "Tune print", layout: {height: 53.2, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "medium_title", foreground: "foreground", background: "transparent"}, id: "n2"}
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
+                  id: "wide-23"
                 - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
                 -
                   kind: "container"
                   children:
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Temperature", layout: {height: 100.8, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "replace"}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "wide-25"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Part cooling fan", layout: {height: 100.8, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "replace"}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "wide-26"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Speed and flow", layout: {height: 100.8, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "replace"}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "wide-27"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Live Z offset", layout: {height: 100.8, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "replace"}]}, a11y: {label: "Live Z offset"}, asset: "icons/ruler-measure.png", id: "wide-28"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Return to print", layout: {height: 100.8, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", id: "wide-29"}
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      text: "Temperature"
+                      layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Temperature"}
+                      asset: "icons/thermometer.png"
+                      id: "wide-26"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      text: "Part cooling fan"
+                      layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Part cooling fan"}
+                      asset: "icons/windmill.png"
+                      id: "wide-27"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      text: "Speed and flow"
+                      layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Speed and flow"}
+                      asset: "icons/gauge.png"
+                      id: "wide-28"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      text: "Live Z offset"
+                      layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Live Z offset"}
+                      asset: "icons/ruler-measure.png"
+                      id: "wide-29"
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Return to print", layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "back"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", visible_when: "parameters.return_path == \"history\"", id: "wide-30"}
                   layout: {direction: "row", wrap: true, gap: 16.8, height: 336.0, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-24"
+                  id: "wide-25"
               layout: {direction: "column", grow: 1, gap: 22.4, overflow: "scroll", padding: 28.0}
               style: {background: "surface", radius: 19.6}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Fine-tune the current job", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-32"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-33"}
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}
+                  style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                  id: "wide-33"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
               layout: {direction: "row", height: 61.6, gap: 11.2, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-30"
+              id: "wide-31"
           layout: {direction: "column", grow: 1, gap: 25.2, padding: 33.6}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -203,15 +265,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 57.6, shrink: 0}, style: {text_role: "large_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 46.8, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 86.4, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "current", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 43.2, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 342.0, padding: 36.0, gap: 18.0, shrink: 0}
+          layout: {direction: "column", width: 360.0, padding: 18.0, gap: 10.8, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -221,44 +284,83 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "icon", asset: "icons/adjustments-horizontal.png", layout: {width: 46.8, height: 46.8, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "adjustments horizontal"}, id: "wide-23"}
+                    - {kind: "icon", asset: "icons/adjustments-horizontal.png", layout: {width: 46.8, height: 46.8, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "adjustments horizontal"}, id: "wide-24"}
                     - {kind: "text", text: "Tune print", layout: {height: 68.4, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "large_title", foreground: "foreground", background: "transparent"}, id: "n2"}
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
+                  id: "wide-23"
                 - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
                 -
                   kind: "container"
                   children:
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Temperature", layout: {height: 129.6, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "replace"}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "wide-25"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Part cooling fan", layout: {height: 129.6, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "replace"}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "wide-26"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Speed and flow", layout: {height: 129.6, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "replace"}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "wide-27"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Live Z offset", layout: {height: 129.6, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "replace"}]}, a11y: {label: "Live Z offset"}, asset: "icons/ruler-measure.png", id: "wide-28"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Return to print", layout: {height: 129.6, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", id: "wide-29"}
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      text: "Temperature"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Temperature"}
+                      asset: "icons/thermometer.png"
+                      id: "wide-26"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      text: "Part cooling fan"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Part cooling fan"}
+                      asset: "icons/windmill.png"
+                      id: "wide-27"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      text: "Speed and flow"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Speed and flow"}
+                      asset: "icons/gauge.png"
+                      id: "wide-28"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      text: "Live Z offset"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Live Z offset"}
+                      asset: "icons/ruler-measure.png"
+                      id: "wide-29"
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Return to print", layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "back"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", visible_when: "parameters.return_path == \"history\"", id: "wide-30"}
                   layout: {direction: "row", wrap: true, gap: 21.6, height: 432.0, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-24"
+                  id: "wide-25"
               layout: {direction: "column", grow: 1, gap: 28.8, overflow: "scroll", padding: 36.0}
               style: {background: "surface", radius: 25.2}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Fine-tune the current job", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-32"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-33"}
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}
+                  style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                  id: "wide-33"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
               layout: {direction: "row", height: 79.2, gap: 14.4, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-30"
+              id: "wide-31"
           layout: {direction: "column", grow: 1, gap: 32.4, padding: 43.2}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -274,15 +376,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 80.0, shrink: 0}, style: {text_role: "huge_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 65.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 120.0, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "current", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 60.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 475.0, padding: 50.0, gap: 25.0, shrink: 0}
+          layout: {direction: "column", width: 500.0, padding: 25.0, gap: 15.0, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -292,44 +395,67 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "icon", asset: "icons/adjustments-horizontal.png", layout: {width: 65.0, height: 65.0, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "adjustments horizontal"}, id: "wide-23"}
+                    - {kind: "icon", asset: "icons/adjustments-horizontal.png", layout: {width: 65.0, height: 65.0, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "adjustments horizontal"}, id: "wide-24"}
                     - {kind: "text", text: "Tune print", layout: {height: 95.0, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "huge_title", foreground: "foreground", background: "transparent"}, id: "n2"}
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
+                  id: "wide-23"
                 - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
                 -
                   kind: "container"
                   children:
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Temperature", layout: {height: 180.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "replace"}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "wide-25"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Part cooling fan", layout: {height: 180.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "replace"}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "wide-26"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Speed and flow", layout: {height: 180.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "replace"}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "wide-27"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Live Z offset", layout: {height: 180.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "replace"}]}, a11y: {label: "Live Z offset"}, asset: "icons/ruler-measure.png", id: "wide-28"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Return to print", layout: {height: 180.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", id: "wide-29"}
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
+                      text: "Temperature"
+                      layout: {height: 180.0, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Temperature"}
+                      asset: "icons/thermometer.png"
+                      id: "wide-26"
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Part cooling fan", layout: {height: 180.0, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "wide-27"}
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Speed and flow", layout: {height: 180.0, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "wide-28"}
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
+                      text: "Live Z offset"
+                      layout: {height: 180.0, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Live Z offset"}
+                      asset: "icons/ruler-measure.png"
+                      id: "wide-29"
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Return to print", layout: {height: 180.0, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "back"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", visible_when: "parameters.return_path == \"history\"", id: "wide-30"}
                   layout: {direction: "row", wrap: true, gap: 30.0, height: 600.0, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-24"
+                  id: "wide-25"
               layout: {direction: "column", grow: 1, gap: 40.0, overflow: "scroll", padding: 50.0}
               style: {background: "surface", radius: 35.0}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Fine-tune the current job", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-32"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-33"}
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}
+                  style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                  id: "wide-33"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
               layout: {direction: "row", height: 110.0, gap: 20.0, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-30"
+              id: "wide-31"
           layout: {direction: "column", grow: 1, gap: 45.0, padding: 60.0}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -350,34 +476,35 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Temperature", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "replace"}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "compact-14"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Part cooling fan", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "replace"}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "compact-15"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Speed and flow", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "replace"}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "compact-16"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Live Z offset", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "replace"}]}, a11y: {label: "Live Z offset"}, asset: "icons/ruler-measure.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Return to print", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", id: "compact-18"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Temperature", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "compact-14"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Part cooling fan", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "compact-15"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Speed and flow", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "compact-16"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Live Z offset", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live Z offset"}, asset: "icons/ruler-measure.png", id: "compact-17"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Return to print", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "back"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", visible_when: "parameters.return_path == \"history\"", id: "compact-18"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-20"}
             -
-              kind: "container"
-              children:
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-23"}
-              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-21"
-          layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+              kind: "button"
+              asset: "icons/arrow-left.png"
+              text: "Back"
+              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              id: "compact-20"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-21"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-19"
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
@@ -400,34 +527,35 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Temperature", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "replace"}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "compact-14"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Part cooling fan", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "replace"}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "compact-15"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Speed and flow", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "replace"}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "compact-16"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Live Z offset", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "replace"}]}, a11y: {label: "Live Z offset"}, asset: "icons/ruler-measure.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Return to print", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", id: "compact-18"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Temperature", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "compact-14"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Part cooling fan", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "compact-15"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Speed and flow", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "compact-16"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Live Z offset", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live Z offset"}, asset: "icons/ruler-measure.png", id: "compact-17"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Return to print", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "back"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", visible_when: "parameters.return_path == \"history\"", id: "compact-18"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-20"}
             -
-              kind: "container"
-              children:
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-23"}
-              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-21"
-          layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+              kind: "button"
+              asset: "icons/arrow-left.png"
+              text: "Back"
+              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              id: "compact-20"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-21"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-19"
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
@@ -450,25 +578,33 @@ variants:
               layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 10, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Temperature", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "replace"}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "compact-14"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Part cooling fan", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "replace"}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "compact-15"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Speed and flow", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "replace"}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "compact-16"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Live Z offset", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "replace"}]}, a11y: {label: "Live Z offset"}, asset: "icons/ruler-measure.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Return to print", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", id: "compact-18"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Temperature", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "compact-14"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Part cooling fan", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Part cooling fan"}, asset: "icons/windmill.png", id: "compact-15"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Speed and flow", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Speed and flow"}, asset: "icons/gauge.png", id: "compact-16"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Live Z offset", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live Z offset"}, asset: "icons/ruler-measure.png", id: "compact-17"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Return to print", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "back"}]}, a11y: {label: "Return to print"}, asset: "icons/printer.png", visible_when: "parameters.return_path == \"history\"", id: "compact-18"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20"}
+            -
+              kind: "button"
+              asset: "icons/arrow-left.png"
+              text: "Back"
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              id: "compact-20"
             - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-21"}
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
@@ -476,3 +612,57 @@ variants:
       layout: {direction: "column", grow: 1, gap: 4, padding: 4, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
+  -
+    priority: 45
+    shape: "round"
+    max_height: 299
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "text", text: "Demo tuning", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "n2", a11y: {label: "Demo tuning. No machine commands."}, wrap: "none", max_lines: 1}]
+              layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "Demo only", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Temperature", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Temperature"}, id: "compact-14"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Cooling fan", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "fan.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Part cooling fan"}, id: "compact-15"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Speed and flow", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "speed-flow.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Speed and flow"}, id: "compact-16"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Live Z offset", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "z-offset.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live Z offset"}, id: "compact-17"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Return to print", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "back"}]}, a11y: {label: "Return to print"}, visible_when: "parameters.return_path == \"history\"", id: "compact-18"}
+          layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              id: "compact-20"
+              wrap: "none"
+              max_lines: 1
+            - {kind: "button", text: "Home", layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-21", wrap: "none", max_lines: 1}
+          layout: {direction: "row", height: 24, gap: 4, shrink: 0, justify: "center"}
+          style: {background: "transparent"}
+          id: "compact-19"
+      layout: {direction: "column", grow: 1, gap: 0, padding: {top: 14, right: 3, bottom: 12, left: 3}, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+parameters: {return_path: {values: ["menu", "history"], default: "menu"}}
+extensions:
+  smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}

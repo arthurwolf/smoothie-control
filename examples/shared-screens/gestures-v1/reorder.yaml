@@ -1,53 +1,230 @@
+# --- screen notes ---
+# description: "Reorder a list of entries, such as favorites, by moving the selected one and saving."
+# paths:
+#   - "Opened by a special press (long, double or repeated press) configured on the device, not by a link on a screen."
+# --- end screen notes ---
 schema_version: "0.1"
 id: gesture_reorder
 title: Reorder entries
 extensions:
+  smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}
   smoothie:navigation: {utility: true}
 root:
   id: reorder_root
   kind: container
-  layout: {direction: column, gap: 6, padding: 8, height: {percent: 100}, overflow: scroll}
+  layout: {direction: column, gap: 6, padding: 8, height: {percent: 100}}
   children:
-    - id: reorder_title
-      kind: text
-      text: Reorder entries
-      layout: {shrink: 0}
-    - id: reorder_help
-      kind: text
-      text: Pick an entry, move it, then Save to place it. From shows its original position.
-      wrap: word
-      max_lines: 2
-      layout: {shrink: 0}
-    - id: reorder_entries
-      kind: configurable_entry_list
-      label: Ordered entries
-      height: 144
-      bindings: {source: session.gesture_reorder_entries}
-    - id: reorder_move_controls
+    - id: reorder_body
       kind: container
-      layout: {direction: row, gap: 6, height: 38, shrink: 0}
+      layout: {direction: column, gap: 6, grow: 1, min_height: 0, overflow: scroll}
       children:
-        - id: reorder_move_up
-          kind: button
-          text: Move up
-          layout: {basis: 0, grow: 1, height: 38}
-          events: {activate: [{kind: gesture, action: {kind: reorder, operation: move_up}}]}
-        - id: reorder_move_down
-          kind: button
-          text: Move down
-          layout: {basis: 0, grow: 1, height: 38}
-          events: {activate: [{kind: gesture, action: {kind: reorder, operation: move_down}}]}
+        - id: reorder_title
+          kind: text
+          text: Reorder entries
+          layout: {shrink: 0}
+        - id: reorder_help
+          kind: text
+          text: From marks the original position.
+          wrap: word
+          layout: {shrink: 0}
+        - id: reorder_entries
+          kind: configurable_entry_list
+          label: Ordered entries
+          height: 144
+          bindings: {source: session.gesture_reorder_entries}
+        - id: reorder_move_controls
+          kind: container
+          layout: {direction: row, gap: 6, height: 44, shrink: 0}
+          children:
+            - id: reorder_move_up
+              kind: button
+              text: Up
+              a11y: {label: Move up}
+              layout: {basis: 0, grow: 1, height: 44}
+              events: {activate: [{kind: gesture, action: {kind: reorder, operation: move_up}}]}
+            - id: reorder_move_down
+              kind: button
+              text: Down
+              a11y: {label: Move down}
+              layout: {basis: 0, grow: 1, height: 44}
+              events: {activate: [{kind: gesture, action: {kind: reorder, operation: move_down}}]}
+    - id: reorder_position
+      kind: text
+      text: Position
+      visible_when: '(session.gesture_reorder.selected_index ?? -1) >= 0'
+      bindings:
+        text: '(session.gesture_reorder.selected_index ?? -1) < 0 ? "" : concat("Position ", session.gesture_reorder.selected_index + 1, " of ", len(session.gesture_reorder.ids))'
+      a11y: {role: status}
+      style: {text_role: caption}
+      layout: {shrink: 0}
     - id: reorder_finish_controls
       kind: container
-      layout: {direction: row, gap: 6, height: 42, shrink: 0}
+      layout: {direction: row, gap: 6, height: 44, shrink: 0}
       children:
         - id: reorder_save
           kind: button
-          text: Save order
-          layout: {basis: 0, grow: 1, height: 42}
+          text: Save
+          layout: {basis: 60, grow: 1, height: 44}
           events: {activate: [{kind: gesture, action: {kind: reorder, operation: save}}]}
         - id: reorder_cancel
           kind: button
           text: Cancel
-          layout: {basis: 0, grow: 1, height: 42}
+          layout: {basis: 88, grow: 1, height: 44}
           events: {activate: [{kind: gesture, action: {kind: reorder, operation: cancel}}]}
+variants:
+  - shape: round
+    min_height: 160
+    max_width: 319
+    max_height: 319
+    priority: 10
+    root:
+      id: reorder_root
+      kind: container
+      layout:
+        direction: column
+        gap: 4
+        padding:
+          top: 14
+          right: 2
+          bottom: 20
+          left: 2
+        height:
+          percent: 100
+      children:
+        - id: reorder_body
+          kind: container
+          layout:
+            direction: column
+            gap: 4
+            grow: 1
+            min_height: 0
+            overflow: scroll
+          children:
+            - id: reorder_position
+              kind: text
+              text: Position
+              visible_when: (session.gesture_reorder.selected_index ?? -1) >= 0
+              bindings:
+                text: '(session.gesture_reorder.selected_index ?? -1) < 0 ? "" : concat("Reorder ", session.gesture_reorder.selected_index + 1, " of ", len(session.gesture_reorder.ids))'
+              a11y:
+                role: status
+              style:
+                text_role: caption
+              layout:
+                shrink: 0
+              wrap: word
+            - id: reorder_title
+              kind: text
+              text: Reorder
+              layout:
+                shrink: 0
+              style:
+                text_role: caption
+              wrap: word
+              visible_when: (session.gesture_reorder.selected_index ?? -1) < 0
+            - id: reorder_entries
+              kind: list
+              a11y:
+                label: Ordered entries
+              layout:
+                width:
+                  percent: 100
+                height: 60
+                shrink: 0
+              style:
+                text_role: caption
+              bindings:
+                items: session.gesture_reorder_entries
+              events:
+                activate:
+                  - kind: invoke_entry
+                change:
+                  - kind: invoke_entry
+            - id: reorder_move_controls
+              kind: container
+              layout:
+                direction: row
+                gap: 4
+                height: 28
+                shrink: 0
+              children:
+                - id: reorder_move_up
+                  kind: button
+                  text: Up
+                  a11y:
+                    label: Move up
+                  layout:
+                    basis: 0
+                    grow: 1
+                    height: 28
+                  events:
+                    activate:
+                      - kind: gesture
+                        action:
+                          kind: reorder
+                          operation: move_up
+                  style:
+                    text_role: caption
+                - id: reorder_move_down
+                  kind: button
+                  text: Down
+                  a11y:
+                    label: Move down
+                  layout:
+                    basis: 0
+                    grow: 1
+                    height: 28
+                  events:
+                    activate:
+                      - kind: gesture
+                        action:
+                          kind: reorder
+                          operation: move_down
+                  style:
+                    text_role: caption
+            - id: reorder_help
+              kind: text
+              text: From marks the original position.
+              wrap: word
+              layout:
+                shrink: 0
+              style:
+                text_role: caption
+        - id: reorder_finish_controls
+          kind: container
+          layout:
+            direction: row
+            gap: 4
+            height: 28
+            shrink: 0
+          children:
+            - id: reorder_save
+              kind: button
+              text: Save
+              layout:
+                basis: 0
+                grow: 1
+                height: 28
+              events:
+                activate:
+                  - kind: gesture
+                    action:
+                      kind: reorder
+                      operation: save
+              style:
+                text_role: caption
+            - id: reorder_cancel
+              kind: button
+              text: Cancel
+              layout:
+                basis: 0
+                grow: 1
+                height: 28
+              events:
+                activate:
+                  - kind: gesture
+                    action:
+                      kind: reorder
+                      operation: cancel
+              style:
+                text_role: caption

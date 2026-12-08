@@ -1,3 +1,8 @@
+# --- screen notes ---
+# description: "Demo confirmation before starting a simulated print."
+# paths:
+#   - "Printer status > [Print] Demo files > [Calibration cube · 20 min] File details > [Start print…] Start print?"
+# --- end screen notes ---
 schema_version: "0.1"
 id: "print-confirm"
 title: "Start print?"
@@ -20,8 +25,7 @@ root:
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-14"}
-        - {kind: "text", text: "No file is sent to a controller.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-15"}
+        - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-14", bindings: {text: "concat(\"Job · \", session.filename ?? \"Calibration cube\")"}}
         -
           kind: "container"
           children:
@@ -34,7 +38,15 @@ root:
               a11y: {label: "Start simulated print"}
               asset: "icons/printer.png"
               id: "standard-17"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Cancel", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Cancel"}, asset: "icons/folder.png", id: "standard-18"}
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+              text: "Cancel"
+              layout: {height: 60, shrink: 0, basis: {percent: 48}}
+              events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+              a11y: {label: "Cancel"}
+              asset: "icons/folder.png"
+              id: "standard-18"
           layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
           style: {background: "transparent"}
           id: "standard-16"
@@ -45,7 +57,15 @@ root:
       kind: "container"
       children:
         - {kind: "text", text: "Review before starting", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-20"}
-        - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "file-details.yaml", mode: "replace"}]}, id: "standard-21"}
+        -
+          kind: "button"
+          asset: "icons/arrow-left.png"
+          text: "Back"
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+          a11y: {label: "Back"}
+          events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "file-details.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+          id: "standard-21"
         - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-22"}
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
       style: {background: "transparent"}
@@ -66,15 +86,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 48, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "current", events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 190, padding: 20, gap: 10, shrink: 0}
+          layout: {direction: "column", width: 200, padding: 10, gap: 6, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -83,19 +104,18 @@ variants:
               children:
                 -
                   kind: "container"
-                  children: [{kind: "icon", asset: "icons/player-play.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "player play"}, id: "wide-23"}, {kind: "text", text: "Start print?", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  children: [{kind: "icon", asset: "icons/player-play.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "player play"}, id: "wide-24"}, {kind: "text", text: "Start print?", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
+                  id: "wide-23"
                 - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-24"}
-                - {kind: "text", text: "No file is sent to a controller.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-25"}
+                - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-25", bindings: {text: "concat(\"Job · \", session.filename ?? \"Calibration cube\")"}}
                 -
                   kind: "container"
                   children:
@@ -107,26 +127,42 @@ variants:
                       events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated print running"}, {kind: "set_state", scope: "session", key: "progress", value: 0}, {kind: "navigate", target: "printing.yaml", mode: "replace"}]}
                       a11y: {label: "Start simulated print"}
                       asset: "icons/printer.png"
-                      id: "wide-27"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Cancel", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Cancel"}, asset: "icons/folder.png", id: "wide-28"}
+                      id: "wide-28"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                      text: "Cancel"
+                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+                      a11y: {label: "Cancel"}
+                      asset: "icons/folder.png"
+                      id: "wide-29"
                   layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-26"
+                  id: "wide-27"
               layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
               style: {background: "surface", radius: 14}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Review before starting", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-30"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "file-details.yaml", mode: "replace"}]}, id: "wide-31"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-32"}
+                - {kind: "text", text: "Review before starting", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "file-details.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+                  id: "wide-32"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-33"}
               layout: {direction: "row", height: 44, gap: 8, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-29"
+              id: "wide-30"
           layout: {direction: "column", grow: 1, gap: 18, padding: 24}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -142,15 +178,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 44.8, shrink: 0}, style: {text_role: "medium_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 36.4, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 67.2, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "current", events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 33.6, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 266.0, padding: 28.0, gap: 14.0, shrink: 0}
+          layout: {direction: "column", width: 280.0, padding: 14.0, gap: 8.4, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -159,19 +196,18 @@ variants:
               children:
                 -
                   kind: "container"
-                  children: [{kind: "icon", asset: "icons/player-play.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "player play"}, id: "wide-23"}, {kind: "text", text: "Start print?", layout: {height: 53.2, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "medium_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  children: [{kind: "icon", asset: "icons/player-play.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "player play"}, id: "wide-24"}, {kind: "text", text: "Start print?", layout: {height: 53.2, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "medium_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
+                  id: "wide-23"
                 - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-24"}
-                - {kind: "text", text: "No file is sent to a controller.", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-25"}
+                - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-25", bindings: {text: "concat(\"Job · \", session.filename ?? \"Calibration cube\")"}}
                 -
                   kind: "container"
                   children:
@@ -183,26 +219,42 @@ variants:
                       events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated print running"}, {kind: "set_state", scope: "session", key: "progress", value: 0}, {kind: "navigate", target: "printing.yaml", mode: "replace"}]}
                       a11y: {label: "Start simulated print"}
                       asset: "icons/printer.png"
-                      id: "wide-27"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Cancel", layout: {height: 84.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Cancel"}, asset: "icons/folder.png", id: "wide-28"}
+                      id: "wide-28"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      text: "Cancel"
+                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+                      a11y: {label: "Cancel"}
+                      asset: "icons/folder.png"
+                      id: "wide-29"
                   layout: {direction: "row", wrap: true, gap: 16.8, height: 84.0, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-26"
+                  id: "wide-27"
               layout: {direction: "column", grow: 1, gap: 22.4, overflow: "scroll", padding: 28.0}
               style: {background: "surface", radius: 19.6}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Review before starting", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-30"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "file-details.yaml", mode: "replace"}]}, id: "wide-31"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-32"}
+                - {kind: "text", text: "Review before starting", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}
+                  style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "file-details.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+                  id: "wide-32"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-33"}
               layout: {direction: "row", height: 61.6, gap: 11.2, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-29"
+              id: "wide-30"
           layout: {direction: "column", grow: 1, gap: 25.2, padding: 33.6}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -218,15 +270,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 57.6, shrink: 0}, style: {text_role: "large_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 46.8, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 86.4, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "current", events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 43.2, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 342.0, padding: 36.0, gap: 18.0, shrink: 0}
+          layout: {direction: "column", width: 360.0, padding: 18.0, gap: 10.8, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -235,19 +288,18 @@ variants:
               children:
                 -
                   kind: "container"
-                  children: [{kind: "icon", asset: "icons/player-play.png", layout: {width: 46.8, height: 46.8, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "player play"}, id: "wide-23"}, {kind: "text", text: "Start print?", layout: {height: 68.4, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "large_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  children: [{kind: "icon", asset: "icons/player-play.png", layout: {width: 46.8, height: 46.8, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "player play"}, id: "wide-24"}, {kind: "text", text: "Start print?", layout: {height: 68.4, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "large_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
+                  id: "wide-23"
                 - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-24"}
-                - {kind: "text", text: "No file is sent to a controller.", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-25"}
+                - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-25", bindings: {text: "concat(\"Job · \", session.filename ?? \"Calibration cube\")"}}
                 -
                   kind: "container"
                   children:
@@ -259,26 +311,42 @@ variants:
                       events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated print running"}, {kind: "set_state", scope: "session", key: "progress", value: 0}, {kind: "navigate", target: "printing.yaml", mode: "replace"}]}
                       a11y: {label: "Start simulated print"}
                       asset: "icons/printer.png"
-                      id: "wide-27"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Cancel", layout: {height: 108.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Cancel"}, asset: "icons/folder.png", id: "wide-28"}
+                      id: "wide-28"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      text: "Cancel"
+                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+                      a11y: {label: "Cancel"}
+                      asset: "icons/folder.png"
+                      id: "wide-29"
                   layout: {direction: "row", wrap: true, gap: 21.6, height: 108.0, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-26"
+                  id: "wide-27"
               layout: {direction: "column", grow: 1, gap: 28.8, overflow: "scroll", padding: 36.0}
               style: {background: "surface", radius: 25.2}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Review before starting", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-30"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "file-details.yaml", mode: "replace"}]}, id: "wide-31"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-32"}
+                - {kind: "text", text: "Review before starting", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}
+                  style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "file-details.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+                  id: "wide-32"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-33"}
               layout: {direction: "row", height: 79.2, gap: 14.4, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-29"
+              id: "wide-30"
           layout: {direction: "column", grow: 1, gap: 32.4, padding: 43.2}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -294,15 +362,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 80.0, shrink: 0}, style: {text_role: "huge_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 65.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 120.0, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "current", events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 60.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 475.0, padding: 50.0, gap: 25.0, shrink: 0}
+          layout: {direction: "column", width: 500.0, padding: 25.0, gap: 15.0, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -311,19 +380,18 @@ variants:
               children:
                 -
                   kind: "container"
-                  children: [{kind: "icon", asset: "icons/player-play.png", layout: {width: 65.0, height: 65.0, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "player play"}, id: "wide-23"}, {kind: "text", text: "Start print?", layout: {height: 95.0, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "huge_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  children: [{kind: "icon", asset: "icons/player-play.png", layout: {width: 65.0, height: 65.0, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "player play"}, id: "wide-24"}, {kind: "text", text: "Start print?", layout: {height: 95.0, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "huge_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
+                  id: "wide-23"
                 - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-24"}
-                - {kind: "text", text: "No file is sent to a controller.", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-25"}
+                - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-25", bindings: {text: "concat(\"Job · \", session.filename ?? \"Calibration cube\")"}}
                 -
                   kind: "container"
                   children:
@@ -335,26 +403,42 @@ variants:
                       events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated print running"}, {kind: "set_state", scope: "session", key: "progress", value: 0}, {kind: "navigate", target: "printing.yaml", mode: "replace"}]}
                       a11y: {label: "Start simulated print"}
                       asset: "icons/printer.png"
-                      id: "wide-27"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Cancel", layout: {height: 150.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Cancel"}, asset: "icons/folder.png", id: "wide-28"}
+                      id: "wide-28"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
+                      text: "Cancel"
+                      layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+                      a11y: {label: "Cancel"}
+                      asset: "icons/folder.png"
+                      id: "wide-29"
                   layout: {direction: "row", wrap: true, gap: 30.0, height: 150.0, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-26"
+                  id: "wide-27"
               layout: {direction: "column", grow: 1, gap: 40.0, overflow: "scroll", padding: 50.0}
               style: {background: "surface", radius: 35.0}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Review before starting", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-30"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "file-details.yaml", mode: "replace"}]}, id: "wide-31"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-32"}
+                - {kind: "text", text: "Review before starting", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}
+                  style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "file-details.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+                  id: "wide-32"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-33"}
               layout: {direction: "row", height: 110.0, gap: 20.0, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-29"
+              id: "wide-30"
           layout: {direction: "column", grow: 1, gap: 45.0, padding: 60.0}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -373,15 +457,14 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "text", text: "No file is sent to a controller.", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
+            - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14", bindings: {text: "concat(\"Job · \", session.filename ?? \"Calibration cube\")"}}
             -
               kind: "button"
               style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
@@ -391,23 +474,32 @@ variants:
               a11y: {label: "Start simulated print"}
               asset: "icons/printer.png"
               id: "compact-16"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Cancel", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Cancel"}, asset: "icons/folder.png", id: "compact-17"}
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              text: "Cancel"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+              a11y: {label: "Cancel"}
+              asset: "icons/folder.png"
+              id: "compact-17"
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-19"}
             -
-              kind: "container"
-              children:
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "file-details.yaml", mode: "replace"}]}, id: "compact-21"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22"}
-              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-20"
-          layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+              kind: "button"
+              asset: "icons/arrow-left.png"
+              text: "Back"
+              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "file-details.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+              id: "compact-19"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-18"
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
@@ -428,15 +520,14 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "text", text: "No file is sent to a controller.", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
+            - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14", bindings: {text: "concat(\"Job · \", session.filename ?? \"Calibration cube\")"}}
             -
               kind: "button"
               style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
@@ -446,23 +537,32 @@ variants:
               a11y: {label: "Start simulated print"}
               asset: "icons/printer.png"
               id: "compact-16"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Cancel", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Cancel"}, asset: "icons/folder.png", id: "compact-17"}
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              text: "Cancel"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+              a11y: {label: "Cancel"}
+              asset: "icons/folder.png"
+              id: "compact-17"
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-19"}
             -
-              kind: "container"
-              children:
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "file-details.yaml", mode: "replace"}]}, id: "compact-21"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22"}
-              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-20"
-          layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+              kind: "button"
+              asset: "icons/arrow-left.png"
+              text: "Back"
+              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "file-details.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+              id: "compact-19"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-18"
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
@@ -483,32 +583,51 @@ variants:
               layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 10, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "text", text: "No file is sent to a controller.", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
+            - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14", bindings: {text: "concat(\"Job · \", session.filename ?? \"Calibration cube\")"}, wrap: "word", max_lines: 2, overflow: "ellipsis"}
             -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
-              text: "Start simulated print"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated print running"}, {kind: "set_state", scope: "session", key: "progress", value: 0}, {kind: "navigate", target: "printing.yaml", mode: "replace"}]}
-              a11y: {label: "Start simulated print"}
-              asset: "icons/printer.png"
-              id: "compact-16"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Cancel", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Cancel"}, asset: "icons/folder.png", id: "compact-17"}
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
+                  text: "Start demo"
+                  layout: {height: 32, shrink: 0, grow: 1, basis: 0, min_width: 64}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated print running"}, {kind: "set_state", scope: "session", key: "progress", value: 0}, {kind: "navigate", target: "printing.yaml", mode: "replace"}]}
+                  a11y: {label: "Start simulated print"}
+                  id: "compact-16"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+                  text: "Cancel"
+                  layout: {height: 32, shrink: 0, grow: 1, basis: 0, min_width: 64}
+                  events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+                  a11y: {label: "Cancel"}
+                  id: "compact-17"
+              layout: {direction: "row", wrap: true, gap: 4, shrink: 0}
+              style: {background: "transparent"}
+              id: "demo-print-confirm-actions"
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "file-details.yaml", mode: "replace"}]}, id: "compact-19"}
+            -
+              kind: "button"
+              asset: "icons/arrow-left.png"
+              text: "Back"
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "file-details.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+              id: "compact-19"
             - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20"}
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
@@ -516,3 +635,75 @@ variants:
       layout: {direction: "column", grow: 1, gap: 4, padding: 4, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
+  -
+    priority: 45
+    shape: "round"
+    max_height: 299
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "text", text: "Start demo?", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "n2", a11y: {label: "Start demo print. No machine commands."}, wrap: "none", max_lines: 1}]
+              layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "No commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Start a local demonstration job?", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14", bindings: {text: "concat(\"Job · \", session.filename ?? \"Calibration cube\")"}, wrap: "word", max_lines: 2, overflow: "ellipsis"}
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
+                  text: "Start demo"
+                  layout: {height: 32, shrink: 0, grow: 1, basis: 0, min_width: 64}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated print running"}, {kind: "set_state", scope: "session", key: "progress", value: 0}, {kind: "navigate", target: "printing.yaml", mode: "replace"}]}
+                  a11y: {label: "Start simulated print"}
+                  id: "compact-16"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+                  text: "Cancel"
+                  layout: {height: 32, shrink: 0, grow: 1, basis: 0, min_width: 64}
+                  events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+                  a11y: {label: "Cancel"}
+                  id: "compact-17"
+              layout: {direction: "row", wrap: true, gap: 4, shrink: 0}
+              style: {background: "transparent"}
+              id: "demo-print-confirm-actions"
+          layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "complete.yaml", mode: "replace", if: "parameters.review_origin == \"completion\""}, {kind: "navigate", target: "file-details.yaml", mode: "replace", if: "parameters.review_origin == \"library\""}, {kind: "back", if: "parameters.review_origin == \"details\""}]}
+              id: "compact-19"
+              wrap: "none"
+              max_lines: 1
+            - {kind: "button", text: "Home", layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20", wrap: "none", max_lines: 1}
+          layout: {direction: "row", height: 24, gap: 4, shrink: 0, justify: "center"}
+          style: {background: "transparent"}
+          id: "compact-18"
+      layout: {direction: "column", grow: 1, gap: 0, padding: {top: 14, right: 3, bottom: 12, left: 3}, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+parameters: {review_origin: {values: ["library", "completion", "details"], default: "library"}}
+extensions:
+  smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}

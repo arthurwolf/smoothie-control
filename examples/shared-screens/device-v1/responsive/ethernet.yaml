@@ -1,66 +1,78 @@
+# --- screen notes ---
+# description: "Shows the panel's wired network state and address and lets you change the Ethernet mode."
+# paths:
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Ethernet] Ethernet"
+# --- end screen notes ---
 schema_version: "0.1"
 id: ethernet
 title: Ethernet
 root:
   kind: container
   id: ethernet_root
-  visible_when: "capabilities.target_pi ?? false"
-  layout: {direction: column, gap: 10, padding: 12, grow: 1, overflow: scroll}
+  layout: {direction: column, height: {percent: 100}, width: {percent: 100}, gap: 6, padding: 10}
   style: {background: background}
   children:
-    - kind: text
-      id: ethernet_title
-      text: Ethernet
-      layout: {height: auto, shrink: 0}
-      style: {text_role: title, foreground: foreground}
-    - kind: text
-      id: ethernet_status
-      text: Checking Ethernet
-      layout: {height: auto, shrink: 0}
-      bindings:
-        text: >-
-          (network.ethernet.state ?? "checking") == "connected" ? "Connected" :
-          (network.ethernet.state ?? "checking") == "disconnected" ?
-          ((network.ethernet.carrier ?? false) ? "Waiting for network" : "Cable disconnected") :
-          (network.ethernet.state ?? "checking") == "unavailable" ? "Ethernet unavailable" :
-          "Checking Ethernet"
-    - kind: text
-      id: ethernet_address
-      text: "IP address: —"
-      layout: {height: auto, shrink: 0}
-      bindings:
-        text: 'concat("IP address: ", (network.ethernet.ip ?? "") == "" ? "—" : network.ethernet.ip)'
-    - kind: button
-      id: ethernet_mode
-      text: Ethernet client
-      enabled_when: '!(network.ethernet.applying ?? false) && !(network.simulated ?? false)'
-      bindings:
-        text: '(network.ethernet.mode ?? "client") == "router" ? "Ethernet router" : "Ethernet client"'
-      layout: {height: 46, shrink: 0}
-      style: {text_role: button, background: raised, foreground: foreground, radius: 8}
-      a11y: {label: Change Ethernet mode}
-      events:
-        activate:
-          - kind: set_setting
-            key: ethernet.mode
-            value_expr: '(network.ethernet.mode ?? "client") == "router" ? "client" : "router"'
-    - kind: text
-      id: ethernet_mode_help
-      text: Gets an address automatically from the wired network.
-      layout: {height: auto, shrink: 0}
-      bindings:
-        text: >-
-          (network.simulated ?? false) ? "The emulator uses virtual Ethernet in client mode." :
-          (network.ethernet.mode ?? "client") == "router" ?
-          "Shares the Pi's Wi-Fi connection over the Ethernet port." :
-          "Gets an address automatically from the wired network."
-    - kind: text
-      id: ethernet_error
-      text: ""
-      layout: {height: auto, shrink: 0}
-      visible_when: '(network.ethernet.error ?? "") != ""'
-      bindings: {text: 'network.ethernet.error ?? ""'}
-      style: {foreground: error}
+    - kind: container
+      id: ethernet_body
+      layout: {direction: column, width: {percent: 100}, grow: 1, min_height: 0, gap: 8, overflow: scroll}
+      children:
+        - kind: text
+          id: ethernet_title
+          wrap: word
+          text: Ethernet
+          layout: {height: auto, shrink: 0}
+          style: {text_role: title, foreground: foreground}
+        - kind: text
+          id: ethernet_status
+          wrap: word
+          text: Checking Ethernet
+          layout: {height: auto, shrink: 0}
+          bindings:
+            text: >-
+              (network.ethernet.state ?? "checking") == "connected" ? "Connected" :
+              (network.ethernet.state ?? "checking") == "disconnected" ?
+              ((network.ethernet.carrier ?? false) ? "Waiting for network" : "Cable disconnected") :
+              (network.ethernet.state ?? "checking") == "unavailable" ? "Ethernet unavailable" :
+              "Checking Ethernet"
+        - kind: text
+          id: ethernet_address
+          text: "IP address: —"
+          layout: {height: auto, shrink: 0}
+          bindings:
+            text: 'concat("IP address: ", (network.ethernet.ip ?? "") == "" ? "—" : network.ethernet.ip)'
+        - kind: button
+          id: ethernet_mode
+          text: Ethernet client
+          enabled_when: '!(network.ethernet.applying ?? false) && !(network.simulated ?? false)'
+          bindings:
+            text: '(network.ethernet.mode ?? "client") == "router" ? "Ethernet router" : "Ethernet client"'
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          a11y: {label: Change Ethernet mode}
+          events:
+            activate:
+              - kind: set_setting
+                key: ethernet.mode
+                value_expr: '(network.ethernet.mode ?? "client") == "router" ? "client" : "router"'
+        - kind: text
+          id: ethernet_mode_help
+          wrap: word
+          text: Gets an address automatically from the wired network.
+          layout: {height: auto, shrink: 0}
+          bindings:
+            text: >-
+              (network.simulated ?? false) ? "The emulator uses virtual Ethernet in client mode." :
+              (network.ethernet.mode ?? "client") == "router" ?
+              "Shares the Pi's Wi-Fi connection over the Ethernet port." :
+              "Gets an address automatically from the wired network."
+        - kind: text
+          id: ethernet_error
+          wrap: word
+          text: ""
+          layout: {height: auto, shrink: 0}
+          visible_when: '(network.ethernet.error ?? "") != ""'
+          bindings: {text: 'network.ethernet.error ?? ""'}
+          style: {foreground: error}
     - kind: button
       id: ethernet_back
       text: Back
@@ -68,3 +80,36 @@ root:
       style: {text_role: button, background: raised, foreground: foreground, radius: 8}
       a11y: {label: Back}
       events: {activate: [{kind: back}]}
+
+variants:
+  - when: "!(capabilities.target_pi ?? false)"
+    root:
+      kind: container
+      id: ethernet_unavailable
+      layout: {direction: column, height: {percent: 100}, width: {percent: 100}, gap: 6, padding: 10}
+      style: {background: background}
+      children:
+        - kind: container
+          id: ethernet_unavailable_body
+          layout: {direction: column, width: {percent: 100}, grow: 1, min_height: 0, gap: 8, overflow: scroll}
+          children:
+            - kind: text
+              id: ethernet_unavailable_title
+              text: Unavailable
+              wrap: word
+              layout: {height: auto, shrink: 0}
+              style: {text_role: section, foreground: foreground}
+            - kind: text
+              id: ethernet_unavailable_reason
+              wrap: word
+              text: "Requires Raspberry Pi."
+              layout: {height: auto, shrink: 0}
+        - kind: button
+          id: ethernet_unavailable_back
+          text: Back
+          layout: {height: 36, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          a11y: {label: Back}
+          events: {activate: [{kind: back}]}
+extensions:
+  smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}

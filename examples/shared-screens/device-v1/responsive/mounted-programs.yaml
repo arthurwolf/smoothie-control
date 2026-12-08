@@ -1,3 +1,8 @@
+# --- screen notes ---
+# description: "Import programs from a USB stick or other media mounted on the Raspberry Pi panel."
+# paths:
+#   - "CNC: CNC operating modes > [Programs] Machine SD > [Programs on this Pi] Programs on this Pi > [Media] Programs on mounted media"
+# --- end screen notes ---
 schema_version: "0.1"
 id: mounted-programs
 title: Programs on mounted media
@@ -10,9 +15,10 @@ root:
   children:
     - id: mounted_programs_title
       kind: text
-      text: Programs on mounted media
-      layout: {height: 28, shrink: 0}
-      style: {foreground: foreground, text_role: section}
+      text: Mounted programs
+      layout: {height: auto, min_height: 24, shrink: 0}
+      wrap: word
+      style: {foreground: foreground, text_role: button}
     - id: mounted_programs_status
       kind: text
       text: No mounted programs found
@@ -45,32 +51,50 @@ root:
       bindings:
         text: >-
           live.program_media_import.type == "pending" ? "Importing program…" :
-          live.program_media_import.type == "result" ? "Program imported. Find it in Programs on this Pi." :
-          (live.program_media_import.message ?? "Import failed")
+          live.program_media_import.type == "result" ? "Last import succeeded." :
+          concat("Last import failed. ", live.program_media_import.message ?? "")
       layout: {height: auto, shrink: 0}
       wrap: word
       style: {foreground: foreground, text_role: caption}
+    - id: mounted_programs_selection_status
+      kind: text
+      text: Previous selection is gone.
+      visible_when: >-
+        (live.program_media.type ?? "") == "result" &&
+        (screen.draft_mounted_programs_entries ?? "") != "" &&
+        !(at(live.program_media.listed_keys, screen.draft_mounted_programs_entries) ?? false)
+      layout: {height: auto, shrink: 0}
+      wrap: word
+      style: {foreground: muted, text_role: caption}
     - id: mounted_programs_controls
       kind: container
-      layout: {direction: row, gap: 6, shrink: 0}
+      layout: {direction: row, wrap: true, gap: 6, shrink: 0}
       children:
         - id: mounted_programs_refresh
           kind: button
           text: Refresh
+          text_align: center
           enabled_when: '(live.program_media.type ?? "") != "pending"'
-          layout: {height: 40, grow: 1}
-          style: {background: raised, foreground: foreground, radius: 8}
+          layout: {height: 40, width: 0, min_width: 64, grow: 1}
+          style: {background: raised, foreground: foreground, radius: 8, text_role: caption}
           events: {activate: [{kind: set_setting, key: program_library.scan_media, value: true}]}
         - id: mounted_programs_import
           kind: button
           text: Import
-          enabled_when: '(live.program_media.type ?? "") == "result" && (screen.draft_mounted_programs_entries ?? "") != "" && (live.program_media_import.type ?? "") != "pending"'
-          layout: {height: 40, grow: 1}
-          style: {background: raised, foreground: foreground, radius: 8}
+          text_align: center
+          enabled_when: >-
+            (live.program_media.type ?? "") == "result" &&
+            (at(live.program_media.listed_keys, screen.draft_mounted_programs_entries ?? "") ?? false) &&
+            (live.program_media_import.type ?? "") != "pending"
+          layout: {height: 40, width: 0, min_width: 50, grow: 1}
+          style: {background: raised, foreground: foreground, radius: 8, text_role: caption}
           events: {activate: [{kind: set_setting, key: program_library.import_media, value_expr: screen.draft_mounted_programs_entries}]}
         - id: mounted_programs_back
           kind: button
           text: Back
-          layout: {height: 40, grow: 1}
-          style: {background: raised, foreground: foreground, radius: 8}
+          text_align: center
+          layout: {height: 40, width: 0, min_width: 50, grow: 1}
+          style: {background: raised, foreground: foreground, radius: 8, text_role: caption}
           events: {activate: [{kind: back}]}
+extensions:
+  smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}

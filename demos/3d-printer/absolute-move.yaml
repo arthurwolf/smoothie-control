@@ -1,0 +1,1380 @@
+# --- screen notes ---
+# description: "Move the tool head to a chosen XY position by tapping a map of the machine bed. The tap must be armed first, so check the arm state, the position readout and what happens when the position is unknown."
+# paths:
+#   - "Printer status > [Prepare] Prepare > [Move axes] Move axes > [Absolute move] Absolute move"
+#   - "Printer status > [Prepare] Prepare > [Move axes] Move axes > [Move X] Move axis > [Absolute move] Absolute move"
+# --- end screen notes ---
+schema_version: "0.1"
+id: "absolute-move"
+title: "Absolute move"
+state_defaults: {show_target: false}
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children: [{kind: "icon", asset: "icons/arrows-move.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "arrows move"}, id: "standard-13"}, {kind: "text", text: "Absolute move", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+          layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
+          style: {background: "transparent"}
+          id: "standard-12"
+        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+      layout: {direction: "column", gap: 3, shrink: 0}
+      style: {background: "transparent"}
+      id: "standard-11"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "text"
+          text: "Simulated work coordinates (mm)"
+          layout: {height: 24, shrink: 0}
+          style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+          bindings:
+            text: "concat(\"Work · X \", fmt(((screen.from_x ?? session.x ?? 0) * (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)), 1), \"  Y \", fmt(((screen.from_y ?? session.y ?? 0) * (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)), 1), \" mm\")"
+          id: "binding-481072b0547e16e0"
+        -
+          kind: "canvas"
+          id: "absolute_work_area"
+          layout: {width: {percent: 100}, grow: 1, basis: 0}
+          a11y: {label: "Simulated work area"}
+          draw:
+            - {kind: "rect", x: "=w * 0.04", y: "=h * 0.04", width: "=w * 0.92", height: "=h * 0.92", fill: "raised"}
+            - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.04"}, {x: "=w * 0.04", y: "=h * 0.96"}], color: "border", width: 0.5}
+            - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.04"}, {x: "=w * 0.96", y: "=h * 0.04"}], color: "border", width: 0.5}
+            - {kind: "line", points: [{x: "=w * 0.27", y: "=h * 0.04"}, {x: "=w * 0.27", y: "=h * 0.96"}], color: "border", width: 0.5}
+            - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.27"}, {x: "=w * 0.96", y: "=h * 0.27"}], color: "border", width: 0.5}
+            - {kind: "line", points: [{x: "=w * 0.50", y: "=h * 0.04"}, {x: "=w * 0.50", y: "=h * 0.96"}], color: "border", width: 0.5}
+            - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.50"}, {x: "=w * 0.96", y: "=h * 0.50"}], color: "border", width: 0.5}
+            - {kind: "line", points: [{x: "=w * 0.73", y: "=h * 0.04"}, {x: "=w * 0.73", y: "=h * 0.96"}], color: "border", width: 0.5}
+            - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.73"}, {x: "=w * 0.96", y: "=h * 0.73"}], color: "border", width: 0.5}
+            - {kind: "line", points: [{x: "=w * 0.96", y: "=h * 0.04"}, {x: "=w * 0.96", y: "=h * 0.96"}], color: "border", width: 0.5}
+            - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.96"}, {x: "=w * 0.96", y: "=h * 0.96"}], color: "border", width: 0.5}
+            -
+              kind: "line"
+              points:
+                -
+                  x: >-
+                    =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0) * (1
+                    - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                    900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                    (screen.move_started ?? -900)) / 900, 0, 1))) / 220)
+                  y: >-
+                    =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0) * (1
+                    - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                    900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                    (screen.move_started ?? -900)) / 900, 0, 1))) / 220)
+                - {x: "=w * (0.04 + 0.92 * (session.x ?? 0) / 220)", y: "=h * (0.96 - 0.92 * (session.y ?? 0) / 220)"}
+              color: "accent"
+              width: 1
+              if: "=clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1"
+            - {kind: "line", points: [{x: "=(w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)) - 5", y: "=h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)"}, {x: "=(w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)) + 5", y: "=h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)"}], color: "muted", width: 1}
+            - {kind: "line", points: [{x: "=w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)", y: "=(h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)) - 5"}, {x: "=w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)", y: "=(h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)) + 5"}], color: "muted", width: 1}
+            -
+              kind: "line"
+              points:
+                -
+                  x: >-
+                    =(w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0) *
+                    (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900))
+                    / 900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                    (screen.move_started ?? -900)) / 900, 0, 1))) / 220)) - 6
+                  y: >-
+                    =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0) * (1
+                    - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                    900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                    (screen.move_started ?? -900)) / 900, 0, 1))) / 220)
+                -
+                  x: >-
+                    =(w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0) *
+                    (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900))
+                    / 900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                    (screen.move_started ?? -900)) / 900, 0, 1))) / 220)) + 6
+                  y: >-
+                    =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0) * (1
+                    - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                    900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                    (screen.move_started ?? -900)) / 900, 0, 1))) / 220)
+              color: "foreground"
+              width: 1.4
+            -
+              kind: "line"
+              points:
+                -
+                  x: >-
+                    =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0) * (1
+                    - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                    900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                    (screen.move_started ?? -900)) / 900, 0, 1))) / 220)
+                  y: >-
+                    =(h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0) *
+                    (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900))
+                    / 900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                    (screen.move_started ?? -900)) / 900, 0, 1))) / 220)) - 6
+                -
+                  x: >-
+                    =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0) * (1
+                    - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                    900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                    (screen.move_started ?? -900)) / 900, 0, 1))) / 220)
+                  y: >-
+                    =(h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0) *
+                    (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900))
+                    / 900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                    (screen.move_started ?? -900)) / 900, 0, 1))) / 220)) + 6
+              color: "foreground"
+              width: 1.4
+          animate: {fps: 15}
+          enabled_when: "!(clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1)"
+          events:
+            press: [{kind: "set_state", scope: "screen", key: "target_x", value: {expr: "round(clamp((pointer.x / w - 0.04) / 0.92, 0, 1) * 2200) / 10"}}, {kind: "set_state", scope: "screen", key: "target_y", value: {expr: "round(clamp((0.96 - pointer.y / h) / 0.92, 0, 1) * 2200) / 10"}}]
+            activate:
+              -
+                kind: "set_state"
+                scope: "screen"
+                key: "from_x"
+                value:
+                  expr: >-
+                    ((screen.from_x ?? session.x ?? 0) * (1 - clamp(((time.ms ??
+                    0) - (screen.move_started ?? -900)) / 900, 0, 1)) +
+                    (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                    (screen.move_started ?? -900)) / 900, 0, 1))
+              -
+                kind: "set_state"
+                scope: "screen"
+                key: "from_y"
+                value:
+                  expr: >-
+                    ((screen.from_y ?? session.y ?? 0) * (1 - clamp(((time.ms ??
+                    0) - (screen.move_started ?? -900)) / 900, 0, 1)) +
+                    (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                    (screen.move_started ?? -900)) / 900, 0, 1))
+              - {kind: "set_state", scope: "session", key: "x", value: {expr: "screen.target_x ?? session.x ?? 0"}}
+              - {kind: "set_state", scope: "session", key: "y", value: {expr: "screen.target_y ?? session.y ?? 0"}}
+              - {kind: "set_state", scope: "screen", key: "move_started", value: {expr: "time.ms ?? 0"}}
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "X", layout: {height: 16, shrink: 0, width: 12}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "absolute_target_x_label"}
+            - {kind: "number_input", id: "absolute_target_x", min: 0, max: 220, step: 0.1, layout: {height: 40, grow: 1, basis: 0, shrink: 0}, a11y: {label: "Target X (mm)"}, bindings: {value: "screen.target_x ?? session.x ?? 0"}, events: {change: [{kind: "set_state", scope: "screen", key: "target_x", value: {expr: "screen.draft_absolute_target_x"}}]}}
+            - {kind: "text", text: "Y", layout: {height: 16, shrink: 0, width: 12}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "absolute_target_y_label"}
+            - {kind: "number_input", id: "absolute_target_y", min: 0, max: 220, step: 0.1, layout: {height: 40, grow: 1, basis: 0, shrink: 0}, a11y: {label: "Target Y (mm)"}, bindings: {value: "screen.target_y ?? session.y ?? 0"}, events: {change: [{kind: "set_state", scope: "screen", key: "target_y", value: {expr: "screen.draft_absolute_target_y"}}]}}
+            -
+              kind: "button"
+              text: "Move"
+              layout: {height: 40, shrink: 0, width: 72}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
+              a11y: {label: "Move to target"}
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "screen"
+                    key: "from_x"
+                    value:
+                      expr: >-
+                        ((screen.from_x ?? session.x ?? 0) * (1 -
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                        (screen.move_started ?? -900)) / 900, 0, 1))
+                  -
+                    kind: "set_state"
+                    scope: "screen"
+                    key: "from_y"
+                    value:
+                      expr: >-
+                        ((screen.from_y ?? session.y ?? 0) * (1 -
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                        (screen.move_started ?? -900)) / 900, 0, 1))
+                  - {kind: "set_state", scope: "session", key: "x", value: {expr: "screen.target_x ?? session.x ?? 0"}}
+                  - {kind: "set_state", scope: "session", key: "y", value: {expr: "screen.target_y ?? session.y ?? 0"}}
+                  - {kind: "set_state", scope: "screen", key: "move_started", value: {expr: "time.ms ?? 0"}}
+              enabled_when: "!(clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1)"
+              id: "standard-15"
+          layout: {direction: "row", align: "center", gap: 6, shrink: 0}
+          style: {background: "transparent"}
+          visible_when: "screen.show_target == true"
+          id: "standard-14"
+      layout: {direction: "column", grow: 1, gap: 4, overflow: "clip", padding: 0}
+      style: {background: "surface", radius: 14}
+      id: "n4"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          asset: "icons/arrow-left.png"
+          text: "Back"
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+          a11y: {label: "Back"}
+          events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+          id: "standard-17"
+        - {kind: "button", text: "XY", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Edit target coordinates"}, events: {activate: [{kind: "set_state", scope: "screen", key: "show_target", value: {expr: "screen.show_target != true"}}]}, id: "standard-18"}
+      layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+      style: {background: "transparent"}
+      id: "standard-16"
+  layout: {direction: "column", grow: 1, gap: 8, padding: 12, width: {percent: 100}, height: {percent: 100}}
+  style: {background: "background"}
+  id: "n1"
+variants:
+  -
+    priority: 10
+    min_width: 1100
+    min_height: 420
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
+            - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "current", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "text", text: "Illustrative values", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
+          layout: {direction: "column", width: 200, padding: 10, gap: 6, shrink: 0}
+          style: {background: "surface"}
+          id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children: [{kind: "icon", asset: "icons/arrows-move.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "arrows move"}, id: "wide-24"}, {kind: "text", text: "Absolute move", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-23"
+                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+              layout: {direction: "column", gap: 3, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-22"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Simulated work coordinates (mm)"
+                  layout: {height: 24, shrink: 0}
+                  style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+                  bindings:
+                    text: "concat(\"Work · X \", fmt(((screen.from_x ?? session.x ?? 0) * (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)), 1), \"  Y \", fmt(((screen.from_y ?? session.y ?? 0) * (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)), 1), \" mm\")"
+                  id: "binding-481072b0547e16e0"
+                -
+                  kind: "canvas"
+                  id: "absolute_work_area"
+                  layout: {width: {percent: 100}, grow: 1, basis: 0}
+                  a11y: {label: "Simulated work area"}
+                  draw:
+                    - {kind: "rect", x: "=w * 0.04", y: "=h * 0.04", width: "=w * 0.92", height: "=h * 0.92", fill: "raised"}
+                    - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.04"}, {x: "=w * 0.04", y: "=h * 0.96"}], color: "border", width: 0.5}
+                    - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.04"}, {x: "=w * 0.96", y: "=h * 0.04"}], color: "border", width: 0.5}
+                    - {kind: "line", points: [{x: "=w * 0.27", y: "=h * 0.04"}, {x: "=w * 0.27", y: "=h * 0.96"}], color: "border", width: 0.5}
+                    - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.27"}, {x: "=w * 0.96", y: "=h * 0.27"}], color: "border", width: 0.5}
+                    - {kind: "line", points: [{x: "=w * 0.50", y: "=h * 0.04"}, {x: "=w * 0.50", y: "=h * 0.96"}], color: "border", width: 0.5}
+                    - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.50"}, {x: "=w * 0.96", y: "=h * 0.50"}], color: "border", width: 0.5}
+                    - {kind: "line", points: [{x: "=w * 0.73", y: "=h * 0.04"}, {x: "=w * 0.73", y: "=h * 0.96"}], color: "border", width: 0.5}
+                    - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.73"}, {x: "=w * 0.96", y: "=h * 0.73"}], color: "border", width: 0.5}
+                    - {kind: "line", points: [{x: "=w * 0.96", y: "=h * 0.04"}, {x: "=w * 0.96", y: "=h * 0.96"}], color: "border", width: 0.5}
+                    - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.96"}, {x: "=w * 0.96", y: "=h * 0.96"}], color: "border", width: 0.5}
+                    -
+                      kind: "line"
+                      points:
+                        -
+                          x: >-
+                            =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ??
+                            0) * (1 - clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1)) +
+                            (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1))) / 220)
+                          y: >-
+                            =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ??
+                            0) * (1 - clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1)) +
+                            (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1))) / 220)
+                        - {x: "=w * (0.04 + 0.92 * (session.x ?? 0) / 220)", y: "=h * (0.96 - 0.92 * (session.y ?? 0) / 220)"}
+                      color: "accent"
+                      width: 1
+                      if: "=clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1"
+                    - {kind: "line", points: [{x: "=(w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)) - 5", y: "=h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)"}, {x: "=(w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)) + 5", y: "=h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)"}], color: "muted", width: 1}
+                    - {kind: "line", points: [{x: "=w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)", y: "=(h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)) - 5"}, {x: "=w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)", y: "=(h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)) + 5"}], color: "muted", width: 1}
+                    -
+                      kind: "line"
+                      points:
+                        -
+                          x: >-
+                            =(w * (0.04 + 0.92 * (((screen.from_x ?? session.x
+                            ?? 0) * (1 - clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1)) +
+                            (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1))) /
+                            220)) - 6
+                          y: >-
+                            =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ??
+                            0) * (1 - clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1)) +
+                            (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1))) / 220)
+                        -
+                          x: >-
+                            =(w * (0.04 + 0.92 * (((screen.from_x ?? session.x
+                            ?? 0) * (1 - clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1)) +
+                            (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1))) /
+                            220)) + 6
+                          y: >-
+                            =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ??
+                            0) * (1 - clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1)) +
+                            (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1))) / 220)
+                      color: "foreground"
+                      width: 1.4
+                    -
+                      kind: "line"
+                      points:
+                        -
+                          x: >-
+                            =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ??
+                            0) * (1 - clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1)) +
+                            (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1))) / 220)
+                          y: >-
+                            =(h * (0.96 - 0.92 * (((screen.from_y ?? session.y
+                            ?? 0) * (1 - clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1)) +
+                            (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1))) /
+                            220)) - 6
+                        -
+                          x: >-
+                            =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ??
+                            0) * (1 - clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1)) +
+                            (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1))) / 220)
+                          y: >-
+                            =(h * (0.96 - 0.92 * (((screen.from_y ?? session.y
+                            ?? 0) * (1 - clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1)) +
+                            (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                            (screen.move_started ?? -900)) / 900, 0, 1))) /
+                            220)) + 6
+                      color: "foreground"
+                      width: 1.4
+                  animate: {fps: 15}
+                  enabled_when: "!(clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1)"
+                  events:
+                    press: [{kind: "set_state", scope: "screen", key: "target_x", value: {expr: "round(clamp((pointer.x / w - 0.04) / 0.92, 0, 1) * 2200) / 10"}}, {kind: "set_state", scope: "screen", key: "target_y", value: {expr: "round(clamp((0.96 - pointer.y / h) / 0.92, 0, 1) * 2200) / 10"}}]
+                    activate:
+                      -
+                        kind: "set_state"
+                        scope: "screen"
+                        key: "from_x"
+                        value:
+                          expr: >-
+                            ((screen.from_x ?? session.x ?? 0) * (1 -
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1))
+                      -
+                        kind: "set_state"
+                        scope: "screen"
+                        key: "from_y"
+                        value:
+                          expr: >-
+                            ((screen.from_y ?? session.y ?? 0) * (1 -
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1))
+                      - {kind: "set_state", scope: "session", key: "x", value: {expr: "screen.target_x ?? session.x ?? 0"}}
+                      - {kind: "set_state", scope: "session", key: "y", value: {expr: "screen.target_y ?? session.y ?? 0"}}
+                      - {kind: "set_state", scope: "screen", key: "move_started", value: {expr: "time.ms ?? 0"}}
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "X", layout: {height: 16, shrink: 0, width: 12}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "absolute_target_x_label"}
+                    - {kind: "number_input", id: "absolute_target_x", min: 0, max: 220, step: 0.1, layout: {height: 40, grow: 1, basis: 0, shrink: 0}, a11y: {label: "Target X (mm)"}, bindings: {value: "screen.target_x ?? session.x ?? 0"}, events: {change: [{kind: "set_state", scope: "screen", key: "target_x", value: {expr: "screen.draft_absolute_target_x"}}]}}
+                    - {kind: "text", text: "Y", layout: {height: 16, shrink: 0, width: 12}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "absolute_target_y_label"}
+                    - {kind: "number_input", id: "absolute_target_y", min: 0, max: 220, step: 0.1, layout: {height: 40, grow: 1, basis: 0, shrink: 0}, a11y: {label: "Target Y (mm)"}, bindings: {value: "screen.target_y ?? session.y ?? 0"}, events: {change: [{kind: "set_state", scope: "screen", key: "target_y", value: {expr: "screen.draft_absolute_target_y"}}]}}
+                    -
+                      kind: "button"
+                      text: "Move"
+                      layout: {height: 40, shrink: 0, width: 72}
+                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
+                      a11y: {label: "Move to target"}
+                      events:
+                        activate:
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "from_x"
+                            value:
+                              expr: >-
+                                ((screen.from_x ?? session.x ?? 0) * (1 -
+                                clamp(((time.ms ?? 0) - (screen.move_started ??
+                                -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                                clamp(((time.ms ?? 0) - (screen.move_started ??
+                                -900)) / 900, 0, 1))
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "from_y"
+                            value:
+                              expr: >-
+                                ((screen.from_y ?? session.y ?? 0) * (1 -
+                                clamp(((time.ms ?? 0) - (screen.move_started ??
+                                -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                                clamp(((time.ms ?? 0) - (screen.move_started ??
+                                -900)) / 900, 0, 1))
+                          - {kind: "set_state", scope: "session", key: "x", value: {expr: "screen.target_x ?? session.x ?? 0"}}
+                          - {kind: "set_state", scope: "session", key: "y", value: {expr: "screen.target_y ?? session.y ?? 0"}}
+                          - {kind: "set_state", scope: "screen", key: "move_started", value: {expr: "time.ms ?? 0"}}
+                      enabled_when: "!(clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1)"
+                      id: "wide-26"
+                  layout: {direction: "row", align: "center", gap: 6, shrink: 0}
+                  style: {background: "transparent"}
+                  visible_when: "screen.show_target == true"
+                  id: "wide-25"
+              layout: {direction: "column", grow: 1, gap: 4, overflow: "clip", padding: 0}
+              style: {background: "surface", radius: 14}
+              id: "n4"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                  id: "wide-28"
+                - {kind: "button", text: "XY", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Edit target coordinates"}, events: {activate: [{kind: "set_state", scope: "screen", key: "show_target", value: {expr: "screen.show_target != true"}}]}, id: "wide-29"}
+              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-27"
+          layout: {direction: "column", grow: 1, gap: 8, padding: 12}
+          style: {background: "background"}
+          id: "wide-21"
+      layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 20
+    max_width: 799
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/arrows-move.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "arrows move"}, id: "compact-13"}, {kind: "text", text: "Absolute move", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Simulated work coordinates (mm)"
+              layout: {height: 16, shrink: 0}
+              style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+              bindings:
+                text: "concat(\"Work · X \", fmt(((screen.from_x ?? session.x ?? 0) * (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)), 1), \"  Y \", fmt(((screen.from_y ?? session.y ?? 0) * (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)), 1), \" mm\")"
+              id: "binding-481072b0547e16e0"
+            -
+              kind: "canvas"
+              id: "absolute_work_area"
+              layout: {width: {percent: 100}, grow: 1, basis: 0}
+              a11y: {label: "Simulated work area"}
+              draw:
+                - {kind: "rect", x: "=w * 0.04", y: "=h * 0.04", width: "=w * 0.92", height: "=h * 0.92", fill: "raised"}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.04"}, {x: "=w * 0.04", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.04"}, {x: "=w * 0.96", y: "=h * 0.04"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.27", y: "=h * 0.04"}, {x: "=w * 0.27", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.27"}, {x: "=w * 0.96", y: "=h * 0.27"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.50", y: "=h * 0.04"}, {x: "=w * 0.50", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.50"}, {x: "=w * 0.96", y: "=h * 0.50"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.73", y: "=h * 0.04"}, {x: "=w * 0.73", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.73"}, {x: "=w * 0.96", y: "=h * 0.73"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.96", y: "=h * 0.04"}, {x: "=w * 0.96", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.96"}, {x: "=w * 0.96", y: "=h * 0.96"}], color: "border", width: 0.5}
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: >-
+                        =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                      y: >-
+                        =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                    - {x: "=w * (0.04 + 0.92 * (session.x ?? 0) / 220)", y: "=h * (0.96 - 0.92 * (session.y ?? 0) / 220)"}
+                  color: "accent"
+                  width: 1
+                  if: "=clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1"
+                - {kind: "line", points: [{x: "=(w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)) - 5", y: "=h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)"}, {x: "=(w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)) + 5", y: "=h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)"}], color: "muted", width: 1}
+                - {kind: "line", points: [{x: "=w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)", y: "=(h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)) - 5"}, {x: "=w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)", y: "=(h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)) + 5"}], color: "muted", width: 1}
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: >-
+                        =(w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) - 6
+                      y: >-
+                        =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                    -
+                      x: >-
+                        =(w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) + 6
+                      y: >-
+                        =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                  color: "foreground"
+                  width: 1.4
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: >-
+                        =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                      y: >-
+                        =(h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) - 6
+                    -
+                      x: >-
+                        =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                      y: >-
+                        =(h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) + 6
+                  color: "foreground"
+                  width: 1.4
+              animate: {fps: 15}
+              enabled_when: "!(clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1)"
+              events:
+                press: [{kind: "set_state", scope: "screen", key: "target_x", value: {expr: "round(clamp((pointer.x / w - 0.04) / 0.92, 0, 1) * 2200) / 10"}}, {kind: "set_state", scope: "screen", key: "target_y", value: {expr: "round(clamp((0.96 - pointer.y / h) / 0.92, 0, 1) * 2200) / 10"}}]
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "screen"
+                    key: "from_x"
+                    value:
+                      expr: >-
+                        ((screen.from_x ?? session.x ?? 0) * (1 -
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                        (screen.move_started ?? -900)) / 900, 0, 1))
+                  -
+                    kind: "set_state"
+                    scope: "screen"
+                    key: "from_y"
+                    value:
+                      expr: >-
+                        ((screen.from_y ?? session.y ?? 0) * (1 -
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                        (screen.move_started ?? -900)) / 900, 0, 1))
+                  - {kind: "set_state", scope: "session", key: "x", value: {expr: "screen.target_x ?? session.x ?? 0"}}
+                  - {kind: "set_state", scope: "session", key: "y", value: {expr: "screen.target_y ?? session.y ?? 0"}}
+                  - {kind: "set_state", scope: "screen", key: "move_started", value: {expr: "time.ms ?? 0"}}
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "X", layout: {height: 16, shrink: 0, width: 12}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "absolute_target_x_label"}
+                - {kind: "number_input", id: "absolute_target_x", min: 0, max: 220, step: 0.1, layout: {height: 40, grow: 1, basis: 0, shrink: 0}, a11y: {label: "Target X (mm)"}, bindings: {value: "screen.target_x ?? session.x ?? 0"}, events: {change: [{kind: "set_state", scope: "screen", key: "target_x", value: {expr: "screen.draft_absolute_target_x"}}]}}
+                - {kind: "text", text: "Y", layout: {height: 16, shrink: 0, width: 12}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "absolute_target_y_label"}
+                - {kind: "number_input", id: "absolute_target_y", min: 0, max: 220, step: 0.1, layout: {height: 40, grow: 1, basis: 0, shrink: 0}, a11y: {label: "Target Y (mm)"}, bindings: {value: "screen.target_y ?? session.y ?? 0"}, events: {change: [{kind: "set_state", scope: "screen", key: "target_y", value: {expr: "screen.draft_absolute_target_y"}}]}}
+                -
+                  kind: "button"
+                  text: "Move"
+                  layout: {height: 40, shrink: 0, width: 56}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+                  a11y: {label: "Move to target"}
+                  events:
+                    activate:
+                      -
+                        kind: "set_state"
+                        scope: "screen"
+                        key: "from_x"
+                        value:
+                          expr: >-
+                            ((screen.from_x ?? session.x ?? 0) * (1 -
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1))
+                      -
+                        kind: "set_state"
+                        scope: "screen"
+                        key: "from_y"
+                        value:
+                          expr: >-
+                            ((screen.from_y ?? session.y ?? 0) * (1 -
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1))
+                      - {kind: "set_state", scope: "session", key: "x", value: {expr: "screen.target_x ?? session.x ?? 0"}}
+                      - {kind: "set_state", scope: "session", key: "y", value: {expr: "screen.target_y ?? session.y ?? 0"}}
+                      - {kind: "set_state", scope: "screen", key: "move_started", value: {expr: "time.ms ?? 0"}}
+                  enabled_when: "!(clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1)"
+                  id: "compact-15"
+              layout: {direction: "row", align: "center", gap: 6, shrink: 0}
+              style: {background: "transparent"}
+              visible_when: "screen.show_target == true"
+              id: "compact-14"
+          layout: {direction: "column", grow: 1, gap: 4, overflow: "clip", padding: 0}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {kind: "button", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}, id: "compact-17"}
+            - {kind: "button", text: "XY", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Edit target coordinates"}, events: {activate: [{kind: "set_state", scope: "screen", key: "show_target", value: {expr: "screen.show_target != true"}}]}, id: "compact-18"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-16"
+      layout: {direction: "column", grow: 1, gap: 4, padding: 4, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 30
+    shape: "round"
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/arrows-move.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "arrows move"}, id: "compact-13"}, {kind: "text", text: "Absolute move", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Simulated work coordinates (mm)"
+              layout: {height: 16, shrink: 0}
+              style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+              bindings:
+                text: "concat(\"Work · X \", fmt(((screen.from_x ?? session.x ?? 0) * (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)), 1), \"  Y \", fmt(((screen.from_y ?? session.y ?? 0) * (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)), 1), \" mm\")"
+              id: "binding-481072b0547e16e0"
+            -
+              kind: "canvas"
+              id: "absolute_work_area"
+              layout: {width: {percent: 100}, grow: 1, basis: 0}
+              a11y: {label: "Simulated work area"}
+              draw:
+                - {kind: "rect", x: "=w * 0.04", y: "=h * 0.04", width: "=w * 0.92", height: "=h * 0.92", fill: "raised"}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.04"}, {x: "=w * 0.04", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.04"}, {x: "=w * 0.96", y: "=h * 0.04"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.27", y: "=h * 0.04"}, {x: "=w * 0.27", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.27"}, {x: "=w * 0.96", y: "=h * 0.27"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.50", y: "=h * 0.04"}, {x: "=w * 0.50", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.50"}, {x: "=w * 0.96", y: "=h * 0.50"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.73", y: "=h * 0.04"}, {x: "=w * 0.73", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.73"}, {x: "=w * 0.96", y: "=h * 0.73"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.96", y: "=h * 0.04"}, {x: "=w * 0.96", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.96"}, {x: "=w * 0.96", y: "=h * 0.96"}], color: "border", width: 0.5}
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: >-
+                        =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                      y: >-
+                        =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                    - {x: "=w * (0.04 + 0.92 * (session.x ?? 0) / 220)", y: "=h * (0.96 - 0.92 * (session.y ?? 0) / 220)"}
+                  color: "accent"
+                  width: 1
+                  if: "=clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1"
+                - {kind: "line", points: [{x: "=(w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)) - 5", y: "=h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)"}, {x: "=(w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)) + 5", y: "=h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)"}], color: "muted", width: 1}
+                - {kind: "line", points: [{x: "=w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)", y: "=(h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)) - 5"}, {x: "=w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)", y: "=(h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)) + 5"}], color: "muted", width: 1}
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: >-
+                        =(w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) - 6
+                      y: >-
+                        =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                    -
+                      x: >-
+                        =(w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) + 6
+                      y: >-
+                        =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                  color: "foreground"
+                  width: 1.4
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: >-
+                        =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                      y: >-
+                        =(h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) - 6
+                    -
+                      x: >-
+                        =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                      y: >-
+                        =(h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) + 6
+                  color: "foreground"
+                  width: 1.4
+              animate: {fps: 15}
+              enabled_when: "!(clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1)"
+              events:
+                press: [{kind: "set_state", scope: "screen", key: "target_x", value: {expr: "round(clamp((pointer.x / w - 0.04) / 0.92, 0, 1) * 2200) / 10"}}, {kind: "set_state", scope: "screen", key: "target_y", value: {expr: "round(clamp((0.96 - pointer.y / h) / 0.92, 0, 1) * 2200) / 10"}}]
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "screen"
+                    key: "from_x"
+                    value:
+                      expr: >-
+                        ((screen.from_x ?? session.x ?? 0) * (1 -
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                        (screen.move_started ?? -900)) / 900, 0, 1))
+                  -
+                    kind: "set_state"
+                    scope: "screen"
+                    key: "from_y"
+                    value:
+                      expr: >-
+                        ((screen.from_y ?? session.y ?? 0) * (1 -
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                        (screen.move_started ?? -900)) / 900, 0, 1))
+                  - {kind: "set_state", scope: "session", key: "x", value: {expr: "screen.target_x ?? session.x ?? 0"}}
+                  - {kind: "set_state", scope: "session", key: "y", value: {expr: "screen.target_y ?? session.y ?? 0"}}
+                  - {kind: "set_state", scope: "screen", key: "move_started", value: {expr: "time.ms ?? 0"}}
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "X", layout: {height: 16, shrink: 0, width: 12}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "absolute_target_x_label"}
+                - {kind: "number_input", id: "absolute_target_x", min: 0, max: 220, step: 0.1, layout: {height: 40, grow: 1, basis: 0, shrink: 0}, a11y: {label: "Target X (mm)"}, bindings: {value: "screen.target_x ?? session.x ?? 0"}, events: {change: [{kind: "set_state", scope: "screen", key: "target_x", value: {expr: "screen.draft_absolute_target_x"}}]}}
+                - {kind: "text", text: "Y", layout: {height: 16, shrink: 0, width: 12}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "absolute_target_y_label"}
+                - {kind: "number_input", id: "absolute_target_y", min: 0, max: 220, step: 0.1, layout: {height: 40, grow: 1, basis: 0, shrink: 0}, a11y: {label: "Target Y (mm)"}, bindings: {value: "screen.target_y ?? session.y ?? 0"}, events: {change: [{kind: "set_state", scope: "screen", key: "target_y", value: {expr: "screen.draft_absolute_target_y"}}]}}
+                -
+                  kind: "button"
+                  text: "Move"
+                  layout: {height: 40, shrink: 0, width: 56}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+                  a11y: {label: "Move to target"}
+                  events:
+                    activate:
+                      -
+                        kind: "set_state"
+                        scope: "screen"
+                        key: "from_x"
+                        value:
+                          expr: >-
+                            ((screen.from_x ?? session.x ?? 0) * (1 -
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1))
+                      -
+                        kind: "set_state"
+                        scope: "screen"
+                        key: "from_y"
+                        value:
+                          expr: >-
+                            ((screen.from_y ?? session.y ?? 0) * (1 -
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1))
+                      - {kind: "set_state", scope: "session", key: "x", value: {expr: "screen.target_x ?? session.x ?? 0"}}
+                      - {kind: "set_state", scope: "session", key: "y", value: {expr: "screen.target_y ?? session.y ?? 0"}}
+                      - {kind: "set_state", scope: "screen", key: "move_started", value: {expr: "time.ms ?? 0"}}
+                  enabled_when: "!(clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1)"
+                  id: "compact-15"
+              layout: {direction: "row", align: "center", gap: 6, shrink: 0}
+              style: {background: "transparent"}
+              visible_when: "screen.show_target == true"
+              id: "compact-14"
+          layout: {direction: "column", grow: 1, gap: 4, overflow: "clip", padding: 0}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {kind: "button", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}, id: "compact-17"}
+            - {kind: "button", text: "XY", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Edit target coordinates"}, events: {activate: [{kind: "set_state", scope: "screen", key: "show_target", value: {expr: "screen.show_target != true"}}]}, id: "compact-18"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-16"
+      layout: {direction: "column", grow: 1, gap: 4, padding: 4, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 40
+    max_height: 200
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/arrows-move.png", layout: {width: 12, height: 12, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "arrows move"}, id: "compact-13"}, {kind: "text", text: "Absolute move", layout: {height: 20, shrink: 0, grow: 1, basis: 0}, style: {text_role: "tiny_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Simulated work coordinates (mm)"
+              layout: {height: 16, shrink: 0}
+              style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+              bindings:
+                text: "concat(\"Work · X \", fmt(((screen.from_x ?? session.x ?? 0) * (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)), 1), \"  Y \", fmt(((screen.from_y ?? session.y ?? 0) * (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)), 1), \" mm\")"
+              id: "binding-481072b0547e16e0"
+            -
+              kind: "canvas"
+              id: "absolute_work_area"
+              layout: {width: {percent: 100}, grow: 1, basis: 0}
+              a11y: {label: "Simulated work area"}
+              draw:
+                - {kind: "rect", x: "=w * 0.04", y: "=h * 0.04", width: "=w * 0.92", height: "=h * 0.92", fill: "raised"}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.04"}, {x: "=w * 0.04", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.04"}, {x: "=w * 0.96", y: "=h * 0.04"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.27", y: "=h * 0.04"}, {x: "=w * 0.27", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.27"}, {x: "=w * 0.96", y: "=h * 0.27"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.50", y: "=h * 0.04"}, {x: "=w * 0.50", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.50"}, {x: "=w * 0.96", y: "=h * 0.50"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.73", y: "=h * 0.04"}, {x: "=w * 0.73", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.73"}, {x: "=w * 0.96", y: "=h * 0.73"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.96", y: "=h * 0.04"}, {x: "=w * 0.96", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.96"}, {x: "=w * 0.96", y: "=h * 0.96"}], color: "border", width: 0.5}
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: >-
+                        =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                      y: >-
+                        =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                    - {x: "=w * (0.04 + 0.92 * (session.x ?? 0) / 220)", y: "=h * (0.96 - 0.92 * (session.y ?? 0) / 220)"}
+                  color: "accent"
+                  width: 1
+                  if: "=clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1"
+                - {kind: "line", points: [{x: "=(w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)) - 5", y: "=h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)"}, {x: "=(w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)) + 5", y: "=h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)"}], color: "muted", width: 1}
+                - {kind: "line", points: [{x: "=w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)", y: "=(h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)) - 5"}, {x: "=w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)", y: "=(h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)) + 5"}], color: "muted", width: 1}
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: >-
+                        =(w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) - 6
+                      y: >-
+                        =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                    -
+                      x: >-
+                        =(w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) + 6
+                      y: >-
+                        =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                  color: "foreground"
+                  width: 1.4
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: >-
+                        =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                      y: >-
+                        =(h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) - 6
+                    -
+                      x: >-
+                        =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                      y: >-
+                        =(h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) + 6
+                  color: "foreground"
+                  width: 1.4
+              animate: {fps: 15}
+              enabled_when: "!(clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1)"
+              events:
+                press: [{kind: "set_state", scope: "screen", key: "target_x", value: {expr: "round(clamp((pointer.x / w - 0.04) / 0.92, 0, 1) * 2200) / 10"}}, {kind: "set_state", scope: "screen", key: "target_y", value: {expr: "round(clamp((0.96 - pointer.y / h) / 0.92, 0, 1) * 2200) / 10"}}]
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "screen"
+                    key: "from_x"
+                    value:
+                      expr: >-
+                        ((screen.from_x ?? session.x ?? 0) * (1 -
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                        (screen.move_started ?? -900)) / 900, 0, 1))
+                  -
+                    kind: "set_state"
+                    scope: "screen"
+                    key: "from_y"
+                    value:
+                      expr: >-
+                        ((screen.from_y ?? session.y ?? 0) * (1 -
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                        (screen.move_started ?? -900)) / 900, 0, 1))
+                  - {kind: "set_state", scope: "session", key: "x", value: {expr: "screen.target_x ?? session.x ?? 0"}}
+                  - {kind: "set_state", scope: "session", key: "y", value: {expr: "screen.target_y ?? session.y ?? 0"}}
+                  - {kind: "set_state", scope: "screen", key: "move_started", value: {expr: "time.ms ?? 0"}}
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "X", layout: {height: 16, shrink: 0, width: 12}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "absolute_target_x_label"}
+                - {kind: "number_input", id: "absolute_target_x", min: 0, max: 220, step: 0.1, layout: {height: 28, grow: 1, basis: 0, shrink: 0}, a11y: {label: "Target X (mm)"}, bindings: {value: "screen.target_x ?? session.x ?? 0"}, events: {change: [{kind: "set_state", scope: "screen", key: "target_x", value: {expr: "screen.draft_absolute_target_x"}}]}}
+                - {kind: "text", text: "Y", layout: {height: 16, shrink: 0, width: 12}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "absolute_target_y_label"}
+                - {kind: "number_input", id: "absolute_target_y", min: 0, max: 220, step: 0.1, layout: {height: 28, grow: 1, basis: 0, shrink: 0}, a11y: {label: "Target Y (mm)"}, bindings: {value: "screen.target_y ?? session.y ?? 0"}, events: {change: [{kind: "set_state", scope: "screen", key: "target_y", value: {expr: "screen.draft_absolute_target_y"}}]}}
+                -
+                  kind: "button"
+                  text: "Move"
+                  layout: {height: 28, shrink: 0, width: 56}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+                  a11y: {label: "Move to target"}
+                  events:
+                    activate:
+                      -
+                        kind: "set_state"
+                        scope: "screen"
+                        key: "from_x"
+                        value:
+                          expr: >-
+                            ((screen.from_x ?? session.x ?? 0) * (1 -
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1))
+                      -
+                        kind: "set_state"
+                        scope: "screen"
+                        key: "from_y"
+                        value:
+                          expr: >-
+                            ((screen.from_y ?? session.y ?? 0) * (1 -
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1))
+                      - {kind: "set_state", scope: "session", key: "x", value: {expr: "screen.target_x ?? session.x ?? 0"}}
+                      - {kind: "set_state", scope: "session", key: "y", value: {expr: "screen.target_y ?? session.y ?? 0"}}
+                      - {kind: "set_state", scope: "screen", key: "move_started", value: {expr: "time.ms ?? 0"}}
+                  enabled_when: "!(clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1)"
+                  id: "compact-15"
+              layout: {direction: "row", align: "center", gap: 6, shrink: 0}
+              style: {background: "transparent"}
+              visible_when: "screen.show_target == true"
+              id: "compact-14"
+          layout: {direction: "column", grow: 1, gap: 4, overflow: "clip", padding: 0}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {kind: "button", text: "Back", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}, id: "compact-17"}
+            - {kind: "button", text: "XY", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Edit target coordinates"}, events: {activate: [{kind: "set_state", scope: "screen", key: "show_target", value: {expr: "screen.show_target != true"}}]}, id: "compact-18"}
+          layout: {direction: "row", height: 28, gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-16"
+      layout: {direction: "column", grow: 1, gap: 4, padding: 4, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 45
+    shape: "round"
+    max_height: 299
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "text", text: "Demo XY map", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "n2", a11y: {label: "Demo absolute move. No machine commands."}, wrap: "none", max_lines: 1}]
+              layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "No commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Simulated work coordinates (mm)"
+              layout: {height: 16, shrink: 0}
+              style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+              bindings:
+                text: "concat(\"Work · X \", fmt(((screen.from_x ?? session.x ?? 0) * (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)), 1), \"  Y \", fmt(((screen.from_y ?? session.y ?? 0) * (1 - clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1)), 1), \" mm\")"
+              id: "binding-481072b0547e16e0"
+            -
+              kind: "canvas"
+              id: "absolute_work_area"
+              layout: {width: {percent: 100}, grow: 1, basis: 0}
+              a11y: {label: "Simulated work area"}
+              draw:
+                - {kind: "rect", x: "=w * 0.04", y: "=h * 0.04", width: "=w * 0.92", height: "=h * 0.92", fill: "raised"}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.04"}, {x: "=w * 0.04", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.04"}, {x: "=w * 0.96", y: "=h * 0.04"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.27", y: "=h * 0.04"}, {x: "=w * 0.27", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.27"}, {x: "=w * 0.96", y: "=h * 0.27"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.50", y: "=h * 0.04"}, {x: "=w * 0.50", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.50"}, {x: "=w * 0.96", y: "=h * 0.50"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.73", y: "=h * 0.04"}, {x: "=w * 0.73", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.73"}, {x: "=w * 0.96", y: "=h * 0.73"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.96", y: "=h * 0.04"}, {x: "=w * 0.96", y: "=h * 0.96"}], color: "border", width: 0.5}
+                - {kind: "line", points: [{x: "=w * 0.04", y: "=h * 0.96"}, {x: "=w * 0.96", y: "=h * 0.96"}], color: "border", width: 0.5}
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: >-
+                        =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                      y: >-
+                        =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                    - {x: "=w * (0.04 + 0.92 * (session.x ?? 0) / 220)", y: "=h * (0.96 - 0.92 * (session.y ?? 0) / 220)"}
+                  color: "accent"
+                  width: 1
+                  if: "=clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1"
+                - {kind: "line", points: [{x: "=(w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)) - 5", y: "=h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)"}, {x: "=(w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)) + 5", y: "=h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)"}], color: "muted", width: 1}
+                - {kind: "line", points: [{x: "=w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)", y: "=(h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)) - 5"}, {x: "=w * (0.04 + 0.92 * (screen.target_x ?? session.x ?? 0) / 220)", y: "=(h * (0.96 - 0.92 * (screen.target_y ?? session.y ?? 0) / 220)) + 5"}], color: "muted", width: 1}
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: >-
+                        =(w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) - 6
+                      y: >-
+                        =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                    -
+                      x: >-
+                        =(w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) + 6
+                      y: >-
+                        =h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                  color: "foreground"
+                  width: 1.4
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: >-
+                        =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                      y: >-
+                        =(h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) - 6
+                    -
+                      x: >-
+                        =w * (0.04 + 0.92 * (((screen.from_x ?? session.x ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)
+                      y: >-
+                        =(h * (0.96 - 0.92 * (((screen.from_y ?? session.y ?? 0)
+                        * (1 - clamp(((time.ms ?? 0) - (screen.move_started ??
+                        -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1))) / 220)) + 6
+                  color: "foreground"
+                  width: 1.4
+              animate: {fps: 15}
+              enabled_when: "!(clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1)"
+              events:
+                press: [{kind: "set_state", scope: "screen", key: "target_x", value: {expr: "round(clamp((pointer.x / w - 0.04) / 0.92, 0, 1) * 2200) / 10"}}, {kind: "set_state", scope: "screen", key: "target_y", value: {expr: "round(clamp((0.96 - pointer.y / h) / 0.92, 0, 1) * 2200) / 10"}}]
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "screen"
+                    key: "from_x"
+                    value:
+                      expr: >-
+                        ((screen.from_x ?? session.x ?? 0) * (1 -
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1)) + (session.x ?? 0) * clamp(((time.ms ?? 0) -
+                        (screen.move_started ?? -900)) / 900, 0, 1))
+                  -
+                    kind: "set_state"
+                    scope: "screen"
+                    key: "from_y"
+                    value:
+                      expr: >-
+                        ((screen.from_y ?? session.y ?? 0) * (1 -
+                        clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) /
+                        900, 0, 1)) + (session.y ?? 0) * clamp(((time.ms ?? 0) -
+                        (screen.move_started ?? -900)) / 900, 0, 1))
+                  - {kind: "set_state", scope: "session", key: "x", value: {expr: "screen.target_x ?? session.x ?? 0"}}
+                  - {kind: "set_state", scope: "session", key: "y", value: {expr: "screen.target_y ?? session.y ?? 0"}}
+                  - {kind: "set_state", scope: "screen", key: "move_started", value: {expr: "time.ms ?? 0"}}
+              visible_when: "screen.show_target != true"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "X mm", layout: {height: 28, shrink: 0, width: 50}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "absolute_target_x_label"}
+                    - {kind: "number_input", id: "absolute_target_x", min: 0, max: 220, step: 0.1, layout: {height: 28, grow: 0, basis: "auto", shrink: 0, width: 70}, a11y: {label: "Target X (mm)"}, bindings: {value: "screen.target_x ?? session.x ?? 0"}, events: {change: [{kind: "set_state", scope: "screen", key: "target_x", value: {expr: "screen.draft_absolute_target_x"}}]}}
+                  layout: {direction: "row", height: 28, shrink: 0, gap: 4, align: "center"}
+                  style: {background: "transparent"}
+                  id: "demo_target_x_row"
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "Y mm", layout: {height: 28, shrink: 0, width: 50}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "absolute_target_y_label"}
+                    - {kind: "number_input", id: "absolute_target_y", min: 0, max: 220, step: 0.1, layout: {height: 28, grow: 0, basis: "auto", shrink: 0, width: 70}, a11y: {label: "Target Y (mm)"}, bindings: {value: "screen.target_y ?? session.y ?? 0"}, events: {change: [{kind: "set_state", scope: "screen", key: "target_y", value: {expr: "screen.draft_absolute_target_y"}}]}}
+                  layout: {direction: "row", height: 28, shrink: 0, gap: 4, align: "center"}
+                  style: {background: "transparent"}
+                  id: "demo_target_y_row"
+                -
+                  kind: "button"
+                  text: "Move"
+                  layout: {height: 28, shrink: 0, width: 120}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+                  a11y: {label: "Move to target"}
+                  events:
+                    activate:
+                      -
+                        kind: "set_state"
+                        scope: "screen"
+                        key: "from_x"
+                        value:
+                          expr: >-
+                            ((screen.from_x ?? session.x ?? 0) * (1 -
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1)) + (session.x ?? 0) *
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1))
+                      -
+                        kind: "set_state"
+                        scope: "screen"
+                        key: "from_y"
+                        value:
+                          expr: >-
+                            ((screen.from_y ?? session.y ?? 0) * (1 -
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1)) + (session.y ?? 0) *
+                            clamp(((time.ms ?? 0) - (screen.move_started ??
+                            -900)) / 900, 0, 1))
+                      - {kind: "set_state", scope: "session", key: "x", value: {expr: "screen.target_x ?? session.x ?? 0"}}
+                      - {kind: "set_state", scope: "session", key: "y", value: {expr: "screen.target_y ?? session.y ?? 0"}}
+                      - {kind: "set_state", scope: "screen", key: "move_started", value: {expr: "time.ms ?? 0"}}
+                  enabled_when: "!(clamp(((time.ms ?? 0) - (screen.move_started ?? -900)) / 900, 0, 1) < 1)"
+                  id: "compact-15"
+              layout: {direction: "column", align: "center", gap: 4, shrink: 0}
+              style: {background: "transparent"}
+              visible_when: "screen.show_target == true"
+              id: "compact-14"
+          layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll", padding: 0}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              id: "compact-17"
+              wrap: "none"
+              max_lines: 1
+            - {kind: "button", text: "XY", layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Edit target coordinates"}, events: {activate: [{kind: "set_state", scope: "screen", key: "show_target", value: {expr: "screen.show_target != true"}}]}, id: "compact-18", wrap: "none", max_lines: 1}
+          layout: {direction: "row", height: 24, gap: 4, shrink: 0, justify: "center"}
+          style: {background: "transparent"}
+          id: "compact-16"
+      layout: {direction: "column", grow: 1, gap: 0, padding: {top: 14, right: 3, bottom: 12, left: 3}, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+parameters: {return_path: {values: ["menu", "history"], default: "menu"}}
+extensions:
+  smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}

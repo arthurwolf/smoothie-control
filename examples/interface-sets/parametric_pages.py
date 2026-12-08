@@ -8,6 +8,7 @@ from parametric_nodes import and_condition, any_condition, arguments_condition, 
 
 
 AXES = ('x', 'y', 'z', 'a')
+JOG_AXES = (*AXES, 'b', 'c')
 MODES = ('fine', 'coarse')
 SYSTEMS = tuple(f'G{index}' for index in range(54, 60))
 OVERRIDES = ('feed', 'flow', 'speed')
@@ -18,7 +19,7 @@ TEMPLATES = (
     ('tool-detail', 'Tool', {'tool': ('0', '1', '2', '3')}, 'tool-{tool}'),
     ('coordinate-system', 'Work coordinates', {'system': SYSTEMS}, 'coordinate-{system}'),
     ('zero-work-origin', 'Zero work origin', {'system': SYSTEMS}, 'zero-{system}'),
-    ('jog-axis', 'Jog axis', {'axis': AXES}, 'jog-{axis}'),
+    ('jog-axis', 'Jog axis', {'axis': JOG_AXES}, 'jog-{axis}'),
     ('move-axis', 'Move axis', {'axis': AXES, 'mode': MODES}, 'move-{axis}-{mode}'),
     ('motion-step-menu', 'Positioning', {'mode': MODES}, '{mode}-motion'),
     ('override-overview', 'Override controls', {'override': OVERRIDES}, '{override}'),

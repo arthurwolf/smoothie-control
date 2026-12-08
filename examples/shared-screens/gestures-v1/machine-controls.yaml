@@ -1,26 +1,98 @@
+# --- screen notes ---
+# description: "Shortcut list of machine control screens, opened by a special press."
+# paths:
+#   - "Opened by a special press (long, double or repeated press) configured on the device, not by a link on a screen."
+# --- end screen notes ---
 schema_version: "0.1"
 id: gesture_machine_controls
 title: Machine controls
 extensions:
+  smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}
   smoothie:navigation: {utility: true}
 root:
   id: machine_controls_root
   kind: container
-  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}, overflow: scroll}
+  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}}
   children:
-    - {id: machine_controls_title, kind: text, text: Machine controls}
-    - id: machine_controls_empty
-      kind: text
-      text: No machine control destinations are configured for this interface.
-      wrap: word
-      visible_when: '(session.machine_controls_count ?? 0) == 0'
-    - id: machine_controls_entries
-      kind: configurable_entry_list
-      label: Machine control screens
-      height: 160
-      bindings: {source: session.machine_controls_entries}
+    - id: machine_controls_body
+      kind: container
+      layout: {direction: column, gap: 8, grow: 1, min_height: 0, overflow: scroll}
+      children:
+        - {id: machine_controls_title, kind: text, text: Machine controls}
+        - id: machine_controls_empty
+          kind: text
+          text: No controls set.
+          wrap: word
+          visible_when: '(session.machine_controls_count ?? 0) == 0'
+        - id: machine_controls_entries
+          kind: configurable_entry_list
+          label: Machine control screens
+          height: 160
+          bindings: {source: session.machine_controls_entries}
     - id: machine_controls_close
       kind: button
       text: Back
       layout: {height: 44, shrink: 0}
       events: {activate: [{kind: back}]}
+variants:
+  - shape: round
+    min_height: 160
+    max_width: 240
+    max_height: 240
+    priority: 10
+    root:
+      id: machine_controls_root
+      kind: container
+      layout:
+        direction: column
+        gap: 4
+        padding:
+          top: 20
+          right: 2
+          bottom: 8
+          left: 2
+        height:
+          percent: 100
+      children:
+        - id: machine_controls_body
+          kind: container
+          layout:
+            direction: column
+            gap: 4
+            grow: 1
+            min_height: 0
+            overflow: scroll
+          children:
+            - id: machine_controls_title
+              kind: text
+              text: Machine controls
+              layout: {}
+              style:
+                text_role: caption
+              wrap: word
+            - id: machine_controls_empty
+              kind: text
+              text: No controls set.
+              wrap: word
+              visible_when: (session.machine_controls_count ?? 0) == 0
+              layout: {}
+              style:
+                text_role: caption
+            - id: machine_controls_entries
+              kind: configurable_entry_list
+              label: Machine control screens
+              height: 60
+              bindings:
+                source: session.machine_controls_entries
+              visible_when: (session.machine_controls_count ?? 0) > 0
+        - id: machine_controls_close
+          kind: button
+          text: Back
+          layout:
+            height: 28
+            shrink: 0
+          events:
+            activate:
+              - kind: back
+          style:
+            text_role: caption

@@ -24,4 +24,7 @@ test('supplies versioned authoring context for mentioned library components', ()
     expect(prompt).toContain("parameters.axis == 'Y' ? machine.axes.y.value");
     expect(prompt).toContain('existing dependency paths');
     expect(prompt).toContain('layout: {position: absolute, top: 8, right: 8, width: 96, height: 36}');
+    expect(prompt).toContain('For a 360 × 360 round viewport');
+    expect(prompt).toContain('top: 36, right: 86, width: 96, height: 36');
+    expect(prompt).toContain('all four corners');
 });

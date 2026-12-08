@@ -1,26 +1,102 @@
+# --- screen notes ---
+# description: "Set the panel's screen brightness; opened by a special press shortcut."
+# paths:
+#   - "Opened by a special press (long, double or repeated press) configured on the device, not by a link on a screen."
+# --- end screen notes ---
 schema_version: "0.1"
 id: gesture_brightness
 title: Brightness
 extensions:
+  smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}
   smoothie:navigation: {utility: true}
 root:
   id: brightness_root
   kind: container
-  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}, overflow: scroll}
+  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}}
   children:
-    - {id: brightness_title, kind: text, text: Brightness percent}
-    - id: brightness_value
-      kind: number_input
-      min: 5
-      max: 100
-      step: 5
-      layout: {height: 48, shrink: 0}
-      bindings: {value: 'settings.display.brightness ?? 80'}
-      a11y: {label: Brightness percent}
-      events:
-        change: [{kind: set_setting, key: display.brightness, value_expr: screen.draft_brightness_value}]
+    - id: brightness_body
+      kind: container
+      layout: {direction: column, gap: 8, grow: 1, min_height: 0, overflow: scroll}
+      children:
+        - {id: brightness_title, kind: text, text: Brightness percent}
+        - id: brightness_value
+          kind: number_input
+          min: 5
+          max: 100
+          step: 5
+          layout: {height: 48, shrink: 0}
+          bindings: {value: 'settings.display.brightness ?? 80'}
+          a11y: {label: Brightness percent}
+          events:
+            change: [{kind: set_setting, key: display.brightness, value_expr: screen.draft_brightness_value}]
     - id: brightness_close
       kind: button
       text: Back
       layout: {height: 44, shrink: 0}
       events: {activate: [{kind: back}]}
+variants:
+  - shape: round
+    min_height: 160
+    max_width: 240
+    max_height: 240
+    priority: 10
+    root:
+      id: brightness_root
+      kind: container
+      layout:
+        direction: column
+        gap: 4
+        padding:
+          top: 20
+          right: 2
+          bottom: 8
+          left: 2
+        height:
+          percent: 100
+      children:
+        - id: brightness_body
+          kind: container
+          layout:
+            direction: column
+            gap: 4
+            grow: 1
+            min_height: 0
+            overflow: scroll
+          children:
+            - id: brightness_title
+              kind: text
+              text: Brightness %
+              layout: {}
+              style:
+                text_role: caption
+              wrap: word
+            - id: brightness_value
+              kind: number_input
+              min: 5
+              max: 100
+              step: 5
+              layout:
+                height: 28
+                shrink: 0
+              bindings:
+                value: settings.display.brightness ?? 80
+              a11y:
+                label: Brightness percent
+              events:
+                change:
+                  - kind: set_setting
+                    key: display.brightness
+                    value_expr: screen.draft_brightness_value
+              style:
+                text_role: caption
+        - id: brightness_close
+          kind: button
+          text: Back
+          layout:
+            height: 28
+            shrink: 0
+          events:
+            activate:
+              - kind: back
+          style:
+            text_role: caption

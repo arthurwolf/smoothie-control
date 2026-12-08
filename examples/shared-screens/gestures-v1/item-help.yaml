@@ -1,26 +1,99 @@
+# --- screen notes ---
+# description: "Pop-up help for the item you asked about with a special press."
+# paths:
+#   - "Opened by a special press (long, double or repeated press) configured on the device, not by a link on a screen."
+# --- end screen notes ---
 schema_version: "0.1"
 id: gesture_item_help
 title: Item help
 extensions:
+  smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}
   smoothie:navigation: {utility: true}
 root:
   id: item_help_root
   kind: container
-  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}, overflow: scroll}
+  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}}
   children:
-    - id: item_help_title
-      kind: text
-      text: Item help
-      bindings: {text: 'session.gesture_origin.label ?? "Item help"'}
-      wrap: word
-    - id: item_help_text
-      kind: text
-      text: No help is available for this item.
-      bindings: {text: 'session.gesture_origin.help ?? "No help is available for this item."'}
-      wrap: word
-      layout: {shrink: 0}
+    - id: item_help_body
+      kind: container
+      a11y: {label: Item help text, role: region}
+      layout: {direction: column, gap: 8, grow: 1, min_height: 0, overflow: scroll}
+      children:
+        - id: item_help_title
+          kind: text
+          text: Item help
+          bindings: {text: 'session.gesture_origin.label ?? "Item help"'}
+          wrap: word
+        - id: item_help_text
+          kind: text
+          text: No help for this item.
+          bindings: {text: 'session.gesture_origin.help ?? "No help for this item."'}
+          wrap: word
+          layout: {shrink: 0}
     - id: item_help_close
       kind: button
       text: Back
       layout: {height: 44, shrink: 0}
       events: {activate: [{kind: back}]}
+variants:
+  - shape: round
+    min_height: 160
+    max_width: 240
+    max_height: 240
+    priority: 10
+    root:
+      id: item_help_root
+      kind: container
+      layout:
+        direction: column
+        gap: 4
+        padding:
+          top: 20
+          right: 2
+          bottom: 8
+          left: 2
+        height:
+          percent: 100
+      children:
+        - id: item_help_body
+          kind: container
+          a11y:
+            label: Item help text
+            role: region
+          layout:
+            direction: column
+            gap: 4
+            grow: 1
+            min_height: 0
+            overflow: scroll
+          children:
+            - id: item_help_title
+              kind: text
+              text: Item help
+              bindings:
+                text: session.gesture_origin.label ?? "Item help"
+              wrap: word
+              layout: {}
+              style:
+                text_role: caption
+            - id: item_help_text
+              kind: text
+              text: No help for this item.
+              bindings:
+                text: session.gesture_origin.help ?? "No help for this item."
+              wrap: word
+              layout:
+                shrink: 0
+              style:
+                text_role: caption
+        - id: item_help_close
+          kind: button
+          text: Back
+          layout:
+            height: 28
+            shrink: 0
+          events:
+            activate:
+              - kind: back
+          style:
+            text_role: caption

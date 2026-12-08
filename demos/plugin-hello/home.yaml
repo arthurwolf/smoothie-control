@@ -1,10 +1,15 @@
+# --- screen notes ---
+# description: "Developer test screen that starts a small demonstration plugin."
+# paths:
+#   - "home is the start screen of this interface."
+# --- end screen notes ---
 schema_version: "0.1"
 id: home
 initial_focus: start
 root:
   id: root
   kind: container
-  layout: {direction: column, gap: 8}
+  layout: {direction: column, gap: 8, padding: 8}
   children:
     - id: title
       kind: text
@@ -16,3 +21,5 @@ root:
       events:
         activate:
           - {kind: run_plugin, plugin_id: hello, entry: main, payload: {}}
+extensions:
+  smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "icons/", "machine_status": false}

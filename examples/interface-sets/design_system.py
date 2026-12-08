@@ -4,6 +4,15 @@ Screen content is real observation or a clearly named operator instruction. Navi
 never starts a machine routine. Machine actions stay with the typed existing screens.
 """
 from copy import deepcopy
+import json
+
+
+def override_ready(target):
+    ready = f'machine.capabilities.override == true && at(machine.capabilities, "override.{target}") == true'
+    if target in ('speed', 'flow'):
+        other = 'flow' if target == 'speed' else 'speed'
+        ready += f' && (at(machine.capabilities, "override.{other}") ?? false) == false'
+    return ready
 
 
 def _kit(h):
@@ -18,9 +27,14 @@ def _kit(h):
                     style={'background':'raised' if accent else 'surface','radius':12})
     def metric(name, expr, unit=''):
         binding = 'concat(text('+expr+' ?? "—"), '+repr(unit).replace("'", '"')+')'
-        if expr in ('machine.job.elapsed_s.value', 'machine.job.remaining_s.value'):
-            binding = expr.removesuffix('.value') + '.validity == "known" ? ' + binding + ' : "—"'
-        return panel([label(name), label('—', 'section', 'foreground', binding)])
+        if unit:
+            binding = '('+expr+') == null ? "—" : ('+binding+')'
+        if expr in ('machine.job.percent.value', 'machine.job.elapsed_s.value', 'machine.job.remaining_s.value'):
+            validity = expr.removesuffix('.value') + '.validity'
+            if expr == 'machine.job.percent.value':
+                validity = '(' + validity + ' ?? "unknown")'
+            binding = validity + ' == "known" ? ' + binding + ' : "—"'
+        return panel([label(name), label('—', 'mono' if unit else 'section', 'foreground', binding)])
     def section(title, subtitle, children):
         return panel([label(title,'section','foreground'),label(subtitle,'caption')]+children)
     def link(title, target, description='', feature=None):
@@ -35,7 +49,10 @@ def _kit(h):
     return node,label,panel,metric,section,link,grid
 
 
-def _dashboard(kind,h):
+def _dashboard_status():
+    return 'text(machine.machine_state ?? "Waiting for status")'
+
+def _dashboard(kind,h,*,milling_home=False):
     node,label,panel,metric,section,link,grid=_kit(h)
     names={'printer':('Print workspace','From preparation to the final layer'),
            'cnc':('Machining workspace','Reference • set up • run'),
@@ -46,20 +63,17 @@ def _dashboard(kind,h):
            'unknown':('Machine workspace','Waiting for automatic configuration discovery')}
     title,subtitle=names[kind]
     icon_asset={'printer':'printer','cnc':'hammer-drill','laser':'flame','plotter':'vector-bezier','lathe':'tools','hybrid':'assembly','unknown':'plug-connected'}[kind]
-    state=label('Unknown','section','accent','text(machine.machine_state ?? "Unknown")')
+    state=label('Waiting for status','section','accent',_dashboard_status())
     state.update(max_lines=1,overflow='ellipsis')
     state['layout'].update(width={'percent':100})
-    connection=label('Disconnected','caption','muted','text(machine.connection_state ?? "disconnected")')
-    connection.update(max_lines=1,overflow='ellipsis')
-    connection['layout'].update(width={'percent':100})
-    summary=node('container',children=[label('MACHINE STATE'),state,connection],layout={'direction':'column','gap':3,'grow':1,'basis':0,'shrink':0},style={'background':'transparent'})
+    summary=node('container',children=[label('MACHINE STATE'),state],layout={'direction':'column','gap':3,'grow':1,'basis':0,'shrink':0},style={'background':'transparent'})
     hero=panel([node('container',children=[summary,_schematic(kind,node)],layout={'direction':'row','gap':8,'align':'center','shrink':0},style={'background':'transparent'})],True)
     hero['style']['background']='transparent'
     hero['layout'].update(padding=0,gap=0)
     values=[]
     for axis in (['x','z'] if kind=='lathe' else ['x','y','z']):
-        card=metric(axis.upper()+' position','machine.axes.'+axis+'.value',' mm')
-        card['visible_when']=_axis_visible(axis,'universal' if kind in ('hybrid','unknown') else kind)
+        card=panel([label(axis.upper()+' position'),label('—','section','foreground',h['axis_reading'](axis))])
+        card['visible_when']=h['axis_available'](axis) or 'true'
         values.append(card)
     if kind=='printer':
         hot=metric('Hotend','at(machine.temperatures, machine.interface_profile.hotend_output).value',' °C');hot['visible_when']='machine.interface_profile.extruder == true'
@@ -89,7 +103,32 @@ def _dashboard(kind,h):
         task['text']={'Choose file':'Files','Current job':'Job','Move axes':'Move'}.get(task['text'],task['text'])
         task['layout']['height']=44
         if task is not links[1]:task['style'].update(background='raised',foreground='foreground')
+    _show_active_job(links[2])
+    for card in values:
+        card['layout'].update(padding={'top':2,'right':6,'bottom':2,'left':6},gap=1)
+        card['children'][-1]['style']['text_role']='body'
+    if milling_home:
+        for action,title in zip(links,('Setup','Programs','Job','Jog')):
+            action.update(text=title,a11y={'label':'Current job' if title=='Job' else title})
+        _show_active_job(links[2])
+        axis_text=', "  ", '.join(f'({h["axis_reading"](axis, axis.upper()+" —", axis.upper()+" ", space="work_axes")})'
+                                    for axis in 'xyz')
+        position=label('Work position · X —  Y —  Z —','caption','foreground',f'concat("Work position · ", {axis_text})')
+        shortcuts=grid([links[3],links[0],links[1],links[2]])
+        shortcuts['id']='milling-shortcuts'
+        return [hero,position,shortcuts,*values[3:]]
     return [hero,grid(links),grid(values)]
+
+
+def _show_active_job(link):
+    """Keep the job destination visible while identifying the reported playback phase."""
+    state='(machine.job.state ?? "")'
+    link['bindings']={'text':(
+        f'{state} == "running" ? "Job running" : '
+        f'{state} == "paused" ? "Job paused" : '
+        f'{state} == "suspended" ? "Job suspended" : '
+        f'{state} == "starting" ? "Job starting" : "{link["text"]}"'
+    )}
 
 
 def home_versions(family,helpers):
@@ -100,56 +139,126 @@ def home_versions(family,helpers):
     result=[]
     for flag in flags:
         when=tests[flag]+' && '+' && '.join('machine.interface_profile.'+other+' != true' for other in flags if other!=flag)
-        result.append((when,_dashboard(flag,helpers),flag.title()))
+        result.append((when,_dashboard(flag,helpers),'CNC' if flag=='cnc' else flag.title()))
     result.append(('('+hybrid+')',_dashboard('hybrid',helpers),'Hybrid'))
     return result
 
 
-def enhance_family(family,title,pages,titles,parents,helpers):
+def enhance_family(family,title,pages,titles,parents,helpers,availability):
     node,label,panel,metric,section,link,grid=_kit(helpers)
     req=helpers['req']
     adaptive=family.startswith('universal')
     kind=family if family in ('printer','cnc','laser','plotter','lathe') else 'printer'
     def page(key,name,children,parent='workspace-guide'):
         pages[key]=children;titles[key]=name;parents[key]=parent
-    def guide(key,name,lead,steps,links,parent='workspace-guide'):
-        page(key,name,[panel([label(name,'section','foreground'),label(lead)])]+
-             [section(str(i+1).zfill(2)+'  '+heading,body,[]) for i,(heading,body) in enumerate(steps)]+
-             [link(a,b) for a,b in links],parent)
     if adaptive:pages['home']=_dashboard('unknown',helpers)
-    elif family not in ('marlin','smoothie-glcd','prusa'):pages['home']=_dashboard(kind,helpers)
+    elif family not in ('marlin','smoothie-glcd','prusa'):
+        pages['home']=_dashboard(kind,helpers,milling_home=family=='cnc')
     else:
         pages['home'].insert(0,panel([label(title,'section','foreground'),label('Machine state','caption',bind='text(machine.machine_state ?? "Unknown")')]))
-    if family in ('marlin','smoothie-glcd'):
-        connection_card=metric('Connection','machine.connection_state')
-        connection_card['children'][1]['style']['text_role']='caption'
-        connection_card['children'][1].update(max_lines=1,overflow='ellipsis')
-        pages['home']=[label('Unknown','section','accent','text(machine.machine_state ?? "Unknown")'),label('No selected file','caption','muted','text(machine.job.path ?? "No selected file")'),grid([metric('Progress','machine.job.percent.value',' %'),connection_card]),grid([link('Main menu','main'),link('Tune','tune')])]
     if family=='prusa':
         actions=pages['home'][1:]
         for action in actions:action['layout']['height']=44
         actions[0]['style'].update(background='accent',foreground='on_accent')
-        state=label('Unknown','caption','muted','concat(text(machine.machine_state ?? "Unknown"), " · ", text(machine.connection_state ?? "disconnected"))')
+        state=label('Unknown','caption','muted','text(machine.machine_state ?? "Unknown")')
         state.update(max_lines=1,overflow='ellipsis')
         pages['home']=[state,grid(actions)]
+    has_status = '(machine.timestamp ?? 0) > 0'
     axis_metrics=[]
-    for axis in ['x','y','z','a']:
-        card=metric(axis.upper(),'machine.axes.'+axis+'.value',' configured units' if axis=='a' else ' mm')
-        card['visible_when']=_axis_visible(axis,family)
+    for axis in 'xyzabc':
+        reading = helpers['axis_reading'](axis, required_state=has_status)
+        card=panel([label(axis.upper()),label('—','section','foreground',f'({reading}) ?? "—"')])
+        card['visible_when']=availability('jog-'+axis) or 'true'
         axis_metrics.append(card)
-    pages['status']=[panel([label('Live machine','section','foreground'),label('Unknown','section','accent','text(machine.machine_state ?? "Unknown")')]),grid(axis_metrics),grid([metric('Job state','machine.job.state'),metric('Progress','machine.job.percent.value',' %')]),link('Detailed observations','observation-center'),req('Refresh observations','refresh_status')]
+    job_state = metric('Job state','machine.job.state')
+    job_progress = metric('Progress','machine.job.percent.value',' %')
+    observed_state = f'{has_status} && (machine.machine_state ?? "") != "" && machine.machine_state != "Unknown" && machine.machine_state != "unknown"'
+    reported_state = f'{observed_state} ? machine.machine_state : "Waiting for status"'
+    if family in ('marlin','smoothie-glcd'):
+        home_file = 'text(machine.job.path ?? "No selected file")'
+        pages['home'] = [
+            label('Waiting for status','section','accent',reported_state),
+            grid([link('Menu','main'),link('Tune','tune')]),
+            label('No selected file','caption','muted',home_file),
+            grid([deepcopy(job_progress)]),
+        ]
+    status_actions = [link('Detailed observations','observation-center'),req('Refresh observations','refresh_status')]
+    for action, caption in zip(status_actions, ('Details', 'Refresh')):
+        action['text'] = caption
+        action['layout'].update(grow=1,basis=0)
+    pages['status'] = [
+        label('Waiting for status','section','accent',reported_state),
+        node('container',children=status_actions,layout={'direction':'row','gap':6,'shrink':0}),
+        grid(axis_metrics+[job_state,job_progress]),
+    ]
+    job_progress['children'][1]['style']['text_role']='section'
     original_job=deepcopy(pages['job'])
     pages['job']=[panel([label('Current job','caption'),label('No selected job','section','foreground','text(machine.job.path ?? "No selected job")'),label('Unknown','caption','accent','text(machine.job.state ?? "unknown")')]),grid([metric('Complete','machine.job.percent.value',' %'),metric('Elapsed','machine.job.elapsed_s.value',' s'),metric('Remaining','machine.job.remaining_s.value',' s')]),section('Running controls','Requests are confirmed by fresh controller observations.',original_job[5:]),link('Job recovery guide','job-recovery')]
-    page('workspace-guide','Workspace guide',[section('A deliberate operating sequence','Prepare the machine, review the selected program, then run with clear observations.',[link('Preparation library','preflight-center'),link('Job lifecycle','job-center'),link('Machine health','health-center'),link('Motion and coordinates','coordinate-center'),link('Care and inspection','care-center')])],'settings')
-    page('preflight-center','Preparation library',[link('Print preparation','print-preflight',feature='printer' if adaptive else None),link('Milling preparation','milling-preflight',feature='cnc' if adaptive else None),link('Laser preparation','laser-preflight',feature='laser' if adaptive else None),link('Drawing preparation','drawing-preflight',feature='plotter' if adaptive else None),link('Turning preparation','turning-preflight',feature='lathe' if adaptive else None)])
-    page('operation-center','Choose operation',[link('Printing','print-preflight',feature='printer'),link('Milling / routing','milling-preflight',feature='cnc'),link('Laser','laser-preflight',feature='laser'),link('Plotting','drawing-preflight',feature='plotter'),link('Turning','turning-preflight',feature='lathe'),label('Only operations reported by automatic configuration discovery are shown. A discovered module does not grant command authority.')])
+    preparation_choices = [
+        ('printer','print-preflight','Print preparation','Printing'),
+        ('cnc','milling-preflight','Milling preparation','Milling / routing'),
+        ('laser','laser-preflight','Laser preparation','Laser'),
+        ('plotter','drawing-preflight','Drawing preparation','Plotting'),
+        ('lathe','turning-preflight','Turning preparation','Turning'),
+    ]
+    # A named set offers its own process only; a universal set offers whatever is detected.
+    preparation_choices = [choice for choice in preparation_choices if availability(choice[1]) != 'false']
+    sole_target = preparation_choices[0][1] if len(preparation_choices) == 1 else None
+    def preparation_entry(title,description=''):
+        # A menu with one item is a wasted tap: open the sole applicable checklist
+        # directly, and keep the library for several operations or none.
+        if sole_target:
+            return [link(title,sole_target,description)]
+        shortcuts,sole_conditions=[],[]
+        for feature,target,_,_ in preparation_choices:
+            sole=' && '.join(['(machine.interface_profile.status ?? "unknown") == "ready"',
+                              f'(machine.interface_profile.{feature} ?? false) == true',
+                              *[f'(machine.interface_profile.{other} ?? false) != true'
+                                for other,*_ in preparation_choices if other != feature]])
+            shortcut=link(title,target,description)
+            shortcut['visible_when']=sole
+            shortcuts.append(shortcut)
+            sole_conditions.append('('+sole+')')
+        library_entry=link(title,'preflight-center',description)
+        library_entry['visible_when']='!('+' || '.join(sole_conditions)+')'
+        return [*shortcuts,library_entry]
+    page('workspace-guide','Workspace guide',[section('A deliberate operating sequence','Prepare the machine, review the selected program, then run with clear observations.',[*preparation_entry('Preparation library'),link('Job lifecycle','job-center'),link('Machine health','health-center'),link('Motion and coordinates','coordinate-center')])],'settings')
+    library = [link(guide_title,target,feature=feature)
+               for feature,target,guide_title,_ in preparation_choices]
+    for action in library:
+        action['style'].update(background='raised',foreground='foreground')
+    operation_choices = preparation_choices
+    operations = [link(operation_title,target,feature=feature)
+                  for feature,target,_,operation_title in operation_choices]
+    authority_note = label('Only operations reported by automatic configuration discovery are shown. A discovered module does not grant command authority.')
+    profile_status = '(machine.interface_profile.status ?? "unknown")'
+    ready = f'({profile_status} == "ready")'
+    has_operation = '(' + ' || '.join(
+        f'(machine.interface_profile.{feature} ?? false) == true'
+        for feature,_,_,_ in operation_choices
+    ) + ')'
+    for action in [*library,*operations]:
+        action['visible_when'] = f'{ready} && ({action["visible_when"]})'
+    reason = label('Waiting for the machine profile.','section','accent',
+                   f'{profile_status} == "error" ? "The machine profile could not be read." : '
+                   f'{profile_status} == "ready" ? "No supported operations were reported." : '
+                   '"Waiting for the machine profile."')
+    reason['visible_when'] = f'!({ready} && {has_operation})'
+    tools = link('Available tools','extensions')
+    tools['visible_when'] = f'{ready} && !{has_operation}'
+    recovery = [reason,tools]
+    library = [*deepcopy(recovery),*library]
+    operations = [*recovery,*operations]
+    authority_note['visible_when'] = f'{ready} && {has_operation}'
+    page('preflight-center','Preparation library',library)
+    page('operation-center','Choose operation',[*operations,authority_note])
     # Distinct inspection routes: each page has its own practical decision and continuation.
     specs=[
-      ('print-preflight','Print preparation','A clear path from cold machine to reviewed print.', [('Build surface','Inspect adhesion, debris and clearance.'),('Material path','Check spool, filament path and material compatibility.'),('Thermal setup','Use mapped hotend and bed controls; verify actual readings.')],[('Build surface','build-surface'),('Material path','material-path'),('Temperatures','temperature'),('Choose print','jobs')]),
-      ('milling-preflight','Milling preparation','Establish the mechanical setup before loading a program.', [('Workholding','Secure stock and inspect cutter travel.'),('Reference','Home only where a reviewed homing sequence exists.'),('Coordinates','Verify the active work offset and tool datum.')],[('Workholding','workholding-review'),('Reference','homing'),('Datum','datum-review'),('Choose program','jobs')]),
-      ('laser-preflight','Laser preparation','Prepare material, enclosure and focus before artwork.', [('Material','Verify the material is approved for this laser.'),('Enclosure','Check extraction and physical interlocks.'),('Focus','Set focus using the machine-approved procedure.')],[('Material','laser-material-review'),('Enclosure','enclosure-review'),('Focus','laser-focus'),('Choose artwork','jobs')]),
-      ('drawing-preflight','Drawing preparation','Align media and establish a clean drawing origin.', [('Media','Load, align and clamp the sheet or roll.'),('Pen','Inspect pen seating and clearance.'),('Origin','Set the drawing datum with pen raised.')],[('Media','media-alignment'),('Pen','pen-inspection'),('Origin','datum-review'),('Choose drawing','jobs')]),
-      ('turning-preflight','Turning preparation','Confirm workholding, tool and coordinate convention.', [('Chuck','Inspect grip, protrusion and clearance.'),('Tool','Verify insert, orientation and tool number.'),('Coordinates','Check X units and Z datum; no diameter conversion is assumed.')],[('Chuck','chuck-review'),('Tool','tool-inspection'),('Datum','turning-datum'),('Choose program','jobs')]),
+      ('print-preflight','Print preparation',[('Build surface','build-surface'),('Material path','material-path'),('Temperatures','temperature'),('Choose print','jobs')]),
+      ('milling-preflight','Milling preparation',[('Workholding','workholding-review'),('Reference','homing'),('Datum','datum-review'),('Choose program','jobs')]),
+      ('laser-preflight','Laser preparation',[('Material','laser-material-review'),('Enclosure','enclosure-review'),('Focus','laser-focus'),('Choose artwork','jobs')]),
+      ('drawing-preflight','Drawing preparation',[('Load and align media','media-load'),('Set up pen','pen'),('Review drawing origin','work-offset'),('Choose drawing','jobs')]),
+      ('turning-preflight','Turning preparation',[('Chuck','chuck-review'),('Tool','tool-inspection'),('Datum','turning-datum'),('Choose program','jobs')]),
     ]
     common=[
       ('build-surface','Build surface','A clean surface is a physical check.', 'Inspect debris, surface condition and nozzle clearance.', 'temperature'),
@@ -165,22 +274,16 @@ def enhance_family(family,title,pages,titles,parents,helpers):
       ('laser-material-review','Laser material review','Material approval is installation-specific.', 'Verify composition and suitability. No material recipe or assumed power is supplied.', 'laser-material'),
       ('enclosure-review','Enclosure review','An unknown door observation does not establish a safe enclosure.', 'Inspect extraction, cooling and physical interlocks. Software observations do not replace interlocks.', 'laser-material'),
       ('laser-focus-review','Focus review','Use the approved focus method for your lens and material.', 'Check material thickness and clearance. No automatic focus or test-fire action is supplied.', 'laser-focus'),
-      ('artwork-review','Artwork review','Confirm the machine-selected file matches the intended artwork.', 'Check scale, units, origin and operation parameters in the source workflow.', 'job-review'),
+      ('artwork-review','Artwork review','Open Review job to confirm the selected artwork file.', 'Check scale, units, origin and operation parameters in the source workflow.', 'job-review'),
       ('laser-finish','Laser operation finished','Keep extraction running according to the installation procedure.', 'Confirm output is off and the material can be safely handled.', 'status'),
       ('media-alignment','Media alignment','Straight media prevents drift throughout the drawing.', 'Inspect edges, feed rollers and clamps. No automatic alignment cycle is claimed.', 'media-load'),
       ('pen-inspection','Pen inspection','A tool number does not prove the pen is seated.', 'Inspect pen seating, tip condition and physical lift control.', 'pen'),
-      ('drawing-review','Drawing review','Review scale and origin before plotting.', 'Confirm paper size, units and machine-side file selection. No clipping preview is available.', 'job-review'),
+      ('drawing-review','Drawing review','Open Review job to confirm the selected drawing file.', 'Check scale, origin, paper size, units and drawing bounds in the source file.', 'job-review'),
       ('drawing-finish','Drawing finished','Raise and park the pen with the installation-approved procedure.', 'Confirm the carriage has stopped before removing the media.', 'status'),
       ('chuck-review','Chuck and stock','Rotating stock needs a reviewed physical setup.', 'Inspect grip, protrusion, guards and tool clearance before spindle operation.', 'turning'),
       ('turning-datum','Turning datum','X may use radius or diameter conventions in the program.', 'This interface sends configured axis units unchanged. Verify the program convention and Z face datum.', 'work-offset'),
       ('insert-review','Insert review','Match the insert and holder to the operation.', 'Inspect edge condition, orientation and clearance. Tool geometry is not written here.', 'tools'),
       ('turning-finish','Turning finished','Confirm spindle and axes have stopped.', 'Use the machine-approved removal and measurement procedure.', 'status'),
-      ('job-path-review','Machine file path','The machine SD and panel content SD are different stores.', 'Choose a returned machine file or commit its full machine-side path before selection.', 'jobs'),
-      ('job-ready','Ready to start','Selection and start are separate deliberate actions.', 'Verify the selected path, physical setup and program review before requesting start.', 'job-review'),
-      ('job-pause-guide','Pausing a job','Pause behavior depends on the machine service and firmware.', 'Request pause and verify fresh reported state before approaching the machine.', 'job'),
-      ('job-resume-guide','Resuming a job','Recheck the interruption before continuing.', 'Inspect material, tool and machine state; resume only through the authorized running controls.', 'job'),
-      ('job-cancel-guide','Cancelling a job','Cancellation ends the current job.', 'Check actual motion and outputs afterward; cancellation is not a safety-rated stop.', 'cancel-confirm'),
-      ('job-recovery','After an interruption','Do not assume a disconnected program can resume.', 'Reconnect through host controls, refresh observations and inspect the actual machine before deciding.', 'connection'),
       ('motion-step-guide','Choosing a jog step','Use small increments near tools, stock and limits.', 'Each jog press is bounded. Start with fine movement and verify the configured units.', 'motion'),
       ('homing-review','Before homing','Homing is a physical movement sequence.', 'Inspect travel, fixtures and configured reference switches before issuing the request.', 'homing'),
       ('coordinate-reference','Coordinate reference','Machine reference and work datum are distinct.', 'Review homed observations and the active work offset separately.', 'axis-info'),
@@ -190,45 +293,226 @@ def enhance_family(family,title,pages,titles,parents,helpers):
       ('fan-review','Cooling review','Fan control requires a mapped PWM output.', 'Verify mapping and observed cooling before changing a running process.', 'fan'),
       ('spindle-review','Spindle mapping review','RPM and normalized output are different units.', 'Only the configured mapping enables matching controls; verify rated tool and machine limits.', 'spindle'),
       ('probe-review','Probe observation','An input reading is not a calibrated probing cycle.', 'Inspect probe state and wiring. No generic automated cycle is offered.', 'probe'),
-      ('connection-review','Connection review','A connection is not machine readiness.', 'Use host connection setup, then refresh status and review alarms before acting.', 'connection'),
-      ('alarm-review','Alarm review','Diagnose the cause before any recovery.', 'Inspect the reported alarm and physical machine. No guessed reset command is sent.', 'alarms'),
-      ('sd-review','Machine SD review','A partial listing may omit files.', 'Refresh the bounded listing or enter a full machine-side path. Directories are not runnable jobs.', 'jobs'),
-      ('network-review','Network review','The interface only displays reported network information.', 'Configure transport through the host; credentials and network writes are not authored here.', 'connection'),
-      ('care-surface','Surface care','Follow the machine and material maintenance procedure.', 'Inspect contamination and damage while the machine is in an appropriate stopped state.', 'status'),
-      ('care-motion','Motion-system inspection','Maintenance requires the installation-approved isolation procedure.', 'Inspect wear, obstruction and lubrication requirements. This page performs no maintenance movement.', 'axis-info'),
-      ('care-tool','Tool care','Inspect tooling under the approved stopped/isolation procedure.', 'Review wear, seating and replacement requirements before the next operation.', 'tools'),
-      ('care-record','Maintenance record','Keep maintenance records in your established machine log.', 'This interface does not invent a maintenance database or claim an inspection was completed.', 'about'),
     ]
-    for spec in specs:guide(*spec,parent='preflight-center')
+    for key,name,links in specs:
+        page(key,name,[link(caption,target) for caption,target in links],'preflight-center')
+    recovery_status=label('Job state unavailable','caption','foreground',
+      'machine.job.state == "paused" ? "Controller reports paused" : '
+      'machine.job.state == "suspended" ? "Controller reports suspended" : '
+      'machine.job.state == "running" ? "Controller reports running" : '
+      'machine.job.state == "complete" ? "Controller reports complete" : "Job state unconfirmed"')
+    recovery_file=label('Job path unavailable','caption','foreground',
+      '(machine.job.path ?? "") == "" ? "Job path unavailable" : concat("Last reported: ", machine.job.path)')
+    recovery_refresh=helpers['req']('Refresh status','refresh_status')
+    recovery_refresh['enabled_when']+=' && (screen.status_refresh_delivery ?? "") != "pending"'
+    recovery_refresh['a11y']['disabled_reason']='Wait for the current refresh.'
+    recovery_actions=[link('Connection','connection'),recovery_refresh]
+    review_actions=[link('Alarms','alarms'),link('Active job','job')]
+    for item in recovery_actions+review_actions:
+        item['layout'].update(grow=1,basis=0)
+    page('job-recovery','After an interruption',[recovery_status,recovery_file,
+        node('container',children=recovery_actions,layout={'direction':'row','gap':6,'shrink':0}),
+        node('container',children=review_actions,layout={'direction':'row','gap':6,'shrink':0}),
+        label('Inspect the machine and compare its reported job with the interrupted program before deciding whether to continue.')],'job')
+
+    control_labels = {
+        'about': 'About this interface', 'alarms': 'View alarms',
+        'axis-info': 'View axes', 'babystep': 'Live Z controls',
+        'cancel-confirm': 'Review cancellation', 'connection': 'Connection status',
+        'fan': 'Fan controls', 'filament': 'Filament controls',
+        'homing': 'Homing controls', 'job': 'Current job', 'job-review': 'Review job',
+        'jobs': 'Browse machine files', 'laser-focus': 'Focus setup',
+        'laser-material': 'Material and enclosure', 'media-load': 'Load media',
+        'motion': 'Movement controls', 'pen': 'Pen controls', 'probe': 'Probe status',
+        'spindle': 'Spindle controls', 'status': 'Status', 'stock': 'Stock setup',
+        'temperature': 'Temperature controls', 'tools': 'Tool controls',
+        'turning': 'Turning setup', 'work-offset': 'Work coordinates', 'z-offset': 'Home Z offset',
+    }
+    destination_first = (
+        'thermal-review','fan-review','spindle-review','probe-review',
+        'motion-step-guide','homing-review','offset-review',
+    )
     for key,name,lead,body,target in common:
-        guide(key,name,lead,[('Inspect',body)],[('Open relevant controls',target)])
-    page('job-center','Job lifecycle',[link(name,key) for key,name in [('job-path-review','Choose and select'),('job-ready','Ready to start'),('job-pause-guide','Pause'),('job-resume-guide','Resume'),('job-cancel-guide','Cancel'),('job-recovery','Recover after interruption')]])
+        if key in destination_first:
+            page(key,name,[link(control_labels[target],target),label(lead),label(body)])
+        else:
+            page(key,name,[panel([label(lead),label(body,'body','foreground')]),
+                           link(control_labels[target],target)])
+    page('job-pause-guide','Pause a job',[link('Current job','job'),
+        label('Pause behavior varies by controller. Verify its latest state before approaching the machine.')])
+    page('job-resume-guide','Resume a job',[link('Current job','job'),
+        label('Check the tool, material and machine state after an interruption. Resume only when authorized.')])
+    page('job-path-review','Machine file',[link('Browse machine files','jobs'),
+        label('Machine files are stored separately from panel screens. Choose a listed file or enter its full machine-side path.')])
+    page('job-cancel-guide','Cancel a job',[link('Review cancellation','cancel-confirm'),
+        label('Cancellation ends the job. Check motion and outputs afterward. Use the physical emergency stop if immediate action is needed.')])
+    page('job-ready','Before start',[link('Review job','job-review'),
+        label('Selecting a file does not start it. Verify the selected path, machine setup and program before starting.')])
+    page('alarm-review','Alarm review',[link('View alarms','alarms'),
+        label('Inspect the reported alarm and the machine before deciding how to recover.')])
+    page('sd-review','Machine SD',[link('Browse machine files','jobs'),
+        label('A partial listing can omit files. Refresh the list or enter the full path of a machine-side file.')])
+    page('network-review','Network review',[link('Connection status','connection'),
+        label('Review reported network information here. Set up transport and credentials in the host.')])
+    page('job-center','Job workflow',[link(name,key) for key,name in [
+        ('job-path-review','File selection guide'),('job-review','Review job'),
+        ('job-pause-guide','Pause guide'),('job-resume-guide','Resume guide'),
+        ('job-cancel-guide','Cancellation guide'),('job-recovery','After an interruption')]])
     page('coordinate-center','Motion and coordinates',[link(name,key) for key,name in [('motion-step-guide','Jog increments'),('homing-review','Machine reference'),('coordinate-reference','Coordinate systems'),('offset-review','Work origin'),('z-offset-review','Home Z offset')]])
-    page('care-center','Care and inspection',[link(name,key) for key,name in [('care-surface','Surface'),('care-motion','Motion system'),('care-tool','Tooling'),('care-record','Maintenance record')]])
-    page('health-center','Machine health',[grid([metric('Connection','machine.connection_state'),metric('State','machine.machine_state')]),link('Alarms','alarm-review'),link('Connection','connection-review'),link('Machine SD','sd-review'),link('Network','network-review'),link('All observations','observation-center')])
+    alarm_count='(len(machine.alarm_messages) ?? -1)'
+    alarm_summary=label('Alarm observations unavailable','caption','foreground',
+      f'{alarm_count} < 0 ? "Alarm observations unavailable" : '
+      f'{alarm_count} == 0 ? "No alarms reported" : concat("Reported alarms: ", text({alarm_count}))')
+    health_links=[link('Alarms','alarms'),link('Connection','connection')]
+    for item in health_links:
+        item['layout'].update(grow=1,basis=0)
+    page('health-center','Machine health',[label('Machine status',bind=_dashboard_status()),alarm_summary,
+        node('container',children=health_links,layout={'direction':'row','gap':6,'shrink':0}),
+        link('Machine SD','sd-review'),link('Network observations','live-network'),link('All observations','observation-center')])
     page('observation-center','Observed machine state',[link('Axis positions and reference','axis-info'),link('Thermal outputs','thermal-review',feature='extruder' if adaptive else None),link('Cooling','fan-review',feature='fan' if adaptive else None),link('Spindle','spindle-review',feature='spindle' if adaptive else None),link('Probe input','probe-review',feature='probe' if adaptive else None),link('Controller configuration','discovery')])
-    pages['prepare'].insert(0,link('Guided preparation','preflight-center','Review the setup for the intended operation'))
+    pages['prepare'][0:0]=preparation_entry('Guided preparation','Review the setup for the intended operation')
     pages['settings'].insert(0,link('Workspace guide','workspace-guide','Operating sequences, inspection and recovery'))
     pages['extensions'].insert(0,link('Task library','workspace-guide'))
-    # Every authored inspection remains reachable through a compact topic index.
-    groups={'print-reference':['build-surface','material-path','first-layer','print-finish'],
-            'mill-reference':['workholding-review','tool-inspection','datum-review','clearance-review','cutting-review','machining-finish'],
-            'laser-reference':['laser-material-review','enclosure-review','laser-focus-review','artwork-review','laser-finish'],
-            'plot-reference':['media-alignment','pen-inspection','drawing-review','drawing-finish'],
-            'turn-reference':['chuck-review','turning-datum','insert-review','turning-finish'],
+    # Output and probe mappings share one index.
+    groups={
             'output-reference':['thermal-review','fan-review','spindle-review','probe-review']}
     for key,items in groups.items():page(key,key.replace('-',' ').title(),[link(titles[item],item) for item in items])
+    outputs = groups['output-reference']
+    output_available = ' || '.join('('+availability(item)+' ?? false)' for item in outputs)
+    for action in pages['output-reference']:
+        action['visible_when'] = ready
+    empty_outputs = label('Checking mappings…','caption','foreground',
+                          f'{profile_status} == "error" ? "Mapping check failed." : '
+                          f'{profile_status} != "ready" ? "Checking mappings…" : '
+                          '"No output or probe mappings reported."')
+    empty_outputs['visible_when'] = f'!({ready} && ({output_available}))'
+    output_configuration = link('Controller','discovery')
+    output_configuration['visible_when'] = f'{profile_status} == "error"'
+    pages['output-reference'].extend([empty_outputs,output_configuration])
     pages['workspace-guide'].extend(link(titles[key],key) for key in groups)
     _functional_pages(family,pages,titles,parents,helpers)
     _job_states(family,pages,helpers)
     _refine_action_hierarchy(pages,titles,helpers)
+    _inline_operator_guidance(pages, titles, parents, common, label, sole_target)
+    return set()
+
+
+def _inline_operator_guidance(pages, titles, parents, common, label, sole_preparation=None):
+    destinations = {
+        'build-surface': 'print-preflight',
+        'first-layer': 'run-printer',
+        'print-finish': 'run-printer',
+        'workholding-review': 'milling-preflight',
+        'clearance-review': 'milling-preflight',
+        'machining-finish': 'run-cnc',
+        'laser-finish': 'run-laser',
+        'drawing-finish': 'run-plotter',
+        'turning-finish': 'run-lathe',
+        'artwork-review': 'laser-preflight',
+        'drawing-review': 'drawing-preflight',
+        'enclosure-review': 'laser-material',
+        'chuck-review': 'turning',
+        'motion-step-guide': 'jog-x',
+    }
+    completion_guides = {
+        'run-printer': 'print-finish', 'run-cnc': 'machining-finish',
+        'run-laser': 'laser-finish', 'run-plotter': 'drawing-finish',
+        'run-lathe': 'turning-finish',
+    }
+    routes = {}
+    for key, title, lead, detail, original_target in common:
+        target = destinations.get(key, original_target)
+        if key == 'motion-step-guide':
+            target = next((candidate for candidate in ('jog-increment', 'jog-x')
+                           if candidate in pages), target)
+        routes[key] = target
+        guidance = label(detail)
+        if key in completion_guides.values():
+            complete = deepcopy(pages[target][1])
+            complete['children'].append(guidance)
+            pages[target][1] = complete
+            continue
+        if key == 'first-layer':
+            guidance['visible_when'] = 'machine.job.state == "running"'
+        if key.startswith('care-'):
+            guidance['text'] = f'{title}. {detail}'
+        if key == 'spindle-review':
+            guidance['text'] = 'Spindle speed is measured in RPM. Normalized output is a fraction of the configured range. Check the rated limits.'
+        if key == 'z-offset-review':
+            guidance['text'] = f'{lead} {detail}'
+        if key == 'datum-review':
+            actions = pages[target]
+            zero_index = next(index for index, action in enumerate(actions)
+                              if action.get('text') == 'Set G54 origin…')
+            actions.insert(zero_index, guidance)
+            continue
+        if key == 'motion-step-guide':
+            for jog_page in ('jog-x', 'jog-y', 'jog-z', 'jog-a', 'jog-b', 'jog-c'):
+                pages[jog_page].append(deepcopy(guidance))
+            if target == 'jog-increment':
+                pages[target].append(guidance)
+        else:
+            pages[target].append(guidance)
+
+    messages = {
+        'job-path-review': ('jobs', 'Enter the full machine-side path if the file is absent from the list. Panel screens use separate storage.', None),
+        'sd-review': ('jobs', 'A partial list can omit files. Refresh the list before choosing a file.', None),
+        'job-ready': ('job-review', 'Verify the selected path, machine setup and program before starting.', None),
+        'job-pause-guide': ('job', 'Verify the controller has paused before approaching the machine.', 'machine.job.state == "running" || machine.job.state == "paused"'),
+        'job-resume-guide': ('job', 'Check the tool, material and machine state before resuming.', 'machine.job.state == "paused"'),
+        'job-cancel-guide': ('cancel-confirm', 'After canceling, confirm motion and outputs have stopped. Use the physical emergency stop if immediate action is needed.', None),
+        'alarm-review': ('alarms', 'Inspect the reported alarm and the machine before deciding how to recover.', None),
+        'network-review': ('connection', 'Configure network transport and credentials in the host.', None),
+    }
+    for key, (target, message, condition) in messages.items():
+        routes[key] = target
+        guidance = label(message)
+        if condition:
+            guidance['visible_when'] = condition
+        if key == 'job-cancel-guide':
+            pages[target][-1]['text'] = message
+        else:
+            pages[target].append(guidance)
+
+    routes['output-reference'] = 'observation-center'
+    if sole_preparation:
+        routes['preflight-center'] = routes['operation-center'] = sole_preparation
+
+    def redirect(children, current):
+        redirected = []
+        direct_targets = set()
+        for child in children:
+            actions = child.get('events', {}).get('activate', [])
+            navigation = next((action for action in actions if action.get('kind') == 'navigate'), None)
+            old_target = navigation.get('target', '').removesuffix('.yaml') if navigation else ''
+            if old_target in routes:
+                target = routes[old_target]
+                if target == current or target in direct_targets:
+                    continue
+                direct_targets.add(target)
+                navigation['target'] = target + '.yaml'
+                child['text'] = titles[target]
+                child.setdefault('a11y', {})['label'] = titles[target]
+            if 'children' in child:
+                child['children'] = redirect(child['children'], current)
+            redirected.append(child)
+        return redirected
+
+    for key in routes:
+        del pages[key], titles[key], parents[key]
+    for key, children in pages.items():
+        pages[key] = redirect(children, key)
+        if parents.get(key) in routes:
+            parents[key] = routes[parents[key]]
+
 
 
 def decorate_root(family,key,root):
     """Apply layout rhythm without assigning IDs or overriding compact text roles."""
     result=root
     if family=='universal-small':return result
-    result.setdefault('layout',{}).update(padding=8,gap=8)
+    # Leave enough room for a focused row between the scroll cues on short displays.
+    result.setdefault('layout',{}).update(padding=8,gap=3)
     def walk(n):
         if n.get('kind')=='button':
             n.setdefault('style',{}).update(radius=8)
@@ -237,32 +521,43 @@ def decorate_root(family,key,root):
     return result
 
 
-def axis_observation_template(helpers, original_heading):
+def axis_observation_template(helpers):
     """Build one observation body with axis-specific readouts and movement links."""
-    _, _, _, metric, _, link, grid = _kit(helpers)
+    _, label, _, metric, _, link, grid = _kit(helpers)
     title = 'Axis observations'
     axis_label = 'parameters.axis == "a" ? "A" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" : "X"'
-    heading = deepcopy(original_heading)
-    icon, caption, _ = heading['children']
-    reference_title = 'concat(' + axis_label + ', " position and reference")'
-    del icon['a11y']['label']
-    icon['bindings'] = {'text': reference_title}
-    caption['text'] = 'Axis position and reference'
-    caption['bindings'] = {'text': reference_title}
+    axis_id = f'((machine.configured_axes ?? null) == null ? parameters.axis : at(machine.configured_axes, {axis_label}))'
+    positions = []
+    for caption, field in (('Displayed position', 'axes'), ('Machine position', 'machine_axes'), ('Work position', 'work_axes')):
+        reading = f'at(machine.{field}, {axis_id})'
+        measurement = metric(caption, reading + '.value')
+        measurement['children'][1]['bindings']['text'] = (
+            f'{reading}.validity == "known" && {reading}.value != null && '
+            f'({reading}.unit ?? "") != "" ? concat(text({reading}.value), " ", {reading}.unit) : '
+            f'{reading}.validity == "stale" ? "Stale" : "Unavailable"'
+        )
+        positions.append(measurement)
+    reference = f'at(machine.homed, {axis_id})'
+    reference_metric = metric('Reference', reference)
+    reference_metric['children'][1]['bindings']['text'] = (
+        f'{reference} == "known_homed" ? "Referenced" : '
+        f'{reference} == "known_unhomed" ? "Not referenced" : "Unknown"'
+    )
     endstop = lambda suffix: 'at(machine.endstops, concat(' + axis_label + ', "' + suffix + '"))'
     endstop_status = (
-        '(at(machine.endstops, ' + axis_label + ') ?? at(machine.endstops, parameters.axis) ?? '
+        '(at(machine.endstops, ' + axis_label + ') ?? at(machine.endstops, ' + axis_id + ') ?? '
         'concat("Min ", ' + endstop('_min') + ' ?? "—", " · Max ", '
         + endstop('_max') + ' ?? "—"))'
     )
     body = [
-        heading,
-        grid([metric(caption, 'at(machine.' + field + ', parameters.axis).value')
-              for caption, field in (('Displayed', 'axes'), ('Machine', 'machine_axes'), ('Work', 'work_axes'))]),
-        grid([metric('Homed', 'at(machine.homed, parameters.axis)'),
-              metric('Endstops', endstop_status)]),
-        metric('Reading validity', 'at(machine.axes, parameters.axis).validity'),
-        helpers['req']('Refresh observations', 'refresh_status'),
+        label('Machine status', bind=_dashboard_status()),
+        helpers['position_freshness_callout']((
+            f'at(machine.{field}, {axis_id}).validity'
+            for field in ('axes', 'machine_axes', 'work_axes')
+        )),
+        helpers['req']('Refresh', 'refresh_status'),
+        grid(positions),
+        grid([reference_metric, metric('Endstops', endstop_status)]),
     ]
     for mode in ('fine', 'coarse'):
         route = link(mode.title() + ' movement', 'move-axis')
@@ -277,36 +572,56 @@ def axis_observation_template(helpers, original_heading):
 def _functional_pages(family,pages,titles,parents,h):
     """Focused operator surfaces using only the existing typed machine intents."""
     node,label,panel,metric,section,link,grid=_kit(h)
-    button,req,field,row,state_button=(h[k] for k in ('button','req','input_field','row','state_button'))
-    connected='machine.connection_state == "connected"'
+    button,req,field,row=(h[k] for k in ('button','req','input_field','row'))
     def add(key,title,children,parent):
         pages[key]=children;titles[key]=title;parents[key]=parent
-    def command(title,intent,enabled=connected):
+    def command(title,intent,enabled='true'):
         return button(title,[{'kind':'machine_request','intent':intent}],enabled)
     def heading(title,description,icon):
         return panel([node('icon',asset='icons/'+icon+'.png',layout={'width':24,'height':24,'shrink':0},style={'foreground':'accent','background':'transparent'},a11y={'label':title}),label(title,'section','foreground'),label(description)])
     adaptive=family.startswith('universal')
     fine=[];coarse=[];observations=[]
-    position = metric('Position', 'at(machine.axes, parameters.axis).value')
-    position['children'][1]['bindings'] = {'text': 'concat(text(at(machine.axes, parameters.axis).value ?? "—"), parameters.axis == "a" ? " configured units" : " mm")'}
+    available_axes=[]
+    position = label('Position unavailable', 'caption', 'foreground',
+                     h['axis_reading'](None, 'Position unavailable', 'Position '))
+    readiness = label('', bind=h['jog_unavailable_reason'](None))
+    readiness['visible_when'] = f'!(({h["linear_move_ready"]}) ?? false)'
+    reference = h['axis_reference'](None)
+    machine_position = label('Machine position')
     motion_observations = grid([
-        metric('Machine position','at(machine.machine_axes, parameters.axis).value'),
-        metric('Reference','at(machine.homed, parameters.axis)'),
+        panel([machine_position,
+               label('Unavailable', 'caption', 'foreground',
+                     h['axis_reading'](None, 'Unavailable', space='machine_axes'))]),
+        panel([label('Reference'), label('Unknown', 'caption', 'foreground',
+              f'{reference} == "known_homed" ? "Referenced" : '
+              f'{reference} == "known_unhomed" ? "Not referenced" : "Unknown"')]),
     ])
+    if family == 'universal-small':
+        machine_position.update(text='Machine pos.', a11y={'label': 'Machine position'})
+        motion_observations['layout'].update(direction='column', wrap=False, gap=3)
+        for card in motion_observations['children']:
+            layout = card['layout']
+            del layout['grow'], layout['basis']
+            layout.update(padding=4, gap=2)
+    rotary_a = f'parameters.axis == "a" && ({h["axis_measurement"](None,"unit")} ?? "") == "degree"'
+    movement_readiness = {**readiness, 'visible_when': f'!({rotary_a}) && ({readiness["visible_when"]})'}
+    rotary_explanation = label('A is rotary. Use Jog A for degree steps.')
+    rotary_jog = link('Jog A', 'jog-axis')
+    rotary_jog['events']['activate'][0]['arguments'] = {'axis': 'a'}
+    for item in (rotary_explanation,rotary_jog):
+        item['visible_when'] = rotary_a
     for axis in ['x','y','z','a']:
-        unit='configured units' if axis=='a' else 'mm'
         fine_mode = 'parameters.mode == "fine"'
         fine_feed, coarse_feed = (30, 60) if axis == 'z' else (60, 300)
         controls=[]
         for direction, sign in [('−', -1), ('+', 1)]:
             stem = axis.upper()+' '+direction+' '
-            motion = command(stem+'0.01 '+unit, {
-                'kind':'jog', 'axis':axis,
-                'delta':{'expr':f'{fine_mode} ? {sign * 0.01} : {sign}'},
-                'feed_rate':{'expr':f'{fine_mode} ? {fine_feed} : {coarse_feed}'},
-            }, connected+' && machine.capabilities.jog == true')
-            motion.pop('a11y')
-            motion['bindings'] = {'text': f'{fine_mode} ? "{stem}0.01 {unit}" : "{stem}1 {unit}"'}
+            motion = h['jog_button'](
+                stem+'0.01 mm', axis, {'expr':f'{fine_mode} ? {sign * 0.01} : {sign}'},
+                feed_rate={'expr':f'{fine_mode} ? {fine_feed} : {coarse_feed}'},
+            )
+            motion['a11y'].pop('label')
+            motion['bindings'] = {'text': f'{fine_mode} ? "{stem}0.01 mm" : "{stem}1 mm"'}
             controls.append(motion)
         axis_expr = {'expr': 'parameters.axis'}
         next_mode = {'expr': f'{fine_mode} ? "coarse" : "fine"'}
@@ -316,15 +631,23 @@ def _functional_pages(family,pages,titles,parents,h):
         switch_mode['events']['activate'][0]['arguments'] = {'axis': axis_expr, 'mode': next_mode}
         axis_observations = link('Axis observations', 'observe-axis')
         axis_observations['events']['activate'][0]['arguments'] = {'axis': axis_expr}
+        movement_controls = grid(controls)
+        movement_controls['visible_when'] = f'!({rotary_a})'
+        guidance = label('One bounded movement per press.')
+        guidance['visible_when'] = f'!({rotary_a})'
         for mode in ('fine', 'coarse'):
             key='move-'+axis+'-'+mode
             add(key,axis.upper()+' · '+mode+' motion',[
-                heading(axis.upper()+' axis',mode.title()+' movement · one bounded request per press','arrows-move'),
-                position,grid(controls),motion_observations,
-                label('Use configured machine units. Inspect clearance before every movement.'),
-                switch_mode,axis_observations],'motion')
+                position,rotary_jog,movement_controls,movement_readiness,rotary_explanation,
+                motion_observations,switch_mode,axis_observations,guidance],'motion')
             axis_link=link(axis.upper(),key)
-            axis_link['visible_when']=_axis_visible(axis,family)
+            _limit_turning_axis(axis_link,axis,family)
+            if mode=='fine' and axis_link.get('visible_when')!='false':
+                allowed=h['axis_available'](axis)
+                turning_limit=axis_link.get('visible_when')
+                if turning_limit:
+                    allowed=f'({allowed}) && ({turning_limit})'
+                available_axes.append(f'(({allowed}) ?? false)')
             (fine if mode=='fine' else coarse).append(axis_link)
         obs='observe-'+axis
         add(obs,axis.upper()+' observations',[
@@ -334,28 +657,57 @@ def _functional_pages(family,pages,titles,parents,h):
             metric('Reading validity','machine.axes.'+axis+'.validity'),req('Refresh observations','refresh_status'),
             link('Fine movement','move-'+axis+'-fine'),link('Coarse movement','move-'+axis+'-coarse')],'axis-info')
         observation_link=link(axis.upper(),obs)
-        observation_link['visible_when']=_axis_visible(axis,family)
+        _limit_turning_axis(observation_link,axis,family)
         observations.append(observation_link)
-    add('fine-motion','Fine motion',[heading('Fine positioning','0.01 increments for deliberate adjustment','focus-2'),grid(fine)],'motion')
-    add('coarse-motion','Coarse motion',[heading('Travel positioning','1-unit increments; inspect the full travel path','arrows-move'),grid(coarse)],'motion')
-    pages['motion'][:0]=[link('Fine positioning','fine-motion'),link('Travel positioning','coarse-motion')]
-    pages['axis-info'][:0]=observations
+    no_axes=label('No axes reported. Check controller status.')
+    no_axes['visible_when']='!('+' || '.join(available_axes)+')'
+    add('fine-motion','Fine motion',[heading('Fine positioning','0.01 mm per step','focus-2'),grid(fine),no_axes],'motion')
+    add('coarse-motion','Coarse motion',[heading('Travel positioning','1 mm per step. Check the travel path.','arrows-move'),grid(coarse),no_axes],'motion')
+    pages['motion'].extend([link('Fine positioning','fine-motion'),link('Travel positioning','coarse-motion')])
+    for observation_link in observations:observation_link['layout'].update(grow=1,basis=0)
+    pages['axis-info'][2:2]=[node('container',children=observations,layout={'direction':'row','gap':6,'shrink':0})]
     # Numeric overrides are session drafts, followed by an explicit apply request.
-    for target,title,feature in [('feed','Feed override',None),('flow','Extrusion flow','extruder'),('speed','Laser power scale','laser')]:
+    for target,title,editor_label,feature in [
+        ('feed','Feed override','Adjust feed %',None),
+        ('flow','Extrusion flow','Adjust flow %','extruder'),
+        ('speed','Laser power scale','Adjust laser %','laser'),
+    ]:
         key='adjust-'+target;state='operator_'+target+'_percent';expr='session.'+state
-        current='machine.overrides.'+target+'.value'
+        reading='machine.overrides.'+target
+        reported=f'{reading}.validity == "known" ? concat(text({reading}.value), "%") : "—"'
         add(key,title,[heading(title,'Adjust the committed request, then apply it to the controller.','ruler-measure'),
-            grid([metric('Reported',current,' %'),metric('Requested',expr,' %')]),
+            label('Reported unavailable','mono','foreground',reported),
             field(state,'Requested percentage',100,True,0,200),
             grid([button('−5%',[{'kind':'set_state','scope':'session','key':state,'value':{'expr':'max(0, ('+expr+' ?? 100) - 5)'}}]),button('+5%',[{'kind':'set_state','scope':'session','key':state,'value':{'expr':'min(200, ('+expr+' ?? 100) + 5)'}}])]),
-            command('Apply percentage',{'kind':'set_override','target':target,'percent':{'expr':expr}},connected+' && machine.capabilities.override == true && '+expr+' != null && '+expr+' >= 0 && '+expr+' <= 200'),
+            command('Apply percentage',{'kind':'set_override','target':target,'percent':{'expr':expr}},override_ready(target)+f' && session.override_{target}_delivery != "pending" && '+expr+' != null && '+expr+' >= 0 && '+expr+' <= 200'),
             label('The machine profile enforces its own allowed range. Laser scale is not spindle RPM.' if target=='speed' else 'The machine profile enforces its own allowed range; a request is not an observed result.'),
             link('Preset percentages',target)],'tune')
         presets='presets-'+target
-        add(presets,title+' presets',[heading(title,'Choose a request value; apply separately.','ruler-measure'),row([state_button(str(value)+' %',state,value) for value in [50,75,100,110,125]]),metric('Requested',expr,' %'),link('Review and apply',key)],key)
-        pages[target].insert(0,link('Precision adjustment',key))
+        values = [25,50,75,100] if target == 'speed' else [50,75,100,110,125]
+        choices = h['numeric_presets'](values,state,'%',44)
+        for choice in choices['children']:
+            choice.update(text_align='center',wrap='none',max_lines=1)
+            choice['layout'].update(grow=1,basis=0)
+        requested = metric('Draft percentage',expr,' %')
+        requested['children'][1]['bindings']['text'] = f'({expr} ?? -1) == -1 ? "Choose a preset" : concat(text({expr}), "%")'
+        apply = link('Review draft',key)
+        add(presets,title+' presets',[choices,requested,apply],key)
+        pages[target].append(link('Precision adjustment',key))
         pages[key].append(link('Set request from preset',presets))
-        item=link(title,key,feature=feature if adaptive else None);pages['tune'].insert(0,item)
+        item=link(editor_label,key,feature=feature if adaptive else None)
+        observed_name={'feed':'Feed','flow':'Flow','speed':'Laser'}[target]
+        item['bindings']={'text':(
+            f'({reading}.validity ?? "") == "known" && '
+            f'{reading}.value != null ? concat("{observed_name} ", text({reading}.value), "% · Edit") : "{editor_label}"'
+        )}
+        tune_links = [entry for entry in pages['tune']
+                      if entry.get('events',{}).get('activate',[{}])[0].get('target') != target+'.yaml']
+        preset_link = link('Presets',presets,feature=feature if adaptive else None)
+        group = section({'feed':'Feed','flow':'Flow','speed':'Laser power'}[target],
+                        '',[grid([item,preset_link])])
+        del group['children'][1]
+        group['visible_when'] = h['availability'](target) or 'true'
+        pages['tune'] = [group,*tune_links]
     # Output editors cannot issue anything without an explicit matching host mapping.
     output_links=[]
     output_specs=[('hotend','Hotend setpoint','celsius',0,300,5,'extruder','temperature-celsius'),('bed','Build plate setpoint','celsius',0,120,5,'heated_bed','temperature-celsius'),('fan','Cooling PWM','pwm',0,255,16,'fan','tools'),('spindle','Spindle RPM','rpm',0,24000,100,'spindle','tools'),('spindle-normalized','Spindle normalized','normalized',0,1,0.05,'spindle','tools')]
@@ -363,54 +715,102 @@ def _functional_pages(family,pages,titles,parents,h):
         stem='spindle' if output.startswith('spindle') else output
         key='setpoint-'+output;state='operator_'+output.replace('-','_')+'_value';expr='session.'+state
         mapping='machine.interface_profile.'+stem+'_output';mapped_unit='machine.interface_profile.'+stem+'_unit'
-        actual='at(machine.temperatures, '+mapping+').value' if unit=='celsius' else 'at(machine.outputs, '+mapping+').value'
-        gate=connected+' && machine.capabilities.set_output == true && ('+mapping+' ?? "") != "" && '+mapped_unit+' == "'+unit+'"'
+        readings='machine.temperatures' if unit=='celsius' else 'machine.outputs'
+        actual='at('+readings+', '+mapping+')'
+        display_unit='°C' if unit=='celsius' else unit
+        def readout(source):
+            return (f'({mapped_unit} ?? "") != "{unit}" ? "Unavailable" : '
+                    f'({source}.unit ?? "") == "{unit}" && ({source}.validity ?? "") == "known" && {source}.value != null ? '
+                    f'concat(text({source}.value), " {display_unit}") : '
+                    f'({source}.validity ?? "") == "stale" ? "Stale" : "Unavailable"')
+        observed=readout(actual)
+        observation=panel([label('Measured'),label('Unavailable','section','foreground',observed)])
+        if unit=='celsius':
+            target=readout(f'at(machine.targets, {mapping})')
+            observation=grid([observation,panel([label('Reported target'),label('Unavailable','section','foreground',target)])])
+        gate='machine.capabilities.set_output == true && ('+mapping+' ?? "") != "" && '+mapped_unit+' == "'+unit+'"'
         apply_gate=gate+' && '+expr+' != null && '+expr+' >= '+str(minimum)+' && '+expr+' <= '+str(maximum)
         editor=field(state,'Requested '+unit,0,True,minimum,maximum)
         editor['step']=increment
         add(key,title,[heading(title,'Only a matching explicit output mapping enables requests.','temperature-celsius' if unit=='celsius' else icon),
-            metric('Observed',actual,' '+unit),metric('Requested',expr,' '+unit),editor,
+            observation,metric('Draft target',expr,' '+display_unit),editor,
             grid([button('−'+str(increment),[{'kind':'set_state','scope':'session','key':state,'value':{'expr':'max('+str(minimum)+', ('+expr+' ?? 0) - '+str(increment)+')'}}]),button('+'+str(increment),[{'kind':'set_state','scope':'session','key':state,'value':{'expr':'min('+str(maximum)+', ('+expr+' ?? 0) + '+str(increment)+')'}}])]),
             command('Apply committed setpoint',{'kind':'set_output','output_id':{'expr':mapping},'value':{'expr':expr},'unit':unit},apply_gate),
             command('Request output off',{'kind':'set_output','output_id':{'expr':mapping},'value':0,'unit':unit},gate),
             metric('Configured output',mapping),metric('Configured units',mapped_unit),label('Editor bounds are not machine ratings. The host mapping and machine policy may impose stricter limits.')],stem)
-        pages[stem].insert(0,link('Numeric setpoint'+(' · normalized' if unit=='normalized' else ''),key))
-        output_links.append(link(title,key,feature=feature if adaptive else None))
+        editor_label={'spindle':'Spindle RPM','spindle-normalized':'Spindle 0–1'}.get(output,'Numeric setpoint')
+        editor_link=link(editor_label,key)
+        overview_link=link(title,key,feature=feature if adaptive else None)
+        if stem=='spindle':
+            matching_spindle=f'machine.interface_profile.spindle == true && ({mapping} ?? "") != "" && {mapped_unit} == "{unit}"'
+            editor_link['visible_when']=matching_spindle
+            overview_link['visible_when']=matching_spindle
+        pages[stem].insert(2 if unit=='celsius' else 0,editor_link)
+        if unit=='celsius':
+            pages[stem].insert(0,deepcopy(observation))
+        if output=='hotend':
+            pages['filament'].insert(0,deepcopy(observation))
+        output_links.append(overview_link)
     add('output-editors','Mapped output controls',[heading('Outputs','Setpoints use the configured output identity and wire units.','tools')]+output_links,'peripherals')
     pages['peripherals'].insert(0,link('Precision output controls','output-editors'))
     # G54..G59 selection and focused zero requests use the existing offset contract.
+    reported_system = metric('Reported active system','machine.work_offset.value')
+    reported_system['children'][1]['bindings']['text'] = (
+        f'({h["offset_known"]}) ? concat("G", text(53 + machine.work_offset.value)) : "Unavailable"'
+    )
     offsets=[]
     for index in range(1,7):
         key='coordinate-g'+str(53+index);name='G'+str(53+index)
+        # These details share one parameterized root; only the commands need literal indices.
+        active_system = f'({h["offset_known"]}) && concat("G", text(53 + machine.work_offset.value)) == parameters.system'
+        axis_cards=[]
+        for axis in 'xyz':
+            reading=h['axis_reading'](axis,space='work_axes',required_state=active_system)
+            card=panel([label(axis.upper()+' work'),label('—','mono','foreground',reading)])
+            card['visible_when']=h['axis_available'](axis) or 'true'
+            axis_cards.append(card)
         add(key,name+' coordinate system',[heading(name+' work coordinates','Select the coordinate system before reviewing its origin.','ruler-measure'),
-            metric('Reported active system','machine.work_offset.value'),
-            grid([metric(axis.upper()+' work','machine.work_axes.'+axis+'.value',' mm') for axis in ['x','y','z']]),
-            command('Select '+name,{'kind':'set_work_offset','index':index},connected+' && machine.capabilities.work_offset == true'),
+            deepcopy(reported_system),
+            node('container',children=[
+                {**label('Reported position appears when this system is active.'),
+                 'visible_when':f'!({active_system})'},
+                grid(axis_cards),
+            ],layout={'direction':'column','gap':6,'shrink':0}),
+            command('Select '+name,{'kind':'set_work_offset','index':index},
+                    f'({h["offset_ready"]}) && !(({h["offset_known"]}) && machine.work_offset.value == {index})'),
             label('Zeroing changes the program datum at the current position. Inspect setup before confirming.'),
             link('Review '+name+' zero request','zero-g'+str(53+index))],'work-offset')
         zero='zero-g'+str(53+index)
-        add(zero,'Zero '+name+' origin',[heading('Confirm '+name+' origin','Each action selects this coordinate system and zeros only named axes.','focus-2'),
-            metric('Reported active system','machine.work_offset.value'),
-            command('Zero '+name+' X / Y',{'kind':'set_work_offset','index':index,'zero_axes':['x','y']},connected+' && machine.capabilities.work_offset == true'),
-            command('Zero '+name+' Z',{'kind':'set_work_offset','index':index,'zero_axes':['z']},connected+' && machine.capabilities.work_offset == true'),
-            command('Zero '+name+' X / Z',{'kind':'set_work_offset','index':index,'zero_axes':['x','z']},connected+' && machine.capabilities.work_offset == true'),
+        add(zero,'Zero '+name+' origin',[heading('Confirm '+name+' origin','This changes the named axes in '+name+' at the current position. It does not select '+name+'.','focus-2'),
+            deepcopy(reported_system),
+            *[h['zero_origin']('Zero '+name+' '+label_text,index,axes,h['offset_ready'],family)
+              for label_text,axes in [('X / Y',['x','y']),('Z',['z']),('X / Z',['x','z'])]],
             link('Review coordinate observations',key)],key)
         offsets.append(link(name,key))
     add('coordinate-systems','Work coordinate systems',[heading('Work origins','G54 through G59 · select, observe, deliberately zero','ruler-measure')]+offsets,'work-offset')
-    pages['work-offset'].insert(0,link('Select coordinate system','coordinate-systems'))
+    inspect_systems=link('Inspect work systems','coordinate-systems')
+    inspect_systems['id']='inspect-work-systems'
+    pages['work-offset'].insert(3,inspect_systems)
     # Tools: four explicit selection/review surfaces, no invented geometry table.
+    tool_value = label('No data', 'mono', 'foreground',
+                       f'(({h["tool_known"]}) ?? false) ? concat("T", text(machine.tool.value)) : "No data"')
+    tool_value['layout'].update(width=80,shrink=0)
+    tool_value.update(text_align='end',wrap='none',max_lines=1)
+    reported_tool = node('container', children=[label('Reported tool'), tool_value],
+                         layout={'direction':'row','align':'center','gap':6,'shrink':0})
     for number in range(4):
         key='tool-'+str(number)
-        add(key,'Tool '+str(number),[heading('Tool '+str(number),'Check the physical tool and machine-approved change procedure.','tools'),metric('Reported tool','machine.tool.value'),
-            command('Request tool '+str(number),{'kind':'set_tool','tool':number},connected+' && machine.capabilities.tool == true'),
-            link('Inspect tooling','tool-inspection'),link('Work coordinate systems','coordinate-systems'),label('Selection may cause machine activity. Tool geometry and wear are not edited here.')],'tools')
-        pages['tools'].insert(number,link('Tool '+str(number)+' details',key))
+        add(key,'Tool '+str(number),[heading('Tool '+str(number),'Verify the physical tool and follow the approved procedure. Selection may move the machine.','tools'),deepcopy(reported_tool),
+            command('Request tool '+str(number),{'kind':'set_tool','tool':number},
+                    f'({h["tool_ready"]}) && !(({h["tool_known"]}) && machine.tool.value == {number})'),
+            link('Inspect tooling','tool-inspection'),link('Work coordinate systems','coordinate-systems'),label('Tool geometry and wear are maintained on the controller.')],'tools')
+        pages['tools'].append(link('Tool '+str(number)+' details',key))
     # Each process has a genuinely different observation surface during operation.
     runs=[('printer','Print monitor',[('Hotend','at(machine.temperatures, machine.interface_profile.hotend_output).value',' °C'),('Build plate','at(machine.temperatures, machine.interface_profile.bed_output).value',' °C'),('Layer','machine.job.layer.value',''),('Layers','machine.job.layer_count.value','')],'flow'),
-          ('cnc','Machining monitor',[('X','machine.axes.x.value',' mm'),('Y','machine.axes.y.value',' mm'),('Z','machine.axes.z.value',' mm'),('Spindle','machine.spindle.speed.value',' rpm')],'feed'),
-          ('laser','Laser monitor',[('Door','machine.door',''),('Laser observation','machine.laser.power.value',''),('X','machine.axes.x.value',' mm'),('Y','machine.axes.y.value',' mm')],'speed'),
-          ('plotter','Drawing monitor',[('X','machine.axes.x.value',' mm'),('Y','machine.axes.y.value',' mm'),('Tool','machine.tool.value','')],'feed'),
-          ('lathe','Turning monitor',[('X configured units','machine.axes.x.value',''),('Z','machine.axes.z.value',' mm'),('Spindle','machine.spindle.speed.value',' rpm'),('Tool','machine.tool.value','')],'feed')]
+          ('cnc','Machining monitor',[('Spindle','machine.spindle.speed.value',' rpm')],'feed'),
+          ('laser','Laser monitor',[('Door','machine.door',''),('Laser observation','machine.laser.power.value','')],'speed'),
+          ('plotter','Drawing monitor',[('Tool','machine.tool.value','')],'feed'),
+          ('lathe','Turning monitor',[('Spindle','machine.spindle.speed.value',' rpm'),('Tool','machine.tool.value','')],'feed')]
     for process,title,values,override in runs:
         key='run-'+process
         cards=[]
@@ -420,23 +820,68 @@ def _functional_pages(family,pages,titles,parents,h):
             if name=='Build plate':card['visible_when']='machine.interface_profile.heated_bed == true'
             if name=='Spindle':card['visible_when']='machine.interface_profile.spindle == true'
             cards.append(card)
+        for axis in {'cnc':'xyz','laser':'xy','plotter':'xy','lathe':'xz'}.get(process,''):
+            card=panel([label(axis.upper()),label('—','section','foreground',h['axis_reading'](axis))])
+            card['visible_when']=h['axis_available'](axis) or 'true'
+            cards.append(card)
         add(key,title,[heading(title,'Fresh controller observations, with separate deliberate running controls.','player-play'),
             label('No selected program','section','foreground','text(machine.job.path ?? "No selected program")'),grid([metric('State','machine.job.state'),metric('Progress','machine.job.percent.value',' %')]),grid(cards),
             grid([command('Pause',{'kind':'job_pause'}),command('Resume',{'kind':'job_resume'})]),
             link('Adjust '+('laser scale' if override=='speed' else override),'adjust-'+override),link('Cancel…','cancel-confirm'),link('Recovery guide','job-recovery')],'job')
         if adaptive or process==('printer' if family in ('marlin','smoothie-glcd','prusa') else family):pages['job'].insert(0,link(title,key,feature=process if adaptive else None))
-    add('live-inputs','Live inputs',[heading('Machine inputs','Only reported observations are displayed.','plug-connected'),grid([metric('Probe','machine.probe'),metric('Door','machine.door'),metric('Coolant','machine.coolant'),metric('Light','machine.light')]),req('Refresh observations','refresh_status')],'diagnostics')
-    add('live-power','Power observations',[heading('Power','Host-reported power observations; no power switching.','plug-connected'),grid([metric('State','machine.power.state'),metric('Voltage','machine.power.voltage.value',' V'),metric('Current','machine.power.current.value',' A')]),req('Refresh observations','refresh_status')],'diagnostics')
-    add('live-network','Network observations',[heading('Network','Reported connection details; host setup owns configuration.','wifi'),metric('Address','machine.network.ip'),metric('Network','machine.network.ssid'),grid([metric('Connected','machine.network.connected'),metric('Signal','machine.network.rssi.value',' dBm')]),link('Host connection guidance','connection')],'diagnostics')
-    add('live-job-time','Job timing',[heading('Job timing','Unknown values remain unknown; no predicted times are invented.','player-play'),grid([metric('Elapsed','machine.job.elapsed_s.value',' s'),metric('Remaining','machine.job.remaining_s.value',' s')]),grid([metric('Processed','machine.job.progress.value',' bytes'),metric('Total','machine.job.total.value',' bytes')]),req('Refresh observations','refresh_status')],'job')
-    pages['diagnostics'][:0]=[link('Inputs','live-inputs'),link('Power','live-power'),link('Network','live-network')]
+    def host_measurement(caption, reading, unit, suffix):
+        card = metric(caption, reading+'.value')
+        value = card['children'][1]
+        value['bindings']['text'] = h['host_measurement_text'](reading,unit,suffix).replace(
+            '"Unavailable"', '"No data"')
+        value['style']['text_role'] = 'mono'
+        return card
+    add('live-inputs','Live inputs',[
+        req('Refresh observations','refresh_status'),
+        grid([metric('Probe','machine.probe'),metric('Door','machine.door'),
+              metric('Coolant','machine.coolant'),metric('Light','machine.light')]),
+    ],'diagnostics')
+    add('live-power','Power observations',[
+        req('Refresh observations','refresh_status'),
+        grid([metric('State','machine.power.state'),
+              host_measurement('Voltage','machine.power.voltage','volt','V'),
+              host_measurement('Current','machine.power.current','ampere','A')]),
+    ],'diagnostics')
+    add('live-network','Network observations',[
+        link('Host connection guidance','connection'),
+        label('Network status unavailable','body','foreground',
+              'machine.network.connected == true ? "Network connected" : '
+              'machine.network.connected == false ? "Network disconnected" : "Network status unavailable"'),
+        metric('Address','machine.network.ip'),metric('Network','machine.network.ssid'),
+        host_measurement('Signal','machine.network.rssi','dbm','dBm'),
+    ],'diagnostics')
+    timing_cards = []
+    for label_text, field, unit in (
+        ('Elapsed','elapsed_s',' s'), ('Remaining','remaining_s',' s'),
+        ('Processed','progress',' bytes'), ('Total','total',' bytes'),
+    ):
+        reading = 'machine.job.' + field
+        card = metric(label_text, reading+'.value', unit)
+        validity = f'({reading}.validity ?? "unknown")'
+        card['children'][1]['bindings']['text'] = (
+            f'{validity} == "stale" ? "Stale" : '
+            f'{validity} == "known" && {reading}.value != null '
+            f'? concat(text({reading}.value), {json.dumps(unit)}) : "—"')
+        timing_cards.append(card)
+    add('live-job-time','Job timing',[
+        grid(timing_cards[:2]),
+        grid(timing_cards[2:]),
+        label('A dash means no current reading.'),
+        req('Refresh observations','refresh_status'),
+    ],'job')
+    pages['diagnostics'][2:2]=[link('Inputs','live-inputs'),link('Power','live-power'),link('Network','live-network')]
     pages['job'].append(link('Detailed timing','live-job-time'))
 
 
 def _schematic(kind,node):
     """Small static context illustration; never a measured preview or toolpath."""
     def line(points,color='diagram'):
-        return {'kind':'line','points':[{'x':x,'y':y} for x,y in points],'color':color,'width':2}
+        return {'kind':'line','points':[{'x':x*0.75,'y':y*0.75} for x,y in points],'color':color,'width':2}
     drawings={
       'printer':[line([(8,52),(8,8),(84,8),(84,52)]),line([(8,24),(84,24)]),line([(46,22),(46,34)],'accent'),line([(20,48),(72,48)],'accent')],
       'cnc':[line([(8,52),(84,52)]),line([(16,50),(16,34),(76,34),(76,50)],'accent'),line([(46,8),(46,30)]),line([(34,8),(58,8)])],
@@ -446,42 +891,110 @@ def _schematic(kind,node):
       'hybrid':[line([(8,12),(40,12),(40,44),(8,44),(8,12)],'accent'),line([(52,12),(84,12),(84,44),(52,44),(52,12)]),line([(40,28),(52,28)])],
       'unknown':[line([(8,12),(84,12),(84,48),(8,48),(8,12)]),line([(32,54),(60,54)])],
     }
-    return node('container',children=[node('canvas',draw=drawings[kind],layout={'width':92,'height':60,'shrink':0},a11y={'label':'Static '+kind+' illustration, not a live preview'}),node('text',text='SCHEMATIC',wrap='word',layout={'height':'auto','shrink':0},style={'text_role':'caption','foreground':'muted','background':'transparent'})],layout={'direction':'column','gap':0,'shrink':0},style={'background':'transparent'})
+    return node('container',children=[node('canvas',draw=drawings[kind],layout={'width':69,'height':45,'shrink':0},a11y={'label':'Static '+kind+' illustration, not a live preview'})],layout={'direction':'column','gap':0,'shrink':0},style={'background':'transparent'})
 
 
-def _axis_visible(axis,family):
-    """Unreported axes stay absent; pure turning workspaces use X/Z."""
-    if family=='lathe' and axis in ('y','a'):return 'false'
-    expression='machine.axes.'+axis+' != null'
-    if family.startswith('universal') and axis in ('y','a'):
+def _limit_turning_axis(link,axis,family):
+    """Keep the turning-specific limits alongside mapped route availability."""
+    if family=='lathe' and axis in ('y','a'):
+        link['visible_when']='false'
+    if family.startswith('universal') and axis=='a':
         other=' || '.join('machine.interface_profile.'+kind+' == true' for kind in ('printer','cnc','laser','plotter'))
-        expression+=' && (machine.interface_profile.lathe != true || '+other+')'
-    return expression
+        link['visible_when']='(machine.interface_profile.lathe != true || '+other+')'
+
+
+def playback_delivery_status(helpers):
+    _,label,*_=_kit(helpers)
+    feedback=label('Playback request','caption')
+    feedback['id']='playback_request_feedback'
+    feedback['visible_when']='(screen.playback_delivery.delivery ?? "") != ""'
+    feedback['bindings']={'text':(
+        'concat(screen.playback_delivery.action, '
+        'screen.playback_delivery.delivery == "pending" ? " request pending." : '
+        'screen.playback_delivery.delivery == "not_sent" ? " was not sent." : '
+        'screen.playback_delivery.delivery == "acknowledged" ? " acknowledged. Check job state." : '
+        '" outcome unknown. Check job state.")')}
+    return feedback
 
 
 def _job_states(family,pages,h):
     """Distinct observed lifecycle states, with no invented acknowledgements."""
     node,label,panel,metric,section,link,grid=_kit(h)
     has_file='(machine.job.path ?? "") != ""'
+    current_observation='(machine.timestamp ?? 0) > 0'
+    known_job_state='('+current_observation+') && machine.job.state != "unknown" && machine.job.state != null'
+    running='machine.job.state == "running"'
+    paused='machine.job.state == "paused"'
+    observed_job='('+current_observation+') && ('+running+' || '+paused+')'
+    measurements=grid([metric('Complete','machine.job.percent.value',' %'),
+                       metric('Elapsed','machine.job.elapsed_s.value',' s'),
+                       metric('Remaining','machine.job.remaining_s.value',' s')])
+    measurements['visible_when']=running
+    observed_controls=[measurements]
+    if family in ('cnc','printer','laser'):
+        pause=h['req']('Pause','job_pause')
+        pause['id']='operator_pause_observed'
+        pause['visible_when']=running+' && at(machine.capabilities, "job.pause") == true'
+        observed_controls.append(pause)
+    observed=section('Observed playback','The controller reports an active job.',observed_controls)
+    observed['children'][0]['bindings']={'text':paused+' ? "Playback paused" : "Observed playback"'}
+    observed['children'][1]['bindings']={'text':paused+' ? "The controller reports a paused job." : "The controller reports an active job."'}
+    observed['visible_when']='!('+has_file+') && ('+observed_job+')'
     empty=section('No selected job','Choose a machine-side file before reviewing or starting.',[link('Choose file','jobs')])
-    empty['visible_when']='(machine.job.path ?? "") == ""'
-    unknown=section('Job state unknown','Refresh observations and inspect the machine before deciding what to do.',[h['req']('Refresh observations','refresh_status'),link('Recovery guidance','job-recovery')])
-    unknown['visible_when']='machine.job.state == "unknown" || machine.job.state == null'
+    empty['visible_when']='('+current_observation+') && !('+has_file+') && machine.job.state == "idle"'
     selected=section('File selected','Selection does not start motion or outputs.',[link('Review before start','job-review')])
-    selected['visible_when']='machine.job.state == "selected"'
-    complete=section('Program complete','Verify actual motion, outputs and handling conditions before removing the work.',[link('Machine observations','status'),link('Choose next file','jobs')])
-    complete['visible_when']='machine.job.state == "complete"'
+    selected['visible_when']='('+current_observation+') && machine.job.state == "selected"'
+    def status_panel(title, guidance, actions, *remaining, guidance_binding=None):
+        """Put the first action beside the status where width permits."""
+        summary=node('container',children=[label(title,'section','foreground'),label(guidance,bind=guidance_binding)],
+                     layout={'direction':'column','grow':2,'basis':280,'shrink':1,'gap':2})
+        for action in actions:
+            action['layout'].update(grow=1,basis=180,shrink=1)
+        first_row=node('container',children=[summary,*actions],
+                       layout={'direction':'row','wrap':True,'align':'center','gap':4,'shrink':0})
+        result=panel([first_row,*remaining])
+        result['layout']['padding']=4
+        return result
+    refresh_delivery='(screen.status_refresh_delivery ?? "")'
+    refresh_action=h['req']('Refresh observations','refresh_status')
+    refresh_action['enabled_when']+=f' && {refresh_delivery} != "pending"'
+    refresh_action['a11y']['disabled_reason']='Wait for the current refresh.'
+    refresh_guidance=(
+        f'{refresh_delivery} == "pending" ? "Checking job state…" : '
+        f'{refresh_delivery} == "not_sent" ? "Refresh not sent. Retry when ready." : '
+        f'{refresh_delivery} == "uncertain" ? "Refresh incomplete. Check the machine." : '
+        f'{refresh_delivery} == "acknowledged" ? "Job state still unconfirmed. Check the machine." : ')
+    unknown=status_panel('Job state unknown','Refresh and check the machine.',
+                         [refresh_action],link('Recovery guidance','job-recovery'),
+                         guidance_binding=refresh_guidance+'"Refresh and check the machine."')
+    unknown['visible_when']='!('+known_job_state+') && machine.job.state != "complete"'
+    completed_file=label('Completed file unavailable','caption','foreground',
+                         f'{has_file} ? concat("Completed file: ", text(machine.job.path)) : "Completed file unavailable"')
+    complete=status_panel('Program complete','Check motion, outputs and safe handling first.',
+                              [link('Machine observations','status')],link('Choose next file','jobs'),completed_file)
+    complete['visible_when']='machine.job.state == "complete" && ('+current_observation+')'
+    completion_unconfirmed=status_panel('Completion unconfirmed','Refresh before trusting job status.',
+                                         [deepcopy(refresh_action)],
+                                         guidance_binding=refresh_guidance+'"Refresh before trusting job status."')
+    completion_unconfirmed['visible_when']='machine.job.state == "complete" && !('+current_observation+')'
+    pending=label('Waiting for controller','caption')
+    pending['visible_when']='('+current_observation+') && (machine.job.state == "pause_requested" || machine.job.state == "resume_requested")'
+    pending['bindings']={'text':(
+        'machine.job.state == "pause_requested" ? '
+        '"Pause requested. Wait for the controller to report Paused." : '
+        '"Resume requested. Wait for the controller to report Running."')}
     for process in ['printer','cnc','laser','plotter','lathe']:
         key='run-'+process
         if key in pages:
             # Specialized observations may still help during idle setup, but
             # do not masquerade as a selected/running job dashboard.
             body=node('container',children=pages[key],layout={'direction':'column','gap':8,'shrink':0})
-            body['visible_when']=has_file
-            pages[key]=[deepcopy(empty),deepcopy(unknown),body,deepcopy(selected),deepcopy(complete)]
+            body['visible_when']=known_job_state+' && '+has_file+' && machine.job.state != "complete"'
+            pages[key]=[deepcopy(pending),deepcopy(complete),deepcopy(completion_unconfirmed),deepcopy(empty),
+                        deepcopy(unknown),deepcopy(observed),deepcopy(selected),body]
     body=node('container',children=pages['job'],layout={'direction':'column','gap':8,'shrink':0})
-    body['visible_when']=has_file
-    pages['job']=[empty,unknown,selected,complete,body]
+    body['visible_when']=known_job_state+' && '+has_file+' && machine.job.state != "complete"'
+    pages['job']=[pending,empty,observed,unknown,selected,complete,completion_unconfirmed,body]
     # Review is informational, not a safety interlock. Checks are not remembered
     # as fictitious completed work and cannot outlive the selected file.
     old=pages['job-review']
@@ -494,29 +1007,87 @@ def _job_states(family,pages,h):
       'lathe':('Turning readiness',[('Workholding','Inspect chuck grip, protrusion and guard clearance.'),('Tool','Verify insert condition, tool number and orientation.'),('Datum','Confirm X radius/diameter convention and Z face datum.')],[('Turning setup','turning'),('Work coordinates','coordinate-systems')]),
     }
     process='printer' if family in ['marlin','smoothie-glcd','prusa'] else family
+    coordinate='machine.work_offset'
+    tool='machine.tool'
+    tool_observation=('Reported tool',f'({tool}.validity ?? "") == "known" ? text({tool}.value ?? "Unavailable") : "Unavailable"')
+    coordinate_observation=('Reported work system index',f'({coordinate}.validity ?? "") == "known" ? text({coordinate}.value ?? "Unavailable") : "Unavailable"')
+    coordinate_index=f'{coordinate}.value'
+    supported_index=' || '.join(f'{coordinate_index} == {index}' for index in range(1,7))
+    laser_coordinates=('Work coordinates',f'(({h["offset_known"]}) ?? false) && ({supported_index}) ? '
+                       f'concat("G", text(53 + {coordinate_index})) : "Unavailable"')
+    reported={
+      'cnc':[tool_observation,coordinate_observation],
+      'laser':[
+        ('Reported door','text(machine.door ?? "Unavailable")'),
+        laser_coordinates,
+      ],
+      'plotter':[coordinate_observation],
+      'lathe':[tool_observation,coordinate_observation],
+    }
     blocks=[]
     for kind,(title,checks,routes) in reviews.items():
         if not family.startswith('universal') and process!=kind:continue
-        block=section(title,'Physical checks are operator review; this page does not certify readiness.',[label(str(index+1)+' · '+name+' — '+description,'body','foreground') for index,(name,description) in enumerate(checks)]+[link(name,target) for name,target in routes])
+        observations=[label(name+' · Unavailable','body','foreground',f'concat("{name} · ", {binding})')
+                      for name,binding in reported.get(kind,())]
+        checklist=[]
+        if kind=='laser':
+            block=panel([label(title,'section','foreground'),label('Controller readings','label','foreground'),
+                         *observations,*checklist,
+                         *[link(name,target) for name,target in routes]])
+        else:
+            block=section(title,'Check physical setup before starting.',observations+checklist+[link(name,target) for name,target in routes])
         if family.startswith('universal'):block['visible_when']='machine.interface_profile.'+kind+' == true'
         blocks.append(block)
-    selected_file=section('Selected machine file','Check that this is the intended controller-side program.',[label('No file selected','section','foreground','text(machine.job.path ?? "No file selected")'),metric('Reported job state','machine.job.state')])
-    pages['job-review']=[selected_file]+blocks+[label('Start acts on the machine-selected file. The host still checks authority, capabilities and machine state.'),start,link('Current job','job'),link('Choose another file','jobs')]
+    file_readback=(
+        '(screen.start_path ?? "") != "" ? text(screen.start_path) : '
+        '(machine.job.path ?? "") != "" ? concat("Reported: ", machine.job.path) : "No file selected"'
+    )
+    selected_file=section('Selected machine file','Check that this is the intended controller-side program.',[label('No file selected','section','foreground',file_readback),metric('Reported job state','machine.job.state')])
+    start_state=label('Check the selected file before starting.','caption')
+    start_state['bindings']={'text':(
+        'machine.job.state == "starting" ? "Start requested. Waiting for the controller." : '
+        'machine.job.state == "running" ? "The controller reports playback. Open Current job." : '
+        'machine.job.state == "unknown" ? "Job state is unknown. Refresh and inspect before retrying." : '
+        '(screen.start_changed ?? false) ? "Selection changed. Return to files and review again." : '
+        '(screen.job_start_delivery ?? "") == "pending" ? "Sending Start request…" : '
+        '(screen.job_start_delivery ?? "") == "not_sent" ? "Start was not sent. Check the controller and retry." : '
+        '(screen.job_start_delivery ?? "") == "uncertain" ? "Start outcome unknown. Refresh and check the controller before retrying." : '
+        '(screen.job_start_delivery ?? "") == "acknowledged" ? "Start acknowledged. Check Current job for reported playback." : '
+        '(machine.job.path ?? "") == "" ? "Choose a controller file to review." : '
+        '(session.job_path ?? "") == "" ? "Choose the file in Machine SD before starting." : '
+        f'!{h["reviewed_job_matches"]} ? "The selected file changed. Choose and review it again." : '
+        'machine.job.state != "selected" ? "The controller is not reporting a selected file." : '
+        '(at(machine.capabilities, "job.start") ?? false) == true ? "Check setup below before starting." : '
+        '"Start is unavailable on this controller."'
+    )}
+    choose_file=link('Choose another file','jobs')
+    choose_file['events']['activate'][0]['if']='parameters.return_to == "new_list"'
+    choose_file['events']['activate'].append({'kind':'back','if':'parameters.return_to == "file_list"'})
+    empty_selection=f'(machine.job.path ?? "") == "" && (screen.start_path ?? "") == ""'
+    choose_first_file=deepcopy(choose_file)
+    choose_first_file.update(id='review-choose-first-file',text='Choose file',visible_when=empty_selection)
+    choose_first_file['a11y']['label']='Choose file'
+    choose_file['visible_when']=f'!({empty_selection})'
+    start['id']='review-start'
+    start['a11y']['disabled_reason']='Choose a controller file, then verify that the controller reports it selected and supports Start.'
+    pages['job-review']=[choose_first_file,selected_file,start_state,*blocks,choose_file,link('Current job','job'),
+                         h['req']('Refresh job status','refresh_status'),start]
 
 
 def adaptive_compact_home(family,h,detailed=False):
     """One adaptive tree for cramped viewports, without six semantic copies."""
     node,label,panel,metric,section,link,grid=_kit(h)
-    state=label('Unknown','label','accent','concat(text(machine.machine_state ?? "Unknown"), " · ", text(machine.connection_state ?? "disconnected"))')
+    state=label('Waiting for status','label','accent',_dashboard_status())
     state.update(max_lines=1,overflow='ellipsis')
     state['layout']['width']={'percent':100}
     actions=[link('Tasks','operation-center'),link('Choose file','jobs'),link('Current job','job'),link('Move axes','motion')]
     actions[1]['style'].update(background='accent',foreground='on_accent')
     for task,icon in zip(actions,['tools','folder','player-play','arrows-move']):
+        task['text']={'Choose file':'Files','Current job':'Job','Move axes':'Move'}.get(task['text'],task['text'])
         if detailed:
             task['asset']='icons/'+icon+'.png'
-            task['text']={'Choose file':'Files','Current job':'Job','Move axes':'Move'}.get(task['text'],task['text'])
         if task is not actions[1]:task['style'].update(background='raised',foreground='foreground')
+    _show_active_job(actions[2])
     children=[state,grid(actions)]
     if detailed:
         values=[]
@@ -528,9 +1099,151 @@ def adaptive_compact_home(family,h,detailed=False):
         ]:
             card=metric(name,expr,unit);card['visible_when']=condition;values.append(card)
         for axis in ['x','y','z']:
-            card=metric(axis.upper(),'machine.axes.'+axis+'.value',' mm');card['visible_when']=_axis_visible(axis,'universal');values.append(card)
+            card=panel([label(axis.upper()),label('—','section','foreground',h['axis_reading'](axis))])
+            card['visible_when']=h['axis_available'](axis) or 'true'
+            values.append(card)
         children.append(grid(values))
     return children
+
+
+def override_delivery_status(h):
+    delivery = ('(parameters.override == "feed" ? session.override_feed_delivery : '
+                'parameters.override == "flow" ? session.override_flow_delivery : session.override_speed_delivery)')
+    return request_delivery_status(h, delivery)
+
+
+def request_delivery_status(h, delivery):
+    _, label, _, _, _, _, _ = _kit(h)
+    status = label('', 'caption', 'foreground',
+        f'{delivery} == "pending" ? "Request pending." : '
+        f'{delivery} == "acknowledged" ? "Request accepted. Check readings." : '
+        f'{delivery} == "not_sent" ? "Request not sent." : '
+        f'{delivery} == "uncertain" ? "Delivery unknown. Check controller before retrying." : ""')
+    status['visible_when'] = f'({delivery} ?? "") != ""'
+    return status
+
+
+def output_delivery_status(h):
+    node,label,_,_,_,_,_=_kit(h)
+    labels=[]
+    for state,action in [('output_setpoint_delivery','Setpoint'),('output_zero_delivery','Zero output')]:
+        delivery=f'(screen.{state} ?? "")'
+        status=label('', 'caption', 'foreground',
+            f'{delivery} == "pending" ? "{action} request pending." : '
+            f'{delivery} == "acknowledged" ? "{action} request accepted. Check readings." : '
+            f'{delivery} == "not_sent" ? "{action} request not sent." : '
+            f'{delivery} == "uncertain" ? "{action} delivery unknown. Check the controller before retrying." : ""')
+        status['visible_when']=f'{delivery} != ""'
+        status['layout'].update(grow=1,basis=0,min_width=0)
+        labels.append(status)
+    return node('container',children=labels,
+                visible_when=' || '.join(label['visible_when'] for label in labels),
+                layout={'direction':'row','gap':4,'shrink':0})
+
+
+def compact_output_delivery_status(feedback, body):
+    """Keep urgent delivery feedback fixed while leaving room to reveal controls."""
+    setpoint = 'screen.output_setpoint_delivery'
+    off = 'screen.output_zero_delivery'
+    outcomes = (
+        ('uncertain', 'uncertain', 'delivery unknown'),
+        ('not_sent', 'not sent', 'request not sent'),
+        ('pending', 'pending', 'request pending'),
+        ('acknowledged', 'accepted', 'request accepted'),
+    )
+    matching = f'({setpoint} ?? "") != "" && {setpoint} == {off}'
+    uncertain = f'{setpoint} == "uncertain" || {off} == "uncertain"'
+    acknowledged = f'{setpoint} == "acknowledged" || {off} == "acknowledged"'
+    guidance = deepcopy(feedback['children'][0])
+    combined = deepcopy(guidance)
+    combined.update(id='output_matching_delivery', text='Both uncertain', visible_when=matching)
+    combined['bindings']['text'] = ' : '.join(
+        [f'{setpoint} == "{state}" ? "Both {short}"' for state, short, _ in outcomes] + ['""'])
+
+    def priority(delivery):
+        return '(' + ' : '.join(
+            [f'{delivery} == "{state}" ? {len(outcomes) - index}'
+             for index, (state, _, _) in enumerate(outcomes)] + ['0']) + ')'
+
+    set_secondary = f'({setpoint} ?? "") != "" && {priority(setpoint)} < {priority(off)}'
+    off_secondary = f'({off} ?? "") != "" && {priority(off)} < {priority(setpoint)}'
+    for notice, delivery, lower_priority, label in zip(
+        feedback['children'], (setpoint, off), (set_secondary, off_secondary), ('Set', 'Off'),
+    ):
+        notice['visible_when'] = f'({notice["visible_when"]}) && !({matching}) && !({lower_priority})'
+        notice['bindings']['text'] = ' : '.join(
+            [f'{delivery} == "{state}" ? "{label} {short}"' for state, short, _ in outcomes]
+            + ['""'])
+    # In a mixed pair the least urgent known outcome is always the secondary one.
+    description = ' : '.join(
+        [f'({setpoint} == "{state}" || {off} == "{state}") ? " {message}."'
+         for state, _, message in reversed(outcomes[1:])]
+        + ['""'])
+    instruction = (
+        f'({uncertain}) ? "Check controller before retrying." : '
+        f'({acknowledged}) ? "Check output readings." : ""')
+    different = f'({setpoint} ?? "") != "" && ({off} ?? "") != "" && {setpoint} != {off}'
+    details = (
+        f'concat(({set_secondary}) ? "Setpoint" : "Off", ({description}), '
+        f'(({uncertain}) || ({acknowledged})) ? " " : "", ({instruction}))')
+    guidance.update(
+        id='output_delivery_guidance', text='Check controller before retrying.',
+        visible_when=f'({uncertain}) || ({acknowledged}) || ({different})',
+        bindings={'text': f'({different}) ? {details} : ({instruction})'},
+    )
+    guidance['layout'].update(grow=0,basis='auto')
+    body['children'].insert(0,guidance)
+    feedback['children'].append(combined)
+    feedback['layout'].update(direction='column',gap=0)
+    for notice in feedback['children']:
+        notice['layout'].update(grow=0,basis='auto')
+
+
+def compact_heater_presets(body):
+    observations, first, second = body['children'][1:4]
+    observations['layout'].update(direction='column',wrap=False,gap=2)
+    for card, label in zip(observations['children'], ('Measured', 'Target')):
+        _, value = card['children']
+        reading = value['bindings']['text'].replace('"Unavailable"', '"unavailable"').replace('"Stale"', '"stale"')
+        value.update(text=label+': unavailable',wrap='word',text_align='start')
+        value['style']['text_role']='caption'
+        value['bindings']['text']=f'concat("{label}: ", {reading})'
+        card['layout'].update(padding=2,basis='auto',grow=0)
+        card['children']=[value]
+    first['children'].extend(second['children'])
+    first['layout'].update(wrap=True,gap=4)
+    for preset in first['children']:
+        preset.update(wrap='none',max_lines=1,text_align='center')
+        preset['layout'].update(basis=52,min_width=52)
+    body['children'].remove(second)
+
+
+def compact_tool_selection_status(root):
+    _, delivery, body, _ = root['children']
+    observed, readiness = body['children'][:2]
+    observed.update(text='Tool unknown',text_align='center')
+    observed['style']['text_role']='caption'
+    observed['bindings']['text']=observed['bindings']['text'].replace(
+        'Controller reports T','Reported T').replace('Current tool unavailable','Tool unknown')
+    readiness['style']['text_role']='caption'
+    readiness['bindings']['text']=readiness['bindings']['text'].replace(
+        'Check the tool-change area before selecting','Check tool area first.')
+    body['children'].remove(observed)
+    root['children'].insert(1,observed)
+
+    guidance=deepcopy(delivery)
+    guidance.update(id='tool_delivery_guidance',
+                    visible_when='session.tool_selection_delivery == "uncertain" || session.tool_selection_delivery == "acknowledged"')
+    guidance['bindings']['text']='session.tool_selection_delivery == "uncertain" ? "Check controller before retrying." : "Check the reported tool."'
+    body['children'].insert(0,guidance)
+    for full, compact in (
+        ('Request pending.','Pending'),
+        ('Request accepted. Check readings.','Accepted'),
+        ('Request not sent.','Not sent'),
+        ('Delivery unknown. Check controller before retrying.','Uncertain'),
+    ):
+        delivery['bindings']['text']=delivery['bindings']['text'].replace(full,compact)
+    delivery['text_align']='center'
 
 
 def _refine_action_hierarchy(pages,titles,h):
@@ -545,31 +1258,69 @@ def _refine_action_hierarchy(pages,titles,h):
     def short_action(action,text):
         action['text']=text  # Keep its descriptive accessibility label.
         return action
+    def numeric_apply_hint():
+        fallback='Confirm the edited value, then apply it.'
+        return label(fallback,'caption','muted',
+                     f'capabilities.input_keyboard ? "Press Enter to confirm, then apply." : "{fallback}"')
     for output,title in [('hotend','Hotend °C'),('bed','Bed °C'),('fan','Fan PWM'),('spindle','Spindle RPM'),('spindle-normalized','Spindle 0–1')]:
         key='setpoint-'+output
         intro,observed,requested,editor,steps,apply,off,mapping,units,bounds=pages[key]
-        controls=panel([editor,steps,label('Apply changes the mapped output.'),grid([short_action(apply,'Apply'),short_action(off,'Off')])])
+        draft='session.operator_'+output.replace('-','_')+'_value'
+        apply['enabled_when']+=(
+            f' && ({draft} == 0 ? (screen.output_zero_delivery ?? "") != "pending" : '
+            '(screen.output_setpoint_delivery ?? "") != "pending")'
+        )
+        off['enabled_when']+=' && (screen.output_zero_delivery ?? "") != "pending"'
+        editor['layout'].update(grow=1,basis=0,min_width=0)
+        draft_label=label('Draft','caption','foreground')
+        draft_label['layout']['shrink']=0
+        draft_row=node('container',children=[draft_label,editor],
+                       layout={'direction':'row','align':'center','gap':6,'shrink':0})
+        controls=panel([draft_row,steps,numeric_apply_hint(),grid([short_action(apply,'Apply'),short_action(off,'Off')])])
         pages[key]=[controls,observed,requested,description(intro),mapping,units,bounds]
         titles[key]=title
-    for target,title in [('feed','Feed %'),('flow','Flow %'),('speed','Laser scale %')]:
+    for target,title in [('feed','Feed %'),('flow','Flow %'),('speed','Laser %')]:
         key='adjust-'+target
         intro,readings,editor,steps,apply,explanation,*routes=pages[key]
-        pages[key]=[panel([label('Requested percentage'),editor,steps,short_action(apply,'Apply %')]),readings,description(intro),explanation]+routes
+        # One stepper line (minus, value, plus), then the reported value beside Apply, then the presets.
+        minus,plus=steps['children']
+        for step in (minus,plus):
+            step['layout'].pop('basis',None)
+            step['layout'].update(grow=1,basis=0,min_width=0)
+        editor['layout'].update(grow=2,basis=0,min_width=0)
+        stepper=h['node']('container',children=[minus,editor,plus],
+                          layout={'direction':'row','align':'stretch','gap':8,'shrink':0},
+                          style={'background':'transparent'})
+        apply=short_action(apply,'Apply')
+        apply['layout'].update(grow=2,basis=0,min_width=0)
+        readings.update(max_lines=1,overflow='ellipsis')
+        readings['text_align']='center'
+        now=label('Now','caption','muted');now['text_align']='center'
+        reported_cell=h['node']('container',children=[now,readings],
+                                layout={'direction':'column','justify':'center','align':'stretch','gap':2,'grow':1,'basis':0,'min_width':0},
+                                style={'background':'transparent'})
+        presets_link=routes[-1];presets_link['text']='Presets'
+        presets_link['layout'].update(grow=2,basis=0,min_width=0)
+        presets_link.update(text_align='center')
+        editor.setdefault('style',{})['text_role']='title'
+        confirm=h['node']('container',children=[reported_cell,presets_link,apply],
+                          layout={'direction':'row','align':'stretch','gap':8,'shrink':0},
+                          style={'background':'transparent'})
+        pages[key]=[stepper,confirm]
         titles[key]=title
         key='presets-'+target
-        intro,choices,requested,review=pages[key]
-        pages[key]=[description(intro),choices,review,requested]
         titles[key]=title+' presets'
     for axis in ['x','y','z','a']:
         for mode in ['fine','coarse']:
             key='move-'+axis+'-'+mode
-            intro,position,controls,observations,caution,*routes=pages[key]
-            pages[key]=[description(intro),caution,controls,position,observations]+routes
             titles[key]=axis.upper()+' '+mode
     for index in range(54,60):
         name='G'+str(index);key='coordinate-g'+str(index)
-        intro,active,positions,select,caution,review=pages[key]
-        pages[key]=[description(intro),select,caution,review,active,positions]
+        _,active,positions,select,caution,review=pages[key]
+        active_system=active['children'][1]['bindings']['text']
+        reported=label('Active system: Unavailable','caption','foreground',
+                       f'concat("Active system: ", ({active_system}) ?? "Unavailable")')
+        pages[key]=[reported,select,caution,review,positions]
         titles[key]=name
         key='zero-g'+str(index)
         intro,active,xy,z,xz,review=pages[key]
@@ -578,12 +1329,13 @@ def _refine_action_hierarchy(pages,titles,h):
     for number in range(4):
         key='tool-'+str(number)
         intro,reported,request,inspection,coordinates,consequence=pages[key]
-        pages[key]=[description(intro),consequence,request,reported,inspection,coordinates]
+        pages[key]=[reported,description(intro),request,inspection,coordinates,consequence]
     for process,title in [('printer','Print'),('cnc','Machining'),('laser','Laser'),('plotter','Drawing'),('lathe','Turning')]:
         key='run-'+process
-        body=pages[key][2]
+        body=pages[key][-1]
         intro,path,state,readings,controls,adjust,cancel,recovery=body['children']
-        body['children']=[caption(path),controls,state,adjust,cancel,readings,description(intro),recovery]
+        details=[readings,adjust,cancel] if process=='printer' else [adjust,cancel,readings]
+        body['children']=[caption(path),controls,state,*details,description(intro),recovery]
         titles[key]=title
     # Keep lifecycle wrappers and all their conditional visibility intact.
     body=pages['job'][-1]
@@ -593,18 +1345,21 @@ def _refine_action_hierarchy(pages,titles,h):
     context['children']=context['children'][1:]
     caption(context['children'][0])
     running_description=running['children'][1]
-    running['children']=running['children'][2:]+[running_description]
+    playback=running['children'][2:4]
+    for control in playback:
+        control['layout'].update(grow=1,basis=0)
+    playback_row=node('container',children=playback,layout={'direction':'row','gap':6,'shrink':0})
+    running['children']=[playback_row,*running['children'][4:],running_description]
     body['children']=[context,running]+[item for item in items if item is not context and item is not running]
     titles['job']='Job'
-    # Readiness content stays ahead of Start; compact the duplicated file heading.
+    # Keep the selected file and reported state in the first review row.
     review=pages['job-review']
-    selected=review[0]
-    file_guidance=selected['children'][1]
+    selected=review[1]
     path,reported=selected['children'][2:]
     caption(path)
     reported['layout'].update(direction='row',gap=6,padding=0)
     for item in reported['children']:item['style']['text_role']='caption'
-    selected['children']=[path,reported,file_guidance]
+    selected['children']=[path,reported]
     for block in review[1:]:
         if block.get('kind')=='container' and block.get('children') and block['children'][0].get('text','').endswith('readiness'):
             block['children'][0]['style']['text_role']='caption'

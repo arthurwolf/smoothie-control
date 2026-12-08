@@ -8,9 +8,12 @@ import json, hashlib, shutil, re
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'examples'))
 from yaml_scalars import can_fold, scalar_lines
+from short_display import apply_short_display
 from parametric_nodes import arguments_condition, guard_node, merge_body, route_alias, select_value
 ROOT=Path(__file__).resolve().parent.parent
 CONTENT=json.loads((ROOT/'source/content.json').read_text())
+CONTENT['absolute-move']={'title':'Absolute move','parent':'move.yaml'}
+CONTENT.pop('about',None) # a prose-only page; screens are not documentation
 
 def node(kind,**values):return {'kind':kind,**values}
 def layout(**values):return values
@@ -22,6 +25,7 @@ def box(children,direction='column',**values):return node('container',children=c
 ICON_ROOT=ROOT.parents[1]/'assets/icons/tabler'
 PAGE_ICONS={'home':'cube-3d-sphere','files':'folder','file-details':'file-3d','print-confirm':'player-play','printing':'printer','paused':'player-pause','stop-confirm':'alert-triangle','complete':'check','prepare':'tools','preheat':'flame','temperature':'thermometer','move':'arrows-move','move-x':'axis-x','move-y':'axis-y','move-z':'arrows-vertical','homing':'home','filament':'stack-2','load':'download','unload':'upload','tune':'adjustments-horizontal','fan':'windmill','speed-flow':'gauge','z-offset':'ruler-measure','settings':'settings','leveling':'border-all','level-point':'circle-dot','mesh':'grid-dots','motion':'route','extrusion':'droplet','about':'info-circle'}
 PAGE_ICONS.update({'wifi':'wifi','wifi-networks':'scan','display-settings':'sun','live-iss':'satellite'})
+PAGE_ICONS['absolute-move']='arrows-move'
 PARAMETRIC_SCREENS={
  'demo-move-axis':('Move axis','axis',{'x':'move-x','y':'move-y','z':'move-z'}),
  'filament-guide':('Filament guide','operation',{'load':'load','unload':'unload'}),
@@ -33,6 +37,16 @@ for name,(title,parameter,versions) in PARAMETRIC_SCREENS.items():
  for value,legacy in versions.items():PARAMETRIC_ROUTES[legacy]=(name,{parameter:value})
 # Screens that read and write the host-owned settings, network and live roots (docs/wifi-setup/DESIGN.md).
 HOST_SCREENS={'wifi','wifi-networks','display-settings','live-iss'}
+SETTINGS_DETOURS={'motion','extrusion','wifi','display-settings','live-iss','about'}
+HISTORY_RETURN_SCREENS={'homing','file-details','move','demo-move-axis','absolute-move','leveling','level-point','mesh',
+                        'filament','filament-guide','extrusion','preheat','temperature',
+                        'tune','fan','speed-flow','z-offset'} | SETTINGS_DETOURS
+HISTORY_DETOURS={
+ 'move':{'homing','filament'},'motion':{'move'},'printing':{'tune'},'tune':{'temperature','fan','speed-flow','z-offset'},
+ 'paused':{'filament'},'prepare':{'filament','preheat','temperature','move','homing'},'filament':{'load','unload','preheat','extrusion'},
+ 'extrusion':{'load','unload'},'preheat':set(),
+ 'live-iss':{'wifi'},'settings':SETTINGS_DETOURS,
+}
 # The embedded package must fit the firmware application slot, so the four host-root screens omit the three
 # upscaled variants (priority 12, 15, 17): a 4K preview falls back to the wide layout. Flip a switch to restore them.
 UPSCALED_FOR_EXISTING_SCREENS=True
@@ -40,7 +54,38 @@ UPSCALED_FOR_HOST_SCREENS=False
 # Compact flow-style YAML roughly halves a screen; it decodes to the identical document (checked by comparing parsed JSON).
 COMPACT_YAML_FOR_HOST_SCREENS=True
 COMPACT_YAML_FOR_EXISTING_SCREENS=True
-def has_upscaled_variants(name):return UPSCALED_FOR_HOST_SCREENS if name in HOST_SCREENS else UPSCALED_FOR_EXISTING_SCREENS
+def has_upscaled_variants(name):
+ if name=='absolute-move':return False
+ return UPSCALED_FOR_HOST_SCREENS if name in HOST_SCREENS else UPSCALED_FOR_EXISTING_SCREENS
+# Screens are an interface, not documentation (project CLAUDE.md): taglines, tips
+# and explanations are dropped from the authored content before writing.
+DEMO_REMOVED={
+ 'About this demo','Typical single-extruder FDM printer','Explore print, movement and setup.','Try simulated controls safely.',
+ 'All values and jobs are illustrative.','No machine requests or plugins.','Host Appearance changes the theme.',
+ 'Designed for the way printers work','Let the bed cool before removing parts.','No extrusion command is issued.',
+ 'No physical fan is controlled.','Typical single-extruder workflow.','Keep material flowing',
+ 'Illustrative metadata; no G-code is loaded.','Choose a print from your library','Clear the motion area on a real printer.',
+ 'This demo records local status only.','Establish a known position','On a real printer, clear the motion area.','Clear area first',
+ 'Use paper to judge nozzle clearance.','Adjust screw until light drag is felt.','Paper: light drag','Typical four-corner workflow.',
+ 'A consistent first layer starts here','Fixed examples, not measurements.','Local settings; no firmware changes',
+ 'Control how your printer moves','Check the model before resuming.','Ready when you are','Presets change local targets only.',
+ 'Choose a material preset','Set up the next print','No file is sent to a controller.','Your job, at a glance',
+ 'Adjust your printer','Local editors; no firmware changes.','Find the right balance','Local editors · Enter commits',
+ 'Fine-tune the current job','Negative moves closer to the bed.','Real adjustment requires care.',
+}
+DEMO_SHORTENED={'Offset (mm) · negative is closer to bed':'Offset (mm)',
+ 'Connect to Wi-Fi first, then this screen shows where the station is.':'Needs Wi-Fi.'}
+def interface_text(value):
+ if isinstance(value,list):
+  for item in value:interface_text(item)
+ elif isinstance(value,dict):
+  if isinstance(value.get('text'),str):value['text']=DEMO_SHORTENED.get(value['text'],value['text'])
+  if isinstance(value.get('children'),list):
+   value['children']=[child for child in value['children']
+    if not (child.get('kind')=='text' and not child.get('bindings') and child.get('text') in DEMO_REMOVED)
+    and not any(action.get('target')=='about.yaml' for actions in child.get('events',{}).values() for action in actions)]
+  for item in value.values():interface_text(item)
+ return value
 def action_icon(label,target=None):
  if label=='Back':return 'arrow-left'
  if label=='Home':return 'home'
@@ -101,7 +146,8 @@ def home_body(compact=False,tiny=False,narrow=False):
  for label,target in [('Print','files'),('Prepare','prepare'),('Tune','tune'),('Settings','settings')]:
   n=button(label,target,primary=target=='files',height=54);n['layout']['basis']={'percent':48};actions.append(n)
  side=box([temperatures(),box(actions,'row',wrap=True,gap=10,height=118,shrink=0)],basis=0,grow=1.15,gap=16,justify='center')
- return [box([visual,side],'row',grow=1,gap=20,min_height=280)]
+ # Diagram column: label, canvas, status, two gaps and vertical padding.
+ return [box([visual,side],'row',grow=1,gap=20,min_height=264)]
 
 MENU={'prepare','settings','move','filament','tune','files','leveling'}
 DESCRIPTIONS={'prepare':'Set up the next print','settings':'Adjust your printer','move':'Position each axis','filament':'Keep material flowing','tune':'Fine-tune the current job','files':'Choose a print from your library','leveling':'A consistent first layer starts here','print-confirm':'Review before starting','stop-confirm':'Cancel the current demonstration?','temperature':'Thermal controls','speed-flow':'Find the right balance','motion':'Control how your printer moves','extrusion':'Material delivery','z-offset':'First-layer adjustment','preheat':'Choose a material preset','homing':'Establish a known position','printing':'Your job, at a glance','paused':'Ready when you are','complete':'Your print is complete','about':'Designed for the way printers work'}
@@ -168,6 +214,7 @@ def hx_scan_button(compact,tiny):
  # publishes network.scanning and network.networks. The list screen only displays them.
  b=hx_button('wifi_scan','Scan','wifi-networks',compact,tiny)
  b['events']['activate'].insert(0,{'kind':'set_setting','key':'network.scan','value':True})
+ b['events']['activate'][1]['mode']='push'
  return b
 
 def hx_pair(id,first,second,compact,tiny):
@@ -178,34 +225,46 @@ def hx_pair(id,first,second,compact,tiny):
  return r
 
 NETWORK_STATE_COLOR="(network.state ?? 'off') == 'connected' ? 'success' : (network.state ?? 'off') == 'connecting' ? 'warning' : (network.state ?? 'off') == 'failed' ? 'error' : (network.state ?? 'off') == 'no_credentials' ? 'warning' : 'disabled'"
-NETWORK_STATE_TEXT='(network.state ?? "off") == "connected" ? "Connected" : (network.state ?? "off") == "connecting" ? "Connecting..." : (network.state ?? "off") == "failed" ? "Connection failed" : (network.state ?? "off") == "disconnected" ? "Disconnected" : (network.state ?? "off") == "no_credentials" ? "No network chosen" : "Radio off"'
+NETWORK_STATE_TEXT='(network.state ?? "") == "connected" ? "Connected" : (network.state ?? "") == "connecting" ? "Connecting..." : (network.state ?? "") == "failed" ? "Connection failed" : (network.state ?? "") == "disconnected" ? "Disconnected" : (network.state ?? "") == "no_credentials" ? "No network chosen" : (network.state ?? "") == "off" ? "Radio off" : "Status unknown"'
 INTERNET_COLOR="(network.internet ?? 'unknown') == 'online' ? 'success' : (network.internet ?? 'unknown') == 'checking' ? 'warning' : (network.internet ?? 'unknown') == 'offline' ? 'error' : 'disabled'"
 INTERNET_TEXT='(network.internet ?? "unknown") == "online" ? "Internet: online" : (network.internet ?? "unknown") == "checking" ? "Internet: checking..." : (network.internet ?? "unknown") == "offline" ? "Internet: offline" : "Internet: unknown"'
-INTERNET_NOT_ONLINE='(network.internet ?? "unknown") != "online"'
-LIVE_OK='(live.status ?? "idle") == "ok"'
+ISS_ONLINE='(network.internet ?? "unknown") == "online"'
+ISS_ENABLED='(settings.live.enabled ?? true)'
+ISS_OK=f'{ISS_ENABLED} && {ISS_ONLINE} && (live.status ?? "idle") == "ok"'
+ISS_HAS_POSITION=f'{ISS_OK} && (live.iss_lat ?? "missing") != "missing" && (live.iss_lon ?? "missing") != "missing"'
 
 def wifi_body(compact,tiny):
- state=hx_row('wifi_state_row',[hx_bars(compact,tiny),hx_dot('wifi_state_dot','Connection state indicator',NETWORK_STATE_COLOR,compact,tiny),hx_text('wifi_state_text','Wi-Fi is off',compact,tiny,NETWORK_STATE_TEXT,primary=True)],compact,tiny)
- state['children'][2]['layout'].update(grow=1,basis=0)
+ status=hx_text('wifi_state_text','Status unknown',compact,tiny,NETWORK_STATE_TEXT,primary=True)
+ status['layout'].update(grow=1,basis=0)
+ if compact and not tiny:status['style']['text_role']='label'
+ state=hx_row('wifi_state_row',[hx_dot('wifi_state_dot','Connection state indicator',NETWORK_STATE_COLOR,compact,tiny),status],compact,tiny)
  internet=hx_row('wifi_internet_row',[hx_dot('wifi_internet_dot','Internet state indicator',INTERNET_COLOR,compact,tiny),hx_text('wifi_internet_text','Internet: unknown',compact,tiny,INTERNET_TEXT)],compact,tiny)
  internet['children'][1]['layout'].update(grow=1,basis=0)
  # Details come after the controls: on a small panel only what fits is reachable with next/previous, and the controls matter most.
  card=hx_card('wifi_status_card',[
   hx_text('wifi_ssid_text','Network: -',compact,tiny,'concat("Network: ", network.ssid ?? "-")'),
   hx_text('wifi_ip_text','IP address: -',compact,tiny,'concat("IP address: ", network.ip ?? "-")'),
-  hx_text('wifi_signal_text','Signal: -',compact,tiny,'(network.rssi ?? 0) == 0 ? "Signal: -" : concat("Signal: ", fmt(network.rssi, 0), " dBm")'),
+  hx_row('wifi_signal_row',[hx_bars(compact,tiny),
+   hx_text('wifi_signal_text','Signal: -',compact,tiny,'(network.rssi ?? 0) == 0 ? "Signal: -" : concat("Signal: ", fmt(network.rssi, 0), " dBm")'),
+  ],compact,tiny),
   internet,
   hx_text('wifi_test_result','',compact,tiny,'(live.ip_test ?? "idle") == "checking" ? "Testing internet..." : (live.ip_test ?? "idle") == "success" ? concat("Public IP: ", live.public_ip ?? "") : (live.ip_test ?? "idle") == "failure" ? concat("Test failed: ", live.ip_test_error ?? "Unknown error") : ""',visible='(live.ip_test ?? "idle") != "idle"'),
-  hx_text('wifi_persistence_error','',compact,tiny,'settings.wifi_persistence_error ?? ""',visible='(settings.wifi_persistence_error ?? "") != ""'),
-  hx_text('wifi_error_text','',compact,tiny,'network.error ?? ""',visible='(network.error ?? "") != ""')],compact,tiny)
- ssid=hx_text_input('wifi_ssid','Network name','wifi.ssid',compact,tiny,32,'ssid',placeholder='Network name')
+ ],compact,tiny)
+ connection_error=hx_text('wifi_error_text','',compact,tiny,'network.error ?? ""',visible='(network.error ?? "") != ""')
+ save_error=hx_text('wifi_persistence_error','',compact,tiny,'settings.wifi_persistence_error ?? ""',visible='(settings.wifi_persistence_error ?? "") != ""')
+ ssid=hx_text_input('wifi_ssid','Network name','wifi.ssid',compact,tiny,32,'ssid',placeholder='Wi-Fi name' if compact else 'Network name')
  password=hx_text_input('wifi_password','Password','wifi.password',compact,tiny,63,'password',secret=True,placeholder='Password')
  def command(id,label,key):
   b=hx_button(id,label,'wifi',compact,tiny);b['events']={'activate':[{'kind':'set_setting','key':key,'value':True}]};return b
  forget=command('wifi_forget','Forget','network.forget')
  forget['events']['activate']=[{'kind':'set_setting','key':'wifi.password','value':''},{'kind':'set_setting','key':'wifi.ssid','value':''}]
- return [state,hx_pair('wifi_entry_row',ssid,password,compact,tiny),
-  hx_pair('wifi_action_row',hx_switch('wifi_enabled','Wi-Fi','wifi.enabled','true','wifi',compact,tiny),hx_scan_button(compact,tiny),compact,tiny),
+ radio=hx_switch('wifi_enabled','Wi-Fi','wifi.enabled','true','wifi',compact,tiny)
+ radio['text']='Turn Wi-Fi off'
+ radio['bindings']['text']='(settings.wifi.enabled ?? true) ? "Turn Wi-Fi off" : "Turn Wi-Fi on"'
+ radio.pop('a11y')
+ return [state,
+  hx_pair('wifi_action_row',radio,hx_scan_button(compact,tiny),compact,tiny),
+  connection_error,save_error,hx_pair('wifi_entry_row',ssid,password,compact,tiny),
   hx_pair('wifi_connection_row',command('wifi_connect','Connect','network.connect'),command('wifi_disconnect','Disconnect','network.disconnect'),compact,tiny),
   hx_pair('wifi_test_row',command('wifi_test','Test Wi-Fi','network.test'),forget,compact,tiny),card]
 
@@ -215,27 +274,37 @@ def networks_body(compact,tiny):
  empty=' && '.join('(network.networks.%d.ssid ?? "") == ""'%i for i in range(16))
  rescan=button('Rescan','wifi-networks',height=height,role=z['button_role']);rescan['id']='networks_rescan'
  rescan['events']={'activate':[{'kind':'set_setting','key':'network.scan','value':True}]}
- nodes=[hx_text('networks_header','Scanning for networks...',compact,tiny,visible='network.scanning ?? false'),
-  hx_text('networks_security_legend','* = secured network',compact,tiny),
-  hx_text('networks_error','',compact,tiny,'concat("Scan failed: ", network.scan_error ?? "")',visible='(network.scan_error ?? "") != ""'),
-  hx_text('networks_empty','No networks found',compact,tiny,visible='(network.scanning ?? false) == false && (network.scan_error ?? "") == "" && '+empty),rescan]
+ scanning='(network.scanning ?? false)'
+ scan_failed='(network.scan_error ?? "") != ""'
+ results_ready=f'!{scanning} && !({scan_failed})'
+ rescan['enabled_when']=f'!{scanning}'
+ nodes=[rescan,
+  hx_text('networks_header','Scanning for networks…',compact,tiny,visible=scanning),
+  hx_text('networks_error','',compact,tiny,'concat("Scan failed: ", network.scan_error ?? "", ".")',visible=f'!{scanning} && ({scan_failed})'),
+  hx_text('networks_empty','No networks found.',compact,tiny,visible=f'{results_ready} && ({empty})'),
+  *([] if tiny else [hx_text('networks_security_legend','* = secured network',compact,tiny,visible=f'{results_ready} && !({empty})')])]
+ for message in nodes[2:4]:message['wrap']='word'
  for i in range(16):
   ssid='(network.networks.%d.ssid ?? "")'%i;rssi='(network.networks.%d.rssi ?? 0)'%i;secure='(network.networks.%d.secure ?? false)'%i
   # A network name may occupy 32 bytes; leave room for the wrapped name,
   # signal and security marker alongside the icon on narrow panels.
-  slot=button('Network','wifi',height=112 if compact else 76,role=z['button_role']);slot['id']='network_slot_%d'%i;slot['wrap']='char'
+  slot=button('Network','wifi',height=48 if tiny else 112 if compact else 76,role=z['button_role']);slot['id']='network_slot_%d'%i;slot['wrap']='char'
   slot['bindings']={'text':'concat(%s, "  ", fmt(%s, 0), " dBm", %s ? " *" : "")'%(ssid,rssi,secure)}
-  slot['visible_when']='%s != ""'%ssid;slot['a11y']={'label':'Use this network'}
-  slot['events']={'activate':[{'kind':'set_setting','key':'wifi.password','value':'','if':'%s != (settings.wifi.ssid ?? "") || %s == false'%(ssid,secure)},{'kind':'set_setting','key':'wifi.ssid','value_expr':ssid},{'kind':'navigate','target':'wifi.yaml','mode':'replace'}]}
+  slot['visible_when']=f'{results_ready} && {ssid} != ""';slot['a11y']={'label':'Use this network'}
+  slot['events']={'activate':[{'kind':'set_setting','key':'wifi.password','value':'','if':'%s != (settings.wifi.ssid ?? "") || %s == false'%(ssid,secure)},{'kind':'set_setting','key':'wifi.ssid','value_expr':ssid},{'kind':'back'}]}
   if not compact:slot['layout']['max_width']=640
   nodes.append(slot)
  return nodes
 
 def display_body(compact,tiny):
+ timeout=hx_number_input('screen_timeout','Screen timeout seconds, zero means never','display.timeout_s',0,0,3600,15,compact,tiny)
+ if tiny:timeout['a11y']={'label':'Timeout s;0=off','description':'Screen timeout seconds, zero means never'}
  pair=hx_pair('display_row',hx_field('brightness_field','Brightness (%)' if compact else 'Brightness (%)',hx_number_input('brightness','Brightness percent','display.brightness',80,5,100,5,compact,tiny),compact,tiny),
-  hx_field('timeout_field','Timeout (s, 0 = never)' if compact else 'Screen timeout (seconds, 0 = never)',hx_number_input('screen_timeout','Screen timeout seconds','display.timeout_s',0,0,3600,15,compact,tiny),compact,tiny),compact,tiny)
- return [pair,hx_switch('sound_enabled','Sound','sound.enabled','true','volume',compact,tiny),
-  hx_text('display_card_note','No SD card: changes last until restart.',compact,tiny,visible='(settings.available ?? true) == false')]
+  hx_field('timeout_field','Timeout (s), 0 = never' if compact else 'Screen timeout (seconds, 0 = never)',timeout,compact,tiny),compact,tiny)
+ if tiny:pair['children'][1]['children'][0]['text']='Timeout s · 0=never'
+ return [hx_text('display_card_note','Settings storage unavailable. Changes last until restart.',compact,tiny,
+                 visible='(settings.available ?? true) == false'),
+         pair,hx_switch('sound_enabled','Sound','sound.enabled','true','volume',compact,tiny)]
 
 def world_map(compact,tiny):
  def lon(degrees):return '((%s + 180) / 360 * w)'%degrees
@@ -249,34 +318,226 @@ def world_map(compact,tiny):
  position='((live.iss_lon ?? 0) + 180) / 360 * w'
  height_expr='(90 - (live.iss_lat ?? 0)) / 180 * h'
  for factor,opacity in [(2.2,'0.3'),(1,'1')]:
-  draw.append({'kind':'circle','x':E(position),'y':E(height_expr),'radius':E('max(3, min(w, h) * 0.045) * %s'%factor),'fill':E("'accent'"),'opacity':E(opacity),'if':E("(live.status ?? 'idle') == 'ok'")})
- return hx_canvas('iss_map','Simplified world map with the position of the International Space Station',{'percent':100},host_sizes(compact,tiny)['map'],draw,visible=LIVE_OK)
+  draw.append({'kind':'circle','x':E(position),'y':E(height_expr),'radius':E('max(3, min(w, h) * 0.045) * %s'%factor),'fill':E("'accent'"),'opacity':E(opacity)})
+ return hx_canvas('iss_map','Simplified world map with the position of the International Space Station',{'percent':100},host_sizes(compact,tiny)['map'],draw,visible=ISS_HAS_POSITION)
 
 def live_body(compact,tiny):
  z=host_sizes(compact,tiny)
  empty_icon=icon('wifi',16 if tiny else 24 if compact else 36,'muted');empty_icon['id']='iss_empty_icon'
  empty=hx_card('iss_needs_internet',[hx_row('iss_empty_row',[empty_icon,hx_text('iss_empty_title','Needs internet',compact,tiny,primary=True)],compact,tiny),
-  *([] if compact else [hx_text('iss_empty_hint','Connect to Wi-Fi first, then this screen shows where the station is.',compact,tiny)]),hx_button('iss_open_wifi','Wi-Fi settings','wifi',compact,tiny)],compact,tiny,visible=INTERNET_NOT_ONLINE)
- status='%s ? "International Space Station" : (live.status ?? "idle") == "error" ? "Could not load ISS data" : (settings.live.enabled ?? true) == false ? "Live data is off" : "Loading ISS data..."'%LIVE_OK
- age=hx_canvas('iss_age','Seconds since the last update',{'percent':100},z['label']+2,[{'kind':'text','x':E('0'),'y':E('h / 2'),'baseline':'middle','text_role':z['label_role'],'fill':E("'muted'"),'text':E('concat("Updated ", fmt(floor(((time.ms ?? 0) - (live.updated_ms ?? 0)) / 1000), 0), " s ago")'),'if':E('(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)')}],visible=LIVE_OK)
+  *([] if compact else [hx_text('iss_empty_hint','Connect to Wi-Fi first, then this screen shows where the station is.',compact,tiny)]),hx_button('iss_open_wifi','Wi-Fi settings','wifi',compact,tiny)],compact,tiny,visible=f'{ISS_ENABLED} && !({ISS_ONLINE})')
+ status=f'!{ISS_ENABLED} ? "Live data is off" : {ISS_OK} ? "International Space Station" : (live.status ?? "idle") == "error" ? "Could not load ISS data" : "Loading ISS data..."'
+ age=hx_canvas('iss_age','Seconds since the last update',{'percent':100},z['label']+2,[{'kind':'text','x':E('0'),'y':E('h / 2'),'baseline':'middle','text_role':z['label_role'],'fill':E("'muted'"),'text':E('concat("Updated ", fmt(floor(((time.ms ?? 0) - (live.updated_ms ?? 0)) / 1000), 0), " s ago")'),'if':E('(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)')}],visible=ISS_OK)
  age['animate']={'fps':1}
  online=hx_card('iss_data_card',[hx_text('iss_status_text','Loading ISS data...',compact,tiny,status,primary=True),
-  hx_text('iss_latitude','Latitude: -',compact,tiny,'concat("Latitude: ", fmt(live.iss_lat ?? 0, 2), "°")',visible=LIVE_OK),
-  hx_text('iss_longitude','Longitude: -',compact,tiny,'concat("Longitude: ", fmt(live.iss_lon ?? 0, 2), "°")',visible=LIVE_OK),
-  hx_text('iss_people','People in space: -',compact,tiny,'concat("People in space: ", fmt(live.people_in_space ?? 0, 0))',visible=LIVE_OK),
-  hx_text('iss_time','Position time: -',compact,tiny,'concat("Position time: ", fmt(mod(floor((live.iss_time ?? 0) / 3600), 24), 0), ":", mod(floor((live.iss_time ?? 0) / 60), 60) < 10 ? "0" : "", fmt(mod(floor((live.iss_time ?? 0) / 60), 60), 0), " UTC")',visible=LIVE_OK),age],compact,tiny,visible='(network.internet ?? "unknown") == "online"')
+  hx_text('iss_latitude','Latitude: —',compact,tiny,'concat("Latitude: ", (live.iss_lat ?? "missing") == "missing" ? "—" : concat(fmt(live.iss_lat, 2), "°"))',visible=ISS_OK),
+  hx_text('iss_longitude','Longitude: —',compact,tiny,'concat("Longitude: ", (live.iss_lon ?? "missing") == "missing" ? "—" : concat(fmt(live.iss_lon, 2), "°"))',visible=ISS_OK),
+  hx_text('iss_people','People in space: —',compact,tiny,'concat("People in space: ", (live.people_in_space ?? "missing") == "missing" ? "—" : fmt(live.people_in_space, 0))',visible=ISS_OK),
+  hx_text('iss_time','Position time: —',compact,tiny,'(live.iss_time ?? "missing") == "missing" ? "Position time: —" : concat("Position time: ", fmt(mod(floor(live.iss_time / 3600), 24), 0), ":", mod(floor(live.iss_time / 60), 60) < 10 ? "0" : "", fmt(mod(floor(live.iss_time / 60), 60), 0), " UTC")',visible=ISS_OK),age],compact,tiny,visible=f'!{ISS_ENABLED} || {ISS_ONLINE}')
  caption='(live.source ?? "") == "preview-mock" ? "PREVIEW MOCK data. Simplified map, not to scale." : "Simplified map, not to scale. Data: open-notify.org"'
- return [hx_switch('live_enabled','Live data','live.enabled','true','satellite',compact,tiny),empty,online,world_map(compact,tiny),hx_text('iss_map_caption','Simplified map, not to scale. Data: open-notify.org',compact,tiny,caption,visible=LIVE_OK)]
+ check_wifi=hx_button('iss_error_wifi','Check Wi-Fi','wifi',compact,tiny)
+ check_wifi['visible_when']=f'{ISS_ENABLED} && {ISS_ONLINE} && (live.status ?? "idle") == "error"'
+ return [hx_switch('live_enabled','Live data','live.enabled','true','satellite',compact,tiny),empty,online,check_wifi,world_map(compact,tiny),hx_text('iss_map_caption','Simplified map, not to scale. Data: open-notify.org',compact,tiny,caption,visible=ISS_HAS_POSITION)]
 
 def host_body(name,compact,tiny):
  return {'wifi':wifi_body,'wifi-networks':networks_body,'display-settings':display_body,'live-iss':live_body}[name](compact,tiny)
 
+def demo_state_button(label,key,value,compact,tiny,scope='session'):
+ control=button(label,height=26 if tiny else 40 if compact else 52,role='tiny_button' if compact else 'button')
+ control.pop('asset')
+ control['events']={'activate':[{'kind':'set_state','scope':scope,'key':key,'value':value}]}
+ return control
+
+def demo_jog_controls(axis,compact,tiny):
+ position=f'(session.{axis} ?? 0)'
+ heading=text(f'{axis.upper()} position', 'caption' if compact else 'section', 18 if compact else 28,
+              binding=f'concat("{axis.upper()} ", fmt({position}, 2), " mm")')
+ limit=250 if axis=='z' else 220
+ rows=[]
+ for distance in (0.1,1,10):
+  controls=[]
+  for sign,glyph in ((-1,'−'),(1,'+')):
+   value={'expr':f'min({limit}, max(0, {position} + ({sign*distance:g})))'}
+   control=demo_state_button(f'{glyph}{distance:g} mm',axis,value,compact,tiny)
+   control['layout'].update(grow=1,basis=0)
+   controls.append(control)
+  rows.append(box(controls,'row',gap=6,shrink=0))
+ return heading,rows
+
+def demo_jog_body(name,compact,tiny):
+ axis=name[-1]
+ position=f'(session.{axis} ?? 0)'
+ editor_open='(screen.precise_move ?? (parameters.entry == "exact")) == true'
+ position_label,rows=demo_jog_controls(axis,compact,tiny)
+ for row in rows:
+  row['visible_when']='(screen.precise_move ?? (parameters.entry == "exact")) == false'
+ exact=configure(next(n for n in CONTENT[name]['nodes'] if n['kind']=='number_input'),compact,tiny)
+ exact_id=f'demo_exact_{axis}'
+ if tiny:
+  position_label['visible_when']='(screen.precise_move ?? (parameters.entry == "exact")) == false'
+  exact['layout']['height']=28
+ exact.update(id=exact_id,bindings={'value':position},events={'change':[
+  {'kind':'set_state','scope':'session','key':axis,'value':{'expr':f'screen.draft_{exact_id}'}}
+ ]})
+ precision=box([text('Go to position (mm)','caption',18),exact],gap=4,shrink=0)
+ precision['visible_when']=editor_open
+ home=configure(next(n for n in CONTENT[name]['nodes'] if n.get('text')==f'Simulate home {axis.upper()}'),compact,tiny)
+ home['visible_when']='(screen.precise_move ?? (parameters.entry == "exact")) == false'
+ return [position_label,*rows,precision,home]
+
+def demo_xy_wheel():
+ # Use the axis pad's three-ring geometry and axis orientation with demo-only state.
+ distance='sqrt(pow(pointer.u * 100 - 50, 2) + pow(pointer.v * 100 - 50, 2))'
+ sector='mod(floor((atan2(pointer.v * 100 - 50, pointer.u * 100 - 50) + 45) / 90), 4)'
+ draw=[]
+ actions=[]
+ for ring,step in enumerate((0.1,1,10)):
+  inner=18+10*ring
+  outer=inner+10
+  midpoint=(inner+outer)/2
+  thickness=8.5
+  for index,(axis,sign) in enumerate((('x',1),('y',-1),('x',-1),('y',1))):
+   angle=90*index
+   draw.append(dict(kind='ring',x=50,y=50,radius=midpoint+thickness/2,thickness=thickness,
+                    start_angle=angle-43.5,end_angle=angle+43.5,color='accent',opacity=0.4+ring*0.1))
+   x,y=((50+midpoint,50),(50,50+midpoint),(50-midpoint,50),(50,50-midpoint))[index]
+   draw.append(dict(kind='text',x=x,y=y,text=f'{sign*step:+g}',text_role='micro',
+                    anchor='middle',baseline='middle',color='foreground'))
+   actions.append({'kind':'set_state','scope':'session','key':axis,
+                   'if':f'{distance} >= {inner} && {distance} < {outer} && {sector} == {index}',
+                   'value':{'expr':f'clamp((session.{axis} ?? 0) + ({sign*step:g}), 0, 220)'}})
+ position=text('XY position','caption',24,
+               binding='concat("X ", fmt(session.x ?? 0, 2), "  Y ", fmt(session.y ?? 0, 2), " mm")')
+ wheel=node('canvas',id='demo_xy_wheel',view_box=[0,0,100,100],fit='meet',
+            extensions={'smoothie-control:hint-placement':'bottom-right'},
+            a11y={'label':'Simulated XY jog wheel'},layout=layout(width=208,height=208,shrink=0),
+            draw=draw,events={'press':actions})
+ return box([position,wheel],gap=4,shrink=0)
+
+def demo_absolute_body(compact,tiny):
+ duration=900
+ progress=f'clamp(((time.ms ?? 0) - (screen.move_started ?? {-duration})) / {duration}, 0, 1)'
+ moving=f'{progress} < 1'
+ def put(key,expr,scope='screen'):
+  return {'kind':'set_state','scope':scope,'key':key,'value':{'expr':expr}}
+ def head(axis):
+  return f'((screen.from_{axis} ?? session.{axis} ?? 0) * (1 - {progress}) + (session.{axis} ?? 0) * {progress})'
+ def travel():
+  return [*(put('from_'+a,head(a)) for a in 'xy'),
+          *(put(a,f'screen.target_{a} ?? session.{a} ?? 0','session') for a in 'xy'),
+          put('move_started','time.ms ?? 0')]
+ def xy(x,y):return {'x':E(x),'y':E(y)}
+ def line(start,end,color,width=1,visible=None):
+  item={'kind':'line','points':[xy(*start),xy(*end)],'color':color,'width':width}
+  if visible:item['if']=E(visible)
+  return item
+ def map_x(value):return f'w * (0.04 + 0.92 * ({value}) / 220)'
+ def map_y(value):return f'h * (0.96 - 0.92 * ({value}) / 220)'
+ x,y=map_x(head('x')),map_y(head('y'))
+ tx=map_x('screen.target_x ?? session.x ?? 0')
+ ty=map_y('screen.target_y ?? session.y ?? 0')
+ end_x,end_y=map_x('session.x ?? 0'),map_y('session.y ?? 0')
+ draw=[{'kind':'rect','x':'=w * 0.04','y':'=h * 0.04','width':'=w * 0.92','height':'=h * 0.92','fill':'raised'}]
+ for tick in ('0.04','0.27','0.50','0.73','0.96'):
+  draw.extend([line((f'w * {tick}','h * 0.04'),(f'w * {tick}','h * 0.96'),'border',0.5),
+               line(('w * 0.04',f'h * {tick}'),('w * 0.96',f'h * {tick}'),'border',0.5)])
+ draw.extend([line((x,y),(end_x,end_y),'accent',1,moving),
+              line((f'({tx}) - 5',ty),(f'({tx}) + 5',ty),'muted'),
+              line((tx,f'({ty}) - 5'),(tx,f'({ty}) + 5'),'muted'),
+              line((f'({x}) - 6',y),(f'({x}) + 6',y),'foreground',1.4),
+              line((x,f'({y}) - 6'),(x,f'({y}) + 6'),'foreground',1.4)])
+ canvas=node('canvas',id='absolute_work_area',
+             layout={'width':{'percent':100},'grow':1,'basis':0},
+             a11y={'label':'Simulated work area'},
+             draw=draw,animate={'fps':15},enabled_when=f'!({moving})',
+             events={'press':[put('target_x','round(clamp((pointer.x / w - 0.04) / 0.92, 0, 1) * 2200) / 10'),
+                              put('target_y','round(clamp((0.96 - pointer.y / h) / 0.92, 0, 1) * 2200) / 10')],
+                     'activate':travel()})
+ fields=[]
+ for axis in 'xy':
+  field_id=f'absolute_target_{axis}'
+  field=node('number_input',id=field_id,min=0,max=220,step=0.1,
+             layout={'height':28 if tiny else 40,'grow':1,'basis':0,'shrink':0},
+             a11y={'label':f'Target {axis.upper()} (mm)'},
+             bindings={'value':f'screen.target_{axis} ?? session.{axis} ?? 0'},
+             events={'change':[put('target_'+axis,'screen.draft_'+field_id)]})
+  caption=text(axis.upper(),'caption',16)
+  caption['id']=f'absolute_target_{axis}_label'
+  caption['layout']['width']=12
+  fields.extend([caption,field])
+ go=button('Move',height=28 if tiny else 40,role='tiny_button' if compact else 'button')
+ go.pop('asset')
+ go['layout']['width']=56 if compact else 72
+ go.update(events={'activate':travel()},enabled_when=f'!({moving})',a11y={'label':'Move to target'})
+ readout=text('Simulated work coordinates (mm)','caption',16 if compact else 24,
+              binding=f'concat("Work · X ", fmt({head("x")}, 1), "  Y ", fmt({head("y")}, 1), " mm")')
+ target=box([*fields,go],'row',align='center',gap=6,shrink=0)
+ target['visible_when']='screen.show_target == true'
+ return [readout,canvas,target]
+
 def body(name,compact=False,tiny=False,narrow=False):
  if name=='home':return home_body(compact,tiny,narrow)
+ if name=='absolute-move':return demo_absolute_body(compact,tiny)
  if name in HOST_SCREENS:return host_body(name,compact,tiny)
+ if name in {'move-x','move-y','move-z'}:return demo_jog_body(name,compact,tiny)
  nodes=[configure(n,compact,tiny) for n in CONTENT[name]['nodes']]
+ if name=='preheat' and tiny:
+  nodes[1]['style']['text_role']='caption'
+  nodes[1]['layout']['min_height']=16
+ if name in {'load','unload'}:
+  action_label=f'Simulate {name} complete'
+  confirmation=f'Demo filament {name}ed'
+  action=next(n for n in nodes if n.get('text')==action_label)
+  action.update(id=f'filament_{name}_confirmation',
+                bindings={'text':f'screen.confirmed ? "{confirmation}" : "{action_label}"'})
+  action['a11y'].pop('label')
+  activate=action['events']['activate']
+  status=next(event for event in activate if event.get('key')=='status')
+  status['value']={'expr':f'(session.status ?? "") == "Simulated print paused" ? session.status : "{status["value"]}"'}
+  activate.append({'kind':'set_state','scope':'screen','key':'confirmed','value':True})
+  return_action=next(n for n in nodes if n.get('text')=='Return to filament')
+  return_action.update(text='Return',a11y={'label':'Return'})
+ adjustment_keys={
+  'fan':('fan',),
+  'speed-flow':('speed','flow'),
+  'temperature':('nozzle','bed'),
+ }.get(name,())
+ fields=(n for n in nodes if n['kind']=='number_input')
+ for field,key in zip(fields,adjustment_keys):
+  field_id=f'demo_adjust_{key}'
+  field.update(id=field_id,bindings={'value':f'session.{key} ?? {field["value"]}'},
+               events={'change':[{'kind':'set_state','scope':'session','key':key,
+                                  'value':{'expr':f'screen.draft_{field_id}'}}]})
+ if name=='tune':
+  return_to_print=next(n for n in nodes if n.get('text')=='Return to print')
+  return_to_print.update(visible_when='parameters.return_path == "history"',
+                         events={'activate':[{'kind':'back'}]})
+ if name=='z-offset':
+  field=next(n for n in nodes if n['kind']=='number_input')
+  field.update(id='local_z_offset_input',bindings={'value':'screen.local_z_offset'},
+               events={'change':[{'kind':'set_state','scope':'screen','key':'local_z_offset',
+                                  'value':{'expr':'screen.draft_local_z_offset_input'}}]})
+ if name in {'level-point','mesh'}:
+  action_label,confirmation={
+   'level-point':('Mark corner checked','Corner checked'),
+   'mesh':('Simulate mesh accepted','Demo mesh accepted'),
+  }[name]
+  action=next(n for n in nodes if n.get('text')==action_label)
+  action.update(id='leveling_confirmation',
+                bindings={'text':f'screen.confirmed ? "{confirmation}" : "{action_label}"'})
+  action['a11y'].pop('label')
+  action['events']['activate'].append({'kind':'set_state','scope':'screen','key':'confirmed','value':True})
+ if name=='move' and compact:
+  for axis,caption in zip(nodes[1:4],('X','Y','Z')):
+   axis['layout'].update(grow=1,basis=0)
+   axis['text']=caption
+   if narrow or tiny:axis.pop('asset')
+  filament=configure(button('Filament setup','filament',mode='push'),compact,tiny)
+  filament.update(id='filament-setup',asset='icons/stack-2.png')
+  return [box(nodes[1:4],'row',gap=4,shrink=0),nodes[4],filament]
  if name=='settings':nodes.insert(0,configure(button('Choose interface','shared/device-v1/responsive/interfaces',mode='push'),compact,tiny))
  if name=='settings':nodes.insert(1,configure(button('Special presses','shared/gestures-v1/settings',mode='push'),compact,tiny))
+ if name=='settings':nodes.insert(2,configure(button('Input capabilities','shared/device-v1/responsive/input-capabilities',mode='push'),compact,tiny))
  pi_links=[]
  if name=='files':
   entry=configure(button('Programs on this Pi','shared/device-v1/responsive/local-programs',mode='push'),compact,tiny)
@@ -302,11 +563,31 @@ def body(name,compact=False,tiny=False,narrow=False):
  if compact and name=='file-details':
   # Back already returns to the file library; keep the small review focused.
   nodes=[n for n in nodes if n.get('text') not in {'Illustrative metadata; no G-code is loaded.','Choose another file'}]
+ if compact and name=='temperature':
+  next(n for n in actions if n.get('text')=='Disable simulated heaters')['text']='Sim. heaters off'
+ if name=='leveling' and compact and not tiny:
+  corners={n['text']:n for n in actions if n['text']!='View mesh'}
+  for corner in corners.values():corner['layout'].update(grow=1,basis=0)
+  front=box([corners['Front left'],corners['Front right']],'row',gap=6,shrink=0)
+  rear=box([corners['Rear left'],corners['Rear right']],'row',gap=6,shrink=0)
+  mesh=next(n for n in actions if n['text']=='View mesh')
+  mesh['layout']['basis']={'percent':46}
+  return [nodes[0],front,rear,box([mesh],'row',justify='end',shrink=0)]
  if compact:return pi_links+nodes
  if name in MENU:
   intro=[n for n in nodes if n['kind']=='text'];buttons=[n for n in nodes if n['kind']=='button']
-  for n in buttons:n['layout']['basis']={'percent':48};n['layout']['height']=72
-  return intro+pi_links+[box(buttons,'row',wrap=True,gap=12,height=((len(buttons)+1)//2)*84-12,shrink=0)]
+  for n in buttons:
+   n['layout'].update(basis={'percent':48},height=72,grow=1)
+  menu=box(buttons,'row',wrap=True,gap=12,height=((len(buttons)+1)//2)*84-12,shrink=0)
+  if name=='move':
+   z_position,z_rows=demo_jog_controls('z',compact,tiny)
+   z_panel=box([z_position,*z_rows],gap=6,grow=1,basis=0)
+   for control in buttons:
+    control['layout'].update(height=52,grow=1,basis=0)
+   shortcuts=box([box(buttons[:2],'row',gap=6,shrink=0),
+                  box(buttons[2:],'row',gap=6,shrink=0)],gap=6,grow=1,basis=0)
+   return [box([demo_xy_wheel(),z_panel,shortcuts],'row',gap=16,shrink=0)]
+  return intro+pi_links+[menu]
  # Group editable fields with their labels, giving forms rhythm and ample targets.
  grouped=[];index=0
  while index<len(nodes):
@@ -316,12 +597,117 @@ def body(name,compact=False,tiny=False,narrow=False):
   grouped.append(current);index+=1
  buttons=[n for n in grouped if n['kind']=='button'];content=[n for n in grouped if n['kind']!='button']
  if buttons:
-  for n in buttons:n['layout']['basis']={'percent':48}
+  for n in buttons:
+   n['layout']['basis']={'percent':48}
+   if name in {'complete','preheat','level-point'}:
+    n['layout']['grow']=1
   first=buttons[0]
   if name in {'print-confirm','complete','paused','load','unload'}:first['style'].update(background='accent',foreground='on_accent')
   if name=='stop-confirm':first['style'].update(background='danger_surface',foreground='error')
   content.append(box(buttons,'row',wrap=True,gap=12,height=((len(buttons)+1)//2)*72-12,shrink=0))
  return content
+
+def fit_job_summary(name, content, tiny):
+ children=content['children']
+ if name=='print-confirm':
+  summary=children[0]
+  summary['bindings']={'text':'concat("Job · ", session.filename ?? "Calibration cube")'}
+ elif name in {'paused','stop-confirm','complete'}:
+  summary=children[0]
+  progress='100' if name=='complete' else 'session.progress ?? 0'
+  summary['bindings']={'text':f'concat(session.filename ?? "Calibration cube", " · ", unit({progress}, "%", 0))'}
+  if name=='stop-confirm':children[1]['text']='Stops only the simulated print.'
+ if not tiny:return
+ if name in {'file-details','print-confirm','printing','paused','stop-confirm','complete'}:
+  summary=children[0]
+  summary['style']['text_role']='caption'
+  summary['layout']['min_height']=16
+ if name=='print-confirm':
+  summary.update(wrap='word',max_lines=2,overflow='ellipsis')
+  actions=[item for item in children if item['kind']=='button']
+  for action in actions:
+   action.pop('asset',None)
+   action['layout'].update(grow=1,basis=0,min_width=64)
+   if action.get('text')=='Start simulated print':
+    action['text']='Start demo'
+  notes=[item for item in children[1:] if item['kind']!='button']
+  action_row=box(actions,'row',wrap=True,gap=4,shrink=0)
+  action_row['id']='demo-print-confirm-actions'
+  children[:]=[summary,action_row,*notes]
+  return
+ if name=='file-details':
+  summary['bindings']={'text':'concat(session.filename ?? "Calibration cube", " · ", session.duration ?? "20 min")'}
+  children.pop(1)
+  children.append(children.pop(1))
+ elif name=='printing':
+  summary['bindings']={'text':'concat(session.filename ?? "Calibration cube", " · ", unit(session.progress ?? 0,"% complete",0))'}
+  children.pop(1)
+  pause=next(child for child in children if child.get('text')=='Pause')
+  children.remove(pause)
+  children.insert(1,pause)
+ elif name in {'print-confirm','paused','stop-confirm','complete'}:
+  children.append(children.pop(1))
+
+def fit_demo_primary_actions(name,content):
+ children=content['children']
+ if name in {'printing','paused','stop-confirm'}:
+  labels={
+   'printing':('Pause','Stop…'),
+   'paused':('Resume','Stop print…'),
+   'stop-confirm':('Stop simulated job','Return to job'),
+  }[name]
+  actions=[next(child for child in children if child.get('text')==label) for label in labels]
+  for action in actions:
+   action.pop('asset',None)
+   action['layout'].update(grow=1,basis=0,min_width=64)
+  if name=='paused':actions[1]['text']='Stop…'
+  if name=='stop-confirm':actions[0]['text']='Stop demo';actions[1]['text']='Keep job'
+  for action in actions:children.remove(action)
+  row=box(actions,'row',wrap=True,gap=4,shrink=0)
+  row['id']='demo_'+name.replace('-','_')+'_primary_actions'
+  children.insert(1,row)
+
+def fit_demo_setup(name, content, tiny):
+ children=content['children']
+ if name=='fan':
+  # The editor and both presets read and write the same demo setting.
+  children[:]=[child for child in children if child.get('text')!='Preset (%)']
+ if not tiny:return
+ if name=='files':
+  # Keep the first file visible; the SD explanation remains in the scroll region.
+  intro=next(item for item in children if item.get('text')=='Demo files · no SD card required')
+  children.remove(intro);children.append(intro)
+ if name in {'motion','temperature'}:
+  # The field label and complete editor share the first view.
+  children.append(children.pop(0))
+ elif name=='homing':
+  children[0]['text']='On a real printer, clear the motion area.'
+  children.append(children.pop(1))
+ elif name=='level-point':
+  corner=children[0]
+  corner['bindings']['text']='concat(session.corner ?? "Front left", " · Paper should drag lightly")'
+  corner['style']['text_role']='caption'
+  corner['layout']['min_height']=16
+  instructions=children[1:3]
+  del children[1:3]
+  children.extend(instructions)
+ elif name=='z-offset':
+  children[0]['text']='Offset (mm) · negative is closer to bed'
+ elif name=='mesh':
+  rows=children[1:4]
+  for row in rows:row['layout'].update(height=14,min_height=14)
+  grid=box(rows,gap=0,shrink=0)
+  grid['id']='demo_mesh_grid'
+  children[:4]=[grid]
+ elif name=='filament-guide':
+  # Both parameter branches keep their action IDs and their full instructions.
+  guide=children[:3]
+  del children[:3]
+  summary=text('Filament','caption',16,'muted',
+               'parameters.operation == "load" ? "Filament" : "Heat first."')
+  summary['id']='filament_guide_summary'
+  children.insert(0,summary)
+  children.extend(guide)
 
 def root(name,compact=False,tiny=False,wide=False,narrow=False):
  title=CONTENT[name]['title'];gap=4 if tiny else 6 if compact else 18;padding=4 if tiny else 6 if compact else 24
@@ -337,8 +723,11 @@ def root(name,compact=False,tiny=False,wide=False,narrow=False):
  else:
   icons=[icon(PAGE_ICONS[name],icon_size)]
   body_nodes=body(name,compact,tiny,narrow)
+ if name=='mesh' and tiny:title='Example mesh (mm)'
  title_node=text(title,'tiny_title' if tiny else 'compact_title' if compact else 'title',20 if tiny else 26 if compact else 38,binding=title_binding);title_node['id']='n2'
- warning=text('DEMO · No machine commands','micro' if tiny else 'caption',10 if tiny else 16 if compact else 18,'muted');warning['id']='n3'
+ warning_text=('Live data' if name=='live-iss' else 'Device settings') if name in HOST_SCREENS else ('Demo + device settings' if name=='settings' else ('Demo: no commands' if compact and not tiny else 'DEMO · No machine commands'))
+ warning=text(warning_text,'micro' if tiny else 'caption',14 if tiny else 16 if compact else 18,'muted');warning['id']='n3'
+ if name=='wifi-networks' and tiny:warning['text']='Device · * = secured'
  title_node['layout'].update(grow=1,basis=0)
  title_row=box([*icons,title_node],'row',align='center',gap=4 if tiny else 8,height=20 if tiny else 26 if compact else 38,shrink=0)
  heading=box([title_row,warning],gap=0 if compact else 3,shrink=0)
@@ -346,39 +735,190 @@ def root(name,compact=False,tiny=False,wide=False,narrow=False):
  if name=='home' and compact:content['layout']['justify']='center'
  if not compact:
   content['layout'].update(padding=20);content['style']={'background':'surface','radius':14}
+ if name=='move' and not compact:
+  content['layout']['padding']=0
+  gap=8
  back=button('Back',CONTENT[name]['parent'].removesuffix('.yaml'),height=28 if tiny else 44,role='tiny_button' if tiny else 'label');home=button('Home','home',height=28 if tiny else 44,role='tiny_button' if tiny else 'label')
+ if name in HISTORY_RETURN_SCREENS:
+  back['events']['activate'][0]['if']='parameters.return_path == "menu"'
+  # Back changes the active parameters immediately, so check the menu fallback first.
+  back['events']['activate'].append({'kind':'back','if':'parameters.return_path != "menu"' if name in {'temperature','preheat','mesh'} else 'parameters.return_path == "history"'})
  for n in [back,home]:n['layout']['grow']=1;n['layout']['basis']=0
+ if name=='wifi-networks':back['events']={'activate':[{'kind':'back'}]}
  footer=box([back,home],'row',height=28 if tiny else 44,gap=8,shrink=0)
- if compact and not tiny and name!='home':footer=box([text('Swipe / scroll for more','micro',12,'muted'),footer],height=58,gap=2,shrink=0,align='stretch')
  if not compact:
   footer['children'].insert(0,text(DESCRIPTIONS.get(name,'Printer controls'),'caption',36,'muted'))
   footer['children'][0]['layout'].update(grow=3,basis=0);back['layout']['max_width']=140;home['layout']['max_width']=140
- if name=='home':footer=box([text('Local demo' if compact else 'Simulation · interactive preview','micro' if tiny else 'caption',10 if tiny else 18,'muted')],height=10 if tiny else 18,shrink=0,align='center' if compact else 'start')
+ if name=='move':
+  if not compact:
+   exact=button('Exact','demo-move-axis',height=44,role='label',mode='push')
+   exact['a11y']['label']='Exact move'
+   exact['layout'].update(grow=1,basis=0)
+   exact['events']['activate'][0]['arguments']={'axis':'x','entry':'exact','return_path':'history'}
+   footer['children'].insert(-2,exact)
+   filament=button('Filament setup','filament',height=44,role='label',mode='push')
+   filament['id']='filament-setup';filament['asset']='icons/stack-2.png'
+   filament['layout'].update(grow=3,basis=0)
+   footer['children'][0]=filament
+  absolute=button('Map' if compact else 'Absolute move','absolute-move',
+                  height=28 if tiny else 44,role='tiny_button' if tiny else 'label')
+  absolute['asset']='icons/arrows-move.png'
+  absolute['a11y']['label']='Absolute move'
+  absolute['layout'].update(grow=1,basis=0)
+  footer['children'].insert(-2,absolute)
+  if compact:
+   for action in (absolute,back,home):
+    action.pop('asset',None)
+    action['style']['text_role']='tiny_button'
+ if name=='demo-move-axis':
+  choices=[]
+  for axis in ('x','y','z'):
+   choice=button(axis.upper(),'demo-move-axis',height=28 if tiny else 40,role='tiny_button' if compact else 'label',mode='replace')
+   choice['a11y']['label']='Exact '+axis.upper()
+   choice['layout'].update(grow=1,basis=0)
+   choice['visible_when']='parameters.entry == "exact" && (screen.precise_move ?? true)'
+   choice['enabled_when']='parameters.axis != "'+axis+'"'
+   choice['events']['activate'][0]['arguments']={'axis':axis,'entry':'exact','return_path':'history'}
+   choices.append(choice)
+  selector=box(choices,'row',gap=6,shrink=0)
+  if compact:content['children'].append(selector)
+  else:content['children'].insert(0,selector)
+  precise=demo_state_button('Exact' if compact else 'Precise move','precise_move',
+                            {'expr':'!(screen.precise_move ?? (parameters.entry == "exact"))'},compact,tiny,'screen')
+  precise['a11y']['label']='Precise move'
+  precise['visible_when']='(screen.precise_move ?? (parameters.entry == "exact")) == false'
+  jog=demo_state_button('Jog' if compact else 'Back to jog','precise_move',False,compact,tiny,'screen')
+  jog['a11y']['label']='Back to jog'
+  jog['visible_when']='(screen.precise_move ?? (parameters.entry == "exact")) == true'
+  absolute=button('Map' if compact else 'Absolute move','absolute-move',
+                  height=28 if tiny else 44,role='tiny_button' if tiny else 'label')
+  absolute['a11y']['label']='Absolute move'
+  for control in [precise,jog,absolute]:
+   control['layout'].update(height=28 if tiny else 44,grow=1,basis=0)
+  if compact:
+   for control in [back,absolute]:control.pop('asset')
+   content['children'].append(home)
+   footer['children']=[back,precise,jog,absolute]
+  else:
+   footer['children']=[back,precise,jog,absolute,home]
+ if name=='home':
+  local_status=('(session.status ?? "") == "Simulated print cancelled" || '
+                '(session.status ?? "") == "Simulated print complete" ? session.status : "Local demo"') if tiny else None
+  footer=box([text('Local demo' if compact else 'Simulation · interactive preview',
+                   'micro' if tiny else 'caption',14 if tiny else 18,'muted',local_status)],
+             height=14 if tiny else 18,shrink=0,align='center' if compact else 'start')
+ if name=='absolute-move':
+  content['layout'].update(padding=0,gap=4,overflow='clip')
+  target=button('XY',height=28 if tiny else 44,role='tiny_button' if compact else 'label')
+  target['a11y']['label']='Edit target coordinates'
+  if compact:back.pop('asset')
+  target.pop('asset')
+  target['layout'].update(grow=1,basis=0)
+  target['events']={'activate':[{'kind':'set_state','scope':'screen','key':'show_target','value':{'expr':'screen.show_target != true'}}]}
+  footer['children']=[back,target]
+  gap=4 if compact else 8
+  padding=4 if compact else 12
  main=box([heading,content,footer],grow=1,gap=gap,padding=padding);main['style']={'background':'background'}
  if wide:
   nav=[]
   for label,target in [('Status','home'),('Print','files'),('Prepare','prepare'),('Tune','tune'),('Settings','settings')]:
-   n=button(label,target,height=48,role='label');section=name
+   section=name
    while section!='home' and section not in {'files','prepare','tune','settings'}:section=CONTENT[section]['parent'].removesuffix('.yaml')
-   n['style']['background']='raised' if target==section else 'transparent';nav.append(n)
-  rail=box([text('Demo printer','section',32),text('Single extruder','caption',26,'muted'),*nav,text('Illustrative values','caption',24,'muted')],width=190,padding=20,gap=10,shrink=0);rail['style']={'background':'surface'}
-  result=box([rail,main],'row',width={'percent':100},height={'percent':100})
+   link=button(label,target)
+   nav.append(node('menu_link',text=label,icon=link['asset'],variant='current' if target==section else 'normal',events=link['events']))
+  rail=box([text('Demo printer','section',32),text('Single extruder','caption',26,'muted'),*nav,text('Illustrative values','caption',24,'muted')],width=200,padding=10,gap=6,shrink=0);rail['style']={'background':'surface'}
+  divider=node('divider',orientation='vertical',size='medium',layout=layout(shrink=0))
+  result=box([rail,divider,main],'row',width={'percent':100},height={'percent':100})
  else:result=main;result['layout'].update(width={'percent':100},height={'percent':100})
  result['id']='n1';result['style']={'background':'background'}
  counter=[10]
  def identify(n):
+  # The replaced wide footer caption consumed an auto-ID in shipped screens.
+  if n.get('id')=='filament-setup' and not compact:counter[0]+=1
   if 'id' not in n:
    if n.get('bindings'):n['id']='binding-'+hashlib.sha256(json.dumps([n['kind'],n['bindings']],sort_keys=True).encode()).hexdigest()[:16]
    elif n['kind'] in {'number_input','text_input','toggle'}:n['id']='input-'+hashlib.sha256(n.get('a11y',{}).get('label','').encode()).hexdigest()[:16]
    else:counter[0]+=1;n['id']=('compact-' if compact else 'wide-' if wide else 'standard-')+str(counter[0])
+  if name=='mesh' and n.get('text')=='Manual leveling':n['visible_when']='parameters.return_path != "corner"'
   for actions in n.get('events',{}).values():
-   for action in actions:
+   for action in list(actions):
     legacy=action.get('target','').removesuffix('.yaml')
+    if action.get('kind')=='navigate' and name=='files' and legacy=='file-details':
+     action.update(mode='push',arguments={'return_path':'history'})
+    if action.get('kind')=='navigate' and (name=='move' and legacy in {'move-x','move-y','move-z','absolute-move'}
+                                            or name=='demo-move-axis' and legacy=='absolute-move'):
+     action.update(mode='push',arguments={'return_path':'history'})
+    if action.get('kind')=='navigate' and legacy=='leveling' and name in {'prepare','settings','z-offset'}:
+     action.update(mode='push',arguments={'return_path':'history'})
+    if action.get('kind')=='navigate' and name=='leveling' and legacy in {'level-point','mesh'}:
+     action.update(mode='push',arguments={'return_path':'history'})
+    if action.get('kind')=='navigate' and name=='level-point' and legacy=='mesh':
+     action.update(mode='push',arguments={'return_path':'corner'})
+    if action.get('kind')=='navigate' and name in {'level-point','mesh'} and legacy=='leveling' and 'if' not in action:
+     action['if']='parameters.return_path == "menu"'
+     actions.insert(actions.index(action)+1,{'kind':'back','if':'parameters.return_path == "history"'})
+    if action.get('kind')=='navigate' and legacy in HISTORY_DETOURS.get(name,()):
+     action.update(mode='push',arguments={'return_path':'history'})
+    if action.get('kind')=='navigate' and 'if' not in action and (
+        (name=='filament-guide' and legacy=='filament')):
+     action['if']='parameters.return_path == "menu"'
+     actions.insert(actions.index(action)+1,{'kind':'back','if':'parameters.return_path == "history"'})
+    if action.get('kind')=='navigate' and name=='preheat' and legacy=='temperature':
+     action.update(mode='push',arguments={'return_path':'presets'},**{'if':'parameters.return_path != "custom"'})
+     actions.insert(actions.index(action)+1,{'kind':'back','if':'parameters.return_path == "custom"'})
+    if action.get('kind')=='navigate' and name=='temperature' and legacy=='preheat':
+     action.update(mode='push',arguments={'return_path':'custom'},**{'if':'parameters.return_path != "presets"'})
+     actions.insert(actions.index(action)+1,{'kind':'back','if':'parameters.return_path == "presets"'})
+    if action.get('kind')=='navigate' and name=='file-details' and legacy=='print-confirm':
+     action.update(mode='push',arguments={'review_origin':'details'})
+    if action.get('kind')=='navigate' and name=='file-details' and legacy=='files' and 'if' not in action:
+     action['if']='parameters.return_path == "menu"'
+     actions.insert(actions.index(action)+1,{'kind':'back','if':'parameters.return_path == "history"'})
+    if action.get('kind')=='navigate' and name=='complete' and legacy=='print-confirm':
+     action['arguments']={'review_origin':'completion'}
+    if action.get('kind')=='navigate' and name=='print-confirm' and legacy in {'files','file-details'}:
+     actions.insert(actions.index(action),{**action,'target':'complete.yaml','if':'parameters.review_origin == "completion"'})
+     action['if']='parameters.review_origin == "library"'
+     if n.get('text') in {'Back','Cancel'}:
+      actions.insert(actions.index(action)+1,{'kind':'back','if':'parameters.review_origin == "details"'})
+    if action.get('kind')=='navigate' and legacy=='stop-confirm' and name in {'printing','paused'}:
+     action['arguments']={'job_screen':name}
+    if action.get('kind')=='navigate' and name=='stop-confirm' and legacy=='printing':
+     actions.insert(actions.index(action),{**action,'target':'paused.yaml','if':'parameters.job_screen == "paused"'})
+     action['if']='parameters.job_screen == "printing"'
     if action.get('kind')=='navigate' and legacy in PARAMETRIC_ROUTES:
      destination,arguments=PARAMETRIC_ROUTES[legacy]
-     action.update(target=destination+'.yaml',arguments=arguments)
+     action.update(target=destination+'.yaml',arguments={**arguments,**action.get('arguments',{})})
   for child in n.get('children',[]):identify(child)
- identify(result);return result
+ identify(result)
+ if name=='leveling' and not compact:
+  # Preserve the shipped spatial order and IDs of the rear corner controls.
+  def order_corners(n):
+   children=n.get('children',[])
+   labels=[child.get('text') for child in children]
+   if 'Rear left' in labels and 'Rear right' in labels:
+    left,right=labels.index('Rear left'),labels.index('Rear right')
+    if left>right:children[left],children[right]=children[right],children[left]
+   for child in children:order_corners(child)
+  order_corners(result)
+ if name=='preheat':
+  # Keep the existing action IDs when moving the explanatory note below the presets.
+  content['children'].append(content['children'].pop(0))
+ fit_job_summary(name,content,tiny)
+ if compact:fit_demo_primary_actions(name,content)
+ fit_demo_setup(name,content,tiny)
+ if name=='printing':
+  # Reorder after IDs are assigned so existing focus and return references remain stable.
+  def prioritize_controls(n):
+   children=n.get('children',[])
+   order=('Pause','Tune','Stop…','Advance to 50%','Finish demo print')
+   positions=[i for i,child in enumerate(children) if child.get('text') in order]
+   if len(positions)==len(order):
+    controls={children[i]['text']:children[i] for i in positions}
+    for i,label in zip(positions,order):children[i]=controls[label]
+   for child in children:prioritize_controls(child)
+  prioritize_controls(result)
+ return result
 
 def upscale(tree,factor,prefix):
  tree=deepcopy(tree)
@@ -389,7 +929,8 @@ def upscale(tree,factor,prefix):
   if 'text_role' in style:style['text_role']=prefix+'_'+style['text_role']
   for key in ['radius','border_width']:
    if key in style:style[key]=round(style[key]*factor,2)
-  for primitive in n.get('draw',[]):
+  # A canvas with a view box scales its artwork into the layout rectangle at render time.
+  for primitive in n.get('draw',[]) if 'view_box' not in n else ():
    for key,value in list(primitive.items()):
     if isinstance(value,(int,float)):primitive[key]=round(value*factor,2)
    for point in primitive.get('points',[]):
@@ -447,17 +988,344 @@ written=[]
 for name,screen in CONTENT.items():
  if name in PARAMETRIC_ROUTES:
   destination,arguments=PARAMETRIC_ROUTES[name]
-  document=route_alias(name,screen['title'],destination,arguments)
+  # Saved aliases open as detours. The ordinary menus link directly to the destination.
+  document=route_alias(name,screen['title'],destination,{**arguments,'return_path':'history'})
  else:
   variants=[{'priority':10,'min_width':1100,'min_height':420,'root':root(name,wide=True)}]
   if has_upscaled_variants(name):variants+=[{'priority':12,'min_width':1800,'min_height':420,'root':upscale(root(name,wide=True),1.4,'medium')},{'priority':15,'min_width':1800,'min_height':900,'root':upscale(root(name,wide=True),1.8,'large')},{'priority':17,'min_width':3000,'min_height':1200,'root':upscale(root(name,wide=True),2.5,'huge')}]
   variants+=[{'priority':20,'max_width':799,'root':root(name,compact=True)},{'priority':30,'shape':'round','root':root(name,compact=True)},{'priority':40,'max_height':200,'root':root(name,compact=True,tiny=True)}]
+  if name=='printing':
+   # Keep both operational actions visible on roomy round panels at full target height.
+   round_print=deepcopy(variants[-2]['root'])
+   content=round_print['children'][1]
+   row=next(item for item in content['children'] if item.get('id')=='demo_printing_primary_actions')
+   row['layout'].update(height=44,gap=6)
+   variants.append({'priority':31,'shape':'round','min_width':360,'min_height':360,'root':round_print})
+  if name=='home':
+   status=variants[-1]['root']['children'][-1]['children'][0]
+   status['text']='Ready to print'
+   status['bindings']={'text':'session.status ?? "Ready to print"'}
+  if name=='move':
+   # Larger scaling needs more vertical room than the standard motion controls.
+   for variant in variants:
+    if variant['priority']==12:variant['min_height']=600
+   variants.append({'priority':25,'max_height':419,'root':root(name,compact=True)})
   if name=='wifi':fit_narrow_wifi_controls(variants[-3]['root'])
+  if name=='display-settings':
+   display_row=next(child for child in variants[-3]['root']['children'][1]['children'] if child.get('id')=='display_row')
+   display_row['layout']['wrap']=True
+   for field in display_row['children']:field['layout']['min_width']=120
+  if name in {'prepare','temperature','files','file-details','print-confirm','printing','paused','stop-confirm','complete','filament','filament-guide','preheat','extrusion','settings','motion','move','absolute-move','demo-move-axis','homing','leveling','level-point','mesh','tune','fan','speed-flow','z-offset','about','wifi','wifi-networks','display-settings','live-iss'}:
+   compact_round=root(name,compact=True,tiny=True)
+   compact_round['layout'].update(gap=0,padding={'top':14,'right':3,'bottom':12,'left':3})
+   heading=compact_round['children'][0]
+   title_row,warning=heading['children']
+   title=title_row['children'][-1]
+   title['text']={'temperature':'Demo heat','files':'Demo files','prepare':'Demo prep','file-details':'File details','print-confirm':'Start demo?','printing':'Demo printing','paused':'Demo paused','stop-confirm':'Stop demo?','complete':'Demo complete','filament':'Demo filament','filament-guide':'Filament guide','preheat':'Demo targets','extrusion':'Demo extrusion','settings':'Demo settings','motion':'Demo motion','move':'Demo move','absolute-move':'Demo XY map','demo-move-axis':'Demo axis','homing':'Home axes','leveling':'Bed leveling','level-point':'Adjust corner','mesh':'Example mesh','tune':'Demo tuning','fan':'Demo fan','speed-flow':'Speed and flow','z-offset':'Z offset · mm','about':'About demo','wifi':'Wi-Fi','wifi-networks':'Networks','display-settings':'Display','live-iss':'ISS position'}[name]
+   title['style']['text_role']='caption'
+   title['a11y']={'label':{'temperature':'Demo temperature. No machine commands.','files':'Demo files. No machine commands.','prepare':'Prepare demo printer. No machine commands.','file-details':'Demo file details. No machine commands.','print-confirm':'Start demo print. No machine commands.','printing':'Demo printing. No machine commands.','paused':'Demo paused. No machine commands.','stop-confirm':'Stop demo print. No machine commands.','complete':'Demo print complete. No machine commands.','filament':'Demo filament. No machine commands.','filament-guide':'Demo filament guide. No machine commands.','preheat':'Demo preheat targets. No machine commands.','extrusion':'Demo extrusion settings. No machine commands.','settings':'Demo printer and device settings. No machine commands.','motion':'Demo motion settings. No machine commands.','move':'Demo axis movement. No machine commands.','absolute-move':'Demo absolute move. No machine commands.','demo-move-axis':'Demo axis position. No machine commands.','homing':'Demo home axes. No machine commands.','leveling':'Demo bed leveling. No machine commands.','level-point':'Demo corner adjustment. No machine commands.','mesh':'Example bed mesh in millimetres. No machine commands.','tune':'Demo tuning. No machine commands.','fan':'Demo cooling fan. No machine commands.','speed-flow':'Demo speed and flow. No machine commands.','z-offset':'Demo Z offset in millimetres. No machine commands.','about':'About demo printer. No machine commands.','wifi':'Wi-Fi device settings.','wifi-networks':'Wi-Fi network selection.','display-settings':'Display device settings.','live-iss':'Space station live position.'}[name]}
+   title.update(wrap='none',max_lines=1)
+   title['layout']['height']=16
+   title['layout'].pop('basis')
+   title['layout'].pop('grow')
+   title_row['layout'].update(justify='center',height=16)
+   title_row['children']=[title]
+   warning['text']='Demo + device' if name=='settings' else 'Demo only' if name in {'printing','paused'} else 'No commands'
+   if name in {'printing','paused'}:
+    label='Printing · ' if name=='printing' else 'Paused · '
+    title['bindings']={'text':f'concat("{label}", unit(session.progress ?? 0,"%",0))'}
+   heading['children']=[title_row,warning] if name in {'prepare','temperature','files','file-details','print-confirm','printing','paused','stop-confirm','complete','filament','filament-guide','preheat','extrusion','settings','motion','move','absolute-move','demo-move-axis','homing','leveling','level-point','mesh','tune','fan','speed-flow','z-offset','about','wifi','wifi-networks','display-settings','live-iss'} else [title_row]
+   if name=='files':
+    for item in compact_round['children'][1]['children']:
+     if item['kind']=='button':
+      item.pop('asset',None);item['wrap']='word';item['layout']['height']=44
+   if name=='file-details':
+    for item in compact_round['children'][1]['children']:
+     if item['kind']=='text':
+      item['wrap']='word';item['layout'].update(height='auto',min_height=16);item['style']['text_role']='caption'
+     if item['kind']=='button':
+      item.pop('asset',None);item['wrap']='word';item['layout']['height']=32
+    content=compact_round['children'][1]
+    readings=[item for item in content['children'] if item['kind']=='text']
+    controls=[item for item in content['children'] if item['kind']!='text']
+    region=box(readings,height=32,shrink=0,overflow='scroll')
+    region['id']='demo_file_metadata';region['a11y']={'label':'Demo file information','role':'region'}
+    content['children']=[*controls,region]
+   if name in {'print-confirm','printing','paused','stop-confirm','complete','filament'}:
+    for item in compact_round['children'][1]['children']:
+     if item['kind']=='text':
+      item['wrap']='word';item['layout'].update(height='auto',min_height=16);item['style']['text_role']='caption'
+     if item['kind']=='button':
+      item.pop('asset',None);item['wrap']='word';item['layout']['height']=32
+      if item.get('text')=='Start simulated print':item['text']='Start demo'
+      if item.get('text')=='Advance to 50%':item['text']='Set 50%'
+      if item.get('text')=='Finish demo print':item['text']='Finish demo'
+      if item.get('text')=='Stop simulated job':item['text']='Stop demo'
+   if name=='printing':
+    content=compact_round['children'][1]
+    readings=[item for item in content['children'] if item['kind'] in {'text','progress'}]
+    controls=[item for item in content['children'] if item['kind'] not in {'text','progress'}]
+    region=box(readings,height=32,shrink=0,overflow='scroll')
+    region['id']='demo_print_information';region['a11y']={'label':'Demo print information','role':'region'}
+    content['children']=[*controls,region]
+   if name=='live-iss':
+    warning['text']='Live data'
+    content=compact_round['children'][1]
+    for item in content['children']:
+     if item['kind']=='button':item.pop('asset',None)
+     if item.get('id')=='iss_needs_internet':
+      row=item['children'][0];row['children']=[child for child in row['children'] if child.get('kind')!='icon']
+      for child in item['children']:
+       if child['kind']=='button':child.pop('asset',None)
+   if name=='display-settings':
+    warning['text']='Device settings'
+    content=compact_round['children'][1]
+    row=next(item for item in content['children'] if item.get('id')=='display_row')
+    index=content['children'].index(row)
+    for item in row['children']:
+     item['layout'].pop('grow',None);item['layout'].pop('basis',None)
+     item['layout'].update(direction='row',align='center',height=32,gap=4)
+     label,field=item['children']
+     label['text']='Bright %' if item['id']=='brightness_field' else 'Timeout s\n0=never'
+     label['layout'].update(width=60,height=32)
+     field['layout'].update(width=60,grow=0,basis='auto')
+    content['children'][index:index+1]=row['children']
+    for item in content['children']:
+     if item['kind']=='button':item.pop('asset',None)
+   if name=='wifi-networks':
+    warning['text']='Device · * = secured'
+    for item in compact_round['children'][1]['children']:
+     if item['kind']=='button':item.pop('asset',None)
+     if item.get('id','').startswith('network_slot_'):
+      item['layout']['height']=56;item['wrap']='word';item['style']['text_role']='micro'
+   if name=='wifi':
+    warning['text']='Device settings'
+    content=compact_round['children'][1]
+    items=[]
+    for row in content['children']:
+     if row.get('id') in {'wifi_action_row','wifi_entry_row','wifi_connection_row','wifi_test_row'}:
+      for item in row['children']:
+       item['layout'].pop('grow',None);item['layout'].pop('basis',None)
+       item['layout']['width']={'percent':100}
+       if item['kind']=='button':item.pop('asset',None)
+       items.append(item)
+     else:items.append(row)
+    content['children']=items
+   if name=='about':warning['text']='Demo only'
+   if name=='z-offset':
+    warning['text']='Demo only'
+    content=compact_round['children'][1]
+    content['children'][0]['text']='Negative: closer'
+    content['children'][1]['layout']['height']=28
+    for item in content['children']:
+     if item['kind']=='button':item.pop('asset',None)
+   if name=='speed-flow':
+    warning['text']='Demo only'
+    content=compact_round['children'][1]
+    speed,speed_field,flow_label,flow_field,note=content['children']
+    rows=[]
+    for key,label,field in [('speed',speed,speed_field),('flow',flow_label,flow_field)]:
+     label['text']=key.title()+' %';label['layout'].update(width=50,height=28)
+     field['layout'].update(width=70,grow=0,basis='auto',height=28)
+     row=box([label,field],'row',height=28,shrink=0,gap=4,align='center');row['id']='demo_'+key+'_row';rows.append(row)
+    content['children']=[*rows,note]
+   if name=='fan':
+    warning['text']='Demo target · %'
+    content=compact_round['children'][1]
+    content['children'].pop(0)
+    for item in content['children']:
+     if item['kind']=='number_input':item['layout']['height']=28
+     if item['kind']=='button':item.pop('asset',None)
+   if name=='tune':
+    warning['text']='Demo only'
+    for item in compact_round['children'][1]['children']:
+     if item['kind']=='button':
+      item.pop('asset',None)
+      if item.get('text')=='Part cooling fan':item['text']='Cooling fan'
+   if name=='mesh':
+    warning['text']='Example · mm'
+    for item in compact_round['children'][1]['children']:
+     if item['kind']=='button':item.pop('asset',None)
+     if item.get('id')=='leveling_confirmation':
+      item['text']='Accept example';item['bindings']['text']='screen.confirmed ? "Example accepted" : "Accept example"'
+   if name=='level-point':
+    title['bindings']={'text':'session.corner ?? "Front left"'}
+    warning['text']='Demo only'
+    content=compact_round['children'][1]
+    instruction=content['children'][0]
+    instruction.pop('bindings',None);instruction['text']='Paper: light drag'
+    for item in content['children']:
+     if item['kind']=='button':item.pop('asset',None)
+     if item.get('id')=='leveling_confirmation':
+      item['text']='Check corner';item['bindings']['text']='screen.confirmed ? "Corner checked" : "Check corner"'
+   if name=='leveling':
+    warning['text']='Demo only'
+    content=compact_round['children'][1]
+    for item in content['children']:
+     if item['kind']=='text':item['text']='Choose a corner'
+     if item['kind']=='button':item.pop('asset',None)
+   if name=='homing':
+    warning['text']='Demo only'
+    compact_round['children'][1]['children'][0]['text']='Clear area first'
+    for item in compact_round['children'][1]['children']:
+     if item['kind']=='button':item.pop('asset',None)
+   if name=='demo-move-axis':
+    warning['text']='Demo only'
+    title['bindings']={'text':'parameters.axis == "x" ? concat("X ", fmt(session.x ?? 0, 2), " mm") : parameters.axis == "y" ? concat("Y ", fmt(session.y ?? 0, 2), " mm") : concat("Z ", fmt(session.z ?? 0, 2), " mm")'}
+    content=compact_round['children'][1]
+    content['children'].pop(0)  # The pinned heading already reports the position.
+    for item in content['children']:
+     if item.get('text')=='Home':item['visible_when']='(screen.precise_move ?? (parameters.entry == "exact")) == false'
+    precision=next(item for item in content['children'] if item.get('visible_when')=='(screen.precise_move ?? (parameters.entry == "exact")) == true')
+    precision['layout'].update(direction='row',align='center',gap=4)
+    label=precision['children'][0];label.update(text='Target',wrap='none');label['layout'].update(width=50,height=28)
+    for field in precision['children'][1:]:field['layout'].update(width=70,grow=0,basis='auto',height=28)
+   if name=='absolute-move':
+    content=compact_round['children'][1]
+    content['layout']['overflow']='scroll'
+    readout,canvas,target=content['children']
+    canvas['visible_when']='screen.show_target != true'
+    x_label,x_field,y_label,y_field,go=target['children']
+    rows=[]
+    for axis,label,field in [('x',x_label,x_field),('y',y_label,y_field)]:
+     label['text']=axis.upper()+' mm';label['layout'].update(width=50,height=28)
+     field['layout'].update(width=70,grow=0,basis='auto')
+     row=box([label,field],'row',height=28,shrink=0,gap=4,align='center');row['id']='demo_target_'+axis+'_row';rows.append(row)
+    go['layout'].update(width=120,height=28)
+    target['children']=[*rows,go];target['layout'].update(direction='column',align='center',gap=4)
+   if name=='move':
+    for item in compact_round['children'][1]['children']:
+     if item['kind']=='button':item.pop('asset',None);item.update(wrap='word');item['layout']['height']=32
+   if name=='settings':
+    for item in compact_round['children'][1]['children']:
+     if item['kind']=='text':
+      item.update(wrap='word');item['layout'].update(height='auto',min_height=16);item['style']['text_role']='caption'
+     if item['kind']=='button':
+      item.pop('asset',None);item.update(wrap='word');item['layout']['height']=44
+   if name in {'extrusion','motion'}:
+    content=compact_round['children'][1]
+    for item in content['children']:
+     if item['kind']=='text':
+      item.update(wrap='word');item['layout'].update(height='auto',min_height=16);item['style']['text_role']='caption'
+     if item['kind']=='button':
+      item.pop('asset',None);item.update(wrap='word');item['layout']['height']=32
+    labels=([('Local extrusion length (mm)','Len mm'),('Local feedrate (mm/s)','Feed mm/s')] if name=='extrusion' else [('Maximum feedrate (mm/s)','Max mm/s'),('Acceleration (mm/s²)','Accel mm/s²')])
+    for label_text,short in labels:
+     label=next(item for item in content['children'] if item.get('text')==label_text)
+     index=content['children'].index(label);field=content['children'][index+1]
+     assert field['kind']=='number_input'
+     field_name={'Len mm':'Extrude len mm','Feed mm/s':'Extrude mm/s','Max mm/s':'Max feed mm/s','Accel mm/s²':'Accel mm/s²'}[short]
+     field['a11y']={'label':field_name,'description':field['a11y']['label']}
+     label.update(text=short,wrap='word');label['layout'].update(width=38,height=36)
+     field['layout'].update(width=94,height=36)
+     row=box([label,field],'row',height=36,shrink=0,gap=0,align='center');row['id']='demo_'+('length' if short=='Len mm' else short.split()[0].lower())+'_row'
+     content['children'][index:index+2]=[row]
+    readings=[item for item in content['children'] if item['kind']=='text']
+    controls=[item for item in content['children'] if item['kind']!='text']
+    region=box(readings,height=32,shrink=0,overflow='scroll')
+    region['id']='demo_'+name+'_information';region['a11y']={'label':'Demo '+name+' information','role':'region'}
+    content['children']=[*controls,region]
+   if name=='preheat':
+    warning['bindings']={'text':'concat("Nozzle ", unit(session.nozzle ?? 0,"°C",0))'}
+    warning['a11y']={'label':'Simulated nozzle target'}
+    bed=text('Bed 0 °C','micro',14,'muted','concat("Bed ", unit(session.bed ?? 0,"°C",0))')
+    bed['id']='demo_bed_target';bed['a11y']={'label':'Simulated bed target'}
+    heading['children'].append(bed)
+    content=compact_round['children'][1]
+    readings=[item for item in content['children'] if item['kind']=='text']
+    controls=[item for item in content['children'] if item['kind']!='text']
+    for reading in readings:
+     reading.update(wrap='word');reading['layout'].update(height='auto',min_height=16);reading['style']['text_role']='caption'
+    for action in controls:
+     if action['kind']=='button':action.pop('asset',None);action.update(wrap='word');action['layout']['height']=32
+    region=box(readings,height=32,shrink=0,overflow='scroll')
+    region['id']='demo_preheat_information';region['a11y']={'label':'Demo preheat information','role':'region'}
+    content['children']=[*controls,region]
+   if name=='filament-guide':
+    content=compact_round['children'][1]
+    summary=content['children'][0]
+    summary.update(wrap='word');summary['layout'].update(height='auto',min_height=16)
+    readings=[item for item in content['children'][1:] if item['kind']=='text']
+    controls=[item for item in content['children'][1:] if item['kind']!='text']
+    for reading in readings:
+     reading.update(wrap='word');reading['layout'].update(height='auto',min_height=16);reading['style']['text_role']='caption'
+    for action in controls:
+     if action['kind']=='button':
+      action.pop('asset',None);action.update(wrap='word');action['layout']['height']=32
+      if action.get('id')=='filament_load_confirmation':
+       action['bindings']['text']='screen.confirmed ? "Loaded (demo)" : "Simulate load"'
+      if action.get('id')=='filament_unload_confirmation':
+       action['bindings']['text']='screen.confirmed ? "Unloaded (demo)" : "Simulate unload"'
+    region=box(readings,height=32,shrink=0,overflow='scroll')
+    region['id']='demo_filament_guide_information';region['a11y']={'label':'Filament guide details','role':'region'}
+    content['children']=[summary,*controls,region]
+   if name=='filament':
+    content=compact_round['children'][1]
+    readings=[item for item in content['children'] if item['kind']=='text']
+    controls=[item for item in content['children'] if item['kind']!='text']
+    region=box(readings,height=32,shrink=0,overflow='scroll')
+    region['id']='demo_filament_information';region['a11y']={'label':'Demo filament information','role':'region'}
+    content['children']=[*controls,region]
+   if name=='complete':
+    content=compact_round['children'][1]
+    readings=[item for item in content['children'] if item['kind']=='text']
+    controls=[item for item in content['children'] if item['kind']!='text']
+    region=box(readings,height=32,shrink=0,overflow='scroll')
+    region['id']='demo_completion_information';region['a11y']={'label':'Demo completion information','role':'region'}
+    content['children']=[*controls,region]
+   footer=compact_round['children'][-1]
+   footer['layout'].update(justify='center',gap=4,height=24)
+   for action in footer['children']:
+    action.pop('asset',None)
+    action.update(wrap='none',max_lines=1)
+    action['layout'].update(max_width=40 if name in {'move','demo-move-axis'} else 47,height=24)
+   variants.append({'priority':45,'shape':'round','max_height':359 if name in HOST_SCREENS else 299 if name in {'prepare','temperature','files','file-details','print-confirm','printing','paused','stop-confirm','complete','filament','filament-guide','preheat','extrusion','settings','motion','move','absolute-move','demo-move-axis','homing','leveling','level-point','mesh','tune','fan','speed-flow','z-offset','about','wifi','wifi-networks','display-settings','live-iss'} else 200,'root':compact_round})
+  if name=='home':
+   round_home=root(name,compact=True,tiny=True)
+   round_home['layout'].update(gap=0,padding={'top':14,'right':3,'bottom':12,'left':3})
+   heading,content,footer=round_home['children']
+   title_row,warning=heading['children'];title=title_row['children'][-1]
+   title.update(text='Demo printer',wrap='none',max_lines=1,a11y={'label':'Demo printer. No machine commands.'})
+   title['style']['text_role']='caption';title['layout']={'height':16,'shrink':0}
+   title_row['children']=[title];title_row['layout'].update(justify='center',height=16)
+   warning['text']='No commands'
+   grid=content['children'][0];grid['layout'].update(direction='column',wrap=False,height='auto',gap=4,width=80)
+   for action in grid['children']:
+    action.pop('asset',None);action['layout'].pop('basis',None);action['layout']['height']=28
+   content['layout'].update(justify='start',align='center')
+   status=text('Ready to print','caption',18,'muted','session.status ?? "Ready to print"');status['id']='demo_status'
+   content['children'].append(status)
+   for reading_id,label in [('demo_nozzle_reading','Nozzle: 22 °C'),('demo_bed_reading','Bed: 22 °C')]:
+    reading=text(label,'caption',18,'muted');reading['id']=reading_id
+    content['children'].append(reading)
+   content['children'].extend(footer['children'])
+   round_home['children']=[heading,content]
+   variants.append({'priority':45,'shape':'round','max_height':299,'root':round_home})
+   short_home=deepcopy(round_home)
+   short_content=short_home['children'][1]
+   readings=short_content['children'][1:4]
+   for reading in readings:
+    reading['style']['text_role']='micro';reading['layout'].update(height='auto',min_height=16);reading['wrap']='word'
+   region=box(readings,height=32,shrink=0,overflow='scroll',width=80)
+   region['id']='demo_readings';region['a11y']={'label':'Demo printer status and temperatures','role':'region'}
+   short_content['children'][1:4]=[region]
+   variants.append({'priority':46,'shape':'round','max_height':289,'root':short_home})
   if name=='home':variants.append({'priority':35,'max_width':200,'min_height':201,'root':root(name,compact=True,narrow=True)})
-  document={'schema_version':'0.1','id':name,'title':screen['title'],'root':root(name),'variants':variants}
+  document={'schema_version':'0.1','id':name,'title':screen['title']}
+  if name=='absolute-move': document['state_defaults']={'show_target':False}
+  if name=='z-offset': document['state_defaults']={'local_z_offset':0}
+  if name in {'level-point','mesh','filament-guide'}: document['state_defaults']={'confirmed':False}
+  document.update(root=root(name),variants=variants)
   if name in PARAMETRIC_SCREENS:
    _,parameter,versions=PARAMETRIC_SCREENS[name]
    document['parameters']={parameter:{'values':list(versions),'default':next(iter(versions))}}
+  if name=='demo-move-axis': document['parameters']['entry']={'values':['steps','exact'],'default':'steps'}
+  if name=='print-confirm': document['parameters']={'review_origin':{'values':['library','completion','details'],'default':'library'}}
+  if name=='stop-confirm': document['parameters']={'job_screen':{'values':['printing','paused'],'default':'printing'}}
+  if name in HISTORY_RETURN_SCREENS:
+   document.setdefault('parameters',{})['return_path']={'values':['menu','history','presets'] if name=='temperature' else ['menu','history','custom'] if name=='preheat' else ['menu','history','corner'] if name=='mesh' else ['menu','history'],'default':'menu'}
+ interface_text(document)
+ apply_short_display(document, machine_status=False)
  data=('\n'.join(yaml(document,compact=name in HOST_SCREENS and COMPACT_YAML_FOR_HOST_SCREENS or name not in HOST_SCREENS and COMPACT_YAML_FOR_EXISTING_SCREENS))+'\n').encode();path=name+'.yaml';(ROOT/path).write_bytes(data);written.append(path)
 # Package-contained raster assets keep offline/SD loading independent of the
 # authoring repository. The folder itself is the inventory (no manifest list).

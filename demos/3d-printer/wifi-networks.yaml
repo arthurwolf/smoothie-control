@@ -1,3 +1,8 @@
+# --- screen notes ---
+# description: "Scan for Wi-Fi networks and pick one to join."
+# paths:
+#   - "Printer status > [Settings] Printer settings > [Wi-Fi] Wi-Fi > [Scan] Wi-Fi networks"
+# --- end screen notes ---
 schema_version: "0.1"
 id: "wifi-networks"
 title: "Wi-Fi networks"
@@ -13,25 +18,25 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "text", text: "Device settings", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
     -
       kind: "container"
       children:
-        - {kind: "text", id: "networks_header", text: "Scanning for networks...", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, visible_when: "network.scanning ?? false"}
-        - {kind: "text", id: "networks_security_legend", text: "* = secured network", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}}
-        - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\")"}, visible_when: "(network.scan_error ?? \"\") != \"\""}
+        - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan", enabled_when: "!(network.scanning ?? false)"}
+        - {kind: "text", id: "networks_header", text: "Scanning for networks…", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, visible_when: "(network.scanning ?? false)"}
+        - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\", \".\")"}, visible_when: "!(network.scanning ?? false) && ((network.scan_error ?? \"\") != \"\")", wrap: "word"}
         -
           kind: "text"
           id: "networks_empty"
-          text: "No networks found"
+          text: "No networks found."
           layout: {height: "auto", min_height: 26, shrink: 0}
           style: {background: "transparent", foreground: "muted", text_role: "body"}
           visible_when: >-
-            (network.scanning ?? false) == false && (network.scan_error ?? "")
-            == "" && (network.networks.0.ssid ?? "") == "" &&
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && ((network.networks.0.ssid ?? "") == "" &&
             (network.networks.1.ssid ?? "") == "" && (network.networks.2.ssid ??
             "") == "" && (network.networks.3.ssid ?? "") == "" &&
             (network.networks.4.ssid ?? "") == "" && (network.networks.5.ssid ??
@@ -41,8 +46,27 @@ root:
             (network.networks.10.ssid ?? "") == "" && (network.networks.11.ssid
             ?? "") == "" && (network.networks.12.ssid ?? "") == "" &&
             (network.networks.13.ssid ?? "") == "" && (network.networks.14.ssid
-            ?? "") == "" && (network.networks.15.ssid ?? "") == ""
-        - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan"}
+            ?? "") == "" && (network.networks.15.ssid ?? "") == "")
+          wrap: "word"
+        -
+          kind: "text"
+          id: "networks_security_legend"
+          text: "* = secured network"
+          layout: {height: "auto", min_height: 26, shrink: 0}
+          style: {background: "transparent", foreground: "muted", text_role: "body"}
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && !((network.networks.0.ssid ?? "") == "" &&
+            (network.networks.1.ssid ?? "") == "" && (network.networks.2.ssid ??
+            "") == "" && (network.networks.3.ssid ?? "") == "" &&
+            (network.networks.4.ssid ?? "") == "" && (network.networks.5.ssid ??
+            "") == "" && (network.networks.6.ssid ?? "") == "" &&
+            (network.networks.7.ssid ?? "") == "" && (network.networks.8.ssid ??
+            "") == "" && (network.networks.9.ssid ?? "") == "" &&
+            (network.networks.10.ssid ?? "") == "" && (network.networks.11.ssid
+            ?? "") == "" && (network.networks.12.ssid ?? "") == "" &&
+            (network.networks.13.ssid ?? "") == "" && (network.networks.14.ssid
+            ?? "") == "" && (network.networks.15.ssid ?? "") == "")
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -60,11 +84,13 @@ root:
                   (network.networks.0.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.0.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.0.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_0"
           wrap: "char"
           bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.0.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.0.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -82,11 +108,13 @@ root:
                   (network.networks.1.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.1.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.1.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_1"
           wrap: "char"
           bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.1.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.1.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -104,11 +132,13 @@ root:
                   (network.networks.2.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.2.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.2.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_2"
           wrap: "char"
           bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.2.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.2.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -126,11 +156,13 @@ root:
                   (network.networks.3.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.3.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.3.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_3"
           wrap: "char"
           bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.3.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.3.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -148,11 +180,13 @@ root:
                   (network.networks.4.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.4.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.4.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_4"
           wrap: "char"
           bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.4.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.4.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -170,11 +204,13 @@ root:
                   (network.networks.5.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.5.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.5.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_5"
           wrap: "char"
           bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.5.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.5.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -192,11 +228,13 @@ root:
                   (network.networks.6.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.6.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.6.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_6"
           wrap: "char"
           bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.6.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.6.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -214,11 +252,13 @@ root:
                   (network.networks.7.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.7.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.7.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_7"
           wrap: "char"
           bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.7.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.7.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -236,11 +276,13 @@ root:
                   (network.networks.8.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.8.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.8.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_8"
           wrap: "char"
           bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.8.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.8.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -258,11 +300,13 @@ root:
                   (network.networks.9.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.9.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.9.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_9"
           wrap: "char"
           bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.9.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.9.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -280,11 +324,13 @@ root:
                   (network.networks.10.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.10.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.10.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_10"
           wrap: "char"
           bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.10.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.10.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -302,11 +348,13 @@ root:
                   (network.networks.11.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.11.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.11.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_11"
           wrap: "char"
           bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.11.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.11.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -324,11 +372,13 @@ root:
                   (network.networks.12.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.12.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.12.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_12"
           wrap: "char"
           bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.12.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.12.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -346,11 +396,13 @@ root:
                   (network.networks.13.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.13.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.13.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_13"
           wrap: "char"
           bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.13.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.13.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -368,11 +420,13 @@ root:
                   (network.networks.14.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.14.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.14.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_14"
           wrap: "char"
           bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.14.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.14.ssid ?? "") != ""
         -
           kind: "button"
           asset: "icons/wifi.png"
@@ -390,11 +444,13 @@ root:
                   (network.networks.15.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.15.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.15.ssid ?? \"\")"}
-              - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+              - {kind: "back"}
           id: "network_slot_15"
           wrap: "char"
           bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" *\" : \"\")"}
-          visible_when: "(network.networks.15.ssid ?? \"\") != \"\""
+          visible_when: >-
+            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
+            && (network.networks.15.ssid ?? "") != ""
       layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
       style: {background: "surface", radius: 14}
       id: "n4"
@@ -402,7 +458,7 @@ root:
       kind: "container"
       children:
         - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-15"}
-        - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "replace"}]}, id: "standard-16"}
+        - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "back"}]}, id: "standard-16"}
         - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-17"}
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
       style: {background: "transparent"}
@@ -423,15 +479,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 48, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "current", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 190, padding: 20, gap: 10, shrink: 0}
+          layout: {direction: "column", width: 200, padding: 10, gap: 6, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -440,29 +497,29 @@ variants:
               children:
                 -
                   kind: "container"
-                  children: [{kind: "icon", asset: "icons/scan.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "scan"}, id: "wide-23"}, {kind: "text", text: "Wi-Fi networks", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  children: [{kind: "icon", asset: "icons/scan.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "scan"}, id: "wide-24"}, {kind: "text", text: "Wi-Fi networks", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                  id: "wide-23"
+                - {kind: "text", text: "Device settings", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
-                - {kind: "text", id: "networks_header", text: "Scanning for networks...", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, visible_when: "network.scanning ?? false"}
-                - {kind: "text", id: "networks_security_legend", text: "* = secured network", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}}
-                - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\")"}, visible_when: "(network.scan_error ?? \"\") != \"\""}
+                - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan", enabled_when: "!(network.scanning ?? false)"}
+                - {kind: "text", id: "networks_header", text: "Scanning for networks…", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, visible_when: "(network.scanning ?? false)"}
+                - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\", \".\")"}, visible_when: "!(network.scanning ?? false) && ((network.scan_error ?? \"\") != \"\")", wrap: "word"}
                 -
                   kind: "text"
                   id: "networks_empty"
-                  text: "No networks found"
+                  text: "No networks found."
                   layout: {height: "auto", min_height: 26, shrink: 0}
                   style: {background: "transparent", foreground: "muted", text_role: "body"}
                   visible_when: >-
-                    (network.scanning ?? false) == false && (network.scan_error
-                    ?? "") == "" && (network.networks.0.ssid ?? "") == "" &&
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && ((network.networks.0.ssid ?? "") == "" &&
                     (network.networks.1.ssid ?? "") == "" &&
                     (network.networks.2.ssid ?? "") == "" &&
                     (network.networks.3.ssid ?? "") == "" &&
@@ -477,8 +534,32 @@ variants:
                     (network.networks.12.ssid ?? "") == "" &&
                     (network.networks.13.ssid ?? "") == "" &&
                     (network.networks.14.ssid ?? "") == "" &&
-                    (network.networks.15.ssid ?? "") == ""
-                - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan"}
+                    (network.networks.15.ssid ?? "") == "")
+                  wrap: "word"
+                -
+                  kind: "text"
+                  id: "networks_security_legend"
+                  text: "* = secured network"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && !((network.networks.0.ssid ?? "") == "" &&
+                    (network.networks.1.ssid ?? "") == "" &&
+                    (network.networks.2.ssid ?? "") == "" &&
+                    (network.networks.3.ssid ?? "") == "" &&
+                    (network.networks.4.ssid ?? "") == "" &&
+                    (network.networks.5.ssid ?? "") == "" &&
+                    (network.networks.6.ssid ?? "") == "" &&
+                    (network.networks.7.ssid ?? "") == "" &&
+                    (network.networks.8.ssid ?? "") == "" &&
+                    (network.networks.9.ssid ?? "") == "" &&
+                    (network.networks.10.ssid ?? "") == "" &&
+                    (network.networks.11.ssid ?? "") == "" &&
+                    (network.networks.12.ssid ?? "") == "" &&
+                    (network.networks.13.ssid ?? "") == "" &&
+                    (network.networks.14.ssid ?? "") == "" &&
+                    (network.networks.15.ssid ?? "") == "")
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -497,11 +578,13 @@ variants:
                           ?? "") || (network.networks.0.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.0.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_0"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.0.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.0.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -520,11 +603,13 @@ variants:
                           ?? "") || (network.networks.1.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.1.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_1"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.1.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.1.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -543,11 +628,13 @@ variants:
                           ?? "") || (network.networks.2.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.2.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_2"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.2.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.2.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -566,11 +653,13 @@ variants:
                           ?? "") || (network.networks.3.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.3.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_3"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.3.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.3.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -589,11 +678,13 @@ variants:
                           ?? "") || (network.networks.4.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.4.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_4"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.4.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.4.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -612,11 +703,13 @@ variants:
                           ?? "") || (network.networks.5.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.5.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_5"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.5.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.5.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -635,11 +728,13 @@ variants:
                           ?? "") || (network.networks.6.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.6.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_6"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.6.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.6.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -658,11 +753,13 @@ variants:
                           ?? "") || (network.networks.7.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.7.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_7"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.7.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.7.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -681,11 +778,13 @@ variants:
                           ?? "") || (network.networks.8.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.8.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_8"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.8.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.8.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -704,11 +803,13 @@ variants:
                           ?? "") || (network.networks.9.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.9.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_9"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.9.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.9.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -727,11 +828,13 @@ variants:
                           (settings.wifi.ssid ?? "") ||
                           (network.networks.10.secure ?? false) == false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.10.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_10"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.10.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.10.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -750,11 +853,13 @@ variants:
                           (settings.wifi.ssid ?? "") ||
                           (network.networks.11.secure ?? false) == false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.11.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_11"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.11.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.11.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -773,11 +878,13 @@ variants:
                           (settings.wifi.ssid ?? "") ||
                           (network.networks.12.secure ?? false) == false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.12.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_12"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.12.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.12.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -796,11 +903,13 @@ variants:
                           (settings.wifi.ssid ?? "") ||
                           (network.networks.13.secure ?? false) == false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.13.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_13"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.13.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.13.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -819,11 +928,13 @@ variants:
                           (settings.wifi.ssid ?? "") ||
                           (network.networks.14.secure ?? false) == false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.14.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_14"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.14.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.14.ssid ?? "") != ""
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -842,26 +953,28 @@ variants:
                           (settings.wifi.ssid ?? "") ||
                           (network.networks.15.secure ?? false) == false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.15.ssid ?? \"\")"}
-                      - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                      - {kind: "back"}
                   id: "network_slot_15"
                   wrap: "char"
                   bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" *\" : \"\")"}
-                  visible_when: "(network.networks.15.ssid ?? \"\") != \"\""
+                  visible_when: >-
+                    !(network.scanning ?? false) && !((network.scan_error ?? "")
+                    != "") && (network.networks.15.ssid ?? "") != ""
               layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
               style: {background: "surface", radius: 14}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-25"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "replace"}]}, id: "wide-26"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-27"}
+                - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-26"}
+                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "back"}]}, id: "wide-27"}
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-28"}
               layout: {direction: "row", height: 44, gap: 8, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-24"
+              id: "wide-25"
           layout: {direction: "column", grow: 1, gap: 18, padding: 24}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -880,25 +993,25 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Device settings", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", id: "networks_header", text: "Scanning for networks...", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, visible_when: "network.scanning ?? false"}
-            - {kind: "text", id: "networks_security_legend", text: "* = secured network", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}}
-            - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\")"}, visible_when: "(network.scan_error ?? \"\") != \"\""}
+            - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 32, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan", enabled_when: "!(network.scanning ?? false)"}
+            - {kind: "text", id: "networks_header", text: "Scanning for networks…", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, visible_when: "(network.scanning ?? false)"}
+            - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\", \".\")"}, visible_when: "!(network.scanning ?? false) && ((network.scan_error ?? \"\") != \"\")", wrap: "word"}
             -
               kind: "text"
               id: "networks_empty"
-              text: "No networks found"
+              text: "No networks found."
               layout: {height: "auto", min_height: 16, shrink: 0}
               style: {background: "transparent", foreground: "muted", text_role: "caption"}
               visible_when: >-
-                (network.scanning ?? false) == false && (network.scan_error ??
-                "") == "" && (network.networks.0.ssid ?? "") == "" &&
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && ((network.networks.0.ssid ?? "") == "" &&
                 (network.networks.1.ssid ?? "") == "" &&
                 (network.networks.2.ssid ?? "") == "" &&
                 (network.networks.3.ssid ?? "") == "" &&
@@ -913,8 +1026,32 @@ variants:
                 (network.networks.12.ssid ?? "") == "" &&
                 (network.networks.13.ssid ?? "") == "" &&
                 (network.networks.14.ssid ?? "") == "" &&
-                (network.networks.15.ssid ?? "") == ""
-            - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 32, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan"}
+                (network.networks.15.ssid ?? "") == "")
+              wrap: "word"
+            -
+              kind: "text"
+              id: "networks_security_legend"
+              text: "* = secured network"
+              layout: {height: "auto", min_height: 16, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "caption"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && !((network.networks.0.ssid ?? "") == "" &&
+                (network.networks.1.ssid ?? "") == "" &&
+                (network.networks.2.ssid ?? "") == "" &&
+                (network.networks.3.ssid ?? "") == "" &&
+                (network.networks.4.ssid ?? "") == "" &&
+                (network.networks.5.ssid ?? "") == "" &&
+                (network.networks.6.ssid ?? "") == "" &&
+                (network.networks.7.ssid ?? "") == "" &&
+                (network.networks.8.ssid ?? "") == "" &&
+                (network.networks.9.ssid ?? "") == "" &&
+                (network.networks.10.ssid ?? "") == "" &&
+                (network.networks.11.ssid ?? "") == "" &&
+                (network.networks.12.ssid ?? "") == "" &&
+                (network.networks.13.ssid ?? "") == "" &&
+                (network.networks.14.ssid ?? "") == "" &&
+                (network.networks.15.ssid ?? "") == "")
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -932,11 +1069,13 @@ variants:
                       (network.networks.0.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.0.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.0.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_0"
               wrap: "char"
               bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.0.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.0.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -954,11 +1093,13 @@ variants:
                       (network.networks.1.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.1.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.1.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_1"
               wrap: "char"
               bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.1.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.1.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -976,11 +1117,13 @@ variants:
                       (network.networks.2.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.2.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.2.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_2"
               wrap: "char"
               bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.2.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.2.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -998,11 +1141,13 @@ variants:
                       (network.networks.3.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.3.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.3.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_3"
               wrap: "char"
               bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.3.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.3.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1020,11 +1165,13 @@ variants:
                       (network.networks.4.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.4.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.4.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_4"
               wrap: "char"
               bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.4.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.4.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1042,11 +1189,13 @@ variants:
                       (network.networks.5.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.5.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.5.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_5"
               wrap: "char"
               bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.5.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.5.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1064,11 +1213,13 @@ variants:
                       (network.networks.6.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.6.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.6.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_6"
               wrap: "char"
               bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.6.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.6.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1086,11 +1237,13 @@ variants:
                       (network.networks.7.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.7.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.7.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_7"
               wrap: "char"
               bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.7.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.7.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1108,11 +1261,13 @@ variants:
                       (network.networks.8.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.8.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.8.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_8"
               wrap: "char"
               bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.8.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.8.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1130,11 +1285,13 @@ variants:
                       (network.networks.9.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.9.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.9.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_9"
               wrap: "char"
               bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.9.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.9.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1152,11 +1309,13 @@ variants:
                       (network.networks.10.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.10.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.10.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_10"
               wrap: "char"
               bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.10.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.10.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1174,11 +1333,13 @@ variants:
                       (network.networks.11.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.11.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.11.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_11"
               wrap: "char"
               bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.11.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.11.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1196,11 +1357,13 @@ variants:
                       (network.networks.12.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.12.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.12.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_12"
               wrap: "char"
               bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.12.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.12.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1218,11 +1381,13 @@ variants:
                       (network.networks.13.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.13.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.13.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_13"
               wrap: "char"
               bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.13.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.13.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1240,11 +1405,13 @@ variants:
                       (network.networks.14.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.14.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.14.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_14"
               wrap: "char"
               bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.14.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.14.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1262,27 +1429,22 @@ variants:
                       (network.networks.15.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.15.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.15.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_15"
               wrap: "char"
               bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.15.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.15.ssid ?? "") != ""
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-15"}
-            -
-              kind: "container"
-              children:
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "replace"}]}, id: "compact-17"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-18"}
-              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-16"
-          layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "back"}]}, id: "compact-15"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-14"
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
@@ -1303,25 +1465,25 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Device settings", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", id: "networks_header", text: "Scanning for networks...", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, visible_when: "network.scanning ?? false"}
-            - {kind: "text", id: "networks_security_legend", text: "* = secured network", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}}
-            - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\")"}, visible_when: "(network.scan_error ?? \"\") != \"\""}
+            - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 32, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan", enabled_when: "!(network.scanning ?? false)"}
+            - {kind: "text", id: "networks_header", text: "Scanning for networks…", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, visible_when: "(network.scanning ?? false)"}
+            - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\", \".\")"}, visible_when: "!(network.scanning ?? false) && ((network.scan_error ?? \"\") != \"\")", wrap: "word"}
             -
               kind: "text"
               id: "networks_empty"
-              text: "No networks found"
+              text: "No networks found."
               layout: {height: "auto", min_height: 16, shrink: 0}
               style: {background: "transparent", foreground: "muted", text_role: "caption"}
               visible_when: >-
-                (network.scanning ?? false) == false && (network.scan_error ??
-                "") == "" && (network.networks.0.ssid ?? "") == "" &&
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && ((network.networks.0.ssid ?? "") == "" &&
                 (network.networks.1.ssid ?? "") == "" &&
                 (network.networks.2.ssid ?? "") == "" &&
                 (network.networks.3.ssid ?? "") == "" &&
@@ -1336,8 +1498,32 @@ variants:
                 (network.networks.12.ssid ?? "") == "" &&
                 (network.networks.13.ssid ?? "") == "" &&
                 (network.networks.14.ssid ?? "") == "" &&
-                (network.networks.15.ssid ?? "") == ""
-            - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 32, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan"}
+                (network.networks.15.ssid ?? "") == "")
+              wrap: "word"
+            -
+              kind: "text"
+              id: "networks_security_legend"
+              text: "* = secured network"
+              layout: {height: "auto", min_height: 16, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "caption"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && !((network.networks.0.ssid ?? "") == "" &&
+                (network.networks.1.ssid ?? "") == "" &&
+                (network.networks.2.ssid ?? "") == "" &&
+                (network.networks.3.ssid ?? "") == "" &&
+                (network.networks.4.ssid ?? "") == "" &&
+                (network.networks.5.ssid ?? "") == "" &&
+                (network.networks.6.ssid ?? "") == "" &&
+                (network.networks.7.ssid ?? "") == "" &&
+                (network.networks.8.ssid ?? "") == "" &&
+                (network.networks.9.ssid ?? "") == "" &&
+                (network.networks.10.ssid ?? "") == "" &&
+                (network.networks.11.ssid ?? "") == "" &&
+                (network.networks.12.ssid ?? "") == "" &&
+                (network.networks.13.ssid ?? "") == "" &&
+                (network.networks.14.ssid ?? "") == "" &&
+                (network.networks.15.ssid ?? "") == "")
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1355,11 +1541,13 @@ variants:
                       (network.networks.0.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.0.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.0.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_0"
               wrap: "char"
               bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.0.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.0.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1377,11 +1565,13 @@ variants:
                       (network.networks.1.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.1.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.1.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_1"
               wrap: "char"
               bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.1.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.1.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1399,11 +1589,13 @@ variants:
                       (network.networks.2.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.2.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.2.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_2"
               wrap: "char"
               bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.2.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.2.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1421,11 +1613,13 @@ variants:
                       (network.networks.3.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.3.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.3.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_3"
               wrap: "char"
               bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.3.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.3.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1443,11 +1637,13 @@ variants:
                       (network.networks.4.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.4.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.4.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_4"
               wrap: "char"
               bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.4.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.4.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1465,11 +1661,13 @@ variants:
                       (network.networks.5.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.5.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.5.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_5"
               wrap: "char"
               bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.5.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.5.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1487,11 +1685,13 @@ variants:
                       (network.networks.6.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.6.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.6.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_6"
               wrap: "char"
               bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.6.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.6.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1509,11 +1709,13 @@ variants:
                       (network.networks.7.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.7.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.7.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_7"
               wrap: "char"
               bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.7.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.7.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1531,11 +1733,13 @@ variants:
                       (network.networks.8.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.8.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.8.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_8"
               wrap: "char"
               bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.8.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.8.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1553,11 +1757,13 @@ variants:
                       (network.networks.9.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.9.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.9.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_9"
               wrap: "char"
               bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.9.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.9.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1575,11 +1781,13 @@ variants:
                       (network.networks.10.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.10.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.10.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_10"
               wrap: "char"
               bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.10.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.10.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1597,11 +1805,13 @@ variants:
                       (network.networks.11.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.11.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.11.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_11"
               wrap: "char"
               bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.11.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.11.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1619,11 +1829,13 @@ variants:
                       (network.networks.12.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.12.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.12.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_12"
               wrap: "char"
               bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.12.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.12.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1641,11 +1853,13 @@ variants:
                       (network.networks.13.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.13.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.13.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_13"
               wrap: "char"
               bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.13.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.13.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1663,11 +1877,13 @@ variants:
                       (network.networks.14.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.14.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.14.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_14"
               wrap: "char"
               bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.14.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.14.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1685,27 +1901,22 @@ variants:
                       (network.networks.15.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.15.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.15.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_15"
               wrap: "char"
               bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.15.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.15.ssid ?? "") != ""
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-15"}
-            -
-              kind: "container"
-              children:
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "replace"}]}, id: "compact-17"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-18"}
-              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-16"
-          layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "back"}]}, id: "compact-15"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-14"
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
@@ -1726,25 +1937,25 @@ variants:
               layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 10, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Device · * = secured", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", id: "networks_header", text: "Scanning for networks...", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, visible_when: "network.scanning ?? false"}
-            - {kind: "text", id: "networks_security_legend", text: "* = secured network", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}}
-            - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\")"}, visible_when: "(network.scan_error ?? \"\") != \"\""}
+            - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 28, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan", enabled_when: "!(network.scanning ?? false)"}
+            - {kind: "text", id: "networks_header", text: "Scanning for networks…", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, visible_when: "(network.scanning ?? false)"}
+            - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\", \".\")"}, visible_when: "!(network.scanning ?? false) && ((network.scan_error ?? \"\") != \"\")", wrap: "word"}
             -
               kind: "text"
               id: "networks_empty"
-              text: "No networks found"
+              text: "No networks found."
               layout: {height: "auto", min_height: 14, shrink: 0}
               style: {background: "transparent", foreground: "muted", text_role: "micro"}
               visible_when: >-
-                (network.scanning ?? false) == false && (network.scan_error ??
-                "") == "" && (network.networks.0.ssid ?? "") == "" &&
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && ((network.networks.0.ssid ?? "") == "" &&
                 (network.networks.1.ssid ?? "") == "" &&
                 (network.networks.2.ssid ?? "") == "" &&
                 (network.networks.3.ssid ?? "") == "" &&
@@ -1759,13 +1970,13 @@ variants:
                 (network.networks.12.ssid ?? "") == "" &&
                 (network.networks.13.ssid ?? "") == "" &&
                 (network.networks.14.ssid ?? "") == "" &&
-                (network.networks.15.ssid ?? "") == ""
-            - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 28, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan"}
+                (network.networks.15.ssid ?? "") == "")
+              wrap: "word"
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -1778,16 +1989,18 @@ variants:
                       (network.networks.0.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.0.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.0.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_0"
               wrap: "char"
               bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.0.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.0.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -1800,16 +2013,18 @@ variants:
                       (network.networks.1.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.1.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.1.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_1"
               wrap: "char"
               bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.1.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.1.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -1822,16 +2037,18 @@ variants:
                       (network.networks.2.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.2.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.2.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_2"
               wrap: "char"
               bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.2.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.2.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -1844,16 +2061,18 @@ variants:
                       (network.networks.3.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.3.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.3.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_3"
               wrap: "char"
               bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.3.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.3.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -1866,16 +2085,18 @@ variants:
                       (network.networks.4.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.4.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.4.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_4"
               wrap: "char"
               bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.4.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.4.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -1888,16 +2109,18 @@ variants:
                       (network.networks.5.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.5.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.5.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_5"
               wrap: "char"
               bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.5.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.5.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -1910,16 +2133,18 @@ variants:
                       (network.networks.6.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.6.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.6.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_6"
               wrap: "char"
               bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.6.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.6.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -1932,16 +2157,18 @@ variants:
                       (network.networks.7.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.7.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.7.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_7"
               wrap: "char"
               bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.7.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.7.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -1954,16 +2181,18 @@ variants:
                       (network.networks.8.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.8.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.8.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_8"
               wrap: "char"
               bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.8.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.8.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -1976,16 +2205,18 @@ variants:
                       (network.networks.9.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.9.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.9.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_9"
               wrap: "char"
               bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.9.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.9.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -1998,16 +2229,18 @@ variants:
                       (network.networks.10.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.10.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.10.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_10"
               wrap: "char"
               bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.10.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.10.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -2020,16 +2253,18 @@ variants:
                       (network.networks.11.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.11.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.11.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_11"
               wrap: "char"
               bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.11.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.11.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -2042,16 +2277,18 @@ variants:
                       (network.networks.12.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.12.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.12.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_12"
               wrap: "char"
               bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.12.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.12.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -2064,16 +2301,18 @@ variants:
                       (network.networks.13.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.13.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.13.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_13"
               wrap: "char"
               bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.13.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.13.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -2086,16 +2325,18 @@ variants:
                       (network.networks.14.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.14.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.14.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_14"
               wrap: "char"
               bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.14.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.14.ssid ?? "") != ""
             -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
-              layout: {height: 112, shrink: 0}
+              layout: {height: 48, shrink: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Use this network"}
               events:
@@ -2108,18 +2349,20 @@ variants:
                       (network.networks.15.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.15.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.15.ssid ?? \"\")"}
-                  - {kind: "navigate", target: "wifi.yaml", mode: "replace"}
+                  - {kind: "back"}
               id: "network_slot_15"
               wrap: "char"
               bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" *\" : \"\")"}
-              visible_when: "(network.networks.15.ssid ?? \"\") != \"\""
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.15.ssid ?? "") != ""
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "replace"}]}, id: "compact-15"}
+            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Back"}, events: {activate: [{kind: "back"}]}, id: "compact-15"}
             - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16"}
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
@@ -2127,3 +2370,438 @@ variants:
       layout: {direction: "column", grow: 1, gap: 4, padding: 4, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
+  -
+    priority: 45
+    shape: "round"
+    max_height: 359
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "text", text: "Networks", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "n2", a11y: {label: "Wi-Fi network selection."}, wrap: "none", max_lines: 1}]
+              layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "Device · * = secured", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            - {kind: "button", text: "Rescan", layout: {height: 28, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan", enabled_when: "!(network.scanning ?? false)"}
+            - {kind: "text", id: "networks_header", text: "Scanning for networks…", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, visible_when: "(network.scanning ?? false)"}
+            - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\", \".\")"}, visible_when: "!(network.scanning ?? false) && ((network.scan_error ?? \"\") != \"\")", wrap: "word"}
+            -
+              kind: "text"
+              id: "networks_empty"
+              text: "No networks found."
+              layout: {height: "auto", min_height: 14, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "micro"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && ((network.networks.0.ssid ?? "") == "" &&
+                (network.networks.1.ssid ?? "") == "" &&
+                (network.networks.2.ssid ?? "") == "" &&
+                (network.networks.3.ssid ?? "") == "" &&
+                (network.networks.4.ssid ?? "") == "" &&
+                (network.networks.5.ssid ?? "") == "" &&
+                (network.networks.6.ssid ?? "") == "" &&
+                (network.networks.7.ssid ?? "") == "" &&
+                (network.networks.8.ssid ?? "") == "" &&
+                (network.networks.9.ssid ?? "") == "" &&
+                (network.networks.10.ssid ?? "") == "" &&
+                (network.networks.11.ssid ?? "") == "" &&
+                (network.networks.12.ssid ?? "") == "" &&
+                (network.networks.13.ssid ?? "") == "" &&
+                (network.networks.14.ssid ?? "") == "" &&
+                (network.networks.15.ssid ?? "") == "")
+              wrap: "word"
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.0.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.0.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.0.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_0"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.0.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.1.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.1.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.1.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_1"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.1.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.2.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.2.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.2.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_2"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.2.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.3.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.3.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.3.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_3"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.3.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.4.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.4.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.4.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_4"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.4.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.5.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.5.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.5.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_5"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.5.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.6.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.6.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.6.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_6"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.6.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.7.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.7.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.7.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_7"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.7.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.8.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.8.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.8.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_8"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.8.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.9.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.9.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.9.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_9"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.9.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.10.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.10.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.10.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_10"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.10.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.11.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.11.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.11.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_11"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.11.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.12.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.12.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.12.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_12"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.12.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.13.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.13.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.13.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_13"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.13.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.14.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.14.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.14.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_14"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.14.ssid ?? "") != ""
+            -
+              kind: "button"
+              text: "Network"
+              layout: {height: 56, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "micro"}
+              a11y: {label: "Use this network"}
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "wifi.password"
+                    value: ""
+                    if: >-
+                      (network.networks.15.ssid ?? "") != (settings.wifi.ssid ??
+                      "") || (network.networks.15.secure ?? false) == false
+                  - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.15.ssid ?? \"\")"}
+                  - {kind: "back"}
+              id: "network_slot_15"
+              wrap: "word"
+              bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" *\" : \"\")"}
+              visible_when: >-
+                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
+                "") && (network.networks.15.ssid ?? "") != ""
+          layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {kind: "button", text: "Back", layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Back"}, events: {activate: [{kind: "back"}]}, id: "compact-15", wrap: "none", max_lines: 1}
+            - {kind: "button", text: "Home", layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16", wrap: "none", max_lines: 1}
+          layout: {direction: "row", height: 24, gap: 4, shrink: 0, justify: "center"}
+          style: {background: "transparent"}
+          id: "compact-14"
+      layout: {direction: "column", grow: 1, gap: 0, padding: {top: 14, right: 3, bottom: 12, left: 3}, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+extensions:
+  smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}

@@ -1,3 +1,8 @@
+# --- screen notes ---
+# description: "Ask the panel to recheck screen files after they were copied to storage."
+# paths:
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Interface] Choose interface > [Screen storage] Screen storage"
+# --- end screen notes ---
 schema_version: "0.1"
 id: "shared-storage"
 title: "Screen storage"
@@ -24,7 +29,7 @@ root:
         shrink: 0
       style:
         foreground: "foreground"
-        text_role: "section"
+        text_role: "caption"
     -
       kind: "container"
       id: "shared_storage"
@@ -36,15 +41,13 @@ root:
       children:
         -
           kind: "text"
-          id: "shared_storage_explain"
+          id: "shared_storage_unavailable"
           wrap: "word"
+          text: "Screen recheck is unavailable on this device."
+          visible_when: "!(settings.storage_recheck_available ?? false)"
           layout:
             height: "auto"
             shrink: 0
-          text: >-
-            Screens are compiled for this display and checked against their
-            files in the background. If you copied screen files that kept their
-            old dates, recheck all screens.
           style:
             foreground: "muted"
             text_role: "caption"
@@ -52,6 +55,7 @@ root:
           kind: "button"
           id: "shared_storage_recheck"
           text: "Recheck all screens"
+          enabled_when: "settings.storage_recheck_available ?? false"
           layout:
             height: 44
             shrink: 0
@@ -82,3 +86,8 @@ root:
         activate:
           -
             kind: "back"
+extensions:
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/device-v1/responsive/icons/"
+    machine_status: false

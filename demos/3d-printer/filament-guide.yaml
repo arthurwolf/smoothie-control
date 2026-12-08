@@ -1,6 +1,13 @@
+# --- screen notes ---
+# description: "Demo step-by-step screen for loading or unloading filament (chosen by parameter)."
+# paths:
+#   - "Printer status > [Prepare] Prepare > [Filament] Filament > [Load filament] Filament guide"
+#   - "Printer status > [Settings] Printer settings > [Extrusion settings] Extrusion settings > [Load filament] Filament guide"
+# --- end screen notes ---
 schema_version: "0.1"
 id: "filament-guide"
 title: "Filament guide"
+state_defaults: {confirmed: false}
 root:
   kind: "container"
   children:
@@ -62,22 +69,54 @@ root:
               style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}
               text: "Simulate load complete"
               layout: {height: 60, shrink: 0, basis: {percent: 48}}
-              events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Loaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament loaded"}]}
-              a11y: {label: "Simulate load complete"}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.status ?? "") == "Simulated print paused" ?
+                        session.status : "Simulated filament loaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
               asset: "icons/adjustments-horizontal.png"
+              id: "filament_load_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
               visible_when: "(parameters.operation == \"load\")"
-              id: "standard-16"
             -
               kind: "button"
               style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}
               text: "Simulate unload complete"
               layout: {height: 60, shrink: 0, basis: {percent: 48}}
-              events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament unloaded"}]}
-              a11y: {label: "Simulate unload complete"}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.status ?? "") == "Simulated print paused" ?
+                        session.status : "Simulated filament unloaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
               asset: "icons/adjustments-horizontal.png"
+              id: "filament_unload_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
               visible_when: "(parameters.operation == \"unload\")"
-              id: "standard-17"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Return to filament", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, a11y: {label: "Return to filament"}, asset: "icons/stack-2.png", id: "standard-18"}
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+              text: "Return"
+              layout: {height: 60, shrink: 0, basis: {percent: 48}}
+              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              a11y: {label: "Return"}
+              asset: "icons/stack-2.png"
+              id: "standard-16"
           layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
           style: {background: "transparent"}
           id: "standard-15"
@@ -87,12 +126,20 @@ root:
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-20"}
-        - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, id: "standard-21"}
-        - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-22"}
+        - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-18"}
+        -
+          kind: "button"
+          asset: "icons/arrow-left.png"
+          text: "Back"
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+          a11y: {label: "Back"}
+          events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+          id: "standard-19"
+        - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-20"}
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
       style: {background: "transparent"}
-      id: "standard-19"
+      id: "standard-17"
   layout: {direction: "column", grow: 1, gap: 18, padding: 24, width: {percent: 100}, height: {percent: 100}}
   style: {background: "background"}
   id: "n1"
@@ -109,15 +156,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 48, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "current", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 190, padding: 20, gap: 10, shrink: 0}
+          layout: {direction: "column", width: 200, padding: 10, gap: 6, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -127,16 +175,16 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "icon", asset: "icons/download.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "download"}, visible_when: "parameters.operation == \"load\"", id: "wide-23"}
-                    - {kind: "icon", asset: "icons/upload.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "upload"}, visible_when: "parameters.operation == \"unload\"", id: "wide-24"}
+                    - {kind: "icon", asset: "icons/download.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "download"}, visible_when: "parameters.operation == \"load\"", id: "wide-24"}
+                    - {kind: "icon", asset: "icons/upload.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "upload"}, visible_when: "parameters.operation == \"unload\"", id: "wide-25"}
                     - {kind: "text", text: "Filament guide", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, bindings: {text: "(parameters.operation == \"load\") ? (\"Load filament\") : (\"Unload filament\")"}, id: "n2"}
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
+                  id: "wide-23"
                 - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
@@ -182,40 +230,82 @@ variants:
                       style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}
                       text: "Simulate load complete"
                       layout: {height: 60, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Loaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament loaded"}]}
-                      a11y: {label: "Simulate load complete"}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.status ?? "") == "Simulated print
+                                paused" ? session.status : "Simulated filament
+                                loaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {}
                       asset: "icons/adjustments-horizontal.png"
+                      id: "filament_load_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
                       visible_when: "(parameters.operation == \"load\")"
-                      id: "wide-26"
                     -
                       kind: "button"
                       style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}
                       text: "Simulate unload complete"
                       layout: {height: 60, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament unloaded"}]}
-                      a11y: {label: "Simulate unload complete"}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.status ?? "") == "Simulated print
+                                paused" ? session.status : "Simulated filament
+                                unloaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {}
                       asset: "icons/adjustments-horizontal.png"
+                      id: "filament_unload_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
                       visible_when: "(parameters.operation == \"unload\")"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                      text: "Return"
+                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                      a11y: {label: "Return"}
+                      asset: "icons/stack-2.png"
                       id: "wide-27"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Return to filament", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, a11y: {label: "Return to filament"}, asset: "icons/stack-2.png", id: "wide-28"}
                   layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-25"
+                  id: "wide-26"
               layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
               style: {background: "surface", radius: 14}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-30"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, id: "wide-31"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-32"}
+                - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-29"}
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                  id: "wide-30"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-31"}
               layout: {direction: "row", height: 44, gap: 8, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-29"
+              id: "wide-28"
           layout: {direction: "column", grow: 1, gap: 18, padding: 24}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -231,15 +321,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 44.8, shrink: 0}, style: {text_role: "medium_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 36.4, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 67.2, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "current", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 33.6, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 266.0, padding: 28.0, gap: 14.0, shrink: 0}
+          layout: {direction: "column", width: 280.0, padding: 14.0, gap: 8.4, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -249,16 +340,16 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "icon", asset: "icons/download.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "download"}, visible_when: "parameters.operation == \"load\"", id: "wide-23"}
-                    - {kind: "icon", asset: "icons/upload.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "upload"}, visible_when: "parameters.operation == \"unload\"", id: "wide-24"}
+                    - {kind: "icon", asset: "icons/download.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "download"}, visible_when: "parameters.operation == \"load\"", id: "wide-24"}
+                    - {kind: "icon", asset: "icons/upload.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "upload"}, visible_when: "parameters.operation == \"unload\"", id: "wide-25"}
                     - {kind: "text", text: "Filament guide", layout: {height: 53.2, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "medium_title", foreground: "foreground", background: "transparent"}, bindings: {text: "(parameters.operation == \"load\") ? (\"Load filament\") : (\"Unload filament\")"}, id: "n2"}
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
+                  id: "wide-23"
                 - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
@@ -304,40 +395,82 @@ variants:
                       style: {background: "accent", foreground: "on_accent", text_role: "medium_button", radius: 14.0}
                       text: "Simulate load complete"
                       layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Loaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament loaded"}]}
-                      a11y: {label: "Simulate load complete"}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.status ?? "") == "Simulated print
+                                paused" ? session.status : "Simulated filament
+                                loaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {}
                       asset: "icons/adjustments-horizontal.png"
+                      id: "filament_load_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
                       visible_when: "(parameters.operation == \"load\")"
-                      id: "wide-26"
                     -
                       kind: "button"
                       style: {background: "accent", foreground: "on_accent", text_role: "medium_button", radius: 14.0}
                       text: "Simulate unload complete"
                       layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament unloaded"}]}
-                      a11y: {label: "Simulate unload complete"}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.status ?? "") == "Simulated print
+                                paused" ? session.status : "Simulated filament
+                                unloaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {}
                       asset: "icons/adjustments-horizontal.png"
+                      id: "filament_unload_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
                       visible_when: "(parameters.operation == \"unload\")"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      text: "Return"
+                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                      a11y: {label: "Return"}
+                      asset: "icons/stack-2.png"
                       id: "wide-27"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Return to filament", layout: {height: 84.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, a11y: {label: "Return to filament"}, asset: "icons/stack-2.png", id: "wide-28"}
                   layout: {direction: "row", wrap: true, gap: 16.8, height: 84.0, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-25"
+                  id: "wide-26"
               layout: {direction: "column", grow: 1, gap: 22.4, overflow: "scroll", padding: 28.0}
               style: {background: "surface", radius: 19.6}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-30"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, id: "wide-31"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-32"}
+                - {kind: "text", text: "Printer controls", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-29"}
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}
+                  style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                  id: "wide-30"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-31"}
               layout: {direction: "row", height: 61.6, gap: 11.2, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-29"
+              id: "wide-28"
           layout: {direction: "column", grow: 1, gap: 25.2, padding: 33.6}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -353,15 +486,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 57.6, shrink: 0}, style: {text_role: "large_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 46.8, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 86.4, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "current", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 43.2, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 342.0, padding: 36.0, gap: 18.0, shrink: 0}
+          layout: {direction: "column", width: 360.0, padding: 18.0, gap: 10.8, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -371,16 +505,16 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "icon", asset: "icons/download.png", layout: {width: 46.8, height: 46.8, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "download"}, visible_when: "parameters.operation == \"load\"", id: "wide-23"}
-                    - {kind: "icon", asset: "icons/upload.png", layout: {width: 46.8, height: 46.8, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "upload"}, visible_when: "parameters.operation == \"unload\"", id: "wide-24"}
+                    - {kind: "icon", asset: "icons/download.png", layout: {width: 46.8, height: 46.8, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "download"}, visible_when: "parameters.operation == \"load\"", id: "wide-24"}
+                    - {kind: "icon", asset: "icons/upload.png", layout: {width: 46.8, height: 46.8, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "upload"}, visible_when: "parameters.operation == \"unload\"", id: "wide-25"}
                     - {kind: "text", text: "Filament guide", layout: {height: 68.4, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "large_title", foreground: "foreground", background: "transparent"}, bindings: {text: "(parameters.operation == \"load\") ? (\"Load filament\") : (\"Unload filament\")"}, id: "n2"}
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
+                  id: "wide-23"
                 - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
@@ -426,40 +560,82 @@ variants:
                       style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 18.0}
                       text: "Simulate load complete"
                       layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Loaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament loaded"}]}
-                      a11y: {label: "Simulate load complete"}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.status ?? "") == "Simulated print
+                                paused" ? session.status : "Simulated filament
+                                loaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {}
                       asset: "icons/adjustments-horizontal.png"
+                      id: "filament_load_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
                       visible_when: "(parameters.operation == \"load\")"
-                      id: "wide-26"
                     -
                       kind: "button"
                       style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 18.0}
                       text: "Simulate unload complete"
                       layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament unloaded"}]}
-                      a11y: {label: "Simulate unload complete"}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.status ?? "") == "Simulated print
+                                paused" ? session.status : "Simulated filament
+                                unloaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {}
                       asset: "icons/adjustments-horizontal.png"
+                      id: "filament_unload_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
                       visible_when: "(parameters.operation == \"unload\")"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      text: "Return"
+                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                      a11y: {label: "Return"}
+                      asset: "icons/stack-2.png"
                       id: "wide-27"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Return to filament", layout: {height: 108.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, a11y: {label: "Return to filament"}, asset: "icons/stack-2.png", id: "wide-28"}
                   layout: {direction: "row", wrap: true, gap: 21.6, height: 108.0, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-25"
+                  id: "wide-26"
               layout: {direction: "column", grow: 1, gap: 28.8, overflow: "scroll", padding: 36.0}
               style: {background: "surface", radius: 25.2}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-30"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, id: "wide-31"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-32"}
+                - {kind: "text", text: "Printer controls", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-29"}
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}
+                  style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                  id: "wide-30"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-31"}
               layout: {direction: "row", height: 79.2, gap: 14.4, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-29"
+              id: "wide-28"
           layout: {direction: "column", grow: 1, gap: 32.4, padding: 43.2}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -475,15 +651,16 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 80.0, shrink: 0}, style: {text_role: "huge_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 65.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
-            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 120.0, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
-            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "current", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
             - {kind: "text", text: "Illustrative values", layout: {height: 60.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
-          layout: {direction: "column", width: 475.0, padding: 50.0, gap: 25.0, shrink: 0}
+          layout: {direction: "column", width: 500.0, padding: 25.0, gap: 15.0, shrink: 0}
           style: {background: "surface"}
           id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -493,16 +670,16 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "icon", asset: "icons/download.png", layout: {width: 65.0, height: 65.0, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "download"}, visible_when: "parameters.operation == \"load\"", id: "wide-23"}
-                    - {kind: "icon", asset: "icons/upload.png", layout: {width: 65.0, height: 65.0, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "upload"}, visible_when: "parameters.operation == \"unload\"", id: "wide-24"}
+                    - {kind: "icon", asset: "icons/download.png", layout: {width: 65.0, height: 65.0, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "download"}, visible_when: "parameters.operation == \"load\"", id: "wide-24"}
+                    - {kind: "icon", asset: "icons/upload.png", layout: {width: 65.0, height: 65.0, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "upload"}, visible_when: "parameters.operation == \"unload\"", id: "wide-25"}
                     - {kind: "text", text: "Filament guide", layout: {height: 95.0, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "huge_title", foreground: "foreground", background: "transparent"}, bindings: {text: "(parameters.operation == \"load\") ? (\"Load filament\") : (\"Unload filament\")"}, id: "n2"}
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-22"
+                  id: "wide-23"
                 - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-21"
+              id: "wide-22"
             -
               kind: "container"
               children:
@@ -548,40 +725,82 @@ variants:
                       style: {background: "accent", foreground: "on_accent", text_role: "huge_button", radius: 25.0}
                       text: "Simulate load complete"
                       layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Loaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament loaded"}]}
-                      a11y: {label: "Simulate load complete"}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.status ?? "") == "Simulated print
+                                paused" ? session.status : "Simulated filament
+                                loaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {}
                       asset: "icons/adjustments-horizontal.png"
+                      id: "filament_load_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
                       visible_when: "(parameters.operation == \"load\")"
-                      id: "wide-26"
                     -
                       kind: "button"
                       style: {background: "accent", foreground: "on_accent", text_role: "huge_button", radius: 25.0}
                       text: "Simulate unload complete"
                       layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament unloaded"}]}
-                      a11y: {label: "Simulate unload complete"}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.status ?? "") == "Simulated print
+                                paused" ? session.status : "Simulated filament
+                                unloaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {}
                       asset: "icons/adjustments-horizontal.png"
+                      id: "filament_unload_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
                       visible_when: "(parameters.operation == \"unload\")"
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
+                      text: "Return"
+                      layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                      a11y: {label: "Return"}
+                      asset: "icons/stack-2.png"
                       id: "wide-27"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Return to filament", layout: {height: 150.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, a11y: {label: "Return to filament"}, asset: "icons/stack-2.png", id: "wide-28"}
                   layout: {direction: "row", wrap: true, gap: 30.0, height: 150.0, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-25"
+                  id: "wide-26"
               layout: {direction: "column", grow: 1, gap: 40.0, overflow: "scroll", padding: 50.0}
               style: {background: "surface", radius: 35.0}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-30"}
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, id: "wide-31"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-32"}
+                - {kind: "text", text: "Printer controls", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-29"}
+                -
+                  kind: "button"
+                  asset: "icons/arrow-left.png"
+                  text: "Back"
+                  layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}
+                  style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}
+                  a11y: {label: "Back"}
+                  events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                  id: "wide-30"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-31"}
               layout: {direction: "row", height: 110.0, gap: 20.0, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-29"
+              id: "wide-28"
           layout: {direction: "column", grow: 1, gap: 45.0, padding: 60.0}
           style: {background: "background"}
-          id: "wide-20"
+          id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -603,7 +822,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -646,41 +865,74 @@ variants:
               style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
               text: "Simulate load complete"
               layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Loaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament loaded"}]}
-              a11y: {label: "Simulate load complete"}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.status ?? "") == "Simulated print paused" ?
+                        session.status : "Simulated filament loaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
               asset: "icons/adjustments-horizontal.png"
+              id: "filament_load_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
               visible_when: "(parameters.operation == \"load\")"
-              id: "compact-15"
             -
               kind: "button"
               style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
               text: "Simulate unload complete"
               layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament unloaded"}]}
-              a11y: {label: "Simulate unload complete"}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.status ?? "") == "Simulated print paused" ?
+                        session.status : "Simulated filament unloaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
               asset: "icons/adjustments-horizontal.png"
+              id: "filament_unload_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
               visible_when: "(parameters.operation == \"unload\")"
-              id: "compact-16"
             - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-8a707417248aa624"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Return to filament", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, a11y: {label: "Return to filament"}, asset: "icons/stack-2.png", id: "compact-17"}
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              text: "Return"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              a11y: {label: "Return"}
+              asset: "icons/stack-2.png"
+              id: "compact-15"
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-19"}
             -
-              kind: "container"
-              children:
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, id: "compact-21"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22"}
-              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-20"
-          layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+              kind: "button"
+              asset: "icons/arrow-left.png"
+              text: "Back"
+              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              id: "compact-17"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-18"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
-          id: "compact-18"
+          id: "compact-16"
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -702,7 +954,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -745,41 +997,74 @@ variants:
               style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
               text: "Simulate load complete"
               layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Loaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament loaded"}]}
-              a11y: {label: "Simulate load complete"}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.status ?? "") == "Simulated print paused" ?
+                        session.status : "Simulated filament loaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
               asset: "icons/adjustments-horizontal.png"
+              id: "filament_load_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
               visible_when: "(parameters.operation == \"load\")"
-              id: "compact-15"
             -
               kind: "button"
               style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
               text: "Simulate unload complete"
               layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament unloaded"}]}
-              a11y: {label: "Simulate unload complete"}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.status ?? "") == "Simulated print paused" ?
+                        session.status : "Simulated filament unloaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
               asset: "icons/adjustments-horizontal.png"
+              id: "filament_unload_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
               visible_when: "(parameters.operation == \"unload\")"
-              id: "compact-16"
             - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-8a707417248aa624"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Return to filament", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, a11y: {label: "Return to filament"}, asset: "icons/stack-2.png", id: "compact-17"}
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              text: "Return"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              a11y: {label: "Return"}
+              asset: "icons/stack-2.png"
+              id: "compact-15"
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-19"}
             -
-              kind: "container"
-              children:
-                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, id: "compact-21"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22"}
-              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-20"
-          layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+              kind: "button"
+              asset: "icons/arrow-left.png"
+              text: "Back"
+              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              id: "compact-17"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-18"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
-          id: "compact-18"
+          id: "compact-16"
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -801,13 +1086,68 @@ variants:
               layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 10, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
+            - {kind: "text", text: "Filament", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, bindings: {text: "parameters.operation == \"load\" ? \"Filament\" : \"Heat first.\""}, id: "filament_guide_summary"}
+            -
+              kind: "button"
+              style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
+              text: "Simulate load complete"
+              layout: {height: 32, shrink: 0}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.status ?? "") == "Simulated print paused" ?
+                        session.status : "Simulated filament loaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
+              asset: "icons/adjustments-horizontal.png"
+              id: "filament_load_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
+              visible_when: "(parameters.operation == \"load\")"
+            -
+              kind: "button"
+              style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
+              text: "Simulate unload complete"
+              layout: {height: 32, shrink: 0}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.status ?? "") == "Simulated print paused" ?
+                        session.status : "Simulated filament unloaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
+              asset: "icons/adjustments-horizontal.png"
+              id: "filament_unload_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
+              visible_when: "(parameters.operation == \"unload\")"
+            - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-8a707417248aa624"}
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Return"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              a11y: {label: "Return"}
+              asset: "icons/stack-2.png"
+              id: "compact-15"
             -
               kind: "text"
               text: "1. Preheat for the selected material."
@@ -839,40 +1179,164 @@ variants:
                   (parameters.operation == "load") ? ("3. Purge until flow is
                   consistent.") : ("Keep fingers clear of hot components.")
               id: "binding-fffba639344ecb51"
-            -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
-              text: "Simulate load complete"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Loaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament loaded"}]}
-              a11y: {label: "Simulate load complete"}
-              asset: "icons/adjustments-horizontal.png"
-              visible_when: "(parameters.operation == \"load\")"
-              id: "compact-15"
-            -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
-              text: "Simulate unload complete"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated filament unloaded"}]}
-              a11y: {label: "Simulate unload complete"}
-              asset: "icons/adjustments-horizontal.png"
-              visible_when: "(parameters.operation == \"unload\")"
-              id: "compact-16"
-            - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-8a707417248aa624"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Return to filament", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, a11y: {label: "Return to filament"}, asset: "icons/stack-2.png", id: "compact-17"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace"}]}, id: "compact-19"}
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20"}
+            -
+              kind: "button"
+              asset: "icons/arrow-left.png"
+              text: "Back"
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              id: "compact-17"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-18"}
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
-          id: "compact-18"
+          id: "compact-16"
       layout: {direction: "column", grow: 1, gap: 4, padding: 4, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
-parameters: {operation: {values: ["load", "unload"], default: "load"}}
+  -
+    priority: 45
+    shape: "round"
+    max_height: 299
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "text", text: "Filament guide", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, bindings: {text: "(parameters.operation == \"load\") ? (\"Load filament\") : (\"Unload filament\")"}, id: "n2", a11y: {label: "Demo filament guide. No machine commands."}, wrap: "none", max_lines: 1}]
+              layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "No commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Filament", layout: {height: "auto", shrink: 0, min_height: 16}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, bindings: {text: "parameters.operation == \"load\" ? \"Filament\" : \"Heat first.\""}, id: "filament_guide_summary", wrap: "word"}
+            -
+              kind: "button"
+              style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
+              text: "Simulate load complete"
+              layout: {height: 32, shrink: 0}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.status ?? "") == "Simulated print paused" ?
+                        session.status : "Simulated filament loaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
+              id: "filament_load_confirmation"
+              bindings: {text: "screen.confirmed ? \"Loaded (demo)\" : \"Simulate load\""}
+              visible_when: "(parameters.operation == \"load\")"
+              wrap: "word"
+            -
+              kind: "button"
+              style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
+              text: "Simulate unload complete"
+              layout: {height: 32, shrink: 0}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.status ?? "") == "Simulated print paused" ?
+                        session.status : "Simulated filament unloaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
+              id: "filament_unload_confirmation"
+              bindings: {text: "screen.confirmed ? \"Unloaded (demo)\" : \"Simulate unload\""}
+              visible_when: "(parameters.operation == \"unload\")"
+              wrap: "word"
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Return", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}, a11y: {label: "Return"}, id: "compact-15", wrap: "word"}
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 16, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "caption"}, id: "binding-8a707417248aa624", wrap: "word"}
+                -
+                  kind: "text"
+                  text: "1. Preheat for the selected material."
+                  layout: {height: "auto", min_height: 16, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "caption"}
+                  bindings:
+                    text: >-
+                      (parameters.operation == "load") ? ("1. Preheat for the
+                      selected material.") : ("1. Heat to the material
+                      temperature.")
+                  id: "binding-919fdba41e8f7504"
+                  wrap: "word"
+                -
+                  kind: "text"
+                  text: "2. Insert filament into the extruder."
+                  layout: {height: "auto", min_height: 16, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "caption"}
+                  bindings:
+                    text: >-
+                      (parameters.operation == "load") ? ("2. Insert filament
+                      into the extruder.") : ("2. Release and withdraw
+                      filament.")
+                  id: "binding-b8899efa8e88a0a8"
+                  wrap: "word"
+                -
+                  kind: "text"
+                  text: "3. Purge until flow is consistent."
+                  layout: {height: "auto", min_height: 16, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "caption"}
+                  bindings:
+                    text: >-
+                      (parameters.operation == "load") ? ("3. Purge until flow
+                      is consistent.") : ("Keep fingers clear of hot
+                      components.")
+                  id: "binding-fffba639344ecb51"
+                  wrap: "word"
+              layout: {direction: "column", height: 32, shrink: 0, overflow: "scroll"}
+              style: {background: "transparent"}
+              id: "demo_filament_guide_information"
+              a11y: {label: "Filament guide details", role: "region"}
+          layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              id: "compact-17"
+              wrap: "none"
+              max_lines: 1
+            - {kind: "button", text: "Home", layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-18", wrap: "none", max_lines: 1}
+          layout: {direction: "row", height: 24, gap: 4, shrink: 0, justify: "center"}
+          style: {background: "transparent"}
+          id: "compact-16"
+      layout: {direction: "column", grow: 1, gap: 0, padding: {top: 14, right: 3, bottom: 12, left: 3}, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+parameters: {operation: {values: ["load", "unload"], default: "load"}, return_path: {values: ["menu", "history"], default: "menu"}}
+extensions:
+  smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}

@@ -1,27 +1,102 @@
+# --- screen notes ---
+# description: "Pop-up of actions for the item you long-pressed; its contents depend on that item."
+# paths:
+#   - "Opened by a special press (long, double or repeated press) configured on the device, not by a link on a screen."
+# --- end screen notes ---
 schema_version: "0.1"
 id: gesture_context
 title: Contextual actions
 extensions:
+  smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}
   smoothie:navigation: {utility: true}
 root:
   id: context_root
   kind: container
-  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}, overflow: scroll}
+  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}}
   children:
-    - id: context_title
-      kind: text
-      text: Contextual actions
-      wrap: word
-      max_lines: 2
-      bindings: {text: 'session.gesture_origin.label ?? "Contextual actions"'}
-      layout: {shrink: 0}
-    - id: context_entries
-      kind: configurable_entry_list
-      label: Actions for the selected item
-      height: 180
-      bindings: {source: session.context_entries}
+    - id: context_body
+      kind: container
+      layout: {direction: column, gap: 8, grow: 1, min_height: 0, overflow: scroll}
+      children:
+        - id: context_title
+          kind: text
+          text: Contextual actions
+          wrap: word
+          max_lines: 2
+          bindings: {text: 'session.gesture_origin.label ?? "Contextual actions"'}
+          layout: {shrink: 0}
+        - id: context_entries
+          kind: configurable_entry_list
+          label: Actions for the selected item
+          height: 180
+          bindings: {source: session.context_entries}
     - id: context_close
       kind: button
       text: Back
       layout: {height: 44, shrink: 0}
       events: {activate: [{kind: back}]}
+variants:
+  - shape: round
+    min_height: 160
+    max_width: 240
+    max_height: 240
+    priority: 10
+    root:
+      id: context_root
+      kind: container
+      layout:
+        direction: column
+        gap: 4
+        padding:
+          top: 20
+          right: 2
+          bottom: 8
+          left: 2
+        height:
+          percent: 100
+      children:
+        - id: context_body
+          kind: container
+          layout:
+            direction: column
+            gap: 4
+            grow: 1
+            min_height: 0
+            overflow: scroll
+          children:
+            - id: context_title
+              kind: text
+              text: Contextual actions
+              wrap: word
+              max_lines: 2
+              bindings:
+                text: session.gesture_origin.label ?? "Contextual actions"
+              layout:
+                shrink: 0
+              style:
+                text_role: caption
+            - id: context_empty
+              kind: text
+              text: No actions available.
+              wrap: word
+              style:
+                text_role: caption
+              visible_when: '!((len(session.context_entries) ?? 0) > 0)'
+            - id: context_entries
+              kind: configurable_entry_list
+              label: Actions for the selected item
+              height: 60
+              bindings:
+                source: session.context_entries
+              visible_when: (len(session.context_entries) ?? 0) > 0
+        - id: context_close
+          kind: button
+          text: Back
+          layout:
+            height: 28
+            shrink: 0
+          events:
+            activate:
+              - kind: back
+          style:
+            text_role: caption

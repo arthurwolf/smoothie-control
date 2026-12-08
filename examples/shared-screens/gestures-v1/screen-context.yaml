@@ -1,3 +1,8 @@
+# --- screen notes ---
+# description: "Pop-up of shortcuts for the current screen, opened by a special press."
+# paths:
+#   - "Opened by a special press (long, double or repeated press) configured on the device, not by a link on a screen."
+# --- end screen notes ---
 schema_version: "0.1"
 id: screen_context
 title: Context menu
@@ -20,3 +25,35 @@ root:
       text: Close
       layout: {height: 44, shrink: 0}
       events: {activate: [{kind: back}]}
+variants:
+  - shape: round
+    min_height: 160
+    max_width: 240
+    max_height: 240
+    priority: 10
+    root:
+      id: screen_context_root
+      kind: container
+      layout:
+        direction: column
+        gap: 4
+        padding: {top: 20, right: 2, bottom: 8, left: 2}
+        height: {percent: 100}
+      children:
+        - id: screen_context_entries
+          kind: list
+          a11y: {label: Screen shortcuts}
+          layout: {width: {percent: 100}, height: 0, grow: 1, min_height: 0}
+          style: {text_role: caption}
+          bindings: {items: session.screen_context_entries}
+          events:
+            activate: [{kind: invoke_entry}]
+            change: [{kind: invoke_entry}]
+        - id: screen_context_close
+          kind: button
+          text: Close
+          layout: {height: 26, shrink: 0}
+          style: {text_role: caption}
+          events: {activate: [{kind: back}]}
+extensions:
+  smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}

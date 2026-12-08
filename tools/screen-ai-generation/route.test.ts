@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { create_screen_edit_route } from './route';
+import { create_staging_handler } from './server';
 
 const origin = 'https://panel.example';
 const envelope = {
@@ -8,6 +9,29 @@ const envelope = {
 };
 const post = (body: object = envelope, from = origin) => new Request('https://generation.example/edit', {
     method: 'POST', headers: { Origin: from, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+});
+
+test('staging accepts the panel envelope from an allowed peer and caps submissions', async () => {
+    const peer = '192.0.2.10';
+    let calls = 0;
+    const handle = create_staging_handler(new Set([peer]), new Set([origin]), async () => {
+        ++calls;
+        return { kind: 'candidate', yaml: 'id: fixture\n' };
+    });
+    const direct = () => new Request('https://generation.example/edit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': peer },
+        body: JSON.stringify(envelope),
+    });
+    expect((await handle(direct(), '192.0.2.11')).status).toBe(403);
+    expect((await handle(new Request('https://generation.example/other'), peer)).status).toBe(404);
+    for (let submission = 0; submission < 6; submission++) {
+        const response = await handle(direct(), peer);
+        expect(response.status).toBe(200);
+        expect(await response.json()).toMatchObject({ request_id: envelope.request_id, yaml: 'id: fixture\n' });
+    }
+    expect((await handle(direct(), peer)).status).toBe(429);
+    expect(calls).toBe(6);
 });
 
 test('passes a versioned prompt to the provider and echoes the request identity', async () => {

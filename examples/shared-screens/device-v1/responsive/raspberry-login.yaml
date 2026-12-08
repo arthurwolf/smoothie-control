@@ -1,61 +1,74 @@
+# --- screen notes ---
+# description: "Change or disable the login password of the Raspberry Pi panel."
+# paths:
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Raspberry Pi Login] Raspberry Pi Login"
+# --- end screen notes ---
 schema_version: "0.1"
 id: raspberry_login
 title: Raspberry Pi Login
 root:
   kind: container
   id: login_root
-  visible_when: "capabilities.target_pi ?? false"
-  layout: {direction: column, gap: 10, padding: 12, grow: 1, overflow: scroll}
+  layout: {direction: column, height: {percent: 100}, width: {percent: 100}, gap: 6, padding: 10}
   style: {background: background}
   children:
-    - kind: text
-      id: login_title
-      text: Raspberry Pi Login
-      layout: {height: auto, shrink: 0}
-      style: {text_role: title, foreground: foreground}
-    - kind: text
-      id: login_status
-      text: "User: smoothie"
-      layout: {height: auto, shrink: 0}
-      bindings:
-        text: >-
-          (network.login.applying ?? false) ? "Updating login…" :
-          (network.login.enabled ?? false) ? "Password login enabled for smoothie" :
-          "Password login disabled for smoothie"
-    - kind: text
-      id: login_help
-      text: Enter a new password of at least 8 characters and tap Done to enable login or change the password.
-      layout: {height: auto, shrink: 0}
-    - kind: text_input
-      id: login_password
-      placeholder: New password
-      secret: true
-      charset: password
-      max_length: 63
-      enabled_when: "!(network.login.applying ?? false)"
-      layout: {height: 46, shrink: 0}
-      style: {background: raised, foreground: foreground, border_color: border, border_width: 1, radius: 8}
-      a11y: {label: New password}
-      events:
-        change:
-          - kind: set_setting
-            key: pi_login.password
-            value_expr: "screen.draft_login_password"
-    - kind: button
-      id: disable_login
-      text: Disable password login
-      enabled_when: "(network.login.enabled ?? false) && !(network.login.applying ?? false)"
-      layout: {height: 46, shrink: 0}
-      style: {text_role: button, background: raised, foreground: foreground, radius: 8}
-      a11y: {label: Disable password login}
-      events: {activate: [{kind: set_setting, key: pi_login.disable, value: true}]}
-    - kind: text
-      id: login_error
-      text: ""
-      layout: {height: auto, shrink: 0}
-      visible_when: '(network.login.error ?? "") != ""'
-      bindings: {text: 'network.login.error ?? ""'}
-      style: {foreground: error}
+    - kind: container
+      id: login_body
+      layout: {direction: column, width: {percent: 100}, grow: 1, min_height: 0, gap: 8, overflow: scroll}
+      children:
+        - kind: text
+          id: login_title
+          wrap: word
+          text: Pi Login
+          layout: {height: auto, shrink: 0}
+          style: {text_role: title, foreground: foreground}
+        - kind: text
+          id: login_status
+          wrap: word
+          text: "User: smoothie"
+          layout: {height: auto, shrink: 0}
+          bindings:
+            text: >-
+              (network.login.applying ?? false) ? "Updating login…" :
+              (network.login.enabled ?? false) ? "Password login enabled for smoothie" :
+              "Password login disabled for smoothie"
+        - kind: text
+          id: login_help
+          wrap: word
+          text: Password of 8 or more characters.
+          layout: {height: auto, shrink: 0}
+        - kind: text_input
+          id: login_password
+          placeholder: New password
+          value: ""
+          secret: true
+          charset: password
+          max_length: 63
+          enabled_when: "!(network.login.applying ?? false)"
+          layout: {height: 46, shrink: 0}
+          style: {background: raised, foreground: foreground, border_color: border, border_width: 1, radius: 8}
+          a11y: {label: New password}
+          events:
+            change:
+              - kind: set_setting
+                key: pi_login.password
+                value_expr: "screen.draft_login_password"
+        - kind: button
+          id: disable_login
+          text: Disable password login
+          enabled_when: "(network.login.enabled ?? false) && !(network.login.applying ?? false)"
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          a11y: {label: Disable password login}
+          events: {activate: [{kind: set_setting, key: pi_login.disable, value: true}]}
+        - kind: text
+          id: login_error
+          wrap: word
+          text: ""
+          layout: {height: auto, shrink: 0}
+          visible_when: '(network.login.error ?? "") != ""'
+          bindings: {text: 'network.login.error ?? ""'}
+          style: {foreground: error}
     - kind: button
       id: login_back
       text: Back
@@ -63,3 +76,36 @@ root:
       style: {text_role: button, background: raised, foreground: foreground, radius: 8}
       a11y: {label: Back}
       events: {activate: [{kind: back}]}
+
+variants:
+  - when: "!(capabilities.target_pi ?? false)"
+    root:
+      kind: container
+      id: login_unavailable
+      layout: {direction: column, height: {percent: 100}, width: {percent: 100}, gap: 6, padding: 10}
+      style: {background: background}
+      children:
+        - kind: container
+          id: login_unavailable_body
+          layout: {direction: column, width: {percent: 100}, grow: 1, min_height: 0, gap: 8, overflow: scroll}
+          children:
+            - kind: text
+              id: login_unavailable_title
+              text: Unavailable
+              wrap: word
+              layout: {height: auto, shrink: 0}
+              style: {text_role: section, foreground: foreground}
+            - kind: text
+              id: login_unavailable_reason
+              wrap: word
+              text: "Requires Raspberry Pi."
+              layout: {height: auto, shrink: 0}
+        - kind: button
+          id: login_unavailable_back
+          text: Back
+          layout: {height: 36, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          a11y: {label: Back}
+          events: {activate: [{kind: back}]}
+extensions:
+  smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}

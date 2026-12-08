@@ -1,0 +1,742 @@
+# --- screen notes ---
+# description: "Tell the panel which input hardware it has (keyboard, touch, mouse, buttons and so on), overriding auto detection."
+# paths:
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Input capabilities] Input capabilities"
+# --- end screen notes ---
+schema_version: "0.1"
+id: "shared-input-capabilities"
+title: "Input capabilities"
+root:
+  kind: "container"
+  id: "shared_root"
+  layout:
+    direction: "column"
+    width:
+      percent: 100
+    height:
+      percent: 100
+    padding: 12
+    gap: 6
+  style:
+    background: "background"
+  children:
+    -
+      kind: "text"
+      id: "shared_title"
+      text: "Input capabilities"
+      layout:
+        height: 44
+        shrink: 0
+      style:
+        foreground: "foreground"
+        text_role: "section"
+    -
+      kind: "container"
+      id: "input_list"
+      layout:
+        direction: "column"
+        height: 0
+        grow: 1
+        min_height: 0
+        gap: 6
+        overflow: "scroll"
+      children:
+        -
+          kind: "button"
+          id: "input_keyboard"
+          text: "Keyboard: Auto"
+          wrap: "word"
+          layout:
+            height: "auto"
+            min_height: 44
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          bindings:
+            text: >-
+              concat("Keyboard: ", (settings.inputs.keyboard ?? "auto") ==
+              "available" ? "Available" : (settings.inputs.keyboard ?? "auto")
+              == "unavailable" ? "Unavailable" : "Auto")
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "inputs.keyboard"
+                value_expr: >-
+                  (settings.inputs.keyboard ?? "auto") == "auto" ? "available" :
+                  (settings.inputs.keyboard ?? "auto") == "available" ?
+                  "unavailable" : "auto"
+        -
+          kind: "button"
+          id: "input_touch"
+          text: "Touchscreen: Auto"
+          wrap: "word"
+          layout:
+            height: "auto"
+            min_height: 44
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          bindings:
+            text: >-
+              concat("Touchscreen: ", (settings.inputs.touch ?? "auto") ==
+              "available" ? "Available" : (settings.inputs.touch ?? "auto") ==
+              "unavailable" ? "Unavailable" : "Auto")
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "inputs.touch"
+                value_expr: >-
+                  (settings.inputs.touch ?? "auto") == "auto" ? "available" :
+                  (settings.inputs.touch ?? "auto") == "available" ?
+                  "unavailable" : "auto"
+        -
+          kind: "button"
+          id: "input_pointer"
+          text: "Mouse or trackpad: Auto"
+          wrap: "word"
+          layout:
+            height: "auto"
+            min_height: 44
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          bindings:
+            text: >-
+              concat("Mouse or trackpad: ", (settings.inputs.pointer ?? "auto")
+              == "available" ? "Available" : (settings.inputs.pointer ?? "auto")
+              == "unavailable" ? "Unavailable" : "Auto")
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "inputs.pointer"
+                value_expr: >-
+                  (settings.inputs.pointer ?? "auto") == "auto" ? "available" :
+                  (settings.inputs.pointer ?? "auto") == "available" ?
+                  "unavailable" : "auto"
+        -
+          kind: "button"
+          id: "input_buttons"
+          text: "Physical buttons: Auto"
+          wrap: "word"
+          layout:
+            height: "auto"
+            min_height: 44
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          bindings:
+            text: >-
+              concat("Physical buttons: ", (settings.inputs.buttons ?? "auto")
+              == "available" ? "Available" : (settings.inputs.buttons ?? "auto")
+              == "unavailable" ? "Unavailable" : "Auto")
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "inputs.buttons"
+                value_expr: >-
+                  (settings.inputs.buttons ?? "auto") == "auto" ? "available" :
+                  (settings.inputs.buttons ?? "auto") == "available" ?
+                  "unavailable" : "auto"
+        -
+          kind: "button"
+          id: "input_encoder"
+          text: "Rotary encoder: Auto"
+          wrap: "word"
+          layout:
+            height: "auto"
+            min_height: 44
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          bindings:
+            text: >-
+              concat("Rotary encoder: ", (settings.inputs.encoder ?? "auto") ==
+              "available" ? "Available" : (settings.inputs.encoder ?? "auto") ==
+              "unavailable" ? "Unavailable" : "Auto")
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "inputs.encoder"
+                value_expr: >-
+                  (settings.inputs.encoder ?? "auto") == "auto" ? "available" :
+                  (settings.inputs.encoder ?? "auto") == "available" ?
+                  "unavailable" : "auto"
+        -
+          kind: "button"
+          id: "input_joystick"
+          text: "Joystick: Auto"
+          wrap: "word"
+          layout:
+            height: "auto"
+            min_height: 44
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          bindings:
+            text: >-
+              concat("Joystick: ", (settings.inputs.joystick ?? "auto") ==
+              "available" ? "Available" : (settings.inputs.joystick ?? "auto")
+              == "unavailable" ? "Unavailable" : "Auto")
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "inputs.joystick"
+                value_expr: >-
+                  (settings.inputs.joystick ?? "auto") == "auto" ? "available" :
+                  (settings.inputs.joystick ?? "auto") == "available" ?
+                  "unavailable" : "auto"
+        -
+          kind: "button"
+          id: "input_gamepad"
+          text: "Gamepad: Auto"
+          wrap: "word"
+          layout:
+            height: "auto"
+            min_height: 44
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          bindings:
+            text: >-
+              concat("Gamepad: ", (settings.inputs.gamepad ?? "auto") ==
+              "available" ? "Available" : (settings.inputs.gamepad ?? "auto") ==
+              "unavailable" ? "Unavailable" : "Auto")
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "inputs.gamepad"
+                value_expr: >-
+                  (settings.inputs.gamepad ?? "auto") == "auto" ? "available" :
+                  (settings.inputs.gamepad ?? "auto") == "available" ?
+                  "unavailable" : "auto"
+    -
+      kind: "button"
+      id: "shared_back"
+      text: "Back"
+      layout:
+        height: 44
+        shrink: 0
+      style:
+        background: "raised"
+        foreground: "foreground"
+        text_role: "button"
+      events:
+        activate:
+          -
+            kind: "back"
+variants:
+  -
+    priority: 20
+    max_width: 319
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Input capabilities"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            foreground: "foreground"
+            text_role: "caption"
+        -
+          kind: "container"
+          id: "input_list"
+          layout:
+            direction: "column"
+            height: 0
+            grow: 1
+            min_height: 0
+            gap: 6
+            overflow: "scroll"
+          children:
+            -
+              kind: "button"
+              id: "input_keyboard"
+              text: "Keyboard: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Keyboard: ", (settings.inputs.keyboard ?? "auto") ==
+                  "available" ? "Available" : (settings.inputs.keyboard ??
+                  "auto") == "unavailable" ? "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.keyboard"
+                    value_expr: >-
+                      (settings.inputs.keyboard ?? "auto") == "auto" ?
+                      "available" : (settings.inputs.keyboard ?? "auto") ==
+                      "available" ? "unavailable" : "auto"
+            -
+              kind: "button"
+              id: "input_touch"
+              text: "Touchscreen: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Touchscreen: ", (settings.inputs.touch ?? "auto") ==
+                  "available" ? "Available" : (settings.inputs.touch ?? "auto")
+                  == "unavailable" ? "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.touch"
+                    value_expr: >-
+                      (settings.inputs.touch ?? "auto") == "auto" ? "available"
+                      : (settings.inputs.touch ?? "auto") == "available" ?
+                      "unavailable" : "auto"
+            -
+              kind: "button"
+              id: "input_pointer"
+              text: "Mouse or trackpad: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Mouse or trackpad: ", (settings.inputs.pointer ??
+                  "auto") == "available" ? "Available" :
+                  (settings.inputs.pointer ?? "auto") == "unavailable" ?
+                  "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.pointer"
+                    value_expr: >-
+                      (settings.inputs.pointer ?? "auto") == "auto" ?
+                      "available" : (settings.inputs.pointer ?? "auto") ==
+                      "available" ? "unavailable" : "auto"
+            -
+              kind: "button"
+              id: "input_buttons"
+              text: "Physical buttons: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Physical buttons: ", (settings.inputs.buttons ??
+                  "auto") == "available" ? "Available" :
+                  (settings.inputs.buttons ?? "auto") == "unavailable" ?
+                  "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.buttons"
+                    value_expr: >-
+                      (settings.inputs.buttons ?? "auto") == "auto" ?
+                      "available" : (settings.inputs.buttons ?? "auto") ==
+                      "available" ? "unavailable" : "auto"
+            -
+              kind: "button"
+              id: "input_encoder"
+              text: "Rotary encoder: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Rotary encoder: ", (settings.inputs.encoder ?? "auto")
+                  == "available" ? "Available" : (settings.inputs.encoder ??
+                  "auto") == "unavailable" ? "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.encoder"
+                    value_expr: >-
+                      (settings.inputs.encoder ?? "auto") == "auto" ?
+                      "available" : (settings.inputs.encoder ?? "auto") ==
+                      "available" ? "unavailable" : "auto"
+            -
+              kind: "button"
+              id: "input_joystick"
+              text: "Joystick: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Joystick: ", (settings.inputs.joystick ?? "auto") ==
+                  "available" ? "Available" : (settings.inputs.joystick ??
+                  "auto") == "unavailable" ? "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.joystick"
+                    value_expr: >-
+                      (settings.inputs.joystick ?? "auto") == "auto" ?
+                      "available" : (settings.inputs.joystick ?? "auto") ==
+                      "available" ? "unavailable" : "auto"
+            -
+              kind: "button"
+              id: "input_gamepad"
+              text: "Gamepad: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Gamepad: ", (settings.inputs.gamepad ?? "auto") ==
+                  "available" ? "Available" : (settings.inputs.gamepad ??
+                  "auto") == "unavailable" ? "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.gamepad"
+                    value_expr: >-
+                      (settings.inputs.gamepad ?? "auto") == "auto" ?
+                      "available" : (settings.inputs.gamepad ?? "auto") ==
+                      "available" ? "unavailable" : "auto"
+        -
+          kind: "button"
+          id: "shared_back"
+          text: "Back"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "back"
+  -
+    priority: 45
+    shape: "round"
+    max_height: 359
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Input capabilities"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            foreground: "foreground"
+            text_role: "caption"
+        -
+          kind: "container"
+          id: "input_list"
+          layout:
+            direction: "column"
+            height: 0
+            grow: 1
+            min_height: 0
+            gap: 6
+            overflow: "scroll"
+          children:
+            -
+              kind: "button"
+              id: "input_keyboard"
+              text: "Keyboard: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Keyboard: ", (settings.inputs.keyboard ?? "auto") ==
+                  "available" ? "Available" : (settings.inputs.keyboard ??
+                  "auto") == "unavailable" ? "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.keyboard"
+                    value_expr: >-
+                      (settings.inputs.keyboard ?? "auto") == "auto" ?
+                      "available" : (settings.inputs.keyboard ?? "auto") ==
+                      "available" ? "unavailable" : "auto"
+            -
+              kind: "button"
+              id: "input_touch"
+              text: "Touchscreen: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Touchscreen: ", (settings.inputs.touch ?? "auto") ==
+                  "available" ? "Available" : (settings.inputs.touch ?? "auto")
+                  == "unavailable" ? "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.touch"
+                    value_expr: >-
+                      (settings.inputs.touch ?? "auto") == "auto" ? "available"
+                      : (settings.inputs.touch ?? "auto") == "available" ?
+                      "unavailable" : "auto"
+            -
+              kind: "button"
+              id: "input_pointer"
+              text: "Mouse or trackpad: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Mouse or trackpad: ", (settings.inputs.pointer ??
+                  "auto") == "available" ? "Available" :
+                  (settings.inputs.pointer ?? "auto") == "unavailable" ?
+                  "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.pointer"
+                    value_expr: >-
+                      (settings.inputs.pointer ?? "auto") == "auto" ?
+                      "available" : (settings.inputs.pointer ?? "auto") ==
+                      "available" ? "unavailable" : "auto"
+            -
+              kind: "button"
+              id: "input_buttons"
+              text: "Physical buttons: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Physical buttons: ", (settings.inputs.buttons ??
+                  "auto") == "available" ? "Available" :
+                  (settings.inputs.buttons ?? "auto") == "unavailable" ?
+                  "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.buttons"
+                    value_expr: >-
+                      (settings.inputs.buttons ?? "auto") == "auto" ?
+                      "available" : (settings.inputs.buttons ?? "auto") ==
+                      "available" ? "unavailable" : "auto"
+            -
+              kind: "button"
+              id: "input_encoder"
+              text: "Rotary encoder: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Rotary encoder: ", (settings.inputs.encoder ?? "auto")
+                  == "available" ? "Available" : (settings.inputs.encoder ??
+                  "auto") == "unavailable" ? "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.encoder"
+                    value_expr: >-
+                      (settings.inputs.encoder ?? "auto") == "auto" ?
+                      "available" : (settings.inputs.encoder ?? "auto") ==
+                      "available" ? "unavailable" : "auto"
+            -
+              kind: "button"
+              id: "input_joystick"
+              text: "Joystick: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Joystick: ", (settings.inputs.joystick ?? "auto") ==
+                  "available" ? "Available" : (settings.inputs.joystick ??
+                  "auto") == "unavailable" ? "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.joystick"
+                    value_expr: >-
+                      (settings.inputs.joystick ?? "auto") == "auto" ?
+                      "available" : (settings.inputs.joystick ?? "auto") ==
+                      "available" ? "unavailable" : "auto"
+            -
+              kind: "button"
+              id: "input_gamepad"
+              text: "Gamepad: Auto"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              bindings:
+                text: >-
+                  concat("Gamepad: ", (settings.inputs.gamepad ?? "auto") ==
+                  "available" ? "Available" : (settings.inputs.gamepad ??
+                  "auto") == "unavailable" ? "Unavailable" : "Auto")
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.gamepad"
+                    value_expr: >-
+                      (settings.inputs.gamepad ?? "auto") == "auto" ?
+                      "available" : (settings.inputs.gamepad ?? "auto") ==
+                      "available" ? "unavailable" : "auto"
+        -
+          kind: "button"
+          id: "shared_back"
+          text: "Back"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "back"
+extensions:
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/device-v1/responsive/icons/"
+    machine_status: false

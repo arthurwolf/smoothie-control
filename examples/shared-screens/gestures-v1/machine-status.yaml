@@ -1,3 +1,8 @@
+# --- screen notes ---
+# description: "Quick status pop-up (alarms and job), opened by a special press."
+# paths:
+#   - "Opened by a special press (long, double or repeated press) configured on the device, not by a link on a screen."
+# --- end screen notes ---
 schema_version: "0.1"
 id: machine_status
 title: Machine status
@@ -9,25 +14,91 @@ root:
   children:
     - id: machine_status_details
       kind: container
+      a11y: {label: Machine observations, role: region}
       layout: {direction: column, gap: 8, grow: 1, min_height: 0, overflow: scroll}
       children:
-        - id: machine_status_connection
+        - id: machine_status_alarm
           kind: text
-          text: Connection unknown
+          text: Alarm status unavailable
           wrap: word
-          bindings: {text: 'concat("Connection: ", machine.connection_state ?? "Unknown")'}
+          bindings: {text: '(machine.timestamp ?? 0) <= 0 ? "Alarm status unavailable" : (len(machine.alarms) ?? -1) == 0 ? "No active alarms" : (machine.alarms.0.message ?? machine.alarms.0.code ?? "Alarm status unavailable")'}
         - id: machine_status_job
           kind: text
           text: Job unavailable
           wrap: word
           bindings: {text: 'concat("Job: ", machine.job.path ?? machine.job.state ?? "Unavailable")'}
-        - id: machine_status_alarm
-          kind: text
-          text: Alarm status unavailable
-          wrap: word
-          bindings: {text: '(machine.connection_state ?? "") != "connected" ? "Alarm status unavailable" : (len(machine.alarms) ?? -1) == 0 ? "No active alarms" : (machine.alarms.0.message ?? machine.alarms.0.code ?? "Alarm status unavailable")'}
     - id: machine_status_close
       kind: button
       text: Close
       layout: {height: 44, shrink: 0}
       events: {activate: [{kind: back}]}
+variants:
+  -
+    shape: "round"
+    min_height: 160
+    max_width: 240
+    max_height: 240
+    priority: 10
+    root:
+      id: "machine_status_root"
+      kind: "container"
+      layout:
+        direction: "column"
+        gap: 4
+        padding:
+          top: 20
+          right: 2
+          bottom: 8
+          left: 2
+        height:
+          percent: 100
+      children:
+        -
+          id: "machine_status_details"
+          kind: "container"
+          a11y:
+            label: "Machine observations"
+            role: "region"
+          layout:
+            direction: "column"
+            gap: 3
+            grow: 1
+            min_height: 0
+            overflow: "scroll"
+          children:
+            -
+              id: "machine_status_alarm"
+              kind: "text"
+              text: "Alarms unknown"
+              wrap: "word"
+              bindings:
+                text: >-
+                  (machine.timestamp ?? 0) <= 0 ? "Alarms unknown" : (len(machine.alarms) ?? -1) == 0 ? "No
+                  active alarms" : (machine.alarms.0.message ??
+                  machine.alarms.0.code ?? "Alarms unknown")
+              style:
+                text_role: "caption"
+            -
+              id: "machine_status_job"
+              kind: "text"
+              text: "Job unavailable"
+              wrap: "word"
+              bindings:
+                text: "concat(\"Job: \", machine.job.path ?? machine.job.state ?? \"Unavailable\")"
+              style:
+                text_role: "caption"
+        -
+          id: "machine_status_close"
+          kind: "button"
+          text: "Close"
+          layout:
+            height: 26
+            shrink: 0
+          events:
+            activate:
+              -
+                kind: "back"
+          style:
+            text_role: "caption"
+extensions:
+  smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}

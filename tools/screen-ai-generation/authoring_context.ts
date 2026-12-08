@@ -14,13 +14,13 @@ const examples = [
 - id: heading
   kind: text
   text: Maximum speed`,
-    `Add a Z-only readout in the upper right of the existing container when scope is current_version. Absolute placement keeps the readout out of the existing flex flow. Use the supplied viewport to size and inset it from the edge.
+    `Add a Z-only readout in the upper right of the existing container when scope is current_version. Absolute placement keeps the readout out of the existing flex flow. Use the supplied viewport to size and position it. The following dimensions are for a rectangle. For a 360 × 360 round viewport with a full-screen container, use top: 36, right: 86, width: 96, height: 36 instead. On any round display, keep all four corners of the readout inside the visible circle. Choose a clear space without covering existing content. If none fits near the upper right, use the nearest clear space inside the circle.
 - id: axis-position
   kind: value
   bindings:
     value: machine.axes.z.value
   layout: {position: absolute, top: 8, right: 8, width: 96, height: 36}`,
-    `For a screen whose axis values are X, Y and Z, use one readout across all versions.
+    `For a screen whose axis values are X, Y and Z, use one readout across all versions. Use the same viewport placement guidance as for the Z-only readout.
 - id: axis-position
   kind: value
   bindings:

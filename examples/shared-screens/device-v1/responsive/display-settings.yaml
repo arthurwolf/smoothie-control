@@ -1,0 +1,1426 @@
+# --- screen notes ---
+# description: "Device settings for brightness, screen timeout and sound."
+# paths:
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Display] Display"
+# --- end screen notes ---
+schema_version: "0.1"
+id: "shared-display-settings"
+title: "Display"
+root:
+  kind: "container"
+  id: "shared_root"
+  layout:
+    direction: "column"
+    width:
+      percent: 100
+    height:
+      percent: 100
+    padding: 12
+    gap: 6
+  style:
+    background: "background"
+  children:
+    -
+      kind: "text"
+      id: "shared_title"
+      text: "Display"
+      layout:
+        height: 44
+        shrink: 0
+      style:
+        foreground: "foreground"
+        text_role: "section"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "text"
+          id: "display_card_note"
+          text: "Settings storage unavailable. Changes last until restart."
+          layout:
+            height: "auto"
+            min_height: 26
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "muted"
+            text_role: "body"
+          visible_when: "(settings.available ?? true) == false"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "brightness_field_label"
+                  text: "Brightness (%)"
+                  layout:
+                    height: "auto"
+                    min_height: 26
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "body"
+                -
+                  kind: "number_input"
+                  id: "brightness"
+                  bindings:
+                    value: "settings.display.brightness ?? 80"
+                  min: 5
+                  max: 100
+                  step: 5
+                  layout:
+                    height: 52
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    border_color: "border"
+                    border_width: 1
+                    radius: 8
+                    text_role: "section"
+                  a11y:
+                    label: "Brightness percent"
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "display.brightness"
+                        value_expr: "screen.draft_brightness"
+              layout:
+                direction: "column"
+                gap: 8
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "transparent"
+              id: "brightness_field"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "timeout_field_label"
+                  text: "Screen timeout (seconds, 0 = never)"
+                  layout:
+                    height: "auto"
+                    min_height: 26
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "body"
+                -
+                  kind: "number_input"
+                  id: "screen_timeout"
+                  bindings:
+                    value: "settings.display.timeout_s ?? 0"
+                  min: 0
+                  max: 3600
+                  step: 15
+                  layout:
+                    height: 52
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    border_color: "border"
+                    border_width: 1
+                    radius: 8
+                    text_role: "section"
+                  a11y:
+                    label: "Screen timeout seconds, zero means never"
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "display.timeout_s"
+                        value_expr: "screen.draft_screen_timeout"
+              layout:
+                direction: "column"
+                gap: 8
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "transparent"
+              id: "timeout_field"
+          layout:
+            direction: "row"
+            align: "start"
+            gap: 12
+            shrink: 0
+          style:
+            background: "transparent"
+          id: "display_row"
+        -
+          kind: "button"
+          id: "sound_enabled"
+          asset: "shared/device-v1/responsive/icons/volume.png"
+          text: "Sound"
+          bindings:
+            text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""
+          layout:
+            height: 52
+            shrink: 0
+            max_width: 640
+          style:
+            background: "raised"
+            foreground: "foreground"
+            radius: 10
+            text_role: "button"
+          a11y:
+            label: "Sound"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "sound.enabled"
+                value_expr: "!(settings.sound.enabled ?? true)"
+      layout:
+        direction: "column"
+        grow: 1
+        gap: 16
+        overflow: "scroll"
+        padding: 20
+      style:
+        background: "surface"
+        radius: 14
+      id: "n4"
+    -
+      kind: "button"
+      id: "shared_back"
+      text: "Back"
+      layout:
+        height: 44
+        shrink: 0
+      style:
+        background: "raised"
+        foreground: "foreground"
+        text_role: "button"
+      events:
+        activate:
+          -
+            kind: "back"
+variants:
+  -
+    priority: 10
+    min_width: 1100
+    min_height: 420
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 12
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Display"
+          layout:
+            height: 44
+            shrink: 0
+          style:
+            foreground: "foreground"
+            text_role: "section"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              id: "display_card_note"
+              text: "Settings storage unavailable. Changes last until restart."
+              layout:
+                height: "auto"
+                min_height: 26
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "body"
+              visible_when: "(settings.available ?? true) == false"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "brightness_field_label"
+                      text: "Brightness (%)"
+                      layout:
+                        height: "auto"
+                        min_height: 26
+                        shrink: 0
+                      style:
+                        background: "transparent"
+                        foreground: "muted"
+                        text_role: "body"
+                    -
+                      kind: "number_input"
+                      id: "brightness"
+                      bindings:
+                        value: "settings.display.brightness ?? 80"
+                      min: 5
+                      max: 100
+                      step: 5
+                      layout:
+                        height: 52
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "section"
+                      a11y:
+                        label: "Brightness percent"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "display.brightness"
+                            value_expr: "screen.draft_brightness"
+                  layout:
+                    direction: "column"
+                    gap: 8
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "transparent"
+                  id: "brightness_field"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "timeout_field_label"
+                      text: "Screen timeout (seconds, 0 = never)"
+                      layout:
+                        height: "auto"
+                        min_height: 26
+                        shrink: 0
+                      style:
+                        background: "transparent"
+                        foreground: "muted"
+                        text_role: "body"
+                    -
+                      kind: "number_input"
+                      id: "screen_timeout"
+                      bindings:
+                        value: "settings.display.timeout_s ?? 0"
+                      min: 0
+                      max: 3600
+                      step: 15
+                      layout:
+                        height: 52
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "section"
+                      a11y:
+                        label: "Screen timeout seconds, zero means never"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "display.timeout_s"
+                            value_expr: "screen.draft_screen_timeout"
+                  layout:
+                    direction: "column"
+                    gap: 8
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "transparent"
+                  id: "timeout_field"
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 12
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "display_row"
+            -
+              kind: "button"
+              id: "sound_enabled"
+              asset: "shared/device-v1/responsive/icons/volume.png"
+              text: "Sound"
+              bindings:
+                text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""
+              layout:
+                height: 52
+                shrink: 0
+                max_width: 640
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 10
+                text_role: "button"
+              a11y:
+                label: "Sound"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value_expr: "!(settings.sound.enabled ?? true)"
+          layout:
+            direction: "column"
+            grow: 1
+            gap: 16
+            overflow: "scroll"
+            padding: 20
+          style:
+            background: "surface"
+            radius: 14
+          id: "n4"
+        -
+          kind: "button"
+          id: "shared_back"
+          text: "Back"
+          layout:
+            height: 44
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "back"
+  -
+    priority: 20
+    max_width: 799
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 12
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Display"
+          layout:
+            height: 44
+            shrink: 0
+          style:
+            foreground: "foreground"
+            text_role: "section"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              id: "display_card_note"
+              text: "Settings storage unavailable. Changes last until restart."
+              layout:
+                height: "auto"
+                min_height: 16
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "caption"
+              visible_when: "(settings.available ?? true) == false"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "brightness_field_label"
+                      text: "Brightness (%)"
+                      layout:
+                        height: "auto"
+                        min_height: 16
+                        shrink: 0
+                      style:
+                        background: "transparent"
+                        foreground: "muted"
+                        text_role: "caption"
+                    -
+                      kind: "number_input"
+                      id: "brightness"
+                      bindings:
+                        value: "settings.display.brightness ?? 80"
+                      min: 5
+                      max: 100
+                      step: 5
+                      layout:
+                        height: 36
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "label"
+                      a11y:
+                        label: "Brightness percent"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "display.brightness"
+                            value_expr: "screen.draft_brightness"
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 120
+                  style:
+                    background: "transparent"
+                  id: "brightness_field"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "timeout_field_label"
+                      text: "Timeout (s), 0 = never"
+                      layout:
+                        height: "auto"
+                        min_height: 16
+                        shrink: 0
+                      style:
+                        background: "transparent"
+                        foreground: "muted"
+                        text_role: "caption"
+                    -
+                      kind: "number_input"
+                      id: "screen_timeout"
+                      bindings:
+                        value: "settings.display.timeout_s ?? 0"
+                      min: 0
+                      max: 3600
+                      step: 15
+                      layout:
+                        height: 36
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "label"
+                      a11y:
+                        label: "Screen timeout seconds, zero means never"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "display.timeout_s"
+                            value_expr: "screen.draft_screen_timeout"
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 120
+                  style:
+                    background: "transparent"
+                  id: "timeout_field"
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 6
+                shrink: 0
+                wrap: true
+              style:
+                background: "transparent"
+              id: "display_row"
+            -
+              kind: "button"
+              id: "sound_enabled"
+              asset: "shared/device-v1/responsive/icons/volume.png"
+              text: "Sound"
+              bindings:
+                text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""
+              layout:
+                height: 40
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 6
+                text_role: "label"
+              a11y:
+                label: "Sound"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value_expr: "!(settings.sound.enabled ?? true)"
+          layout:
+            direction: "column"
+            grow: 1
+            gap: 6
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "button"
+          id: "shared_back"
+          text: "Back"
+          layout:
+            height: 44
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "back"
+  -
+    priority: 30
+    shape: "round"
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 12
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Display"
+          layout:
+            height: 44
+            shrink: 0
+          style:
+            foreground: "foreground"
+            text_role: "section"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              id: "display_card_note"
+              text: "Settings storage unavailable. Changes last until restart."
+              layout:
+                height: "auto"
+                min_height: 16
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "caption"
+              visible_when: "(settings.available ?? true) == false"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "brightness_field_label"
+                      text: "Brightness (%)"
+                      layout:
+                        height: "auto"
+                        min_height: 16
+                        shrink: 0
+                      style:
+                        background: "transparent"
+                        foreground: "muted"
+                        text_role: "caption"
+                    -
+                      kind: "number_input"
+                      id: "brightness"
+                      bindings:
+                        value: "settings.display.brightness ?? 80"
+                      min: 5
+                      max: 100
+                      step: 5
+                      layout:
+                        height: 36
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "label"
+                      a11y:
+                        label: "Brightness percent"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "display.brightness"
+                            value_expr: "screen.draft_brightness"
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "transparent"
+                  id: "brightness_field"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "timeout_field_label"
+                      text: "Timeout (s), 0 = never"
+                      layout:
+                        height: "auto"
+                        min_height: 16
+                        shrink: 0
+                      style:
+                        background: "transparent"
+                        foreground: "muted"
+                        text_role: "caption"
+                    -
+                      kind: "number_input"
+                      id: "screen_timeout"
+                      bindings:
+                        value: "settings.display.timeout_s ?? 0"
+                      min: 0
+                      max: 3600
+                      step: 15
+                      layout:
+                        height: 36
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "label"
+                      a11y:
+                        label: "Screen timeout seconds, zero means never"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "display.timeout_s"
+                            value_expr: "screen.draft_screen_timeout"
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "transparent"
+                  id: "timeout_field"
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 6
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "display_row"
+            -
+              kind: "button"
+              id: "sound_enabled"
+              asset: "shared/device-v1/responsive/icons/volume.png"
+              text: "Sound"
+              bindings:
+                text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""
+              layout:
+                height: 40
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 6
+                text_role: "label"
+              a11y:
+                label: "Sound"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value_expr: "!(settings.sound.enabled ?? true)"
+          layout:
+            direction: "column"
+            grow: 1
+            gap: 6
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "button"
+          id: "shared_back"
+          text: "Back"
+          layout:
+            height: 44
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "back"
+  -
+    priority: 40
+    max_height: 200
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Display"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            foreground: "foreground"
+            text_role: "caption"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              id: "display_card_note"
+              text: "Settings storage unavailable. Changes last until restart."
+              layout:
+                height: "auto"
+                min_height: 14
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "micro"
+              visible_when: "(settings.available ?? true) == false"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "brightness_field_label"
+                      text: "Brightness (%)"
+                      layout:
+                        height: "auto"
+                        min_height: 14
+                        shrink: 0
+                      style:
+                        background: "transparent"
+                        foreground: "muted"
+                        text_role: "micro"
+                    -
+                      kind: "number_input"
+                      id: "brightness"
+                      bindings:
+                        value: "settings.display.brightness ?? 80"
+                      min: 5
+                      max: 100
+                      step: 5
+                      layout:
+                        height: 28
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "tiny_button"
+                      a11y:
+                        label: "Brightness percent"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "display.brightness"
+                            value_expr: "screen.draft_brightness"
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "transparent"
+                  id: "brightness_field"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "timeout_field_label"
+                      text: "Timeout s · 0=never"
+                      layout:
+                        height: "auto"
+                        min_height: 14
+                        shrink: 0
+                      style:
+                        background: "transparent"
+                        foreground: "muted"
+                        text_role: "micro"
+                    -
+                      kind: "number_input"
+                      id: "screen_timeout"
+                      bindings:
+                        value: "settings.display.timeout_s ?? 0"
+                      min: 0
+                      max: 3600
+                      step: 15
+                      layout:
+                        height: 28
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "tiny_button"
+                      a11y:
+                        label: "Timeout s;0=off"
+                        description: "Screen timeout seconds, zero means never"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "display.timeout_s"
+                            value_expr: "screen.draft_screen_timeout"
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "transparent"
+                  id: "timeout_field"
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 4
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "display_row"
+            -
+              kind: "button"
+              id: "sound_enabled"
+              asset: "shared/device-v1/responsive/icons/volume.png"
+              text: "Sound"
+              bindings:
+                text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""
+              layout:
+                height: 28
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 6
+                text_role: "tiny_button"
+              a11y:
+                label: "Sound"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value_expr: "!(settings.sound.enabled ?? true)"
+          layout:
+            direction: "column"
+            grow: 1
+            gap: 4
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "button"
+          id: "shared_back"
+          text: "Back"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "back"
+  -
+    priority: 45
+    shape: "round"
+    max_height: 359
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Display"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            foreground: "foreground"
+            text_role: "caption"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              id: "display_card_note"
+              text: "Settings storage unavailable. Changes last until restart."
+              layout:
+                height: "auto"
+                min_height: 14
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "micro"
+              visible_when: "(settings.available ?? true) == false"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "brightness_field_label"
+                  text: "Bright %"
+                  layout:
+                    height: 32
+                    min_height: 14
+                    shrink: 0
+                    width: 60
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "micro"
+                -
+                  kind: "number_input"
+                  id: "brightness"
+                  bindings:
+                    value: "settings.display.brightness ?? 80"
+                  min: 5
+                  max: 100
+                  step: 5
+                  layout:
+                    height: 28
+                    shrink: 0
+                    width: 60
+                    grow: 0
+                    basis: "auto"
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    border_color: "border"
+                    border_width: 1
+                    radius: 8
+                    text_role: "tiny_button"
+                  a11y:
+                    label: "Brightness percent"
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "display.brightness"
+                        value_expr: "screen.draft_brightness"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                align: "center"
+                height: 32
+              style:
+                background: "transparent"
+              id: "brightness_field"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "timeout_field_label"
+                  text: "Timeout s\n0=never"
+                  layout:
+                    height: 32
+                    min_height: 14
+                    shrink: 0
+                    width: 60
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "micro"
+                -
+                  kind: "number_input"
+                  id: "screen_timeout"
+                  bindings:
+                    value: "settings.display.timeout_s ?? 0"
+                  min: 0
+                  max: 3600
+                  step: 15
+                  layout:
+                    height: 28
+                    shrink: 0
+                    width: 60
+                    grow: 0
+                    basis: "auto"
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    border_color: "border"
+                    border_width: 1
+                    radius: 8
+                    text_role: "tiny_button"
+                  a11y:
+                    label: "Timeout s;0=off"
+                    description: "Screen timeout seconds, zero means never"
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "display.timeout_s"
+                        value_expr: "screen.draft_screen_timeout"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                align: "center"
+                height: 32
+              style:
+                background: "transparent"
+              id: "timeout_field"
+            -
+              kind: "button"
+              id: "sound_enabled"
+              text: "Sound"
+              bindings:
+                text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""
+              layout:
+                height: 28
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 6
+                text_role: "tiny_button"
+              a11y:
+                label: "Sound"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value_expr: "!(settings.sound.enabled ?? true)"
+          layout:
+            direction: "column"
+            grow: 1
+            gap: 4
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "button"
+          id: "shared_back"
+          text: "Back"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "back"
+  -
+    priority: 46
+    shape: "round"
+    max_height: 200
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Display"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            foreground: "foreground"
+            text_role: "caption"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              id: "display_card_note"
+              text: "Settings storage unavailable. Changes last until restart."
+              layout:
+                height: "auto"
+                min_height: 14
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "micro"
+              visible_when: "(settings.available ?? true) == false"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "brightness_field_label"
+                  text: "Bright %"
+                  layout:
+                    height: 32
+                    min_height: 14
+                    shrink: 0
+                    width: 60
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "micro"
+                -
+                  kind: "number_input"
+                  id: "brightness"
+                  bindings:
+                    value: "settings.display.brightness ?? 80"
+                  min: 5
+                  max: 100
+                  step: 5
+                  layout:
+                    height: 28
+                    shrink: 0
+                    width: 60
+                    grow: 0
+                    basis: "auto"
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    border_color: "border"
+                    border_width: 1
+                    radius: 8
+                    text_role: "tiny_button"
+                  a11y:
+                    label: "Brightness percent"
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "display.brightness"
+                        value_expr: "screen.draft_brightness"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                align: "center"
+                height: 32
+              style:
+                background: "transparent"
+              id: "brightness_field"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "timeout_field_label"
+                  text: "Timeout s\n0=never"
+                  layout:
+                    height: 32
+                    min_height: 14
+                    shrink: 0
+                    width: 60
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "micro"
+                -
+                  kind: "number_input"
+                  id: "screen_timeout"
+                  bindings:
+                    value: "settings.display.timeout_s ?? 0"
+                  min: 0
+                  max: 3600
+                  step: 15
+                  layout:
+                    height: 28
+                    shrink: 0
+                    width: 60
+                    grow: 0
+                    basis: "auto"
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    border_color: "border"
+                    border_width: 1
+                    radius: 8
+                    text_role: "tiny_button"
+                  a11y:
+                    label: "Timeout s;0=off"
+                    description: "Screen timeout seconds, zero means never"
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "display.timeout_s"
+                        value_expr: "screen.draft_screen_timeout"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                align: "center"
+                height: 32
+              style:
+                background: "transparent"
+              id: "timeout_field"
+            -
+              kind: "button"
+              id: "sound_enabled"
+              text: "Sound"
+              bindings:
+                text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""
+              layout:
+                height: 28
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 6
+                text_role: "tiny_button"
+              a11y:
+                label: "Sound"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value_expr: "!(settings.sound.enabled ?? true)"
+          layout:
+            direction: "column"
+            grow: 1
+            gap: 4
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "button"
+          id: "shared_back"
+          text: "Back"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "back"
+parameters:
+  return_path:
+    values:
+      -
+        "menu"
+      -
+        "history"
+    default: "menu"
+extensions:
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/device-v1/responsive/icons/"
+    machine_status: false
