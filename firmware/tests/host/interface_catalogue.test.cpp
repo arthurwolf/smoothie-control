@@ -23,8 +23,8 @@ int failures = 0;
     } while (0)
 
 fs::path make_root() {
-    char pattern[] = "/tmp/interface-catalogueXXXXXX";
-    const char* made = mkdtemp(pattern);
+    auto pattern = (fs::temp_directory_path() / "interface-catalogueXXXXXX").string();
+    const char* made = mkdtemp(pattern.data());
     if (!made) std::abort();
     return made;
 }
@@ -164,6 +164,23 @@ void shared_entry_screen_is_found_in_the_library() {
     CHECK(entries.size() == 1 && entries[0].valid());
     fs::remove_all(sd);
 }
+void missing_local_callback_leaves_standalone_selectable() {
+    const auto sd = make_root();
+    interface_folder(sd, "cnc");
+    interface_folder(sd, "laser", kPackage +
+        "required_content: [shared/machine-v1/jobs/file-browser.yaml, job-review.yaml]\n");
+    put(sd / "data/screens/src/shared/machine-v1/jobs/file-browser.yaml", "id: browser\n");
+    ContentFiles files(sd.string(), "");
+    std::vector<InterfaceEntry> entries;
+    CHECK(InterfaceCatalogue().scan(files, entries).ok());
+    CHECK(ids(entries, true) == std::vector<std::string>{"sd:cnc"});
+    CHECK(entries.size() == 2 && entries[1].error.code == "required_content_missing");
+    CHECK(choose_interface(entries, std::string("sd:laser")) == "sd:cnc");
+    put(sd / "data/screens/src/laser/job-review.yaml", "id: review\n");
+    CHECK(InterfaceCatalogue().scan(files, entries).ok());
+    CHECK(choose_interface(entries, std::string("sd:laser")) == "sd:laser");
+    fs::remove_all(sd);
+}
 void boot_candidates_order_and_pending_switch() {
     const auto sd = make_root();
     const auto flash = make_root();
@@ -252,6 +269,35 @@ void customize_writes_backup_then_source() {
     Operation refused({41, 2}, 10000);
     CHECK(editor.customize({ContentRoot::sd, "data/screens/src/cnc/package.yaml"}, increment(1), refused).error.code == "edit_invalid");
     CHECK(editor.customize({ContentRoot::sd, "data/system/config.yaml"}, increment(1), refused).error.code == "edit_unavailable");
+    fs::remove_all(root);
+}
+// Plan Task 6.5: with the compiler module active, the customization runs through the hook (the module); its result is
+// written exactly like the native one and its failure is returned unchanged.
+void customize_uses_the_customizer_hook() {
+    const auto root = make_root();
+    put(root / "data/screens/src/cnc/home.yaml", kEditScreen);
+    ContentFiles files(root.string(), "");
+    ContentEditService editor(files, smoothie_control::Limits{}, nullptr);
+    unsigned calls = 0;
+    editor.set_customizer([&](const smoothie_control::Bytes& base, const smoothie_control::Bytes& current, const smoothie_control::ScreenCustomization& c, const smoothie_control::Limits&) {
+        ++calls;
+        CHECK(base == current && c.node_id == "amount");
+        smoothie_control::ScreenCustomizationResult r;
+        const std::string text = "schema_version: \"0.1\"\nid: home\n# from the module\n";
+        r.bytes.assign(text.begin(), text.end());
+        r.changed = true;
+        return smoothie_control::Result<smoothie_control::ScreenCustomizationResult>::success(std::move(r));
+    });
+    Operation operation({41, 3}, 10000);
+    const auto result = editor.customize({ContentRoot::sd, "data/screens/src/cnc/home.yaml"}, increment(0.25), operation);
+    CHECK(calls == 1 && result.ok && result.value.changed);
+    CHECK(text_of(root / "data/screens/src/cnc/home.yaml").find("# from the module") != std::string::npos);
+    CHECK(text_of(root / "data/screens/src/cnc/home.yaml.bak") == kEditScreen);
+    editor.set_customizer([](const smoothie_control::Bytes&, const smoothie_control::Bytes&, const smoothie_control::ScreenCustomization&, const smoothie_control::Limits&) {
+        return smoothie_control::Result<smoothie_control::ScreenCustomizationResult>::failure(smoothie_control::sc_error("compiler_missing", "no module"));
+    });
+    Operation missing({41, 4}, 10000);
+    CHECK(editor.customize({ContentRoot::sd, "data/screens/src/cnc/home.yaml"}, increment(1), missing).error.code == "compiler_missing");
     fs::remove_all(root);
 }
 void replace_source_restores_backup_on_failure_when_requested() {
@@ -394,6 +440,34 @@ void screen_ai_service_envelope() {
     const auto ambiguous = decode_screen_ai_reply(
         R"({"version":1,"request_id":"test-request","yaml":"id: updated","error":{"code":"capacity"}})", "test-request", 1024);
     CHECK(!ambiguous.ok && ambiguous.error.code == "generation_invalid");
+    class Registry final : public ComponentRegistry {
+    public:
+        bool contains(std::string_view kind) const override { return kind == "readout" || kind == "other"; }
+        std::size_t count() const override { return 2; }
+        ComponentLookup lookup(std::string_view kind) const override {
+            return {std::make_shared<const ComponentDefinition>(JsonValue::Object{
+                {"kind", std::string(kind)}, {"description", "A <value> & label"},
+                {"expand", "internal-only"}, {"count", 2},
+            }), {}};
+        }
+    } registry;
+    attempt.value.instruction = "Show the <Z> value & keep the readout.";
+    const auto prompt = build_kilo_screen_edit_prompt(origin, attempt.value, 1024, viewport, &registry);
+    CHECK(prompt.ok && prompt.value.find("<scope>current_version</scope>") != std::string::npos);
+    CHECK(prompt.value.find("<viewport><width>360</width><height>360</height><shape>round</shape></viewport>") != std::string::npos);
+    CHECK(prompt.value.find("<instruction>Show the &lt;Z&gt; value &amp; keep the readout.</instruction>") != std::string::npos);
+    CHECK(prompt.value.find(R"({"count":2,"description":"A &lt;value&gt; &amp; label","kind":"readout"})") != std::string::npos);
+    CHECK(prompt.value.find("internal-only") == std::string::npos);
+    CHECK(prompt.value.find(R"("kind":"other")") == std::string::npos);
+    CHECK(prompt.value.find("private/path.yaml") == std::string::npos);
+    const auto kilo = encode_kilo_screen_edit(prompt.value);
+    CHECK(kilo.ok && kilo.value.find(R"("model":"kilo-auto/free","stream":false)") != std::string::npos);
+    const auto generated = decode_kilo_screen_edit(R"({"choices":[{"finish_reason":"stop","message":{"content":"id: updated"}}]})", 1024);
+    CHECK(generated.ok && std::string(generated.value.begin(), generated.value.end()) == "id: updated");
+    const auto truncated = decode_kilo_screen_edit(R"({"choices":[{"finish_reason":"length","message":{"content":"id: updated"}}]})", 1024);
+    CHECK(!truncated.ok && truncated.error.code == "generation_invalid");
+    const auto kilo_busy = decode_kilo_screen_edit(R"({"error":{"code":"429"}})", 1024);
+    CHECK(!kilo_busy.ok && kilo_busy.error.code == "generation_unavailable");
 }
 
 void preview_keeps_the_source_read_only() {
@@ -483,6 +557,7 @@ int main() {
     base_edit_round_trip();
     paths_resolve_to_folder_or_shared_library();
     shared_entry_screen_is_found_in_the_library();
+    missing_local_callback_leaves_standalone_selectable();
     boot_candidates_order_and_pending_switch();
     lists_valid_folders_sorted();
     legacy_files_list_is_ignored_with_warning();
@@ -493,6 +568,7 @@ int main() {
     missing_tree_and_limit();
     edited_screen_without_manifest_update_loads();
     customize_writes_backup_then_source();
+    customize_uses_the_customizer_hook();
     replace_source_restores_backup_on_failure_when_requested();
     unchanged_customization_writes_nothing();
     parameter_override_round_trip();

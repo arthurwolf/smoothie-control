@@ -271,6 +271,12 @@ int main() {
                 const auto human = packs.execute("storage status");
                 assert(human.find("pack_screens") != std::string::npos && human.rfind("OK", 0) != 0);
                 assert(packs.execute("checked clear").find("forgotten") != std::string::npos);
+                // Plan Task 6.4: the compiler backend fields of `storage status` pass through in machine form.
+                const std::string wasm_status = "OK compile_last_ms=812 compiler=wasm compiler_loaded=1 compiler_jobs=5 compiler_max_ms=7400 "
+                                                "compiler_pages=40 psram_free=6291456 psram_min_free=4194304";
+                ShellText wasm([&](const std::string& l) { return l == "storage status" ? wasm_status : std::string("OK"); });
+                eq(wasm.execute_machine("storage status"), wasm_status);
+                assert(wasm.execute("storage status").find("compiler_max_ms") != std::string::npos);
             }
             {   // machine replies from the real ContentFiles-backed shell
                 ShellText real([&](const std::string& line) {

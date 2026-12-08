@@ -517,10 +517,12 @@ TEST_CASE("compiled recovery Montserrat faces retain their symbol fallbacks", "[
         TEST_ASSERT_GREATER_THAN(previous_height,face->line_height);
         previous_height=face->line_height;
         TEST_ASSERT_NOT_NULL(face->fallback);
-        lv_font_glyph_dsc_t middle_dot{};
-        TEST_ASSERT_TRUE(face->fallback->get_glyph_dsc(face->fallback,&middle_dot,0x00b7,' '));
-        TEST_ASSERT_GREATER_THAN(0,middle_dot.box_w);
-        TEST_ASSERT_GREATER_THAN(0,middle_dot.box_h);
+        for(const uint32_t code:{0x00b7u,0x25b8u,0x25beu}){
+            lv_font_glyph_dsc_t glyph{};
+            TEST_ASSERT_TRUE(face->fallback->get_glyph_dsc(face->fallback,&glyph,code,' '));
+            TEST_ASSERT_GREATER_THAN(0,glyph.box_w);
+            TEST_ASSERT_GREATER_THAN(0,glyph.box_h);
+        }
         TEST_ASSERT_NOT_NULL(face->fallback->get_glyph_bitmap);
     }
 }
@@ -599,7 +601,7 @@ TEST_CASE("corrupt SD font mappings recover before valid fonts load", "[platform
     const auto *decoded_data=static_cast<const lv_font_fmt_txt_dsc_t *>(decoded->dsc);
     TEST_ASSERT_EQUAL_INT(reference->line_height,decoded->line_height);
     TEST_ASSERT_EQUAL_INT(reference->base_line,decoded->base_line);
-    constexpr uint32_t symbols[]={0x00b2,0x00b7,0x00d7,0x2013,0x2014,0x2026,0x2212};
+    constexpr uint32_t symbols[]={0x00b2,0x00b7,0x00d7,0x2013,0x2014,0x2026,0x2212,0x25b8,0x25be};
     for(uint32_t code=32;code<=126;++code){
         lv_font_glyph_dsc_t expected{},actual{};
         TEST_ASSERT_TRUE(lv_font_get_glyph_dsc(reference,&expected,code,'A'));
@@ -627,6 +629,13 @@ TEST_CASE("corrupt SD font mappings recover before valid fonts load", "[platform
             const auto *b=decoded_data->glyph_bitmap+decoded_data->glyph_dsc[actual.gid.index].bitmap_index;
             TEST_ASSERT_EQUAL_MEMORY(a,b,bytes);
         }
+    }
+    for(const uint32_t code:{0x25b8u,0x25beu}){
+        lv_font_glyph_dsc_t glyph{};
+        TEST_ASSERT_NOT_NULL(decoded->fallback);
+        TEST_ASSERT_TRUE(decoded->fallback->get_glyph_dsc(decoded->fallback,&glyph,code,0));
+        TEST_ASSERT_GREATER_THAN(0,glyph.box_w);
+        TEST_ASSERT_GREATER_THAN(0,glyph.box_h);
     }
     lv_binfont_destroy(reference);
     TEST_ASSERT_EQUAL(ESP_OK,esp_vfs_unregister("/fonttest"));

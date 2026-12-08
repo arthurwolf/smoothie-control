@@ -441,10 +441,31 @@ void read_ahead_never_serves_bytes_older_than_a_pack_write() {
     auto got = f.load("cnc/plain.yaml");
     CHECK(got.size() == 1 && id_of(got[0]) == "plain2" && f.store.reads[kPlainPack] == 1);
     CHECK(ahead.counters().hits == 0);
-    // Invalidated entries are read again on the next idle slice, then served.
+    // Cleared, not re-armed: nothing is read until the next delivered screen wants its links again.
+    CHECK(!ahead.fill_one(f.store));
+    ahead.want(ContentRoot::sd, "round-360", "cnc/home.yaml", {"cnc/plain.yaml"});
     CHECK(ahead.fill_one(f.store));
     got = f.load("cnc/plain.yaml");
     CHECK(got.size() == 1 && id_of(got[0]) == "plain2" && ahead.counters().hits == 1 && f.store.reads[kPlainPack] == 2);
+}
+void read_ahead_never_serves_a_pack_whose_source_was_rewritten_unnoticeably() {
+    // Same size and (no RTC) the same mtime: only the write itself can tell the old pack is stale.
+    Fixture f;
+    PackReadAhead ahead;
+    f.files.subscribe([&ahead](const ChangeEvent& event) { ahead.on_change(event); });
+    f.loader->set_read_ahead(&ahead);
+    f.device_compile("cnc/plain.yaml");
+    ahead.want(ContentRoot::sd, "round-360", "cnc/home.yaml", {"cnc/plain.yaml"});
+    CHECK(ahead.fill_one(f.store));
+    auto text = screen_yaml("plain", false);
+    text.replace(text.find("Jog"), 3, "Gog");
+    CHECK(f.files.write_atomic(src("cnc/plain.yaml"), bytes_of(text), ChangeOrigin::mtp).ok());
+    set_mtime(f.root / "data/screens/src/cnc/plain.yaml", 1763600002);
+    const auto got = f.load("cnc/plain.yaml");
+    CHECK(ahead.counters().hits == 0);
+    std::array<uint8_t, 32> digest{};
+    mbedtls_sha256(reinterpret_cast<const uint8_t*>(text.data()), text.size(), digest.data(), 0);
+    CHECK(!got.empty() && got.back().kind == LoadedContent::Kind::pack && got.back().header.source.sha256 == digest);
 }
 void read_ahead_drops_a_read_raced_by_a_change() {
     Fixture f;
@@ -459,13 +480,15 @@ void read_ahead_drops_a_read_raced_by_a_change() {
     std::vector<uint8_t> out;
     CHECK(!ahead.take(ContentPath{ContentRoot::sd, kPlainPack}, f.gen(), out));
     CHECK(ahead.counters().dropped == 1 && ahead.counters().reads == 0);
-    // Source edits do not touch pack bytes and keep the entry; a volume reset clears it.
+    // Wanted again, read without interference, then served once.
     hooked.during_read = nullptr;
-    CHECK(ahead.fill_one(hooked));
-    ahead.on_change(ChangeEvent{src("cnc/plain.yaml"), ChangeKind::written, ChangeOrigin::mtp, 0});
-    CHECK(ahead.take(ContentPath{ContentRoot::sd, kPlainPack}, f.gen(), out) && !out.empty());
     ahead.want(ContentRoot::sd, "round-360", "cnc/home.yaml", {"cnc/plain.yaml"});
+    CHECK(ahead.fill_one(hooked));
+    CHECK(ahead.take(ContentPath{ContentRoot::sd, kPlainPack}, f.gen(), out) && !out.empty());
     CHECK(!ahead.fill_one(hooked));  // still wanted, already used: not read again
+    // A volume reset (or any other change) clears a read entry.
+    ahead.want(ContentRoot::sd, "round-360", "cnc/other.yaml", {"cnc/plain.yaml"});
+    CHECK(ahead.fill_one(hooked));
     ahead.on_change(ChangeEvent{ContentPath{ContentRoot::sd, ""}, ChangeKind::volume_reset, ChangeOrigin::unknown, 0});
     out.clear();
     CHECK(!ahead.take(ContentPath{ContentRoot::sd, kPlainPack}, f.gen(), out));
@@ -490,6 +513,7 @@ int main() {
     read_ahead_serves_a_linked_pack_without_reading_it_again();
     read_ahead_keeps_at_most_two_packs_and_prefers_the_last_transition();
     read_ahead_never_serves_bytes_older_than_a_pack_write();
+    read_ahead_never_serves_a_pack_whose_source_was_rewritten_unnoticeably();
     read_ahead_drops_a_read_raced_by_a_change();
     return finish("pack-loader");
 }

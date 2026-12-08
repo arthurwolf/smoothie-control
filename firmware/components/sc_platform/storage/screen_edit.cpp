@@ -358,7 +358,8 @@ Result<EditOutcome> ContentEditService::customize(const ContentPath& path, const
     auto status = files_.read(path, limits_.max_asset_bytes, original);
     if (!status.ok()) return fail<EditOutcome>(status);
     // No revisions: the file on disk is both the base and the current document.
-    auto transformed = customize_screen_yaml(original, original, customization, limits_, registry_);
+    auto transformed = customize_ ? customize_(original, original, customization, limits_)
+                                  : customize_screen_yaml(original, original, customization, limits_, registry_);
     if (!transformed.ok) return Result<EditOutcome>::failure(transformed.error);
     if (!transformed.value.changed) {
         EditOutcome unchanged;

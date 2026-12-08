@@ -1,6 +1,7 @@
 // Production panel initialization, flush, present and shutdown. LVGL drawing,
 // LCD/board devices, asset lookup and font measurement are explicit doubles.
 #include "sc_platform/renderer.hpp"
+#include "sc_platform/recovery_geometry.hpp"
 #if defined(SC_TEST_DIRECT_CAPTURE)
 #include "sc_platform/debug_protocol.hpp"
 #include <esp_timer.h>
@@ -45,7 +46,11 @@ void Renderer::plan_frame(){plan_.assign(frame_.nodes.size(),NodePlan{});}
 extern "C" esp_err_t esp_lcd_new_panel_axs15231b(esp_lcd_panel_io_handle_t, const esp_lcd_panel_dev_config_t*, esp_lcd_panel_handle_t* out){*out=reinterpret_cast<void*>(2);return ESP_OK;}
 struct Fixture {
     Board board{[]{BoardProfile p;p.complete=true;p.width=p.height=360;return p;}()};Volume store{board};AssetCache assets{store,1024};Diagnostics diagnostics;Renderer renderer{board,assets,diagnostics};size_t baseline;
-    Fixture(std::string id=""):board([&]{BoardProfile p;p.id=id;p.complete=true;p.width=p.height=360;return p;}()),baseline(host_live_allocations.load()){panel_double::reset();display_double::reset();CHECK(board.initialize(true).ok());}
+    Fixture(std::string id="", unsigned width=360, unsigned height=360, bool round=false)
+        :board([&]{BoardProfile p;p.id=id;p.complete=true;p.width=width;p.height=height;p.round_panel=round;return p;}()),
+          baseline(host_live_allocations.load()){
+        panel_double::reset();display_double::reset();CHECK(board.initialize(true).ok());
+    }
     ~Fixture(){CHECK(renderer.shutdown().ok());CHECK(host_live_allocations.load()==baseline);}
     void flush(lv_area_t area,uint8_t* pixels){display_double::display.flush(&display_double::display,&area,pixels);}
 };
@@ -92,6 +97,62 @@ void present_and_recovery_coalesce_until_the_scheduler_tick(){
     f.renderer.tick();CHECK(display_double::refreshes==2);
 }
 // A requested strip height that internal DMA RAM cannot hold steps down by a quarter to the 8-row floor; below the floor initialization fails cleanly.
+void recovery_catalogue_scrolls_and_keeps_back_visible(){
+    using Kind=InputEvent::Kind;
+    for(const bool round:{false,true}){
+        const unsigned width=round?360:640, height=round?360:172;
+        Fixture f("",width,height,round);
+        CHECK(f.renderer.initialize(8).ok());
+        const auto geometry=recovery_list_geometry(width,height,round);
+        const std::vector<std::string> labels(30,"Offline interface fixture");
+        std::optional<std::size_t> opened;
+        double saved_scroll=0;
+        unsigned back_count=0;
+        auto open=[&](std::size_t selected,double scroll){opened=selected;saved_scroll=scroll;};
+        auto back=[&]{++back_count;};
+        auto send=[&](Kind kind,double x=0,double y=0){
+            InputEvent event;event.kind=kind;event.id=1;event.x=x;event.y=y;
+            CHECK(f.renderer.recovery_input(event));
+        };
+        f.renderer.recovery_list(labels,open,back,0,0);
+        for(std::size_t row=1;row<labels.size();++row)send(Kind::focus_next);
+        send(Kind::activate);
+        CHECK(opened==labels.size()-1);
+        CHECK(saved_scroll==geometry.scroll_limit(labels.size()));
+        const auto last_row=geometry.row(*opened,saved_scroll);
+        CHECK(last_row.y>=geometry.list.y);
+        CHECK(last_row.y+last_row.height<=geometry.list.y+geometry.list.height);
+        const auto restore=[&]{f.renderer.recovery_list(labels,open,back,*opened,saved_scroll);};
+        f.renderer.recovery("Interface details",{{"Back to list",restore}},restore);
+        send(Kind::back);
+        opened.reset();
+        const double x=geometry.list.x+12;
+        const double y=geometry.list.y+geometry.list.height-23;
+        send(Kind::pointer_down,x,y);
+        send(Kind::pointer_up,x,y);
+        CHECK(opened==labels.size()-1);
+        opened.reset();
+        const double end_scroll=saved_scroll;
+        const double drag_start=geometry.list.y+12;
+        send(Kind::pointer_down,x,drag_start);
+        send(Kind::pointer_move,x,drag_start+60);
+        send(Kind::pointer_up,x,drag_start+60);
+        CHECK(!opened);
+        send(Kind::pointer_down,x,y);
+        send(Kind::pointer_up,x,y);
+        CHECK(opened==labels.size()-3);
+        CHECK(saved_scroll==end_scroll-60);
+        send(Kind::pointer_down,geometry.back.x+12,geometry.back.y+12);
+        send(Kind::pointer_up,geometry.back.x+12,geometry.back.y+12);
+        CHECK(back_count==1);
+        f.renderer.recovery_list({},open,back,0,0);
+        send(Kind::activate);
+        CHECK(back_count==2);
+        f.renderer.recovery_list({"Only interface"},open,back,0,0);
+        send(Kind::activate);
+        CHECK(opened==0&&saved_scroll==0);
+    }
+}
 void strip_buffers_shrink_to_the_available_dma_block(){
     const auto restore=[]{host_largest_free_block=8*1024*1024;};
     {Fixture f;CHECK(f.renderer.initialize(36).ok());CHECK(display_double::buffer_bytes==360*36*2);}
@@ -203,5 +264,5 @@ void timeout_cancels_unclaimed_flip_without_publishing_capture(){
 }
 int main(){direct_framebuffer_capture_waits_for_presented_frame();timeout_waits_for_claimed_interrupt_completion();timeout_cancels_unclaimed_flip_without_publishing_capture();std::cout<<"direct framebuffer capture passed\n";}
 #else
-int main(){manufacturer_identity_selects_only_evidenced_tables();flush_wait_sleeps_on_the_transfer_semaphore();flush_completion_wakes_the_registered_task();refresh_request_renders_on_the_next_tick();present_and_recovery_coalesce_until_the_scheduler_tick();strip_buffers_shrink_to_the_available_dma_block();completion_returns_dma_ownership_on_ui_turn();flush_error_and_bounds_release_lvgl_once();detach_failure_retains_dma_and_retries_exact_owner();failed_initialization_and_frame_admission();partial_repaint_follows_engine_dirty_regions_only_for_consecutive_frames();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_display\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+int main(){recovery_catalogue_scrolls_and_keeps_back_visible();manufacturer_identity_selects_only_evidenced_tables();flush_wait_sleeps_on_the_transfer_semaphore();flush_completion_wakes_the_registered_task();refresh_request_renders_on_the_next_tick();present_and_recovery_coalesce_until_the_scheduler_tick();strip_buffers_shrink_to_the_available_dma_block();completion_returns_dma_ownership_on_ui_turn();flush_error_and_bounds_release_lvgl_once();detach_failure_retains_dma_and_retries_exact_owner();failed_initialization_and_frame_admission();partial_repaint_follows_engine_dirty_regions_only_for_consecutive_frames();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_display\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
 #endif

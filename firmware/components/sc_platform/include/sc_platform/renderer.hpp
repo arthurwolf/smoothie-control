@@ -4,6 +4,7 @@
 #include "palette.hpp"
 #include "text_layout.hpp"
 #include "entry_model.hpp"
+#include "screen_edit_dialog_geometry.hpp"
 #include "dirty_bands.hpp"
 #include "draw_extent.hpp"
 #include "text_run_cache.hpp"
@@ -100,8 +101,11 @@ struct NodePlan {
     int32_t spacing = 0;
     std::weak_ptr<AssetCache::Entry> asset; // button icon, image or icon node; frame_assets_ keeps it alive
     lv_area_t icon{};                       // button icon: source-sized area at its final top-left
+    lv_area_t rotated_label{};
     int32_t icon_side = 0;                  // button icon: drawn edge in pixels
     TextPlan caption;                       // text, value and button text; the toggle caption
+    std::optional<size_t> key_hint;
+    bool paint_with_owner = false;
 };
 class Renderer final : public MeasurementPort {
     Board &board_;
@@ -153,7 +157,14 @@ class Renderer final : public MeasurementPort {
     std::function<void(std::string, JsonValue)> dialog_result_;
     size_t dialog_selection_ = 0;
     std::string dialog_text_;
+    ScreenEditDialogGeometry dialog_geometry();
+    const char* dialog_description_role() const;
     double dialog_last_y_ = 0;
+    double dialog_description_offset_ = 0;
+    enum class DialogFocus { choice, input, description };
+    DialogFocus dialog_focus_ = DialogFocus::choice;
+    bool dialog_description_reading_ = false;
+    std::optional<I32> dialog_description_pointer_;
     bool dialog_dragging_ = false, dialog_joystick_pressed_ = false;
     struct Editor {
         std::string node_id, draft;
@@ -169,14 +180,10 @@ class Renderer final : public MeasurementPort {
     std::optional<size_t> pressed_key_, pressed_choice_;
     bool composing_ = false;
     std::string composition_text_;
-    bool keyboard_visible_ = false;
-    unsigned keyboard_page_ = 0;
-    size_t keyboard_selection_ = 0;
-    std::vector<std::string> keyboard_keys() const;
-    void paint_keyboard(lv_layer_t *);
-    /// Paints the whole editor (entry screen) and returns true when one is open, so render.cpp can skip its legacy editor panel.
+    void begin_dialog_entry(bool opened_by_pointer);
+    void finish_dialog_entry();
+    /// Paints the whole adaptive text-entry screen when an editor is open.
     bool paint_editor(lv_layer_t *);
-    bool keyboard_input(const InputEvent &, std::string &, size_t, bool, std::function<void()>);
     std::function<void(InputEvent)> editor_result_;
     // Text entry screen (entry_model.hpp): present while an editor is open. The model owns the draft; the
     // renderer only paints its layout and maps input events onto model steps.
@@ -186,18 +193,32 @@ class Renderer final : public MeasurementPort {
     bool entry_touch_ = false;
     lv_timer_t *reveal_timer_ = nullptr;
     static int64_t entry_clock_ms();
-    entry::View entry_view() const;
+    entry::View entry_view();
     void paint_entry(lv_layer_t *);
     bool entry_input(const InputEvent &, const std::function<void()> &, const std::function<void()> &cancel = {});
     void arm_reveal_timer();
     void drop_reveal_timer();
     static void reveal_expired(lv_timer_t *);
     std::vector<std::pair<std::string, std::function<void()>>> recovery_choices_;
+    std::function<void()> recovery_back_;
     bool recovery_visible_ = false;
     size_t recovery_selection_ = 0;
     double recovery_scroll_offset_ = 0, recovery_scroll_limit_ = 0, recovery_drag_y_ = 0;
     std::optional<I32> recovery_drag_pointer_;
     bool recovery_reading_ = false;
+    struct RecoveryList {
+        std::vector<std::string> labels;
+        std::function<void(std::size_t, double)> open;
+        std::function<void()> back;
+        std::size_t selected = 0;
+        double scroll = 0, pointer_y = 0, down_y = 0;
+        std::optional<I32> pointer;
+        std::optional<std::size_t> pressed;
+        bool dragging = false;
+    };
+    std::optional<RecoveryList> recovery_list_;
+    bool recovery_list_input(const InputEvent &);
+    void paint_recovery_list(lv_layer_t *);
     void scroll_recovery(double delta);
     void invalidate() {
         if (surface_) {
@@ -266,6 +287,7 @@ class Renderer final : public MeasurementPort {
     bool screen_edit_review_visible() const;
     bool screen_ai_dialog_visible() const;
     std::string_view screen_ai_dialog_id() const;
+    bool dialog_entry_active() const { return dialog_ && entry_; }
     bool dialog_input(const InputEvent &);
     // Converts native editor gestures into canonical draft/commit input; the core
     // still owns validation, focus, list selection, scrolling and activation.
@@ -286,7 +308,10 @@ class Renderer final : public MeasurementPort {
     void cancel_host_text_entry();
     bool recovery_input(const InputEvent &);
     void cancel_dialog();
-    void recovery(const std::string &text, std::vector<std::pair<std::string, std::function<void()>>> choices = {});
+    void recovery(const std::string &text, std::vector<std::pair<std::string, std::function<void()>>> choices = {},
+                  std::function<void()> back = {});
+    void recovery_list(std::vector<std::string> labels, std::function<void(std::size_t, double)> open,
+                       std::function<void()> back, std::size_t selected, double scroll);
     Result<TextMetrics> measure_text(const TextMeasureRequest &) override;
     Result<AssetMetrics> measure_asset(const AssetReference &) override;
     // Scheduler-only acknowledgement after tick: all invalidated raster work and DMA flush have drained.

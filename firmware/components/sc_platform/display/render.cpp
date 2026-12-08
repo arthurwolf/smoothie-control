@@ -6,6 +6,7 @@
 #include <src/misc/lv_area_private.h>
 #include <cmath>
 #include <cstdlib>
+#include <unordered_map>
 namespace smoothie_control::platform {
 namespace {
 using palette::Rgba;
@@ -65,6 +66,37 @@ void label(lv_layer_t *layer, lv_area_t bounds, const std::string &text, lv_colo
     }
     d.text_local = 1;
     lv_draw_label(layer, &d, &bounds);
+}
+
+void rotated_caption(lv_layer_t *layer, const lv_area_t &bounds, const std::string &text,
+                     lv_color_t color, lv_opa_t opacity, const lv_font_t *font, int degrees) {
+    const auto width = lv_area_get_width(&bounds);
+    const auto height = lv_area_get_height(&bounds);
+    const auto x = bounds.x1 + (width - height) / 2;
+    const auto y = bounds.y1 + (height - width) / 2;
+    const lv_area_t source{x, y, x + height - 1, y + width - 1};
+    auto *caption_layer = lv_draw_layer_create(layer, LV_COLOR_FORMAT_ARGB8888, &source);
+    if (!caption_layer) return;
+
+    lv_draw_label_dsc_t caption;
+    lv_draw_label_dsc_init(&caption);
+    caption.text = text.c_str();
+    caption.text_local = 1;
+    caption.font = font;
+    caption.color = color;
+    caption.opa = opacity;
+    caption.align = LV_TEXT_ALIGN_CENTER;
+    caption.flag = LV_TEXT_FLAG_EXPAND;
+    auto caption_bounds = source;
+    caption_bounds.y1 += std::max<int32_t>(0, (width - font->line_height) / 2);
+    lv_draw_label(caption_layer, &caption, &caption_bounds);
+
+    lv_draw_image_dsc_t image;
+    lv_draw_image_dsc_init(&image);
+    image.src = caption_layer;
+    image.rotation = degrees < 0 ? 2700 : 900;
+    image.pivot = {height / 2, width / 2};
+    lv_draw_layer(layer, &image, &source);
 }
 
 using dirty_bands::Box;
@@ -361,38 +393,74 @@ void Renderer::paint(lv_layer_t *layer) {
         plan_frame();
     auto render = [&] {
         for (size_t i = 0; i < frame_.nodes.size(); ++i)
-            paint_node(layer, frame_.nodes[i], plan_[i]);
+            if (!plan_[i].paint_with_owner)
+                paint_node(layer, frame_.nodes[i], plan_[i]);
         if (!paint_editor(layer) && dialog_) {
             const auto ink = chrome();
-            const auto geometry = screen_ai_dialog_visible()
-                ? screen_edit_dialog_geometry(frame_.viewport, dialog_->choices.size(), screen_edit_review_visible())
-                : ScreenEditDialogGeometry{{35, 40, 290, 290}, {58, 52, 244, 58}, {100, 258, 160, 72}, 18};
+            const auto geometry = dialog_geometry();
             rectangle(layer, area(geometry.panel), lv(ink.panel), LV_OPA_COVER, 8, lv(ink.panel_border), 2);
-            label(layer, area(geometry.description), dialog_->text, lv(ink.text));
-            if (dialog_->input) {
-                const auto draft = dialog_text_ + composition_text_;
-                label(layer, area({62, 116, 236, 28}), text_tail(draft, 24) + "|", lv(ink.text));
+            const auto theme = frame_.theme_tokens ? frame_.theme_tokens->id : std::string{};
+            auto description = area(geometry.description);
+            const double scroll_limit = geometry.description_scroll_limit();
+            if (screen_edit_review_visible()) {
+                label(layer, description, dialog_->text, lv(ink.text));
+            } else {
+                const auto original_clip = layer->_clip_area;
+                lv_area_t clipped;
+                if (lv_area_intersect(&clipped, &original_clip, &description)) {
+                    layer->_clip_area = clipped;
+                    const auto offset = std::clamp(dialog_description_offset_, 0.0, scroll_limit);
+                    description.y1 -= int32_t(std::lround(offset));
+                    description.y2 = std::max(description.y2,
+                        description.y1 + int32_t(std::ceil(geometry.description_content_height)) - 1);
+                    const auto role = dialog_description_role();
+                    label(layer, description, dialog_->text, lv(ink.text), LV_OPA_COVER,
+                          font(role, theme), line_spacing(role, theme));
+                    layer->_clip_area = original_clip;
+                }
+                if (scroll_limit > 0) {
+                    const auto &viewport = geometry.description;
+                    const double track_x = viewport.x + viewport.width + 2;
+                    const double thumb_height = std::min(viewport.height,
+                        std::max(8.0, viewport.height * viewport.height / geometry.description_content_height));
+                    const double proportion = std::clamp(dialog_description_offset_ / scroll_limit, 0.0, 1.0);
+                    rectangle(layer, area({track_x, viewport.y, 3, viewport.height}),
+                              lv(ink.panel_border), LV_OPA_COVER, 1);
+                    rectangle(layer, area({track_x, viewport.y + proportion * (viewport.height - thumb_height), 3, thumb_height}),
+                              lv(dialog_description_reading_ ? ink.selected_fill : ink.text), LV_OPA_COVER, 1);
+                    if (dialog_focus_ == DialogFocus::description)
+                        rectangle(layer, area({viewport.x - 2, viewport.y - 2, viewport.width + 9, viewport.height + 4}),
+                                  lv(ink.panel), LV_OPA_TRANSP, 3, lv(ink.selected_border), 1);
+                }
             }
-            if (keyboard_visible_)
-                paint_keyboard(layer);
+            if (dialog_->input) {
+                const auto input = area(geometry.input);
+                const bool selected = dialog_focus_ == DialogFocus::input;
+                if (selected)
+                    rectangle(layer, input, lv(ink.selected_fill), LV_OPA_COVER, 2, lv(ink.selected_border), 1);
+                label(layer, input, text_tail(dialog_text_, 24) + "|", lv(selected ? ink.selected_text : ink.text));
+            }
             if (dialog_)
                 for (size_t i = dialog_selection_ > 3 ? dialog_selection_ - 3 : 0, first = i;
                      i < dialog_->choices.size() && i < first + 4; ++i) {
                     auto choice = area(geometry.choice(i - first));
-                    const bool selected = !keyboard_visible_ && i == dialog_selection_;
+                    const bool selected = dialog_focus_ == DialogFocus::choice && i == dialog_selection_;
                     if (selected)
                         rectangle(layer, choice, lv(ink.selected_fill), LV_OPA_COVER, 2, lv(ink.selected_border), 1);
                     label(layer, choice, dialog_->choices[i].label, lv(selected ? ink.selected_text : ink.text));
                 }
         }
-        if (recovery_visible_) {
+        if (recovery_list_) {
+            paint_recovery_list(layer);
+        } else if (recovery_visible_) {
             const auto ink = chrome();
-            const auto geometry = recovery_geometry(board_.profile().width, board_.profile().height);
+            const auto geometry =
+                recovery_geometry(board_.profile().width, board_.profile().height, !recovery_choices_.empty());
             if (recovery_scroll_limit_ > 0) {
                 const bool selected = recovery_reading_ || recovery_selection_ == recovery_choices_.size();
                 if (selected)
                     rectangle(layer, area(geometry.text), lv(ink.recovery_fill), LV_OPA_TRANSP, 2, lv(ink.selected_border), 1);
-                label(layer, area({geometry.text.x, std::max(0.0, geometry.text.y - 22), geometry.text.width, 20}),
+                label(layer, area(geometry.reading_hint),
                       recovery_reading_ ? (recovery_choices_.empty() ? "Next down / Back up" : "Next/Back; OK ends")
                                         : "Select to read", lv(ink.text));
             }
@@ -435,6 +503,44 @@ void Renderer::paint(lv_layer_t *layer) {
             mask(first, original.y2, run_left, run_right);
     }
     layer->_clip_area = original;
+}
+void Renderer::paint_recovery_list(lv_layer_t *layer) {
+    const auto &list = *recovery_list_;
+    const auto &profile = board_.profile();
+    const auto geometry = recovery_list_geometry(profile.width, profile.height, profile.round_panel);
+    const auto ink = chrome();
+    const auto count = list.labels.size();
+    label(layer, area(geometry.title), "Choose interface", lv(ink.text));
+    const auto back = area(geometry.back);
+    rectangle(layer, back, lv(ink.recovery_fill), LV_OPA_COVER, 3,
+              lv(list.selected == count ? ink.selected_border : ink.recovery_border), list.selected == count ? 2 : 1);
+    label(layer, back, "Back", lv(ink.text), LV_OPA_COVER, sd_fonts::face(14), 0, true, LV_TEXT_ALIGN_CENTER);
+    const auto original_clip = layer->_clip_area;
+    const auto viewport = area(geometry.list);
+    lv_area_t clipped;
+    if (!lv_area_intersect(&clipped, &original_clip, &viewport))
+        return;
+    layer->_clip_area = clipped;
+    const auto first = static_cast<std::size_t>(list.scroll / geometry.row_step);
+    for (std::size_t index = first; index < count; ++index) {
+        const auto row = geometry.row(index, list.scroll);
+        if (row.y >= geometry.list.y + geometry.list.height) break;
+        const bool selected = index == list.selected;
+        const auto bounds = area(row);
+        rectangle(layer, bounds, lv(ink.recovery_fill), LV_OPA_COVER, 3,
+                  lv(selected ? ink.selected_border : ink.recovery_border), selected ? 2 : 1);
+        label(layer, area({row.x + 7, row.y, row.width - 16, row.height}), list.labels[index],
+              lv(ink.text), LV_OPA_COVER, sd_fonts::face(14), 0, true);
+    }
+    const auto limit = geometry.scroll_limit(count);
+    if (limit > 0) {
+        const auto height = geometry.list.height;
+        const auto thumb = std::clamp(height * height / (limit + height), std::min(height, 10.0), height);
+        rectangle(layer, area({geometry.list.x + geometry.list.width - 4,
+                               geometry.list.y + (height - thumb) * list.scroll / limit, 3, thumb}),
+                  lv(ink.text), LV_OPA_COVER, 1, lv(ink.text), 0);
+    }
+    layer->_clip_area = original_clip;
 }
 void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan &plan) {
     // Most nodes of a repaint strip lie outside it: leave before any descriptor is set up.
@@ -484,6 +590,10 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
     if (!n.decoration && (has_fill || border_width > 0))
         rectangle(layer, bounds, lv(background.value_or(Rgba{})), has_fill ? background_opacity : lv_opa_t(LV_OPA_TRANSP), radius,
                   lv(edge_color), border_width, edge_opacity);
+    if (plan.key_hint) {
+        const auto index = *plan.key_hint;
+        paint_node(layer, frame_.nodes[index], plan_[index]);
+    }
     const Rgba part_color = colors.part, accent_color = colors.accent;
     switch (n.kind) {
     case PrimitiveKind::container:
@@ -505,7 +615,11 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
             // most icon pixels.
             lv_draw_image(layer, &image, &plan.icon);
         }
-        paint_text(layer, plan.caption, text, fg, foreground_opacity, face, spacing);
+        if (n.text_rotation && (n.kind == PrimitiveKind::text || n.kind == PrimitiveKind::button)) {
+            rotated_caption(layer, n.kind == PrimitiveKind::button ? plan.rotated_label : bounds, text, fg, foreground_opacity, face, n.text_rotation);
+        } else {
+            paint_text(layer, plan.caption, text, fg, foreground_opacity, face, spacing);
+        }
         break;
     }
     case PrimitiveKind::number_input:
@@ -521,8 +635,46 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
             for (unsigned char byte : text)
                 if ((byte & 0xc0u) != 0x80u) masked.push_back('*');
         }
-        label(layer, bounds, placeholder ? n.placeholder.value_or("") : n.secret ? masked : text,
-              lv(placeholder ? muted.value_or(fg_color) : fg_color), ink_opacity, face, spacing);
+        auto caption = bounds;
+        const int32_t inset = std::clamp<int32_t>((caption.x2 - caption.x1) / 4, 0, 8);
+        caption.x1 += inset;
+        const auto right_inset = int32_t(std::floor(n.content_inset_right));
+        caption.x2 = std::max(caption.x1, caption.x2 - std::max(inset, right_inset));
+        const std::string value = placeholder ? n.placeholder.value_or("") : n.secret ? masked : text;
+        const auto ink = lv(placeholder ? muted.value_or(fg_color) : fg_color);
+        if (n.interaction.error_reason) {
+            const auto *error_face = sd_fonts::face(12);
+            constexpr int32_t gap = 6;
+            const int32_t available = (caption.x2 - caption.x1 + 1) * 2 / 3 - gap;
+            if (available > 0) {
+                const auto width = [&](const std::string &message) {
+                    return int32_t(std::ceil(measure_block(message, TextSpec{}, error_face, 0, 0).width));
+                };
+                const std::string short_error = "Check value";
+                const std::string &reason = *n.interaction.error_reason;
+                const std::string message = width(reason) <= available ? reason :
+                                            width(short_error) <= available ? short_error : "!";
+                const int32_t message_width = width(message);
+                if (message_width <= available) {
+                    auto error_bounds = caption;
+                    error_bounds.x1 = error_bounds.x2 - message_width + 1;
+                    caption.x2 = error_bounds.x1 - gap - 1;
+                    label(layer, error_bounds, message, lv(pal.token_or("error", fg_color)), opacity, error_face,
+                          0, true);
+                }
+            }
+        }
+        if (right_inset > 0 || n.interaction.error_reason) {
+            TextSpec spec;
+            spec.shared = true;
+            spec.options.wrap = shared::Wrap::none;
+            spec.options.max_lines = 1;
+            spec.options.ellipsis = true;
+            const auto value_plan = plan_text(text_layouts_, caption, value, spec, face, spacing, true);
+            paint_text(layer, value_plan, value, ink, ink_opacity, face, spacing);
+        } else {
+            label(layer, caption, value, ink, ink_opacity, face, spacing, true);
+        }
         break;
     }
     case PrimitiveKind::list: {
@@ -696,15 +848,16 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
     }
     if (n.interaction.focused) {
         // `focus.color` is a token or hex; the theme's `focus` token (accent) is the fallback, then the foreground.
-        const Rgba ring = (frame_.theme_tokens ? pal.resolve_text(frame_.theme_tokens->focus.color) : std::nullopt)
+        const Rgba ring = (frame_.focus_color ? pal.resolve_text(*frame_.focus_color) :
+                           frame_.theme_tokens ? pal.resolve_text(frame_.theme_tokens->focus.color) : std::nullopt)
                               .value_or(pal.token_or("focus", fg_color));
         rectangle(layer, bounds, lv(ring), LV_OPA_TRANSP, std::max(2, radius), lv(ring),
                   frame_.theme_tokens ? pixels(frame_.theme_tokens->focus.width, 1, 16) : 2, opa(ring, LV_OPA_COVER));
     }
-    if (n.interaction.busy)
+    if (n.interaction.busy && n.kind != PrimitiveKind::button)
         label(layer, bounds, (frame_.theme_tokens ? frame_.theme_tokens->states.busy_label : "Busy") + " " + text, fg,
               opacity);
-    if (n.interaction.error_reason)
+    if (n.interaction.error_reason && n.kind != PrimitiveKind::number_input && n.kind != PrimitiveKind::text_input)
         label(layer, bounds, *n.interaction.error_reason, lv(pal.token_or("error", fg_color)), opacity);
     layer->_clip_area = saved;
 }
@@ -724,6 +877,26 @@ void Renderer::plan_frame() {
     plan_.reserve(frame_.nodes.size());
     for (const auto &n : frame_.nodes)
         plan_.push_back(plan_node(n, theme_id));
+    std::unordered_map<std::string_view, size_t> hint_indices;
+    constexpr std::string_view hint_prefix = "~hint.";
+    for (size_t i = 0; i < frame_.nodes.size(); ++i) {
+        const auto &node = frame_.nodes[i];
+        const std::string_view id = node.id;
+        if (node.decoration && id.substr(0, hint_prefix.size()) == hint_prefix)
+            hint_indices.emplace(id.substr(hint_prefix.size()), i);
+    }
+    for (size_t i = 0; i < frame_.nodes.size() && !hint_indices.empty(); ++i) {
+        const auto &node = frame_.nodes[i];
+        if (node.decoration)
+            continue;
+        const auto hint = hint_indices.find(node.id);
+        if (hint == hint_indices.end())
+            continue;
+        plan_[i].key_hint = hint->second;
+        plan_[i].extent = dirty_bands::merged(plan_[i].extent, plan_[hint->second].extent);
+        plan_[hint->second].paint_with_owner = true;
+        hint_indices.erase(hint);
+    }
 }
 NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
     NodePlan plan;
@@ -733,6 +906,8 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
     plan.face = face;
     plan.spacing = spacing;
     plan.text = value_text(n);
+    if (n.kind == PrimitiveKind::button && n.interaction.busy)
+        plan.text = frame_.theme_tokens ? frame_.theme_tokens->states.busy_label : "Busy";
     plan.colors = resolve_colors(n, theme_palette(), frame_.theme_tokens ? &*frame_.theme_tokens : nullptr);
     const auto bounds = area(n.bounds);
     const Box clip = box_of(area(n.clip));
@@ -758,19 +933,43 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
             plan.face = face;
             plan.spacing = spacing;
         }
+        if (button && n.text_rotation) {
+            const auto width = lv_area_get_width(&content);
+            const auto height = lv_area_get_height(&content);
+            const auto asset = n.asset ? assets_.find(*n.asset) : nullptr;
+            const int32_t side = asset ? std::min<int32_t>(11, std::min(width, height)) : 0;
+            const int32_t gap = side && height > side + 4 ? 4 : 0;
+            const auto measured = measure_block(plan.text, spec, face, spacing, height);
+            const int32_t caption_height = std::max<int32_t>(1, std::min<int32_t>(
+                int32_t(std::ceil(measured.width)), height - side - gap));
+            const int32_t top = content.y1 + (height - caption_height - gap - side) / 2;
+            const bool icon_after = n.text_rotation < 0;
+            const int32_t label_y = top + (icon_after ? 0 : side + gap);
+            plan.rotated_label = {content.x1, label_y, content.x2, label_y + caption_height - 1};
+            if (asset && side) {
+                const int32_t x = content.x1 + (width - side) / 2;
+                const int32_t y = top + (icon_after ? caption_height + gap : 0);
+                plan.asset = asset;
+                plan.icon = {x, y, x + asset->image.header.w - 1, y + asset->image.header.h - 1};
+                plan.icon_side = side;
+            }
+            extent = clip;
+            break;
+        }
         if (button && n.asset) {
             if (auto asset = assets_.find(*n.asset)) {
                 const int32_t width = content.x2 - content.x1 + 1;
                 const int32_t height = bounds.y2 - bounds.y1 + 1;
                 int32_t side = std::max<int32_t>(1, std::min<int32_t>(24, std::min(height, width)));
                 int32_t gap = 7;
-                bool stacked = false;
+                bool stacked = n.icon_stack;
+                if (stacked) gap = 4;
                 // A key-hint gutter can leave only 55 px in a small button.
                 // Keep the authored font: compact the icon first, then stack
                 // it above a caption that already fits on one line. Explicit
                 // wrap/max-lines retain their authored text-layout semantics.
                 const auto full = measure_block(plan.text, spec, face, spacing, width);
-                if (!spec.shared && full.height <= face->line_height && full.width <= width) {
+                if (!stacked && !spec.shared && full.height <= face->line_height && full.width <= width) {
                     const int32_t caption_width = int32_t(std::ceil(full.width));
                     if (width - caption_width - gap < 12) gap = 4;
                     const int32_t available = width - caption_width - gap;
@@ -838,8 +1037,8 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
             plan.draws.push_back(plan_draw(n, primitive, theme_id));
         break;
     }
-    // The busy and error labels wrap below the bounds like any LVGL label.
-    if (n.interaction.busy || n.interaction.error_reason)
+    // Overlaid status labels can reach past the bounds like any LVGL label.
+    if ((n.interaction.busy && n.kind != PrimitiveKind::button) || n.interaction.error_reason)
         extent = clip;
     plan.extent = dirty_bands::intersection(extent, clip);
     plan.ink = dirty_bands::intersection(plan.ink, clip);

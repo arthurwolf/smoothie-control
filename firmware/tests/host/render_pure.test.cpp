@@ -9,12 +9,14 @@
 #include "sc_platform/screen_edit_dialog_geometry.hpp"
 #include "sc_platform/text_layout.hpp"
 #include "sc_platform/text_run_cache.hpp"
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <limits>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 using namespace smoothie_control;
 using namespace smoothie_control::platform;
@@ -491,7 +493,7 @@ void screen_edit_dialog_fits_and_hit_tests_the_drawn_rows() {
         viewport.width = shape == Viewport::Shape::round ? 360 : 640;
         viewport.height = shape == Viewport::Shape::round ? 360 : 172;
         for (const bool review : {false, true}) {
-            const auto geometry = screen_edit_dialog_geometry(viewport, review ? 5 : 3, review);
+            const auto geometry = platform_dialog_geometry(viewport, review ? 5 : 3, review, false);
             const auto& panel = geometry.panel;
             CHECK(panel.x >= 0 && panel.x + panel.width <= viewport.width);
             CHECK(panel.y >= 0 && panel.y + panel.height <= viewport.height);
@@ -506,7 +508,61 @@ void screen_edit_dialog_fits_and_hit_tests_the_drawn_rows() {
     }
 }
 
+void runtime_dialog_input_and_choices_fit_supported_panels() {
+    constexpr std::array dimensions{
+        std::pair{360.0, 360.0}, std::pair{640.0, 172.0}, std::pair{172.0, 640.0},
+        std::pair{600.0, 450.0}, std::pair{800.0, 480.0},
+    };
+    for (const auto& [width, height] : dimensions) {
+        Viewport viewport;
+        viewport.width = width;
+        viewport.height = height;
+        viewport.shape = width == height ? Viewport::Shape::round : Viewport::Shape::rect;
+        for (const auto count : {1U, 4U, 12U}) {
+            for (const bool has_input : {false, true}) {
+                const auto geometry = platform_dialog_geometry(viewport, count, false, has_input);
+                const auto& panel = geometry.panel;
+                const auto& input = geometry.input;
+                CHECK(panel.x >= 0 && panel.x + panel.width <= width);
+                CHECK(panel.y >= 0 && panel.y + panel.height <= height);
+                CHECK(geometry.description.height > 0);
+                CHECK(geometry.choices.y + geometry.choices.height < panel.y + panel.height);
+                CHECK(geometry.hit_input(input.x + 1, input.y + 1) == has_input);
+                CHECK(!geometry.hit_input(input.x - 1, input.y + 1));
+                if (has_input) {
+                    CHECK(geometry.description.y + geometry.description.height < input.y);
+                    CHECK(input.y + input.height < geometry.choices.y);
+                }
+                for (size_t row = 0; row < std::min(count, 4U); ++row) {
+                    const auto bounds = geometry.choice(row);
+                    CHECK(geometry.hit_choice(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2) == row);
+                }
+            }
+        }
+    }
+}
+
+void long_modal_prompts_use_available_height() {
+    Viewport viewport;
+    viewport.width = 172;
+    viewport.height = 640;
+    const auto short_prompt = platform_dialog_geometry(viewport, 2, false, true, 16);
+    const auto long_prompt = platform_dialog_geometry(viewport, 2, false, true, 240);
+    CHECK(long_prompt.description.height == 240);
+    CHECK(long_prompt.description.height > short_prompt.description.height);
+    CHECK(long_prompt.description.y + long_prompt.description.height < long_prompt.input.y);
+    const auto choice = long_prompt.choice(0);
+    CHECK(long_prompt.hit_choice(choice.x + 1, choice.y + 1) == 0);
+    const auto overflow = platform_dialog_geometry(viewport, 2, false, true, 2048);
+    CHECK(overflow.panel.height <= viewport.height - 16);
+    CHECK(overflow.choices.y + overflow.choices.height < overflow.panel.y + overflow.panel.height);
+    const auto review = platform_dialog_geometry(viewport, 2, true, false, 2048);
+    CHECK(review.description.height == review.row_height);
+}
+
 int main() {
+    runtime_dialog_input_and_choices_fit_supported_panels();
+    long_modal_prompts_use_available_height();
     screen_edit_dialog_fits_and_hit_tests_the_drawn_rows();
     word_wrap_breaks_at_spaces_and_consumes_the_break();
     over_long_words_break_by_scalar();

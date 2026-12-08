@@ -4,7 +4,22 @@
 #include "sc_platform/firmware_update.hpp"
 #include "sc_platform/storage.hpp"
 #include "sc_recovery_policy.h"
+#include "sc_platform/system_files.hpp"
+#include <mbedtls/sha256.h>
+[[maybe_unused]] static std::string module_sha256_hex(const uint8_t* bytes, size_t size) {   // unused when reception is off
+    uint8_t digest[32]{};
+    mbedtls_sha256(bytes, size, digest, 0);
+    static const char* hex = "0123456789abcdef";
+    std::string out;
+    for (auto b : digest) { out += hex[b >> 4]; out += hex[b & 15]; }
+    return out;
+}
+#include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <iterator>
+#include <unistd.h>
+namespace fs=std::filesystem;
 using namespace smoothie_control;
 using namespace smoothie_control::platform;
 static unsigned checks=0;
@@ -96,10 +111,68 @@ void local_policy_and_rescue_metadata(Board& board,Diagnostics& diagnostics){
     CHECK(!boot_health_ready(local)); // Mode is unavailable in ordinary builds.
 #endif
 }
+#if CONFIG_SC_FIRMWARE_RECEIVE
+// Plan Task 6.7: the screen compiler module the staged image pins is on the SD card before the image is selected.
+namespace {
+fs::path temp_root(const char* name){auto root=fs::temp_directory_path()/(std::string("sc-system-files-")+name+"-"+std::to_string(::getpid()));fs::remove_all(root);fs::create_directories(root/"data/system");fs::create_directories(root/"update");return root;}
+void write_file(const fs::path& path,const Bytes& bytes){std::ofstream out(path,std::ios::binary);out.write(reinterpret_cast<const char*>(bytes.data()),std::streamsize(bytes.size()));}
+Bytes read_file(const fs::path& path){std::ifstream in(path,std::ios::binary);return Bytes(std::istreambuf_iterator<char>(in),{});}
+// An image whose marker straddles the 4 KiB chunk boundary of read_staged.
+Bytes image_with_marker(unsigned abi,const std::string& sha){Bytes out(4096-20,0x11);const std::string marker=std::string(kCompilerMarkerPrefix)+std::to_string(abi)+":"+sha;out.insert(out.end(),marker.begin(),marker.end());out.resize(8000,0x22);return out;}   // within the double's 8 KiB slot
+std::optional<CompilerRequirement> scan(FirmwareUpdate& update){CompilerMarkerScanner scanner;CHECK(update.read_staged([&](const uint8_t* b,size_t n){scanner.feed(b,n);}).ok());return scanner.found();}
+}
+void system_files_installed_before_activation(Board& board,Diagnostics& diagnostics){
+    const Bytes module(3000,0x5a);const auto sha=module_sha256_hex(module.data(),module.size());
+    const auto saved=image;image=image_with_marker(1,sha);
+    ota_double::reset();TrustDouble trust;FirmwareUpdate update(board,diagnostics,&trust);stage(update);
+    const auto root=temp_root("install");write_file(root/"update/screen-compiler-v1.wasm",module);
+    ContentFiles files(root.string(),"");
+    std::vector<std::string> writes;files.subscribe([&](const ChangeEvent& e){if(e.kind==ChangeKind::written){writes.push_back(e.path.relative);CHECK(ota_double::selections==0);CHECK(e.origin==ChangeOrigin::import);}});
+    const auto required=scan(update);CHECK(required&&required->abi==1&&required->sha256==sha);
+    auto installed=install_system_files(files,*required,smoothie_control::platform::ContentPath{ContentRoot::sd,"update/screen-compiler-v1.wasm"});
+    CHECK(installed.ok&&installed.value.installed);CHECK(writes.size()==1&&writes[0]=="data/system/screen-compiler-v1.wasm");
+    CHECK(read_file(root/"data/system/screen-compiler-v1.wasm")==module);
+    CHECK(update.activate(true).ok());CHECK(ota_double::selections==1);
+    // Already present: nothing is written again.
+    auto again=install_system_files(files,*required,std::nullopt);CHECK(again.ok&&!again.value.installed);CHECK(writes.size()==1);
+    // An image without a marker requires nothing.
+    image=saved;ota_double::reset();FirmwareUpdate plain(board,diagnostics,&trust);stage(plain);CHECK(!scan(plain));
+    fs::remove_all(root);
+}
+void digest_mismatch_aborts_before_activation(Board& board,Diagnostics& diagnostics){
+    const Bytes module(3000,0x5a),other(3000,0x5b);const auto sha=module_sha256_hex(module.data(),module.size());
+    const auto saved=image;image=image_with_marker(1,sha);
+    ota_double::reset();TrustDouble trust;FirmwareUpdate update(board,diagnostics,&trust);stage(update);
+    const auto root=temp_root("mismatch");write_file(root/"update/screen-compiler-v1.wasm",other);
+    ContentFiles files(root.string(),"");
+    const auto required=scan(update);CHECK(required.has_value());
+    auto refused=install_system_files(files,*required,smoothie_control::platform::ContentPath{ContentRoot::sd,"update/screen-compiler-v1.wasm"});
+    CHECK(!refused.ok&&refused.error.code=="system_file_digest_mismatch");CHECK(!fs::exists(root/"data/system/screen-compiler-v1.wasm"));
+    auto absent=install_system_files(files,*required,std::nullopt);CHECK(!absent.ok&&absent.error.code=="compiler_missing_in_update");
+    auto unreadable=install_system_files(files,*required,smoothie_control::platform::ContentPath{ContentRoot::sd,"update/nothing.wasm"});CHECK(!unreadable.ok&&unreadable.error.code=="compiler_missing_in_update");
+    CHECK(ota_double::selections==0);   // the route never reaches activate
+    update.abort();image=saved;fs::remove_all(root);
+}
+void rollback_image_still_finds_its_compiler(Board& board,Diagnostics& diagnostics){
+    const Bytes old_module(2000,0x31),new_module(2500,0x32);
+    const auto saved=image;image=image_with_marker(2,module_sha256_hex(new_module.data(),new_module.size()));
+    ota_double::reset();TrustDouble trust;FirmwareUpdate update(board,diagnostics,&trust);stage(update);
+    const auto root=temp_root("rollback");write_file(root/"data/system/screen-compiler-v1.wasm",old_module);write_file(root/"update/screen-compiler-v2.wasm",new_module);
+    ContentFiles files(root.string(),"");
+    const auto required=scan(update);CHECK(required&&required->abi==2);
+    auto installed=install_system_files(files,*required,smoothie_control::platform::ContentPath{ContentRoot::sd,"update/screen-compiler-v2.wasm"});CHECK(installed.ok&&installed.value.installed);
+    CHECK(read_file(root/"data/system/screen-compiler-v2.wasm")==new_module);
+    CHECK(read_file(root/"data/system/screen-compiler-v1.wasm")==old_module);   // the previous image's compiler stays
+    CompilerRequirement previous{1,module_sha256_hex(old_module.data(),old_module.size())};
+    auto rollback=install_system_files(files,previous,std::nullopt);CHECK(rollback.ok&&!rollback.value.installed);
+    update.abort();image=saved;fs::remove_all(root);
+}
+#endif
 int main(){host_time_us=0;BoardProfile profile;profile.complete=true;Board board(profile);Diagnostics diagnostics;
 #if !CONFIG_SC_FIRMWARE_RECEIVE
     FirmwareUpdate disabled(board,diagnostics);CHECK(disabled.begin(image.size(),digest(),true).code=="firmware_update_disabled");CHECK(ota_double::begins==0);
 #else
     permission_integrity_and_cleanup(board,diagnostics);rollback_confirmation_requires_all_local_health(board,diagnostics);local_policy_and_rescue_metadata(board,diagnostics);
+    system_files_installed_before_activation(board,diagnostics);digest_mismatch_aborts_before_activation(board,diagnostics);rollback_image_still_finds_its_compiler(board,diagnostics);
 #endif
     std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_ota_routes\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

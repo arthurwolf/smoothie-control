@@ -115,6 +115,10 @@ public:
     ControlScheme controls() const {return controls_;}
     /** A dedicated Back control, rather than an inferred property of a wheel or cross. */
     bool has_back_button() const;
+    bool has_touch() const { return touch_ready_; }
+    bool has_buttons() const { return !buttons_.empty(); }
+    bool has_encoder() const { return encoder_.has_value(); }
+    bool has_joystick() const { return joystick_.has_value(); }
     /** Samples every attached control once; returns how many events the sink accepted during this call. */
     unsigned poll(uint64_t at);
     /** Notifies `task` from the button and touch interrupts; call before the controls are attached. */

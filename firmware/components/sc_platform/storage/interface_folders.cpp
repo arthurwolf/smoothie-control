@@ -124,6 +124,14 @@ InterfaceEntry InterfaceCatalogue::inspect(const ContentFiles& files, ContentRoo
     const auto entry_path = interface_content_path(entry.interface_id, entry.metadata.entry_screen);
     if (!entry_path || !files.stat(*entry_path, stamp).ok())
         entry.error = Status::failure("entry_screen_missing", "Entry screen " + entry.metadata.entry_screen + " not found");
+    if (!entry.error.ok()) return entry;
+    for (const auto& required : entry.metadata.required_content) {
+        const auto path = interface_content_path(entry.interface_id, required);
+        if (!path || !files.stat(*path, stamp).ok()) {
+            entry.error = Status::failure("required_content_missing", "Required content " + required + " not found");
+            break;
+        }
+    }
     return entry;
 }
 

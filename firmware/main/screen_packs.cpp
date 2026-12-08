@@ -16,6 +16,12 @@
 #include <sc_platform/content_layout.hpp>
 #include <esp_log.h>
 #include <esp_timer.h>
+#include <esp_heap_caps.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+#if CONFIG_SC_SCREEN_COMPILER_WASM
+#include <sc_platform/compiler_digest.hpp>
+#endif
 
 namespace smoothie_control::platform {
 namespace {
@@ -39,32 +45,70 @@ std::optional<ContentPath> source_of(const std::string& interface_id, const std:
 }
 }  // namespace
 
+#if CONFIG_SC_SCREEN_COMPILER_WASM
+extern "C" const char sc_screen_compiler_marker[];  // storage/wasm_compiler_backend.cpp
+#endif
 void Application::start_screen_packs() {
     if (packs_ || !files_)
         return;
     auto packs = std::make_unique<ScreenPacks>();
     const auto limits = runtime_configuration_.limits;
     const auto target = active_viewport_;
-    auto s = compile_worker_.start("sc_compile", kCompileStack, 2, true);
+    // The round board rebooted (software CPU reset) at its first Wasm compile (plan Task 6.4): WAMR's ESP-IDF layer
+    // calls pthread_self(), which asserts on a plain FreeRTOS task (QEMU backtrace), so the Wasm build runs the worker as
+    // a pthread, as the plugin worker does. An interpreted compile is also many seconds of pure CPU, which at priority
+    // 1 or 2 would keep the idle task of its core from feeding the 30 s task watchdog; the worker therefore drops to
+    // idle priority (0) as its first job, so every other task preempts it. It starts at 1 because ESP-IDF pthreads
+    // treat priority 0 as "use the default" (5).
+#if CONFIG_SC_SCREEN_COMPILER_WASM
+    constexpr bool kCompileAsPthread = true;
+#else
+    constexpr bool kCompileAsPthread = false;
+#endif
+    auto s = compile_worker_.start("sc_compile", kCompileStack, 1, true, kCompileAsPthread);
     if (!s.ok()) {
         diagnostic(sc_error(s.code, s.message), "screen_packs");
         return;
     }
+    (void)compile_worker_.submit(std::make_shared<Operation>(OperationId{kPackOperations, 5}, UINT64_MAX),
+                                 [] { vTaskPrioritySet(nullptr, tskIDLE_PRIORITY); });
+    auto run_io = [this](const std::function<Status()> &io) -> Status {
+        Status out = Status::failure("storage_unavailable", "The storage worker is unavailable");
+        auto operation = std::make_shared<Operation>(OperationId{kPackOperations, 2}, now_ms() + 60000);
+        (void)storage_worker_.run_sync(std::move(operation), [&] { out = io(); });
+        return out;
+    };
+#if CONFIG_SC_SCREEN_COMPILER_WASM
+    {
+        // Plan Task 6.3: the module (SD card data/system/), its runtime structures and linear memory in PSRAM.
+        WasmCompilerBackend::Options options;
+        options.store = files_.get();
+        options.root = ContentRoot::sd;
+        options.path = kScreenCompilerPath;
+        // Read through the marker the SD firmware update scans for, so the linker keeps it in the image (Task 6.7).
+        options.expected_sha256 = std::string(sc_screen_compiler_marker + sizeof("SC-SCREEN-COMPILER:v1:") - 1);
+        options.run_io = run_io;
+        options.available = [] { return heap_caps_get_free_size(MALLOC_CAP_SPIRAM); };
+        options.allocate = [](size_t bytes) { return heap_caps_aligned_alloc(8, bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); };
+        options.release = [](void *block) { heap_caps_free(block); };
+        options.now_ms = [] { return now_ms(); };
+        options.log = [](int level, const std::string &line) {
+            if (level >= 3) ESP_LOGE("sc_compiler", "%s", line.c_str());
+            else if (level == 2) ESP_LOGW("sc_compiler", "%s", line.c_str());
+            else ESP_LOGI("sc_compiler", "%s", line.c_str());
+        };
+        packs->backend = std::make_unique<WasmCompilerBackend>(std::move(options));
+    }
+#endif
     packs->compiler = std::make_unique<CompileService>(
-        *files_, packs->checked, packs->backend,
+        *files_, packs->checked, packs->compiler_backend(),
         [this](std::function<void()> work) {
             // CompileService posts one drain at a time, so the executor's 32 slots are never the limit here.
             auto operation = std::make_shared<Operation>(OperationId{kPackOperations, 1}, UINT64_MAX);
             if (!compile_worker_.submit(std::move(operation), std::move(work)))
                 ESP_LOGE("sc_packs", "compile worker refused work (stopping)");
         },
-        [this](const std::function<Status()> &io) -> Status {
-            Status out = Status::failure("storage_unavailable", "The storage worker is unavailable");
-            auto operation = std::make_shared<Operation>(OperationId{kPackOperations, 2}, now_ms() + 60000);
-            (void)storage_worker_.run_sync(std::move(operation), [&] { out = io(); });
-            return out;
-        },
-        limits);
+        run_io, limits);
     packs->loader = std::make_unique<PackLoader>(*files_, packs->checked, *packs->compiler, target, limits,
                                                  generated_registry_sha256_bytes(),
                                                  [](std::string_view below_src) { return builtin_pack_bytes(below_src); });
@@ -130,7 +174,8 @@ void Application::screen_packs_interface(const std::string &interface_id, const 
 
 void Application::load_screen_content(const ReadContent &e, const std::shared_ptr<Operation> &operation,
                                       std::function<void()> legacy) {
-    const auto source = packs_ ? source_of(e.interface_id, e.path) : std::nullopt;
+    const auto bundled_context = is_bundled_screen_context(e.path);
+    const auto source = packs_ ? source_of(bundled_context ? kBuiltinInterfaceId : e.interface_id, e.path) : std::nullopt;
     if (!source) {
         legacy();
         return;
@@ -141,7 +186,12 @@ void Application::load_screen_content(const ReadContent &e, const std::shared_pt
     read.interface_id = e.interface_id;
     read.source = *source;
     read.theme = e.theme;
-    read.no_placeholder = e.screen_arguments && !e.screen_arguments->empty();
+    const bool edited_screen_reload = screen_ai_editor_ && screen_ai_editor_->reload_undo.has_value() &&
+        screen_ai_editor_->session.target().interface_id == e.interface_id &&
+        screen_ai_editor_->session.target().path == e.path;
+    // The core checks the real definition during edited reloads and before
+    // admitting these read-only destinations.
+    read.no_placeholder = edited_screen_reload || (e.screen_arguments && !e.screen_arguments->empty()) || bundled_context;
     const auto started_us = esp_timer_get_time();
     packs_->source->load(
         read,
@@ -163,6 +213,18 @@ void Application::screen_packs_turn(uint64_t now) {
     if (events_.empty() && effects_.empty() && packs_->source->any_due(now))
         if (const auto reload = packs_->source->due(runtime_->get_snapshot(), now))
             event(CoreEvent{now, CoreReloadScreen{reload->session_id, reload->screen_instance_id}});
+#if CONFIG_SC_SCREEN_COMPILER_WASM
+    // Plan §3.8: the compiler's PSRAM (module, instance, linear memory) is returned after 30 s without a job.
+    // The unload runs on the compile worker, like every other call into the tool runtime; checked every 5 s.
+    if (now >= packs_->next_idle_check_ms) {
+        packs_->next_idle_check_ms = now + 5000;
+        auto *backend = packs_->backend.get();
+        (void)compile_worker_.submit_optional(std::make_shared<Operation>(OperationId{kPackOperations, 4}, UINT64_MAX), [backend] {
+            if (backend->release_if_idle())
+                ESP_LOGI("sc_packs", "Screen compiler unloaded after 30 s idle");
+        });
+    }
+#endif
     // One background checker slice at a time, only while no screen read waits for the storage worker.
     if (now < packs_->next_poll_ms.load() || !pending_storage_.empty() || packs_->polling.load() || !storage_worker_.available())
         return;
@@ -193,6 +255,30 @@ Status Application::recheck_all_screens() {
     packs_->checked.clear(ContentRoot::flash);
     packs_->checker->request_deep_rotation();
     return {};
+}
+
+// `storage status` fields of the compiler backend (plan Task 6.4): which backend, the module's load/job times, its linear
+// memory and runtime structures, and free PSRAM now and the lowest since boot (the gate needs >= 1 MiB).
+std::string Application::compiler_status_fields() const {
+    auto n = [](const char *name, uint64_t value) { return std::string(" ") + name + "=" + std::to_string(value); };
+#if CONFIG_SC_SCREEN_COMPILER_WASM
+    const auto s = packs_->backend->stats();
+    std::string out = " compiler=wasm" + n("compiler_loaded", s.loaded) + n("compiler_loads", s.loads) + n("compiler_jobs", s.jobs) +
+                      n("compiler_missing", s.missing) + n("compiler_traps", s.traps) + n("compiler_load_ms", s.load_ms) +
+                      n("compiler_last_ms", s.last_job_ms) + n("compiler_max_ms", s.max_job_ms) +
+                      n("compiler_pages", s.memory_pages) + n("compiler_runtime_bytes", s.runtime_bytes) +
+                      n("compiler_peak_runtime_bytes", s.peak_runtime_bytes);
+    if (!s.last_error.empty()) {
+        std::string code = s.last_error.substr(0, s.last_error.find_first_of(": "));
+        out += " compiler_error=" + code;
+    }
+#else
+    std::string out = " compiler=native";
+#endif
+#if CONFIG_SPIRAM
+    out += n("psram_free", heap_caps_get_free_size(MALLOC_CAP_SPIRAM)) + n("psram_min_free", heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM));
+#endif
+    return out;
 }
 
 std::string Application::screen_packs_command(const std::vector<std::string> &args) {
@@ -226,7 +312,8 @@ std::string Application::screen_packs_command(const std::vector<std::string> &ar
                n("deep_checks", checker.deep_checks) + n("restamps", checker.restamps) +
                n("checker_compiles_ok", checker.compiles_ok) + n("checker_compiles_failed", checker.compiles_failed) +
                n("deep_mismatches", checker.deep_mismatches) + n("orphans_removed", checker.orphans_removed) +
-               n("last_rotation_ms", checker.last_rotation_ms);
+               n("last_rotation_ms", checker.last_rotation_ms) + n("compile_last_ms", packs_->last_compile_ms.load()) +
+               n("compile_max_ms", packs_->max_compile_ms.load()) + compiler_status_fields();
     }
     if (op == "compile" && args.size() == 3) {
         if (!packs_)
@@ -239,9 +326,17 @@ std::string Application::screen_packs_command(const std::vector<std::string> &ar
         if (const auto shown = runtime_ ? runtime_->get_snapshot().interface_id : std::nullopt)
             if (const auto parsed = parse_interface_id(*shown); parsed && parsed->first == ContentRoot::flash)
                 root = ContentRoot::flash;
+        auto *raw = packs_.get();
+        const auto started = now_ms();
         packs_->compiler->submit(CompileJob{root, path, active_viewport_, CompileJob::Priority::foreground},
-                                 [path](const CompileResult &result) {
-                                     ESP_LOGI("sc_packs", "compile %s: %s", path.c_str(), result.ok ? "ok" : "failed");
+                                 [path, raw, started](const CompileResult &result) {
+                                     // Wall time from the console request to the published pack (queue + read + compile + write).
+                                     const auto ms = now_ms() - started;
+                                     raw->last_compile_ms = ms;
+                                     if (ms > raw->max_compile_ms.load()) raw->max_compile_ms = ms;
+                                     ESP_LOGI("sc_packs", "compile %s: %s in %llu ms%s%s", path.c_str(), result.ok ? "ok" : "failed",
+                                              (unsigned long long)ms, result.diagnostics.empty() ? "" : " ",
+                                              result.diagnostics.empty() ? "" : result.diagnostics.front().code.c_str());
                                  });
         return "OK queued=" + path;
     }

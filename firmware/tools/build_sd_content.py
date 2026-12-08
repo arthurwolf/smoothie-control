@@ -5,7 +5,10 @@ Layout written under --out (plan section 3.1):
   data/screens/src/demo/                 <- demos/3d-printer
   data/screens/src/<family>/             <- examples/interface-sets/<family>
   data/screens/src/shared/               <- examples/shared-screens (one physical copy of the shared library)
+  data/screens/compiled/<target>/...     <- SCPK packs of every source YAML for every board target, plus
+                                            compiled/FORMAT (tools/screens-compile.ts; needs bun; --no-packs omits)
   data/fonts/montserrat-<N>.bin          <- generate_sd_fonts.py output (--fonts)
+  data/system/                           <- repository data/system/ when present (device compiler files)
 config.yaml is not staged: the device keeps its own.
 
 Each repository folder is copied whole according to the content rule of
@@ -19,7 +22,7 @@ interface.yaml must exist and its id must equal the card folder name.
 Other modes: --compare-card (read-only comparison of a staged tree with a card)
 and --publish-fonts CARD (add missing validated fonts without replacing files).
 """
-import argparse, ctypes, hashlib, json, os, secrets, struct, sys
+import argparse, ctypes, hashlib, json, os, secrets, shutil, struct, subprocess, sys
 from pathlib import Path
 import yaml
 
@@ -30,6 +33,8 @@ from content_tree import (ROOT, SHARED_FOLDER, SHARED_LIBRARY, content_files, in
 
 REQUIRED_FONT_SIZES = (12, 14, 16, 18, 20, 22, 24, 28, 32)
 METADATA_LIMIT = 262144
+SCREEN_COMPILER = Path(__file__).resolve().parents[2] / 'tools/screens-compile.ts'
+SYSTEM_FOLDER = 'data/system'
 
 
 def file_digest(path):
@@ -268,10 +273,25 @@ def publish_missing_fonts(staged, card):
     return len(pending)
 
 
+def compile_packs(screens):
+    """Compile every staged source for all board targets; returns the compiler's summary, raising with its errors."""
+    bun = shutil.which('bun') or str(Path.home() / '.bun/bin/bun')
+    command = [bun, str(SCREEN_COMPILER), '--src', str(screens), '--out', str(screens), '--all-board-targets', '--jsonl']
+    result = subprocess.run(command, capture_output=True, text=True)
+    lines = result.stdout.splitlines()
+    if result.returncode != 0:
+        errors = [line for line in lines if '"type":"error"' in line]
+        raise ValueError('\n'.join(errors[:40] + [result.stderr.strip()[-2000:],
+                                                   f'Screen compilation failed (exit {result.returncode})']).strip())
+    return json.loads(lines[-1])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="new empty staging folder, or existing staged folder for comparison/font publication")
     parser.add_argument("--fonts", type=Path, help="folder with montserrat-<N>.bin")
+    parser.add_argument("--no-packs", action="store_true",
+                        help="stage source YAML only; the device compiles each screen when it is first opened")
     parser.add_argument("--compare-card", type=Path, help="read-only comparison of an existing staged --out tree with this card root")
     parser.add_argument("--compare-prefix", help="compare only this staged relative file or directory (e.g. data/screens/src/printer)")
     parser.add_argument("--publish-fonts", type=Path, metavar="CARD", help="add missing staged fonts to this card root without replacing existing files")
@@ -333,6 +353,20 @@ def main():
     fonts.mkdir(parents=True)
     for font, data in zip(font_files, validated_fonts):
         (fonts / font.name).write_bytes(data)
+    system = content_tree.ROOT / SYSTEM_FOLDER
+    if system.is_dir():
+        try:
+            files, size = stage_folder(system, args.out / SYSTEM_FOLDER)
+        except (ValueError, OSError) as error:
+            sys.exit(str(error))
+        print(json.dumps({"type": "artifact", "system": SYSTEM_FOLDER, "files": files, "bytes": size}))
+    if not args.no_packs:
+        # After stage_folder: pack stamps are the staged files' size and modification time.
+        try:
+            summary = compile_packs(args.out / 'data/screens')
+        except (OSError, ValueError, IndexError) as error:
+            sys.exit(str(error))
+        print(json.dumps({"type": "artifact", "packs": summary["compiled"], "path": str(args.out / 'data/screens/compiled')}))
     print(json.dumps({"type": "summary", "interfaces": len(sources), "fonts": len(list(fonts.iterdir()))}))
 
 

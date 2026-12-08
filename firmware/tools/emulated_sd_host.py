@@ -30,9 +30,10 @@ def rename_without_replacement(source: Path, destination: Path):
 
 
 class SdHost:
-    def __init__(self, root: Path, capacity_kib: int = 4 * 1024 * 1024):
+    def __init__(self, root: Path, capacity_kib: int = 4 * 1024 * 1024, *, read_only: bool = False):
         self.root = root.resolve()
         self.capacity = capacity_kib
+        self.read_only = read_only
         self.files = {}
         self.file_flags = {}
         self.pending_reply = b''
@@ -51,6 +52,11 @@ class SdHost:
         return sum(f.stat().st_size for f in self.root.rglob("*") if f.is_file()) // 1024
 
     def handle(self, op, path, a, b, data):
+        if self.read_only and (
+            op in (WRITE, UNLINK, RENAME, MKDIR, RMDIR)
+            or (op == OPEN and a & (F_WRONLY | F_RDWR | F_APPEND | F_CREAT | F_TRUNC))
+        ):
+            raise OSError(errno.EROFS, "Emulated SD card is read-only")
         if op == OPEN:
             # The guest VFS reserves 128..255 for the flash overlay. Reuse
             # closed handles and fail before opening anything when full.
@@ -220,11 +226,12 @@ class SdHost:
             client.close()
 
 
-def connect_and_serve(root: Path, qemu_port: int, stop: threading.Event, host_ref: list, client_port: int):
+def connect_and_serve(root: Path, qemu_port: int, stop: threading.Event, host_ref: list, client_port: int,
+                      *, read_only: bool = False):
     """QEMU listens on UART1 (server,nowait); this connects to it, serves SD RPC and relays the debug protocol to
     clients of client_port (the port debug_client.py uses)."""
     import time
-    sd = SdHost(root)
+    sd = SdHost(root, read_only=read_only)
     host_ref.append(sd)
     listener = socket.socket()
     listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

@@ -11,7 +11,9 @@ namespace smoothie_control::platform {
 namespace {
 Status invalid_path(std::string_view why) { return Status::failure("content_path_invalid", std::string(why)); }
 Status io_error(const char* what, const std::string& path) {
-    return Status::failure("content_io_error", std::string(what) + " failed for " + path + ": " + std::strerror(errno));
+    const int error = errno;
+    return Status::failure(error == EROFS ? "storage_read_only" : "content_io_error",
+                           std::string(what) + " failed for " + path + ": " + std::strerror(error));
 }
 Status compare_file(const std::string& root, const ContentWriteExpectation& expected) {
     const auto physical = root + "/" + expected.path.relative;

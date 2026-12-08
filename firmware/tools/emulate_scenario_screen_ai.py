@@ -265,7 +265,8 @@ def open_editor(client, origin, rectangle=False):
 
 
 def run(ctx, argument):
-    if argument not in ("", "publish", "scoped", "all", "refine", "rectangle", "rectangle-discard", "reboot", "fallback"):
+    if argument not in ("", "publish", "scoped", "all", "refine", "rectangle", "rectangle-discard",
+                        "reboot", "fallback", "kilo-scoped", "kilo-all"):
         raise ValueError("Unknown screen AI editor scenario")
     client = ctx.client
     origin = wait_for_health(client, screen_ai_editor="0")["screen"]
@@ -359,6 +360,8 @@ def verify_reboot_readback(ctx, origin, applied):
 
 def publish(ctx, origin, mode):
     client = ctx.client
+    live_kilo = mode.startswith("kilo-")
+    mode = mode.removeprefix("kilo-")
     if origin != "home" or ctx.sd_root is None:
         raise RuntimeError("Screen AI publication fixture needs the writable SD demo home screen")
     wait_for_health(client, timeout=240, machine_allowed="0", screen=origin, screen_ai_network="1")
@@ -374,13 +377,25 @@ def publish(ctx, origin, mode):
 
     def applied():
         if mode != "scoped":
-            return source_matches(source, expected) and source_matches(override, existing_override)
+            if live_kilo:
+                current = source.read_bytes()
+                matches = current != original and all(
+                    f"machine.axes.{axis}.value".encode() in current for axis in "xyz")
+            else:
+                matches = source_matches(source, expected)
+            return matches and source_matches(override, existing_override)
         try:
             record = override.read_bytes()
         except FileNotFoundError:
             return False
-        return (source_matches(source, original) and record.startswith(b"SCO1") and
-                record.endswith(expected) and list(overrides.glob("*.sco")) == [override])
+        # The SDK has already validated the candidate with the actual compiler
+        # and policy. The live model can choose its own YAML formatting.
+        matches = record.endswith(expected)
+        if live_kilo:
+            matches = record.count(b"machine.axes.z.value") == 1 and all(
+                name not in record for name in (b"machine.axes.x.value", b"machine.axes.y.value"))
+        return (source_matches(source, original) and record.startswith(b"SCO1") and matches and
+                list(overrides.glob("*.sco")) == [override])
 
     def restored():
         return source_matches(source, original) and source_matches(override, existing_override)
@@ -471,7 +486,8 @@ def publish(ctx, origin, mode):
         wait_for_health(client, screen_ai_editor="0", screen_ai_dialog="none", machine_allowed="0")
         if not applied():
             raise RuntimeError("Stale override review modified the saved sources")
-        ctx.event("screen_ai_editor_all_versions_passed", origin=origin, stale_override=True, hardware=False)
+        ctx.event("screen_ai_editor_all_versions_passed", origin=origin, stale_override=True,
+                  provider="kilo" if live_kilo else "fixture", hardware=False)
         return
     client.request("input next")
     client.request("input activate")
@@ -483,4 +499,5 @@ def publish(ctx, origin, mode):
         raise
     if not restored():
         raise RuntimeError("Undo did not restore the original bytes")
-    ctx.event("screen_ai_editor_publication_passed", origin=origin, scope="Z" if mode == "scoped" else "base", hardware=False)
+    ctx.event("screen_ai_editor_publication_passed", origin=origin, scope="Z" if mode == "scoped" else "base",
+              provider="kilo" if live_kilo else "fixture", hardware=False)

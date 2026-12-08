@@ -29,7 +29,7 @@ Status Renderer::stage_frame(RenderFrame frame) {
     // only valid when this is the very next revision of the same screen as the frame this host painted last, nothing
     // else (recovery shell, dialog, editor, keyboard) is painted on top, and the set of resolved assets is unchanged.
     // Anything else repaints the whole surface. A scroll-more blip then costs one pill, not 360x360 pixels at 20 fps.
-    const bool continues_painted_frame = !recovery_visible_ && !dialog_ && !editor_ && !keyboard_visible_ &&
+    const bool continues_painted_frame = !recovery_visible_ && !dialog_ && !entry_ &&
         frame_.screen_instance_id && frame_.screen_instance_id == frame.screen_instance_id &&
         frame_.plugin_session_id == frame.plugin_session_id && frame.revision == frame_.revision + 1 &&
         frame_.viewport.width == frame.viewport.width && frame_.viewport.height == frame.viewport.height &&
@@ -37,6 +37,8 @@ Status Renderer::stage_frame(RenderFrame frame) {
     const size_t previous_asset_count = frame_assets_.size();
     recovery_visible_ = false;
     recovery_choices_.clear();
+    recovery_back_ = {};
+    recovery_list_.reset();
     // The single UI owner calls present only between completed LVGL handler turns.
     frame_assets_.clear();
     for (const auto &n : frame.nodes)

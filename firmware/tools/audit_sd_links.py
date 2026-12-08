@@ -8,11 +8,13 @@ sources the stager would copy (demos/3d-printer as "demo", examples/interface-se
 examples/shared-screens), using the same content rule (content_tree.py).
 
 Each interface's files, plus the shared library as shared/<path>, form the set of
-valid targets. Every YAML file of the interface and of the shared library is checked
-in that interface's context. This checks literal references only, not dynamic
+valid targets. Device and utility members are checked in every interface context.
+Machine task members are checked in each interface that references them directly
+or through another shared member. This checks literal references only, not dynamic
 navigation, reachability, asset decoding, rendering or media contents.
 """
 import argparse
+from collections import deque
 import json
 from pathlib import Path
 import sys
@@ -24,10 +26,15 @@ from content_tree import ROOT, SHARED_FOLDER, SHARED_LIBRARY, content_files  # n
 
 # The libyaml loader parses the multi-megabyte first-party trees far faster when installed.
 LOADER = getattr(yaml, 'CSafeLoader', yaml.SafeLoader)
+MACHINE_LIBRARY = 'shared/machine-v1/'
 
 
 def references(document):
     """Walk YAML containers once, including documents with recursive aliases."""
+    if isinstance(document, dict):
+        for field in ('theme', 'frame', 'extends'):
+            if field in document and not (field == 'frame' and document[field] == 'none'):
+                yield field, document[field]
     pending = [document]
     seen = set()
     while pending:
@@ -90,7 +97,8 @@ def audit(staged=None, root=ROOT):
             yield {'type': 'error', 'family': family, 'operation': 'discover', 'error': problem}
         else:
             interfaces[family] = folder
-    shared_yaml = [('shared/' + path, shared_root / path) for path in shared if path.endswith(('.yaml', '.yml'))]
+    shared_yaml = {'shared/' + path: shared_root / path for path in shared if path.endswith(('.yaml', '.yml'))}
+    global_shared = [path for path in shared_yaml if not path.startswith(MACHINE_LIBRARY)]
     for family, folder in interfaces.items():
         try:
             local = content_files(folder)
@@ -108,21 +116,51 @@ def audit(staged=None, root=ROOT):
             yield {'type': 'error', 'family': family, 'operation': 'manifest', 'error': str(exc)}
             continue
         members = set(local) | {'shared/' + path for path in shared}
+        required = manifest.get('required_content', [])
+        declared = isinstance(required, list) and len(required) <= 256 and all(
+            isinstance(path, str) for path in required)
+        if not declared or len(set(required)) != len(required) or any(path not in members for path in required):
+            errors += 1
+            yield {'type': 'error', 'family': family, 'operation': 'manifest',
+                   'error': 'required_content contains an invalid or missing path'}
+        yaml_files = {path: folder / path for path in local if path.endswith(('.yaml', '.yml'))} | shared_yaml
+        pending = deque(path for path in yaml_files if path not in shared_yaml)
+        pending.extend(global_shared)
+        visited = set()
+        machine_dependencies = set()
         checked = 0
-        for path, filename in [(path, folder / path) for path in local if path.endswith(('.yaml', '.yml'))] + shared_yaml:
+        while pending:
+            path = pending.popleft()
+            if path in visited:
+                continue
+            visited.add(path)
+            filename = yaml_files[path]
+            is_machine_task = path.startswith(MACHINE_LIBRARY)
+            if is_machine_task:
+                machine_dependencies.add(path)
             try:
                 if filename not in parsed:
                     parsed[filename] = list(references(yaml.load(filename.read_bytes(), Loader=LOADER)))
                 checked += 1
                 for kind, target in parsed[filename]:
+                    if is_machine_task and isinstance(target, str):
+                        machine_dependencies.add(target)
                     if not isinstance(target, str) or target not in members:
                         errors += 1
                         yield {'type': 'error', 'family': family, 'path': path,
                                'kind': kind, 'target': target,
                                'error': 'non-literal target' if not isinstance(target, str) else 'target absent from interface folder'}
+                    elif target in shared_yaml:
+                        pending.append(target)
             except (OSError, ValueError, TypeError, yaml.YAMLError, RecursionError) as exc:
                 errors += 1
                 yield {'type': 'error', 'family': family, 'path': path, 'operation': 'parse', 'error': str(exc)}
+        if declared and machine_dependencies:
+            missing = sorted(machine_dependencies.difference(required))
+            if missing:
+                errors += 1
+                yield {'type': 'error', 'family': family, 'operation': 'manifest',
+                       'error': 'required_content omits machine task dependencies', 'missing': missing}
         yield {'type': 'result', 'family': family, 'yaml_members': checked}
     yield {'type': 'summary', 'families': len(interfaces), 'unique_yaml_files': len(parsed), 'errors': errors,
            'scope': 'literal references only; dynamic navigation, reachability and rendering are not checked'}

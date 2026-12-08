@@ -216,6 +216,87 @@ void run_geometry() {
     near_limit.max_length = 256;
     CHECK(Model(near_limit).layout(360, 360, true, 0).counter.empty(), "no counter far from limit");
 }
+void run_small_round_numeric_title() {
+    Config config;
+    config.charset = Charset::number;
+    config.title = "X position mm";
+    config.max_length = 5;
+    const auto view = Model(config).layout(160, 160, true, 0);
+    CHECK(view.title == config.title, "small round numeric entry retains its field and units");
+    CHECK(view.title_box.h >= 14, "small round numeric entry has a readable title band");
+    CHECK(view.title_box.w >= 100, "small round numeric title has room for the field and units");
+    CHECK(view.title_box.y + view.title_box.h <= view.draft_box.y, "numeric title does not overlap its draft");
+    CHECK(view.counter == "0/5" && view.counter_box.h >= 14, "numeric entry keeps its length counter readable");
+    CHECK(view.draft_box.x + view.draft_box.w <= view.counter_box.x, "numeric counter does not overlap its draft");
+    for (const auto &cell : view.cells)
+        CHECK(cell.box.h >= 18, "numeric keypad preserves usable key height");
+    for (const auto &cell : view.cells)
+        if (cell.kind == Kind::cancel) CHECK(cell.box.w >= 24, "numeric Cancel label has room");
+    const auto boundary = Model(config).layout(230, 230, true, 0);
+    CHECK(boundary.counter_box.h >= 14, "round boundary numeric counter has a readable line");
+    for (const auto &cell : boundary.cells)
+        CHECK(cell.box.y >= boundary.counter_box.y + boundary.counter_box.h, "round boundary keys clear the counter");
+}
+void run_modal_prompt_geometry() {
+    Config config;
+    config.title = "Review the proposed changes.";
+    Model normal(config);
+    config.wrap_title_on_portrait = true;
+    Model modal(config);
+    const auto narrow = modal.layout(172, 640, false, 0);
+    const auto regular = normal.layout(172, 640, false, 0);
+    CHECK(narrow.title == config.title && narrow.title_box.h > regular.title_box.h, "portrait modal prompt wraps");
+    CHECK(narrow.title_box.y + narrow.title_box.h < narrow.draft_box.y, "portrait title and draft stay separate");
+    for (const auto &cell : narrow.cells)
+        CHECK(cell.box.y >= narrow.draft_box.y + narrow.draft_box.h, "portrait key below the draft");
+    const auto landscape = modal.layout(640, 172, false, 0);
+    CHECK(landscape.title_box.h == normal.layout(640, 172, false, 0).title_box.h, "retain short landscape key space");
+}
+void run_compact_command_rows() {
+    Config config;
+    config.charset = Charset::ssid;
+    config.initial = "Panel";
+    Model model(config);
+    const auto grid = model.layout(172, 640, false, 0);
+    const auto first_command = grid.cells.size() - 6;
+    CHECK(grid.cells[first_command].label == "Esc" && grid.cells[first_command + 3].label == "Space",
+          "compact grid preserves flat key order");
+    CHECK(grid.cells[first_command].box.y < grid.cells[first_command + 3].box.y, "compact grid wraps commands");
+    const auto wrapped_edge = model.layout(255, 208, false, 0);
+    CHECK(wrapped_edge.cells[first_command].box.y < wrapped_edge.cells.back().box.y, "last narrow width wraps with enough height");
+    const auto wide_edge = model.layout(256, 208, false, 0);
+    CHECK(wide_edge.cells[first_command].box.y == wide_edge.cells.back().box.y, "first wider viewport fits one row");
+    model.layout(172, 640, false, 0);
+    for (size_t i = first_command; i < grid.cells.size(); ++i)
+        CHECK(grid.cells[i].box.w >= 32, "compact command %s has enough width", grid.cells[i].label.c_str());
+
+    model.apply({Op::previous, {}, 0, 0});
+    CHECK(model.focus_label() == "Done", "linear focus reaches Done");
+    model.apply({Op::right, {}, 0, 0});
+    CHECK(model.focus_label() == "Space", "Right wraps within the second command row");
+    model.apply({Op::up, {}, 0, 0});
+    CHECK(model.focus_label() == "Esc", "Up follows the visible command rows");
+    const auto landscape = model.layout(640, 172, false, 0);
+    CHECK(model.focus_label() == "Esc" && model.draft() == "Panel", "resize preserves the complete edit state");
+    CHECK(landscape.cells[first_command].box.y == landscape.cells.back().box.y, "landscape uses one command row");
+
+    auto symbols = model.layout(172, 640, false, 0);
+    model.apply({Op::pick, {}, first_command + 2, 0});
+    CHECK(model.focus_label() == "abc", "page switch retains the focused toggle");
+    symbols = model.layout(172, 640, false, 0);
+    CHECK(symbols.cells[symbols.cells.size() - 5].box.y < symbols.cells.back().box.y, "symbol commands wrap too");
+    model.apply({Op::pick, {}, symbols.cells.size() - 2, 0});
+    CHECK(model.draft() == "Pane" && model.outcome() == Outcome::editing, "touch index still addresses Del");
+    model.apply({Op::pick, {}, symbols.cells.size() - 1, 0});
+    CHECK(model.outcome() == Outcome::committed, "touch index still addresses Done");
+
+    config.charset = Charset::multiline;
+    Model multiline(config);
+    const auto lines = multiline.layout(172, 640, false, 0);
+    const auto& keys = lines.cells;
+    CHECK(keys[keys.size() - 9].box.y < keys[keys.size() - 6].box.y &&
+          keys[keys.size() - 6].box.y < keys.back().box.y, "multiline wraps nine commands over three rows");
+}
 void run_units() {
     CHECK(derive_mode(ControlScheme::cross, false, false) == Mode::grid, "cross grid");
     CHECK(derive_mode(ControlScheme::none, false, false) == Mode::grid, "none grid");
@@ -321,6 +402,9 @@ int main(int argc, char **argv) {
     for (const auto &row : cost_rows) { run_cost(object_of(row), flat_order); ++costs; }
     CHECK(cases >= 25 && costs >= 4 && flat_order.size() == 95, "fixture coverage cases=%zu costs=%zu order=%zu", cases, costs, flat_order.size());
     run_geometry();
+    run_small_round_numeric_title();
+    run_compact_command_rows();
+    run_modal_prompt_geometry();
     run_units();
     run_multiline();
     std::printf("{\"suite\":\"entry\",\"cases\":%zu,\"cost_rows\":%zu,\"checks\":%d,\"failures\":%d}\n", cases, costs, checks, failures);

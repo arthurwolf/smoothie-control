@@ -36,13 +36,6 @@ const BuiltinFile* builtin_default_theme() {
     return nullptr;
 #endif
 }
-const char* builtin_revision() {
-#if defined(SC_EMBEDDED_DEMO)
-    return demo_revision;
-#else
-    return "";
-#endif
-}
 const BuiltinFile* builtin_file(const char* path) {
     size_t count=0; const auto* files=builtin_files(count);
     for(size_t i=0;i<count;++i)if(std::strcmp(files[i].path,path)==0)return files+i;

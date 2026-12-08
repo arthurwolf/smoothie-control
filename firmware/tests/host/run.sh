@@ -62,11 +62,14 @@ fi
 if [[ "${1:-all}" == all || "${1:-all}" == catalogue ]]; then
     # Interfaces as plain folders + v2 selection (plan Task 1.4).
     mkdir -p host-output
+    findmnt --mountpoint /data >/dev/null
+    catalogue_tmp=$(mktemp -d /data/smoothie-control-interface-catalogue.XXXXXXXX)
+    touch "$catalogue_tmp/.scratch-reaper"
     /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/interface_catalogue.test.cpp firmware/components/sc_platform/storage/interface_folders.cpp firmware/components/sc_platform/storage/screen_edit.cpp firmware/components/sc_platform/storage/content_files.cpp native/core/src/*.cpp -o host-output/interface-catalogue
-    ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/interface-catalogue
+    TMPDIR="$catalogue_tmp" ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/interface-catalogue
     # Interfaces uploaded as plain folders over the serial sd-import protocol (plan Task 1.7).
     /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/folder_import.test.cpp firmware/components/sc_platform/update/content.cpp firmware/components/sc_platform/storage/interface_folders.cpp firmware/components/sc_platform/storage/content_files.cpp native/core/src/*.cpp -o host-output/folder-import
-    ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/folder-import
+    TMPDIR="$catalogue_tmp" ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/folder-import
     if [[ "${1:-all}" == catalogue ]]; then exit; fi
 fi
 if [[ "${1:-all}" == all || "${1:-all}" == sd-writes ]]; then
@@ -238,9 +241,9 @@ bash firmware/tests/host/interface_flash.sh
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/core-conformance "$PWD"
 
 # OTA state transitions against an explicit SDK flash double, real SHA256.
-/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Ifirmware/recovery/include -Icontracts/native/include firmware/tests/host/firmware_update.test.cpp firmware/components/sc_platform/update/firmware.cpp -lcrypto -o host-output/firmware-update
+/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Ifirmware/recovery/include -Icontracts/native/include firmware/tests/host/firmware_update.test.cpp firmware/components/sc_platform/update/firmware.cpp firmware/components/sc_platform/update/system_files.cpp firmware/components/sc_platform/storage/content_files.cpp -lcrypto -o host-output/firmware-update
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/firmware-update
-/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -DCONFIG_SC_FIRMWARE_RECEIVE=0 -DCONFIG_SC_FIRMWARE_ACTIVATE=0 -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Ifirmware/recovery/include -Icontracts/native/include firmware/tests/host/firmware_update.test.cpp firmware/components/sc_platform/update/firmware.cpp -lcrypto -o host-output/firmware-disabled
+/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -DCONFIG_SC_FIRMWARE_RECEIVE=0 -DCONFIG_SC_FIRMWARE_ACTIVATE=0 -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Ifirmware/recovery/include -Icontracts/native/include firmware/tests/host/firmware_update.test.cpp firmware/components/sc_platform/update/firmware.cpp firmware/components/sc_platform/update/system_files.cpp firmware/components/sc_platform/storage/content_files.cpp -lcrypto -o host-output/firmware-disabled
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/firmware-disabled
 
 # Actual publisher-signature verification with ephemeral test-only RSA keys.

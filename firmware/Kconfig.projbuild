@@ -1,5 +1,11 @@
 menu "Smoothie Control platform"
 
+config SC_SCREEN_AI_KILO_DIRECT
+    bool "Generate screen edits on the panel through Kilo Gateway"
+    depends on IDF_TARGET_ESP32S3 && MBEDTLS_CERTIFICATE_BUNDLE
+    help
+      The panel connects directly to Kilo Gateway and authenticates it over TLS.
+
 config SC_SCREEN_AI_PRIMARY_URL
     string "Screen AI primary HTTPS endpoint"
     default ""
@@ -413,6 +419,15 @@ config SC_SD_MAX_TRANSFER_BYTES
         moves 512-byte blocks, so values above 4096 mostly help transfers that bounce through a DMA buffer.
 endmenu
 
+config SC_SCREEN_COMPILER_WASM
+    bool "Compile screens with the Wasm compiler module from the SD card"
+    depends on IDF_TARGET_ESP32S3
+    default n
+    help
+        Screens are compiled on the device by data/system/screen-compiler-v1.wasm on the SD card, run in WAMR (plan
+        docs/plan/2026-11-20-compiled-screens-plain-folders.md, Phase 6), instead of the compiler linked into the
+        firmware. The firmware pins the module's SHA-256 at build time (compiler_digest.hpp); a missing or different
+        module makes every compile report compiler_missing, while fresh packs keep loading.
 config SC_DEV_WATCHDOG
     bool "Development recovery watchdog: reset into ROM download mode unless extended over the console"
     default y

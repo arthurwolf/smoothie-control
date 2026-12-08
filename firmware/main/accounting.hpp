@@ -169,29 +169,19 @@ inline size_t theme(const ThemeTokens &t) {
     }
     return n;
 }
-inline size_t manifest(const PackageManifest &m) {
-    size_t n = sizeof(m) + text(m.package_id) + text(m.package_version) + text(m.entry_screen);
-    for (auto &f : m.files)
-        n = sum(n, 128 + text(f.path) + text(f.sha256) + text(f.media_type));
-    for (auto &p : m.plugins) {
-        n = sum(n, 128 + text(p.id) + text(p.wasm_path));
-        for (auto &s : p.permissions)
-            n = sum(n, text(s));
-        for (auto &l : p.limits)
-            n = sum(n, 96 + text(l.first));
-    }
-    for (auto &s : m.required_capabilities)
-        n = sum(n, text(s));
-    return n;
-}
 inline size_t snapshot(const MachineSnapshot &s) {
     size_t n = sizeof(s) + text(s.machine_state) + text(s.job.state) + text(s.interface_profile.status) + text(s.interface_profile.source) + text(s.interface_profile.hotend_output) + text(s.interface_profile.bed_output) + text(s.interface_profile.fan_output) + text(s.interface_profile.spindle_output) + text(s.interface_profile.hotend_unit) + text(s.interface_profile.bed_unit) + text(s.interface_profile.fan_unit) + text(s.interface_profile.spindle_unit);
+    if (s.interface_profile.fan_outputs)
+        for (const auto &fan : *s.interface_profile.fan_outputs)
+            n = sum(n, sizeof(FanOutput) + text(fan.id) + text(fan.unit));
     if (s.job.path)
         n = sum(n, text(*s.job.path));
     if(s.job_listing){n=sum(n,sizeof(MachineJobListing));for(const auto& entry:s.job_listing->entries)n=sum(n,96+text(entry.path)+text(entry.kind));}
-    for (auto *m : {&s.axes, &s.outputs, &s.temperatures, &s.machine_axes, &s.work_axes})
+    for (auto *m : {&s.axes, &s.outputs, &s.temperatures, &s.machine_axes, &s.work_axes, &s.status_work_axes, &s.status_machine_axes})
         for (auto &x : *m)
             n = sum(n, 160 + text(x.first) + text(x.second.unit));
+    for (const auto &axis : s.configured_axis_limits)
+        n = sum(n, 96 + sizeof(AxisLimits) + text(axis.first));
     for (auto *m : {&s.homed, &s.endstops})
         for (auto &x : *m)
             n = sum(n, 96 + text(x.first) + text(x.second));

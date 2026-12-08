@@ -7,8 +7,9 @@ plugin", screenshot of the guest scene (shows the denied sound and machine repli
 import time
 
 
-def shot(ctx, name):
-    bmp = ctx.capture_bmp(ctx.client, deadline=time.monotonic() + 120)
+def shot(ctx, name, bmp=None):
+    if bmp is None:
+        bmp = ctx.capture_bmp(ctx.client)
     path = ctx.out / f"plugin-{name}.bmp"
     path.write_bytes(bmp)
     try:
@@ -20,21 +21,25 @@ def shot(ctx, name):
 
 def run(ctx, argument):
     """Timing-based: the debug `info` reply carries no screen name, so the screenshots are the evidence."""
+    if ctx.sd_root is None:
+        raise RuntimeError("Plugin fixture needs a staged SD card")
     client = ctx.client
     result = {}
     try:
-        time.sleep(3)
-        result["home_bytes"] = shot(ctx, "0-home")
+        # The runner has already captured Home through the shared SD/UART link.
+        result["home_bytes"] = shot(ctx, "0-home", ctx.initial_frame)
         client.request("enable 1")
         client.request("input activate")
         time.sleep(20)  # load, init and the two denied-permission replies (sound, machine) settle
         result["scene_bytes"] = shot(ctx, "1-plugin-scene")
+        if (ctx.out / "plugin-0-home.bmp").read_bytes() == (ctx.out / "plugin-1-plugin-scene.bmp").read_bytes():
+            raise RuntimeError("Plugin activation left the entry frame unchanged")
         client.request("input down 180 180")
         client.request("input up-pointer 180 180")
         time.sleep(4)
         result["tap_bytes"] = shot(ctx, "2-after-tap")
-        # Grow the guest's linear memory one page per focus_next event until the host refuses (32-page budget).
-        for _ in range(20):
+        # More requests than the module's total page limit ensure a refusal is exercised.
+        for _ in range(34):
             client.request("input next")
             time.sleep(2)
         time.sleep(6)
@@ -53,5 +58,7 @@ def run(ctx, argument):
     except Exception as error:
         result["captured"] = False
         result["error"] = str(error)
+        ctx.event("plugin_hello_scenario", hardware=False, **result)
+        raise
     ctx.event("plugin_hello_scenario", hardware=False, **result)
     return client

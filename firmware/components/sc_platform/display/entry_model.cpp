@@ -90,6 +90,27 @@ void Model::set_mode(Mode mode) {
     row_ = col_ = 0;
 }
 
+void Model::set_viewport(int width, int height, bool round) {
+    // Multiline has a taller draft and up to nine commands instead of six.
+    const bool multiline = cfg_.charset == Charset::multiline;
+    const bool compact = !round && width > 0 && width < (multiline ? 360 : 256) && height >= (multiline ? 240 : 208);
+    if (compact == compact_command_rows_) return;
+
+    const auto old_rows = grid_rows();
+    size_t index = col_;
+    for (size_t row = 0; row < row_; ++row) index += old_rows[row].size();
+    compact_command_rows_ = compact;
+    const auto rows = grid_rows();
+    for (size_t row = 0; row < rows.size(); ++row) {
+        if (index < rows[row].size()) {
+            row_ = row;
+            col_ = index;
+            return;
+        }
+        index -= rows[row].size();
+    }
+}
+
 std::vector<std::vector<Model::Key>> Model::grid_rows() const {
     const auto characters = [&](const std::string &list, bool upper) {
         std::vector<Key> row;
@@ -131,6 +152,15 @@ std::vector<std::vector<Model::Key>> Model::grid_rows() const {
         commands.back().weight = 21;
         commands.insert(commands.end() - 2, {"Enter", "\n", Kind::space, 22});
         commands.insert(commands.end() - 2, {{"<", "", Kind::cursor_left, 9}, {">", "", Kind::cursor_right, 9}});
+    }
+    if (compact_command_rows_) {
+        // Preserve key order so touch indices and linear focus survive a resize.
+        auto commands = std::move(rows.back());
+        rows.pop_back();
+        for (size_t first = 0; first < commands.size(); first += 3) {
+            const size_t last = std::min(commands.size(), first + 3);
+            rows.emplace_back(commands.begin() + first, commands.begin() + last);
+        }
     }
     return rows;
 }
@@ -368,7 +398,8 @@ std::string Model::focus_chars() const {
     return rows[row][std::min(col_, rows[row].size() - 1)].text;
 }
 
-View Model::layout(int width, int height, bool round, int64_t now_ms, const std::string &preedit) const {
+View Model::layout(int width, int height, bool round, int64_t now_ms, const std::string &preedit) {
+    set_viewport(width, height, round);
     if (width <= 0 || height <= 0) { width = height = 360; round = true; }
     const int W = width, H = height, S = std::min(W, H);
     const double R = S / 2.0, cx = W / 2.0, cy = H / 2.0;
@@ -386,12 +417,34 @@ View Model::layout(int width, int height, bool round, int64_t now_ms, const std:
         return Box{span.first, top, std::max(1, span.second - span.first), bottom - top};
     };
     int title_top, title_bottom, draft_top, draft_bottom, counter_top, counter_bottom, area_top, area_bottom;
+    const bool small_round_number = round && S >= 160 && S < 230 && cfg_.charset == Charset::number;
     if (round) {
         title_top = scaled(28); title_bottom = scaled(50); draft_top = scaled(56); draft_bottom = scaled(90);
         counter_top = scaled(91); counter_bottom = scaled(103); area_top = scaled(108); area_bottom = scaled(292);
+        if (small_round_number) {
+            // Reserve real text-line heights before allocating the numeric keypad.
+            title_top = scaled(50); title_bottom = title_top + 14;
+            draft_top = title_bottom + 1; draft_bottom = draft_top + 16;
+            counter_top = draft_top; counter_bottom = draft_top + 14;
+            area_top = draft_bottom + 2; area_bottom = scaled(315);
+        } else if (S >= 230 && cfg_.charset == Charset::number) {
+            counter_bottom = std::max(counter_bottom, counter_top + 14);
+            area_top = std::max(area_top, counter_bottom + 2);
+        }
     } else {
         title_top = 4; title_bottom = 22; draft_top = 26; draft_bottom = draft_top + (H >= 200 ? 32 : 26);
         counter_top = draft_bottom + 1; counter_bottom = counter_top + 12; area_top = counter_bottom + 3; area_bottom = H - 4;
+    }
+    const bool wrap_title = cfg_.wrap_title_on_portrait && !round && W <= 256 && H >= 360 &&
+        scalar_count(cfg_.title) > size_t(std::max(4, (W - 2 * margin - 8) / 8));
+    if (wrap_title) {
+        constexpr int extra_title_height = 34;
+        title_bottom += extra_title_height;
+        draft_top += extra_title_height;
+        draft_bottom += extra_title_height;
+        counter_top += extra_title_height;
+        counter_bottom += extra_title_height;
+        area_top += extra_title_height;
     }
     if (cfg_.charset == Charset::multiline) {
         const int extra = std::max(0, 42 - (draft_bottom - draft_top));
@@ -406,7 +459,15 @@ View Model::layout(int width, int height, bool round, int64_t now_ms, const std:
     view.title_box = box_of(title_top, title_bottom);
     view.draft_box = box_of(draft_top, draft_bottom);
     view.counter_box = box_of(counter_top, counter_bottom);
-    view.title = head(cfg_.title.empty() ? "Edit value" : cfg_.title, std::max(4, (view.title_box.w - 8) / 8));
+    const size_t used = scalar_count(draft_);
+    if (cfg_.max_length - std::min(cfg_.max_length, used) <= 16) view.counter = std::to_string(used) + "/" + std::to_string(cfg_.max_length);
+    if (small_round_number && !view.counter.empty()) {
+        view.counter_box.x = view.draft_box.x + view.draft_box.w - 34;
+        view.counter_box.w = 34;
+        view.draft_box.w -= 36;
+    }
+    view.title = wrap_title ? cfg_.title :
+        head(cfg_.title.empty() ? "Edit value" : cfg_.title, std::max(4, (view.title_box.w - 8) / (small_round_number ? 6 : 8)));
     const auto columns = std::max(4, (view.draft_box.w - 16) / 10);
     if (cfg_.charset == Charset::multiline && !cfg_.secret) {
         const auto before = draft_.substr(0, draft_cursor_) + preedit;
@@ -429,8 +490,6 @@ View Model::layout(int width, int height, bool round, int64_t now_ms, const std:
     } else {
         view.draft = tail(visible_draft(now_ms) + preedit, columns) + "|";
     }
-    const size_t used = scalar_count(draft_);
-    if (cfg_.max_length - std::min(cfg_.max_length, used) <= 16) view.counter = std::to_string(used) + "/" + std::to_string(cfg_.max_length);
     // Places weighted cells in one row band; integer arithmetic keeps the TypeScript twin identical.
     const auto place = [&](const std::vector<std::pair<std::string, int>> &items, const std::vector<Kind> &kinds, long selected, int top, int bottom, int gap) {
         const auto span = extent(top, bottom);
@@ -454,7 +513,7 @@ View Model::layout(int width, int height, bool round, int64_t now_ms, const std:
         for (int r = 0; r < count; ++r) {
             std::vector<std::pair<std::string, int>> items;
             std::vector<Kind> kinds;
-            for (const auto &key : rows[r]) { items.push_back({key.label, key.weight}); kinds.push_back(key.kind); }
+            for (const auto &key : rows[r]) { items.push_back({key.label, small_round_number && key.kind == Kind::cancel ? 14 : key.weight}); kinds.push_back(key.kind); }
             const int top = area_top + r * (row_height + gap);
             place(items, kinds, size_t(r) == selected_row ? long(std::min(col_, rows[r].size() - 1)) : -1, top, top + row_height, gap);
         }
@@ -462,7 +521,11 @@ View Model::layout(int width, int height, bool round, int64_t now_ms, const std:
     }
     const auto entries = scan_entries();
     int top, bottom;
-    if (round) { top = scaled(128); bottom = scaled(184); view.hint_box = box_of(scaled(196), scaled(214)); }
+    if (round) {
+        top = small_round_number ? area_top : scaled(128);
+        bottom = small_round_number ? top + scaled(56) : scaled(184);
+        view.hint_box = small_round_number ? box_of(bottom + 5, bottom + 19) : box_of(scaled(196), scaled(214));
+    }
     else {
         const int band = std::min(48, area_bottom - area_top);
         top = area_top + (area_bottom - area_top - band) / 3;

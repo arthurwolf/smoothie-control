@@ -15,6 +15,7 @@ import sys
 import time
 
 APPLICATION_RESCUE_REQUEST = b"\x021 reboot rescue\n"
+APPLICATION_REPLY_LIMIT = 4096
 
 
 def validate_image(data):
@@ -35,7 +36,8 @@ def normalize_serial(value):
 
 def transfer(link,data,progress=None):
     status=link.request("status")
-    limits={"ota_0":0x500000, "ota_1":0x600000}
+    # Keyed by the selected slot; with none selected, rescue writes the 6 MiB ota_0.
+    limits={"ota_0":0x500000, "ota_1":0x600000, "none":0x600000}
     limit=limits.get(status.get("boot"))
     if (status.get("ok") is not True or status.get("protocol") != "sc-rescue-1" or
             status.get("held") is not True or status.get("uploading") is not False or
@@ -175,10 +177,10 @@ class Link:
         deadline=time.monotonic()+5
         pending=bytearray()
         while time.monotonic()<deadline:
-            pending.extend(self.serial.read_until(b"\n",2048-len(pending)))
-            if len(pending)>=2048:
-                raise ValueError("Application response exceeds protocol limit")
+            pending.extend(self.serial.read_until(b"\n",APPLICATION_REPLY_LIMIT-len(pending)))
             if not pending.endswith(b"\n"):
+                if len(pending)>=APPLICATION_REPLY_LIMIT:
+                    raise ValueError("Application response exceeds protocol limit")
                 continue
             line=bytes(pending);pending.clear()
             if line.rstrip(b"\r\n")==b"SCDBG1 1 OK" or line.startswith(b"SCDBG1 1 OK "):

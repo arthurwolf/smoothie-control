@@ -14,6 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 EXPANSION = 15                    # decoded bytes per source byte, rounded up from the measured ~14x (65 KB source, 0.92 MB)
 PSRAM_FREE_AFTER_BOOT = 4 << 20   # measured free PSRAM at the first screen (about 4.3 MB)
 RETAINED_SHARE = 0.75             # at most this share of it may be held by caches; the rest is decode headroom
+# The links pack read-ahead holds at most this many pack bytes (PackReadAhead::kMaxBytes in pack_read_ahead.hpp).
+READ_AHEAD_HEADER = ROOT / "components/sc_platform/include/sc_platform/pack_read_ahead.hpp"
 
 
 def values(path):
@@ -41,7 +43,11 @@ def main():
         problems.append("Wi-Fi RX block-ack window exceeds the static receive buffer count")
     if entries > 2:
         problems.append(f"definition cache keeps {entries} screens; at most 2 fit")
-    retained = source * EXPANSION
+    match = re.search(r"kMaxBytes = (\d+) \* 1024;", READ_AHEAD_HEADER.read_text())
+    if not match:
+        problems.append("PackReadAhead::kMaxBytes not found; update this test")
+    read_ahead = int(match.group(1)) * 1024 if match else 0
+    retained = source * EXPANSION + read_ahead
     if retained > PSRAM_FREE_AFTER_BOOT * RETAINED_SHARE:
         problems.append(f"worst-case retained cache {retained} bytes exceeds {int(PSRAM_FREE_AFTER_BOOT * RETAINED_SHARE)}")
     kconfig = (ROOT / "Kconfig.projbuild").read_text()

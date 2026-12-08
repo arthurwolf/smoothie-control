@@ -3,6 +3,7 @@
 #include "sdkconfig.h"
 #include <esp_ota_ops.h>
 #include <mbedtls/sha256.h>
+#include <functional>
 #include <string>
 namespace smoothie_control::platform {
 enum class FirmwareState {idle,receiving,verifying,staged,activation_requested,reboot_pending,pending_boot_confirmation,confirmed,failed,rollback_detected};
@@ -72,6 +73,8 @@ public:
     Status write(const uint8_t*,size_t);
     Status finish(const Operation* operation=nullptr);
     Status activate(bool authorized,const Operation* operation=nullptr);
+    // Streams the staged (verified, not yet selected) image in 4 KiB chunks, e.g. to find the compiler marker (plan Task 6.7).
+    Status read_staged(const std::function<void(const uint8_t*,size_t)>& chunk,const Operation* operation=nullptr) const;
     Status request_reboot(bool authorized,bool all_services_drained);
     Status boot_state();
     Status confirm(const BootHealth&);

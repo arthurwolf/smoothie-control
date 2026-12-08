@@ -21,6 +21,7 @@ struct Config {
     bool secret = false;
     size_t max_length = 256; // Unicode scalars, also subject to the charset's byte limit.
     std::string title, initial;
+    bool wrap_title_on_portrait = false;
 };
 struct Step {
     Op op = Op::tick;
@@ -74,6 +75,7 @@ class Model {
     int64_t reveal_until_ = 0;
     unsigned page_ = 0;
     Shift shift_ = Shift::off;
+    bool compact_command_rows_ = false;
     size_t row_ = 0, col_ = 0;
     int level_ = 1;
     size_t group_ = 0, item_ = 0;
@@ -91,6 +93,7 @@ class Model {
     explicit Model(Config config);
     void apply(const Step &step);
     void set_mode(Mode mode);
+    void set_viewport(int width, int height, bool round);
     const std::string &draft() const { return draft_; }
     Outcome outcome() const { return outcome_; }
     Mode mode() const { return mode_; }
@@ -104,6 +107,6 @@ class Model {
     // Label of the focused key/group/character, and the characters a focused scan group opens.
     std::string focus_label() const;
     std::string focus_chars() const;
-    View layout(int width, int height, bool round, int64_t now_ms, const std::string &preedit = {}) const;
+    View layout(int width, int height, bool round, int64_t now_ms, const std::string &preedit = {});
 };
 } // namespace smoothie_control::platform::entry

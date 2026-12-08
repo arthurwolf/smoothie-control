@@ -51,6 +51,12 @@ class EmbeddedSharedScreens(unittest.TestCase):
         (self.source / 'home.yaml').write_bytes(b'local home')
         self.assertEqual(self.names(), ['package.yaml', 'home.yaml'])
 
+    def test_standalone_demo_omits_machine_tasks_for_other_interfaces(self):
+        (self.source / 'home.yaml').write_bytes(b'target: shared/' + self.relative.encode())
+        (self.library / 'machine-v1').mkdir()
+        (self.library / 'machine-v1/jobs.yaml').write_text('target: job-review.yaml\n')
+        self.assertEqual(self.names(), ['package.yaml', 'home.yaml', 'shared/' + self.relative])
+
     def test_tooling_and_hidden_files_are_not_members(self):
         for name in ('README.md', 'source/author.py', 'source/content.json', '.hidden', '__pycache__/a.pyc'):
             (self.source / name).parent.mkdir(parents=True, exist_ok=True)
@@ -67,14 +73,13 @@ class EmbeddedSharedScreens(unittest.TestCase):
             embedder.generate(self.source, self.output)
         self.assertFalse(self.output.exists())
 
-    def test_revision_follows_every_embedded_byte(self):
+    def test_output_follows_every_embedded_byte(self):
         (self.source / 'home.yaml').write_bytes(b'shared/ user')
         embedder.generate(self.source, self.output)
-        first = self.output.read_text().splitlines()[2]
+        first = self.output.read_text()
         self.shared.write_bytes(b'changed')
         embedder.generate(self.source, self.output)
-        self.assertIn('builtin-demo-', first)
-        self.assertNotEqual(self.output.read_text().splitlines()[2], first)
+        self.assertNotEqual(self.output.read_text(), first)
 
     def test_symlinked_shared_member_is_rejected(self):
         (self.source / 'home.yaml').write_bytes(b'shared/ user')

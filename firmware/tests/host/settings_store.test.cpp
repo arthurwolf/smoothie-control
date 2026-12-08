@@ -75,7 +75,10 @@ void round_trip_keeps_values_and_awkward_text(){
     CHECK(store.set("usb.mtp_name",JsonValue("Bench: \"panel\" #2"),changed).ok());
     const auto text=store.serialize();
     SettingsStore loaded;CHECK(loaded.load(text)==0);
-    for(const auto& spec:SettingsStore::registry()){CHECK(loaded.get(spec.key)==store.get(spec.key));CHECK(loaded.is_explicit(spec.key));}
+    for(const auto& spec:SettingsStore::registry()){
+        CHECK(loaded.get(spec.key)==store.get(spec.key));
+        CHECK(loaded.is_explicit(spec.key)==store.is_explicit(spec.key));
+    }
     CHECK(loaded.serialize()==text); // stable: rewriting an unedited file changes nothing
     // Only keys the user set are written.
     SettingsStore partial;CHECK(partial.set("wifi.ssid",JsonValue("only"),changed).ok());
@@ -84,6 +87,24 @@ void round_trip_keeps_values_and_awkward_text(){
     // The empty password of an open network is written as "" and read back as explicit.
     CHECK(partial.set("wifi.password",JsonValue(""),changed).ok());SettingsStore open;CHECK(open.load(partial.serialize())==0);
     CHECK(open.is_explicit("wifi.password"));CHECK(open.get("wifi.password")==JsonValue(""));
+}
+void input_availability_round_trips_and_rejects_invalid_modes(){
+    SettingsStore store;
+    CHECK(store.load("inputs.keyboard: available\ninputs.touch: unavailable\ninputs.encoder: yes\n")==1);
+    CHECK(store.get("inputs.keyboard")==JsonValue("available"));
+    CHECK(store.get("inputs.touch")==JsonValue("unavailable"));
+    CHECK(store.get("inputs.encoder")==JsonValue("auto"));
+    bool changed=false;
+    CHECK(!store.set("inputs.keyboard",JsonValue(true),changed).ok());
+    CHECK(!changed);
+    CHECK(store.set("inputs.keyboard",JsonValue("auto"),changed).ok());
+    CHECK(changed);
+    SettingsStore reopened;
+    CHECK(reopened.load(store.serialize())==0);
+    CHECK(reopened.is_explicit("inputs.keyboard"));
+    const auto root=reopened.snapshot(true);
+    CHECK(member(member(root,"inputs"),"keyboard")==JsonValue("auto"));
+    CHECK(member(member(root,"inputs"),"touch")==JsonValue("unavailable"));
 }
 void hand_written_files_parse_leniently_and_report_bad_lines(){
     SettingsStore store;
@@ -150,7 +171,8 @@ void snapshot_is_the_nested_state_root(){
     CHECK(member(member(root,"wifi"),"ssid")==JsonValue("Net"));CHECK(member(member(root,"wifi"),"password")==JsonValue("pw"));
     CHECK(member(member(root,"network"),"hostname")==JsonValue("smoothie-control"));CHECK(member(member(root,"live"),"enabled")==JsonValue(true));
     CHECK(member(member(root,"usb"),"mtp_name")==JsonValue(""));
-    CHECK(std::get<JsonValue::Object>(root.data).size()==7); // display sound wifi network live usb available
+    CHECK(member(member(root,"inputs"),"keyboard")==JsonValue("auto"));
+    CHECK(std::get<JsonValue::Object>(root.data).size()==8);
     CHECK(!std::get<bool>(member(store.snapshot(false),"available").data));
 }
 void debug_dump_redacts_the_password(){
@@ -172,6 +194,7 @@ void concurrent_access_is_serialized(){
     SettingsStore final_copy;CHECK(final_copy.load(store.serialize())==0);CHECK(final_copy.get("wifi.ssid")==store.get("wifi.ssid"));
 }
 int main(){reduced_motion_round_trips_without_resetting_brightness();
+    input_availability_round_trips_and_rejects_invalid_modes();
     defaults_are_not_written();validation_enforces_type_range_and_length();set_reports_changes_and_marks_explicit();round_trip_keeps_values_and_awkward_text();
     hand_written_files_parse_leniently_and_report_bad_lines();unknown_keys_survive_a_rewrite_within_a_bound();seeds_fill_defaults_only();
     snapshot_is_the_nested_state_root();debug_dump_redacts_the_password();concurrent_access_is_serialized();

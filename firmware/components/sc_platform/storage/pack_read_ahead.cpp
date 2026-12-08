@@ -28,7 +28,8 @@ void PackReadAhead::want(ContentRoot root, const std::string& target, const std:
     for (const auto& link : order) {
         const ContentPath pack{root, content_layout::pack_relative(target, link)};
         const auto kept = std::find_if(entries_.begin(), entries_.end(), [&](const Entry& e) { return e.pack == pack; });
-        if (kept != entries_.end()) next.push_back(std::move(*kept));
+        // Keep bytes still unused (or a read pending); a used or failed entry is read again for the new screen.
+        if (kept != entries_.end() && (!kept->read || !kept->bytes.empty())) next.push_back(std::move(*kept));
         else next.push_back(Entry{pack, 0, {}, false});
     }
     for (const auto& entry : entries_)
@@ -81,17 +82,13 @@ bool PackReadAhead::take(const ContentPath& pack, uint64_t generation, std::vect
     return true;
 }
 
-void PackReadAhead::on_change(const ChangeEvent& event) {
-    // Source edits never change pack bytes (the loader's ladder catches stale packs); everything else might.
-    if (event.kind != ChangeKind::volume_reset &&
-        event.path.relative.compare(0, content_layout::kSourcePrefix.size(), content_layout::kSourcePrefix) == 0)
-        return;
+void PackReadAhead::on_change(const ChangeEvent&) {
+    // Any change (a pack written or removed, a source edit that removes its packs, a rename, a volume reset) clears
+    // everything; the next delivered screen wants its links again. Not re-reading here keeps a compile storm, which
+    // writes many packs, from re-reading the same two packs after every write.
     std::lock_guard<std::mutex> lock(mutex_);
     ++epoch_;
-    for (auto& entry : entries_) {
-        entry.bytes.clear();
-        entry.read = false;  // re-read on the next idle slice
-    }
+    entries_.clear();
 }
 
 PackReadAhead::Counters PackReadAhead::counters() const {

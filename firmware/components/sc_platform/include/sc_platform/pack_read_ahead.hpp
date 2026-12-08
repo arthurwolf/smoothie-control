@@ -8,9 +8,9 @@
 //
 // Invariants:
 //   * at most kMaxPacks entries and kMaxBytes bytes; an entry is used once (take() removes it);
-//   * any change event outside data/screens/src/ (pack writes, renames, directory removals, volume resets) clears every
-//     entry and bumps the epoch, and a read that started before that bump is dropped instead of stored, so stale bytes
-//     never outlive the event that made them stale;
+//   * any change event clears every entry (until the next delivered screen wants its links again) and bumps the
+//     epoch, and a read that started before that bump is dropped instead of stored, so stale bytes never outlive the
+//     event that made them stale;
 //   * an entry also records the volume generation it was read under and is ignored under another generation.
 // Thread-safe: the delivered listener (want), the storage worker (fill_one, take) and change listeners may run on
 // different tasks.

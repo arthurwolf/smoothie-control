@@ -18,7 +18,7 @@ from pathlib import Path
 from PIL import ImageFont
 
 SIZES = (12, 14, 16, 18, 20, 22, 24, 28, 32)
-EXTRA_CODEPOINTS = (0xB2, 0xB7, 0xD7, 0x2013, 0x2014, 0x2026, 0x2212)
+EXTRA_CODEPOINTS = (0xB2, 0xB7, 0xD7, 0x2013, 0x2014, 0x2026, 0x2039, 0x203A, 0x2212, 0x25B8, 0x25BE)
 FORMAT0_TINY, SPARSE_FULL = 2, 1  # lv_font_fmt_txt_cmap_type_t values
 SPARSE_TINY = 3
 

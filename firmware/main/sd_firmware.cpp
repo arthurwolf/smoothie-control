@@ -4,6 +4,7 @@
 // "fs ota-status" reports progress. The new image still has to confirm itself (SDK rollback) after boot.
 #include "composition.hpp"
 #include "sc_platform/local_firmware_trust.hpp"
+#include "sc_platform/system_files.hpp"
 #include <esp_log.h>
 #include <esp_system.h>
 #include <sys/stat.h>
@@ -19,6 +20,30 @@ void Application::sd_ota_status(const std::string &text) {
     sd_ota_status_ = text;
 }
 
+#if CONFIG_SC_SCREEN_COMPILER_WASM
+// Plan Task 6.7: before the staged image is selected, the SD card must hold the screen compiler module it pins
+// (marker in the image, system_files.hpp). Only firmware built with the Wasm compiler installs it (flash budget). The update bundle carries it beside the image: IMAGE_DIR/screen-compiler-v1.wasm.
+Status Application::install_update_system_files(const std::string &image_path, const Operation *operation) {
+    CompilerMarkerScanner scanner;
+    if (auto s = firmware_.read_staged([&](const uint8_t *bytes, size_t size) { scanner.feed(bytes, size); }, operation); !s.ok())
+        return s;
+    if (!scanner.found()) return {};  // the new image compiles screens natively
+    if (!files_) return Status::failure("storage_unavailable", "Content files are not available");
+    const auto requirement = *scanner.found();
+    sd_ota_status("installing " + requirement.relative());
+    std::optional<ContentPath> bundle;
+    const auto slash = image_path.rfind('/');
+    const auto folder = slash == std::string::npos ? std::string() : image_path.substr(0, slash);
+    const auto relative = (folder.empty() || folder == "/" ? std::string() : folder.substr(folder[0] == '/' ? 1 : 0) + "/") +
+                          "screen-compiler-v" + std::to_string(requirement.abi) + ".wasm";
+    if (check_content_relative(relative).ok()) bundle = ContentPath{ContentRoot::sd, relative};
+    const auto installed = install_system_files(*files_, requirement, bundle);
+    if (!installed.ok) return Status::failure(installed.error.code, installed.error.message);
+    ESP_LOGI("sc_ota", "Screen compiler %s %s", requirement.relative().c_str(), installed.value.installed ? "installed" : "already present");
+    return {};
+}
+
+#endif
 std::string Application::sd_ota_command(const std::vector<std::string> &request) {
     if (request.size() < 3) return {};
     const std::vector<std::string> args(request.begin() + 1, request.end());
@@ -26,7 +51,9 @@ std::string Application::sd_ota_command(const std::vector<std::string> &request)
         return {};
     if (args[1] == "ota-status") {
         std::lock_guard<std::mutex> lock(sd_ota_mutex_);
-        return "OK " + sd_ota_status_ + " fw_state=" + std::to_string(int(firmware_.state()));
+        const auto state = firmware_.state();
+        return "OK " + sd_ota_status_ + " fw_state=" + std::to_string(int(state)) +
+               (state == FirmwareState::reboot_pending ? " can_reboot=1" : " can_reboot=0");
     }
     if (args[1] == "reboot" && args.size() == 2) {
         xTaskCreate([](void *) { vTaskDelay(pdMS_TO_TICKS(500)); esp_restart(); }, "sd_reboot", 2048, nullptr, 5, nullptr);
@@ -54,7 +81,7 @@ std::string Application::sd_ota_command(const std::vector<std::string> &request)
     if (!storage_work(op, [this, op, path, digest, fail] {
             if (!sd_ota_trust_) sd_ota_trust_ = std::make_unique<LocalDigestTrust>();
             firmware_.trust(sd_ota_trust_.get());
-            const auto status = store_.with_writable_sd([&](const std::string &root, uint64_t) -> Status {
+            auto status = store_.with_writable_sd([&](const std::string &root, uint64_t) -> Status {
                 const auto full = root + path;
                 struct stat st {};
                 if (stat(full.c_str(), &st) != 0 || !S_ISREG(st.st_mode)) return {"storage_path_missing", "image missing"};
@@ -75,11 +102,15 @@ std::string Application::sd_ota_command(const std::vector<std::string> &request)
                 }
                 fclose(f);
                 sd_ota_status("verifying");
-                auto fin = firmware_.finish(op.get());
-                if (!fin.ok()) return fin;
-                sd_ota_status("selecting");
-                return firmware_.activate(true, op.get());
+                return firmware_.finish(op.get());
             });
+#if CONFIG_SC_SCREEN_COMPILER_WASM
+            if (status.ok()) status = install_update_system_files(path, op.get());
+#endif
+            if (status.ok()) {
+                sd_ota_status("selecting");
+                status = firmware_.activate(true, op.get());
+            }
             if (!status.ok()) { ESP_LOGW("sc_ota", "SD firmware update failed: %s", status.code.c_str()); fail(status.code + ": " + status.message); return; }
             sd_ota_status("ready reboot_pending");
             sd_ota_running_.store(false);

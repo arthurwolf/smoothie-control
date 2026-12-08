@@ -85,6 +85,27 @@ class AuditLinks(unittest.TestCase):
         (self.source / 'settings.yaml').write_text('name: settings\n')
         self.assertEqual(self.errors(), [])
 
+    def test_machine_library_callbacks_are_checked_only_for_transitive_consumers(self):
+        library = self.root / 'examples/shared-screens/machine-v1'
+        library.mkdir()
+        (library / 'start.yaml').write_text('kind: navigate\ntarget: shared/machine-v1/review.yaml\n')
+        (library / 'review.yaml').write_text('kind: navigate\ntarget: local-review.yaml\n')
+        cnc = self.root / 'examples/interface-sets/cnc'
+        cnc.mkdir()
+        (cnc / 'package.yaml').write_text('package_id: cnc\nentry_screen: home.yaml\n')
+        (cnc / 'home.yaml').write_text(
+            'variants:\n  - root: {kind: navigate, target: shared/machine-v1/start.yaml}\n')
+        self.assertEqual(
+            [(e['family'], e['path'], e['target']) for e in self.errors() if 'target' in e],
+            [('cnc', 'shared/machine-v1/review.yaml', 'local-review.yaml')])
+        (cnc / 'local-review.yaml').write_text('kind: back\n')
+        self.assertEqual(self.errors()[0]['missing'], [
+            'local-review.yaml', 'shared/machine-v1/review.yaml', 'shared/machine-v1/start.yaml'])
+        (cnc / 'package.yaml').write_text(
+            'package_id: cnc\nentry_screen: home.yaml\n'
+            'required_content: [local-review.yaml, shared/machine-v1/review.yaml, shared/machine-v1/start.yaml]\n')
+        self.assertEqual(self.errors(), [])
+
     def test_staged_tree_is_audited_by_folder(self):
         staged = self.root / 'card'
         screens = staged / 'data/screens/src'

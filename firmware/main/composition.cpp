@@ -96,6 +96,7 @@ Result<JsonValue> json_result(const Status &s) {
 OperationId operation_id(RequestKey key) {
     return {key.session_id, key.request_id};
 }
+#if !CONFIG_SC_SCREEN_AI_KILO_DIRECT
 std::string screen_ai_endpoint_origin(const std::string& url) {
     if (url.compare(0, 8, "https://") != 0 || url.find_first_of("@?#\\ \t\r\n") != std::string::npos) return {};
     const auto end = url.find('/', 8);
@@ -105,6 +106,7 @@ std::string screen_ai_endpoint_origin(const std::string& url) {
     if (origin.size() > 4 && origin.compare(origin.size() - 4, 4, ":443") == 0) origin.resize(origin.size() - 4);
     return origin;
 }
+#endif
 
 std::string screen_ai_request_id() {
     std::array<uint8_t, 16> random{};
@@ -193,6 +195,8 @@ JsonValue machine_subscription(const MachineSnapshot &snapshot) {
                              {"axes", observations(snapshot.axes)},
                              {"machine_axes", observations(snapshot.machine_axes)},
                              {"work_axes", observations(snapshot.work_axes)},
+                             {"status_work_axes", observations(snapshot.status_work_axes)},
+                             {"status_machine_axes", observations(snapshot.status_machine_axes)},
                              {"homed", strings(snapshot.homed)},
                              {"endstops", strings(snapshot.endstops)},
                              {"outputs", observations(snapshot.outputs)},
@@ -819,7 +823,11 @@ Status Application::initialize() try {
     runtime_config.viewport.density = configuration_.density;
     // The panel never changes size, shape or density at runtime, so variants made for other displays are not kept in RAM.
     runtime_config.prune_unreachable_variants = true;
+#if CONFIG_SC_SCREEN_AI_KILO_DIRECT
+    const bool screen_ai_enabled = hardware_ready_;
+#else
     const bool screen_ai_enabled = hardware_ready_ && !screen_ai_endpoint_origin(CONFIG_SC_SCREEN_AI_PRIMARY_URL).empty();
+#endif
 #if CONFIG_SC_BOARD_EMULATED
     // After an edit, the updated source is read from the serial-backed card.
     if (screen_ai_enabled) runtime_config.limits.request_timeout_ms = screen_ai_storage_budget_ms;
@@ -827,6 +835,10 @@ Status Application::initialize() try {
     runtime_config.capabilities = {
         {"display", hardware_ready_},
         {"input_back", inputs_.has_back_button()},
+        {"input_touch", inputs_.has_touch()},
+        {"input_buttons", inputs_.has_buttons()},
+        {"input_encoder", inputs_.has_encoder()},
+        {"input_joystick", inputs_.has_joystick()},
         {"touch", hardware_ready_},
         {"audio", hardware_ready_ && board_.profile().audio == Presence::present},
         {"screen_ai_edit", screen_ai_enabled},
@@ -1008,6 +1020,14 @@ Status Application::initialize() try {
                                if(runtime_){ // current screen id, lets host tools (the navigation walk) avoid settings screens
                                    const auto snapshot=runtime_->get_snapshot();
                                    line+=" screen="+(snapshot.screen_id?*snapshot.screen_id:std::string("none"));
+                                   line += " screen_pending=" + std::to_string(snapshot.pending_count);
+                                   line += " screen_deadline_ms=" + std::to_string(snapshot.next_deadline_ms.value_or(0));
+                                   line += " screen_error=" + (snapshot.last_error ? snapshot.last_error->code : std::string("none"));
+                                   line += " screen_builtin=" + std::to_string(snapshot.interface_id == kBuiltinInterfaceId);
+                                   line += " screen_interface_trial=" + std::to_string(boot_trial_.active());
+                                   line += " screen_catalogue=" + std::to_string(interface_chooser_visible_);
+                                   line += " screen_stack_depth=" + std::to_string(snapshot.stack_depth);
+                                   line += " screen_interface_entry=" + interface_entry_screen_.value_or("none");
                                    line+=" screen_ai_editor="+std::to_string(screen_ai_editor_.has_value());
                                    line += " screen_ai_network=" + std::to_string(!network_.status().ip.empty());
                                    if (screen_ai_editor_)
@@ -1085,7 +1105,10 @@ void Application::dispatch_core(CoreEvent e, bool from_editor, std::optional<U32
         theme_reads_.consume(ready->key);
         renderer_.theme_tokens(ready->theme);
     }
-    if(std::holds_alternative<CoreStart>(e.data))interface_entry_screen_.reset();
+    if (std::holds_alternative<CoreStart>(e.data)) {
+        interface_entry_screen_.reset();
+        entry_start_session_ = runtime_->get_snapshot().session_id;
+    }
     e.now_ms = now_ms();
     const auto dispatch_started_us = esp_timer_get_time();
     auto result = runtime_->dispatch(e);
@@ -1370,8 +1393,13 @@ void Application::show_screen_ai_prompt() {
 }
 
 void Application::confirm_screen_ai_generation() {
+#if CONFIG_SC_SCREEN_AI_KILO_DIRECT
+    const std::string primary = "Kilo Gateway";
+    const std::string fallback;
+#else
     const auto primary = screen_ai_endpoint_origin(CONFIG_SC_SCREEN_AI_PRIMARY_URL);
     const auto fallback = screen_ai_endpoint_origin(CONFIG_SC_SCREEN_AI_FALLBACK_URL);
+#endif
     if (primary.empty()) { diagnostic(sc_error("edit_unavailable", "Screen generation is not configured"), "screen_ai_edit"); return; }
     DialogDefinition dialog{"screen_ai_consent", "Send this screen, display geometry and instruction to " + primary +
         "? Continue only if they contain no private or secret data.",
@@ -1391,12 +1419,17 @@ void Application::confirm_screen_ai_generation() {
 
 void Application::generate_screen_ai_preview(bool allow_fallback, bool retry) {
     auto& editor = *screen_ai_editor_;
+#if CONFIG_SC_SCREEN_AI_KILO_DIRECT
+    if (!screen_ai_origin_active(editor.session.target())) return;
+    allow_fallback = false;
+#else
     const std::string primary = CONFIG_SC_SCREEN_AI_PRIMARY_URL;
     const std::string fallback = CONFIG_SC_SCREEN_AI_FALLBACK_URL;
     const auto primary_origin = screen_ai_endpoint_origin(primary);
     const auto fallback_origin = screen_ai_endpoint_origin(fallback);
     if (primary_origin.empty() || !screen_ai_origin_active(editor.session.target())) return;
     allow_fallback = allow_fallback && !fallback_origin.empty() && fallback_origin != primary_origin;
+#endif
     editor.allow_fallback = allow_fallback;
     editor.checking_preview = false;
     const auto request = key();
@@ -1404,8 +1437,9 @@ void Application::generate_screen_ai_preview(bool allow_fallback, bool retry) {
     auto attempt = retry ? editor.session.retry() : editor.session.generate(editor.draft);
     if (!attempt.ok) { diagnostic(attempt.error, "screen_ai_edit"); show_screen_ai_prompt(); return; }
     const auto sequence = attempt.value.sequence;
-    const auto id = screen_ai_request_id();
     const auto max_source = runtime_configuration_.limits.max_document_bytes;
+#if !CONFIG_SC_SCREEN_AI_KILO_DIRECT
+    const auto id = screen_ai_request_id();
     auto encoded = encode_screen_ai_request(id, editor.session.target(), attempt.value, max_source, active_viewport_);
     if (!encoded.ok) {
         editor.session.generation_failed(sequence);
@@ -1413,6 +1447,7 @@ void Application::generate_screen_ai_preview(bool allow_fallback, bool retry) {
         show_screen_ai_prompt();
         return;
     }
+#endif
     auto operation = std::make_shared<Operation>(operation_id(request), now_ms() + 60000);
     editor.generation = request;
     editor.operation = operation;
@@ -1436,6 +1471,29 @@ void Application::generate_screen_ai_preview(bool allow_fallback, bool retry) {
         enqueue(ScreenAiGenerationReady{request, sequence, Result<Bytes>::failure(
             sc_error("resource_limit", "Generation worker is unavailable"))});
     };
+#if CONFIG_SC_SCREEN_AI_KILO_DIRECT
+    auto generate = [this, operation, request, sequence, max_source, target = editor.session.target(),
+                     attempt = std::move(attempt.value), viewport = active_viewport_,
+                     registry = runtime_configuration_.registry] {
+        auto generate_candidate = [&]() -> Result<Bytes> {
+            auto prompt = build_kilo_screen_edit_prompt(target, attempt, max_source, viewport, registry);
+            if (!prompt.ok) return Result<Bytes>::failure(std::move(prompt.error));
+            auto body = encode_kilo_screen_edit(prompt.value);
+            if (!body.ok) return Result<Bytes>::failure(std::move(body.error));
+            auto reply = http_post_kilo_screen_json(body.value, 512 * 1024, *operation);
+            if (reply.code == 429 || reply.code == 502 || reply.code == 503 || reply.code == 504 ||
+                (!reply.status.ok() && reply.code == 0))
+                return Result<Bytes>::failure(sc_error("generation_unavailable", "Kilo Gateway is unavailable"));
+            if (!reply.status.ok()) return Result<Bytes>::failure(canonical(reply.status));
+            if (reply.code < 200 || reply.code >= 300)
+                return Result<Bytes>::failure(sc_error("generation_rejected", "Kilo Gateway declined the request"));
+            return decode_kilo_screen_edit(reply.body, max_source);
+        };
+        auto generated = generate_candidate();
+        if (operation->finish_once()) enqueue(ScreenAiGenerationReady{request, sequence, std::move(generated)});
+    };
+    if (!network_worker_.submit(operation, std::move(generate), failed)) failed();
+#else
     if (!network_worker_.submit(operation, [this, primary, fallback, allow_fallback, operation, request, sequence,
                                             id, max_source, body = std::move(encoded.value)] {
         unsigned retry_after_ms = 0;
@@ -1471,6 +1529,7 @@ void Application::generate_screen_ai_preview(bool allow_fallback, bool retry) {
         }
         if (operation->finish_once()) enqueue(ScreenAiGenerationReady{request, sequence, std::move(generated)});
     }, failed)) failed();
+#endif
 }
 
 void Application::accept_screen_ai_generation(ScreenAiGenerationReady ready) {
@@ -1814,6 +1873,39 @@ void Application::route(CoreEffect effect) {
                 const auto limits=runtime_configuration_.limits;
                 const auto registry=runtime_configuration_.registry;
                 auto op=std::make_shared<Operation>(operation_id(e.key),now_ms()+30000);
+#if CONFIG_SC_SCREEN_COMPILER_WASM
+                // Plan Task 6.5: the customization runs in the screen compiler module on the compile worker (PSRAM
+                // stack, one module job at a time); only the file read and the write run on the storage worker, so a
+                // running compile that reads sources through the storage worker never waits on this edit.
+                if(packs_){
+                    auto finish=[this,key=e.key,op](Result<EditOutcome> result,const ScreenEdit& e){
+                        if(!op->finish_once())return;
+                        if(!result.ok){enqueue(ScreenEditReady{CoreScreenEditCompleted{key,Result<ScreenEditCommit>::failure(std::move(result.error))}});return;}
+                        enqueue(ScreenEditReady{CoreScreenEditCompleted{key,Result<ScreenEditCommit>::success(ScreenEditCommit{e.base_interface_id,e.path,std::move(result.value.bytes),result.value.changed})}});
+                    };
+                    if(!storage_work(op,[this,e,op,target=*target,limits,finish,fail]() mutable {
+                        if(op->cancelled()||op->expired()){finish(Result<EditOutcome>::failure(sc_error("cancelled","Screen edit was cancelled before it started")),e);return;}
+                        auto original=std::make_shared<Bytes>();
+                        if(auto status=files_->read(target,limits.max_asset_bytes,*original);!status.ok()){finish(Result<EditOutcome>::failure(sc_error(status.code,status.message)),e);return;}
+                        auto compile_op=std::make_shared<Operation>(OperationId{0xC0,3},UINT64_MAX);
+                        if(!compile_worker_.submit(compile_op,[this,e,op,target,limits,finish,fail,original]() mutable {
+                            auto transformed=packs_->backend->customize(*original,*original,e.customization,limits);
+                            if(!transformed.ok){finish(Result<EditOutcome>::failure(std::move(transformed.error)),e);return;}
+                            if(!transformed.value.changed){EditOutcome unchanged;unchanged.bytes=std::move(*original);finish(Result<EditOutcome>::success(std::move(unchanged)),e);return;}
+                            auto bytes=std::make_shared<Bytes>(std::move(transformed.value.bytes));
+                            if(!storage_work(op,[this,e,op,target,limits,finish,original,bytes]() mutable {
+                                // The file must still be the one customized (an edit in between wins).
+                                Bytes now;
+                                if(auto status=files_->read(target,limits.max_asset_bytes,now);!status.ok()){finish(Result<EditOutcome>::failure(sc_error(status.code,status.message)),e);return;}
+                                if(now!=*original){finish(Result<EditOutcome>::failure(sc_error("edit_conflict","The screen changed while it was customized")),e);return;}
+                                ContentEditService editor(*files_,limits,runtime_configuration_.registry);
+                                finish(editor.replace_source(target,std::move(*bytes),ChangeOrigin::editor,false,*op),e);
+                            },[fail]{fail(sc_error("resource_limit","Screen edit storage queue allocation failed"));}))fail(sc_error("resource_limit","Screen edit storage queue is full"));
+                        }))fail(sc_error("resource_limit","Screen compiler worker refused the customization"));
+                    },[fail]{fail(sc_error("resource_limit","Screen edit storage queue allocation failed"));}))fail(sc_error("resource_limit","Screen edit storage queue is full"));
+                    return;
+                }
+#endif
                 if(!storage_work(op,[this,e,op,target=*target,limits,registry]() mutable {
                     ContentEditService editor(*files_,limits,registry);
                     auto result=editor.customize(target,e.customization,*op);
@@ -1824,7 +1916,7 @@ void Application::route(CoreEffect effect) {
             },
             [this](Render e) { frame(std::move(e.frame)); },
             [this](SettingWrite e) { settings_write(e); },
-            [this](MachineRequestEffect e) { machine_request(Service::core, e.key, e.intent, {}, &e.origin); },
+            [this](MachineRequestEffect e) { machine_request(Service::core, e.key, e.intent, {}, &e.origin, e.direct_activation); },
             [this](CorePluginRequest e) { plugin_start(e); },
             [this](SoundRequest e) {
                 auto status = audio_.play(
@@ -1960,7 +2052,19 @@ void Application::route(MachineEffect effect) {
         std::move(effect));
 }
 void Application::machine_request(Service parent, RequestKey parent_key, const MachineIntent &intent,
-                                  std::optional<uint32_t> plugin_session, const Origin *source_origin) {
+                                  std::optional<uint32_t> plugin_session, const Origin *source_origin,
+                                  bool direct_activation) {
+    if (intent.kind == MachineIntent::Kind::move_absolute_xy &&
+        (parent != Service::core || !direct_activation || !source_origin ||
+         !source_origin->node_id || source_origin->node_id->empty() || source_origin->plugin_id)) {
+        auto denied = Result<JsonValue>::failure(
+            sc_error("permission_denied", "Absolute move requires an active operator control"));
+        if (parent == Service::core)
+            event(CoreEvent{now_ms(), CoreMachineCompleted{parent_key, denied, DeliveryState::not_sent}});
+        else
+            host_response(parent_key, denied, DeliveryState::not_sent);
+        return;
+    }
     Origin origin;
     if (parent == Service::core) {
         auto snapshot = runtime_->get_snapshot();
@@ -2410,49 +2514,108 @@ void Application::route(PluginEffect effect) {
         std::move(effect));
 }
 void Application::recovery_shell(const std::string &text) {
-    renderer_.recovery(text, {{"Choose interface", [this] { interface_chooser(); }},
+    interface_chooser_visible_ = false;
+    renderer_.recovery(text, {{"Choose interface", [this, text] {
+                                   interface_chooser(0, {}, 0, [this, text] { recovery_shell(text); });
+                               }},
                               {"Retry content recovery",
                                [this] {
                                    if (!stopping_ && !boot_trial_.active())
                                        begin_recovery(true);
                                }},
-                              {"Show last error", [this] {
-                                   auto entries = diagnostics_.snapshot();
-                                   renderer_.recovery(
-                                       entries.empty() ? "No diagnostic recorded"
-                                                       : entries.back().operation + ": " + entries.back().code + "\n" +
-                                                             entries.back().detail,
-                                       {{"Return to recovery", [this] {
-                                             recovery_shell("No machine connection is implied by panel recovery.");
-                                         }}});
+                              {"Show last error", [this, text] {
+                                   const auto entries = diagnostics_.snapshot();
+                                   const auto error = std::find_if(entries.rbegin(), entries.rend(), [](const auto &entry) {
+                                       return entry.operation == "interface_boot" || entry.operation == "content_recovery" ||
+                                              entry.operation == "sd_mount" || entry.operation == "interface_flash";
+                                   });
+                                   std::string details = "No interface load error was recorded. Check the SD card or interface flash.";
+                                   if (error != entries.rend()) {
+                                       details = error->operation + ": " + error->code + "\n" + error->detail;
+                                   } else if (std::any_of(interfaces_.begin(), interfaces_.end(),
+                                                          [](const auto &entry) { return !entry.valid(); })) {
+                                       details = "Some interface folders are not usable. Open Choose interface and select an invalid folder for details.";
+                                   }
+                                   const auto back = [this, text] { recovery_shell(text); };
+                                   renderer_.recovery(details, {{"Return to recovery", back}}, back);
                                }}});
 }
-void Application::interface_chooser(size_t index,const std::string& message) {
+void Application::interface_chooser(std::size_t selected, const std::string &message, double scroll,
+                                    const std::function<void()> &return_to_recovery) {
     if (stopping_ || boot_trial_.active()) return;
-    if(interfaces_.empty()){recovery_shell((message.empty()?std::string():message+"\n")+"No interface folders found in data/screens/src/ on the SD card or the interface flash.");return;}
-    index%=interfaces_.size();
-    interface_chooser_visible_=true;
-    pending_frame_.reset();pending_asset_count_=0;
-    const auto& entry=interfaces_[index];
-    std::string text="Interface "+std::to_string(index+1)+" / "+std::to_string(interfaces_.size())+"\nFolder: "+entry.interface_id+"\n"+entry.info.title+"\n"+entry.info.description;
-    if(!entry.valid())text+="\nNot usable: "+entry.error.message;
-    if(!message.empty())text+="\n"+message;
-    std::vector<std::pair<std::string,std::function<void()>>> actions;
-    if(entry.valid())actions.push_back({"Use this interface",[this,index]{
-        const auto id=interfaces_[index%interfaces_.size()].interface_id;
-        const auto status=select_interface_owned(key(),id,true,[this,index](AdminResult result){
-            if(!result.result.ok)interface_chooser(index,result.result.error.message);
-        },true);
-        if(!status.ok())interface_chooser(index,status.message);
-        else renderer_.recovery("Saving the interface choice and restarting. Existing machine connection is unchanged.",{});
-    }});
-    actions.push_back({"Next interface",[this,index]{interface_chooser(index+1);}});
-    actions.push_back({"Return to screen",[this]{
-        interface_chooser_visible_=false;
-        if(runtime_&&runtime_->get_snapshot().screen_instance_id)event(CoreEvent{now_ms(),MeasurementsChanged{++measure_generation_}});
+    if (interfaces_.empty()) {
+        recovery_shell((message.empty() ? std::string() : message + "\n") +
+                       "No interface folders found in data/screens/src/ on the SD card or the interface flash.");
+        return;
+    }
+    interface_chooser_visible_ = true;
+    pending_frame_.reset();
+    pending_asset_count_ = 0;
+    selected = std::min(selected, interfaces_.size() - 1);
+    if (!message.empty()) {
+        interface_details(selected, scroll, message, return_to_recovery);
+        return;
+    }
+    std::vector<std::string> labels;
+    std::vector<std::string> ids;
+    labels.reserve(interfaces_.size());
+    ids.reserve(interfaces_.size());
+    for (const auto &entry : interfaces_) {
+        labels.push_back(entry.valid() ? entry.info.title + " · " + entry.interface_id
+                                       : "Invalid: " + entry.interface_id);
+        ids.push_back(entry.interface_id);
+    }
+    renderer_.recovery_list(std::move(labels), [this, ids = std::move(ids), return_to_recovery](std::size_t index, double offset) {
+        const auto current = interface_index(ids[index]);
+        if (current) interface_details(*current, offset, {}, return_to_recovery);
+        else interface_chooser(0, {}, 0, return_to_recovery);
+    }, [this, return_to_recovery] {
+        interface_chooser_visible_ = false;
+        if (return_to_recovery)
+            return_to_recovery();
+        else if (runtime_ && runtime_->get_snapshot().screen_instance_id)
+            event(CoreEvent{now_ms(), MeasurementsChanged{++measure_generation_}});
         else begin_recovery();
-    }});
-    renderer_.recovery(text,std::move(actions));
+    }, selected, scroll);
+}
+
+std::optional<std::size_t> Application::interface_index(std::string_view id) const {
+    const auto found = std::find_if(interfaces_.begin(), interfaces_.end(), [id](const auto &entry) {
+        return entry.interface_id == id;
+    });
+    if (found == interfaces_.end()) return {};
+    return static_cast<std::size_t>(found - interfaces_.begin());
+}
+
+void Application::interface_details(std::size_t selected, double scroll, const std::string &message,
+                                    const std::function<void()> &return_to_recovery) {
+    if (stopping_ || boot_trial_.active()) return;
+    if (selected >= interfaces_.size()) {
+        interface_chooser(0, {}, 0, return_to_recovery);
+        return;
+    }
+    const auto &entry = interfaces_[selected];
+    std::string text = message.empty() ? std::string() : message + "\n";
+    text += entry.info.title + "\nFolder: " + entry.interface_id + "\n" + entry.info.description;
+    if (!entry.valid()) text += "\nNot usable: " + entry.error.message;
+    std::vector<std::pair<std::string, std::function<void()>>> actions;
+    if (entry.valid()) {
+        actions.emplace_back("Use interface", [this, scroll, id = entry.interface_id, return_to_recovery] {
+            const auto retry = [this, scroll, id, return_to_recovery](const std::string &reason) {
+                interface_chooser(interface_index(id).value_or(0), reason, scroll, return_to_recovery);
+            };
+            const auto status = select_interface_owned(key(), id, true, [retry](AdminResult result) {
+                if (!result.result.ok) retry(result.result.error.message);
+            }, true);
+            if (!status.ok()) retry(status.message);
+            else renderer_.recovery("Saving the interface choice. The panel will restart after saving.");
+        });
+    }
+    const auto back = [this, scroll, id = entry.interface_id, return_to_recovery] {
+        interface_chooser(interface_index(id).value_or(0), {}, scroll, return_to_recovery);
+    };
+    actions.emplace_back("Back to list", back);
+    renderer_.recovery(text, std::move(actions), back);
 }
 Status Application::select_interface(RequestKey request,const std::string& interface_id,bool authorized,AdminSink sink) {
     return select_interface_owned(request,interface_id,authorized,std::move(sink),false);
@@ -2464,13 +2627,21 @@ Status Application::select_interface_owned(RequestKey request,const std::string&
     if (!authorized) return {"permission_denied","Interface selection requires an operator gesture"};
     if (xTaskGetCurrentTaskHandle()!=scheduler_task_)return {"wrong_owner","Interface selection belongs to scheduler task"};
     if(stopping_||!services_ready_||!sink||boot_trial_.active())return {"administration_unavailable","Wait for the interface to finish loading"};
+    const auto target=parse_interface_id(interface_id);
+    if(!target)return {"interface_unknown","Interface is absent from the catalogue or not usable"};
     const bool known=std::any_of(interfaces_.begin(),interfaces_.end(),[&](const auto& item){return item.valid()&&item.interface_id==interface_id;});
     if(!known)return {"interface_unknown","Interface is absent from the catalogue or not usable"};
     std::string previous;
     if(runtime_)previous=runtime_->get_snapshot().interface_id.value_or("");
     if(!parse_interface_id(previous))previous.clear();
     auto op=std::make_shared<Operation>(operation_id(request),now_ms()+30000);
-    if(!storage_work(op,[this,request,interface_id,previous,sink,op]{
+    if(!storage_work(op,[this,request,interface_id,previous,sink,op,target=*target]{
+        // Check the current tree again before writing a pending switch or restarting.
+        const auto candidate=InterfaceCatalogue().inspect(*files_,target.first,target.second);
+        if(!candidate.valid()){
+            if(op->finish_once())enqueue(AdminFinished{sink,{request,"interface_selection",Result<JsonValue>::failure(canonical(candidate.error))}});
+            return;
+        }
         // Trial record first: a reset between the two writes boots the previous choice and clears it.
         const auto trial=encode_interface_selection(previous);
         auto status=settings_.write(kInterfaceTrialKey,Bytes(trial.begin(),trial.end()));
@@ -2536,8 +2707,10 @@ void Application::start_next_interface() {
     if (stopping_)
         return;
     if (boot_candidates_.empty()) {
-        recovery_shell("No interface could be loaded.\nCheck the data/screens/src/ folders on the SD card, then retry. "
-                       "Keep existing card files; see documentation/interface-installation.md for installation instructions.");
+        recovery_shell("No interface could be loaded.\n"
+                       "Check data/screens/src/ on the SD card or interface flash.\n"
+                       "Keep existing files, then retry.\n"
+                       "For help, see Installing and switching interfaces in the manual.");
         return;
     }
     const auto id = boot_candidates_.front();
@@ -2644,16 +2817,18 @@ void Application::boot_attempt_ended(InterfaceBootTrial::Attempt attempt, std::o
     // user choose again (plan §3.2). The next restart boots the restored choice.
     boot_pending_switch_ = false;
     boot_candidates_.clear();
-    const auto message = "Interface " + attempt.interface_id + " could not be shown: " + error->message +
-                         "\nThe previous choice is restored.";
+    const auto message = "Interface " + attempt.interface_id + " could not be shown: " + error->message;
     auto op = std::make_shared<Operation>(operation_id(key()), now_ms() + 30000);
     const auto request = key();
     if (!storage_work(op, [this, previous = attempt.previous, erase_trial, request, message] {
             Status status;
             if (previous.empty()) {
                 Bytes value;
-                if (settings_.read(kInterfaceSelectionKey, value).ok())
+                status = settings_.read(kInterfaceSelectionKey, value);
+                if (status.ok())
                     status = settings_.erase_if_equal(kInterfaceSelectionKey, value);
+                else if (status.code == "settings_not_found")
+                    status = {};
             } else {
                 const auto restored = encode_interface_selection(previous);
                 status = settings_.write(kInterfaceSelectionKey, Bytes(restored.begin(), restored.end()));
@@ -2661,15 +2836,15 @@ void Application::boot_attempt_ended(InterfaceBootTrial::Attempt attempt, std::o
             if (status.ok())
                 erase_trial();
             enqueue(AdminFinished{[this, message](AdminResult result) {
-                                      interface_chooser(0, result.result.ok ? message
-                                                                            : message + "\nRestoring it failed: " +
-                                                                                  result.result.error.message);
+                                      interface_chooser(0, message + (result.result.ok
+                                          ? "\nThe previous choice is restored."
+                                          : "\nRestoring the previous choice failed: " + result.result.error.message));
                                   },
                                   {request, "interface_rollback",
                                    status.ok() ? Result<JsonValue>::success(JsonValue{})
                                                : Result<JsonValue>::failure(canonical(status))}});
         }))
-        interface_chooser(0, message + "\nRestoring it could not be queued.");
+        interface_chooser(0, message + "\nRestoring the previous choice could not be queued.");
 }
 Result<ThemeTokens> Application::package_theme(const std::string &interface_id, const std::optional<std::string> &theme,
                                                const std::shared_ptr<Operation> &op) {
@@ -2702,8 +2877,13 @@ Result<ThemeTokens> Application::package_theme(const std::string &interface_id, 
         return Result<ThemeTokens>::failure(resolved.diagnostics.front());
     return Result<ThemeTokens>::success(std::move(resolved.tokens));
 }
+bool Application::is_bundled_screen_context(std::string_view path) {
+    return path == "shared/gestures-v1/screen-context.yaml" || path == "shared/gestures-v1/machine-status.yaml";
+}
+
 std::optional<Application::InterfaceRead> Application::prepare_read(const std::string &interface_id,
                                                                     const std::string &path, ScError &refused) const {
+    if (is_bundled_screen_context(path)) return InterfaceRead{kBuiltinInterfaceId, path};
     if (interface_id == kBuiltinInterfaceId || interface_content_path(interface_id, path))
         return InterfaceRead{interface_id, path};
     refused = parse_interface_id(interface_id)
@@ -2791,14 +2971,20 @@ void Application::inspect_asset(AssetReference reference, uint64_t frame_revisio
 }
 void Application::present_recovery_catalogue_warning() {
     if(!recovery_catalogue_warning_)return;
-    DialogDefinition warning{"sd-catalogue-warning","Some SD interfaces need repair.",{{"ok","OK"}},false,{}};
-    const auto shown=renderer_.show_dialog(std::move(warning),[](std::string,JsonValue){});
+    DialogDefinition warning{"sd-catalogue-warning", "Some interface folders need repair.",
+                             {{"view", "View interfaces"}, {"dismiss", "Dismiss"}}, false, {}};
+    const auto shown = renderer_.show_dialog(std::move(warning), [this](std::string, JsonValue reply) {
+        if (dialog_choice(reply) == "view")
+            interface_chooser();
+    });
     if(shown.ok())recovery_catalogue_warning_.reset();
 }
 void Application::frame(RenderFrame next) {
     DebugSpan debug_frame("frame");
     if (interface_chooser_visible_) return;
-    if (!runtime_ || !frame_admission::current_screen_owner(next, runtime_->get_snapshot())) {
+    if (!runtime_) return;
+    const auto snapshot = runtime_->get_snapshot();
+    if (!frame_admission::current_screen_owner(next, snapshot)) {
         diagnostic(sc_error("stale_render", "Render owner is no longer the visible screen"), "render");
         return;
     }
@@ -2811,7 +2997,13 @@ void Application::frame(RenderFrame next) {
     debug_record("frame_scene", next.screen_instance_id.value_or(0), next.revision);
     if (next.screen_instance_id)
         screen_trace_.presented(*next.screen_instance_id, esp_timer_get_time());
-    if(!interface_entry_screen_)interface_entry_screen_=runtime_->get_snapshot().screen_id;
+    // The previous screen can repaint until the new session commits. Its
+    // compiling placeholder also shares the entry path and must not own Back.
+    if (!interface_entry_screen_ && entry_start_session_ != snapshot.session_id &&
+        snapshot.screen_id && *snapshot.screen_id != "system_compiling") {
+        interface_entry_screen_ = snapshot.screen_id;
+        entry_start_session_.reset();
+    }
     active_viewport_ = next.viewport;
     if (next.theme_tokens)
         active_theme_id_ = next.theme_tokens->id;
@@ -2827,7 +3019,6 @@ void Application::frame(RenderFrame next) {
             !failed_assets_.count(reference.interface_id + "\n" + reference.path) && !assets_.find(reference))
             missing.push_back(std::move(reference));
     };
-    const auto snapshot = runtime_->get_snapshot();
     renderer_.interface_id(snapshot.interface_id.value_or(""));
     for (const auto &node : next.nodes) {
         if (node.asset)
@@ -3548,7 +3739,19 @@ Status Application::finish_firmware_import(RequestKey request, AdminSink sink) t
 }
 Status Application::activate_firmware(RequestKey request, bool authorized, AdminSink sink) try {
     return admin_work(request, "firmware_boot_selected_reboot_requires_separate_lifecycle_action", std::move(sink),
-                      [this, authorized](const auto &op) { return firmware_.activate(authorized, op.get()); });
+                      [this, authorized](const auto &op) {
+                          // Plan Task 6.7: the SD card must hold the compiler the staged image pins (from the card
+                          // root's screen-compiler-v<ABI>.wasm when it is not in data/system/ yet).
+#if CONFIG_SC_SCREEN_COMPILER_WASM
+                          // Runs on the storage worker: SD writes and the module buffers never use this 6 KiB stack.
+                          if (authorized) {
+                              Status installed = Status::failure("storage_unavailable", "The storage worker is unavailable");
+                              (void)storage_worker_.run_sync(op, [&] { installed = install_update_system_files("/", op.get()); });
+                              if (!installed.ok()) return installed;
+                          }
+#endif
+                          return firmware_.activate(authorized, op.get());
+                      });
 } catch (const std::bad_alloc &) {
     AllocationBoundary::failed();
     stopping_ = true;

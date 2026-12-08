@@ -1,4 +1,5 @@
 #include "sc_platform/settings_store.hpp"
+#include "smoothie_control/input_availability.hpp"
 #include <cmath>
 #include <cstdlib>
 namespace smoothie_control::platform {
@@ -93,7 +94,7 @@ const SettingSpec* find_spec(const std::string& key) {
 }
 // Bare token or quoted text to the typed value; nullopt when not of that type.
 std::optional<JsonValue> typed(const SettingSpec& spec, const Scalar& scalar) {
-    if (spec.type == T::text)
+    if (spec.type == T::text || spec.type == T::input_availability)
         return JsonValue(scalar.text);
     if (scalar.quoted)
         return std::nullopt;
@@ -112,7 +113,8 @@ std::optional<JsonValue> typed(const SettingSpec& spec, const Scalar& scalar) {
 }
 } // namespace
 const std::vector<SettingSpec>& SettingsStore::registry() {
-    static const std::vector<SettingSpec> specs = {
+    static const auto specs = [] {
+      std::vector<SettingSpec> entries = {
         {"display.brightness", T::integer, 5, 100, 100},
         {"display.timeout_s", T::integer, 0, 3600, 0},
         {"display.reduced_motion", T::boolean, 0, 0, false},
@@ -123,7 +125,11 @@ const std::vector<SettingSpec>& SettingsStore::registry() {
         {"network.hostname", T::text, 1, 32, "smoothie-control"},
         {"live.enabled", T::boolean, 0, 0, true},
         {"usb.mtp_name", T::text, 0, 40, ""},  // USB product / MTP device name; read at boot, empty keeps the default
-    };
+      };
+      for (const auto& input : input_availability)
+          entries.push_back({input.setting, T::input_availability, 0, 0, "auto"});
+      return entries;
+    }();
     return specs;
 }
 Status SettingsStore::validate(const std::string& key, const JsonValue& value) {
@@ -137,6 +143,10 @@ Status SettingsStore::validate(const std::string& key, const JsonValue& value) {
         const auto* number = std::get_if<double>(&value.data);
         if (!number || !std::isfinite(*number) || *number != std::floor(*number) || *number < spec->min || *number > spec->max)
             return Status::failure("setting_out_of_range", key + " must be an integer from " + number_text(spec->min) + " to " + number_text(spec->max));
+    } else if (spec->type == T::input_availability) {
+        const auto* text = std::get_if<std::string>(&value.data);
+        if (!text || !valid_input_availability(*text))
+            return Status::failure("setting_invalid", key + " must be auto, available or unavailable");
     } else {
         const auto* text = std::get_if<std::string>(&value.data);
         if (!text || text->size() < spec->min || text->size() > spec->max || has_control(*text))

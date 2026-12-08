@@ -16,7 +16,6 @@ struct BuiltinFile {
 bool builtin_unpack(const BuiltinFile&, uint8_t* output, size_t output_bytes);
 // Immutable flash members, generated from the same manifest as the web demo.
 const BuiltinFile* builtin_files(size_t& count);
-const char* builtin_revision();
 // Host default theme is separate from the unchanged package inventory.
 const BuiltinFile* builtin_default_theme();
 const BuiltinFile* builtin_file(const char* path);

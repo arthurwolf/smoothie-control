@@ -34,6 +34,7 @@ import json
 import os
 import select
 import socket
+import struct
 import time
 
 
@@ -502,6 +503,20 @@ class Scenario:
         self.navigate("open Z movement", lambda: self.tap(180, 220), "demo-move-axis", timeout=120)
         self.capture("movement-z")
 
+    def long_bar(self):
+        """Capture Settings and return Home on the virtual 640×172 display."""
+        width, height = struct.unpack_from("<ii", self.ctx.initial_frame, 18)
+        if (width, abs(height)) != (640, 172):
+            raise ValueError("Long-bar replay requires a 640×172 framebuffer")
+        for label, point, destination in (
+            ("open Settings", (480, 112), "settings"),
+            ("return Home", (480, 154), "home"),
+        ):
+            self.navigate(label, lambda: self.tap(*point), destination, measure=False, timeout=120)
+            if self.screen() != destination:
+                raise RuntimeError(f"Long-bar replay did not reach {destination}")
+            self.capture(f"long-bar-{destination}")
+
     def traffic_tail(self, count=16):
         """The SD/debug multiplexer's last debug-link transfers (both directions), for diagnosing a silent link."""
         traffic = getattr(self.ctx, "debug_traffic", lambda: [])()
@@ -626,6 +641,6 @@ def run(ctx, argument):
     steps = [step for step in (argument or "measure").split(",") if step]
     for step in steps:
         if step not in ("measure", "measure-full", "measure-freeze", "measure-freeze-full", "persist", "parametric-freeze-full",
-                        "packs", "packs-freeze"):
+                        "packs", "packs-freeze", "long_bar"):
             raise ValueError(f"unknown scenario step {step}")
     return Scenario(ctx, steps).run()

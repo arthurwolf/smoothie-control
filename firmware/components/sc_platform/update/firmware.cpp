@@ -95,6 +95,22 @@ Status FirmwareUpdate::finish(const Operation *operation) {
     state_ = FirmwareState::staged;
     return {};
 }
+Status FirmwareUpdate::read_staged(const std::function<void(const uint8_t *, size_t)> &chunk, const Operation *operation) const {
+    if (state_ != FirmwareState::staged || !partition_)
+        return Status::failure("firmware_not_staged", "No verified staged image");
+    std::array<uint8_t, 4096> buffer;
+    for (uint64_t offset = 0; offset < received_;) {
+        if (operation && (operation->cancelled() || operation->expired()))
+            return Status::failure("cancelled", "Staged image read cancelled or expired");
+        const size_t count = std::min<uint64_t>(buffer.size(), received_ - offset);
+        auto s = idf_status(esp_partition_read(partition_, offset, buffer.data(), count), "OTA staged read");
+        if (!s.ok())
+            return s;
+        chunk(buffer.data(), count);
+        offset += count;
+    }
+    return {};
+}
 Status FirmwareUpdate::activate(bool authorized, const Operation *operation) {
 #if !CONFIG_SC_FIRMWARE_ACTIVATE
     return Status::failure("firmware_activation_disabled", "Firmware boot selection disabled");

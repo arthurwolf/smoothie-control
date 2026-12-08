@@ -719,6 +719,8 @@ Status Renderer::shutdown() {
     cancel_dialog();
     cancel_editor();
     recovery_choices_.clear();
+    recovery_back_ = {};
+    recovery_list_.reset();
     frame_assets_.clear();
     frame_.nodes.clear();
     if (display_) {

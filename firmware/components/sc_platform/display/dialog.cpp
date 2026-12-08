@@ -16,12 +16,15 @@ Status Renderer::show_dialog(DialogDefinition d, std::function<void(std::string,
     dialog_result_ = std::move(result);
     dialog_selection_ = 0;
     dialog_text_.clear();
+    dialog_description_offset_ = 0;
+    dialog_focus_ = DialogFocus::choice;
+    dialog_description_reading_ = false;
+    dialog_description_pointer_.reset();
     dialog_dragging_ = false;
     dialog_joystick_pressed_ = false;
     keyboard_joystick_direction_ = 0;
-    keyboard_visible_ = bool(dialog_->input);
-    keyboard_page_ = 0;
-    keyboard_selection_ = 0;
+    if (dialog_->input)
+        begin_dialog_entry(false);
     pressed_choice_.reset();
     pressed_key_.reset();
     invalidate();
@@ -43,15 +46,81 @@ std::string_view Renderer::screen_ai_dialog_id() const {
     if (!dialog_ || dialog_->id.compare(0, 10, "screen_ai_") != 0) return {};
     return dialog_->id;
 }
+const char* Renderer::dialog_description_role() const {
+    const auto& viewport = frame_.viewport;
+    constexpr double compact_round_dialog_width = 200;
+    return viewport.shape == Viewport::Shape::round && viewport.width > 0 &&
+        viewport.width < compact_round_dialog_width ? "caption" : "body";
+}
+
+ScreenEditDialogGeometry Renderer::dialog_geometry() {
+    const bool review = screen_edit_review_visible();
+    const bool has_input = dialog_->input.has_value();
+    auto geometry = platform_dialog_geometry(frame_.viewport, dialog_->choices.size(), review, has_input);
+    if (review || dialog_->text.empty())
+        return geometry;
+    const auto theme = frame_.theme_tokens ? frame_.theme_tokens->id : std::string{};
+    auto measure = [&](double width) {
+        return measure_text({dialog_->text, dialog_description_role(), std::floor(width), theme, 0, {}, {}});
+    };
+    const auto measured = measure(geometry.description.width);
+    if (!measured.ok || measured.value.height <= geometry.description.height)
+        return geometry;
+    geometry = platform_dialog_geometry(frame_.viewport, dialog_->choices.size(), review, has_input,
+                                       measured.value.height);
+    if (measured.value.height > geometry.description.height && geometry.description.width > 12) {
+        geometry.description.width -= 6;
+        const auto with_gutter = measure(geometry.description.width);
+        geometry.description_content_height = with_gutter.ok ? with_gutter.value.height : measured.value.height;
+    }
+    return geometry;
+}
+void Renderer::begin_dialog_entry(bool opened_by_pointer) {
+    entry::Config config;
+    config.charset = dialog_->input->kind == DialogInput::Kind::number ? entry::Charset::number : entry::Charset::text;
+    config.max_length = dialog_->input->max_length.value_or(256);
+    config.title = dialog_->text;
+    config.wrap_title_on_portrait = true;
+    config.initial = dialog_text_;
+    dialog_focus_ = DialogFocus::choice;
+    dialog_description_reading_ = false;
+    config.mode = entry::derive_mode(entry_scheme_, entry_touch_, opened_by_pointer);
+    entry_.emplace(std::move(config));
+    keyboard_joystick_direction_ = 0;
+    pressed_key_.reset();
+    pressed_choice_.reset();
+}
+void Renderer::finish_dialog_entry() {
+    dialog_text_ = entry_->draft();
+    cancel_editor();
+}
 bool Renderer::dialog_input(const InputEvent &incoming) {
     if (!dialog_)
         return false;
     if (dialog_->id == "screen_ai_saving") return true;
+    const bool back = incoming.kind == InputEvent::Kind::back ||
+                      (incoming.kind == InputEvent::Kind::key && incoming.pressed && incoming.key == "Escape");
+    if (back) {
+        if (dialog_description_reading_) {
+            dialog_description_reading_ = false;
+            invalidate();
+        } else if (dialog_->cancelable)
+            cancel_dialog();
+        else if (entry_)
+            finish_dialog_entry();
+        return true;
+    }
+    if (entry_) {
+        return entry_input(incoming, [this] { finish_dialog_entry(); }, [this] {
+            if (dialog_->cancelable)
+                cancel_dialog();
+            else
+                cancel_editor();
+        });
+    }
     InputEvent e = incoming;
     if (e.kind == InputEvent::Kind::key && e.pressed) {
-        if (e.key == "Escape")
-            e.kind = InputEvent::Kind::back;
-        else if (!keyboard_visible_ && (e.key == "Enter" || e.key == " ") && !e.repeat)
+        if ((e.key == "Enter" || e.key == " ") && !e.repeat)
             e.kind = InputEvent::Kind::activate;
         else if (e.key == "Tab" || e.key == "ArrowRight" || e.key == "ArrowDown" || e.key == "ArrowLeft" ||
                  e.key == "ArrowUp") {
@@ -60,7 +129,7 @@ bool Renderer::dialog_input(const InputEvent &incoming) {
             e.kind = reverse ? InputEvent::Kind::focus_previous : InputEvent::Kind::focus_next;
         }
     }
-    if (e.kind == InputEvent::Kind::joystick && !keyboard_visible_) {
+    if (e.kind == InputEvent::Kind::joystick) {
         const double axis = std::abs(e.y) >= std::abs(e.x) ? e.y : e.x;
         const int direction = std::abs(axis) > 0.5 ? (axis < 0 ? -1 : 1) : 0;
         const bool pressed = e.pressed && !dialog_joystick_pressed_;
@@ -71,38 +140,80 @@ bool Renderer::dialog_input(const InputEvent &incoming) {
             e.kind = direction < 0 ? InputEvent::Kind::focus_previous : InputEvent::Kind::focus_next;
         keyboard_joystick_direction_ = direction;
     }
+    if (e.kind == InputEvent::Kind::focus_move) {
+        const bool reverse = e.direction == InputEvent::Direction::up || e.direction == InputEvent::Direction::left;
+        e.kind = reverse ? InputEvent::Kind::focus_previous : InputEvent::Kind::focus_next;
+    }
+    const auto geometry = dialog_geometry();
+    const double scroll_limit = geometry.description_scroll_limit();
+    auto scroll_description = [&](double delta) {
+        dialog_description_offset_ = std::clamp(dialog_description_offset_ + delta, 0.0, scroll_limit);
+        invalidate();
+    };
+    if (scroll_limit > 0) {
+        if (e.kind == InputEvent::Kind::pointer_down && geometry.hit_description(e.x, e.y)) {
+            pressed_choice_.reset();
+            dialog_description_pointer_ = e.id;
+            dialog_last_y_ = e.y;
+            return true;
+        }
+        if (dialog_description_pointer_ == e.id) {
+            if (e.kind == InputEvent::Kind::pointer_move) {
+                scroll_description(dialog_last_y_ - e.y);
+                dialog_last_y_ = e.y;
+                return true;
+            }
+            if (e.kind == InputEvent::Kind::pointer_up || e.kind == InputEvent::Kind::pointer_cancel) {
+                dialog_description_pointer_.reset();
+                return true;
+            }
+        }
+        if (e.kind == InputEvent::Kind::scroll && geometry.hit_description(e.x, e.y)) {
+            scroll_description(e.dy);
+            return true;
+        }
+    } else {
+        if (dialog_focus_ == DialogFocus::description)
+            dialog_focus_ = DialogFocus::choice;
+        dialog_description_reading_ = false;
+    }
     if (e.kind == InputEvent::Kind::scroll) {
         e.kind = InputEvent::Kind::adjust;
         e.delta = e.dy < 0 ? -1 : 1;
     }
-    if (e.kind == InputEvent::Kind::back) {
-        if (dialog_->cancelable)
-            cancel_dialog();
-        else {
-            composing_ = false;
-            composition_text_.clear();
-            keyboard_visible_ = false;
-            invalidate();
+    const bool previous = e.kind == InputEvent::Kind::focus_previous ||
+                          (e.kind == InputEvent::Kind::adjust && e.delta < 0);
+    const bool next = e.kind == InputEvent::Kind::focus_next ||
+                      (e.kind == InputEvent::Kind::adjust && e.delta >= 0);
+    if (dialog_description_reading_ && (previous || next)) {
+        scroll_description((previous ? -1 : 1) * std::max(14.0, geometry.description.height / 2));
+        return true;
+    }
+    if (dialog_focus_ == DialogFocus::description && e.kind == InputEvent::Kind::activate) {
+        dialog_description_reading_ = !dialog_description_reading_;
+        invalidate();
+        return true;
+    }
+    if (dialog_focus_ == DialogFocus::input && e.kind == InputEvent::Kind::activate) {
+        begin_dialog_entry(false);
+        invalidate();
+        return true;
+    }
+    if (previous || next) {
+        const size_t choices = dialog_->choices.size();
+        const size_t description_index = choices + (dialog_->input ? 1 : 0);
+        const size_t stops = description_index + (scroll_limit > 0 ? 1 : 0);
+        const size_t current = dialog_focus_ == DialogFocus::description ? description_index :
+            dialog_focus_ == DialogFocus::input ? choices : dialog_selection_;
+        const size_t target = (current + stops + (previous ? stops - 1 : 1)) % stops;
+        if (target < choices) {
+            dialog_focus_ = DialogFocus::choice;
+            dialog_selection_ = target;
+        } else {
+            dialog_focus_ = target == description_index ? DialogFocus::description : DialogFocus::input;
         }
-        return true;
     }
-    if (dialog_->input && keyboard_visible_) {
-        keyboard_input(e, dialog_text_, dialog_->input->max_length.value_or(256),
-                       dialog_->input->kind == DialogInput::Kind::number, [this] {
-                           keyboard_visible_ = false;
-                           invalidate();
-                       });
-        return true;
-    }
-    if (e.kind == InputEvent::Kind::focus_next || e.kind == InputEvent::Kind::adjust)
-        dialog_selection_ =
-            (dialog_selection_ + dialog_->choices.size() + (e.delta < 0 ? -1 : 1)) % dialog_->choices.size();
-    if (e.kind == InputEvent::Kind::focus_previous)
-        dialog_selection_ = (dialog_selection_ + dialog_->choices.size() - 1) % dialog_->choices.size();
     auto choice_at = [&]() -> std::optional<size_t> {
-        const auto geometry = screen_ai_dialog_visible()
-            ? screen_edit_dialog_geometry(frame_.viewport, dialog_->choices.size(), screen_edit_review_visible())
-            : ScreenEditDialogGeometry{{}, {}, {100, 258, 160, 72}, 18};
         const auto hit = geometry.hit_choice(e.x, e.y);
         if (!hit) return {};
         const size_t first = dialog_selection_ > 3 ? dialog_selection_ - 3 : 0, row = first + *hit;
@@ -112,9 +223,8 @@ bool Renderer::dialog_input(const InputEvent &incoming) {
         dialog_last_y_ = e.y;
         dialog_dragging_ = false;
         pressed_choice_ = choice_at();
-        if (dialog_->input && e.y >= 116 && e.y < 144) {
-            keyboard_visible_ = true;
-            pressed_choice_.reset();
+        if (dialog_->input && geometry.hit_input(e.x, e.y)) {
+            begin_dialog_entry(true);
         }
     }
     if (e.kind == InputEvent::Kind::pointer_move && (pressed_choice_ || dialog_dragging_) &&
@@ -141,8 +251,11 @@ bool Renderer::dialog_input(const InputEvent &incoming) {
     if (e.kind == InputEvent::Kind::pointer_up) {
         auto row = choice_at();
         activate = row && pressed_choice_ && *row == *pressed_choice_;
-        if (activate)
+        if (activate) {
+            dialog_focus_ = DialogFocus::choice;
+            dialog_description_reading_ = false;
             dialog_selection_ = *row;
+        }
         pressed_choice_.reset();
     }
     if (activate) {
@@ -154,7 +267,7 @@ bool Renderer::dialog_input(const InputEvent &incoming) {
                 double value = std::strtod(dialog_text_.c_str(), &end);
                 if (dialog_text_.empty() || !end || *end || !std::isfinite(value) ||
                     value < dialog_->input->min.value_or(-1e300) || value > dialog_->input->max.value_or(1e300)) {
-                    keyboard_visible_ = true;
+                    begin_dialog_entry(false);
                     invalidate();
                     return true;
                 }
@@ -166,7 +279,6 @@ bool Renderer::dialog_input(const InputEvent &incoming) {
         auto id = dialog_->id;
         dialog_.reset();
         screen_edit_preview_.reset();
-        keyboard_visible_ = false;
         if (callback)
             callback(id, JsonValue(std::move(payload)));
     }
@@ -181,16 +293,15 @@ void Renderer::cancel_dialog() {
     dialog_.reset();
     screen_edit_preview_.reset();
     dialog_text_.clear();
-    composing_ = false;
-    composition_text_.clear();
-    keyboard_visible_ = false;
+    cancel_editor();
     pressed_choice_.reset();
     pressed_key_.reset();
     if (callback)
         callback(id, JsonValue{});
     invalidate();
 }
-void Renderer::recovery(const std::string &text, std::vector<std::pair<std::string, std::function<void()>>> choices) {
+void Renderer::recovery(const std::string &text, std::vector<std::pair<std::string, std::function<void()>>> choices,
+                        std::function<void()> back) {
     cancel_editor();
     recovery_visible_ = true;
     recovery_choices_ = std::move(choices);
@@ -209,7 +320,7 @@ void Renderer::recovery(const std::string &text, std::vector<std::pair<std::stri
     RenderNode n;
     n.id = "platform_recovery";
     n.kind = PrimitiveKind::text;
-    n.bounds = recovery_geometry(board_.profile().width, board_.profile().height).text;
+    n.bounds = recovery_geometry(board_.profile().width, board_.profile().height, !recovery_choices_.empty()).text;
     n.clip = n.bounds;
     constexpr std::size_t max_recovery_message_bytes = 4096;
     std::size_t end = std::min(text.size(), max_recovery_message_bytes);
@@ -218,11 +329,11 @@ void Renderer::recovery(const std::string &text, std::vector<std::pair<std::stri
     }
     n.text = "Smoothie Control\n" + board_.profile().id + "\n" + text.substr(0, end);
     if (end < text.size()) *n.text += "\n[message truncated]";
-    n.text_wrap = "char";
+    n.text_wrap = "word";
     TextMeasureRequest request;
     request.text = *n.text;
     request.max_width = n.bounds.width;
-    request.wrap = "char";
+    request.wrap = n.text_wrap;
     const auto measured = measure_text(request);
     if (measured.ok && std::isfinite(measured.value.height)) {
         n.bounds.height = std::max(n.bounds.height, measured.value.height);
@@ -236,6 +347,7 @@ void Renderer::recovery(const std::string &text, std::vector<std::pair<std::stri
     stage_frame(std::move(shell));
     recovery_visible_ = true;
     recovery_choices_ = std::move(saved);
+    recovery_back_ = std::move(back);
 }
 void Renderer::scroll_recovery(double delta) {
     if (!std::isfinite(delta) || frame_.nodes.empty()) return;
@@ -244,9 +356,32 @@ void Renderer::scroll_recovery(double delta) {
     auto shell = frame_;
     shell.nodes[0].bounds.y = shell.nodes[0].clip.y - next;
     auto saved = std::move(recovery_choices_);
+    auto back = std::move(recovery_back_);
     const auto status = stage_frame(std::move(shell));
     recovery_visible_ = true;
     recovery_choices_ = std::move(saved);
+    recovery_back_ = std::move(back);
     if (status.ok()) recovery_scroll_offset_ = next;
+}
+void Renderer::recovery_list(std::vector<std::string> labels, std::function<void(std::size_t, double)> open,
+                             std::function<void()> back, std::size_t selected, double scroll) {
+    cancel_editor();
+    RenderFrame shell;
+    const auto &profile = board_.profile();
+    shell.viewport.width = profile.width;
+    shell.viewport.height = profile.height;
+    shell.viewport.shape = profile.round_panel ? Viewport::Shape::round : Viewport::Shape::rect;
+    const auto geometry = recovery_list_geometry(profile.width, profile.height, profile.round_panel);
+    const auto count = labels.size();
+    if (!stage_frame(std::move(shell)).ok())
+        return;
+    recovery_list_.emplace();
+    auto &list = *recovery_list_;
+    list.labels = std::move(labels);
+    list.open = std::move(open);
+    list.back = std::move(back);
+    list.selected = std::min(selected, count);
+    list.scroll = std::clamp(scroll, 0.0, geometry.scroll_limit(count));
+    recovery_visible_ = true;
 }
 } // namespace smoothie_control::platform

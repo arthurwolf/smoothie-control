@@ -5,12 +5,6 @@
 #include <cmath>
 namespace smoothie_control::platform {
 namespace {
-void erase_character(std::string& text){
-    if(text.empty())return;
-    size_t offset=text.size()-1;
-    while(offset&&(static_cast<unsigned char>(text[offset])&0xc0)==0x80)--offset;
-    text.resize(offset);
-}
 // Reject malformed UTF-8, surrogate scalars and overlong sequences.
 // Both drafts and the transient preedit are bounded before retaining input.
 bool valid_edit(const std::string& text,size_t scalars,bool numeric){
@@ -31,18 +25,8 @@ bool valid_edit(const std::string& text,size_t scalars,bool numeric){
 }
 bool contains(const Rect& r,double x,double y){return x>=r.x&&y>=r.y&&x<r.x+r.width&&y<r.y+r.height;}
 }
-std::vector<std::string> Renderer::keyboard_keys()const{
-    const bool numeric=editor_?editor_->numeric:(dialog_&&dialog_->input&&dialog_->input->kind==DialogInput::Kind::number);
-    if(numeric)return {"1","2","3","4","5","6","7","8","9","0",".","-","+","e","Back","Done"};
-    std::vector<std::string> keys;
-    // Two character pages are explicit. UTF-8 pasted/input-device text also uses
-    // this draft path; deleting always removes one complete code point.
-    const std::string alphabet=keyboard_page_==0?"abcdefghijklmnopqrstuvwxyz":keyboard_page_==1?"ABCDEFGHIJKLMNOPQRSTUVWXYZ":"0123456789.,:/_-@+!?=()[]%";
-    for(char ch:alphabet)keys.push_back(std::string(1,ch));
-    keys.insert(keys.end(),{"Space","Back","Page","Done"});return keys;
-}
 int64_t Renderer::entry_clock_ms(){return esp_timer_get_time()/1000;}
-entry::View Renderer::entry_view()const{
+entry::View Renderer::entry_view(){
     const auto& viewport=frame_.viewport;
     return entry_->layout(int(viewport.width),int(viewport.height),viewport.shape==Viewport::Shape::round,entry_clock_ms(),composition_text_);
 }
@@ -79,11 +63,13 @@ void Renderer::paint_entry(lv_layer_t* layer){
         label.color=lv_color_hex(color.packed());label.align=align;lv_draw_label(layer,&label,&area);
     };
     fill(entry::Box{0,0,width,height},ink.panel,nullptr,0);
-    write(view.title_box,view.title,ink.text,LV_TEXT_ALIGN_CENTER);
+    const bool small_round_number=frame_.viewport.shape==Viewport::Shape::round && std::min(width,height)>=160 &&
+        std::min(width,height)<230 && entry_->config().charset==entry::Charset::number;
+    write(view.title_box,view.title,ink.text,LV_TEXT_ALIGN_CENTER,small_round_number?12:14,view.title_box.h>22);
     fill(view.draft_box,ink.key,&ink.panel_border,4);
     auto inner=view.draft_box;inner.x+=6;inner.w=std::max(1,inner.w-12);
     write(inner,view.draft,ink.key_text,LV_TEXT_ALIGN_LEFT,14,multiline);
-    write(view.counter_box,view.counter,ink.text,LV_TEXT_ALIGN_CENTER);
+    write(view.counter_box,view.counter,ink.text,LV_TEXT_ALIGN_CENTER,small_round_number?12:14);
     write(view.hint_box,view.hint,ink.text,LV_TEXT_ALIGN_CENTER);
     for(const auto& cell:view.cells){
         fill(cell.box,cell.selected?ink.selected_fill:ink.key,cell.selected?&ink.selected_border:nullptr,3);
@@ -95,74 +81,12 @@ bool Renderer::paint_editor(lv_layer_t* layer){
     paint_entry(layer);
     return true;
 }
-void Renderer::paint_keyboard(lv_layer_t* layer){
-    if(editor_&&entry_){paint_entry(layer);return;}
-    const auto keys=keyboard_keys();const size_t columns=6;const auto ink=chrome();
-    for(size_t i=0;i<keys.size();++i){
-        const bool selected=i==keyboard_selection_;
-        lv_area_t bounds{int32_t(62+(i%columns)*39),int32_t(152+(i/columns)*20),int32_t(98+(i%columns)*39),int32_t(170+(i/columns)*20)};
-        lv_draw_rect_dsc_t box;lv_draw_rect_dsc_init(&box);box.bg_color=lv_color_hex((selected?ink.selected_fill:ink.key).packed());box.bg_opa=LV_OPA_COVER;box.radius=2;
-        box.border_width=selected?1:0;box.border_color=lv_color_hex(ink.selected_border.packed());lv_draw_rect(layer,&box,&bounds);
-        lv_draw_label_dsc_t label;lv_draw_label_dsc_init(&label);label.text=keys[i].c_str();label.text_local=1;label.font=sd_fonts::face(14);label.color=lv_color_hex((selected?ink.selected_text:ink.key_text).packed());lv_draw_label(layer,&label,&bounds);
-    }
-}
-bool Renderer::keyboard_input(const InputEvent& incoming,std::string& draft,size_t limit,bool numeric,std::function<void()> accept){
-    InputEvent e=incoming;
-    if(e.kind==InputEvent::Kind::key&&e.pressed&&(e.key=="Tab"||e.key=="ArrowRight"||e.key=="ArrowDown"||e.key=="ArrowLeft"||e.key=="ArrowUp")){
-        const bool reverse=e.key=="ArrowLeft"||e.key=="ArrowUp"||std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();
-        e.kind=reverse?InputEvent::Kind::focus_previous:InputEvent::Kind::focus_next;
-    }
-    limit=std::min<size_t>(limit,4096);
-    auto edit=[&](const std::string& text,bool replace){
-        if(text.size()>4096||(!replace&&text.size()>4096-std::min<size_t>(draft.size(),4096)))return;
-        auto candidate=replace?text:draft+text;
-        if(valid_edit(candidate,limit,numeric))draft=std::move(candidate);
-    };
-    auto append=[&](const std::string& text){edit(text,false);};
-    if(e.kind==InputEvent::Kind::composition_start){composing_=true;composition_text_.clear();invalidate();return true;}
-    if(e.kind==InputEvent::Kind::composition_update){
-        if(composing_&&valid_edit(e.text,limit,numeric)&&e.text.size()<=4096-std::min<size_t>(draft.size(),4096))composition_text_=e.text;
-        invalidate();return true;
-    }
-    if(e.kind==InputEvent::Kind::composition_end){
-        // End carries the final text. An empty end cancels the preedit; updates
-        // never enter the draft, so a committed sequence is appended only once.
-        if(composing_)edit(e.text,e.edit_mode==InputEvent::EditMode::replace);
-        composing_=false;composition_text_.clear();invalidate();return true;
-    }
-    if(composing_)return true; // Enter, touch Done and text cannot commit preedit.
-    auto keys=keyboard_keys();keyboard_selection_=std::min(keyboard_selection_,keys.size()-1);
-    if(e.kind==InputEvent::Kind::focus_next||e.kind==InputEvent::Kind::adjust)
-        keyboard_selection_=(keyboard_selection_+keys.size()+(e.delta<0?-1:1))%keys.size();
-    if(e.kind==InputEvent::Kind::focus_previous)keyboard_selection_=(keyboard_selection_+keys.size()-1)%keys.size();
-    if(e.kind==InputEvent::Kind::joystick){
-        const double axis=std::abs(e.y)>=std::abs(e.x)?e.y:e.x;
-        const int direction=std::abs(axis)>0.5?(axis<0?-1:1):0;
-        if(direction&&direction!=keyboard_joystick_direction_)keyboard_selection_=(keyboard_selection_+keys.size()+direction)%keys.size();
-        keyboard_joystick_direction_=direction;
-    }
-    if(e.kind==InputEvent::Kind::text)edit(e.text,e.edit_mode==InputEvent::EditMode::replace);
-    if(e.kind==InputEvent::Kind::key&&e.pressed){if(e.key=="Backspace")erase_character(draft);if(e.key=="Enter"){accept();return true;}}
-    auto hit=[&]()->std::optional<size_t>{
-        if(e.x<62||e.x>=296||e.y<152||e.y>=252)return {};
-        auto index=size_t((e.y-152)/20)*6+size_t((e.x-62)/39);return index<keys.size()?std::optional<size_t>{index}:std::nullopt;
-    };
-    if(e.kind==InputEvent::Kind::pointer_down)pressed_key_=hit();
-    if(e.kind==InputEvent::Kind::pointer_cancel)pressed_key_.reset();
-    bool activate=e.kind==InputEvent::Kind::activate;
-    if(e.kind==InputEvent::Kind::pointer_up){auto key=hit();activate=key&&pressed_key_&&*key==*pressed_key_;if(activate)keyboard_selection_=*key;pressed_key_.reset();}
-    if(activate){const auto key=keys[keyboard_selection_];
-        if(key=="Done"){accept();return true;}
-        if(key=="Back")erase_character(draft);
-        else if(key=="Page")keyboard_page_=(keyboard_page_+1)%3;
-        else append(key=="Space"?" ":key);
-    }
-    invalidate();return true;
-}
 // Maps host input onto entry-model steps. Commit and cancel leave through `accept` / cancel_editor(); nothing is
 // staged for the core until Done (single commit semantics, as the legacy keyboard).
 bool Renderer::entry_input(const InputEvent& e,const std::function<void()>& accept,const std::function<void()>& cancel){
     auto& model=*entry_;const auto& config=model.config();const int64_t now=entry_clock_ms();
+    const auto& viewport=frame_.viewport;
+    model.set_viewport(int(viewport.width),int(viewport.height),viewport.shape==Viewport::Shape::round);
     auto step=[&](entry::Op op,const std::string& text={},size_t index=0){entry::Step s;s.op=op;s.text=text;s.index=index;s.now_ms=now;model.apply(s);};
     auto finish=[&]{
         if(model.outcome()==entry::Outcome::committed){drop_reveal_timer();accept();return true;}
@@ -197,6 +121,7 @@ bool Renderer::entry_input(const InputEvent& e,const std::function<void()>& acce
     std::optional<entry::Op> op;size_t index=0;std::string text;
     if(e.kind==Kind::focus_next)op=entry::Op::next;
     else if(e.kind==Kind::focus_previous)op=entry::Op::previous;
+    else if(e.kind==Kind::scroll)op=e.dy<0?entry::Op::previous:entry::Op::next;
     else if(e.kind==Kind::adjust)op=e.delta<0?entry::Op::previous:entry::Op::next;
     else if(e.kind==Kind::activate)op=entry::Op::select;
     else if(e.kind==Kind::focus_move){
@@ -231,7 +156,7 @@ bool Renderer::entry_input(const InputEvent& e,const std::function<void()>& acce
     if(op)step(*op,text,index);
     return finish();
 }
-void Renderer::cancel_editor(){drop_reveal_timer();entry_.reset();composing_=false;composition_text_.clear();editor_.reset();editor_result_={};host_entry_result_={};keyboard_visible_=false;pressed_node_.reset();pressed_key_.reset();invalidate();}
+void Renderer::cancel_editor(){drop_reveal_timer();entry_.reset();composing_=false;composition_text_.clear();editor_.reset();editor_result_={};host_entry_result_={};pressed_node_.reset();pressed_key_.reset();invalidate();}
 
 Status Renderer::show_text_entry(entry::Config config, std::function<void(bool, std::string)> done) {
     if (recovery_visible_ || dialog_ || entry_ || !done)
@@ -270,9 +195,17 @@ bool Renderer::content_input(const InputEvent& e,std::function<void(InputEvent)>
     }
     const RenderNode* hit=nullptr;
     for(auto i=frame_.nodes.rbegin();i!=frame_.nodes.rend();++i)if(i->interaction.enabled&&contains(i->bounds,e.x,e.y)&&contains(i->clip,e.x,e.y)){hit=&*i;break;}
+    const auto cancel_pointer = [&] {
+        InputEvent cancel;
+        cancel.kind = InputEvent::Kind::pointer_cancel;
+        cancel.source = e.source;
+        cancel.id = e.id;
+        cancel.timestamp = e.timestamp;
+        output(std::move(cancel));
+    };
     if(e.kind==InputEvent::Kind::pointer_down){pressed_node_=hit?std::optional<std::string>{hit->id}:std::nullopt;pointer_x_=pointer_start_x_=e.x;pointer_y_=pointer_start_y_=e.y;dragging_=false;}
     if(e.kind==InputEvent::Kind::pointer_move&&pressed_node_){
-        if(!dragging_&&std::hypot(e.x-pointer_start_x_,e.y-pointer_start_y_)>=10){dragging_=true;InputEvent cancel;cancel.kind=InputEvent::Kind::pointer_cancel;cancel.id=e.id;output(cancel);}
+        if(!dragging_&&std::hypot(e.x-pointer_start_x_,e.y-pointer_start_y_)>=10){dragging_=true;cancel_pointer();}
         if(dragging_){InputEvent scroll;scroll.kind=InputEvent::Kind::scroll;scroll.node_id=*pressed_node_;scroll.dx=pointer_x_-e.x;scroll.dy=pointer_y_-e.y;output(scroll);pointer_x_=e.x;pointer_y_=e.y;return true;}
     }
     if(e.kind==InputEvent::Kind::pointer_up&&dragging_){dragging_=false;pressed_node_.reset();return true;}
@@ -284,7 +217,8 @@ bool Renderer::content_input(const InputEvent& e,std::function<void(InputEvent)>
             if(hit->kind==PrimitiveKind::list){
                 const auto face=font(hit->style.text_role.value_or("body"),frame_.theme_tokens?frame_.theme_tokens->id:std::string{});
                 auto row=size_t((e.y-hit->bounds.y)/(face->line_height+6));
-                if(row<hit->list_items.size()){InputEvent cancel;cancel.kind=InputEvent::Kind::pointer_cancel;cancel.id=e.id;output(cancel);InputEvent select;select.kind=InputEvent::Kind::select_item;select.node_id=hit->id;select.item_key=hit->list_items[row].key;output(std::move(select));}
+                cancel_pointer();
+                if(row<hit->list_items.size()){InputEvent select;select.kind=InputEvent::Kind::select_item;select.node_id=hit->id;select.item_key=hit->list_items[row].key;output(std::move(select));}
                 pressed_node_.reset();return true; // stable-key selection stages; Activate commits separately
             }
         }
@@ -296,8 +230,10 @@ bool Renderer::content_input(const InputEvent& e,std::function<void(InputEvent)>
     Editor draft;draft.node_id=edit->id;draft.numeric=edit->kind==PrimitiveKind::number_input;draft.max_length=std::min<size_t>(edit->max_length.value_or(256),4096);draft.screen=frame_.screen_instance_id;draft.plugin=frame_.plugin_session_id;
     if(edit->value){if(auto text=std::get_if<std::string>(&edit->value->data))draft.draft=*text;
         if(auto number=std::get_if<double>(&edit->value->data)){char value[48];snprintf(value,sizeof(value),"%.8g",*number);draft.draft=value;}}
+    if (edit->interaction.error_reason && edit->text)
+        draft.draft = *edit->text;
     if(!valid_edit(draft.draft,draft.max_length,draft.numeric))return false;
-    if(e.kind==InputEvent::Kind::pointer_up){InputEvent cancel;cancel.kind=InputEvent::Kind::pointer_cancel;cancel.id=e.id;output(cancel);}
+    if(e.kind==InputEvent::Kind::pointer_up)cancel_pointer();
     entry::Config config;
     config.charset=entry::charset_from(edit->charset.value_or(std::string{}),draft.numeric);
     config.secret=edit->secret;config.max_length=draft.max_length;config.initial=draft.draft;
@@ -305,11 +241,17 @@ bool Renderer::content_input(const InputEvent& e,std::function<void(InputEvent)>
     // Opened by touch the grid keyboard is the natural face; buttons and wheels scan (derive_mode decides, never configuration).
     config.mode=entry::derive_mode(entry_scheme_,entry_touch_,e.kind==InputEvent::Kind::pointer_up);
     editor_=std::move(draft);editor_result_=std::move(output);entry_.emplace(std::move(config));
-    keyboard_visible_=true;keyboard_page_=0;keyboard_selection_=0;keyboard_joystick_direction_=0;pressed_key_.reset();invalidate();return true;
+    keyboard_joystick_direction_=0;pressed_key_.reset();invalidate();return true;
 }
 bool Renderer::recovery_input(const InputEvent& e){
     if(!recovery_visible_)return false;
-    const auto geometry=recovery_geometry(board_.profile().width,board_.profile().height);
+    if (recovery_list_) return recovery_list_input(e);
+    if (e.kind == InputEvent::Kind::back && recovery_back_ && !recovery_reading_) {
+        auto back = recovery_back_;
+        back();
+        return true;
+    }
+    const auto geometry=recovery_geometry(board_.profile().width,board_.profile().height,!recovery_choices_.empty());
     if(e.kind==InputEvent::Kind::scroll){scroll_recovery(e.dy);return true;}
     if(recovery_drag_pointer_ && (e.kind==InputEvent::Kind::pointer_down || e.kind==InputEvent::Kind::pointer_move || e.kind==InputEvent::Kind::pointer_up || e.kind==InputEvent::Kind::pointer_cancel)){
         if(e.id==*recovery_drag_pointer_){
@@ -344,5 +286,67 @@ bool Renderer::recovery_input(const InputEvent& e){
     if(activate && recovery_selection_==recovery_choices_.size()){recovery_reading_=true;invalidate();return true;}
     if(activate && recovery_selection_<recovery_choices_.size()){recovery_reading_=false;auto callback=recovery_choices_[recovery_selection_].second;if(callback)callback();}
     invalidate();return true;
+}
+
+bool Renderer::recovery_list_input(const InputEvent &event) {
+    using Kind = InputEvent::Kind;
+    using Direction = InputEvent::Direction;
+    auto &list = *recovery_list_;
+    const auto &profile = board_.profile();
+    const auto geometry = recovery_list_geometry(profile.width, profile.height, profile.round_panel);
+    const auto count = list.labels.size();
+    const auto clamp_scroll = [&](double value) { return std::clamp(value, 0.0, geometry.scroll_limit(count)); };
+    const auto contains = [&](const Rect &box) {
+        return event.x >= box.x && event.x < box.x + box.width &&
+               event.y >= box.y && event.y < box.y + box.height;
+    };
+    const auto hit = [&]() -> std::optional<std::size_t> {
+        if (contains(geometry.back)) return count;
+        if (!contains(geometry.list)) return {};
+        const auto row = static_cast<std::size_t>((event.y - geometry.list.y + list.scroll) / geometry.row_step);
+        if (row < count && contains(geometry.row(row, list.scroll))) return row;
+        return {};
+    };
+
+    bool activate = event.kind == Kind::activate;
+    const bool next = event.kind == Kind::focus_next || (event.kind == Kind::adjust && event.delta > 0) ||
+        (event.kind == Kind::focus_move && (event.direction == Direction::down || event.direction == Direction::right));
+    const bool previous = event.kind == Kind::focus_previous || (event.kind == Kind::adjust && event.delta < 0) ||
+        (event.kind == Kind::focus_move && (event.direction == Direction::up || event.direction == Direction::left));
+    if (next || previous) {
+        list.selected = next ? (list.selected + 1) % (count + 1) : (list.selected + count) % (count + 1);
+        if (list.selected < count) {
+            const auto row = geometry.row(list.selected, 0);
+            const auto top = row.y - geometry.list.y;
+            list.scroll = clamp_scroll(std::clamp(list.scroll, std::min(top, top + row.height - geometry.list.height), top));
+        }
+    } else if (event.kind == Kind::scroll && std::isfinite(event.dy)) {
+        list.scroll = clamp_scroll(list.scroll + event.dy);
+    } else if (event.kind == Kind::pointer_down && !list.pointer && (contains(geometry.list) || contains(geometry.back))) {
+        list.pointer = event.id;
+        list.down_y = list.pointer_y = event.y;
+        list.pressed = hit();
+        list.dragging = false;
+    } else if (list.pointer == event.id && event.kind == Kind::pointer_move) {
+        if (std::abs(event.y - list.down_y) >= 5) list.dragging = true;
+        if (list.dragging && list.pressed != count) list.scroll = clamp_scroll(list.scroll + list.pointer_y - event.y);
+        list.pointer_y = event.y;
+    } else if (list.pointer == event.id && (event.kind == Kind::pointer_cancel || event.kind == Kind::pointer_up)) {
+        const auto released = hit();
+        if (event.kind == Kind::pointer_up && !list.dragging && released && released == list.pressed) {
+            list.selected = *released;
+            activate = true;
+        }
+        list.pointer.reset();
+        list.pressed.reset();
+    }
+
+    if (event.kind == Kind::back || (activate && list.selected == count)) {
+        if (auto back = list.back) back();
+    } else if (activate && list.selected < count) {
+        if (auto open = list.open) open(list.selected, list.scroll);
+    }
+    invalidate();
+    return true;
 }
 }

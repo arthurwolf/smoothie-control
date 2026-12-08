@@ -17,6 +17,9 @@
 #include "sc_platform/content_files.hpp"
 #include <smoothie_control/screen_compiler.hpp>
 #include <deque>
+#include <functional>
+#include <memory>
+#include <string>
 
 namespace smoothie_control::platform {
 /** Compiles one source; NativeCompilerBackend (firmware) or, later, the WAMR-hosted compiler module. A backend that
@@ -30,6 +33,48 @@ public:
 class NativeCompilerBackend final : public ScreenCompilerBackend {
 public:
     CompileResult compile(const CompileInput&) override;
+};
+/** Plan Task 6.3: compiles with the screen compiler Wasm module read from `path` on `root` (data/system/ on the SD
+ *  card), whose SHA-256 must equal `expected_sha256` (kScreenCompilerSha256). The module is loaded on the first job and
+ *  dropped by release_if_idle() after `idle_ms` without jobs, or after a trap/timeout. A missing or different module
+ *  makes every compile return one `compiler_missing` diagnostic naming the file and digest. Thread-safe. */
+class WasmCompilerBackend final : public ScreenCompilerBackend {
+public:
+    struct Options {
+        ContentStore* store = nullptr;
+        ContentRoot root = ContentRoot::sd;
+        std::string path;              // "data/system/screen-compiler-v1.wasm"
+        std::string expected_sha256;   // lower-case hex
+        /** Runs file I/O on an internal-stack worker (inline when empty), as CompileService::RunIo. */
+        std::function<Status(const std::function<Status()>&)> run_io;
+        /** Linear-memory cap, runtime allocator, clock and log for the module (see screen_compiler_module.hpp). */
+        std::function<std::size_t()> available;
+        std::function<void*(std::size_t)> allocate;
+        std::function<void(void*)> release;
+        std::function<std::uint64_t()> now_ms;
+        std::function<void(int, const std::string&)> log;
+        std::uint64_t idle_ms = 30000;
+    };
+    struct Stats {
+        bool loaded = false;
+        std::uint32_t loads = 0, jobs = 0, missing = 0, traps = 0;
+        std::uint64_t last_job_ms = 0, max_job_ms = 0, load_ms = 0;
+        std::uint32_t memory_pages = 0;
+        std::size_t runtime_bytes = 0, peak_runtime_bytes = 0;
+        std::string last_error;
+    };
+    explicit WasmCompilerBackend(Options options);
+    ~WasmCompilerBackend() override;
+    CompileResult compile(const CompileInput&) override;
+    /** customize_screen_yaml through the module (plan Task 6.5); compiler_missing like compile(). */
+    Result<ScreenCustomizationResult> customize(const Bytes& base, const Bytes& current, const ScreenCustomization&, const Limits&);
+    /** Drops the loaded module (and its PSRAM) when no job ran for idle_ms; returns true when it did. */
+    bool release_if_idle();
+    Stats stats() const;
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
 };
 
 struct CompileJob {

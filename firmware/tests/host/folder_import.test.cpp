@@ -21,8 +21,8 @@ int failures = 0;
     } while (0)
 
 fs::path make_root() {
-    char pattern[] = "/tmp/folder-importXXXXXX";
-    const char* made = mkdtemp(pattern);
+    auto pattern = (fs::temp_directory_path() / "folder-importXXXXXX").string();
+    const char* made = mkdtemp(pattern.data());
     if (!made) std::abort();
     return made;
 }

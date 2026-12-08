@@ -128,10 +128,9 @@ InputEvent event_from(const DebugInput& d){
     else if(d.kind=="key")e.kind=K::key;
     else if(d.kind=="text")e.kind=K::text;
     else {e.kind=K::focus_move;e.direction=d.kind=="up"?InputEvent::Direction::up:d.kind=="down-direction"?InputEvent::Direction::down:d.kind=="left"?InputEvent::Direction::left:InputEvent::Direction::right;}
-#if CONFIG_SC_BOARD_EMULATED
+    // Debug pointer commands simulate the panel touchscreen on either host.
     if(e.kind==K::pointer_down||e.kind==K::pointer_move||e.kind==K::pointer_up||e.kind==K::pointer_cancel)
         e.source=InputEvent::Source::touch;
-#endif
     e.x=d.x;e.y=d.y;e.dx=d.x;e.dy=d.y;e.delta=d.delta;e.key=d.text;e.text=d.text;e.pressed=e.kind==K::pointer_down||e.kind==K::key;
     return e;
 }

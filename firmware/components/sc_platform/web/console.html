@@ -17,6 +17,7 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px
 nav{display:flex;gap:6px;padding:12px 18px 0;flex-wrap:wrap}
 nav button{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--mut);border:1px solid transparent;padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600;transition:.15s}
 nav button:hover{color:var(--fg);background:var(--card)}nav button.on{color:#fff;background:linear-gradient(135deg,#2a5db0,#4d46c4);border-color:#5b6cf0;box-shadow:0 4px 18px rgba(77,70,196,.35)}
+nav button:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 main{padding:16px 18px 40px;max-width:1100px;margin:0 auto}section{display:none}section.on{display:block;animation:fade .2s ease}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
 .btn{display:inline-flex;align-items:center;gap:7px;background:var(--card2);color:var(--fg);border:1px solid var(--ln);padding:7px 12px;border-radius:9px;cursor:pointer;font:inherit;font-weight:600;transition:.15s}
@@ -28,26 +29,35 @@ textarea{width:100%;min-height:340px;background:var(--in);color:var(--fg);border
 /* tree */
 #tree{background:var(--in);border:1px solid var(--ln);border-radius:12px;padding:6px;min-height:90px}
 #tree ul{list-style:none;margin:0;padding:0 0 0 20px;margin-left:10px;border-left:1px dashed #2b3a52}#tree>ul{border:0;margin:0;padding:0}
+#tree ul ul ul ul ul{padding-left:0;margin-left:0;border-left:0}
 .tr{display:flex;align-items:center;gap:9px;padding:3px 8px;border-radius:8px;min-height:30px;transition:background .1s}
 .tr:hover{background:var(--hov)}.tr.sel{background:var(--selbg);box-shadow:inset 0 0 0 1px #2f5aa8}.tr.drop{background:#123a2c;box-shadow:inset 0 0 0 2px var(--ok)}.tr.dragging{opacity:.45}
 .tr .cv{width:16px;color:var(--mut);transition:transform .15s;cursor:pointer}.tr .cv.open{transform:rotate(90deg)}.tr .cv.none{visibility:hidden}
 .tr .fi{font-size:18px}.fi.d{color:var(--warn)}.fi.img{color:#ff7ad9}.fi.cfg{color:#6fd3ff}.fi.bin{color:#ff8a65}.fi.txt{color:#9fb2c8}.fi.code{color:#a78bfa}.fi.f{color:var(--mut)}
 .tr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.tr .sz{width:76px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums;flex:none;font-size:13px}.tr .dt{width:128px;color:var(--mut);font-size:12px;flex:none}
-.tr .ac{display:flex;gap:2px;flex:none;opacity:0;transition:.15s}.tr:hover .ac,.tr.sel .ac{opacity:1}
+.tr .ac{display:flex;gap:2px;flex:none;opacity:0;transition:.15s}.tr:hover .ac,.tr:focus-within .ac,.tr.sel .ac{opacity:1}
 .ab{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;color:var(--mut);cursor:pointer;background:transparent;border:0;font-size:16px}.ab:hover{background:var(--hov2);color:var(--fg)}.ab.dng:hover{color:var(--bad)}
 .skel{height:14px;margin:8px 10px;border-radius:6px;background:linear-gradient(90deg,#141c28 0,#1d2a3d 50%,#141c28 100%);background-size:400px 100%;animation:shim 1.1s linear infinite}
 .empty{color:var(--mut);padding:6px 12px;font-style:italic}.errt{color:var(--bad);padding:6px 12px}
-@media(max-width:700px){.tr .dt{display:none}.tr .ac{opacity:1}}
+@media(max-width:700px){
+  #tree ul ul{padding-left:6px;margin-left:4px}
+  .tr{display:grid;grid-template-columns:16px 18px minmax(0,1fr) minmax(0,max-content);gap:4px 6px}
+  .tr .nm{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+  .tr .sz{max-width:7em;overflow-wrap:anywhere}
+  .tr .dt{display:none}
+  .tr .ac{grid-column:1/-1;flex-wrap:wrap;opacity:1}
+  .tr .ab{width:44px;height:44px}
+}
 /* dialogs, toasts, jobs */
 dialog{background:var(--card);color:var(--fg);border:1px solid var(--ln);border-radius:16px;padding:16px;width:min(900px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.6)}dialog::backdrop{background:rgba(3,6,10,.7);backdrop-filter:blur(3px)}
-#toasts{position:fixed;top:70px;right:16px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:min(420px,92vw)}
+#toasts{position:fixed;top:70px;right:16px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:min(420px,92vw);pointer-events:none}
 .toast{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--ln);border-left:4px solid var(--acc);padding:10px 12px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:fade .2s}.toast.ok{border-left-color:var(--ok)}.toast.bad{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}
-#jobs{position:fixed;bottom:16px;right:16px;z-index:40;display:flex;flex-direction:column;gap:10px;width:min(380px,92vw)}
+#jobs{position:fixed;bottom:16px;right:16px;z-index:40;display:flex;flex-direction:column;gap:10px;width:min(380px,92vw);pointer-events:none}
 .job{background:var(--card2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;box-shadow:0 12px 34px rgba(0,0,0,.5)}.job b{display:flex;align-items:center;gap:8px}.job .jt{font-size:12.5px;color:var(--mut);margin-top:5px;word-break:break-all}
 #banner{display:none;margin:0;padding:8px 18px;background:#3a1620;color:#ffd1d6;border-bottom:1px solid #6b2433;align-items:center;gap:10px}#banner.on{display:flex}
 /* steps */
 .steps{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.step{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;background:var(--in);border:1px solid var(--ln);color:var(--mut)}.step.run{color:var(--fg);border-color:var(--acc)}.step.done{color:var(--ok);border-color:#1f6b52}.step.err{color:var(--bad);border-color:#7a2a35}
-.drop-zone{border:2px dashed #2f4468;border-radius:14px;padding:26px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}.drop-zone:hover,.drop-zone.over{border-color:var(--acc);background:var(--hov);color:var(--fg)}
+.drop-zone{width:100%;background:transparent;font:inherit;border:2px dashed #2f4468;border-radius:14px;padding:26px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}.drop-zone:hover,.drop-zone.over{border-color:var(--acc);background:var(--hov);color:var(--fg)}
 canvas{max-width:100%;border:1px solid var(--ln);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.5);background:#05080c}
 /* terminal */
 #term{background:#06090d;border:1px solid #1d2a3d;border-radius:12px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.5)}
@@ -55,6 +65,7 @@ canvas{max-width:100%;border:1px solid var(--ln);border-radius:12px;box-shadow:0
 #tscroll{height:min(62vh,560px);overflow:auto;padding:12px 14px;font:13px/1.5 var(--mono);color:#cfe3d4;cursor:text;white-space:pre-wrap;word-break:break-word}
 #tscroll .ln{min-height:1.5em}#tscroll .e{color:#ff8080}#tscroll .cm{color:#7f8da3}.pr{display:flex;align-items:center}.pr .ps{white-space:pre;flex:none}#tin{flex:1;min-width:30px;background:transparent;border:0;outline:0;color:#f2f7f2;font:inherit;caret-color:#43d19e;padding:0}
 .ps .u{color:#43d19e;font-weight:700}.ps .p{color:#6fb6ff;font-weight:700}.ps .d{color:#9aa7b8}
+#tin:focus-visible{box-shadow:0 2px 0 #72d9ab}
 .a1{font-weight:700}.c30{color:#586174}.c31{color:#ff6b7a}.c32{color:#43d19e}.c33{color:#f5b942}.c34{color:#6fb6ff}.c35{color:#e58cff}.c36{color:#5fe0e8}.c37{color:#dfe6ee}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#243146;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}.kv b{color:var(--mut);font-weight:500}
@@ -66,15 +77,31 @@ canvas{max-width:100%;border:1px solid var(--ln);border-radius:12px;box-shadow:0
 a.btn{text-decoration:none}
 select{background:var(--in);color:var(--fg);border:1px solid var(--ln);padding:7px 8px;border-radius:9px;font:inherit;max-width:46vw}
 .mbox{height:min(62vh,540px);border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+#cwd{min-width:0;max-width:100%;flex-wrap:wrap;gap:4px}
+#cwd .crumb{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .crumb{background:none;border:0;color:var(--acc);cursor:pointer;font:inherit;padding:0 2px}.crumb:hover{text-decoration:underline}
 .tr.ms{box-shadow:inset 0 0 0 1px var(--ok)}#tree:focus-visible{outline:2px solid var(--acc)}
 .imgbox{overflow:auto;max-height:68vh;background:repeating-conic-gradient(#8883 0 25%,transparent 0 50%) 0 0/16px 16px;border:1px solid var(--ln);border-radius:10px;text-align:center}.imgbox img{vertical-align:top}.imgbox img.fit{max-width:100%;max-height:66vh}
 .hex{margin:8px 0 0;max-height:58vh;overflow:auto;background:var(--in);border:1px solid var(--ln);border-radius:10px;padding:10px;font:12px/1.5 var(--mono)}
 .pdf{width:100%;height:70vh;border:1px solid var(--ln);border-radius:10px;background:#fff}.spec{padding:8px 2px;line-height:1.3;word-break:break-all}
 .mh{font-weight:700;color:#6fb6ff}#rsm{white-space:pre;color:#7f8da3;flex:none}
-dialog#dlg{width:min(1100px,96vw)}#sdlg{width:auto;max-width:96vw;max-height:94vh;overflow:auto;padding:8px}#sdlg img{display:block;cursor:zoom-out}#shotimg{cursor:zoom-in}
+dialog#dlg{width:min(1100px,96vw)}#sdlg{width:auto;max-width:96vw;max-height:94vh;overflow:auto;padding:8px}#sdlg img{display:block;cursor:zoom-out}#fwname{display:block;margin-top:6px;overflow-wrap:anywhere}
+#shotpreview{background:transparent;border:0;padding:0;max-width:100%;cursor:zoom-in}
+#shotpreview:disabled{cursor:default}
 .tr .sz{width:96px}
 @media(max-width:700px){dialog{width:100vw!important;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}main{padding:12px 10px 40px}nav{padding:10px 10px 0}header{padding:8px 10px}select{max-width:100%}.tr .sz{width:auto}}
+@media(max-width:460px){
+  header{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px}
+  header .brand{grid-column:span 3}
+  header .sp{display:none}
+  header .pill{min-width:0;padding:3px 6px;overflow-wrap:anywhere;justify-self:start}
+  #thm{grid-column:4;grid-row:1;justify-self:end;width:40px;height:40px}
+  #net{grid-column:1/-1}
+  #net i{flex:none}
+  #sysp,#spacep{grid-column:span 2}
+  #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #tabs button{justify-content:center;min-height:44px;padding:4px;gap:4px}
+}
 </style></head><body>
 <!-- icons: Lucide (ISC license) --><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-chevrons-down-up" viewBox="0 0 24 24"><path d="m7 20 5-5 5 5" /><path d="m7 4 5 5 5-5" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2" /><rect width="6" height="6" x="9" y="9" rx="1" /><path d="M15 2v2" /><path d="M15 20v2" /><path d="M2 15h2" /><path d="M2 9h2" /><path d="M20 15h2" /><path d="M20 9h2" /><path d="M9 2v2" /><path d="M9 20v2" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></symbol><symbol id="i-file-code" viewBox="0 0 24 24"><path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /></symbol><symbol id="i-file-cog" viewBox="0 0 24 24"><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="m3.2 12.9-.9-.4" /><path d="m3.2 15.1-.9.4" /><path d="M4.677 21.5a2 2 0 0 0 1.313.5H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v2.5" /><path d="m4.9 11.2-.4-.9" /><path d="m4.9 16.8-.4.9" /><path d="m7.5 10.3-.4.9" /><path d="m7.5 17.7-.4-.9" /><path d="m9.7 12.5-.9.4" /><path d="m9.7 15.5-.9-.4" /><circle cx="6" cy="14" r="3" /></symbol><symbol id="i-file-image" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><circle cx="10" cy="12" r="2" /><path d="m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></symbol><symbol id="i-file-up" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M12 12v6" /><path d="m15 15-3-3-3 3" /></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M12 10v6" /><path d="M9 13h6" /><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol><symbol id="i-hard-drive" viewBox="0 0 24 24"><line x1="22" x2="2" y1="12" y2="12" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /><line x1="6" x2="6.01" y1="16" y2="16" /><line x1="10" x2="10.01" y1="16" y2="16" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol><symbol id="i-loader-circle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20" /><path d="m15 19-3 3-3-3" /><path d="m19 9 3 3-3 3" /><path d="M2 12h20" /><path d="m5 9-3 3 3 3" /><path d="m9 5 3-3 3 3" /></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" /><path d="m7.5 4.27 9 5.15" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol><symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10" /><path d="M18.4 6.6a9 9 0 1 1-12.77.04" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol><symbol id="i-rotate-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5" /><line x1="12" x2="20" y1="19" y2="19" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></symbol><symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01" /><path d="M8.5 16.429a5 5 0 0 1 7 0" /><path d="M5 12.859a10 10 0 0 1 5.17-2.69" /><path d="M19 12.859a10 10 0 0 0-2.007-1.523" /><path d="M2 8.82a15 15 0 0 1 4.177-2.643" /><path d="M22 8.82a15 15 0 0 0-11.288-3.764" /><path d="m2 2 20 20" /></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01" /><path d="M2 8.82a15 15 0 0 1 20 0" /><path d="M5 12.859a10 10 0 0 1 14 0" /><path d="M8.5 16.429a5 5 0 0 1 7 0" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></symbol><symbol id="i-folder-tree" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol><symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></symbol><symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-text-cursor-input" viewBox="0 0 24 24"><path d="M5 4h1a3 3 0 0 1 3 3 3 3 0 0 1 3-3h1"/><path d="M13 20h-1a3 3 0 0 1-3-3 3 3 0 0 1-3 3H5"/><path d="M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1"/><path d="M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7"/><path d="M9 7v10"/></symbol></svg>
 <header>
@@ -93,7 +120,7 @@ dialog#dlg{width:min(1100px,96vw)}#sdlg{width:auto;max-width:96vw;max-height:94v
     <button class="btn" id="rf" title="Reload the tree"><svg class="ic"><use href="#i-refresh-cw"/></svg>Refresh</button>
     <button class="btn" id="mk"><svg class="ic"><use href="#i-folder-plus"/></svg>New folder</button>
     <button class="btn" id="mf"><svg class="ic"><use href="#i-file-plus"/></svg>New file</button>
-    <label class="btn"><svg class="ic"><use href="#i-upload"/></svg>Upload<input type="file" id="upl" multiple hidden></label>
+    <button class="btn" type="button" id="uplpick"><svg class="ic"><use href="#i-upload"/></svg>Upload</button><input type="file" id="upl" multiple hidden>
     <button class="btn" id="ec"><svg class="ic"><use href="#i-chevrons-down-up"/></svg>Collapse all</button>
     <button class="btn" id="dlms" hidden><svg class="ic"><use href="#i-download"/></svg><span></span></button>
   </div>
@@ -102,34 +129,39 @@ dialog#dlg{width:min(1100px,96vw)}#sdlg{width:auto;max-width:96vw;max-height:94v
     <select id="srt" aria-label="Sort by"><option value="name">Sort: name</option><option value="size">Sort: size</option><option value="date">Sort: date</option></select>
     <select id="rec" aria-label="Recent files"></select>
   </div>
-  <div class="mut" id="fmsg" style="margin:-4px 0 10px">Click a folder to open it and a file to view or edit it. Ctrl+click selects files to download. Arrow keys move, F2 renames, Delete deletes. Drag a file or folder onto another folder to copy it there, or drop files from your computer to upload.</div>
+  <div class="mut" id="fmsg" style="margin:-4px 0 10px">Click a folder to open it and a file to view or edit it. Ctrl+click selects files to download. Arrow keys move, F2 renames, Delete deletes. Use Copy to pick a destination, or drag an item onto a folder. Drop files from your computer to upload.</div>
+  <div id="copy-controls" class="row" hidden>
+    <span id="copy-status" role="status" style="overflow-wrap:anywhere;min-width:0"></span>
+    <button class="btn" type="button" id="copy-here">Copy here</button>
+    <button class="btn" type="button" id="cancel-copy">Cancel copy</button>
+  </div>
   <div id="tree" tabindex="0" role="tree" aria-label="SD card files"></div>
 </section>
 <section id="t-config" class="card">
-  <div class="row"><b style="font-size:15px"><svg class="ic"><use href="#i-settings"/></svg> /config.yaml</b><span class="mut" id="cmeta"></span><span class="sp"></span>
+  <div class="row"><b style="font-size:15px"><svg class="ic"><use href="#i-settings"/></svg> /config.yaml</b><span class="mut" id="cmeta" role="status"></span><span class="sp"></span>
     <button class="btn" id="cload"><svg class="ic"><use href="#i-rotate-cw"/></svg>Reload</button>
-    <button class="btn" id="csave"><svg class="ic"><use href="#i-save"/></svg>Save</button>
-    <button class="btn pri" id="creboot"><svg class="ic"><use href="#i-power"/></svg>Save and reboot</button></div>
-  <textarea id="ctext" spellcheck="false" placeholder="loading..." aria-label="config.yaml"></textarea><div id="cbox" class="mbox" hidden></div>
+    <button class="btn" id="csave" disabled><svg class="ic"><use href="#i-save"/></svg>Save</button>
+    <button class="btn pri" id="creboot" disabled><svg class="ic"><use href="#i-power"/></svg>Save and reboot</button></div>
+  <textarea id="ctext" spellcheck="false" readonly aria-label="config.yaml"></textarea><div id="cbox" class="mbox" hidden></div>
   <div class="mut" style="margin-top:8px">Settings apply after a reboot. Ctrl+S saves.</div>
 </section>
 <section id="t-fw" class="card">
   <p style="margin-top:0">Upload a firmware image (<code>.bin</code>) to the card, install it into the spare firmware slot, then reboot into it. The previous image stays as rollback.</p>
-  <div class="drop-zone" id="fwdrop"><svg class="ic" style="font-size:30px"><use href="#i-package"/></svg><div id="fwname" style="margin-top:6px">Drop a .bin here or click to choose</div><input type="file" id="fwfile" accept=".bin" hidden></div>
+  <button type="button" class="drop-zone" id="fwdrop" aria-label="Choose firmware image" aria-describedby="fwname"><svg class="ic" style="font-size:30px"><use href="#i-package"/></svg><span id="fwname">Drop a .bin here or click to choose</span></button><input type="file" id="fwfile" accept=".bin" hidden>
   <div class="steps" id="fwsteps"></div>
-  <div class="bar"><i id="wbar"></i></div><div id="wmsg" class="mut" style="margin:8px 0"></div>
-  <div class="row"><button class="btn pri" id="fwgo"><svg class="ic"><use href="#i-upload"/></svg>Upload and install</button><button class="btn" id="fwreboot"><svg class="ic"><use href="#i-power"/></svg>Reboot into new firmware</button></div>
+  <div class="bar"><i id="wbar"></i></div><div id="wmsg" class="mut" style="margin:8px 0" role="status"></div>
+  <div class="row"><button class="btn pri" id="fwgo"><svg class="ic"><use href="#i-upload"/></svg>Upload and install</button><button class="btn" id="fwreboot" disabled><svg class="ic"><use href="#i-power"/></svg>Reboot into new firmware</button></div>
   <div class="kv" id="fwinfo"></div>
 </section>
 <section id="t-shot">
   <div class="row"><button class="btn pri" id="shot"><svg class="ic"><use href="#i-camera"/></svg>Take screenshot</button>
     <button class="btn" id="shotpng" hidden><svg class="ic"><use href="#i-download"/></svg>PNG</button><button class="btn" id="shotbmp" hidden><svg class="ic"><use href="#i-download"/></svg>BMP</button><button class="btn" id="shotcp" hidden><svg class="ic"><use href="#i-copy"/></svg>Copy</button><label class="btn"><input type="checkbox" id="sauto"> Auto-refresh</label><span class="mut" id="smsg"></span></div>
-  <div class="bar" style="margin-bottom:12px"><i id="sbar"></i></div><canvas id="shotimg" hidden title="Click for full size" role="img" aria-label="Screenshot of the panel"></canvas>
+  <div class="bar" style="margin-bottom:12px"><i id="sbar"></i></div><button type="button" id="shotpreview" hidden disabled aria-label="View full-size screenshot" aria-haspopup="dialog"><canvas id="shotimg" aria-hidden="true"></canvas></button>
   <dialog id="sdlg" aria-label="Full-size screenshot"><img id="simg" alt="Screenshot, full size"></dialog>
 </section>
 <section id="t-con">
   <div id="term"><div id="tbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span id="ttitle">sc@board</span></div>
-  <div id="tscroll"><div id="tout"></div><div class="pr"><span class="ps" id="ps1"></span><input id="tin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="console command"><span id="rsm"></span></div></div></div>
+  <div id="tscroll"><div id="tout"></div><div class="pr"><span class="ps" id="ps1"></span><input id="tin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="console command"><span id="rsm"></span></div><p id="tpending" class="cm" role="status"></p></div></div>
 </section>
 </main>
 <dialog id="dlg" aria-label="File viewer"><div class="row"><b id="editname" style="font-size:15px;word-break:break-all"></b><span class="mut" id="editmeta"></span><span class="sp"></span>
@@ -164,15 +196,42 @@ async function post(line,timeout,tries){let last;for(let i=0;i<tries;i++){const 
 throw last}
 function api(line,o){o=o||{};return new Promise((res,rej)=>{if(offline){rej(new Error('board offline'));return}queue.push({line,res,rej,timeout:o.timeout||60000,tries:o.tries||1});pump()})}
 async function pump(){if(pumping)return;pumping=true;while(queue.length){const j=queue.shift();try{j.res(await post(j.line,j.timeout,j.tries))}catch(e){if(++failStreak>=2)goOffline();j.rej(e)}}pumping=false}
-function goOffline(){if(offline)return;offline=true;$('banner').classList.add('on');setNet(false,'board not answering');while(queue.length)queue.shift().rej(new Error('board offline'));(async()=>{for(;;){await sleep(3000);try{await post('hello --machine',6000,1);break}catch(e){}}offline=false;failStreak=0;$('banner').classList.remove('on');toast('Board is back','ok');lastUp=0;status(true)})()}
+function goOffline(){if(offline)return;offline=true;$('banner').classList.add('on');setNet(false,'board not answering');while(queue.length)queue.shift().rej(new Error('board offline'));(async()=>{for(;;){await sleep(3000);try{await post('hello --machine',6000,1);break}catch(e){}}offline=false;failStreak=0;$('banner').classList.remove('on');toast('Board is back','ok');lastUp=0;status(true);if(cur==='fw')fwinfo()})()}
 const mcmd=l=>api(l+' --machine');
 async function ok(line,o){const t=await mcmd(line);if(!t.startsWith('OK'))throw new Error(line.split(' ').slice(0,2).join(' ')+': '+t);return t.slice(3)}
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const CH=1152;
 // ---- jobs (progress cards) ----
-function job(title){const d=el('div','job');d.innerHTML='<b>'+ic('loader-circle','spin')+'<span></span></b><div class="bar" style="margin-top:8px"><i></i></div><div class="jt"></div>';d.querySelector('b span').textContent=title;$('jobs').append(d);const bar=d.querySelector('.bar i'),jt=d.querySelector('.jt');
-return{cancelled:false,set(f,t){bar.style.width=Math.round(Math.max(0,Math.min(1,f))*100)+'%';if(t!=null)jt.textContent=t},end(msg,kind){d.querySelector('b svg').outerHTML=ic(kind==='bad'?'circle-alert':'check');bar.style.width='100%';if(msg)jt.textContent=msg;setTimeout(()=>d.remove(),kind==='bad'?6000:2500)}}}
+function job(title){
+  const card=el('div','job');
+  card.innerHTML='<b>'+ic('loader-circle','spin')+'<span></span></b><div class="bar" style="margin-top:8px"><i></i></div><div class="jt"><span class="job-progress"></span><span role="status"></span></div>';
+  const heading=card.querySelector('b span');
+  heading.textContent=title;
+  $('jobs').append(card);
+  const track=card.querySelector('.bar');
+  const bar=track.firstElementChild;
+  const progress=card.querySelector('.job-progress');
+  const result=card.querySelector('[role="status"]');
+  return{
+    cancelled:false,
+    set(fraction,message){
+      bar.style.width=Math.round(Math.max(0,Math.min(1,fraction))*100)+'%';
+      if(message!=null)progress.textContent=message;
+    },
+    end(outcome,message,kind){
+      heading.textContent=outcome;
+      card.querySelector('b svg').outerHTML=ic(kind==='bad'?'circle-alert':'check');
+      if(kind==='bad')track.hidden=true;
+      else bar.style.width='100%';
+      if(message){
+        progress.textContent='';
+        result.textContent=message;
+      }
+      setTimeout(()=>card.remove(),kind==='bad'?6000:2500);
+    }
+  };
+}
 async function putFile(path,u8,bar){let off=0;do{const n=Math.min(CH,u8.length-off);const want=off+n;let got;for(let a=0;a<8;a++){got=await ok('fs put '+path+' '+off+' '+b64(u8.subarray(off,off+n)));if(got.trim()==String(want))break;got=null}
 if(got===null)throw new Error('put failed at '+off);off=want;if(bar)bar(off/Math.max(1,u8.length))}while(off<u8.length);await ok('fs close');
 const r=Object.fromEntries((await ok('fs crc '+path)).split(' ').map(x=>x.split('=')));if(r.crc!==crc32(u8)||+r.size!==u8.length)throw new Error('verify failed for '+path)}
@@ -180,9 +239,60 @@ async function getFile(path,bar){const size=+(await ok('fs stat '+path)).split('
 const setBar=id=>f=>{$(id).style.width=Math.round(f*100)+'%'};
 // ---- tabs ----
 const TABS=[['files','Files','folder-tree'],['config','Config','settings'],['fw','Firmware','package'],['shot','Screenshot','camera'],['con','Console','terminal']];
-for(const[k,n,i]of TABS){const b=el('button');b.id='tab-'+k;b.setAttribute('role','tab');b.innerHTML=ic(i)+'<span>'+n+'</span>';b.onclick=()=>{location.hash=k;show(k)};$('tabs').append(b)}
+const tabs=$('tabs');
+for(const[k,n,i]of TABS){
+  const b=el('button'),panel=$('t-'+k);
+  b.id='tab-'+k;
+  b.setAttribute('role','tab');
+  b.setAttribute('aria-controls',panel.id);
+  panel.setAttribute('role','tabpanel');
+  panel.setAttribute('aria-labelledby',b.id);
+  b.innerHTML=ic(i)+'<span>'+n+'</span>';
+  b.onclick=()=>{
+    if(k===cur)return;
+    history.pushState(null,'','#'+k);
+    show(k);
+  };
+  tabs.append(b);
+}
 let cur='';
-function show(k){cur=k;for(const[x]of TABS){$('t-'+x).classList.toggle('on',x===k);$('tab-'+x).classList.toggle('on',x===k);$('tab-'+x).setAttribute('aria-selected',x===k)}if(k!=='shot')clearTimeout(autoT);else if($('sauto').checked&&!shotBusy)shot();if(k==='files'&&!treeBuilt)ls();if(k==='config'&&!cdirty)cload();if(k==='fw')fwinfo();if(k==='con')setTimeout(()=>$('tin').focus(),50)}
+function tabStop(key){
+  for(const [name] of TABS)$('tab-'+name).tabIndex=name===key?0:-1;
+}
+tabs.addEventListener('keydown',e=>{
+  const index=TABS.findIndex(([key])=>$('tab-'+key)===e.target);
+  if(index<0)return;
+  let next;
+  switch(e.key){
+    case 'ArrowLeft':next=(index+TABS.length-1)%TABS.length;break;
+    case 'ArrowRight':next=(index+1)%TABS.length;break;
+    case 'Home':next=0;break;
+    case 'End':next=TABS.length-1;break;
+    default:return;
+  }
+  e.preventDefault();
+  const [key]=TABS[next];
+  tabStop(key);
+  $('tab-'+key).focus();
+});
+tabs.addEventListener('focusout',e=>{if(!tabs.contains(e.relatedTarget))tabStop(cur)});
+function show(k){
+  const restoreTab=tabs.contains(document.activeElement)||$('t-'+cur)?.contains(document.activeElement);
+  cur=k;
+  tabStop(k);
+  for(const [name] of TABS){
+    const active=name===k,tab=$('tab-'+name);
+    $('t-'+name).classList.toggle('on',active);
+    tab.classList.toggle('on',active);
+    tab.setAttribute('aria-selected',active);
+  }
+  if(restoreTab)$('tab-'+k).focus();
+  if(k!=='shot')clearTimeout(autoT);
+  else if($('sauto').checked&&!shotBusy)shot();
+  if(k==='files'&&!treeBuilt)ls();
+  if(k==='config'&&!cdirty)cload();
+  if(k==='fw')fwinfo();
+}
 // ---- files: a lazy tree ----
 const EXT={img:/^(png|jpe?g|bmp|gif|webp|svg|ico)$/,cfg:/^(ya?ml|json|cfg|ini|toml)$/,bin:/^(bin|elf|zip|gz|tar|wasm)$/,txt:/^(txt|md|log|csv|gcode|nc|ngc|g|gc)$/,code:/^(py|js|c|h|cpp|hpp|ts|html|htm|css|sh|xml)$/};
 function fileKind(n){const e=(n.split('.').pop()||'').toLowerCase();for(const k in EXT)if(EXT[k].test(e))return k;return'f'}
@@ -190,19 +300,24 @@ const KIC={img:'file-image',cfg:'file-cog',bin:'package',txt:'file-text',code:'f
 const norm=p=>{p=p.replace(/\/+/g,'/');if(!p.startsWith('/'))p='/'+p;if(p.length>1&&p.endsWith('/'))p=p.slice(0,-1);return p};
 const okPath=p=>p.length<=120&&/^[A-Za-z0-9\/._+~-]+$/.test(p)&&!p.split('/').some(s=>s==='..'||s==='.');
 const join=(d,n)=>(d==='/'?'':d)+'/'+n;const dirname=p=>p.replace(/\/[^\/]*$/,'')||'/';const basename=p=>p.replace(/^.*\//,'');
-let cwd='/',selEl=null,treeBuilt=false;
+function childPath(parent,name){
+  const path=join(parent,name);
+  if(!name.includes('/')&&okPath(path))return path;
+  toast('Invalid name (letters, digits and . _ + ~ - only)','bad');
+}
+let cwd='/',selEl=null,treeBuilt=false,copySource='',copyBusy=false;
 async function listDir(p){let start=0,items=[];for(;;){const r=await ok('fs ls '+p+' '+start+' 3600');const f=r.split(' ');const nx=f.find(x=>x.startsWith('next='));const body=f[f.length-1];if(body&&body.includes(':'))for(const it of body.split(';').filter(Boolean)){const q=it.split(':');items.push({name:q[0],dir:q[1]==='d',size:+q[2]||0,mtime:+q[3]||0})}if(!nx)break;start=+nx.slice(5)}
 sortItems(items);return items}
 let sortBy='name';try{sortBy=localStorage.getItem('sc.sort')||'name'}catch(e){}
 function sortItems(a){const k=sortBy;a.sort((x,y)=>x.dir!==y.dir?(x.dir?-1:1):k==='size'&&x.size!==y.size?y.size-x.size:k==='date'&&x.mtime!==y.mtime?y.mtime-x.mtime:x.name.localeCompare(y.name,undefined,{numeric:true}))}
-function select(row,p){if(selEl)selEl.classList.remove('sel');selEl=row;if(row)row.classList.add('sel');cwd=p;crumbs(p);$('tree').focus({preventScroll:true})}
+function select(row,p){if(selEl)selEl.classList.remove('sel');selEl=row;if(row)row.classList.add('sel');cwd=p;crumbs(p);updateCopyControls();$('tree').focus({preventScroll:true})}
 function abtn(icon,title,fn,cls){const b=el('button','ab '+(cls||''));b.title=title;b.setAttribute('aria-label',title);b.innerHTML=ic(icon);b.onclick=ev=>{ev.stopPropagation();fn()};return b}
 function skeleton(n){const f=document.createDocumentFragment();for(let i=0;i<n;i++){const s=el('li','skel');s.style.width=(40+((i*37)%40))+'%';f.append(s)}return f}
 const dragData=ev=>{const d=ev.dataTransfer.getData('application/x-sc-path');if(!d)return null;const[k,...p]=d.split('|');return{kind:k,path:p.join('|')}};
 function dropTarget(row,dirPath,li){row.ondragover=ev=>{ev.preventDefault();ev.dataTransfer.dropEffect=ev.dataTransfer.types.includes('Files')?'copy':'copy';row.classList.add('drop')};row.ondragleave=()=>row.classList.remove('drop');
 row.ondrop=async ev=>{ev.preventDefault();ev.stopPropagation();row.classList.remove('drop');if(ev.dataTransfer.files&&ev.dataTransfer.files.length&&!dragData(ev)){await uploadFiles([...ev.dataTransfer.files],dirPath);return}const d=dragData(ev);if(d)await copyPath(d.path,dirPath)}}
 function dirNode(parentPath,path,name){const li=el('li');const row=el('div','tr');row.draggable=true;const cv=el('span','cv');cv.innerHTML=ic('chevron-right');const fi=el('span','fi d');fi.innerHTML=ic('folder');const nm=el('span','nm',name),sz=el('span','sz'),dt=el('span','dt'),ac=el('span','ac');
-ac.append(abtn('text-cursor-input','Rename (F2)',()=>rename(path,parentPath),'rn'),abtn('upload','Upload into this folder',()=>{select(row,path);$('upl').click()}),abtn('folder-plus','New folder inside',()=>{select(row,path);$('mk').click()}),abtn('trash-2','Delete folder (must be empty)',async()=>{if(!confirm('Delete folder '+path+' (it must be empty)?'))return;try{await ok('fs rmdir '+path);toast('Deleted '+path,'ok');reloadDir(parentPath)}catch(e){toast(e.message,'bad')}},'dng'));
+ac.append(abtn('copy','Copy',()=>stageCopy(path)),abtn('text-cursor-input','Rename (F2)',()=>rename(path,parentPath),'rn'),abtn('upload','Upload into this folder',()=>{select(row,path);$('upl').click()}),abtn('folder-plus','New folder inside',()=>{select(row,path);$('mk').click()}),abtn('trash-2','Delete folder (must be empty)',async()=>{if(!confirm('Delete folder '+path+' (it must be empty)?'))return;try{await ok('fs rmdir '+path);toast('Deleted '+path,'ok');reloadDir(parentPath)}catch(e){toast(e.message,'bad')}},'dng'));
 row.append(cv,fi,nm,sz,dt,ac);row._i={path,dir:true,dirp:parentPath,name};li.append(row);const holder=el('ul');holder.hidden=true;li.append(holder);let open=false;
 async function load(){holder.hidden=false;holder.replaceChildren(skeleton(3));cv.classList.add('open');fi.innerHTML=ic('folder-open');sz.innerHTML=ic('loader-circle','spin');
 try{const items=await listDir(path);holder.replaceChildren();if(!items.length)holder.append(el('li','empty','empty folder'));for(const it of items)holder.append(it.dir?dirNode(path,join(path,it.name),it.name):fileNode(path,it));sz.textContent=items.length+' · '+hsize(items.reduce((a,x)=>a+x.size,0));applyFlt()}catch(e){holder.replaceChildren(el('li','errt',e.message));sz.textContent=''}}
@@ -214,20 +329,73 @@ row.ondragstart=ev=>{ev.dataTransfer.setData('application/x-sc-path','d|'+path);
 dropTarget(row,path,li);return li}
 function fileNode(dir,it){const path=join(dir,it.name);const li=el('li');const row=el('div','tr');row.draggable=true;const kind=fileKind(it.name);const cv=el('span','cv none');cv.innerHTML=ic('chevron-right');const fi=el('span','fi '+kind);fi.innerHTML=ic(KIC[kind]);
 const nm=el('span','nm',it.name);nm.title=path;const ac=el('span','ac');row._i={path,dir:false,dirp:dir,name:it.name,size:it.size};
-ac.append(abtn('pencil','Open',()=>openFile(path,it.size)),abtn('text-cursor-input','Rename (F2)',()=>rename(path,dir),'rn'),abtn('download','Download',()=>download(path,it.name,it.size)),abtn('trash-2','Delete',async()=>{if(!confirm('Delete '+path+'?'))return;try{await ok('fs rm '+path);toast('Deleted '+path,'ok');li.remove()}catch(e){toast(e.message,'bad')}},'dng'));
+ac.append(abtn('pencil','Open',()=>openFile(path,it.size)),abtn('copy','Copy',()=>stageCopy(path)),abtn('text-cursor-input','Rename (F2)',()=>rename(path,dir),'rn'),abtn('download','Download',()=>download(path,it.name,it.size)),abtn('trash-2','Delete',async()=>{if(!confirm('Delete '+path+'?'))return;try{await ok('fs rm '+path);toast('Deleted '+path,'ok');li.remove()}catch(e){toast(e.message,'bad')}},'dng'));
 row.append(cv,fi,nm,el('span','sz',hsize(it.size)),el('span','dt',hdate(it.mtime)),ac);row.onclick=ev=>{if(ev.ctrlKey||ev.metaKey){row.classList.toggle('ms');updMs();return}select(row,dir);openFile(path,it.size)};
 row.ondragstart=ev=>{ev.dataTransfer.setData('application/x-sc-path','f|'+path);ev.dataTransfer.effectAllowed='copy';row.classList.add('dragging')};row.ondragend=()=>row.classList.remove('dragging');
 const dli=()=>liFor(dir);row.ondragover=ev=>{ev.preventDefault();row.classList.add('drop')};row.ondragleave=()=>row.classList.remove('drop');row.ondrop=async ev=>{ev.preventDefault();ev.stopPropagation();row.classList.remove('drop');if(ev.dataTransfer.files&&ev.dataTransfer.files.length&&!dragData(ev)){await uploadFiles([...ev.dataTransfer.files],dir);return}const d=dragData(ev);if(d)await copyPath(d.path,dir)};
 li.append(row);return li}
 const liFor=p=>p==='/'?null:[...$('tree').querySelectorAll('li')].find(x=>x._path===p);
 async function reloadDir(p){const l=liFor(p);if(l&&l._reload){if(l._open())await l._reload();else await l._openIt()}else await ls()}
-async function ls(){treeBuilt=true;const root=$('tree');const keep=[...root.querySelectorAll('li')].filter(l=>l._open&&l._open()).map(l=>l._path);const ul=el('ul');root.replaceChildren(ul);ul.append(skeleton(5));
-try{const items=await listDir('/');ul.replaceChildren();if(!items.length)ul.append(el('div','empty','the card is empty'));for(const it of items)ul.append(it.dir?dirNode('/',join('/',it.name),it.name):fileNode('/',it));
-root.ondragover=ev=>{ev.preventDefault()};root.ondrop=async ev=>{ev.preventDefault();if(ev.dataTransfer.files&&ev.dataTransfer.files.length&&!dragData(ev)){await uploadFiles([...ev.dataTransfer.files],'/');return}const d=dragData(ev);if(d)await copyPath(d.path,'/')};
-for(const p of keep.sort((a,b)=>a.length-b.length)){const l=liFor(p);if(l&&!l._open())await l._openIt()}}catch(e){ul.replaceChildren(el('div','errt',e.message))}
-space()}
+let treeRefresh=null;
+async function ls(remap=path=>path){
+  treeBuilt=true;
+  const root=$('tree'),ul=el('ul');
+  const saved=treeRefresh?.previous??{
+    open:[...root.querySelectorAll('li')].filter(li=>li._open?.()).map(li=>li._path),
+    selected:new Set([...root.querySelectorAll('.tr.ms')].map(row=>row._i.path)),
+    active:selEl?._i.path,
+    folder:cwd,
+  };
+  const previous={
+    open:saved.open.map(remap),
+    selected:new Set([...saved.selected].map(remap)),
+    active:saved.active===undefined?undefined:remap(saved.active),
+    folder:remap(saved.folder),
+  };
+  if(root.contains(document.activeElement))root.focus({preventScroll:true});
+  treeRefresh={ul,previous};
+  updateCopyControls();
+  selEl=null;
+  root.replaceChildren(ul);
+  ul.append(skeleton(5));
+  updMs();
+  try{
+    const items=await listDir('/');
+    if(!ul.isConnected)return;
+    ul.replaceChildren();
+    if(!items.length)ul.append(el('div','empty','the card is empty'));
+    for(const it of items)ul.append(it.dir?dirNode('/',join('/',it.name),it.name):fileNode('/',it));
+    root.ondragover=ev=>{ev.preventDefault()};
+    root.ondrop=async ev=>{ev.preventDefault();if(ev.dataTransfer.files&&ev.dataTransfer.files.length&&!dragData(ev)){await uploadFiles([...ev.dataTransfer.files],'/');return}const d=dragData(ev);if(d)await copyPath(d.path,'/')};
+    for(const path of previous.open){
+      if(!ul.isConnected)return;
+      const li=liFor(path);
+      if(li&&!li._open())await li._openIt();
+    }
+    if(!ul.isConnected)return;
+    for(const row of ul.querySelectorAll('.tr')){
+      if(!row._i.dir&&previous.selected.has(row._i.path))row.classList.add('ms');
+      if(!selEl&&row._i.path===previous.active){
+        selEl=row;
+        row.classList.add('sel');
+      }
+    }
+    cwd=liFor(previous.folder)?previous.folder:'/';
+    crumbs(cwd);
+    applyFlt();
+  }catch(e){
+    if(ul.isConnected)ul.replaceChildren(el('div','errt',e.message));
+  }finally{
+    if(treeRefresh?.ul===ul){
+      treeRefresh=null;
+      updMs();
+      updateCopyControls();
+    }
+  }
+  space();
+}
 async function space(){try{const d=await ok('fs df');const m=Object.fromEntries(d.split(' ').map(x=>x.split('=')));$('spacep').hidden=false;$('spacex').textContent=hsize(+m.free)+' free of '+hsize(+m.total)}catch(e){}}
-async function download(p,nm,size){const j=job('Downloading '+nm);try{const d=await getFile(p,f=>j.set(f,hsize(f*size)+' of '+hsize(size)));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d]));a.download=nm;a.click();j.end('done','ok')}catch(e){j.end(e.message,'bad')}}
+async function download(p,nm,size){const j=job('Downloading '+nm);try{const d=await getFile(p,f=>j.set(f,hsize(f*size)+' of '+hsize(size)));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d]));a.download=nm;a.click();j.end('Download ready','Downloaded '+nm,'ok')}catch(e){j.end('Download failed: '+nm,e.message,'bad')}}
 // ---- editor: Monaco from a CDN when it loads (6 s limit), a plain textarea otherwise ----
 const MB='https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs';
 let mon=null,monP=null;
@@ -279,14 +447,89 @@ $('edit').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s')
 $('vcp').onclick=()=>copyText(vp).then(()=>toast('Copied '+vp,'ok'));
 $('vdl').onclick=e=>{if(noRaw){e.preventDefault();download(vp,basename(vp),vsz)}};
 
-$('rf').onclick=ls;$('ec').onclick=()=>{for(const l of $('tree').querySelectorAll(':scope>ul>li'))l._collapse&&l._collapse()};
-$('mk').onclick=async()=>{const n=prompt('New folder inside '+cwd);if(!n)return;const p=join(cwd,n);if(!okPath(p)){toast('Invalid name (letters, digits and . _ + ~ - only)','bad');return}try{await ok('fs mkdir '+p);toast('Created '+p,'ok');await reloadDir(cwd)}catch(e){toast(e.message,'bad')}};
-async function uploadFiles(files,dir){const j=job('Uploading '+files.length+' file'+(files.length===1?'':'s'));let doneBytes=0;const total=files.reduce((a,f)=>a+f.size,0)||1;
-let ix=0;try{for(const f of files){ix++;const p=join(dir,f.name);if(!okPath(p)){toast('Invalid file name: '+p,'bad');continue}const u=new Uint8Array(await f.arrayBuffer());await putFile(p,u,fr=>j.set((doneBytes+fr*f.size)/total,'file '+ix+' of '+files.length+': '+f.name+' ('+hsize(f.size)+')'));doneBytes+=f.size}j.end(files.length+' uploaded to '+dir,'ok')}catch(e){j.end(e.message,'bad')}
-await reloadDir(dir);space()}
+$('rf').onclick=()=>ls();$('ec').onclick=()=>{for(const l of $('tree').querySelectorAll(':scope>ul>li'))l._collapse&&l._collapse()};
+$('mk').onclick=async()=>{
+  const parent=cwd,name=prompt('New folder inside '+parent);
+  if(!name)return;
+  const path=childPath(parent,name);
+  if(!path)return;
+  try{
+    await ok('fs mkdir '+path);
+    toast('Created '+path,'ok');
+    await reloadDir(parent);
+  }catch(e){toast(e.message,'bad')}
+};
+async function uploadFiles(files,dir){
+  if(!files.length)return;
+  const j=job('Uploading '+files.length+' file'+(files.length===1?'':'s'));
+  const total=files.reduce((sum,file)=>sum+file.size,0)||1;
+  let doneBytes=0,uploaded=0,kept=0;
+  let failure='';
+  for(const [index,file] of files.entries()){
+    const path=join(dir,file.name);
+    if(!okPath(path)){
+      toast('Invalid file name: '+path,'bad');
+      continue;
+    }
+    try{
+      const status=await mcmd('fs stat '+path);
+      if(status.startsWith('OK f ')){
+        if(!confirm(path+' already exists. Replace it with the uploaded file?')){
+          kept++;
+          continue;
+        }
+      }else if(status.startsWith('OK d ')){
+        throw new Error('A folder already uses this name');
+      }else if(status!=='ERR missing'){
+        throw new Error('Could not check the destination ('+status+')');
+      }
+      const data=new Uint8Array(await file.arrayBuffer());
+      await putFile(path,data,fraction=>j.set((doneBytes+fraction*file.size)/total,
+        'File '+(index+1)+' of '+files.length+': '+file.name+' ('+hsize(file.size)+')'));
+      uploaded++;
+      doneBytes+=file.size;
+    }catch(e){
+      failure=file.name+': '+e.message;
+      break;
+    }
+  }
+  let result=uploaded+' of '+files.length+' uploaded to '+dir;
+  if(kept)result+=' · '+kept+' existing '+(kept===1?'file kept':'files kept');
+  if(failure)result+=' · '+failure;
+  const complete=uploaded===files.length;
+  j.end(complete?'Upload complete':'Upload incomplete',result,complete?'ok':'bad');
+  await reloadDir(dir);
+  space();
+}
+$('uplpick').onclick=()=>$('upl').click();
 $('upl').onchange=async e=>{await uploadFiles([...e.target.files],cwd);e.target.value=''};
-async function rename(path,parent){const o=basename(path),n=prompt('Rename '+o+' to:',o);if(!n||n===o)return;const np=join(parent,n);if(!okPath(np)){toast('Invalid name (letters, digits and . _ + ~ - only)','bad');return}try{await ok('fs mv '+path+' '+np);toast('Renamed to '+np,'ok');await reloadDir(parent)}catch(e){toast(e.message,'bad')}}
-$('mf').onclick=async()=>{const n=prompt('New file inside '+cwd+':');if(!n)return;const p=join(cwd,n);if(!okPath(p)){toast('Invalid name (letters, digits and . _ + ~ - only)','bad');return}try{let ex=false;try{await ok('fs stat '+p);ex=true}catch(e){}if(ex){toast(p+' already exists','warn');return}await putFile(p,new TextEncoder().encode('\n'));await reloadDir(cwd);openFile(p,1)}catch(e){toast(e.message,'bad')}};
+async function rename(path,parent){
+  const original=basename(path),name=prompt('Rename '+original+' to:',original);
+  if(!name||name===original)return;
+  const destination=childPath(parent,name);
+  if(!destination)return;
+  try{
+    await ok('fs mv '+path+' '+destination);
+    const remap=entry=>entry===path||entry.startsWith(path+'/')?destination+entry.slice(path.length):entry;
+    copySource=remap(copySource);
+    toast('Renamed to '+destination,'ok');
+    await ls(remap);
+  }catch(e){toast(e.message,'bad')}
+}
+$('mf').onclick=async()=>{
+  const parent=cwd,name=prompt('New file inside '+parent+':');
+  if(!name)return;
+  const path=childPath(parent,name);
+  if(!path)return;
+  try{
+    const status=await mcmd('fs stat '+path);
+    if(status.startsWith('OK ')){toast(path+' already exists','warn');return}
+    if(status!=='ERR missing')throw new Error('fs stat: '+status);
+    await putFile(path,new TextEncoder().encode('\n'));
+    await reloadDir(parent);
+    openFile(path,1);
+  }catch(e){toast(e.message,'bad')}
+};
 const rowOf=l=>l.firstElementChild&&l.firstElementChild.classList.contains('tr')?l.firstElementChild:null;
 function applyFlt(){const q=$('flt').value.trim().toLowerCase();for(const l of[...$('tree').querySelectorAll('li')].reverse()){const r=rowOf(l);if(!r)continue;if(!q){l.hidden=false;continue}l.hidden=!r.querySelector('.nm').textContent.toLowerCase().includes(q)&&![...l.querySelectorAll(':scope>ul>li')].some(c=>!c.hidden&&rowOf(c))}}
 $('flt').oninput=applyFlt;
@@ -296,7 +539,7 @@ $('dlms').onclick=async()=>{for(const r of[...$('tree').querySelectorAll('.tr.ms
 function crumbs(p){const c=$('cwd');c.replaceChildren();let acc='';const mk=(t,q)=>{const b=el('button','crumb',t);b.onclick=()=>gotoDir(q);c.append(b)};mk('/','/');for(const s of p.split('/').filter(Boolean)){acc+='/'+s;if(acc.length>1&&c.childNodes.length>1)c.append(' / ');mk(s,acc)}}
 function gotoDir(p){if(p==='/'){select(null,'/');$('tree').scrollTop=0;return}const l=liFor(p);if(l){select(l._row,p);l._openIt();l._row.scrollIntoView({block:'nearest'})}}
 $('tree').addEventListener('keydown',e=>{if(e.target!==$('tree')||e.ctrlKey||e.altKey||e.metaKey)return;const rows=[...$('tree').querySelectorAll('.tr')].filter(r=>!r.closest('[hidden]'));const i=rows.indexOf(selEl),k=e.key;const go=r=>{if(!r)return;e.preventDefault();select(r,r._i.dir?r._i.path:r._i.dirp);r.scrollIntoView({block:'nearest'})};
-if(k==='ArrowDown')go(rows[i+1]||rows[0]);else if(k==='ArrowUp')go(rows[i-1]||rows[rows.length-1]);else if(k==='Home')go(rows[0]);else if(k==='End')go(rows[rows.length-1]);else if(!selEl)return;
+if(k==='ArrowDown')go(rows[i+1]||rows[0]);else if(k==='ArrowUp')go(rows[i-1]||rows[rows.length-1]);else if(k==='Home')go(rows[0]);else if(k==='End')go(rows[rows.length-1]);else if(i<0)return;
 else if(k==='Enter'){e.preventDefault();selEl.click()}
 else if(k==='ArrowRight'){if(selEl._i.dir&&!selEl._i.li._open()){e.preventDefault();selEl.click()}}
 else if(k==='ArrowLeft'){e.preventDefault();if(selEl._i.dir&&selEl._i.li._open())selEl.click();else{const pl=liFor(selEl._i.dirp);go(pl&&pl._row)}}
@@ -304,22 +547,104 @@ else if(k==='F2'){e.preventDefault();const b=selEl.querySelector('.rn');b&&b.cli
 else if(k==='Delete'){e.preventDefault();const b=selEl.querySelector('.dng');b&&b.click()}});
 $('thm').onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
 setTheme(document.documentElement.dataset.theme==='light'?'light':'dark');drawRecent();crumbs('/');
-// copy a file or folder (drag and drop): the board copies slice by slice with its cp command
+function updateCopyControls(){
+  $('copy-controls').hidden=!copySource;
+  if(!copySource)return;
+  const destination=join(cwd,basename(copySource));
+  $('copy-status').textContent='Copy '+copySource+' into '+cwd;
+  $('copy-here').disabled=copyBusy||!!treeRefresh||destination===copySource||(destination+'/').startsWith(copySource+'/');
+  $('cancel-copy').disabled=copyBusy;
+}
+function stageCopy(path){
+  if(copyBusy)return;
+  copySource=path;
+  updateCopyControls();
+  $('tree').focus({preventScroll:true});
+}
+$('cancel-copy').onclick=()=>{
+  copySource='';
+  updateCopyControls();
+  $('tree').focus({preventScroll:true});
+};
+$('copy-here').onclick=async()=>{
+  if(!copySource||copyBusy)return;
+  copyBusy=true;
+  updateCopyControls();
+  $('tree').focus({preventScroll:true});
+  try{if(await copyPath(copySource,cwd))copySource=''}
+  finally{copyBusy=false;updateCopyControls()}
+};
+// The board copies each file in slices.
 async function walk(src,dst,out){const st=(await ok('fs stat '+src)).split(' ');if(st[0]==='d'){out.push({dir:true,src,dst});for(const it of await listDir(src))await walk(join(src,it.name),join(dst,it.name),out)}else out.push({dir:false,src,dst,size:+st[1]});return out}
 async function copyPath(src,destDir){const name=basename(src);const dst=join(destDir,name);
 if(src===dst){toast('Source and destination are the same','warn');return}if((dst+'/').startsWith(src+'/')){toast('Cannot copy a folder into itself','warn');return}
 if(!okPath(dst)){toast('Invalid destination name','bad');return}
 const j=job('Copying '+name+' to '+destDir);try{j.set(0,'reading the folder...');const plan=await walk(src,dst,[]);const files=plan.filter(x=>!x.dir);const total=files.reduce((a,f)=>a+f.size,0)||1;
-let exist=false;try{await ok('fs stat '+dst);exist=true}catch(e){}if(exist&&!plan[0].dir&&!confirm(dst+' already exists. Overwrite it?')){j.end('cancelled','bad');return}
-let done=0,n=0;for(const it of plan){if(it.dir){await ok('fs mkdir '+it.dst);continue}n++;let off=0;do{let r;for(let a=0;;a++){try{r=await ok('fs cp '+it.src+' '+it.dst+' '+off+' 32768');break}catch(e){if(a>=4||/missing|syntax|same_file|not_a_file/.test(e.message))throw e;j.set(done/total,'retrying after a card error ('+(a+1)+'/4)...');await sleep(600*(a+1))}}const c=+(r.match(/copied=(\d+)/)||[0,0])[1];if(!c)break;off+=c;done+=c;j.set(done/total,n+' of '+files.length+' files: '+basename(it.src)+' ('+hsize(done)+' of '+hsize(total)+')')}while(off<it.size)}
-j.end('copied '+files.length+' file'+(files.length===1?'':'s')+' ('+hsize(total===1&&!files.length?0:done)+')','ok');await reloadDir(destDir);space()}catch(e){j.end(e.message,'bad')}}
+let exist=false;try{await ok('fs stat '+dst);exist=true}catch(e){}if(exist&&!plan[0].dir&&!confirm(dst+' already exists. Overwrite it?')){j.end('Copy cancelled: '+name+' to '+destDir,'cancelled','bad');return}
+let done=0,n=0;for(const it of plan){if(it.dir){await ok('fs mkdir '+it.dst);continue}n++;let off=0;do{let r;for(let a=0;;a++){try{r=await ok('fs cp '+it.src+' '+it.dst+' '+off+' 32768');break}catch(e){if(a>=4||/missing|syntax|same_file|not_a_file/.test(e.message))throw e;j.set(done/total,'retrying after a card error ('+(a+1)+'/4)...');await sleep(600*(a+1))}}const copied=r.match(/^copied=(\d+) size=(\d+)$/);
+const count=copied?Number(copied[1]):NaN;
+if(!copied||Number(copied[2])!==it.size||count>it.size-off||(!count&&off<it.size)){
+  throw new Error('Copy stopped before '+basename(it.src)+' was complete');
+}
+off+=count;done+=count;j.set(done/total,n+' of '+files.length+' files: '+basename(it.src)+' ('+hsize(done)+' of '+hsize(total)+')')}while(off<it.size)}
+j.end('Copy complete: '+name+' to '+destDir,'copied '+files.length+' file'+(files.length===1?'':'s')+' ('+hsize(total===1&&!files.length?0:done)+')','ok');await reloadDir(destDir);space();return true}catch(e){j.end('Copy failed: '+name+' to '+destDir,e.message,'bad')}}
 // ---- config: loads when the tab opens ----
-let cdirty=false;const ced=Ed($('ctext'),$('cbox'));
-async function cload(){$('cmeta').textContent='';try{const d=await getFile('/config.yaml');await ced.set(new TextDecoder().decode(d),'yaml');cdirty=false;let m='';try{const st=(await ok('fs stat /config.yaml')).split(' ');m=hsize(+st[1])+(+st[2]>978307200?' · modified '+hdate(+st[2]):'')}catch(e){}$('cmeta').textContent=m}catch(e){$('cmeta').textContent=e.message;toast('Could not load config.yaml: '+e.message,'bad')}}
-async function csave(){await putFile('/config.yaml',new TextEncoder().encode(ced.get()));cdirty=false;toast('config.yaml saved','ok')}
-ced.on=()=>{cdirty=true};ced.save=()=>csave().catch(x=>toast(x.message,'bad'));$('ctext').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();ced.save()}});
+let cdirty=false,cReady=false,cBusy=false;
+const ced=Ed($('ctext'),$('cbox'));
+function configControls(){
+  const locked=cBusy||!cReady;
+  $('cload').disabled=cBusy;
+  $('csave').disabled=$('creboot').disabled=locked;
+  $('ctext').readOnly=locked;
+  ced.m?.updateOptions({readOnly:locked});
+}
+async function cload(){
+  if(cBusy)return;
+  cBusy=true;
+  cReady=false;
+  configControls();
+  $('cmeta').textContent='Loading config.yaml…';
+  try{
+    const data=await getFile('/config.yaml');
+    await ced.set(new TextDecoder().decode(data),'yaml',true);
+    cdirty=false;
+    cReady=true;
+    const metadata=$('cmeta');
+    metadata.textContent=hsize(data.length)+' loaded';
+    try{
+      const [, , modified]=(await ok('fs stat /config.yaml')).split(' ');
+      if(+modified>978307200)metadata.textContent+=' · modified '+hdate(+modified);
+    }catch(e){}
+  }catch(e){
+    $('cmeta').textContent='Could not load config.yaml: '+e.message;
+    toast($('cmeta').textContent,'bad');
+  }finally{
+    cBusy=false;
+    configControls();
+  }
+}
+async function csave(reboot=false){
+  if(cBusy||!cReady)return;
+  if(reboot&&!confirm('Save config.yaml and reboot the panel? This interrupts the current panel session.'))return;
+  cBusy=true;
+  configControls();
+  try{
+    await putFile('/config.yaml',new TextEncoder().encode(ced.get()));
+    cdirty=false;
+    toast('config.yaml saved','ok');
+    if(reboot){
+      await ok('fs reboot');
+      toast('Rebooting. The page reconnects when the board is back.','warn');
+    }
+  }catch(e){toast(e.message,'bad')}
+  finally{
+    cBusy=false;
+    configControls();
+  }
+}
+ced.on=()=>{cdirty=true};ced.save=()=>csave();$('ctext').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();ced.save()}});
 $('cload').onclick=()=>{if(cdirty&&!confirm('Discard unsaved changes?'))return;cload()};$('csave').onclick=()=>ced.save();
-$('creboot').onclick=async()=>{try{await csave();await ok('fs reboot');toast('Rebooting; the page reconnects when the board is back','warn')}catch(e){toast(e.message,'bad')}};
+$('creboot').onclick=()=>csave(true);
 // ---- firmware ----
 let fwfile=null;const FWSTEPS=['Check','Upload','Install','Ready'];
 function steps(i,err){const s=$('fwsteps');s.replaceChildren();FWSTEPS.forEach((n,k)=>{const d=el('span','step '+(err===k?'err':k<i?'done':k===i?'run':''));d.innerHTML=ic(err===k?'circle-alert':k<i?'check':k===i?'loader-circle':'info',k===i&&err!==k?'spin':'')+n;s.append(d)})}
@@ -327,10 +652,118 @@ $('fwdrop').onclick=()=>$('fwfile').click();
 function pickFw(f){fwfile=f;$('fwname').textContent=f?f.name+' ('+hsize(f.size)+')':'Drop a .bin here or click to choose'}
 $('fwfile').onchange=e=>pickFw(e.target.files[0]);
 $('fwdrop').ondragover=e=>{e.preventDefault();$('fwdrop').classList.add('over')};$('fwdrop').ondragleave=()=>$('fwdrop').classList.remove('over');$('fwdrop').ondrop=e=>{e.preventDefault();$('fwdrop').classList.remove('over');pickFw(e.dataTransfer.files[0])};
-async function fwinfo(){try{const h=Object.fromEntries((await ok('health')).split(' ').map(x=>x.split('=')));const k=$('fwinfo');k.replaceChildren();for(const[a,b]of[['Running image confirmed',h.sdk_valid==='1'?'yes':'no'],['Boot mode',h.boot_mode],['Trial health',h.trial_health]]){if(b==null)continue;const x=el('b',null,a),y=el('span',null,b);k.append(x,y)}}catch(e){}}
-$('fwgo').onclick=async()=>{const f=fwfile;if(!f){toast('Choose a .bin file first','warn');return}$('fwgo').disabled=true;let st=0;try{steps(0);const u=new Uint8Array(await f.arrayBuffer());$('wmsg').textContent='computing SHA-256 of '+hsize(f.size)+'...';await sleep(30);const sum=sha256(u);st=1;steps(1);const p='/fw/update.bin';try{await ok('fs mkdir /fw')}catch(e){}$('wmsg').textContent='uploading (SHA-256 '+sum.slice(0,12)+'...)';const t0=Date.now();await putFile(p,u,fr=>{setBar('wbar')(fr);$('wmsg').textContent='uploading '+Math.round(fr*100)+'% ('+hsize(fr*f.size)+' of '+hsize(f.size)+', '+Math.round(fr*f.size/1024/Math.max(1,(Date.now()-t0)/1000))+' KB/s)'});
-st=2;steps(2);$('wmsg').textContent='installing into the spare slot...';const r=await ok('fs ota '+p+' '+sum);for(let i=0;i<600;i++){await sleep(2000);const s=await ok('fs ota-status');$('wmsg').textContent=s;if(s.startsWith('ready')){steps(4);$('wmsg').textContent='Installed and verified. Press "Reboot into new firmware".';toast('Firmware installed and verified','ok');return}if(s.startsWith('failed'))throw new Error(s)}throw new Error('timed out')}catch(e){steps(st,st);$('wmsg').textContent=e.message;toast(e.message,'bad')}finally{$('fwgo').disabled=false}};
-$('fwreboot').onclick=async()=>{try{await ok('fs ota-reboot');$('wmsg').textContent='rebooting; the page reconnects when the board is back';toast('Rebooting into the new firmware','warn')}catch(e){toast(e.message,'bad')}};
+let fwBusy=false,fwCanReboot=false,fwStatusRead=0,fwRestartPending=false;
+function firmwareControls(){
+  $('fwgo').disabled=fwBusy;
+  $('fwreboot').disabled=fwBusy||!fwCanReboot;
+}
+function beginFirmwareAction(){
+  fwStatusRead++;
+  fwBusy=true;
+  fwCanReboot=false;
+  firmwareControls();
+}
+function firmwareCanReboot(status){
+  return status.endsWith(' can_reboot=1');
+}
+async function readFirmwareReadiness(){
+  if(fwBusy)return;
+  const revision=++fwStatusRead;
+  fwCanReboot=false;
+  firmwareControls();
+  let ready=false;
+  try{ready=firmwareCanReboot(await ok('fs ota-status'))}catch(e){}
+  if(revision!==fwStatusRead)return;
+  fwCanReboot=ready;
+  firmwareControls();
+}
+async function refreshFirmwareHealth(version){
+  if(fwBusy)return;
+  const revision=fwStatusRead;
+  let health={};
+  try{health=Object.fromEntries((await ok('health')).split(' ').map(x=>x.split('=')))}catch(e){}
+  if(revision!==fwStatusRead||fwBusy)return;
+  const info=$('fwinfo');
+  info.replaceChildren();
+  const confirmed=health.sdk_valid==='1'?'yes':health.sdk_valid==='0'?'no':'unavailable';
+  for(const [label,value] of [['Running firmware',version],['Running image confirmed',confirmed],['Boot mode',health.boot_mode],['Trial health',health.trial_health]]){
+    if(value!=null)info.append(el('b',null,label),el('span',null,value));
+  }
+}
+async function fwinfo(){
+  await readFirmwareReadiness();
+  await refreshFirmwareHealth(lastFirmwareVersion);
+}
+$('fwgo').onclick=async()=>{
+  if(fwBusy)return;
+  const file=fwfile;
+  if(!file){toast('Choose a .bin file first','warn');return}
+  beginFirmwareAction();
+  let stage=0;
+  try{
+    steps(stage);
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    $('wmsg').textContent='Computing SHA-256 of '+hsize(file.size)+'…';
+    await sleep(30);
+    const digest=sha256(bytes);
+    stage=1;
+    steps(stage);
+    const path='/fw/update.bin';
+    try{await ok('fs mkdir /fw')}catch(e){}
+    $('wmsg').textContent='Uploading (SHA-256 '+digest.slice(0,12)+'…)';
+    const started=Date.now();
+    await putFile(path,bytes,fraction=>{
+      setBar('wbar')(fraction);
+      const speed=Math.round(fraction*file.size/1024/Math.max(1,(Date.now()-started)/1000));
+      $('wmsg').textContent='Uploading '+Math.round(fraction*100)+'% ('+hsize(fraction*file.size)+' of '+hsize(file.size)+', '+speed+' KB/s)';
+    });
+    stage=2;
+    steps(stage);
+    $('wmsg').textContent='Installing into the spare slot…';
+    await ok('fs ota '+path+' '+digest);
+    for(let i=0;i<600;i++){
+      await sleep(2000);
+      const status=await ok('fs ota-status');
+      $('wmsg').textContent=status;
+      if(status.startsWith('ready ')&&firmwareCanReboot(status)){
+        fwCanReboot=true;
+        steps(4);
+        $('wmsg').textContent='Installed and verified. Press "Reboot into new firmware".';
+        toast('Firmware installed and verified','ok');
+        return;
+      }
+      if(status.startsWith('failed'))throw new Error(status);
+    }
+    throw new Error('Installation timed out');
+  }catch(e){
+    steps(stage,stage);
+    $('wmsg').textContent=e.message;
+    toast(e.message,'bad');
+  }finally{
+    fwBusy=false;
+    firmwareControls();
+    if(!fwCanReboot)await readFirmwareReadiness();
+  }
+};
+$('fwreboot').onclick=async()=>{
+  if(fwBusy||!fwCanReboot)return;
+  if(!confirm('Reboot into the new firmware? This interrupts the current panel session.'))return;
+  beginFirmwareAction();
+  try{
+    await ok('fs ota-reboot');
+    fwRestartPending=true;
+    $('fwinfo').textContent='Waiting for the running firmware to report its status.';
+    $('wmsg').textContent='Rebooting. The page reconnects when the board is back.';
+    toast('Rebooting into the new firmware','warn');
+  }catch(e){
+    toast(e.message,'bad');
+    fwBusy=false;
+    await readFirmwareReadiness();
+  }finally{
+    fwBusy=false;
+    firmwareControls();
+  }
+};
 steps(-1);
 // ---- screenshot: paints as the data arrives ----
 // BMPBEGIN
@@ -350,20 +783,33 @@ d[o]=R;d[o+1]=G;d[o+2]=B;d[o+3]=255}}
 return{d,y:f.td?r0:f.h-r1}}
 // BMPEND
 let shotBlob=null,shotBusy=false,autoT=0;
-async function shot(){if(shotBusy)return;shotBusy=true;clearTimeout(autoT);let held=false;const cv=$('shotimg');$('shot').disabled=true;try{$('smsg').textContent='capturing...';$('shotpng').hidden=$('shotbmp').hidden=$('shotcp').hidden=true;await ok('capture 1');held=true;let m,t0=Date.now();for(;;){try{m=await ok('snapshot');break}catch(e){if(Date.now()-t0>30000)throw e;await sleep(200)}}
+async function shot(){if(shotBusy)return;shotBusy=true;clearTimeout(autoT);let held=false;const cv=$('shotimg'),preview=$('shotpreview');$('shot').disabled=true;try{$('smsg').textContent='capturing...';$('shotpng').hidden=$('shotbmp').hidden=$('shotcp').hidden=true;await ok('capture 1');held=true;let m,t0=Date.now();for(;;){try{m=await ok('snapshot');break}catch(e){if(Date.now()-t0>30000)throw e;await sleep(200)}}
 const[g,w0,h0]=m.split(' ').map(Number);let size=54+((w0*3+3)&~3)*h0;let d=unb64(await ok('bmp '+g+' 0 '+Math.min(CH,size)));const inf=bmpInfo(d);if(!inf)throw new Error('unsupported or damaged BMP');size=inf.off+inf.rb*inf.h;
-const out=new Uint8Array(Math.max(size,d.length));out.set(d);let off=d.length,rows=0;cv.width=inf.w;cv.height=inf.h;const cx=cv.getContext('2d');cx.fillStyle='#05080c';cx.fillRect(0,0,inf.w,inf.h);cv.hidden=false;const t1=Date.now();
+const out=new Uint8Array(Math.max(size,d.length));out.set(d);let off=d.length,rows=0;cv.width=inf.w;cv.height=inf.h;const cx=cv.getContext('2d');cx.fillStyle='#05080c';cx.fillRect(0,0,inf.w,inf.h);preview.hidden=false;const t1=Date.now();
 for(;;){const done=Math.min(inf.h,Math.floor((off-inf.off)/inf.rb));if(done>rows){const r=bmpRows(out,inf,rows,done);cx.putImageData(new ImageData(r.d,inf.w,done-rows),0,r.y);rows=done;setBar('sbar')(off/size);$('smsg').textContent='receiving '+Math.round(off/size*100)+'% ('+hsize(off)+' of '+hsize(size)+', '+(off/1024/Math.max((Date.now()-t1)/1000,.1)).toFixed(0)+' KB/s)'}
 if(off>=size)break;const n=Math.min(CH,size-off);d=unb64(await ok('bmp '+g+' '+off+' '+n));if(d.length!==n)throw new Error('short chunk');out.set(d,off);off+=n}
-shotBlob=new Blob([out.subarray(0,size)],{type:'image/bmp'});$('shotbmp').hidden=$('shotpng').hidden=$('shotcp').hidden=false;$('smsg').textContent=inf.w+'x'+inf.h+' captured '+new Date().toLocaleTimeString()+' ('+hsize(size)+')'}catch(e){$('smsg').textContent=e.message;toast(e.message,'bad');$('sauto').checked=false}finally{if(held)try{await api('capture 0')}catch(e){}setBar('sbar')(0);$('shot').disabled=false;shotBusy=false;if($('sauto').checked&&cur==='shot'&&!document.hidden)autoT=setTimeout(shot,5000)}}
+shotBlob=new Blob([out.subarray(0,size)],{type:'image/bmp'});preview.disabled=false;$('shotbmp').hidden=$('shotpng').hidden=$('shotcp').hidden=false;$('smsg').textContent=inf.w+'x'+inf.h+' captured '+new Date().toLocaleTimeString()+' ('+hsize(size)+')'}catch(e){$('smsg').textContent=e.message;toast(e.message,'bad');$('sauto').checked=false}finally{if(held)try{await api('capture 0')}catch(e){}setBar('sbar')(0);$('shot').disabled=false;shotBusy=false;if($('sauto').checked&&cur==='shot'&&!document.hidden)autoT=setTimeout(shot,5000)}}
 $('shot').onclick=shot;$('sauto').onchange=()=>{clearTimeout(autoT);if($('sauto').checked)shot()};
 function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
 const stamp=()=>new Date().toISOString().replace(/[:T]/g,'-').slice(0,19);
 $('shotbmp').onclick=()=>shotBlob&&save(shotBlob,'screenshot-'+stamp()+'.bmp');$('shotpng').onclick=()=>$('shotimg').toBlob(b=>save(b,'screenshot-'+stamp()+'.png'));
-$('shotcp').onclick=()=>$('shotimg').toBlob(async b=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('Screenshot copied to the clipboard','ok')}catch(e){toast('Copying a picture needs https or localhost: use PNG instead','warn')}});
-$('shotimg').onclick=()=>{$('simg').src=$('shotimg').toDataURL('image/png');$('sdlg').showModal()};$('sdlg').onclick=()=>$('sdlg').close();
+$('shotcp').onclick=()=>{
+  if(!navigator.clipboard?.write||typeof ClipboardItem==='undefined'){
+    toast('Clipboard access is unavailable here. Use PNG to download the screenshot.','warn');
+    return;
+  }
+  $('shotimg').toBlob(async b=>{
+    try{
+      await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);
+      toast('Screenshot copied to the clipboard','ok');
+    }catch(e){
+      toast('Could not copy the screenshot. Use PNG to download it.','warn');
+    }
+  });
+};
+$('shotpreview').onclick=()=>{$('simg').src=$('shotimg').toDataURL('image/png');$('sdlg').showModal()};$('sdlg').onclick=()=>$('sdlg').close();
 // ---- terminal ----
-const T={cwd:'/',hist:[],hi:0,busy:false,cache:{}};
+const T={cwd:'/',hist:[],hi:0,historyDraft:'',busy:false,cache:{}};
 try{T.hist=JSON.parse(localStorage.getItem('sc.hist')||'[]')}catch(e){}T.hi=T.hist.length;
 const SGR={30:'c30',31:'c31',32:'c32',33:'c33',34:'c34',35:'c35',36:'c36',37:'c37'};
 function ansi(text){const f=document.createDocumentFragment();const re=/\x1b\[([0-9;]*)m/g;let last=0,cls=[],m;const push=s=>{if(!s)return;const e=el('span',cls.join(' '),s);f.append(e)};while((m=re.exec(text))){push(text.slice(last,m.index));last=re.lastIndex;for(const c of(m[1]||'0').split(';')){const n=+c;if(n===0)cls=[];else if(n===1)cls.push('a1');else if(SGR[n])cls=cls.filter(x=>!/^c3/.test(x)).concat(SGR[n])}}push(text.slice(last));return f}
@@ -380,9 +826,18 @@ if(cmd==='cd'){const t=resolve(args[0]||'/');try{const st=(await ok('fs stat '+t
 let send=[cmd];if(PATHCMD.has(cmd)){const flags=args.filter(a=>a.startsWith('-')),paths=args.filter(a=>!a.startsWith('-')).map(resolve);send=[cmd,...flags,...(paths.length||cmd!=='ls'&&cmd!=='dir'?paths:[T.cwd])];if((cmd==='ls'||cmd==='dir')&&!flags.some(f=>f.startsWith('--color')))send.push('--color')}else send=[cmd,...args];
 T.cache={};const r=await api(send.join(' '),{timeout:40000,tries:1});const bad=/^(ERR|[a-z-]+: .*(No such|cannot|invalid|not found|busy|missing|Is a directory|not supported|too|larger|binary))/m.test(r);if(r.length){if(cmd==='man'&&!bad)manOut(r);else out(r,bad?'e':'')}}
 function manOut(t){const d=el('div','ln'),L=t.replace(/\n$/,'').split('\n');L.forEach((l,i)=>{d.append(el('span',/^[A-Z][A-Z0-9 _\/&-]{2,}$/.test(l)?'mh':null,l),document.createTextNode(i<L.length-1?'\n':''))});$('tout').append(d);$('tscroll').scrollTop=$('tscroll').scrollHeight}
-async function submit(){const inp=$('tin');const line=inp.value;inp.value='';const pr=el('div','ln');pr.innerHTML=$('ps1').innerHTML;const txt=el('span',null,line);pr.append(txt);$('tout').append(pr);
-if(line.trim()&&T.hist[T.hist.length-1]!==line){T.hist.push(line);if(T.hist.length>200)T.hist.shift();try{localStorage.setItem('sc.hist',JSON.stringify(T.hist))}catch(e){}}T.hi=T.hist.length;
-T.busy=true;inp.disabled=true;try{await runLine(line)}catch(e){out(e.message,'e')}T.busy=false;inp.disabled=false;inp.focus();$('tscroll').scrollTop=$('tscroll').scrollHeight}
+async function submit(){if(T.busy)return;const inp=$('tin');const line=inp.value;inp.value='';const pr=el('div','ln');pr.innerHTML=$('ps1').innerHTML;const txt=el('span',null,line);pr.append(txt);$('tout').append(pr);
+if(line.trim()&&T.hist[T.hist.length-1]!==line){T.hist.push(line);if(T.hist.length>200)T.hist.shift();try{localStorage.setItem('sc.hist',JSON.stringify(T.hist))}catch(e){}}T.hi=T.hist.length;T.historyDraft='';
+T.busy=true;
+inp.readOnly=true;
+$('tpending').textContent='Waiting for reply…';
+try{await runLine(line)}catch(e){out(e.message,'e')}
+finally{
+  T.busy=false;
+  inp.readOnly=false;
+  $('tpending').textContent='';
+  $('tscroll').scrollTop=$('tscroll').scrollHeight;
+}}
 async function complete(){const inp=$('tin');const v=inp.value,pos=inp.selectionStart,head=v.slice(0,pos),tail=v.slice(pos);const m=head.match(/(\S*)$/),word=m[1],pre=head.slice(0,head.length-word.length);
 const first=!/\S/.test(pre);let cands=[];
 if(first){cands=['ls','cat','cp','mv','rm','mkdir','rmdir','stat','df','free','uptime','info','health','network','settings','cksum','cd','pwd','clear','history','help','reboot','hello','buttons','man','ota','ota-status','ota-reboot'].filter(c=>c.startsWith(word))}
@@ -392,30 +847,45 @@ if(!cands.length)return;let common=cands[0];for(const c of cands)while(!c.starts
 if(common.length>word.length||cands.length===1){inp.value=pre+common+(cands.length===1&&!common.endsWith('/')?' ':'')+tail;const c=(pre+common).length+(cands.length===1&&!common.endsWith('/')?1:0);inp.setSelectionRange(c,c)}
 else{const pr=el('div','ln');pr.innerHTML=$('ps1').innerHTML;pr.append(el('span',null,v));$('tout').append(pr);out(cands.map(c=>c.replace(/^.*\/(.+\/?)$/,'$1')).join('  '),'cm')}}
 function rsFind(from){const q=$('tin').value;T.rs.q=q;for(let i=Math.min(from,T.hist.length-1);q&&i>=0;i--)if(T.hist[i].includes(q)){T.rs.i=i;T.rs.m=T.hist[i];$('rsm').textContent='  → '+T.hist[i];return}T.rs.m='';$('rsm').textContent=q?'  (no match)':''}
-function rsEnd(acc){const m=T.rs.m;T.rs=null;$('rsm').textContent='';ps1();$('tin').value=acc?m:''}
+function rsEnd(accept){const {m,draft}=T.rs;T.rs=null;$('rsm').textContent='';ps1();$('tin').value=accept&&m?m:draft}
 $('tin').addEventListener('input',()=>{if(T.rs)rsFind(T.hist.length-1)});
 $('tin').addEventListener('keydown',e=>{const inp=$('tin');
+if(T.busy||e.key==='Tab'&&e.shiftKey)return;
 if(T.rs){if(e.ctrlKey&&e.key==='r'){e.preventDefault();rsFind(T.rs.i-1)}else if(e.key==='Escape'||(e.ctrlKey&&(e.key==='c'||e.key==='g'))){e.preventDefault();rsEnd(false)}else if(e.key==='Enter'||e.key==='Tab'||e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();rsEnd(true)}return}
 if(e.key==='Enter'){e.preventDefault();submit()}
-else if(e.key==='ArrowUp'){e.preventDefault();if(T.hi>0){T.hi--;inp.value=T.hist[T.hi]||''}}
-else if(e.key==='ArrowDown'){e.preventDefault();if(T.hi<T.hist.length){T.hi++;inp.value=T.hist[T.hi]||''}}
+else if(e.key==='ArrowUp'){e.preventDefault();if(T.hi>0){if(T.hi===T.hist.length)T.historyDraft=inp.value;T.hi--;inp.value=T.hist[T.hi]||''}}
+else if(e.key==='ArrowDown'){e.preventDefault();if(T.hi<T.hist.length){T.hi++;inp.value=T.hist[T.hi]??T.historyDraft}}
 else if(e.key==='Tab'){e.preventDefault();complete()}
 else if(e.ctrlKey&&e.key==='l'){e.preventDefault();$('tout').replaceChildren()}
-else if(e.ctrlKey&&e.key==='r'){e.preventDefault();T.rs={q:'',i:T.hist.length,m:''};$('ps1').textContent='(reverse-i-search): ';inp.value='';$('rsm').textContent=''}
+else if(e.ctrlKey&&e.key==='r'){e.preventDefault();T.rs={q:'',i:T.hist.length,m:'',draft:inp.value};$('ps1').textContent='(reverse-i-search): ';inp.value='';$('rsm').textContent=''}
 else if(e.ctrlKey&&e.key==='c'){e.preventDefault();const pr=el('div','ln');pr.innerHTML=$('ps1').innerHTML;pr.append(el('span',null,inp.value+'^C'));$('tout').append(pr);inp.value=''}
 else if(e.ctrlKey&&e.key==='u'){e.preventDefault();inp.value=''}});
 $('tscroll').onclick=e=>{if(!getSelection().toString())$('tin').focus()};
-ps1();out('Smoothie Control console. Type help for the commands, man NAME for a manual; Tab completes, up/down recalls history, Ctrl+R searches it, Ctrl+L clears.','cm');
+ps1();out('Smoothie Control console. Type help for commands or man NAME for a manual. Tab completes a command, Shift+Tab returns to the tabs, up/down recalls history, Ctrl+R searches it, and Ctrl+L clears the output.','cm');
 // ---- status ----
-let lastUp=0;
+let lastUp=0,lastFirmwareVersion;
 function setNet(on,text){$('net').className='pill '+(on?'on':'off');$('netx').textContent=text}
 async function status(force){if(!force&&(pumping||queue.length||offline))return;try{const n=JSON.parse((await mcmd('network').then(t=>t.replace(/^OK /,''))));setNet(n.state==='connected',[(n.ssid||''),(n.ip||''),(n.state||'')].filter(Boolean).join(' · '));
-try{const i=Object.fromEntries((await mcmd('info').then(t=>t.replace(/^OK /,''))).split(' ').map(x=>x.split('=')));const up=Math.round(+i.uptime_us/1e6);if(lastUp&&up+5<lastUp)toast('The board restarted (uptime went back to '+up+' s)','warn',9000);lastUp=up;const h=Math.floor(up/3600),m=Math.floor(up/60)%60;$('sysp').hidden=false;$('sysx').textContent='up '+(h?h+'h ':'')+m+'m · '+hsize(+i.int8_free)+' RAM free'}catch(e){}}
+try{const i=Object.fromEntries((await ok('info')).split(' ').map(x=>x.split('=')));
+const up=Math.round(+i.uptime_us/1e6),restarted=lastUp&&up+5<lastUp;
+if(restarted){
+  toast('The board restarted (uptime went back to '+up+' s)','warn',9000);
+  if(fwRestartPending){fwRestartPending=false;$('wmsg').textContent='Panel restarted. Check the running firmware and confirmation status.';}
+}
+lastUp=up;lastFirmwareVersion=i.firmware;
+const h=Math.floor(up/3600),m=Math.floor(up/60)%60;$('sysp').hidden=false;$('sysx').textContent='up '+(h?h+'h ':'')+m+'m · '+hsize(+i.int8_free)+' RAM free';
+if(cur==='fw'){if(restarted)await readFirmwareReadiness();await refreshFirmwareHealth(lastFirmwareVersion)}}catch(e){}}
 catch(e){try{await mcmd('hello');setNet(true,'connected')}catch(x){setNet(false,'board not answering')}}}
 // clock: the board has no RTC; give it the browser's time once so new files get dates
 api('fs settime '+Math.floor(Date.now()/1000)+' --machine',{tries:1}).catch(()=>{});
 window.addEventListener('beforeunload',e=>{if(cdirty||editDirty){e.preventDefault();e.returnValue=''}});
 status(true);setInterval(status,15000);
-const first=(location.hash||'#files').slice(1);show(TABS.some(t=>t[0]===first)?first:'files');
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==cur)show(h)});
+function showLocation(){
+  const hash=location.hash.slice(1);
+  const key=TABS.some(([name])=>name===hash)?hash:'files';
+  if(key!==cur)show(key);
+}
+showLocation();
+window.addEventListener('popstate',showLocation);
+window.addEventListener('hashchange',showLocation);
 </script></body></html>

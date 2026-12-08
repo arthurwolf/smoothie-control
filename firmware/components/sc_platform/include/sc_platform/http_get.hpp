@@ -15,4 +15,7 @@ HttpResult http_get(const std::string &url, size_t max_body = 4096, unsigned tim
 /** Send bounded JSON to a configured HTTPS service. No redirects or credentials. */
 HttpResult http_post_json(const std::string& url, std::string_view json, size_t max_body,
                           unsigned timeout_ms, const Operation& operation);
+#if CONFIG_SC_SCREEN_AI_KILO_DIRECT
+HttpResult http_post_kilo_screen_json(std::string_view json, size_t max_body, const Operation& operation);
+#endif
 } // namespace smoothie_control::platform

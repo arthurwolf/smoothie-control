@@ -36,7 +36,6 @@
 #include <smoothie_control/screen_ai_edit.hpp>
 #include <smoothie_control/machine.hpp>
 #include <smoothie_control/plugins.hpp>
-// Formerly reached through background_content_work.hpp (removed in plan Task 1.11).
 #include <sc_platform/storage.hpp>
 #include <algorithm>
 #include <atomic>
@@ -110,7 +109,19 @@ class Application {
     // first); compile_worker_ after packs_ (stopped before the services it calls are destroyed).
     struct ScreenPacks {
         CheckedSet checked;
+#if CONFIG_SC_SCREEN_COMPILER_WASM
+        // Plan Task 6.3: data/system/screen-compiler-v1.wasm in WAMR; created in start_screen_packs().
+        std::unique_ptr<WasmCompilerBackend> backend;
+#else
         NativeCompilerBackend backend;
+#endif
+        ScreenCompilerBackend& compiler_backend() {
+#if CONFIG_SC_SCREEN_COMPILER_WASM
+            return *backend;
+#else
+            return backend;
+#endif
+        }
         std::unique_ptr<CompileService> compiler;
         std::unique_ptr<PackLoader> loader;
         std::unique_ptr<BackgroundChecker> checker;
@@ -119,6 +130,8 @@ class Application {
         std::optional<ContentFiles::ListenerId> listener;
         std::atomic<bool> polling{false};  // a checker slice is queued on the storage worker
         std::atomic<uint64_t> next_poll_ms{0};  // set by the slice when it ends
+        uint64_t next_idle_check_ms = 0;        // scheduler only: next Wasm compiler idle-unload check
+        std::atomic<uint64_t> last_compile_ms{0}, max_compile_ms{0};  // console `compile PATH` wall times (Task 6.4)
     };
     std::unique_ptr<ScreenPacks> packs_;
     Executor compile_worker_;
@@ -129,6 +142,7 @@ class Application {
     HostConfigurationSource configuration_source_=HostConfigurationSource::unavailable;
     // config.yaml settings, Wi-Fi/network worker and the internet/live-data services (host_services.cpp).
     SettingsStore host_settings_;Executor network_worker_;std::unique_ptr<OnlineServices> online_;
+    std::string interface_selection_error_;
     bool settings_available_=false,settings_dirty_=false,settings_publish_pending_=false,network_publish_pending_=true,live_publish_pending_=true;
     bool wifi_preferences_dirty_=false,wifi_preferences_writable_=true,wifi_paused_=false;
     std::string wifi_preferences_error_;
@@ -277,7 +291,7 @@ class Application {
     void apply_wifi();
     void dispatch_core(CoreEvent,bool from_editor=false,std::optional<U32> screen={},std::optional<U32> plugin={});
     void route(CoreEffect);void route(MachineEffect);void route(PluginEffect);
-    void machine_request(Service,RequestKey,const MachineIntent&,std::optional<uint32_t> plugin_session={},const Origin* source_origin=nullptr);
+    void machine_request(Service,RequestKey,const MachineIntent&,std::optional<uint32_t> plugin_session={},const Origin* source_origin=nullptr,bool direct_activation=false);
     void machine_done(const MachineRequestCompleted&);
     void host_response(RequestKey,Result<JsonValue>,std::optional<DeliveryState> state={});
     void plugin_start(const CorePluginRequest&);
@@ -287,6 +301,7 @@ class Application {
     // Reads of interface files by plain path (plan Task 1.5). prepare_read runs on the scheduler and
     // refuses invalid paths; read_interface runs on a worker and fills document, bytes and sha256.
     struct InterfaceRead {std::string interface_id,path;};
+    static bool is_bundled_screen_context(std::string_view path);
     std::optional<InterfaceRead> prepare_read(const std::string& interface_id,const std::string& path,ScError& refused)const;
     Status read_interface(const InterfaceRead&,size_t limit,FileInfo& out,const Operation* operation);
     Audio::Reader sound_reader(const AssetReference&)const;
@@ -294,10 +309,15 @@ class Application {
     void inspect_asset(AssetReference,uint64_t);
     void begin_recovery(bool retry_storage_mount=false);
     void recovery_shell(const std::string&);
-    void interface_chooser(size_t index=0,const std::string& message="");
+    void interface_chooser(std::size_t selected = 0, const std::string &message = {}, double scroll = 0,
+                           const std::function<void()> &return_to_recovery = {});
+    void interface_details(std::size_t selected, double scroll, const std::string &message,
+                           const std::function<void()> &return_to_recovery);
+    std::optional<std::size_t> interface_index(std::string_view id) const;
     Status select_interface_owned(RequestKey,const std::string&,bool authorized,AdminSink,bool internal);
     bool interface_chooser_visible_=false;
     std::optional<std::string> interface_entry_screen_;
+    std::optional<U32> entry_start_session_;
     // Resolves a theme ancestry by path within the interface.
     Result<ThemeTokens> package_theme(const std::string& interface_id,const std::optional<std::string>& theme,
                                       const std::shared_ptr<Operation>&);
@@ -344,6 +364,8 @@ class Application {
     void screen_packs_turn(uint64_t now);
     /** Console `storage status`, `compile PATH`, `checked clear`; empty when `args` is none of them. */
     std::string screen_packs_command(const std::vector<std::string>& args);
+    std::string compiler_status_fields() const;
+    Status install_update_system_files(const std::string& image_path, const Operation* operation);
     /** "Recheck all screens": forgets the checked set and starts a deep rotation. */
     Status recheck_all_screens();
     /** Tags the content reads among `effects` as caused by console input `input_request_id` (see screen_change_trace.hpp). */

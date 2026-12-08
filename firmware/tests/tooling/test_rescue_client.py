@@ -48,6 +48,13 @@ class UploadWithLostAcknowledgement:
         raise AssertionError("Unexpected command or premature finish")
 
 class RescueClientTests(unittest.TestCase):
+    def test_supervised_info_can_read_a_full_usb_trace(self):
+        reply=b"SCDBG1 1 OK usb_trace="+b"x"*3000+b" sdk_valid=1 machine_allowed=0\n"
+        link=client.Link.__new__(client.Link)
+        link.serial=Mock()
+        link.serial.read_until.side_effect=lambda _separator, size: reply[:size]
+        self.assertTrue(link.application_request("info").endswith("sdk_valid=1 machine_allowed=0"))
+
     def test_lost_data_acknowledgement_reconciles_without_replaying_write(self):
         link=UploadWithLostAcknowledgement()
         try:
@@ -417,7 +424,7 @@ class RescueClientTests(unittest.TestCase):
                 self.commands.append(command)
                 if command == "status": return {"ok":True,"protocol":"sc-rescue-1","held":True,"boot":self.boot,"uploading":False}
                 raise RuntimeError("begin reached")
-        for boot, limit in (("ota_0", 0x500000), ("ota_1", 0x600000)):
+        for boot, limit in (("ota_0", 0x500000), ("ota_1", 0x600000), ("none", 0x600000)):
             with self.subTest(boot=boot, size=limit):
                 with self.assertRaisesRegex(RuntimeError, "begin reached"): client.transfer(Link(boot), bytes(limit))
             with self.subTest(boot=boot, size=limit+1):

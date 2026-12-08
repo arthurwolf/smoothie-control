@@ -34,7 +34,7 @@ struct CompiledFace {
     CompiledFace(int pixels, const lv_font_t *base, const uint8_t *bitmap,
                  const lv_font_fmt_txt_glyph_dsc_t *glyphs) : size(pixels) {
         cmap.range_start = 0xB0;
-        cmap.range_length = 0x2212 - 0xB0 + 1;
+        cmap.range_length = symbol_fonts::unicode[sizeof(symbol_fonts::unicode) / sizeof(symbol_fonts::unicode[0]) - 1] + 1;
         cmap.glyph_id_start = 1;
         cmap.unicode_list = symbol_fonts::unicode;
         cmap.list_length = sizeof(symbol_fonts::unicode) / sizeof(symbol_fonts::unicode[0]);
@@ -132,6 +132,8 @@ Status load(const char *root, uint64_t generation) {
         staged[index] = decode_generated_font(static_cast<const uint8_t *>(buffer.data));
         debug_stage("font_decode_end");
         if (!staged[index]) { discard(); return Status::failure("data_missing", "Invalid font " + path.substr(std::string(root).size() + 1)); }
+        // Older SD fonts can still use the built-in UI symbols.
+        staged[index]->font.fallback = &compiled_face(kSizes[index])->symbols;
     }
     for (size_t index = 0; index < sizeof(kSizes) / sizeof(kSizes[0]); ++index) faces[index] = &staged[index]->font;
     loaded_generation = generation;

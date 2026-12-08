@@ -9,7 +9,7 @@ namespace smoothie_control::platform {
 // All members are internally synchronized (set on the scheduler turn,
 // serialize on the storage worker).
 struct SettingSpec {
-    enum class Type { boolean, integer, text };
+    enum class Type { boolean, integer, text, input_availability };
     const char* key;
     Type type;
     double min, max; // integer value range, or text byte length range

@@ -34,13 +34,20 @@ bool Application::publish_root(const char *root, JsonValue value, std::vector<Se
         auto* object=std::get_if<JsonValue::Object>(&value.data);
         if(object){
             (*object)["wifi_persistence_error"] = wifi_preferences_error_;
+            (*object)["storage_recheck_available"] = static_cast<bool>(packs_);
             (*object)["gestures"]=gesture_settings_view();
             (*object)["favorites"]=favorite_settings_view();
             JsonValue::Object entries;size_t index=0;
             // Only usable folders get a "Use" button; unusable ones are listed by the recovery chooser with their error.
             for(const auto& item:interfaces_)if(item.valid())entries[std::to_string(index++)]=JsonValue::Object{
                 {"id",item.interface_id},{"title",item.info.title},{"description",item.info.description}};
-            (*object)["interfaces"]=JsonValue::Object{{"count",double(index)},{"entries",std::move(entries)}};
+            JsonValue::Object catalogue{{"count",double(index)},{"entries",std::move(entries)}};
+            if(runtime_) {
+                const auto active=runtime_->get_snapshot().interface_id;
+                if(active) catalogue["active"]=*active;
+            }
+            if(!interface_selection_error_.empty()) catalogue["error"]=interface_selection_error_;
+            (*object)["interfaces"]=std::move(catalogue);
         }
     }
     // Non-terminal push: a full queue defers the publication instead of tripping the fatal overflow latch.
@@ -146,15 +153,22 @@ void Application::settings_write(const SettingWrite &write) {
         if(!status.ok())rejected.push_back({write.key,status.code});
     } else if (write.key == "interface.select") {
         // Scheduler-owned command: never persist it as configuration or replace the live screen early.
+        interface_selection_error_.clear();
         const auto* family=std::get_if<std::string>(&write.value.data);
         if(!family)rejected.push_back({write.key,"invalid_setting_value"});
         else {
             const auto status=select_interface_owned(key(),*family,true,[this](AdminResult result){
                 std::vector<SettingRejection> failures;
-                if(!result.result.ok)failures.push_back({"interface.select",result.result.error.code});
+                if(!result.result.ok) {
+                    interface_selection_error_=result.result.error.message;
+                    failures.push_back({"interface.select",result.result.error.code});
+                }
                 if(!publish_root("settings",host_settings_.snapshot(settings_available_),failures))settings_publish_pending_=true;
             },true);
-            if(!status.ok())rejected.push_back({write.key,status.code});
+            if(!status.ok()) {
+                interface_selection_error_="Could not start the interface switch. Try again.";
+                rejected.push_back({write.key,status.code});
+            }
         }
     } else if (write.key == "network.scan") {
         // Command key, not a stored setting: the authoritative reply below reverts the optimistic value.

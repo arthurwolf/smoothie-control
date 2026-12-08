@@ -1,7 +1,9 @@
 // Actual dialog/editor/gesture code; presentation and font measurement are
 // explicit in-memory doubles. No rendering, raster decoding or hardware claim.
 #include "sc_platform/renderer.hpp"
+#include "sc_platform/recovery_geometry.hpp"
 #include <iostream>
+#include <tuple>
 using namespace smoothie_control;
 using namespace smoothie_control::platform;
 static unsigned checks=0;
@@ -62,6 +64,86 @@ void numeric_dialog_rejects_incomplete_and_out_of_range(){
     CHECK(f.renderer.dialog_input(event(InputEvent::Kind::activate)));CHECK(calls==1);
     CHECK(std::get<double>(std::get<JsonValue::Object>(payload.data).at("value").data)==5);
 }
+void modal_touch_keyboard_uses_shared_entry_geometry(){
+    for (auto [width,height,round] : {std::tuple{640,172,false}, std::tuple{172,640,false},
+                                     std::tuple{360,360,true}, std::tuple{800,480,false}}) {
+        Fixture f;
+        RenderFrame frame;
+        frame.viewport.width=width;
+        frame.viewport.height=height;
+        frame.viewport.shape=round ? Viewport::Shape::round : Viewport::Shape::rect;
+        CHECK(f.renderer.present(frame).ok());
+        f.renderer.entry_controls(ControlScheme::none,true);
+        JsonValue payload;
+        unsigned calls=0;
+        auto input_dialog=dialog(true);
+        input_dialog.input->kind=DialogInput::Kind::number;
+        CHECK(f.renderer.show_dialog(input_dialog,[&](std::string,JsonValue result){payload=std::move(result);++calls;}).ok());
+        entry::Config config;
+        config.charset=entry::Charset::number;
+        entry::Model model(config);
+        const auto view=model.layout(width,height,round,0);
+        for (auto label : {"5","Done"}) {
+            auto cell=std::find_if(view.cells.begin(),view.cells.end(),[&](const auto& key){return key.label==label;});
+            CHECK(cell!=view.cells.end());
+            auto touch=event(InputEvent::Kind::pointer_down);
+            touch.x=cell->box.x+cell->box.w/2;
+            touch.y=cell->box.y+cell->box.h/2;
+            CHECK(f.renderer.dialog_input(touch));
+            touch.kind=InputEvent::Kind::pointer_up;
+            CHECK(f.renderer.dialog_input(touch));
+        }
+        CHECK(calls==0);
+        CHECK(f.renderer.dialog_input(event(InputEvent::Kind::activate)));
+        CHECK(calls==1);
+        CHECK(std::get<double>(std::get<JsonValue::Object>(payload.data).at("value").data)==5);
+    }
+}
+void overflowing_modal_prompt_is_a_separate_focus_stop(){
+    Fixture f;
+    RenderFrame frame;
+    frame.viewport.width=640;
+    frame.viewport.height=172;
+    CHECK(f.renderer.present(frame).ok());
+    auto definition=dialog();
+    definition.text.clear();
+    for(int line=0;line<30;++line) definition.text+="Read this instruction.\n";
+    unsigned calls=0;
+    JsonValue payload;
+    CHECK(f.renderer.show_dialog(std::move(definition),[&](std::string,JsonValue result){
+        ++calls;
+        payload=std::move(result);
+    }).ok());
+    CHECK(f.renderer.dialog_input(event(InputEvent::Kind::focus_previous)));
+    CHECK(f.renderer.dialog_input(event(InputEvent::Kind::activate)));
+    CHECK(f.renderer.dialog_input(event(InputEvent::Kind::focus_next)));
+    CHECK(calls==0);
+    CHECK(f.renderer.dialog_input(key("Escape")));
+    CHECK(calls==0);
+    CHECK(f.renderer.dialog_input(event(InputEvent::Kind::focus_next)));
+    CHECK(f.renderer.dialog_input(event(InputEvent::Kind::activate)));
+    CHECK(calls==1);
+    CHECK(std::get<std::string>(std::get<JsonValue::Object>(payload.data).at("choice").data)=="accept");
+}
+void modal_draft_can_be_reopened_with_directional_controls(){
+    Fixture f;
+    unsigned calls=0;
+    JsonValue payload;
+    CHECK(f.renderer.show_dialog(dialog(true),[&](std::string,JsonValue result){
+        ++calls;
+        payload=std::move(result);
+    }).ok());
+    CHECK(f.renderer.dialog_input(text("ab")));
+    CHECK(f.renderer.dialog_input(key("Enter")));
+    CHECK(f.renderer.dialog_input(event(InputEvent::Kind::focus_previous)));
+    CHECK(f.renderer.dialog_input(event(InputEvent::Kind::activate)));
+    CHECK(calls==0);
+    CHECK(f.renderer.dialog_input(text("c")));
+    CHECK(f.renderer.dialog_input(key("Enter")));
+    CHECK(f.renderer.dialog_input(event(InputEvent::Kind::activate)));
+    CHECK(calls==1);
+    CHECK(std::get<std::string>(std::get<JsonValue::Object>(payload.data).at("value").data)=="abc");
+}
 void native_editor_stages_focus_replace_and_commit(){
     Fixture f;RenderFrame frame;frame.screen_instance_id=17;frame.plugin_session_id=4;frame.focus_id="field";
     RenderNode node;node.id="field";node.kind=PrimitiveKind::text_input;node.bounds={0,0,100,50};node.clip=node.bounds;node.interaction.enabled=true;node.value=JsonValue("old");node.max_length=4;frame.nodes.push_back(node);
@@ -112,6 +194,28 @@ void entry_scan_mode_cancel_stages_nothing(){
     CHECK(t.send(event(InputEvent::Kind::activate)));
     CHECK(t.output.empty());
     CHECK(!t.send(key("Escape"))); // the editor is closed again
+}
+void rejected_numeric_draft_reopens_in_scan_modes(){
+    for (auto scheme : {ControlScheme::encoder, ControlScheme::two_button}) {
+        Fixture f;
+        f.renderer.entry_controls(scheme, false);
+        RenderFrame frame; frame.screen_instance_id = 17; frame.focus_id = "field";
+        RenderNode node; node.id = "field"; node.kind = PrimitiveKind::number_input;
+        node.bounds = {0, 0, 100, 50}; node.clip = node.bounds; node.interaction.enabled = true;
+        node.value = JsonValue(150.0); node.text = "999"; node.interaction.error_reason = "Out of range";
+        frame.nodes.push_back(node);
+        CHECK(f.renderer.present(frame).ok());
+        std::vector<InputEvent> output;
+        auto sink = [&](InputEvent e) { output.push_back(std::move(e)); };
+        CHECK(f.renderer.content_input(event(InputEvent::Kind::activate), sink));
+        CHECK(f.renderer.content_input(key("Enter"), sink));
+        CHECK(output.size() == 3);
+        CHECK(output[1].kind == InputEvent::Kind::text && output[1].text == "999");
+        output.clear();
+        CHECK(f.renderer.content_input(event(InputEvent::Kind::activate), sink));
+        CHECK(f.renderer.content_input(event(InputEvent::Kind::back), sink));
+        CHECK(output.empty());
+    }
 }
 void entry_grid_mode_types_with_arrows_and_discards_on_back(){
     EntryFixture t(ControlScheme::cross,false);
@@ -209,6 +313,67 @@ void recovery_drag_tracks_its_pointer(){
     auto cancel=event(InputEvent::Kind::pointer_cancel);cancel.id=1;CHECK(renderer.recovery_input(cancel));
     const double stopped=staged_frame.nodes[0].bounds.y;move.y=80;CHECK(renderer.recovery_input(move));CHECK(staged_frame.nodes[0].bounds.y==stopped);
 }
+void short_status_uses_space_reserved_for_actions(){
+    BoardProfile profile;profile.width=640;profile.height=172;
+    Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    std::string message;for(int i=0;i<20;++i)message+="Maintenance instructions\n";
+    renderer.recovery(message,{{"Return",[]{}}});
+    const Rect dialog=staged_frame.nodes[0].clip;
+    renderer.recovery(message,{});
+    const Rect notice=staged_frame.nodes[0].clip;
+    CHECK(notice.height>=2*dialog.height-4);
+    CHECK(notice.y>=22&&notice.y+notice.height<=profile.height);
+    auto down=event(InputEvent::Kind::pointer_down);down.id=1;down.x=320;down.y=140;
+    auto move=event(InputEvent::Kind::pointer_move);move.id=1;move.x=320;move.y=100;
+    CHECK(renderer.recovery_input(down));CHECK(renderer.recovery_input(move));
+    CHECK(staged_frame.nodes[0].bounds.y==notice.y-40);
+}
+void short_recovery_reads_directions_and_reaches_all_actions(){
+    using Kind=InputEvent::Kind;
+    BoardProfile profile;profile.width=640;profile.height=172;
+    Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    std::vector<int> actions;
+    const auto open=[&]{
+        renderer.recovery("No interface could be loaded.\nShow last error for details.\n"
+                          "Check SD or interface flash.\nKeep existing files.\nRetry after checking.",
+                          {{"Choose interface",[&]{actions.push_back(1);}},
+                           {"Retry content recovery",[&]{actions.push_back(2);}},
+                           {"Show last error",[&]{actions.push_back(3);}}});
+    };
+    open();
+    const Rect clip=staged_frame.nodes.at(0).clip;
+    CHECK(clip.height==70);
+    const Rect hint=recovery_geometry(profile.width,profile.height,true).reading_hint;
+    CHECK(hint.x>=clip.x+clip.width&&hint.x+hint.width<=profile.width);
+    auto down=event(Kind::pointer_down);down.id=1;down.x=320;down.y=60;
+    auto move=down;move.kind=Kind::pointer_move;move.y=10;
+    auto up=move;up.kind=Kind::pointer_up;
+    CHECK(renderer.recovery_input(down));CHECK(renderer.recovery_input(move));CHECK(renderer.recovery_input(up));
+    const auto scrolled=staged_frame.nodes.at(0).bounds;
+    CHECK(scrolled.y<clip.y);
+    CHECK(scrolled.y+scrolled.height<=clip.y+clip.height);
+    CHECK(actions.empty());
+    for(const double y:{88.0,116.0,144.0}){
+        down.y=y;up.y=y;
+        CHECK(renderer.recovery_input(down));CHECK(renderer.recovery_input(up));
+    }
+    CHECK((actions==std::vector<int>{1,2,3}));
+    actions.clear();
+    open();
+    for(int i=0;i<3;++i)CHECK(renderer.recovery_input(event(Kind::focus_next)));
+    CHECK(renderer.recovery_input(event(Kind::activate)));
+    for(int i=0;i<3;++i)CHECK(renderer.recovery_input(event(Kind::focus_next)));
+    CHECK(staged_frame.nodes.at(0).bounds.y==scrolled.y);
+    CHECK(actions.empty());
+    CHECK(renderer.recovery_input(event(Kind::back)));
+    CHECK(staged_frame.nodes.at(0).bounds.y>scrolled.y);
+    CHECK(renderer.recovery_input(event(Kind::activate)));
+    for(int i=0;i<3;++i){
+        CHECK(renderer.recovery_input(event(Kind::focus_next)));
+        CHECK(renderer.recovery_input(event(Kind::activate)));
+    }
+    CHECK((actions==std::vector<int>{1,2,3}));
+}
 void recovery_preserves_long_unicode_diagnostic(){
     BoardProfile profile;profile.width=360;profile.height=360;
     Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
@@ -222,4 +387,4 @@ void recovery_preserves_long_unicode_diagnostic(){
     CHECK(staged_frame.nodes[0].text->find(std::string(4095,'a')+"\n[message truncated]")!=std::string::npos);
     CHECK(staged_frame.nodes[0].text->find("é")==std::string::npos);
 }
-int main(){modal_ownership_and_reentrant_completion();composition_unicode_replacement_and_cancel();numeric_dialog_rejects_incomplete_and_out_of_range();native_editor_stages_focus_replace_and_commit();entry_scan_mode_types_through_two_levels_and_commits();entry_scan_mode_cancel_stages_nothing();entry_grid_mode_types_with_arrows_and_discards_on_back();entry_touch_and_buttons_switch_between_modes();entry_secret_and_charset_limits_hold_in_both_modes();recovery_fits_and_accepts_touch_at_center_of_each_display();recovery_scroll_does_not_activate_a_choice();recovery_button_reader_preserves_choices();recovery_drag_tracks_its_pointer();recovery_preserves_long_unicode_diagnostic();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_interactions\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+int main(){modal_ownership_and_reentrant_completion();composition_unicode_replacement_and_cancel();numeric_dialog_rejects_incomplete_and_out_of_range();modal_touch_keyboard_uses_shared_entry_geometry();overflowing_modal_prompt_is_a_separate_focus_stop();modal_draft_can_be_reopened_with_directional_controls();native_editor_stages_focus_replace_and_commit();entry_scan_mode_types_through_two_levels_and_commits();entry_scan_mode_cancel_stages_nothing();rejected_numeric_draft_reopens_in_scan_modes();entry_grid_mode_types_with_arrows_and_discards_on_back();entry_touch_and_buttons_switch_between_modes();entry_secret_and_charset_limits_hold_in_both_modes();recovery_fits_and_accepts_touch_at_center_of_each_display();recovery_scroll_does_not_activate_a_choice();recovery_button_reader_preserves_choices();recovery_drag_tracks_its_pointer();short_status_uses_space_reserved_for_actions();short_recovery_reads_directions_and_reaches_all_actions();recovery_preserves_long_unicode_diagnostic();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_interactions\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

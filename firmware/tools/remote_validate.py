@@ -30,6 +30,8 @@ def main():
     parser.add_argument("--recovery-fixture", action="store_true")
     parser.add_argument("--target", choices=("esp32s3", "esp32c6"), default="esp32s3")
     parser.add_argument("--size-optimized", action="store_true")
+    parser.add_argument("--reuse-emulator-toolchain", action="store_true",
+                        help="Use the separately locked, pinned emulator toolchain cache for a target build")
     parser.add_argument("--diagnostic-image-only", action="store_true")
     parser.add_argument("--internal-demo", action="store_true")
     parser.add_argument("--emulate-sd-import", action="store_true")
@@ -62,6 +64,8 @@ def main():
         parser.error("The esp32c6 target applies only to target builds")
     if args.size_optimized and args.mode != "target":
         parser.error("Size optimization option applies only to target builds")
+    if args.reuse_emulator_toolchain and (args.mode != "target" or args.target != "esp32s3"):
+        parser.error("Emulator toolchain cache reuse applies only to S3 target builds")
     if args.confirmed_board_profile and args.mode != "target":
         parser.error("Confirmed hardware profile applies only to target builds")
     import re as _re
@@ -144,6 +148,10 @@ def main():
         includes.append("native/core")
         includes.append("contracts/fixtures")
         includes.append("tools/screen-compiler/targets.txt")  # screen_compiler_cases.cpp compiles the demo for every board target
+    else:
+        # sc_plugins hosts the screen compiler module (compiler_job.hpp); sc_platform hashes data/system/ into
+        # compiler_digest.hpp (plan Tasks 6.2-6.3).
+        includes.extend(["native/compiler-wasm/include", "data/system"])
     includes.append("demos/3d-printer")
     if args.mode == "host":
         includes.append("firmware/recovery/include/sc_recovery_policy.h")
@@ -187,7 +195,8 @@ def main():
                          "firmware/components/sc_platform/storage/native_compiler_backend.cpp",
                          "firmware/components/sc_platform/storage/pack_loader.cpp",
                          "firmware/components/sc_platform/storage/pack_read_ahead.cpp",
-                         "firmware/components/sc_platform/storage/background_checker.cpp"])
+                         "firmware/components/sc_platform/storage/background_checker.cpp",
+                         "firmware/components/sc_platform/update/system_files.cpp"])  # firmware_update.test.cpp (plan Task 6.7)
     if args.mode == "host" and args.suite in ("all", "settings", "settings-core"):
         includes.append("firmware/tests/tooling/test_diagnostic_configuration.py")
     if args.mode == "host":
@@ -195,7 +204,7 @@ def main():
         includes.append("firmware/components/sc_platform/transport/transport.cpp")
         includes.append("firmware/components/sc_platform/display/panel.cpp")
         includes.append("firmware/components/sc_platform/display")  # panel.cpp includes board-driver headers beside it
-        includes.extend(["firmware/tools/build_sd_content.py", "firmware/tools/content_tree.py", "examples/interface-sets"])  # stage_interface_fixture.py stages the first-party SD tree
+        includes.extend(["firmware/tools/build_sd_content.py", "firmware/tools/content_tree.py", "examples/interface-sets"])
         includes.append("firmware/components/sc_platform/display/present.cpp")
         includes.extend(["firmware/tools/target_job.py", "firmware/tools/prepare_host_sdk.py"])
     if args.mode == "host" and args.suite == "rescue-client":
@@ -260,6 +269,8 @@ def main():
     command += ["--", "bash", "firmware/tests/host/run.sh", args.suite] if args.mode == "host" else ["--", "bash", "-c", "exec python3 firmware/tools/target_job.py" + (" --sdk-tests-only" if args.mode == "qemu" else "") + (" --network-tests-only" if args.mode == "network" else "") + (" --emulate-display" if args.mode == "emulate" else "") + (" --emulate-internal-content" if args.internal_demo else "") + (" --debug-usb" if args.debug_usb else "") + (" --s3-usb-local-only" if args.s3_usb_local_only else "") + (" --target " + args.target if args.target != "esp32s3" else "") + (" --size-optimized" if args.size_optimized else "") + (" --confirmed-board-profile " + args.confirmed_board_profile if args.confirmed_board_profile else "") + "".join(" --extra-config " + shlex.quote(item) for item in args.extra_config)]
     if args.rescue_only:
         command[-1] += " --rescue-only"
+    if args.reuse_emulator_toolchain:
+        command[-1] += " --reuse-emulator-toolchain"
     if args.diagnostic_image_only:
         command[-1] += " --diagnostic-image-only"
     if args.emulate_sd_import:

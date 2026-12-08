@@ -107,4 +107,10 @@ HttpResult http_post_json(const std::string& url, std::string_view json, size_t 
         return {Status::failure("http_request_limit", "Generation request exceeds the HTTP limits"), 0, {}};
     return request(url, max_body, timeout_ms, json, &operation);
 }
+#if CONFIG_SC_SCREEN_AI_KILO_DIRECT
+HttpResult http_post_kilo_screen_json(std::string_view json, size_t max_body, const Operation& operation) {
+    constexpr auto url = "https://ai-gateway.kilo.ai/api/v1/chat/completions";
+    return request(url, max_body, 55000, json, &operation);
+}
+#endif
 } // namespace smoothie_control::platform

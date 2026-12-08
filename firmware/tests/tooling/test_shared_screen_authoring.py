@@ -8,6 +8,23 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class SharedScreenAuthoring(unittest.TestCase):
+    def test_screen_storage_entry_and_recheck_require_host_support(self):
+        prefix = ROOT / 'examples/shared-screens/device-v1/responsive'
+        chooser = yaml.safe_load((prefix / 'interfaces.yaml').read_text())
+        storage = yaml.safe_load((prefix / 'storage.yaml').read_text())
+        entry = next(node for node in chooser['root']['children'][1]['children']
+                     if node['id'] == 'shared_interface_storage')
+        gate = 'settings.storage_recheck_available ?? false'
+        self.assertEqual(entry['visible_when'], gate)
+        self.assertEqual(entry['events']['activate'], [
+            {'kind': 'navigate', 'target': 'shared/device-v1/responsive/storage.yaml', 'mode': 'push'},
+        ])
+        recheck = storage['root']['children'][1]['children'][0]
+        self.assertEqual(recheck['enabled_when'], gate)
+        self.assertEqual(recheck['events']['activate'], [
+            {'kind': 'set_setting', 'key': 'storage.recheck', 'value': True},
+        ])
+
     def test_micro_height_wifi_reserves_room_for_its_controls(self):
         spec = importlib.util.spec_from_file_location('shared_author', ROOT / 'examples/shared-screens/author.py')
         author = importlib.util.module_from_spec(spec)

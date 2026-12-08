@@ -1,6 +1,12 @@
 // Host tests for CompileService and NativeCompilerBackend (plan Task 4.2, §3.8).
 #include "sc_platform/compile_service.hpp"
 #include "content_store_fakes.hpp"
+#ifdef SC_TEST_WASM_BACKEND
+#include <smoothie_control/core.hpp>
+#include <cstdlib>
+#include <fstream>
+#include <iterator>
+#endif
 
 using namespace sc_test;
 using smoothie_control::Bytes;
@@ -257,6 +263,110 @@ void native_backend_compiles_real_source() {
     const auto screen = smoothie_control::decode_screen_pack(bytes.data(), bytes.size(), {});
     CHECK(screen.ok);
 }
+
+#ifdef SC_TEST_WASM_BACKEND
+// WasmCompilerBackend (plan Task 6.3). Built by native/compiler-wasm/CMakeLists.txt (it needs WAMR), run by
+// native/compiler-wasm/build.sh with SC_TEST_COMPILER_WASM naming the module.
+const char* kHome =
+    "schema_version: \"0.1\"\nid: \"home\"\nroot:\n  kind: \"container\"\n  id: \"home-root\"\n  children:\n"
+    "    - {kind: \"button\", id: \"jog\", text: \"Jog\", events: {activate: [{kind: navigate, target: \"jog.yaml\"}]}}\n";
+Bytes module_bytes() {
+    const char* path = std::getenv("SC_TEST_COMPILER_WASM");
+    if (!path) return {};
+    std::ifstream in(path, std::ios::binary);
+    return Bytes(std::istreambuf_iterator<char>(in), {});
+}
+WasmCompilerBackend::Options wasm_options(ContentStore& store, const std::string& sha) {
+    WasmCompilerBackend::Options o;
+    o.store = &store;
+    o.path = "data/system/screen-compiler-v1.wasm";
+    o.expected_sha256 = sha;
+    return o;
+}
+void wasm_backend_matches_native_backend() {
+    const auto module = module_bytes();
+    CHECK(!module.empty());
+    if (module.empty()) return;
+    Fixture native_f, wasm_f;
+    for (auto* f : {&native_f, &wasm_f}) put(f->root / "data/screens/src/cnc/home.yaml", kHome);
+    put(wasm_f.root / "data/system/screen-compiler-v1.wasm", std::string(module.begin(), module.end()));
+    NativeCompilerBackend native;
+    WasmCompilerBackend wasm{wasm_options(wasm_f.store, smoothie_control::screen_source_sha256(module))};
+    CompileService native_service{native_f.store, native_f.checked, native, native_f.worker.poster(), run_inline};
+    CompileService wasm_service{wasm_f.store, wasm_f.checked, wasm, wasm_f.worker.poster(), run_inline};
+    CompileResult a, b;
+    native_service.submit(job("cnc/home.yaml", CompileJob::Priority::foreground), [&](const CompileResult& r) { a = r; });
+    wasm_service.submit(job("cnc/home.yaml", CompileJob::Priority::foreground), [&](const CompileResult& r) { b = r; });
+    native_f.worker.run_all();
+    wasm_f.worker.run_all();
+    for (const auto& d : b.diagnostics) std::cerr << "  wasm diagnostic " << d.code << " " << d.message << "\n";
+    CHECK(a.ok && b.ok);
+    const auto pack = "data/screens/compiled/round-360/cnc/home.scpk";
+    CHECK(!get(wasm_f.root / pack).empty());
+    CHECK(get(native_f.root / pack) == get(wasm_f.root / pack));
+    CHECK(wasm_f.checked.size() == native_f.checked.size());
+    const auto stats = wasm.stats();
+    CHECK(stats.loaded && stats.loads == 1 && stats.jobs == 1 && stats.memory_pages > 0);
+    // Customization goes through the same module (plan Task 6.5).
+    smoothie_control::ScreenCustomization edit;
+    edit.screen_id = "home"; edit.node_id = "amount"; edit.change.step = 0.5;   // Kind::increment
+    const auto source = bytes_of("schema_version: \"0.1\"\nid: home\nroot:\n  id: amount\n  kind: number_input\n  step: 1\n  value: 10\n");
+    const auto via_module = wasm.customize(source, source, edit, {});
+    const auto via_native = smoothie_control::customize_screen_yaml(source, source, edit, {}, &smoothie_control::generated_component_registry());
+    CHECK(via_module.ok == via_native.ok);
+    CHECK(via_module.ok);
+    if (via_module.ok && via_native.ok) CHECK(via_module.value.bytes == via_native.value.bytes);
+}
+void missing_module_yields_compiler_missing_diagnostic() {
+    Fixture f;
+    put(f.root / "data/screens/src/cnc/home.yaml", kHome);
+    const std::string sha(64, 'a');
+    WasmCompilerBackend wasm{wasm_options(f.store, sha)};
+    CompileService service{f.store, f.checked, wasm, f.worker.poster(), run_inline};
+    CompileResult seen;
+    service.submit(job("cnc/home.yaml", CompileJob::Priority::foreground), [&](const CompileResult& r) { seen = r; });
+    f.worker.run_all();
+    CHECK(!seen.ok && seen.diagnostics.size() == 1);
+    if (seen.diagnostics.size() == 1) {
+        CHECK(seen.diagnostics[0].code == "compiler_missing");
+        CHECK(seen.diagnostics[0].message.find("data/system/screen-compiler-v1.wasm") != std::string::npos);
+        CHECK(seen.diagnostics[0].message.find(sha) != std::string::npos);
+    }
+    CHECK(f.checked.size() == 0);
+    // A module with a different digest is refused the same way (and nothing is loaded).
+    const auto module = module_bytes();
+    put(f.root / "data/system/screen-compiler-v1.wasm", module.empty() ? std::string("not wasm") : std::string(module.begin(), module.end()));
+    service.submit(job("cnc/home.yaml", CompileJob::Priority::foreground), [&](const CompileResult& r) { seen = r; });
+    f.worker.run_all();
+    CHECK(!seen.ok && !seen.diagnostics.empty() && seen.diagnostics[0].code == "compiler_missing");
+    CHECK(!wasm.stats().loaded && wasm.stats().missing == 2);
+}
+void idle_module_is_released_after_30_s() {
+    const auto module = module_bytes();
+    if (module.empty()) return;
+    Fixture f;
+    put(f.root / "data/screens/src/cnc/home.yaml", kHome);
+    put(f.root / "data/system/screen-compiler-v1.wasm", std::string(module.begin(), module.end()));
+    std::uint64_t clock = 5000;
+    auto options = wasm_options(f.store, smoothie_control::screen_source_sha256(module));
+    options.now_ms = [&] { return clock; };
+    WasmCompilerBackend wasm{std::move(options)};
+    CompileService service{f.store, f.checked, wasm, f.worker.poster(), run_inline};
+    service.submit(job("cnc/home.yaml", CompileJob::Priority::foreground), [](const CompileResult&) {});
+    f.worker.run_all();
+    CHECK(wasm.stats().loaded);
+    clock += 29999;
+    CHECK(!wasm.release_if_idle());
+    clock += 1;
+    CHECK(wasm.release_if_idle());
+    CHECK(!wasm.stats().loaded);
+    // The next job loads it again.
+    put(f.root / "data/screens/src/cnc/home.yaml", std::string(kHome) + "# edited\n");
+    service.submit(job("cnc/home.yaml", CompileJob::Priority::foreground), [](const CompileResult&) {});
+    f.worker.run_all();
+    CHECK(wasm.stats().loaded && wasm.stats().loads == 2);
+}
+#endif
 }  // namespace
 
 int main() {
@@ -270,5 +380,10 @@ int main() {
     source_created_after_reported_absent_conflicts();
     builtin_root_is_refused();
     native_backend_compiles_real_source();
+#ifdef SC_TEST_WASM_BACKEND
+    wasm_backend_matches_native_backend();
+    missing_module_yields_compiler_missing_diagnostic();
+    idle_module_is_released_after_30_s();
+#endif
     return finish("compile-service");
 }

@@ -8,7 +8,10 @@ import tempfile
 import threading
 import unittest
 
-from firmware.tools.emulated_sd_host import SdHost, OPEN, CLOSE, READ, RENAME, F_WRONLY, F_RDWR, F_CREAT, F_TRUNC
+from firmware.tools.emulated_sd_host import (
+    SdHost, OPEN, CLOSE, READ, WRITE, UNLINK, RENAME, MKDIR, RMDIR,
+    F_WRONLY, F_RDWR, F_APPEND, F_CREAT, F_TRUNC,
+)
 
 
 class EmulatedSdHandles(unittest.TestCase):
@@ -60,6 +63,27 @@ class EmulatedSdHandles(unittest.TestCase):
         self.assertEqual((self.root / 'incoming').read_bytes(), b'incoming')
         self.host.handle(RENAME, '/incoming', 0, 0, b'/published')
         self.assertEqual((self.root / 'published').read_bytes(), b'incoming')
+
+    def test_write_protected_card_preserves_contents_and_allows_reads(self):
+        host = SdHost(self.root, read_only=True)
+        handle, _ = host.handle(OPEN, '/fixture', 0, 0, b'')
+        self.addCleanup(host.handle, CLOSE, '', handle, 0, b'')
+        mutations = [
+            *((OPEN, flags, b'') for flags in (F_WRONLY, F_RDWR, F_APPEND, F_CREAT, F_TRUNC)),
+            (WRITE, handle, b'damaged'),
+            (UNLINK, 0, b''),
+            (RENAME, 0, b'/renamed'),
+            (MKDIR, 0, b''),
+            (RMDIR, 0, b''),
+        ]
+        path = b'/fixture'
+        for operation, argument, payload in mutations:
+            with self.subTest(operation=operation, argument=argument):
+                request = struct.pack("<BIIII", operation, len(path), argument, 0, len(payload))
+                reply = host.respond(request + path + payload)
+                self.assertEqual(struct.unpack("<iI", reply), (-errno.EROFS, 0))
+        self.assertEqual(host.handle(READ, '', handle, 4, b'')[1], b'card')
+        self.assertEqual(sorted(entry.name for entry in self.root.iterdir()), ['fixture'])
 
     def test_debug_command_survives_bounded_guest_receive_fifo(self):
         host_socket, guest_socket = socket.socketpair()

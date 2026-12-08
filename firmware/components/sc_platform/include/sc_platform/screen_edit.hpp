@@ -41,6 +41,10 @@ public:
     ContentEditService(ContentFiles& files, Limits limits, const ComponentRegistry* registry, CompileHook compile = {})
         : files_(files), limits_(limits), registry_(registry), compile_(std::move(compile)) {}
 
+    /** Plan Task 6.5: runs customize_screen_yaml elsewhere (the screen compiler module when Wasm is active). */
+    using CustomizeHook = std::function<Result<ScreenCustomizationResult>(const Bytes& base, const Bytes& current,
+                                                                          const ScreenCustomization&, const Limits&)>;
+    void set_customizer(CustomizeHook hook) { customize_ = std::move(hook); }
     // Applies one customization (increment/reorder) to the YAML at path, origin editor.
     Result<EditOutcome> customize(const ContentPath& path, const ScreenCustomization& customization, Operation& operation);
     // Replaces a YAML source. When restore_on_failure is set and compilation fails, the backup is
@@ -84,6 +88,7 @@ private:
     Limits limits_;
     const ComponentRegistry* registry_;
     CompileHook compile_;
+    CustomizeHook customize_;
     Status check_target(const ContentPath& path) const;
     Result<ContentPath> base_undo_path(const ContentPath& path, std::string_view edit_id) const;
     Result<std::pair<ContentPath,Bytes>> prepare_override(const ContentPath& path, const Bytes& base,

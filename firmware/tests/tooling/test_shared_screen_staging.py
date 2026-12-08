@@ -52,6 +52,10 @@ class SharedScreenStaging(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.relative = 'device-v1/responsive/wifi.yaml'
+        # These trees hold placeholder YAML; pack compilation is covered by test_build_sd_content.py.
+        compile_packs = patch.object(stager, 'compile_packs', return_value={'compiled': 0, 'failed': 0})
+        compile_packs.start()
+        self.addCleanup(compile_packs.stop)
 
     def interface(self, folder, identifier, extra=None):
         """Write a minimal valid interface folder: metadata only, no files list."""

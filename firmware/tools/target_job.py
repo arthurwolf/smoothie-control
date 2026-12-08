@@ -206,8 +206,10 @@ def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=Fals
         # 24-line strips measured 2026-11-07 on the round S3: median step 38.6 -> 24.8 ms for 17.5 KB internal RAM.
         "CONFIG_SC_DISPLAY_LINES=24\n"
         "CONFIG_LWIP_MAX_SOCKETS=6\n"
-        # Main task stack measured at 72.6 KiB used at idle (96 KiB reserved); 88 KiB keeps 15 KiB spare there. Peak under
-        # load is still unmeasured: watch hw_main in the debug `info` output.
+        # Main task stack: with compiled packs the peak measured on the board is 42.3 KiB (hw_main, 2026-11-25: pack opens,
+        # placeholder, compile-error screen, live reloads). Not lowered yet: the YAML route (a screen with a saved edit
+        # override, a non-package or not yet compiled theme, a failed pack) still parses on the main task and is
+        # unmeasured; it once overflowed 64 KiB. Watch hw_main in `info`.
         "CONFIG_ESP_MAIN_TASK_STACK_SIZE=90112\n"
         # Guest and transport worker stacks in PSRAM (they never write flash); Wi-Fi code placed in IRAM for speed is
         # not needed for a control panel and costs internal RAM.
@@ -466,19 +468,26 @@ EMULATED_INTERFACES = ("demo", "universal-small", "shared")
 EMULATED_OVERLAY_SUBTREES = ("data",)
 
 
-def stage_sd_content(python, source, build, out, env, interfaces=None, extra_interfaces=(), ai_publication=None):
+def stage_sd_content(python, source, build, out, env, interfaces=None, extra_interfaces=(), ai_publication=None,
+                     fonts_src=None, recovery_catalogue=None):
     """Stage the real SD content tree (interfaces, shared screens, fonts) for the emulated card; None if unavailable."""
-    fonts_src = next(iter(Path("/data").glob("smoothie-control-esp32-validation-deps-*/managed-components-cache/*/lvgl__lvgl_*/src/font")), None)
+    sd = out / "sd-card"
+    if recovery_catalogue is not None:
+        from emulate_scenario_recovery_chooser import stage_catalogue
+
+        stage_catalogue(sd, mode=recovery_catalogue)
+    if fonts_src is None:
+        fonts_src = next(iter(Path("/data").glob("smoothie-control-esp32-validation-deps-*/managed-components-cache/*/lvgl__lvgl_*/src/font")), None)
     if fonts_src is None:
         fonts_src = next(iter(build.parent.glob("**/lvgl__lvgl*/src/font")), None)
     if fonts_src is None:
         event("emulated_sd_stage", status="no LVGL font sources; SD stays empty")
         return None
     symbol = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
-    sd = out / "sd-card"
-    fonts = out / "sd-fonts"
+    fonts = sd / "data/fonts" if recovery_catalogue is not None else out / "sd-fonts"
     run([sys.executable, str(source / "firmware/tools/generate_sd_fonts.py"), "--lvgl-fonts", str(fonts_src), "--symbol-font", str(symbol), "--out", str(fonts)], env)
-    run([sys.executable, str(source / "firmware/tools/build_sd_content.py"), "--out", str(sd), "--fonts", str(fonts)], env)
+    if recovery_catalogue is None:
+        run([sys.executable, str(source / "firmware/tools/build_sd_content.py"), "--out", str(sd), "--fonts", str(fonts), "--no-packs"], env)
     event("emulated_sd_stage", status="staged", root=str(sd))
     # The serial link carries only a few KB/s, so the bulk of the card is flashed as a read-only overlay (the partition
     # holds about 11 MB; the host keeps the complete tree for writes and anything outside the overlay).
@@ -683,7 +692,15 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
     sd_thread = None
     if sd_root:
         import emulated_sd_host
-        sd_thread = threading.Thread(target=emulated_sd_host.connect_and_serve, args=(sd_root, port, sd_stop, sd_hosts, sd_port), daemon=True)
+        script, _, mode = (scenario or "").partition(":")
+        read_only_card = False
+        if script == "firmware/tools/emulate_scenario_recovery_chooser.py":
+            from emulate_scenario_recovery_chooser import READ_ONLY_RECOVERY
+
+            read_only_card = mode == READ_ONLY_RECOVERY
+        sd_thread = threading.Thread(target=emulated_sd_host.connect_and_serve,
+                                     args=(sd_root, port, sd_stop, sd_hosts, sd_port),
+                                     kwargs={"read_only": read_only_card}, daemon=True)
         sd_thread.start()
     event("emulate_display_boot", port=port, sd_port=sd_port, hardware=False)
     process = subprocess.Popen([str(python), str(sdk / "tools/idf.py"), "-C", str(source / "firmware"), "-B", str(build), "qemu",
@@ -1118,6 +1135,8 @@ def main(resources):
     parser.add_argument("--debug-usb", action="store_true")
     parser.add_argument("--s3-usb-local-only", action="store_true")
     parser.add_argument("--size-optimized", action="store_true")
+    parser.add_argument("--reuse-emulator-toolchain", action="store_true",
+                        help="Use the separately locked, pinned emulator toolchain cache")
     parser.add_argument("--diagnostic-image-only", action="store_true", help="Export the application and configuration without debug symbols or a flash bundle")
     parser.add_argument("--extra-config", action="append", default=[], help="Diagnostic CONFIG_NAME=VALUE appended to the confirmed-profile defaults")
     parser.add_argument("--emulate-display", action="store_true")
@@ -1127,9 +1146,16 @@ def main(resources):
     parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185","waveshare-c6-touch-amoled-216","elecrow-crowpanel-advance-50","waveshare-349-bar","waveshare-241-amoled"))
     args = parser.parse_args()
     ai_script, _, ai_mode = (args.emulate_scenario or "").partition(":")
+    dialog_fixture = ai_script == "firmware/tools/emulate_scenario_runtime_dialog.py"
+    if dialog_fixture and (not args.emulate_display or not args.emulate_internal_content or ai_mode):
+        parser.error("Runtime dialog qualification requires emulation with built-in content and no scenario arguments")
     ai_publication = ai_mode if ai_script == "firmware/tools/emulate_scenario_screen_ai.py" and ai_mode in ("publish", "scoped", "all", "refine", "rectangle", "rectangle-discard", "reboot", "fallback") else None
+    kilo_scenario = ai_script == "firmware/tools/emulate_scenario_screen_ai.py" and ai_mode in ("kilo-scoped", "kilo-all")
     if ai_publication and (not args.emulate_display or args.emulate_internal_content or args.extra_config):
         parser.error("Screen AI publication needs emulated SD and owns the fixture configuration")
+    if kilo_scenario and (not args.emulate_display or args.emulate_internal_content or
+                          "CONFIG_SC_SCREEN_AI_KILO_DIRECT=y" not in args.extra_config):
+        parser.error("Kilo screen AI qualification needs emulated SD and direct Kilo generation enabled")
     if args.diagnostic_image_only and (not args.debug_usb or not args.confirmed_board_profile or args.rescue_only or args.sdk_tests_only or args.network_tests_only or args.emulate_display):
         parser.error("Diagnostic image export requires a confirmed physical application profile and debug USB")
     if args.emulate_sd_import and (not args.emulate_display or args.emulate_internal_content):
@@ -1156,8 +1182,9 @@ def main(resources):
     # this cache generation forward so a stale prior-generation lock cannot
     # serialize fresh emulator qualification indefinitely. Pinned downloads
     # remain verified, and this generation is shared by later emulator jobs.
+    use_emulator_cache = args.network_tests_only or args.emulate_display or args.reuse_emulator_toolchain
     cache = Path("/data/smoothie-control-emulator-network-deps-20261025" if
-                 args.network_tests_only or args.emulate_display else
+                 use_emulator_cache else
                  "/data/smoothie-control-esp32-validation-deps-20261013")
     cache.mkdir(exist_ok=True)
     (cache / ".scratch-reaper").touch()
@@ -1166,8 +1193,14 @@ def main(resources):
     dependencies = cache / "dependencies"
     sdk = prepare_sdk(dependencies)
     python_archive = dependencies / "cpython-3.12.15.tar.gz"
+    python_sha256 = "5864001bf969db329fadc2b654c4878c6027d170c6bd77e28f88666260bcaf63"
+    if use_emulator_cache:
+        reuse_verified_archive(
+            Path("/data/smoothie-control-esp32-validation-deps-20261013/dependencies") / python_archive.name,
+            python_archive, python_sha256,
+        )
     download("https://github.com/astral-sh/python-build-standalone/releases/download/20261009/cpython-3.12.15%2B20261009-x86_64-unknown-linux-gnu-install_only.tar.gz", python_archive,
-        "5864001bf969db329fadc2b654c4878c6027d170c6bd77e28f88666260bcaf63")
+        python_sha256)
     python_ready = dependencies / "python-extracted"
     if not python_ready.exists():
         with tarfile.open(python_archive) as bundle:
@@ -1180,6 +1213,9 @@ def main(resources):
     component_cache = job / "managed-components-cache"
     component_cache.mkdir(exist_ok=True)
     env = dict(os.environ, TMPDIR=str(temporary), IDF_PATH=str(sdk), IDF_TOOLS_PATH=str(tools), IDF_PYTHON_CHECK_CONSTRAINTS="yes", IDF_COMPONENT_CACHE_PATH=str(component_cache), PIP_NO_CACHE_DIR="1", CMAKE_BUILD_PARALLEL_LEVEL="16")
+    if use_emulator_cache:
+        # Keep the SDK manifest's pinned digests while using Espressif's asset mirror.
+        env.setdefault("IDF_GITHUB_ASSETS", "dl.espressif.com/github_assets")
     event("install_target_tools", target=args.target)
     idf_tools = [str(bootstrap_python), str(sdk / "tools/idf_tools.py"), "--non-interactive"]
     run(idf_tools + ["install", "--targets=" + args.target], env)
@@ -1203,10 +1239,10 @@ def main(resources):
     env["PATH"] = str(build_tools) + os.pathsep + env["PATH"]
     wamr_archive = dependencies / "wamr-2.4.4.tar.gz"
     event("download_wamr", version="2.4.4")
-    if args.emulate_display or args.network_tests_only:
+    if use_emulator_cache:
         reuse_verified_archive(Path("/data/smoothie-control-esp32-validation-deps-20261013/dependencies/wamr-2.4.4.tar.gz"),
                                wamr_archive, "03ad51037f06235577b765ee042a462326d8919300107af4546719c35525b298")
-    download("https://github.com/bytecodealliance/wasm-micro-runtime/archive/refs/tags/WAMR-2.4.4.tar.gz", wamr_archive, "03ad51037f06235577b765ee042a462326d8919300107af4546719c35525b298")
+    download("https://codeload.github.com/bytecodealliance/wasm-micro-runtime/tar.gz/refs/tags/WAMR-2.4.4", wamr_archive, "03ad51037f06235577b765ee042a462326d8919300107af4546719c35525b298")
     with tarfile.open(wamr_archive) as bundle:
         bundle.extractall(dependencies, filter="data")
     wamr = dependencies / "wasm-micro-runtime-WAMR-2.4.4"
@@ -1215,10 +1251,10 @@ def main(resources):
         # QEMU is a shared IDF tool, so install it while the shared tool cache
         # is locked. Its later execution uses only this job's build and cache.
         qemu_deb = dependencies / "libslirp0_4.9.1-1ubuntu1.1_amd64.deb"
-        # archive.ubuntu.com answers 403 from ni-vm (2026-11-20); reuse the verified shared copy first.
+        # Reuse the verified shared copy before requesting the pinned Ubuntu package.
         reuse_verified_archive(Path("/data/smoothie-control-esp32-validation-deps-20261013/dependencies/libslirp0_4.9.1-1ubuntu1.1_amd64.deb"),
                                qemu_deb, "bfc8e5afed3287ecd28675fd683913e6b3c9d73bd16a63bc8f45cc3b7e6f83fb")
-        download("https://archive.ubuntu.com/ubuntu/pool/main/libs/libslirp/libslirp0_4.9.1-1ubuntu1.1_amd64.deb", qemu_deb,
+        download("https://mirrors.kernel.org/ubuntu/pool/main/libs/libslirp/libslirp0_4.9.1-1ubuntu1.1_amd64.deb", qemu_deb,
             "bfc8e5afed3287ecd28675fd683913e6b3c9d73bd16a63bc8f45cc3b7e6f83fb")
         qemu_libraries = cache / "qemu-libraries"
         qemu_libraries.mkdir(exist_ok=True)
@@ -1235,6 +1271,15 @@ def main(resources):
     dependency_lock.close()
     work = job / "build-source"
     shutil.copytree(source, work, symlinks=True)
+    if ai_script == "firmware/tools/emulate_scenario_recovery_chooser.py":
+        from emulate_scenario_recovery_chooser import RECOVERY_SHELL_MODES, disable_builtin_fallback
+
+        if ai_mode in RECOVERY_SHELL_MODES:
+            disable_builtin_fallback(work)
+    if dialog_fixture:
+        from emulate_scenario_runtime_dialog import stage_builtin
+
+        stage_builtin(work)
     for component, target in {"sc_contracts": "../../contracts/native", "sc_core": "../../native/core", "sc_plugins": "../../native/plugins", "sc_machine": "../../native/machine"}.items():
         alias = work / "firmware/components" / component
         if not alias.exists():
@@ -1246,13 +1291,39 @@ def main(resources):
         build = job / "idf-build"
         # The overlay image must exist before CMake configures the build (it is flashed into the "content" partition).
         emulated_sd_root = None
+        defaults = None
+        build_actions = ["build"]
         if args.emulate_display:
-            plugin_fixture = (args.emulate_scenario or "").startswith("firmware/tools/emulate_scenario_plugin_hello.py")
+            scenario_path = (args.emulate_scenario or "").partition(":")[0]
+            plugin_fixture = scenario_path == "firmware/tools/emulate_scenario_plugin_hello.py"
+            web_console_fixture = scenario_path == "firmware/tools/emulate_scenario_web_console.py"
+            fonts_src = None
+            recovery_fixture = ai_script == "firmware/tools/emulate_scenario_recovery_chooser.py"
+            if plugin_fixture or web_console_fixture or recovery_fixture or ai_publication:
+                # Resolve the pinned LVGL component in this job before packing the fixture.
+                staging_defaults = board_defaults_with_extra(work, args)
+                config_build = build
+                config_options = []
+                if ai_publication:
+                    # The editor's final config needs the staged SD and the fixture certificate.
+                    config_build = job / "idf-sd-fonts"
+                    config_options = ["-D", "SDKCONFIG=" + str(config_build / "sdkconfig")]
+                run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(config_build), "-D", "SC_TARGET=" + args.target, "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(staging_defaults), "-D", "SC_EMULATED_NO_SD=OFF", *config_options, "reconfigure"], env)
+                fonts_src = work / "firmware/managed_components/lvgl__lvgl/src/font"
+                if not fonts_src.is_dir():
+                    raise RuntimeError("Resolved LVGL component has no fonts for the emulated SD fixture")
+                if not ai_publication:
+                    defaults = staging_defaults
+                    # Register the newly staged content image in the QEMU flash map.
+                    build_actions.insert(0, "reconfigure")
             emulated_sd_root = stage_sd_content(
                 python, work, build, out, env,
-                interfaces=("plugin-hello", "shared") if plugin_fixture else None,
+                interfaces=(("plugin-hello", "shared") if plugin_fixture else
+                            ("demo", "shared") if web_console_fixture else None),
                 extra_interfaces=("plugin-hello",) if plugin_fixture else (),
-                ai_publication=ai_publication,
+                ai_publication=ai_mode.removeprefix("kilo-") if kilo_scenario else ai_publication,
+                fonts_src=fonts_src,
+                recovery_catalogue=ai_mode if recovery_fixture else None,
             )
         if ai_publication:
             from emulate_scenario_screen_ai import generation_fixture
@@ -1276,12 +1347,18 @@ def main(resources):
             if short_rectangle:
                 args.extra_config.append("CONFIG_SC_EMULATED_SHORT_RECTANGLE=y")
             (emulated_sd_root / "config.yaml").write_text('wifi.ssid: "Smoothie emulated fixture"\nlive.enabled: false\n')
+        if kilo_scenario:
+            (emulated_sd_root / "config.yaml").write_text('wifi.ssid: "Smoothie emulated fixture"\nlive.enabled: false\n')
+            args.extra_config.extend(("CONFIG_MBEDTLS_HARDWARE_AES=n", "CONFIG_MBEDTLS_HARDWARE_MPI=n",
+                                      "CONFIG_SC_MACHINE_ENABLED=n"))
         if args.rescue_only:
             run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware/recovery"), "-B", str(build), "-D", "SC_RECOVERY_FIXTURE=" + ("ON" if args.recovery_fixture else "OFF"), "build"], env)
         else:
             if args.emulate_internal_content and not args.emulate_display:
                 raise ValueError("Internal-content qualification requires the virtual display")
-            run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "SC_TARGET=" + args.target, "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(board_defaults_with_extra(work, args)), "-D", "SC_EMULATED_NO_SD=" + ("ON" if args.emulate_internal_content else "OFF"), "build"], env)
+            if defaults is None:
+                defaults = board_defaults_with_extra(work, args)
+            run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "SC_TARGET=" + args.target, "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(defaults), "-D", "SC_EMULATED_NO_SD=" + ("ON" if args.emulate_internal_content else "OFF"), *build_actions], env)
         image_name = "smoothie_control_rescue" if args.rescue_only else "smoothie_control_panel"
         if args.diagnostic_image_only:
             export_diagnostic_image(build, out, image_name)
@@ -1320,7 +1397,13 @@ def main(resources):
     event("build_sdk_tests", target="esp32s3")
     test_build = job / "idf-test-build"
     test_project = work / "firmware/tests/idf"
-    font_sources = next(iter(Path("/data").glob("smoothie-control-esp32-validation-deps-*/managed-components-cache/*/lvgl__lvgl_*/src/font")))
+    font_sources = work / "firmware/managed_components/lvgl__lvgl/src/font"
+    if not font_sources.is_dir():
+        run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C",
+             str(test_project), "-B", str(test_build), "reconfigure"], env)
+        font_sources = test_project / "managed_components/lvgl__lvgl/src/font"
+    if not font_sources.is_dir():
+        raise RuntimeError(f"LVGL font sources missing from the resolved component: {font_sources}")
     fixture_fonts = job / "sdk-fixture-fonts"
     run([sys.executable, str(work / "firmware/tools/generate_sd_fonts.py"),
          "--lvgl-fonts", str(font_sources), "--symbol-font", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
