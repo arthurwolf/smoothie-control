@@ -4,8 +4,22 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 
 ## [Unreleased]
 
+### Added
+
+- Screens can declare `requires`, an expression over the machine profile and capabilities. While it is false or unknown the engine shows one shared placeholder ("This screen is outside the current interface.", with Discovery and Available tools buttons) instead of the screen, and restores the screen when it becomes true. The generator uses it for gated screens (75 generated files), replacing per-screen placeholder roots; parametric and axis screens keep their own. Screen pack format is now 4.
+- Screens can name an `icon`, and `title_bind` and `icon_bind` expressions for titles and icons that depend on parameters or live values. Frames read them as `page.title` and `page.icon`, next to `page.id`, `page.path`, `page.depth`, `page.can_back`, `page.is_root` and `page.embedded`. A node's `asset` can be bound. The package `frame` is now loaded and composed with each screen in the shared engine (native and Wasm); compiled screen packs use format version 3.
+- `examples/interface-sets/frame_pass.py` can move a set's repeated page header and footer into one frame (`SMOOTHIE_FRAMES=1 python3 generate.py`); it is off by default because measured savings on the example sets are negative (`docs/research/frame-migration-savings.md`).
+
 ### Changed
 
+- Example interface sets no longer write engine defaults, permanently disabled buttons or foreign size classes; identical screens and icons are shared under `examples/shared-screens/machine-v1/common/` and `icons/`; `universal-small` and `universal-large` keep only their own size classes. The example tree shrank from 62.0 MB to 38.4 MB (-38%) with 351 accepted render differences on 20 screens (disabled buttons removed).
+
+- The screen generator no longer writes values the engine already assumes (default container direction, alignment and wrapping, accessibility labels equal to the text, always-true conditions, the generic disabled-reason sentence) and no longer emits permanently disabled buttons without an action, shrinking the generated interface sets by about 3%. `universal-small` and `universal-large` now hold only the size variants their displays can select (small: round displays and rectangles under 600 by 400 pixels; large: rectangles at least 600 by 400), which together cuts the example screens from 62.0 MB to 51.7 MB with identical rendering in range, and two screens that had fallen back to a reduced presentation get their full presentation back. Disabled buttons that never act (for example laser "Automatic focus / frame bounds") are no longer generated. A new scene-trace harness and census script live in `tools/screen-trace/`.
+
+- Interface sets hold only the pages their machine can use: no extruder, flow or laser pages on a lathe, no permanently hidden buttons, no empty forwarding pages, and no "Turning cycles" dead end. Preparation pages are plain links without checklists, and a set with one kind of operation opens it directly.
+- A machine declared as a lathe is no longer offered milling preparation just because it has a spindle.
+- Axis, work-coordinate, tool, fan, setpoint, preset and override screens that were identical across interfaces now live once in the shared screen library. A moved screen's redirect passes the caller's choice (axis, output, percentage) through. Old direct paths that nothing links to were removed, so shortcuts or screen edits saved against them no longer apply.
+- The screen review app shows each set on its own simulated machine first and no longer lists forwarding files as screens.
 - Redesigning the interface-set screens group by group (in progress): shared card, button, icon and spacing rules so each display size uses its space and screens state their purpose without instructional text.
 
 ### Added

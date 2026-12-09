@@ -167,45 +167,45 @@ Tick with `- [x]` only after the group's recapture has been viewed. Add a short 
 - [x] 001 home.yaml: all 11 sets viewed at 8 layouts after the last change; tiles fill the display with distinct icons, rail on 480x220 carries Setup/Stop, labels shortened (Menu, Job); open item: the 240 px round display shares the compact root, so long footer labels there drop their symbol (a dedicated small-round variant would cost document size)
 - [x] 002 status.yaml: all 11 sets viewed at 8 layouts after the last change (home screens re-viewed too, the value-tile rule touches them); one dense value grid that fills each display, status symbol in the header, title "Status"; open item: universal-large/status.yaml is too large for the tightened 480x220 copy, so that display shows three values and scrolls
 - [x] 003 absolute-move.yaml: all 11 sets viewed at 8 layouts after the last change; tap-move control beside the reading, gridded map always visible, symbols on XY/Go/Arm, three-button footer with inline XY on small displays, short header position, prose sentence cut to a state label.
-- [x] 004 adjust-feed.yaml: all 11 sets viewed at 8 layouts after the last change; alias of override-adjust (feed); stepper row and Now/Presets/Apply row fill the display, prose lines removed, one Presets link.
-- [x] 005 adjust-flow.yaml: all 11 sets viewed at 8 layouts after the last change; alias of override-adjust (flow); stepper row and Now/Presets/Apply row fill the display, prose lines removed, one Presets link.
-- [x] 006 adjust-speed.yaml: all 11 sets viewed at 8 layouts after the last change; alias of override-adjust (speed); title shortened to "Laser %"; sets without a laser show a centred state line with one normal-size button.
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 004 adjust-feed.yaml: all 11 sets viewed at 8 layouts after the last change; alias of override-adjust (feed); stepper row and Now/Presets/Apply row fill the display, prose lines removed, one Presets link.
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 005 adjust-flow.yaml: all 11 sets viewed at 8 layouts after the last change; alias of override-adjust (flow); stepper row and Now/Presets/Apply row fill the display, prose lines removed, one Presets link.
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 006 adjust-speed.yaml: all 11 sets viewed at 8 layouts after the last change; alias of override-adjust (speed); title shortened to "Laser %"; sets without a laser show a centred state line with one normal-size button.
 - [x] 007 advanced.yaml: marlin only, viewed at 8 layouts after the last change; three icon buttons share the page height (new short-menu rule in presentation.py `_share_height`: up to four buttons or button rows take all free height). Finished groups 001 to 006 rechecked pixel-identical (66 sheets) after the rule.
 - [x] 008 alarms.yaml: all 11 sets viewed at 8 layouts after the last change; message panel takes the free height, one row of three reading tiles, one action row; no scrolling at any size; the special 240 round variant for alarms is removed (the compact root serves it).
 - [ ] 009 axis-info.yaml
 - [ ] 010 babystep.yaml
-- [ ] 011 bed.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 011 bed.yaml
 - [ ] 012 cancel-confirm.yaml
-- [ ] 013 coarse-motion.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 013 coarse-motion.yaml
 - [ ] 014 configuration.yaml
 - [ ] 015 connection-review.yaml
 - [ ] 016 connection.yaml
 - [ ] 017 console.yaml
 - [ ] 018 control.yaml
 - [ ] 019 coordinate-center.yaml
-- [ ] 020 coordinate-g54.yaml
-- [ ] 021 coordinate-g55.yaml
-- [ ] 022 coordinate-g56.yaml
-- [ ] 023 coordinate-g57.yaml
-- [ ] 024 coordinate-g58.yaml
-- [ ] 025 coordinate-g59.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 020 coordinate-g54.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 021 coordinate-g55.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 022 coordinate-g56.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 023 coordinate-g57.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 024 coordinate-g58.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 025 coordinate-g59.yaml
 - [ ] 026 coordinate-systems.yaml
 - [ ] 027 coordinate-system.yaml
 - [ ] 028 custom.yaml
-- [ ] 029 cycles.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 029 cycles.yaml
 - [ ] 030 diagnostics.yaml
 - [ ] 031 discovery.yaml
 - [ ] 032 drawing-preflight.yaml
 - [ ] 033 extensions.yaml
 - [ ] 034 fan.yaml
-- [ ] 035 feed.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 035 feed.yaml
 - [ ] 036 filament.yaml
-- [ ] 037 fine-motion.yaml
-- [ ] 038 flow.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 037 fine-motion.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 038 flow.yaml
 - [ ] 039 health-center.yaml
 - [ ] 040 heater-presets.yaml
 - [ ] 041 homing.yaml
-- [ ] 042 hotend.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 042 hotend.yaml
 - [ ] 043 info.yaml
 - [ ] 044 interface.yaml
 - [ ] 045 job-center.yaml
@@ -214,13 +214,13 @@ Tick with `- [x]` only after the group's recapture has been viewed. Add a short 
 - [ ] 048 jobs.yaml
 - [ ] 049 job.yaml
 - [ ] 050 jog-axis.yaml
-- [ ] 051 jog-a.yaml
-- [ ] 052 jog-b.yaml
-- [ ] 053 jog-c.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 051 jog-a.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 052 jog-b.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 053 jog-c.yaml
 - [ ] 054 jog-increment.yaml
-- [ ] 055 jog-x.yaml
-- [ ] 056 jog-y.yaml
-- [ ] 057 jog-z.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 055 jog-x.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 056 jog-y.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 057 jog-z.yaml
 - [ ] 058 laser-focus.yaml
 - [ ] 059 laser-material.yaml
 - [ ] 060 laser-preflight.yaml
@@ -237,21 +237,21 @@ Tick with `- [x]` only after the group's recapture has been viewed. Add a short 
 - [ ] 071 milling-preflight.yaml
 - [ ] 072 motion-step-menu.yaml
 - [ ] 073 motion.yaml
-- [ ] 074 move-a-coarse.yaml
-- [ ] 075 move-a-fine.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 074 move-a-coarse.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 075 move-a-fine.yaml
 - [ ] 076 move-axis.yaml
-- [ ] 077 move-x-coarse.yaml
-- [ ] 078 move-x-fine.yaml
-- [ ] 079 move-y-coarse.yaml
-- [ ] 080 move-y-fine.yaml
-- [ ] 081 move-z-coarse.yaml
-- [ ] 082 move-z-fine.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 077 move-x-coarse.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 078 move-x-fine.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 079 move-y-coarse.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 080 move-y-fine.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 081 move-z-coarse.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 082 move-z-fine.yaml
 - [ ] 083 observation-center.yaml
 - [ ] 084 observe-axis.yaml
-- [ ] 085 observe-a.yaml
-- [ ] 086 observe-x.yaml
-- [ ] 087 observe-y.yaml
-- [ ] 088 observe-z.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 085 observe-a.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 086 observe-x.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 087 observe-y.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 088 observe-z.yaml
 - [ ] 089 operation-center.yaml
 - [ ] 090 output-editors.yaml
 - [ ] 091 output-setpoint.yaml
@@ -263,9 +263,9 @@ Tick with `- [x]` only after the group's recapture has been viewed. Add a short 
 - [ ] 097 preferences.yaml
 - [ ] 098 preflight-center.yaml
 - [ ] 099 prepare.yaml
-- [ ] 100 presets-feed.yaml
-- [ ] 101 presets-flow.yaml
-- [ ] 102 presets-speed.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 100 presets-feed.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 101 presets-flow.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 102 presets-speed.yaml
 - [ ] 103 print-preflight.yaml
 - [ ] 104 probe.yaml
 - [ ] 105 run-cnc.yaml
@@ -273,21 +273,21 @@ Tick with `- [x]` only after the group's recapture has been viewed. Add a short 
 - [ ] 107 run-lathe.yaml
 - [ ] 108 run-plotter.yaml
 - [ ] 109 run-printer.yaml
-- [ ] 110 setpoint-bed.yaml
-- [ ] 111 setpoint-fan.yaml
-- [ ] 112 setpoint-hotend.yaml
-- [ ] 113 setpoint-spindle-normalized.yaml
-- [ ] 114 setpoint-spindle.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 110 setpoint-bed.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 111 setpoint-fan.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 112 setpoint-hotend.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 113 setpoint-spindle-normalized.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 114 setpoint-spindle.yaml
 - [ ] 115 settings.yaml
-- [ ] 116 speed.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 116 speed.yaml
 - [ ] 117 spindle.yaml
 - [ ] 118 stock.yaml
 - [ ] 119 stop.yaml
 - [ ] 120 temperature.yaml
-- [ ] 121 tool-0.yaml
-- [ ] 122 tool-1.yaml
-- [ ] 123 tool-2.yaml
-- [ ] 124 tool-3.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 121 tool-0.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 122 tool-1.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 123 tool-2.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 124 tool-3.yaml
 - [ ] 125 tool-detail.yaml
 - [ ] 126 tools.yaml
 - [ ] 127 tune.yaml
@@ -296,12 +296,12 @@ Tick with `- [x]` only after the group's recapture has been viewed. Add a short 
 - [ ] 130 work-offset.yaml
 - [ ] 131 workspace-guide.yaml
 - [ ] 132 zero-confirm.yaml
-- [ ] 133 zero-g54.yaml
-- [ ] 134 zero-g55.yaml
-- [ ] 135 zero-g56.yaml
-- [ ] 136 zero-g57.yaml
-- [ ] 137 zero-g58.yaml
-- [ ] 138 zero-g59.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 133 zero-g54.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 134 zero-g55.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 135 zero-g56.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 136 zero-g57.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 137 zero-g58.yaml
+- [s] (SKIP: no set has this screen since the 2026-12-09 stub and unusable-page removal) 138 zero-g59.yaml
 - [ ] 139 zero-work-origin.yaml
 - [ ] 140 z-offset.yaml
 
