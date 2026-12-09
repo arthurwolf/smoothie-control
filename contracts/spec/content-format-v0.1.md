@@ -12,7 +12,7 @@ Paths are exact UTF-8 package-root-relative strings. Reject leading slash, empty
 
 An interface can declare up to 256 `required_content` paths in `package.yaml`. The built-in interface generator derives these prerequisites from shared task sources across all variants. The paths include the shared sources and any assets or local callbacks they require. Hosts check availability before activation. Built-in browser packages use the declared machine-task dependencies when materializing offline content. The package folder remains the file inventory.
 
-The `smoothie-control:route-alias` screen extension holds one literal `navigate` target and a fixed `arguments` map. An empty map is valid for a relocation to an unparameterized `shared/` screen. The runtime keeps the active interface and requested navigation mode when it follows the alias. It rejects incoming arguments, self-targets and alias chains.
+The `smoothie-control:route-alias` screen extension holds one literal `navigate` target and a fixed `arguments` map. An empty map is valid only for a relocation to a `shared/` screen. A relocation forwards the caller's arguments unchanged, and the destination validates them against its own parameters and applies its defaults. The runtime keeps the active interface and requested navigation mode when it follows the alias. An alias with fixed arguments rejects incoming arguments. Self-targets and alias chains are rejected.
 
 Activation (removed): the package-activation coordinator (manifest parsing, staged inventory inspection, publication plans, recovery) was deleted from the engine with the compiled-screens plan (2026-11-20). Hosts read interface folders by plain path; `package.yaml` is plain metadata (`decode_package_metadata`).
 

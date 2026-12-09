@@ -2,7 +2,7 @@
 import { expect, it } from "bun:test";
 // Ours
 import { COMPONENT_REGISTRY, type MachineSnapshot } from "@smoothie-control/contracts";
-import { config, Driver, frame } from "./runtime_helpers";
+import { config, deliver_authored, Driver, frame } from "./runtime_helpers";
 
 const families = [
  "cnc", "laser", "lathe", "marlin", "plotter", "printer", "prusa",
@@ -29,10 +29,7 @@ it.each(cases)("%s at %i × %i keeps the reviewed path and blocks a second Cance
   const read = driver.send({ kind: "start", interface_id: family, entry_screen: "cancel-confirm.yaml" })
    .find(effect => effect.kind === "read_content");
   if (!read) throw new Error("Expected Cancel confirmation content request");
-  const bytes = new Uint8Array(await Bun.file(new URL(
-   `../../../../examples/interface-sets/${family}/cancel-confirm.yaml`, import.meta.url,
-  )).arrayBuffer());
-  const opened = driver.send({ kind: "content_loaded", key: read.key, path: read.path, bytes });
+  const opened = await deliver_authored(driver, read);
   expect(opened.some(effect => effect.kind === "machine_request")).toBe(false);
   const cancel = frame(opened).nodes.find(node => node.a11y.label === "Cancel job now");
   if (!cancel) throw new Error("Expected the Cancel job now button");

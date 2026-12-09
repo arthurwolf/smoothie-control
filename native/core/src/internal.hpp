@@ -92,7 +92,7 @@ Result<void> validate_viewport(const Viewport&);
 struct BoundValue {bool known=false;JsonValue value;ScError reason;};
 struct BindingClock {double ms=0,s=0,frame=0;};
 /** `time` is absent when the host provides no clock: time.* is then unknown (components-v0.1 section 10). */
-struct BindingSnapshot {Object screen,session;JsonValue machine;std::map<std::string,bool> capabilities;std::optional<BindingClock> time;/** Host-owned roots replaced by HostRootChanged; null = every path Unknown. */JsonValue settings=JsonValue(),network=JsonValue(),live=JsonValue();Object parameters={};};
+struct BindingSnapshot {Object screen,session;JsonValue machine;std::map<std::string,bool> capabilities;std::optional<BindingClock> time;/** Host-owned roots replaced by HostRootChanged; null = every path Unknown. */JsonValue settings=JsonValue(),network=JsonValue(),live=JsonValue();Object parameters={};/** `page.*` (frames): facts about the screen instance, fixed while it lives. */Object page={};};
 /** Extra evaluation inputs for drawing and event-time expressions (components-v0.1 section 2). Pointers are borrowed; theme_cache is filled lazily. */
 struct EvalContext {const ThemeTokens* theme=nullptr;const std::map<std::string,double>* locals=nullptr;const JsonValue* pointer=nullptr;const JsonValue* component=nullptr;mutable std::shared_ptr<JsonValue> theme_cache;};
 BoundValue evaluate_binding(const BindingExpression&,const BindingSnapshot&,const Limits&,const EvalContext& context=EvalContext());
@@ -141,7 +141,9 @@ struct ScreenSession {
  std::optional<RequestKey> latest_stop_request;
  std::optional<RequestKey> latest_playback_request;
  Object parameters;
+ /** `page.*` facts (frames); set once at activation. */Object page;
  std::string content_sha256;
+ /** Set while the capability placeholder replaces `definition`: the authored screen whose `requires` is not met. */std::shared_ptr<const ScreenDefinition> authored;
  // The last completed scene is immutable. Transactions retain it without
  // copying nodes; a replacement is frozen only after local focus correction.
  ChangeTriggerState triggers;

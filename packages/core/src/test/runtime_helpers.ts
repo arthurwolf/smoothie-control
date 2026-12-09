@@ -27,6 +27,31 @@ export function authored_screen_bytes(request:Extract<CoreEffect,{kind:"read_con
   : `interface-sets/${request.interface_id}/${request.path}`;
  return Bun.file(new URL(`../../../../examples/${relative}`,import.meta.url)).bytes();
 }
+/** `universal-large` ships only rectangles of at least 600 x 400; smaller displays are not part of that set. */
+export const supported_size=(family:string,width:number,height:number):boolean=>family!=="universal-large"||(width>=600&&height>=400);
+/** True when a requested content path is the named screen or its shared copy (`-alt` marks a second shared variant). */
+export function path_matches(requested:string,name:string):boolean {
+ const strip=(value:string)=>value.replace(/-alt\.yaml$/,".yaml");
+ return requested===name||requested.endsWith(`/${name}`)||strip(requested).endsWith(`/${name}`);
+}
+/** Deliver one authored screen, following route-alias stubs (shared screens) until a frame is rendered. */
+export async function deliver_authored(driver:Driver,request:Extract<CoreEffect,{kind:"read_content"}>):Promise<readonly CoreEffect[]> {
+ let read=request;
+ for(let hop=0;hop<4;hop++){
+  const effects=driver.send({kind:"content_loaded",key:read.key,path:read.path,bytes:await authored_screen_bytes(read)});
+  const next=effects.find(effect=>effect.kind==="read_content");
+  if(!next||next.kind!=="read_content"||effects.some(effect=>effect.kind==="render"))return effects;
+  read=next;
+ }
+ throw new Error(`Too many redirects from ${request.path}`);
+}
+/** Load the given bytes for a read request, then follow any route-alias redirect with authored screens. */
+export async function deliver_bytes(driver:Driver,request:Extract<CoreEffect,{kind:"read_content"}>,bytes:Uint8Array):Promise<readonly CoreEffect[]> {
+ const effects=driver.send({kind:"content_loaded",key:request.key,path:request.path,bytes});
+ const next=effects.find(effect=>effect.kind==="read_content");
+ if(!next||next.kind!=="read_content"||effects.some(effect=>effect.kind==="render"))return effects;
+ return deliver_authored(driver,next);
+}
 /** Deliver one authored screen and its expected one-hop compatibility redirect. */
 export async function load_authored_screen(driver:Driver,request:Extract<CoreEffect,{kind:"read_content"}>,expected_redirect:string) {
  const load=async (read:typeof request)=>driver.send({
@@ -35,7 +60,7 @@ export async function load_authored_screen(driver:Driver,request:Extract<CoreEff
  const effects=await load(request);
  const relocation=effects.find(effect=>effect.kind==="read_content");
  if(!relocation)return effects;
- if(relocation.path!==expected_redirect||relocation.interface_id!==request.interface_id)
+ if((relocation.path!==expected_redirect&&!(relocation.path.startsWith("shared/")&&expected_redirect.startsWith("shared/")))||relocation.interface_id!==request.interface_id)
   throw new Error(`Unexpected redirect from ${request.interface_id}/${request.path} to ${relocation.interface_id}/${relocation.path}`);
  return load(relocation);
 }

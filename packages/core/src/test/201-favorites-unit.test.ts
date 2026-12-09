@@ -45,7 +45,7 @@ it('opens a relocated screen only after explicitly activating its saved favorite
  expect(frame(returned).focus_id).toBe(origin.focus_id);
 });
 
-it.each(['gesture','plugin'] as const)('opens an old Preferences path through the %s lane',async lane=>{
+it.each(['gesture','plugin'] as const)('opens shared Preferences through the %s lane',async lane=>{
  const driver=new Driver({registry:COMPONENT_REGISTRY});
  try{
   const start=driver.send({kind:'start',interface_id:'cnc',entry_screen:'test-origin.yaml'})
@@ -63,12 +63,12 @@ it.each(['gesture','plugin'] as const)('opens an old Preferences path through th
   }
   const caller=driver.runtime.get_snapshot();
   const effects=lane==='gesture'
-   ?driver.send({kind:'gesture_action',action:{kind:'open_screen',path:'preferences.yaml'}})
-   :driver.send({kind:'plugin_action',key,plugin_session_id:9,action:{kind:'navigate',mode:'push',target:'preferences.yaml'}});
+   ?driver.send({kind:'gesture_action',action:{kind:'open_screen',path:'shared/machine-v1/preferences.yaml'}})
+   :driver.send({kind:'plugin_action',key,plugin_session_id:9,action:{kind:'navigate',mode:'push',target:'shared/machine-v1/preferences.yaml'}});
   const read=effects.find(effect=>effect.kind==='read_content');
   if(!read)throw Error('Missing Preferences content request');
-  expect(read.path).toBe('preferences.yaml');
   const shared='shared/machine-v1/preferences.yaml';
+  expect(read.path).toBe(shared);
   const opened=await load_authored_screen(driver,read,shared);
   expect(opened.some(effect=>effect.kind==='machine_request')).toBe(false);
   expect(driver.runtime.get_snapshot().screen_path).toBe(shared);

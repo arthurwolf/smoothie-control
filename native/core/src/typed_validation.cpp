@@ -37,7 +37,7 @@ class ScreenBudget {
  }
 public:
  explicit ScreenBudget(const Limits& limits):limits_(limits),remaining_(limits.max_document_bytes){}
- Result<void> screen(const ScreenDefinition& s){bool valid=text(s.schema_version)&&text(s.id)&&text(s.title)&&text(s.theme)&&text(s.initial_focus)&&mapping(s.state_defaults)&&mapping(s.session_defaults)&&mapping(s.extensions)&&actions(s.on_enter)&&actions(s.on_leave)&&triggers(s.on_change)&&s.variants.size()<=limits_.max_sequence_items&&node(s.root,0);
+ Result<void> screen(const ScreenDefinition& s){bool valid=text(s.schema_version)&&text(s.id)&&text(s.title)&&text(s.icon)&&text(s.title_bind)&&text(s.icon_bind)&&text(s.requires)&&text(s.theme)&&text(s.initial_focus)&&mapping(s.state_defaults)&&mapping(s.session_defaults)&&mapping(s.extensions)&&actions(s.on_enter)&&actions(s.on_leave)&&triggers(s.on_change)&&s.variants.size()<=limits_.max_sequence_items&&node(s.root,0);
   if(valid)valid=s.parameters.size()<=16;
   if(valid)for(const auto& [name,parameter]:s.parameters){
    if(!text(name)||!text(parameter.default_value)||parameter.values.size()>32){valid=false;break;}

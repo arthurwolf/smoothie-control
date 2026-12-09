@@ -20,7 +20,7 @@ bool same_part_style(const PartStyle& a,const PartStyle& b){
 bool same_theme_tokens(const ThemeTokens& a,const ThemeTokens& b){
  // Compare the canonical theme values directly; building two JSON trees here
  // consumed most of the damage-computation time on the ESP32.
- if(a.schema_version!=b.schema_version||a.id!=b.id||a.extends!=b.extends||a.colors!=b.colors||a.spacing!=b.spacing||a.radii!=b.radii||a.borders!=b.borders||a.sizing!=b.sizing||a.ramps!=b.ramps)return false;
+ if(a.schema_version!=b.schema_version||a.id!=b.id||a.extends!=b.extends||a.colors!=b.colors||a.spacing!=b.spacing||a.radii!=b.radii||a.borders!=b.borders||a.sizing!=b.sizing||a.ramps!=b.ramps||a.size_classes.size()!=b.size_classes.size())return false;
  if(a.focus.color!=b.focus.color||a.focus.width!=b.focus.width||a.states.disabled_opacity!=b.states.disabled_opacity||a.states.busy_label!=b.states.busy_label||a.states.error_label!=b.states.error_label||a.sound.enabled!=b.sound.enabled||a.sound.volume!=b.sound.volume)return false;
  if(!same_theme_map(a.text,b.text,[](const TextToken& x,const TextToken& y){return x.size==y.size&&x.weight==y.weight&&x.line_height==y.line_height;}))return false;
  return same_theme_map(a.components,b.components,[](const auto& x,const auto& y){

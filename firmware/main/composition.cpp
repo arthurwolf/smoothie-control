@@ -1139,7 +1139,7 @@ void Application::dispatch_core(CoreEvent e, bool from_editor, std::optional<U32
                     ESP_LOGI("sc_content", "Back from a root compile-error screen: restarting %s at its entry screen",
                              shown.interface_id->c_str());
                     // As interface_loaded() does.
-                    event(CoreEvent{now_ms(), CoreStart{*shown.interface_id, metadata->second.entry_screen}});
+                    event(CoreEvent{now_ms(), CoreStart{*shown.interface_id, metadata->second.entry_screen, metadata->second.frame}});
                 }
             }
         }
@@ -2780,6 +2780,7 @@ void Application::interface_loaded(InterfaceLoaded loaded) {
         if (!scope.second.retired)
             event(PluginEvent{now_ms(), PluginRequestEvent{key(), PluginUnload{scope.second.plugin_id}}});
     const auto entry_screen = loaded.metadata.entry_screen;
+    const auto package_frame = loaded.metadata.frame;
     screen_packs_interface(loaded.interface_id, loaded.metadata.theme, entry_screen);
     metadata_.clear();
     metadata_[loaded.interface_id] = std::move(loaded.metadata);
@@ -2787,7 +2788,7 @@ void Application::interface_loaded(InterfaceLoaded loaded) {
     renderer_.theme_tokens(loaded.theme);
     event(CoreEvent{now_ms(), ThemeChanged{std::move(loaded.theme)}});
     failed_assets_.clear();
-    event(CoreEvent{now_ms(), CoreStart{loaded.interface_id, entry_screen}});
+    event(CoreEvent{now_ms(), CoreStart{loaded.interface_id, entry_screen, package_frame}});
 }
 void Application::boot_attempt_ended(InterfaceBootTrial::Attempt attempt, std::optional<ScError> error) {
     auto erase_trial = [this] {

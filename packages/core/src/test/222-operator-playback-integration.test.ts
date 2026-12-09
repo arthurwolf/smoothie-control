@@ -1,6 +1,7 @@
+import { existsSync } from "node:fs";
 import { expect, it } from "bun:test";
 import { COMPONENT_REGISTRY, type MachineSnapshot } from "@smoothie-control/contracts";
-import { config, Driver, frame, load_authored_screen, load_controller_screen } from "./runtime_helpers";
+import { config, Driver, frame, load_authored_screen, load_controller_screen, supported_size } from "./runtime_helpers";
 
 const processes = ["printer", "cnc", "laser", "plotter", "lathe"] as const;
 const families = [
@@ -23,8 +24,11 @@ const routes = families.flatMap(family => {
 });
 
 const shared_playback = "shared/machine-v1/printing/playback.yaml";
+/** A set keeps an old page name only while something links to it; otherwise open the shared screen. */
+const entry_path = (family: string, route: string): string =>
+ existsSync(new URL(`../../../../examples/interface-sets/${family}/${route}`, import.meta.url)) ? route : shared_playback;
 
-it.each(routes.flatMap(route => displays.map(display => [route.family, route.route, display.width, route.process, display] as const)))(
+it.each(routes.flatMap(route => displays.filter(display => supported_size(route.family, display.width, display.height)).map(display => [route.family, route.route, display.width, route.process, display] as const)))(
  "%s %s at %i px requires a current observation before showing completion",
  async (family, route, _width, process, display) => {
   const driver = new Driver({ registry: COMPONENT_REGISTRY, viewport: { ...config().viewport, ...display } });
@@ -36,7 +40,7 @@ it.each(routes.flatMap(route => displays.map(display => [route.family, route.rou
   };
   try {
    driver.send({ kind: "machine_snapshot", snapshot });
-   const loaded = await load_controller_screen(driver, family, route, shared_playback);
+   const loaded = await load_controller_screen(driver, family, entry_path(family, route), shared_playback);
    expect(loaded.some(effect => effect.kind === "machine_request")).toBe(false);
    const complete = frame(loaded);
    expect_visible_feedback(complete, "Program complete");
@@ -66,7 +70,7 @@ it.each(routes.flatMap(route => displays.map(display => [route.family, route.rou
   }
  },
 );
-const cases = routes.flatMap(route => displays.flatMap(display =>
+const cases = routes.flatMap(route => displays.filter(display => supported_size(route.family, display.width, display.height)).flatMap(display =>
  (["Pause", "Resume"] as const).map(action => [route.family, route.route, display.width, action, route.process, display] as const)));
 
 function expect_visible_feedback(rendered: ReturnType<typeof frame>, text: string) {
@@ -98,7 +102,7 @@ it.each(cases)("%s %s at %i px reports %s delivery", async (family, route, _widt
  };
  try {
   driver.send({ kind: "machine_snapshot", snapshot });
-  const initial = frame(await load_controller_screen(driver, family, route, shared_playback));
+  const initial = frame(await load_controller_screen(driver, family, entry_path(family, route), shared_playback));
   if (route === "run-printer.yaml" && observed === "running") {
    expect(initial.nodes.some(node => node.text?.includes("Check extrusion, adhesion and clearance."))).toBe(true);
   }

@@ -7,7 +7,7 @@ namespace {
 struct Token {enum class Kind{number,string,name,symbol,end};Kind kind=Kind::end;std::string text;std::size_t offset=0;};
 int precedence(const std::string& op){if(op=="??")return 1;if(op=="||")return 2;if(op=="&&")return 3;if(op=="=="||op=="!=")return 4;if(op=="<"||op=="<="||op==">"||op==">=")return 5;if(op=="+"||op=="-")return 6;if(op=="*"||op=="/"||op=="%")return 7;return -1;}
 bool in_list(const std::string& n,std::initializer_list<const char*> names){for(auto x:names)if(n==x)return true;return false;}
-bool root_allowed(BindingScope scope,const std::string& n){if(in_list(n,{"screen","session","parameters","machine","settings","network","live","capabilities","time"}))return true;if(scope==BindingScope::draw)return in_list(n,{"theme","pointer","component"});if(scope==BindingScope::event)return n=="pointer";return false;}
+bool root_allowed(BindingScope scope,const std::string& n){if(in_list(n,{"screen","session","parameters","page","machine","settings","network","live","capabilities","time"}))return true;if(scope==BindingScope::draw)return in_list(n,{"theme","pointer","component"});if(scope==BindingScope::event)return n=="pointer";return false;}
 bool ident_allowed(BindingScope scope,const std::string& n){if(scope==BindingScope::draw)return in_list(n,{"w","h","i","j","k","n"});if(scope==BindingScope::event)return in_list(n,{"w","h","delta"});return false;}
 class Parser {
  const Limits& limits_;BindingScope scope_;std::vector<Token> tokens_;std::size_t cursor_=0;std::optional<ScError> error_;
@@ -63,6 +63,13 @@ public:
  if(e.kind==BindingExpression::Kind::ternary){if(!e.left||!e.right||!e.third)return unknown("Malformed expression");auto c=visit(*e.left,depth+1);if(!c.known)return c;auto flag=std::get_if<bool>(&c.value.data);if(!flag)return unknown("Conditional needs a boolean condition");return visit(*(*flag?e.right:e.third),depth+1);}
  if(e.kind==BindingExpression::Kind::call){std::vector<JsonValue> args;for(const auto& a:e.args){auto v=visit(*a,depth+1);if(!v.known)return v;args.push_back(std::move(v.value));}FunctionContext fc;fc.limits=&limits_;fc.theme=context_.theme;auto r=call_function(e.operation,args,fc);return r.ok?known(std::move(r.value)):unknown(r.message,r.code);}
  if(e.kind==BindingExpression::Kind::lookup){auto missing=[&e]{std::string joined;for(const auto& part:e.path){if(!joined.empty())joined+='.';joined+=part;}return "Missing "+joined;};if(e.path.size()<2)return unknown(missing());const std::string& root=e.path[0];
+  if(root=="page"){
+   // `title_bind` / `icon_bind` make page.title / page.icon live expressions (they cannot read `page`, checked when the screen is decoded).
+   if(e.path.size()==2&&(e.path[1]=="title"||e.path[1]=="icon")){
+    const auto* bind=field(snapshot_.page,e.path[1]+"_bind");const auto* source=bind?std::get_if<std::string>(&bind->data):nullptr;
+    if(source){auto parsed=parse_binding(*source,limits_);if(parsed.ok){auto live=evaluate_binding(parsed.value,snapshot_,limits_,context_);if(live.known&&std::holds_alternative<std::string>(live.value.data))return live;}}
+   }
+   const auto* value=flat_lookup(snapshot_.page,e.path);return value?known(*value):unknown(missing());}
   if(root=="parameters"){const auto* value=flat_lookup(snapshot_.parameters,e.path);return value?known(*value):unknown(missing());}
   if(root=="screen"||root=="session"){const JsonValue* v=flat_lookup(root=="screen"?snapshot_.screen:snapshot_.session,e.path);return v?known(*v):unknown(missing());}
   if(root=="capabilities"){

@@ -334,7 +334,7 @@ export class EffectRouter {
    const old_id=previous.interface_id;const old_metadata=old_id?this.metadata.get(old_id):undefined;
    if(old_id&&old_metadata){
     await p.activated(old_id,old_metadata,new AbortController().signal);const entry=previous.screen_path??old_metadata.entry_screen;
-    const home=this.wait_for_home(old_id,entry);const queued=p.enqueue({service:'core',event:{kind:'start',interface_id:old_id,entry_screen:entry,now_ms:this.now()}});if(!queued.ok)this.home_wait?.resolve(queued);
+    const home=this.wait_for_home(old_id,entry);const queued=p.enqueue({service:'core',event:{kind:'start',interface_id:old_id,entry_screen:entry,...(old_metadata.frame?{frame:old_metadata.frame}:{}),now_ms:this.now()}});if(!queued.ok)this.home_wait?.resolve(queued);
     const visible=await home;if(!visible.ok)return visible;
    }
    return {ok:false,error};
@@ -345,7 +345,7 @@ export class EffectRouter {
    if(this.closed||signal.aborted)return await rollback({code:'cancelled',message:'Runtime activation retired.',retryable:true});
    this.metadata.set(interface_id,metadata);
    const home=this.wait_for_home(interface_id,metadata.entry_screen);
-   const accepted=p.enqueue({service:'core',event:{kind:'start',interface_id,entry_screen:metadata.entry_screen,now_ms:this.now()}});
+   const accepted=p.enqueue({service:'core',event:{kind:'start',interface_id,entry_screen:metadata.entry_screen,...(metadata.frame?{frame:metadata.frame}:{}),now_ms:this.now()}});
    if(!accepted.ok)this.home_wait?.resolve(accepted);
    const visible=await home;if(!visible.ok)return await rollback(visible.error);
    for(const id of this.metadata.keys())if(id!==interface_id)this.metadata.delete(id);

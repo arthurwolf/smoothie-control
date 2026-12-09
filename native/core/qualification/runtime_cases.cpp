@@ -53,13 +53,20 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   driver.input(InputEvent::Kind::back);
   check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("counter"),
         "Back did not restore the originating screen");
-  effects=driver.load(alias,"preferences.yaml");
-  read=require_effect<ReadContent>(effects);
-  const auto parameterized=R"({"schema_version":"0.1","id":"parameterized","parameters":{"axis":{"values":["x"],"default":"x"}},"root":{"kind":"text","id":"root","text":"Axis"}})";
-  require(decode_screen(encode(parameterized),Limits{}));
-  effects=driver.send(ContentLoaded{read.key,read.path,encode(parameterized)});
-  check(find_effect<Diagnostic>(effects)&&driver.runtime->get_snapshot().stack_depth==1,
-        "An argument-free relocation accepted a parameterized destination");
+ });
+ test("shared relocation forwards the caller's arguments",[&]{
+  const auto caller=R"({"schema_version":"0.1","id":"caller","initial_focus":"open","root":{"kind":"button","id":"open","text":"Jog Y","events":{"activate":[{"kind":"navigate","target":"jog-axis.yaml","arguments":{"axis":"y"}}]}}})";
+  const auto alias=R"({"schema_version":"0.1","id":"legacy","root":{"kind":"text","id":"fallback","text":"Update Smoothie Control to open this screen."},"extensions":{"smoothie-control:route-alias":{"kind":"navigate","target":"shared/machine-v1/motion/jog-axis.yaml","arguments":{}}}})";
+  const auto target=R"({"schema_version":"0.1","id":"shared-jog","parameters":{"axis":{"values":["x","y"],"default":"x"}},"root":{"kind":"text","id":"root","text":"Axis"}})";
+  Driver driver(root);
+  driver.load(caller,"home.yaml");
+  auto read=require_effect<ReadContent>(driver.input(InputEvent::Kind::activate));
+  read=require_effect<ReadContent>(driver.send(ContentLoaded{read.key,read.path,encode(alias)}));
+  check(read.path=="shared/machine-v1/motion/jog-axis.yaml"&&read.screen_arguments&&
+        read.screen_arguments->size()==1&&read.screen_arguments->at("axis")=="y","Relocation dropped the caller's arguments");
+  driver.send(ContentLoaded{read.key,read.path,encode(target)});
+  check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("shared-jog")&&
+        driver.runtime->get_snapshot().stack_depth==2,"Parameterized relocation did not open");
  });
  test("active screen source digest follows the loaded instance",[&]{
   Driver driver(root,30000,320,240,true,false,4096,false,true);
@@ -173,9 +180,31 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   touch(K::pointer_down,20,30);
   check(!find_effect<MachineRequestEffect>(touch(K::pointer_cancel,20,30)),"Cancelled pointer issued a move");
  });
+ test("a screen requirement swaps in the capability placeholder and back",[&]{
+  Driver driver(root,30000,320,240);
+  const auto label=[](const auto& effects,const std::string& text){
+   const auto& nodes=require_effect<Render>(effects).frame.nodes;
+   return std::find_if(nodes.begin(),nodes.end(),[&](const RenderNode& node){return node.text==text;})!=nodes.end();
+  };
+  driver.load(R"({"schema_version":"0.1","id":"needs_fan","requires":"machine.capabilities.fan == true","root":{"id":"root","kind":"container","children":[{"id":"real","kind":"text","text":"Fan control"}]}})","fan.yaml");
+  MachineSnapshot machine;
+  machine.session_id=5;
+  machine.connection_state=MachineSnapshot::ConnectionState::connected;
+  machine.machine_state="Idle";
+  machine.timestamp=1;
+  const auto without=driver.send(CoreMachineSnapshot{machine});
+  check(label(without,"This screen is outside the current interface.")&&!label(without,"Fan control"),"Missing requirement did not show the placeholder");
+  machine.capabilities["fan"]=true;
+  machine.timestamp=2;
+  const auto with=driver.send(CoreMachineSnapshot{machine});
+  check(label(with,"Fan control")&&!label(with,"This screen is outside the current interface."),"Met requirement did not restore the screen");
+  machine.capabilities["fan"]=false;
+  machine.timestamp=3;
+  check(label(driver.send(CoreMachineSnapshot{machine}),"This screen is outside the current interface."),"Lost requirement did not return to the placeholder");
+ });
  test("authored Absolute move shows observed progress, arrival and uncertainty on return",[&]{
   Driver driver(root,30000,800,480);
-  const auto screen=file_text(root+"/examples/interface-sets/cnc/absolute-move.yaml");
+  const auto screen=file_text(root+"/examples/shared-screens/machine-v1/common/absolute-move.yaml");  // the set file is a route alias to this shared screen
   MachineSnapshot machine;
   machine.session_id=11;
   machine.connection_state=MachineSnapshot::ConnectionState::connected;

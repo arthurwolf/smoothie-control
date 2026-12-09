@@ -23,7 +23,7 @@ it('should validate all printer screens and reachable routes without machine act
  if (!manifest.ok) throw new Error(JSON.stringify(manifest.error));
  const authored_screens=[...files.keys()].filter(path=>path.endsWith('.yaml')&&path!=='interface.yaml'&&path!=='package.yaml'&&!path.startsWith('shared/')).map(path=>({path}));
  expect(authored_screens).toContainEqual({path:"absolute-move.yaml"});
- expect(authored_screens.length).toBe(37);
+ expect(authored_screens.length).toBe(36);
  const graph = new Map<string, string[]>();
  const required = new Set(manifest.value.required_content);
  for (const [path, bytes] of files) {

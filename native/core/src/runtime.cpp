@@ -5,6 +5,7 @@
 #include <smoothie_control/gesture_navigation.hpp>
 #include "definition_cache.hpp"
 #include "navigation_graph.hpp"
+#include "frame_compose.hpp"
 #include "scene_cache.hpp"
 #include "connection_recovery.hpp"
 #include "text_memo.hpp"
@@ -82,10 +83,10 @@ const char* job_delivery_key(MachineIntent::Kind kind){
  return nullptr;
 }
 struct Modal {RequestKey key;U32 owner=0;DialogDefinition dialog;std::optional<U32> plugin_session_id;};
-struct Candidate {RequestKey key;ContentPath path;Action::NavigationMode mode;std::string interface_id;std::uint64_t started_at=0;std::shared_ptr<const ScreenDefinition> definition;ContentPath screen_path;std::map<ContentPath,ThemeTokens> themes;bool reset_stack=false;std::optional<RequestKey> completion_key;std::optional<U32> plugin_session_id,owner_plugin_session_id;std::optional<std::uint64_t> scene_revision;std::optional<U32> context_owner={};bool passive_context=false;std::map<std::string,std::string> arguments={};std::string content_sha256={};std::optional<U32> reload_owner={};bool followed_route_alias=false;/** CoreReloadScreen: an edit that changes behaviour replaces the screen instead of failing. */bool live_reload=false;};
+struct Candidate {RequestKey key;ContentPath path;Action::NavigationMode mode;std::string interface_id;std::uint64_t started_at=0;std::shared_ptr<const ScreenDefinition> definition;ContentPath screen_path;std::map<ContentPath,ThemeTokens> themes;bool reset_stack=false;std::optional<RequestKey> completion_key;std::optional<U32> plugin_session_id,owner_plugin_session_id;std::optional<std::uint64_t> scene_revision;std::optional<U32> context_owner={};bool passive_context=false;std::map<std::string,std::string> arguments={};std::string content_sha256={};std::optional<U32> reload_owner={};bool followed_route_alias=false;/** CoreReloadScreen: an edit that changes behaviour replaces the screen instead of failing. */bool live_reload=false;/** Frame composition: the reply awaited is the frame document, and the package default frame a start request carries. */bool awaiting_frame=false;std::optional<ContentPath> start_frame={};};
 constexpr std::uint64_t context_hold_ms=2000;
 struct ContextHold {U32 owner;I32 contact;double x,y;std::uint64_t due;std::optional<std::string> focus;};
-struct Model {std::optional<ContextHold> context_hold;std::set<I32> touch_contacts;std::optional<I32> consumed_touch;std::optional<FavoriteConfiguration> favorites;std::optional<GestureConfiguration> gesture_configuration;std::optional<GestureNavigation> gesture_navigation;U32 session_id=1;std::uint64_t timer_serial=0,next_request=1,next_instance=1,revision=0,last_time=0,generation=0,session_revision=0,machine_revision=0,host_revision=0;std::vector<ScreenSession> stack;std::optional<Candidate> candidate;Object session;std::map<U32,Object> plugin_state;std::map<U32,std::uint64_t> plugin_state_revisions;std::map<U32,Pending> pending;std::vector<Modal> modals;std::set<U32> retired,retired_plugins;JsonValue machine,settings,network,live;
+struct Model {/** Package default frame (CoreStart); a screen may name another or opt out with `none`. */std::optional<ContentPath> default_frame;std::optional<ContextHold> context_hold;std::set<I32> touch_contacts;std::optional<I32> consumed_touch;std::optional<FavoriteConfiguration> favorites;std::optional<GestureConfiguration> gesture_configuration;std::optional<GestureNavigation> gesture_navigation;U32 session_id=1;std::uint64_t timer_serial=0,next_request=1,next_instance=1,revision=0,last_time=0,generation=0,session_revision=0,machine_revision=0,host_revision=0;std::vector<ScreenSession> stack;std::optional<Candidate> candidate;Object session;std::map<U32,Object> plugin_state;std::map<U32,std::uint64_t> plugin_state_revisions;std::map<U32,Pending> pending;std::vector<Modal> modals;std::set<U32> retired,retired_plugins;JsonValue machine,settings,network,live;
  bool controller_required=false,controller_connected=false;
  bool deferred_entry_lifecycle=false;
  std::uint64_t connection_epoch=0;
@@ -141,6 +142,10 @@ public:
   screen.input.repeat_gate.reset();
   for(auto& edit:screen.text_edits){edit.second.composition.clear();edit.second.is_composing=false;}
  }
+ /** True when the screen has no `requires`, or the expression is known and true against the live machine facts. */
+ bool requires_met(const ScreenSession& s,const ScreenDefinition& d){if(!d.requires)return true;auto parsed=parse_binding(*d.requires,config_.limits);if(!parsed.ok)return false;BindingSnapshot snapshot{s.state,m_.session,m_.machine,config_.capabilities};auto value=evaluate_binding(parsed.value,snapshot,config_.limits);const auto* flag=std::get_if<bool>(&value.value.data);return value.known&&flag&&*flag;}
+ /** Swap the capability placeholder in or out of one screen; true when its definition changed. */
+ bool apply_requires(ScreenSession& s){const auto real=s.authored?s.authored:s.definition;if(!real->requires)return false;const bool met=requires_met(s,*real);if(met&&s.authored){s.definition=s.authored;s.authored.reset();s.cache={};s.scene.reset();return true;}if(!met&&!s.authored){s.authored=s.definition;s.definition=capability_placeholder_screen();s.cache={};s.scene.reset();return true;}return false;}
  void sync_connection_recovery() {
   auto* active=current();
   if(!active||m_.shutdown)return;
@@ -227,9 +232,9 @@ public:
  Result<void> back(){if(!m_.modals.empty())return m_.modals.back().dialog.cancelable?close_dialog(m_.modals.back().dialog.id,{}):Result<void>::failure(sc_error("permission_denied","Modal captures Back"));if(m_.candidate){effects.emplace_back(Cancel{m_.candidate->key});fail_candidate(sc_error("canceled","Pending navigation canceled by Back"));return Result<void>::success();}if(m_.stack.size()<2)return Result<void>::failure(sc_error("at_root","No previous screen"));auto old=current();const bool passive=old->passive_context;auto r=passive?Result<void>::success():lifecycle(*old,false);if(!r.ok)return r;cancel_owner(old->id);m_.stack.pop_back();auto restored=current();restored->lifecycle=ScreenLifecycle::visible;remember_navigation(*restored);restored->input.capture.reset();restored->input.pressed_id.reset();restored->input.repeat_gate.reset();if(!passive)r=lifecycle(*restored,true);mark(Invalidation::scene);return r;}
  struct EventEnv{std::optional<JsonValue> pointer;std::map<std::string,double> locals;};std::optional<EventEnv> event_env_;
  /** Event-time expression evaluation (pointer, delta and normal lookups); unknown or invalid expressions skip the action with a diagnostic. */
- std::optional<JsonValue> evaluated(const std::string& text,ScreenSession& s,std::vector<CoreEffect>& out_effects){BoundValue bound;auto parsed=parse_binding(text,config_.limits,BindingScope::event);if(!parsed.ok){bound.known=false;bound.reason=parsed.error;}else{BindingSnapshot snapshot{s.state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live,s.parameters};EvalContext context;context.theme=&config_.theme;if(event_env_){context.locals=&event_env_->locals;if(event_env_->pointer)context.pointer=&*event_env_->pointer;}bound=evaluate_binding(parsed.value,snapshot,config_.limits,context);}if(bound.known)return bound.value;auto error=bound.reason;error.message="Action skipped: "+error.message;out_effects.emplace_back(Diagnostic{error});return std::nullopt;}
+ std::optional<JsonValue> evaluated(const std::string& text,ScreenSession& s,std::vector<CoreEffect>& out_effects){BoundValue bound;auto parsed=parse_binding(text,config_.limits,BindingScope::event);if(!parsed.ok){bound.known=false;bound.reason=parsed.error;}else{BindingSnapshot snapshot{s.state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live,s.parameters,s.page};EvalContext context;context.theme=&config_.theme;if(event_env_){context.locals=&event_env_->locals;if(event_env_->pointer)context.pointer=&*event_env_->pointer;}bound=evaluate_binding(parsed.value,snapshot,config_.limits,context);}if(bound.known)return bound.value;auto error=bound.reason;error.message="Action skipped: "+error.message;out_effects.emplace_back(Diagnostic{error});return std::nullopt;}
  /** Action `if` guard (section 10.5): runs only when the event-scope expression is known boolean true; false, unknown or invalid skips silently. */
- bool guard_true(const std::string& text,ScreenSession& s){auto parsed=parse_binding(text,config_.limits,BindingScope::event);if(!parsed.ok)return false;BindingSnapshot snapshot{s.state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live,s.parameters};EvalContext context;context.theme=&config_.theme;if(event_env_){context.locals=&event_env_->locals;if(event_env_->pointer)context.pointer=&*event_env_->pointer;}auto bound=evaluate_binding(parsed.value,snapshot,config_.limits,context);return bound.known&&std::holds_alternative<bool>(bound.value.data)&&std::get<bool>(bound.value.data);}
+ bool guard_true(const std::string& text,ScreenSession& s){auto parsed=parse_binding(text,config_.limits,BindingScope::event);if(!parsed.ok)return false;BindingSnapshot snapshot{s.state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live,s.parameters,s.page};EvalContext context;context.theme=&config_.theme;if(event_env_){context.locals=&event_env_->locals;if(event_env_->pointer)context.pointer=&*event_env_->pointer;}auto bound=evaluate_binding(parsed.value,snapshot,config_.limits,context);return bound.known&&std::holds_alternative<bool>(bound.value.data)&&std::get<bool>(bound.value.data);}
  Result<void> run_actions(const std::vector<Action>& list,std::optional<std::string> node={},std::optional<U32> activation_owner={}){if(connection_blocked())return Result<void>::success();for(const auto& a:list){if(++actions_>config_.limits.max_actions_per_dispatch)return Result<void>::failure(sc_error("limit_exceeded","Action chain budget exceeded"));auto s=current();if(!s)return Result<void>::failure(sc_error("invalid_content","No action screen"));using K=Action::Kind;if((s->plugin_session_id||action_plugin_scope_)&&(a.kind==K::invoke_entry||a.kind==K::gesture||a.kind==K::machine_request||a.kind==K::run_plugin||a.kind==K::play_sound||a.kind==K::set_state||a.kind==K::set_setting||a.kind==K::start_timer||a.kind==K::cancel_timer))return Result<void>::failure(sc_error("permission_denied","Plugin-owned views must use authorized service operations for state, settings, machine, sound and plugin execution"));
  if(a.condition&&!guard_true(*a.condition,*s))continue;
  if(menu_home_transition_&&(a.kind==K::machine_request||a.kind==K::run_plugin))
@@ -348,8 +353,26 @@ public:
  }return Result<void>::success();}
  void stale(const RequestKey& key){if(!m_.retired.count(key.session_id)){m_.retired.insert(key.session_id);if(m_.retired.size()>32)m_.retired.erase(m_.retired.begin());diag(sc_error("stale_completion","Completion has no matching live core owner"));}}
  Result<void> settle(const RequestKey& key,const Result<JsonValue>& result,Pending::Kind kind){auto i=m_.pending.find(key.request_id);if(i==m_.pending.end()||!(i->second.key==key)||i->second.kind!=kind){stale(key);return Result<void>::success();}if(result.ok){auto valid=validate_json(result.value,config_.limits);if(!valid.ok)return valid;}auto pending=i->second;m_.pending.erase(i);for(auto& s:m_.stack)if(s.id==pending.owner&&pending.node_id){auto edit=s.text_edits.find(*pending.node_id);if(result.ok){auto draft=s.drafts.find(*pending.node_id);if(pending.draft_value&&draft!=s.drafts.end()&&draft->second==*pending.draft_value)s.drafts.erase(draft);if(edit!=s.text_edits.end()&&pending.edit_value){edit->second.committed=*pending.edit_value;if(edit->second.draft==*pending.edit_value)edit->second.rejected.reset();}}else if(edit!=s.text_edits.end()&&pending.edit_value&&edit->second.draft==*pending.edit_value)edit->second.rejected=result.error.message;mark(Invalidation::scene);}if(!result.ok)diag(result.error);return Result<void>::success();}
- Result<void> activate(std::shared_ptr<const ScreenDefinition> definition,const ContentPath& path,const std::string& revision,Action::NavigationMode mode,std::optional<U32> plugin={},bool passive_context=false,Object parameters={}){struct ScopeGuard{std::optional<U32>& scope;std::optional<U32> previous;~ScopeGuard(){scope=previous;}}scope_guard{action_plugin_scope_,action_plugin_scope_};if(plugin)action_plugin_scope_=plugin;if(m_.next_instance>4294967295ULL)return Result<void>::failure(sc_error("request_exhausted","Screen instance IDs exhausted"));if(mode==Action::NavigationMode::push&&m_.stack.size()>=config_.limits.max_navigation_depth)return Result<void>::failure(sc_error("limit_exceeded","Stack full"));auto old=current();if(old){if(!passive_context){auto r=lifecycle(*old,false);if(!r.ok)return r;cancel_owner(old->id,plugin.has_value(),mode==Action::NavigationMode::push);}old->lifecycle=mode==Action::NavigationMode::replace?ScreenLifecycle::disposed:ScreenLifecycle::suspended;old->input.capture.reset();old->input.pressed_id.reset();old->input.repeat_gate.reset();for(auto& edit:old->text_edits){edit.second.composition.clear();edit.second.is_composing=false;}if(mode==Action::NavigationMode::replace)m_.stack.pop_back();}ScreenSession s;s.id=U32(m_.next_instance++);s.path=path;s.interface_id=revision;s.definition=std::move(definition);s.state=s.definition->state_defaults;s.input.focus_id=s.definition->initial_focus;s.lifecycle=ScreenLifecycle::visible;s.plugin_session_id=plugin;s.passive_context=passive_context;s.parameters=std::move(parameters);
+ /** Which frame (if any) wraps the screen a candidate just decoded: the screen's own `frame`, else the package default; plugin and read-only context screens never have one. */
+ Result<std::optional<ContentPath>> frame_path_for(const Candidate& c){
+  using Output=Result<std::optional<ContentPath>>;
+  if(c.passive_context||c.plugin_session_id)return Output::success(std::nullopt);
+  auto clean=validate_screen_document_has_no_outlet(*c.definition);if(!clean.ok)return Output::failure(clean.error);
+  if(c.definition->frame){if(*c.definition->frame=="none")return Output::success(std::nullopt);auto named=normalize_content_path(*c.definition->frame);if(!named.ok)return Output::failure(named.error);return Output::success(std::optional<ContentPath>(named.value));}
+  const auto& fallback=c.reset_stack?c.start_frame:m_.default_frame;
+  return Output::success(fallback);
+ }
+ /** `page.*` for a new screen instance: constant while the instance lives (depth counts the stack including it). `title_bind` and `icon_bind` stay expressions: the evaluator runs them live (bindings.cpp). */
+ Object page_for(const ScreenSession& s,std::size_t depth){
+  const auto& d=*s.definition;
+  Object page{{"title",JsonValue(d.title.value_or(""))},{"icon",JsonValue(d.icon.value_or(""))},{"id",JsonValue(d.id)},{"path",JsonValue(s.path)},{"depth",JsonValue(double(depth))},{"can_back",JsonValue(depth>1)},{"is_root",JsonValue(depth==1)},{"embedded",JsonValue(false)}};
+  if(d.title_bind)page.emplace("title_bind",JsonValue(*d.title_bind));
+  if(d.icon_bind)page.emplace("icon_bind",JsonValue(*d.icon_bind));
+  return page;
+ }
+ Result<void> activate(std::shared_ptr<const ScreenDefinition> definition,const ContentPath& path,const std::string& revision,Action::NavigationMode mode,std::optional<U32> plugin={},bool passive_context=false,Object parameters={}){struct ScopeGuard{std::optional<U32>& scope;std::optional<U32> previous;~ScopeGuard(){scope=previous;}}scope_guard{action_plugin_scope_,action_plugin_scope_};if(plugin)action_plugin_scope_=plugin;if(m_.next_instance>4294967295ULL)return Result<void>::failure(sc_error("request_exhausted","Screen instance IDs exhausted"));if(mode==Action::NavigationMode::push&&m_.stack.size()>=config_.limits.max_navigation_depth)return Result<void>::failure(sc_error("limit_exceeded","Stack full"));auto old=current();if(old){if(!passive_context){auto r=lifecycle(*old,false);if(!r.ok)return r;cancel_owner(old->id,plugin.has_value(),mode==Action::NavigationMode::push);}old->lifecycle=mode==Action::NavigationMode::replace?ScreenLifecycle::disposed:ScreenLifecycle::suspended;old->input.capture.reset();old->input.pressed_id.reset();old->input.repeat_gate.reset();for(auto& edit:old->text_edits){edit.second.composition.clear();edit.second.is_composing=false;}if(mode==Action::NavigationMode::replace)m_.stack.pop_back();}ScreenSession s;s.id=U32(m_.next_instance++);s.path=path;s.interface_id=revision;s.definition=std::move(definition);s.state=s.definition->state_defaults;s.input.focus_id=s.definition->initial_focus;s.lifecycle=ScreenLifecycle::visible;s.plugin_session_id=plugin;s.passive_context=passive_context;s.parameters=std::move(parameters);s.page=page_for(s,m_.stack.size()+1);
  for(const auto& kv:s.definition->session_defaults)if(!field(m_.session,kv.first)){auto seeded=set_state(m_.session,m_.session_revision,kv.first,kv.second,config_.limits);if(!seeded.ok)return seeded;}
+ apply_requires(s);
  m_.stack.push_back(std::move(s));remember_navigation(*current());mark(Invalidation::scene);if(passive_context)return Result<void>::success();
  if(connection_blocked()){m_.deferred_entry_lifecycle=true;return Result<void>::success();}
  return lifecycle(*current(),true);}
@@ -570,7 +593,7 @@ public:
  
  }
  Result<void> handle(const CoreEvent& event){return std::visit([&](const auto& e)->Result<void>{using E=std::decay_t<decltype(e)>;
- if constexpr(std::is_same_v<E,CoreStart>){if(e.interface_id.empty()||m_.session_id==4294967295U)return Result<void>::failure(sc_error("request_exhausted","Package revision/session invalid or exhausted"));auto p=normalize_content_path(e.entry_screen);if(!p.ok)return Result<void>::failure(p.error);if(m_.candidate){effects.emplace_back(Cancel{m_.candidate->key});fail_candidate(sc_error("canceled","Candidate superseded by package selection"));}auto r=navigate(p.value,Action::NavigationMode::replace);if(!r.ok)return r;m_.candidate->interface_id=e.interface_id;m_.candidate->reset_stack=true;m_.candidate->owner_plugin_session_id.reset();std::get<ReadContent>(effects.back()).interface_id=e.interface_id;return Result<void>::success();}
+ if constexpr(std::is_same_v<E,CoreStart>){if(e.interface_id.empty()||m_.session_id==4294967295U)return Result<void>::failure(sc_error("request_exhausted","Package revision/session invalid or exhausted"));auto p=normalize_content_path(e.entry_screen);if(!p.ok)return Result<void>::failure(p.error);if(m_.candidate){effects.emplace_back(Cancel{m_.candidate->key});fail_candidate(sc_error("canceled","Candidate superseded by package selection"));}auto r=navigate(p.value,Action::NavigationMode::replace);if(!r.ok)return r;m_.candidate->interface_id=e.interface_id;m_.candidate->reset_stack=true;if(e.frame){auto frame_path=normalize_content_path(*e.frame);if(!frame_path.ok)return Result<void>::failure(frame_path.error);m_.candidate->start_frame=frame_path.value;}m_.candidate->owner_plugin_session_id.reset();std::get<ReadContent>(effects.back()).interface_id=e.interface_id;return Result<void>::success();}
  else if constexpr(std::is_same_v<E,CoreNavigate>){auto r=connection_blocked()?Result<void>::failure(sc_error("controller_disconnected","Restore the controller connection before navigating")):navigate(e.target,e.mode);if(e.key){if(r.ok&&m_.candidate)m_.candidate->completion_key=e.key;else if(!r.ok){effects.emplace_back(RequestCompleted{*e.key,Result<JsonValue>::failure(r.error)});return Result<void>::success();}}return r;}
  else if constexpr(std::is_same_v<E,CoreReloadEditedScreen>){
   const auto* screen=current();
@@ -602,21 +625,19 @@ public:
  auto alias=screen_route_alias(*d.value,config_.limits);
  if(!alias.ok){fail_candidate(alias.error);return Result<void>::success();}
  if(alias.value){
+  // A relocation (no fixed arguments, shared destination) forwards the caller's arguments; a fixed-argument alias takes none.
+  const bool relocation=alias.value->arguments.empty();
   if(c.followed_route_alias||c.passive_context||c.plugin_session_id||c.reload_owner||
-     !c.arguments.empty()||alias.value->target==c.path){
+     (!relocation&&!c.arguments.empty())||alias.value->target==c.path){
    fail_candidate(sc_error("invalid_content","Invalid or chained screen route alias"));
    return Result<void>::success();
   }
   auto key=allocate();if(!key.ok)return Result<void>::failure(key.error);
   c.key=key.value;
   c.path=std::move(alias.value->target);
-  c.arguments=std::move(alias.value->arguments);
+  if(!relocation)c.arguments=std::move(alias.value->arguments);
   c.followed_route_alias=true;
   effects.emplace_back(ReadContent{c.key,c.path,config_.limits.max_document_bytes,c.interface_id,c.arguments,cached_source(c)});
-  return Result<void>::success();
- }
- if(c.followed_route_alias&&c.arguments.empty()&&!d.value->parameters.empty()){
-  fail_candidate(sc_error("invalid_content","An argument-free relocation requires an unparameterized screen"));
   return Result<void>::success();
  }
  auto resolved=resolve_screen_arguments(*d.value,c.arguments);
@@ -625,7 +646,16 @@ public:
  const auto ai_edit=config_.capabilities.find("screen_ai_edit");
  const auto verify_sources=config_.capabilities.find("verify_screen_sources");
  if(!c.passive_context&&((ai_edit!=config_.capabilities.end()&&ai_edit->second)||(verify_sources!=config_.capabilities.end()&&verify_sources->second))){if constexpr(std::is_same_v<E,ContentLoaded>)c.content_sha256=sha256(e.bytes);else if constexpr(std::is_same_v<E,ScreenReady>)c.content_sha256=e.source_sha256.value_or("");}
- c.definition=std::move(d.value);c.screen_path=c.path;if(c.definition->theme){auto key=allocate();if(!key.ok)return Result<void>::failure(key.error);c.key=key.value;c.path=*c.definition->theme;effects.emplace_back(ReadContent{c.key,c.path,config_.limits.max_document_bytes,c.interface_id,std::nullopt,std::nullopt,true});return Result<void>::success();}}
+ c.definition=std::move(d.value);c.screen_path=c.path;{auto frame_path=frame_path_for(c);if(!frame_path.ok){fail_candidate(frame_path.error);return Result<void>::success();}if(frame_path.value){auto key=allocate();if(!key.ok)return Result<void>::failure(key.error);c.key=key.value;c.path=*frame_path.value;c.awaiting_frame=true;effects.emplace_back(ReadContent{c.key,c.path,config_.limits.max_document_bytes,c.interface_id,std::nullopt,std::nullopt});return Result<void>::success();}}if(c.definition->theme){auto key=allocate();if(!key.ok)return Result<void>::failure(key.error);c.key=key.value;c.path=*c.definition->theme;effects.emplace_back(ReadContent{c.key,c.path,config_.limits.max_document_bytes,c.interface_id,std::nullopt,std::nullopt,true});return Result<void>::success();}}
+ else if(c.awaiting_frame){
+ Result<ScreenDefinition> frame=Result<ScreenDefinition>::failure(sc_error("invalid_content","A theme reply arrived for a frame read"));
+ if constexpr(std::is_same_v<E,ContentLoaded>)frame=decode_screen_bytes(e.bytes,config_.limits,c.path,config_.registry,config_.prune_unreachable_variants?&config_.viewport:nullptr);
+ else if constexpr(std::is_same_v<E,ScreenReady>){if(e.definition)frame=Result<ScreenDefinition>::success(*e.definition);}
+ if(!frame.ok){fail_candidate(frame.error);return Result<void>::success();}
+ auto valid=validate_frame_document(frame.value);if(!valid.ok){fail_candidate(valid.error);return Result<void>::success();}
+ auto composed=compose_screen_with_frame(*c.definition,frame.value);if(!composed.ok){fail_candidate(composed.error);return Result<void>::success();}
+ c.definition=std::make_shared<const ScreenDefinition>(std::move(composed.value));c.awaiting_frame=false;c.path=c.screen_path;
+ if(c.definition->theme){auto key=allocate();if(!key.ok)return Result<void>::failure(key.error);c.key=key.value;c.path=*c.definition->theme;effects.emplace_back(ReadContent{c.key,c.path,config_.limits.max_document_bytes,c.interface_id,std::nullopt,std::nullopt,true});return Result<void>::success();}}
  else{Result<ThemeTokens> theme=Result<ThemeTokens>::failure(sc_error("invalid_content","A screen reply arrived for a theme read"));
  if constexpr(std::is_same_v<E,ContentLoaded>)theme=decode_theme(e.bytes,config_.limits,c.path);
  else if constexpr(std::is_same_v<E,ThemeReady>){auto bounded=preflight_theme(e.theme,config_.limits);theme=bounded.ok?Result<ThemeTokens>::success(e.theme):Result<ThemeTokens>::failure(bounded.error);}
@@ -641,7 +671,7 @@ public:
  m_.deferred_entry_lifecycle=false;
  if(m_.connection_attempt){effects.emplace_back(Cancel{*m_.connection_attempt});m_.connection_attempt.reset();}
  m_.connection_recovery.reset();
- m_.stack.clear();m_.session_id++;m_.next_request=1;m_.session.clear();m_.session_revision=0;m_.plugin_state.clear();m_.plugin_state_revisions.clear();m_.retired_plugins.clear();m_.interface_id=candidate.interface_id;m_.gesture_navigation=GestureNavigation(candidate.screen_path);if(definitions_)definitions_->retain_revision(candidate.interface_id);}Object parameters;
+ m_.stack.clear();m_.session_id++;m_.next_request=1;m_.session.clear();m_.session_revision=0;m_.plugin_state.clear();m_.plugin_state_revisions.clear();m_.retired_plugins.clear();m_.interface_id=candidate.interface_id;m_.default_frame=candidate.start_frame;m_.gesture_navigation=GestureNavigation(candidate.screen_path);if(definitions_)definitions_->retain_revision(candidate.interface_id);}Object parameters;
  for(auto& [name,value]:candidate.arguments)parameters.emplace(name,std::move(value));
  if(candidate.reload_owner){
   const auto finish_reload=[&](Result<JsonValue> outcome){
@@ -698,6 +728,7 @@ public:
   m_.controller_connected=connected;
   ++m_.machine_revision;
   for(auto& screen:m_.stack)screen.cache.invalidate({"machine"});
+  for(auto& screen:m_.stack)if(apply_requires(screen))mark(Invalidation::scene);
   if(m_.connection_recovery)m_.connection_recovery->cache.invalidate({"machine"});
   mark(Invalidation::scene);
   if(connected&&m_.deferred_entry_lifecycle&&current()){
@@ -857,7 +888,7 @@ public:
   if(auto top=current(); top&&!m_.shutdown&&!connection_blocked()){const double fps=animation_fps(*top,config_.limits);if(fps>0&&(!top->animate_at||now_-*top->animate_at>=frame_interval(fps)))mark(Invalidation::interaction);}}
  else if constexpr(std::is_same_v<E,Shutdown>){if(!m_.shutdown){if(m_.connection_attempt){effects.emplace_back(Cancel{*m_.connection_attempt});m_.connection_attempt.reset();}for(const auto& kv:m_.pending){effects.emplace_back(Cancel{kv.second.key});if(kv.second.kind==Pending::Kind::dialog)effects.emplace_back(RequestCompleted{kv.second.key,Result<JsonValue>::failure(sc_error("canceled","Runtime shut down during dialog"))});}if(m_.candidate){effects.emplace_back(Cancel{m_.candidate->key});fail_candidate(sc_error("canceled","Runtime shut down during navigation"));}for(auto& s:m_.stack)s.lifecycle=ScreenLifecycle::closing;m_.pending.clear();m_.modals.clear();m_.candidate.reset();m_.shutdown=true;}}
  return Result<void>::success();},event.data);}
- void settle_triggers(){auto s=current();if(!s||m_.shutdown||connection_blocked())return;auto error=settle_change_triggers(*s,config_,[&]{return BindingSnapshot{s->state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live,s->parameters};},[&](Action::Scope scope,const std::string& key,const JsonValue& value){return state_write(scope,key,value);},[&]{return ++actions_<=config_.limits.max_actions_per_dispatch;});if(error)diag(std::move(*error));}
+ void settle_triggers(){auto s=current();if(!s||m_.shutdown||connection_blocked())return;auto error=settle_change_triggers(*s,config_,[&]{return BindingSnapshot{s->state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live,s->parameters,s->page};},[&](Action::Scope scope,const std::string& key,const JsonValue& value){return state_write(scope,key,value);},[&]{return ++actions_<=config_.limits.max_actions_per_dispatch;});if(error)diag(std::move(*error));}
  /** Resolves the screen's theme once; a theme or package change resets it (ThemeChanged, adoption). */
  void resolve_screen_theme(ScreenSession& s){
   if(!s.resolved_theme)s.resolved_theme=resolved_theme_of(config_,s,m_.resolved_themes);
@@ -873,7 +904,7 @@ public:
   resolve_screen_theme(s);
   render_profile.mark("render_theme");
   const SceneEnvironment environment{config_,m_.revision,m_.generation,double(now_),m_.session_id,m_.session_revision,m_.machine_revision,m_.host_revision,busy,
-   [&]{return BindingSnapshot{s.state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live,s.parameters};},text_memo_,prelaid_};
+   [&]{return BindingSnapshot{s.state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live,s.parameters,s.page};},text_memo_,prelaid_};
   auto scene=produce_scene(s,environment,invalidation);
   render_profile.mark("render_scene");
   if(!scene.ok)return Result<void>::failure(scene.error);

@@ -1,5 +1,6 @@
 #include <smoothie_control/machine.hpp>
 #include "internal/service.hpp"
+#include "internal/interface_profile.hpp"
 #include <algorithm>
 #include <iostream>
 #include <stdexcept>
@@ -200,6 +201,13 @@ void protocol(){
  }
  ResponseAssembler selection("job_select");auto selected=selection.accept("ok",MachineProfile::Generation::v2,false);check(selected.result&&!selected.result->ok,"selection accepted without evidence");
 }
+void machine_roles(){
+ const std::string spindle="[switch]\nspindle.enable = true\nspindle.input_on_command = M3\n";
+ const auto roles=[&](const std::string& type){return machine_detail::parse_interface_profile(spindle+type,MachineProfile{},"test");};
+ check(roles("").cnc,"A spindle without a declared type is a mill");
+ check(!roles("[ui]\nmachine_type = lathe\n").cnc,"A declared lathe is not offered milling");
+ check(roles("[ui]\nmachine_type = lathe,cnc\n").cnc,"A declared lathe and mill keeps milling");
+}
 void greeting(){
  {Harness h;auto channel=h.open();h.send(2,intent(MachineIntent::Kind::query,"temperature"));
   check(completions(h.data(channel,"Welcome to Smoothie\n")).empty(),"greeting completed query");
@@ -354,4 +362,4 @@ void trace(){
 }
 void intent_parity_tests();
 void telemetry_parity_tests();
-int main(int argc,char** argv){try{if(argc==2&&std::string(argv[1])=="--trace"){trace();return 0;}protocol();greeting();lifecycle();operations();coordinated_move();linear_jog();rotary_jog();disconnect_cancellation();intent_parity_tests();telemetry_parity_tests();std::cout<<"{\"type\":\"summary\",\"suite\":\"machine-cpp17\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";return 0;}catch(const std::exception& e){std::cerr<<"machine regression failed: "<<e.what()<<"\n";return 1;}}
+int main(int argc,char** argv){try{if(argc==2&&std::string(argv[1])=="--trace"){trace();return 0;}protocol();machine_roles();greeting();lifecycle();operations();coordinated_move();linear_jog();rotary_jog();disconnect_cancellation();intent_parity_tests();telemetry_parity_tests();std::cout<<"{\"type\":\"summary\",\"suite\":\"machine-cpp17\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";return 0;}catch(const std::exception& e){std::cerr<<"machine regression failed: "<<e.what()<<"\n";return 1;}}

@@ -26,7 +26,7 @@ it("reads alarms while connected and closes the alarm dialog when recovery inter
    const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "two_button", viewport: { ...config().viewport, ...viewport } });
    try {
     driver.send({ kind: "machine_snapshot", snapshot: { ...snapshot, alarms: [] } });
-    const empty = frame(await load_controller_screen(driver, family, "alarms.yaml", "shared/machine-v1/diagnostics/alarms.yaml"));
+    const empty = frame(await load_controller_screen(driver, family, "shared/machine-v1/diagnostics/alarms.yaml", "shared/machine-v1/diagnostics/alarms.yaml"));
     expect(empty.nodes.some(node => node.id === "read-alarm-messages")).toBe(false);
     driver.send({ kind: "machine_snapshot", snapshot });
     const open = () => {

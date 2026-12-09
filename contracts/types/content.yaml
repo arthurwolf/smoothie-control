@@ -27,7 +27,7 @@ types:
       - "package_version:string"
       - "entry_screen:path"
       - "theme?:path"
-      - "cpp:frame?:path // Default frame (screen-frames plan section 3.1): a screen-shaped document with one outlet container."
+      - "frame?:path // Default frame (screen-frames plan section 3.1): a screen-shaped document with one outlet container."
       - "required_capabilities:string[]"
       - "ts:required_content?:path[]"
       - "plugins:PluginDeclaration[]"
@@ -324,6 +324,18 @@ types:
       - "shape?:Viewport::Shape@ts(\"rect\"|\"round\")"
       - "root:NodeDefinition"
       - "when?:string"
+  - name: ThemeSizeClass
+    doc: "A viewport-conditional override of theme tokens; the first matching entry of ThemeTokens.size_classes wins."
+    fields:
+      - "min_width?:f64"
+      - "max_width?:f64"
+      - "min_height?:f64"
+      - "max_height?:f64"
+      - "density?:f64"
+      - "shape?:Viewport::Shape@ts(\"rect\"|\"round\")"
+      - "spacing?:map<f64>"
+      - "radii?:map<f64>"
+      - "text_roles?:map<string> // Role remap: role name to the role used instead."
   - name: ScreenParameter
     fields:
       - "values:string[]"
@@ -336,6 +348,10 @@ types:
       - "root:NodeDefinition"
       - "parameters?:map<ScreenParameter>"
       - "title?:string"
+      - "title_bind?:string // Expression evaluated once at activation against `parameters`; when present `page.title` returns it instead of `title`."
+      - "icon_bind?:string // Like `title_bind`, for `page.icon` (an asset path)."
+      - "requires?:string // Expression over `machine` (profile capabilities). While it is false, or the interface profile is not ready, the engine shows its built-in capability placeholder (links to discovery and extensions) instead of this screen."
+      - "icon?:path // Title icon asset (package-relative). Data only: a frame or the screen draws it through `page.icon`."
       - "theme?:path"
       - "cpp:frame?:string // Frame path, or the literal \"none\" to opt out; absent selects the package frame."
       - "variants?:ScreenVariant[]"
@@ -354,9 +370,9 @@ types:
     cpp: "struct TextToken {double size=16,weight=400,line_height=1.25;};"
   - name: ThemeTokens
     cpp: |-
-      struct ThemeTokens {std::string schema_version="0.1",id;std::optional<ContentPath> extends;std::map<std::string,std::string> colors;std::map<std::string,TextToken> text;std::map<std::string,double> spacing,radii,borders,sizing;struct Focus{std::string color;double width=2;}focus;struct States{double disabled_opacity=0.5;std::string busy_label="Busy",error_label="Error";}states;struct Sound{bool enabled=false;double volume=0.5;}sound;std::map<std::string,std::map<std::string,ThemePartStyle>> components;std::map<std::string,std::vector<std::string>> ramps;};
+      struct ThemeTokens {std::string schema_version="0.1",id;std::optional<ContentPath> extends;std::map<std::string,std::string> colors;std::map<std::string,TextToken> text;std::map<std::string,double> spacing,radii,borders,sizing;struct Focus{std::string color;double width=2;}focus;struct States{double disabled_opacity=0.5;std::string busy_label="Busy",error_label="Error";}states;struct Sound{bool enabled=false;double volume=0.5;}sound;std::map<std::string,std::map<std::string,ThemePartStyle>> components;std::map<std::string,std::vector<std::string>> ramps;std::vector<ThemeSizeClass> size_classes;};
     ts: |-
-      export interface ThemeTokens {readonly schema_version:"0.1";readonly id:string;readonly extends?:ContentPath;readonly colors:Readonly<Record<string,string>>;readonly text:Readonly<Record<string,{readonly size:number;readonly weight:number;readonly line_height:number}>>;readonly spacing:Readonly<Record<string,number>>;readonly radii:Readonly<Record<string,number>>;readonly borders:Readonly<Record<string,number>>;readonly focus:{readonly color:string;readonly width:number};readonly states:{readonly disabled_opacity:number;readonly busy_label:string;readonly error_label:string};readonly sound:{readonly enabled:boolean;readonly volume:number};readonly sizing?:Readonly<Record<string,number>>;readonly components?:Readonly<Record<string,Readonly<Record<string,ThemePartStyle>>>>;readonly ramps?:Readonly<Record<string,readonly string[]>>}
+      export interface ThemeTokens {readonly schema_version:"0.1";readonly id:string;readonly extends?:ContentPath;readonly colors:Readonly<Record<string,string>>;readonly text:Readonly<Record<string,{readonly size:number;readonly weight:number;readonly line_height:number}>>;readonly spacing:Readonly<Record<string,number>>;readonly radii:Readonly<Record<string,number>>;readonly borders:Readonly<Record<string,number>>;readonly focus:{readonly color:string;readonly width:number};readonly states:{readonly disabled_opacity:number;readonly busy_label:string;readonly error_label:string};readonly sound:{readonly enabled:boolean;readonly volume:number};readonly sizing?:Readonly<Record<string,number>>;readonly components?:Readonly<Record<string,Readonly<Record<string,ThemePartStyle>>>>;readonly ramps?:Readonly<Record<string,readonly string[]>>;readonly size_classes?:readonly ThemeSizeClass[]}
   - name: ThemePartStyle
     cpp: "struct ThemePartStyle : PartStyle {std::map<std::string,PartStyle> variants;};"
     ts: |-

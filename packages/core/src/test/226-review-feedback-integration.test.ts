@@ -1,6 +1,6 @@
 import { expect, it } from "bun:test";
 import { COMPONENT_REGISTRY, type CoreEffect, type InputEvent, type MachineSnapshot } from "@smoothie-control/contracts";
-import { authored_screen_bytes, Driver, frame } from "./runtime_helpers";
+import { authored_screen_bytes, deliver_authored, Driver, frame } from "./runtime_helpers";
 
 const idle: MachineSnapshot = {
  session_id: 1, connection_state: "connected", machine_state: "Idle", timestamp: 0,
@@ -10,9 +10,7 @@ const idle: MachineSnapshot = {
 async function load(driver: Driver, effects: readonly CoreEffect[]) {
  const request = effects.find(effect => effect.kind === "read_content");
  if (!request) throw new Error("Missing authored screen request");
- return driver.send({
-  kind: "content_loaded", key: request.key, path: request.path, bytes: await authored_screen_bytes(request),
- });
+ return deliver_authored(driver, request);
 }
 
 function input(driver: Driver, event: InputEvent) {
@@ -60,7 +58,7 @@ it.each(["connected", "disconnected"] as const)("reads axis status once per seco
   driver.send({ kind: "machine_snapshot", snapshot: {
    ...idle, connection_state, capabilities: { "query.status": connection_state === "connected" },
   } });
-  await load(driver, driver.send({ kind: "start", entry_screen: "observe-axis.yaml", interface_id: "prusa" }));
+  await load(driver, driver.send({ kind: "start", entry_screen: "shared/machine-v1/information/observe-axis.yaml", interface_id: "prusa" }));
   const queries = (elapsed: number) => driver.send({ kind: "tick" }, elapsed)
    .filter(effect => effect.kind === "machine_request" && effect.intent.kind === "query" && effect.intent.query_kind === "status");
   expect(queries(999)).toHaveLength(0);

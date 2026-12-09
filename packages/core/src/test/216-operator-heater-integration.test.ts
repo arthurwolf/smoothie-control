@@ -2,7 +2,7 @@
 import { expect, it } from "bun:test";
 // Ours
 import { COMPONENT_REGISTRY, failure, type CoreEffect, type MachineSnapshot, type RenderFrame } from "@smoothie-control/contracts";
-import { config, Driver, frame } from "./runtime_helpers";
+import { deliver_authored, config, Driver, frame, path_matches } from "./runtime_helpers";
 
 const layouts = [
  ["prepare.yaml", "Temperature", 360, 360, "round", false],
@@ -33,10 +33,9 @@ it.each(cases)("%s opens mapped bed presets from %s at %s (%i × %i, %s, extrude
  /** Resolve the package file requested by normal navigation. */
  const load = async (effects: readonly CoreEffect[], path: string): Promise<RenderFrame> => {
   expect(effects.some(effect => effect.kind === "machine_request")).toBe(false);
-  const request = effects.find(effect => effect.kind === "read_content" && effect.path === path);
+  const request = effects.find(effect => effect.kind === "read_content" && path_matches(effect.path, path));
   if (!request || request.kind !== "read_content") throw new Error(`Missing content request for ${path}`);
-  const bytes = new Uint8Array(await Bun.file(new URL(path, source)).arrayBuffer());
-  return frame(driver.send({ kind: "content_loaded", key: request.key, path, bytes }));
+  return frame(await deliver_authored(driver, request));
  };
 
  /** Activate the authored control using focused panel-button input. */
@@ -55,7 +54,9 @@ it.each(cases)("%s opens mapped bed presets from %s at %s (%i × %i, %s, extrude
   await load(driver.send({ kind: "start", interface_id: family, entry_screen: "home.yaml" }), "home.yaml");
   const origin = await load(driver.send({ kind: "navigate", target: entry, mode: "push" }), entry);
   const temperature = await load(activate(origin, label), "temperature.yaml");
-  expect(temperature.nodes.some(node => node.a11y.label === "Hotend")).toBe(extruder);
+  // Non-printer sets share one temperature screen with the printer sets: the machine profile alone decides.
+   const hotend = extruder;
+   expect(temperature.nodes.some(node => node.a11y.label === "Hotend")).toBe(hotend);
   const heater = await load(activate(temperature, "Heated bed"), "heater-presets.yaml");
   expect(heater.nodes.some(node => node.text === "55 °C")).toBe(true);
   expect(heater.nodes.some(node => node.kind === "text" && node.text === "52 °C")).toBe(true);

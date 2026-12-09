@@ -1,6 +1,6 @@
 import { expect, it } from "bun:test";
 import { COMPONENT_REGISTRY, type MachineSnapshot } from "@smoothie-control/contracts";
-import { config, Driver, frame } from "./runtime_helpers";
+import { config, deliver_authored, Driver, frame } from "./runtime_helpers";
 
 const families = [
  "cnc", "laser", "lathe", "marlin", "plotter", "printer", "prusa",
@@ -10,7 +10,7 @@ const displays = [
  { width: 256, height: 144, shape: "rect" },
  { width: 360, height: 360, shape: "round" },
 ] as const;
-const cases = families.flatMap(family => displays.map(display => [family, display.width, display] as const));
+const cases = families.flatMap(family => displays.filter(display => supported_size(family, display.width, display.height)).map(display => [family, display.width, display] as const));
 
 it.each(cases)("%s at %i px reports the latest Software Stop delivery", async (family, _width, display) => {
  const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "two_button", viewport: { ...config().viewport, ...display } });
@@ -24,8 +24,7 @@ it.each(cases)("%s at %i px reports the latest Software Stop delivery", async (f
   const content = driver.send({ kind: "start", interface_id: family, entry_screen: "stop.yaml" })
    .find(effect => effect.kind === "read_content");
   if (!content) throw new Error("Missing Software Stop source request");
-  const bytes = await Bun.file(new URL(`../../../../examples/interface-sets/${family}/stop.yaml`, import.meta.url)).bytes();
-  const initial = frame(driver.send({ kind: "content_loaded", key: content.key, path: content.path, bytes }));
+  const initial = frame(await deliver_authored(driver, content));
   const stop = initial.nodes.find(node => node.a11y.label === "Send stop now");
   if (!stop?.interaction.enabled) throw new Error("Missing enabled Software Stop action");
   driver.send({ kind: "input", event: { kind: "focus", node_id: stop.id, timestamp: driver.now + 1, source: "button", repeat: false } });

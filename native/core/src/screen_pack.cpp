@@ -78,13 +78,14 @@ SC_FIELDS(NodeDefinition, id, kind, layout, style, visible_when, enabled_when, a
 SC_FIELDS(ScreenVariant, priority, min_width, max_width, min_height, max_height, density, shape, root, when)
 SC_FIELDS(SourceLocation, path, byte_offset, source_line, source_column, end_byte_offset, end_line, end_column)
 SC_FIELDS(ScreenParameter, values, default_value)
-SC_FIELDS(ScreenDefinition, schema_version, id, root, title, theme, frame, variants, initial_focus, state_defaults, session_defaults, animate_fps,
+SC_FIELDS(ScreenDefinition, schema_version, id, root, title, title_bind, icon, icon_bind, requires, theme, frame, variants, initial_focus, state_defaults, session_defaults, animate_fps,
           on_enter, on_leave, on_change, extensions, source_locations, parameters)
 SC_FIELDS(TextToken, size, weight, line_height)
 SC_FIELDS(ThemeTokens::Focus, color, width)
 SC_FIELDS(ThemeTokens::States, disabled_opacity, busy_label, error_label)
 SC_FIELDS(ThemeTokens::Sound, enabled, volume)
-SC_FIELDS(ThemeTokens, schema_version, id, extends, colors, text, spacing, radii, borders, sizing, focus, states, sound, components, ramps)
+SC_FIELDS(ThemeSizeClass, min_width, max_width, min_height, max_height, density, shape, spacing, radii, text_roles)
+SC_FIELDS(ThemeTokens, schema_version, id, extends, colors, text, spacing, radii, borders, sizing, focus, states, sound, components, ramps, size_classes)
 #undef SC_FIELDS
 // ThemePartStyle adds `variants` to PartStyle; structured bindings cannot span a base and a derived class.
 [[maybe_unused]] auto fields(ThemePartStyle& v) { return std::tuple_cat(fields(static_cast<PartStyle&>(v)), std::tie(v.variants)); }

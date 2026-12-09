@@ -2,7 +2,7 @@
 import { expect, it } from "bun:test";
 // Ours
 import { COMPONENT_REGISTRY, type CoreEffect, type MachineSnapshot, type RenderFrame } from "@smoothie-control/contracts";
-import { authored_screen_bytes, config, Driver, frame } from "./runtime_helpers";
+import { deliver_authored, supported_size, config, Driver, frame } from "./runtime_helpers";
 
 const families = [
  "cnc", "laser", "lathe", "marlin", "plotter", "printer", "prusa",
@@ -14,7 +14,7 @@ const cases = families.flatMap(family => [
  [family, 300, 200, "rect", true],
  [family, 640, 172, "rect", true],
  [family, 360, 360, "round", false],
-] as const);
+] as const).filter(([family, width, height]) => supported_size(family, width, height));
 
 const readiness = {
  cnc: ["Machining readiness", "Tool selection", "tools.yaml"],
@@ -51,8 +51,7 @@ it.each(cases)("%s at %i × %i (%s) keeps file selection, review and Start separ
   if (!files) throw new Error("Expected the Jobs content request");
   const load = async (request: Extract<CoreEffect, { kind: "read_content" }>) => {
    expect(request.interface_id).toBe(family);
-   const bytes = await authored_screen_bytes(request);
-   const effects = driver.send({ kind: "content_loaded", key: request.key, path: request.path, bytes });
+   const effects = await deliver_authored(driver, request);
    expect(effects.some(effect => effect.kind === "machine_request")).toBe(false);
    return effects;
   };
@@ -231,7 +230,7 @@ it.each([["cnc", true], ["laser", false], ["printer", true], ["lathe", true]] as
    job_listing: { complete: false, entries: [{ path: "/sd/sample.nc", kind: "unknown", selectable: true }] },
   };
   const load = async (request: Extract<CoreEffect, { kind: "read_content" }>) =>
-   driver.send({ kind: "content_loaded", key: request.key, path: request.path, bytes: await authored_screen_bytes(request) });
+   await deliver_authored(driver, request);
   try {
    driver.send({ kind: "machine_snapshot", snapshot });
    const request = driver.send({ kind: "start", interface_id: family, entry_screen: "jobs.yaml" })

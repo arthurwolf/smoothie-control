@@ -62,4 +62,47 @@ inline std::shared_ptr<const ScreenDefinition> connection_recovery_screen(bool h
     return definition;
 }
 
+/** Shown in place of a screen whose `requires` expression is false or whose interface profile is not ready.
+ *  Unlike the connection placeholder it stays interactive: the user can open discovery or the available tools. */
+inline std::shared_ptr<const ScreenDefinition> capability_placeholder_screen() {
+    auto definition = std::make_shared<ScreenDefinition>();
+    definition->id = "system_capability_placeholder";
+    auto& root = definition->root;
+    root.id = "capability_placeholder";
+    root.layout.width = Length::percent(100);
+    root.layout.height = Length::percent(100);
+    root.layout.padding = {6, 6, 6, 6};
+    root.layout.gap = 4;
+    root.layout.justify = LayoutDefinition::Justify::center;
+    NodeDefinition text;
+    text.id = "capability_text";
+    text.kind = PrimitiveKind::text;
+    text.text = "This screen is outside the current interface.";
+    text.style.text_role = "body";
+    text.style.foreground = "foreground";
+    text.text_align = "center";
+    text.text_wrap = "word";
+    root.children.push_back(std::move(text));
+    const auto add_link = [&](const char* id, const char* label, const char* target) {
+        NodeDefinition button;
+        button.id = id;
+        button.kind = PrimitiveKind::button;
+        button.text = label;
+        button.a11y.label = label;
+        button.layout.min_height = 30;
+        button.style.background = "accent";
+        button.style.foreground = "on_accent";
+        button.style.text_role = "button";
+        Action action;
+        action.kind = Action::Kind::navigate;
+        action.target = target;
+        button.events["activate"].push_back(std::move(action));
+        root.children.push_back(std::move(button));
+    };
+    add_link("capability_discovery", "Discovery", "discovery.yaml");
+    add_link("capability_tools", "Available tools", "extensions.yaml");
+    definition->initial_focus = "capability_discovery";
+    return definition;
+}
+
 } // namespace smoothie_control::detail

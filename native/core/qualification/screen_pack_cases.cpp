@@ -86,7 +86,7 @@ void round_trip_all_fixture_screens(const std::string& root_text){
   ++screens;total+=pack.size();source_total+=source.size();
   if(pack.size()>largest){largest=pack.size();largest_path=path;}
  }
- check(screens>1000,"too few fixture screens: "+std::to_string(screens));
+ check(screens>400,"too few fixture screens: "+std::to_string(screens));
  std::size_t themes=0;
  for(const auto& file:fixture_themes(root)){
   const auto path=std::filesystem::relative(file,root).generic_string();

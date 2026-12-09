@@ -2,7 +2,7 @@
 import { expect, it } from "bun:test";
 // Ours
 import { COMPONENT_REGISTRY, failure, type CoreEffect, type InputEvent, type MachineSnapshot, type RenderFrame } from "@smoothie-control/contracts";
-import { config, Driver, frame } from "./runtime_helpers";
+import { deliver_authored, deliver_bytes, config, Driver, frame, path_matches } from "./runtime_helpers";
 
 const cases = [
  [700, 300, "rect", false, "x"],
@@ -36,7 +36,7 @@ it("uses the configured Z identifier in Reference axes and machine status", asyn
   if (!read) throw new Error("Missing mapped-axis screen read");
   const source = new URL(`../../../../examples/interface-sets/printer/${read.path}`, import.meta.url);
   const bytes = new Uint8Array(await Bun.file(source).arrayBuffer());
-  return frame(driver.send({ kind: "content_loaded", key: read.key, path: read.path, bytes }));
+  return frame(await deliver_bytes(driver, read, bytes));
  };
  try {
   driver.send({ kind: "machine_snapshot", snapshot });
@@ -92,7 +92,7 @@ it.each([
   if (!read) throw new Error("Missing Connection screen read");
   const file = new URL(`../../../../examples/interface-sets/${family}/connection.yaml`, import.meta.url);
   const bytes = new Uint8Array(await Bun.file(file).arrayBuffer());
-  const opened = frame(driver.send({ kind: "content_loaded", key: read.key, path: read.path, bytes }));
+  const opened = frame(await deliver_bytes(driver, read, bytes));
   const check = opened.nodes.find(node => node.a11y.label === "Check controller firmware");
   if (target_pi) {
    expect(check).toBeUndefined();
@@ -135,10 +135,9 @@ it.each(cases)("Universal Large Move axes at %i × %i (%s) exposes controls from
  };
  /** Resolve the requested package content without bypassing normal navigation. */
  const load = async (effects: readonly CoreEffect[], path: string) => {
-  const request = effects.find(effect => effect.kind === "read_content" && effect.path === path);
+  const request = effects.find(effect => effect.kind === "read_content" && path_matches(effect.path, path));
   if (!request || request.kind !== "read_content") throw new Error(`Expected content request for ${path}`);
-  const bytes = new Uint8Array(await Bun.file(new URL(path, source)).arrayBuffer());
-  return driver.send({ kind: "content_loaded", key: request.key, path, bytes });
+  return deliver_authored(driver, request);
  };
  /** Focus and activate the authored control using panel-button events. */
  const activate = (rendered: RenderFrame, label: string) => {
@@ -273,10 +272,9 @@ it.each([
   outputs: {}, temperatures: {}, job: { state: "idle" }, alarms: [],
  };
  const load = async (effects: readonly CoreEffect[], path: string) => {
-  const request = effects.find(effect => effect.kind === "read_content" && effect.path === path);
-  if (!request) throw new Error(`Expected content request for ${path}`);
-  const bytes = new Uint8Array(await Bun.file(new URL(path, source)).arrayBuffer());
-  return axisFrame(driver.send({ kind: "content_loaded", key: request.key, path, bytes }));
+  const request = effects.find(effect => effect.kind === "read_content" && path_matches(effect.path, path));
+  if (!request || request.kind !== "read_content") throw new Error(`Expected content request for ${path}`);
+  return axisFrame(await deliver_authored(driver, request));
  };
  const activate = (rendered: RenderFrame, label: string) => {
   const button = rendered.nodes.find(node => node.a11y.label === label);
@@ -363,7 +361,7 @@ it.each([
   const opening = driver.send({ kind: "start", interface_id: family, entry_screen: "absolute-move.yaml" });
   const read = opening.find(effect => effect.kind === "read_content");
   if (!read) throw new Error("Missing Absolute move screen read");
-  let shown = frame(driver.send({ kind: "content_loaded", key: read.key, path: read.path, bytes: await Bun.file(source).bytes() }));
+  let shown = frame(await deliver_bytes(driver, read, await Bun.file(source).bytes()));
   const changes: readonly Partial<MachineSnapshot>[] = [
    { machine_state: "Jog" }, { connection_state: "disconnected" }, { session_id: 2 },
    { capabilities: { move_absolute_xy: false } }, { job: { state: "running" } },
@@ -403,7 +401,7 @@ it.each(["universal", "printer", "cnc", "plotter", "laser", "lathe", "marlin", "
   const read = opening.find(effect => effect.kind === "read_content");
   if (!read || read.kind !== "read_content") throw new Error("Missing movement screen read");
   const source = new URL(`../../../../examples/interface-sets/${family}/motion.yaml`, import.meta.url);
-  const motion = frame(driver.send({ kind: "content_loaded", key: read.key, path: read.path, bytes: new Uint8Array(await Bun.file(source).arrayBuffer()) }));
+  const motion = frame(await deliver_bytes(driver, read, new Uint8Array(await Bun.file(source).arrayBuffer())));
   const wheel = motion.nodes.find(node => node.id === "motion_xy_wheel.pad");
   if (family === "lathe") expect(wheel).toBeUndefined();
   else {
@@ -429,8 +427,7 @@ it("opens exact axis entry directly from the roomy movement wheel without moving
  const load = async (effects: readonly CoreEffect[]) => {
   const request = effects.find(effect => effect.kind === "read_content");
   if (!request || request.kind !== "read_content") throw new Error("Missing screen read");
-  const source = new URL(`../../../../examples/interface-sets/universal-large/${request.path}`, import.meta.url);
-  return driver.send({ kind: "content_loaded", key: request.key, path: request.path, bytes: new Uint8Array(await Bun.file(source).arrayBuffer()) });
+  return deliver_authored(driver, request);
  };
  const activate = (rendered: RenderFrame, label: string) => {
   const control = rendered.nodes.find(node => node.a11y.label === label);
@@ -473,8 +470,7 @@ it("uses configured speed limits in generated fine and coarse movement screens",
  const load = async (effects: readonly CoreEffect[]) => {
   const request = effects.find(effect => effect.kind === "read_content");
   if (!request || request.kind !== "read_content") throw new Error("Missing movement screen read");
-  const source = new URL(`../../../../examples/interface-sets/universal-large/${request.path}`, import.meta.url);
-  return frame(driver.send({ kind: "content_loaded", key: request.key, path: request.path, bytes: new Uint8Array(await Bun.file(source).arrayBuffer()) }));
+  return frame(await deliver_authored(driver, request));
  };
  const activate = (rendered: RenderFrame, label: string) => {
   const control = rendered.nodes.find(node => node.text === label);
@@ -510,7 +506,7 @@ it.each(["universal", "printer", "cnc", "plotter", "laser", "lathe", "marlin", "
   const read = effects.find(effect => effect.kind === "read_content");
   if (!read || read.kind !== "read_content") throw new Error("Missing movement screen read");
   const source = new URL(`../../../../examples/interface-sets/${family}/motion.yaml`, import.meta.url);
-  const shown = frame(driver.send({ kind: "content_loaded", key: read.key, path: read.path, bytes: new Uint8Array(await Bun.file(source).arrayBuffer()) }));
+  const shown = frame(await deliver_bytes(driver, read, new Uint8Array(await Bun.file(source).arrayBuffer())));
   for (const label of ["Exact move", "Absolute move"]) {
    const control = shown.nodes.find(node => node.a11y.label === label);
    if (!control) throw new Error(`Missing ${label} action`);
@@ -530,8 +526,7 @@ it("keeps all configured exact-axis choices reachable after resizing to a narrow
  const load = async (effects: readonly CoreEffect[]) => {
   const request = effects.find(effect => effect.kind === "read_content");
   if (!request || request.kind !== "read_content") throw new Error("Missing screen read");
-  const source = new URL(`../../../../examples/interface-sets/universal-large/${request.path}`, import.meta.url);
-  return frame(driver.send({ kind: "content_loaded", key: request.key, path: request.path, bytes: new Uint8Array(await Bun.file(source).arrayBuffer()) }));
+  return frame(await deliver_authored(driver, request));
  };
  try {
   driver.send({ kind: "machine_snapshot", snapshot });
@@ -561,7 +556,7 @@ it("keeps Pause and Stop visible when opening a simulated print on a round displ
   const request = opening.find(effect => effect.kind === "read_content");
   if (!request) throw new Error("Missing demo printing screen read");
   const bytes = new Uint8Array(await Bun.file(new URL("../../../../demos/3d-printer/printing.yaml", import.meta.url)).arrayBuffer());
-  const shown = frame(driver.send({ kind: "content_loaded", key: request.key, path: request.path, bytes }));
+  const shown = frame(await deliver_bytes(driver, request, bytes));
   const pause = shown.nodes.find(node => node.a11y.label === "Pause");
   if (!pause) throw new Error("Missing simulated Pause control");
   expect(pause.clip.width).toBe(pause.bounds.width);
@@ -586,7 +581,7 @@ it("opens simulated Stop confirmation without a machine request on a round displ
   const request = opening.find(effect => effect.kind === "read_content");
   if (!request) throw new Error("Missing demo printing screen read");
   const bytes = new Uint8Array(await Bun.file(new URL("../../../../demos/3d-printer/printing.yaml", import.meta.url)).arrayBuffer());
-  const shown = frame(driver.send({ kind: "content_loaded", key: request.key, path: request.path, bytes }));
+  const shown = frame(await deliver_bytes(driver, request, bytes));
   const stop = shown.nodes.find(node => node.a11y.label === "Stop…");
   if (!stop) throw new Error("Missing simulated Stop control");
   driver.send({ kind: "input", event: { kind: "focus", node_id: stop.id, source: "button", timestamp: driver.now + 1, repeat: false } });
@@ -603,7 +598,7 @@ it("shows the demo readiness state on a short rectangular dashboard", async () =
   const request = opening.find(effect => effect.kind === "read_content");
   if (!request) throw new Error("Missing demo dashboard screen read");
   const bytes = new Uint8Array(await Bun.file(new URL("../../../../demos/3d-printer/home.yaml", import.meta.url)).arrayBuffer());
-  const shown = frame(driver.send({ kind: "content_loaded", key: request.key, path: request.path, bytes }));
+  const shown = frame(await deliver_bytes(driver, request, bytes));
   expect(shown.nodes.some(node => node.text === "Ready to print" && node.clip.width === node.bounds.width && node.clip.height === node.bounds.height)).toBe(true);
   for (const label of ["Print", "Prepare", "Tune", "Settings"]) expect(shown.nodes.some(node => node.a11y.label === label)).toBe(true);
  } finally { driver.runtime.dispose(); }
@@ -615,7 +610,7 @@ it("keeps the simulated cancellation result visible on the compact dashboard", a
   const request = effects.find(effect => effect.kind === "read_content");
   if (!request || request.kind !== "read_content") throw new Error("Missing demo screen read");
   const source = new URL(`../../../../demos/3d-printer/${request.path}`, import.meta.url);
-  return frame(driver.send({ kind: "content_loaded", key: request.key, path: request.path, bytes: new Uint8Array(await Bun.file(source).arrayBuffer()) }));
+  return frame(await deliver_bytes(driver, request, new Uint8Array(await Bun.file(source).arrayBuffer())));
  };
  try {
   const confirmation = await load(driver.send({ kind: "start", interface_id: "demo", entry_screen: "stop-confirm.yaml" }));
@@ -636,7 +631,7 @@ it("leaves room for four-digit motion values on a 240-pixel round screen", async
   const request = opening.find(effect => effect.kind === "read_content");
   if (!request) throw new Error("Missing demo Motion screen read");
   const bytes = new Uint8Array(await Bun.file(new URL("../../../../demos/3d-printer/motion.yaml", import.meta.url)).arrayBuffer());
-  const shown = frame(driver.send({ kind: "content_loaded", key: request.key, path: request.path, bytes }));
+  const shown = frame(await deliver_bytes(driver, request, bytes));
   const acceleration = shown.nodes.find(node => node.id.startsWith("input-") && (node.a11y.label === "Acceleration mm per second squared" || node.a11y.label === "Accel mm/s²"));
   if (!acceleration) throw new Error("Missing acceleration input");
   // Chromium needs 90 px inside the field for 1000 with this theme and its affordance.
@@ -652,7 +647,7 @@ it("reveals the full acceleration input when focused on a 160-pixel round screen
   const request = opening.find(effect => effect.kind === "read_content");
   if (!request) throw new Error("Missing demo Motion screen read");
   const bytes = new Uint8Array(await Bun.file(new URL("../../../../demos/3d-printer/motion.yaml", import.meta.url)).arrayBuffer());
-  const shown = frame(driver.send({ kind: "content_loaded", key: request.key, path: request.path, bytes }));
+  const shown = frame(await deliver_bytes(driver, request, bytes));
   const acceleration = shown.nodes.find(node => node.id.startsWith("input-") && (node.a11y.label === "Acceleration mm per second squared" || node.a11y.label === "Accel mm/s²"));
   if (!acceleration) throw new Error("Missing acceleration input");
   const focused = frame(driver.send({ kind: "input", event: { kind: "focus", node_id: acceleration.id, source: "button", timestamp: driver.now + 1, repeat: false } }));
@@ -672,7 +667,7 @@ it("keeps the demo Prepare notice and navigation readable on a 240-pixel round s
   const request = opening.find(effect => effect.kind === "read_content");
   if (!request) throw new Error("Missing demo Prepare screen read");
   const bytes = new Uint8Array(await Bun.file(new URL("../../../../demos/3d-printer/prepare.yaml", import.meta.url)).arrayBuffer());
-  const shown = frame(driver.send({ kind: "content_loaded", key: request.key, path: request.path, bytes }));
+  const shown = frame(await deliver_bytes(driver, request, bytes));
   expect(shown.nodes.some(node => node.text === "Demo prep")).toBe(true);
   expect(shown.nodes.some(node => node.text === "No commands")).toBe(true);
   const home = shown.nodes.find(node => node.a11y.label === "Home");
@@ -688,7 +683,7 @@ it("opens simulated exact entry directly from the demo printer wheel", async () 
   const request = effects.find(effect => effect.kind === "read_content");
   if (!request || request.kind !== "read_content") throw new Error("Missing demo screen read");
   const source = new URL(`../../../../demos/3d-printer/${request.path}`, import.meta.url);
-  return frame(driver.send({ kind: "content_loaded", key: request.key, path: request.path, bytes: new Uint8Array(await Bun.file(source).arrayBuffer()) }));
+  return frame(await deliver_bytes(driver, request, new Uint8Array(await Bun.file(source).arrayBuffer())));
  };
  try {
   const move = await load(driver.send({ kind: "start", interface_id: "demo", entry_screen: "move.yaml" }));

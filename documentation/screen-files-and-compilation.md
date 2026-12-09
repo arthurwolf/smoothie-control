@@ -82,3 +82,11 @@ In the browser app, **Open SD interfaces** asks for write access to the card. Sa
 Standard firmware has the screen compiler built in. Firmware built with `CONFIG_SC_SCREEN_COMPILER_WASM` (off by default, and not yet fast enough for large screens) loads the compiler from the card instead; see [the screen compiler file](interface-installation.md#the-screen-compiler-file).
 
 After a firmware update that changes the compiler or the component library, old packs are treated as stale and compiled again.
+
+## Screen icon, title binding and frames
+
+A screen can carry `icon:` (an asset path such as `icons/arrows-move.png`) beside `title:`. When a title or icon depends on a parameter or a live value, `title_bind:` and `icon_bind:` hold an expression (it may read `parameters`, `screen`, `machine` and the other roots, but not `page`). A frame draws them with the `page` root: `page.title`, `page.icon`, `page.id`, `page.path`, `page.depth`, `page.can_back`, `page.is_root`, `page.embedded`. An icon node can bind its image with `bindings: {asset: page.icon}`.
+
+A frame is a screen-shaped file with one container marked `outlet: true`. The screen's root replaces that container, and every size variant of the screen is paired with every compatible size variant of the frame (frames select by size only, never by `when`). The package default is `frame:` in `package.yaml`; a screen names another with `frame:` or opts out with `frame: none`. List the frame file in `required_content`.
+
+The example interface sets do not use frames: on the generated screens each frame costs about 64 KB and a handful of screens share it, so the total grows (`docs/research/frame-migration-savings.md`). `SMOOTHIE_FRAMES=1 python3 examples/interface-sets/generate.py` runs the migration pass (`frame_pass.py`) for experiments.

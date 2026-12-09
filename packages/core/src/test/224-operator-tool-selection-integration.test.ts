@@ -176,7 +176,7 @@ it.each(families)("%s touch selects a visible tool on the wide panel", async fam
   viewport: { ...config().viewport, width: 800, height: 480 } });
  try {
   driver.send({ kind: "machine_snapshot", snapshot: idle_snapshot });
-  const started = driver.send({ kind: "start", interface_id: family, entry_screen: "tools.yaml" });
+  const started = driver.send({ kind: "start", interface_id: family, entry_screen: shared_tools });
   const content = started.find(effect => effect.kind === "read_content");
   if (!content) throw new Error("Missing tool selection screen request");
   const loaded = frame(await load_authored_screen(driver, content, shared_tools));
