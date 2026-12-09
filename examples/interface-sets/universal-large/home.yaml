@@ -18,7 +18,7 @@ root:
    children:
     -
      kind: "icon"
-     asset: "icons/home.png"
+     asset: "shared/icons/home.png"
      layout:
       width: 24
       height: 24
@@ -121,7 +121,6 @@ root:
           text: "text(machine.machine_state ?? \"—\")"
          id: "n9"
        layout:
-        direction: "column"
         gap: 3
         padding: 10
         shrink: 0
@@ -159,7 +158,6 @@ root:
           text: "text(machine.job.path ?? \"—\")"
          id: "n12"
        layout:
-        direction: "column"
         gap: 3
         padding: 10
         shrink: 0
@@ -199,7 +197,6 @@ root:
            text(machine.job.percent.value ?? "—") : "—"
          id: "n15"
        layout:
-        direction: "column"
         gap: 3
         padding: 10
         shrink: 0
@@ -234,7 +231,6 @@ root:
        id: "n17"
        layout: {}
      layout:
-      direction: "column"
       width: 260
       shrink: 0
       gap: 6
@@ -273,15 +269,13 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-           a11y:
-            label: "Prepare"
            events:
             activate:
              -
               kind: "navigate"
               target: "connection.yaml"
               mode: "push"
-           asset: "icons/plug-connected.png"
+           asset: "shared/icons/plug-connected.png"
            id: "n21"
            icon_stack: true
           -
@@ -305,14 +299,13 @@ root:
               kind: "navigate"
               target: "jobs.yaml"
               mode: "push"
-           asset: "icons/folder.png"
+           asset: "shared/icons/folder.png"
            id: "home-choose-file"
            icon_stack: true
          style:
           background: "transparent"
          layout:
           direction: "row"
-          align: "stretch"
           gap: 8
           shrink: 0
           basis: 56
@@ -344,7 +337,7 @@ root:
               kind: "navigate"
               target: "job.yaml"
               mode: "push"
-           asset: "icons/player-play.png"
+           asset: "shared/icons/player-play.png"
            bindings:
             text: >-
              (machine.job.state ?? "") == "running" ? "Job running" :
@@ -374,14 +367,13 @@ root:
               kind: "navigate"
               target: "motion.yaml"
               mode: "push"
-           asset: "icons/arrows-move.png"
+           asset: "shared/icons/arrows-move.png"
            id: "home-move-axes"
            icon_stack: true
          style:
           background: "transparent"
          layout:
           direction: "row"
-          align: "stretch"
           gap: 8
           shrink: 0
           basis: 56
@@ -389,7 +381,6 @@ root:
           max_height: 2000
           grow: 1
        layout:
-        direction: "column"
         gap: 8
         shrink: 0
         grow: 2
@@ -450,7 +441,6 @@ root:
              max_lines: 1
              overflow: "ellipsis"
            layout:
-            direction: "column"
             gap: 1
             padding:
              top: 2
@@ -513,7 +503,6 @@ root:
              max_lines: 1
              overflow: "ellipsis"
            layout:
-            direction: "column"
             gap: 1
             padding:
              top: 2
@@ -541,7 +530,6 @@ root:
           background: "transparent"
          layout:
           direction: "row"
-          align: "stretch"
           gap: 8
           basis: 60
           min_height: 60
@@ -606,7 +594,6 @@ root:
              max_lines: 1
              overflow: "ellipsis"
            layout:
-            direction: "column"
             gap: 1
             padding:
              top: 2
@@ -629,7 +616,6 @@ root:
           background: "transparent"
          layout:
           direction: "row"
-          align: "stretch"
           gap: 8
           basis: 60
           min_height: 60
@@ -640,7 +626,6 @@ root:
           ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
           machine.configured_axes.Z)) ?? null) != null)
        layout:
-        direction: "column"
         gap: 8
         shrink: 0
         grow: 2
@@ -651,7 +636,6 @@ root:
         background: "transparent"
        id: "n25"
      layout:
-      direction: "column"
       gap: 8
       grow: 1
       basis: 0
@@ -693,7 +677,7 @@ root:
         target: "settings.yaml"
         mode: "push"
      id: "n36"
-     asset: "icons/settings.png"
+     asset: "shared/icons/settings.png"
     -
      kind: "button"
      text: "Stop"
@@ -707,8 +691,6 @@ root:
       background: "danger_surface"
       foreground: "error"
       radius: 8
-     a11y:
-      label: "Stop"
      events:
       activate:
        -
@@ -716,10 +698,9 @@ root:
         target: "stop.yaml"
         mode: "push"
      id: "n37"
-     asset: "icons/player-stop.png"
+     asset: "shared/icons/player-stop.png"
    layout:
     direction: "row"
-    wrap: false
     gap: 6
     shrink: 0
     height: 32
@@ -727,7 +708,6 @@ root:
     background: "transparent"
    id: "n35"
  layout:
-  direction: "column"
   width:
    percent: 100
   height:
@@ -738,674 +718,6 @@ root:
   background: "background"
  id: "n1"
 variants:
- -
-  max_width: 319
-  priority: 10
-  root:
-   kind: "container"
-   children:
-    -
-     kind: "container"
-     children:
-      -
-       kind: "icon"
-       asset: "icons/home.png"
-       layout:
-        width: 20
-        height: 20
-        shrink: 0
-       style:
-        foreground: "accent"
-        background: "transparent"
-       a11y:
-        label: "Universal workspace"
-       id: "n3"
-      -
-       kind: "text"
-       text: "Workspace"
-       wrap: "word"
-       layout:
-        height: "auto"
-        shrink: 1
-        min_width: 0
-       style:
-        text_role: "tiny_title"
-        foreground: "foreground"
-        background: "transparent"
-       max_lines: 2
-       overflow: "ellipsis"
-       bindings:
-        text: >-
-         ((machine.interface_profile.printer == true &&
-         machine.interface_profile.cnc == true) ||
-         (machine.interface_profile.printer == true &&
-         machine.interface_profile.laser == true) ||
-         (machine.interface_profile.printer == true &&
-         machine.interface_profile.plotter == true) ||
-         (machine.interface_profile.printer == true &&
-         machine.interface_profile.lathe == true) ||
-         (machine.interface_profile.cnc == true &&
-         machine.interface_profile.laser == true) ||
-         (machine.interface_profile.cnc == true &&
-         machine.interface_profile.plotter == true) ||
-         (machine.interface_profile.cnc == true &&
-         machine.interface_profile.lathe == true) ||
-         (machine.interface_profile.laser == true &&
-         machine.interface_profile.plotter == true) ||
-         (machine.interface_profile.laser == true &&
-         machine.interface_profile.lathe == true) ||
-         (machine.interface_profile.plotter == true &&
-         machine.interface_profile.lathe == true)) ? "Hybrid" :
-         machine.interface_profile.printer == true ? "Printer" :
-         machine.interface_profile.cnc == true ? "CNC" :
-         machine.interface_profile.laser == true ? "Laser" :
-         machine.interface_profile.plotter == true ? "Plotter" :
-         machine.interface_profile.lathe == true ? "Lathe" : "Universal"
-       id: "n4"
-     layout:
-      direction: "row"
-      align: "center"
-      justify: "center"
-      gap: 6
-      height: "auto"
-      shrink: 0
-      min_height: 20
-      padding:
-       top: 0
-       right: 8
-       bottom: 0
-       left: 8
-     style:
-      background: "transparent"
-     id: "n2"
-    -
-     kind: "container"
-     children:
-      -
-       kind: "text"
-       text: "Waiting for status"
-       wrap: "word"
-       layout:
-        height: "auto"
-        shrink: 0
-        width:
-         percent: 100
-       style:
-        text_role: "caption"
-        foreground: "accent"
-        background: "transparent"
-       bindings:
-        text: "text(machine.machine_state ?? \"Waiting for status\")"
-       max_lines: 1
-       overflow: "ellipsis"
-       id: "n6"
-      -
-       kind: "container"
-       children:
-        -
-         kind: "container"
-         id: "prow1"
-         children:
-          -
-           kind: "button"
-           text: "Tasks"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-           a11y:
-            label: "Tasks"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "operation-center.yaml"
-              mode: "push"
-           id: "n8"
-           asset: "icons/category.png"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-          -
-           kind: "button"
-           text: "Files"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-           a11y:
-            label: "Choose file"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "jobs.yaml"
-              mode: "push"
-           id: "home-choose-file"
-           asset: "icons/folder.png"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-         style:
-          background: "transparent"
-         layout:
-          direction: "row"
-          align: "stretch"
-          gap: 8
-          shrink: 0
-          basis: 30
-          min_height: 30
-          max_height: 2000
-          grow: 1
-        -
-         kind: "container"
-         id: "prow2"
-         children:
-          -
-           kind: "button"
-           text: "Job"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-           a11y:
-            label: "Current job"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "job.yaml"
-              mode: "push"
-           bindings:
-            text: >-
-             (machine.job.state ?? "") == "running" ? "Job running" :
-             (machine.job.state ?? "") == "paused" ? "Job paused" :
-             (machine.job.state ?? "") == "suspended" ? "Job suspended" :
-             (machine.job.state ?? "") == "starting" ? "Job starting" : "Job"
-           id: "home-current-job"
-           asset: "icons/player-play.png"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-          -
-           kind: "button"
-           text: "Move"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-           a11y:
-            label: "Move axes"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "motion.yaml"
-              mode: "push"
-           id: "home-move-axes"
-           asset: "icons/arrows-move.png"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-         style:
-          background: "transparent"
-         layout:
-          direction: "row"
-          align: "stretch"
-          gap: 8
-          shrink: 0
-          basis: 30
-          min_height: 30
-          max_height: 2000
-          grow: 1
-       layout:
-        direction: "column"
-        gap: 8
-        shrink: 0
-        grow: 2
-        basis: 68
-        min_height: 68
-        max_height: 4008
-       style:
-        background: "transparent"
-       id: "n7"
-     layout:
-      direction: "column"
-      gap: 4
-      grow: 1
-      basis: 0
-      overflow: "scroll"
-     style:
-      background: "transparent"
-     id: "n5"
-    -
-     kind: "container"
-     children:
-      -
-       kind: "button"
-       text: "Setup"
-       layout:
-        height: 28
-        shrink: 0
-        grow: 1
-        basis: 0
-       style:
-        text_role: "tiny_button"
-        background: "raised"
-        foreground: "foreground"
-        radius: 8
-       a11y:
-        label: "Interface settings and machine health"
-       events:
-        activate:
-         -
-          kind: "navigate"
-          target: "settings.yaml"
-          mode: "push"
-       id: "n13"
-       wrap: "none"
-       max_lines: 1
-       overflow: "ellipsis"
-       asset: "icons/settings.png"
-      -
-       kind: "button"
-       text: "Stop"
-       layout:
-        height: 28
-        shrink: 0
-        grow: 1
-        basis: 0
-       style:
-        text_role: "tiny_button"
-        background: "danger_surface"
-        foreground: "error"
-        radius: 8
-       a11y:
-        label: "Stop"
-       events:
-        activate:
-         -
-          kind: "navigate"
-          target: "stop.yaml"
-          mode: "push"
-       id: "n14"
-       wrap: "none"
-       max_lines: 1
-       overflow: "ellipsis"
-       asset: "icons/player-stop.png"
-     layout:
-      direction: "row"
-      wrap: false
-      gap: 6
-      shrink: 0
-      height: 28
-     style:
-      background: "transparent"
-     id: "n12"
-   layout:
-    direction: "column"
-    width:
-     percent: 100
-    height:
-     percent: 100
-    gap: 3
-    padding: 3
-   style:
-    background: "background"
-   id: "n1"
- -
-  max_height: 159
-  priority: 20
-  root:
-   kind: "container"
-   children:
-    -
-     kind: "container"
-     children:
-      -
-       kind: "icon"
-       asset: "icons/home.png"
-       layout:
-        width: 12
-        height: 12
-        shrink: 0
-       style:
-        foreground: "accent"
-        background: "transparent"
-       id: "n2-title-icon"
-      -
-       kind: "text"
-       text: "Workspace"
-       wrap: "word"
-       layout:
-        height: 12
-        shrink: 1
-        min_width: 0
-       style:
-        text_role: "tiny_button"
-        foreground: "foreground"
-        background: "transparent"
-       max_lines: 1
-       overflow: "ellipsis"
-       bindings:
-        text: >-
-         ((machine.interface_profile.printer == true &&
-         machine.interface_profile.cnc == true) ||
-         (machine.interface_profile.printer == true &&
-         machine.interface_profile.laser == true) ||
-         (machine.interface_profile.printer == true &&
-         machine.interface_profile.plotter == true) ||
-         (machine.interface_profile.printer == true &&
-         machine.interface_profile.lathe == true) ||
-         (machine.interface_profile.cnc == true &&
-         machine.interface_profile.laser == true) ||
-         (machine.interface_profile.cnc == true &&
-         machine.interface_profile.plotter == true) ||
-         (machine.interface_profile.cnc == true &&
-         machine.interface_profile.lathe == true) ||
-         (machine.interface_profile.laser == true &&
-         machine.interface_profile.plotter == true) ||
-         (machine.interface_profile.laser == true &&
-         machine.interface_profile.lathe == true) ||
-         (machine.interface_profile.plotter == true &&
-         machine.interface_profile.lathe == true)) ? "Hybrid" :
-         machine.interface_profile.printer == true ? "Printer" :
-         machine.interface_profile.cnc == true ? "CNC" :
-         machine.interface_profile.laser == true ? "Laser" :
-         machine.interface_profile.plotter == true ? "Plotter" :
-         machine.interface_profile.lathe == true ? "Lathe" : "Universal"
-       id: "n3"
-     layout:
-      direction: "row"
-      align: "center"
-      justify: "center"
-      gap: 6
-      height: 12
-      shrink: 0
-     style:
-      background: "transparent"
-     id: "n2"
-    -
-     kind: "container"
-     children:
-      -
-       kind: "text"
-       text: "Waiting for status"
-       wrap: "word"
-       layout:
-        height: "auto"
-        shrink: 0
-        width:
-         percent: 100
-       style:
-        text_role: "tiny_button"
-        foreground: "accent"
-        background: "transparent"
-       bindings:
-        text: "text(machine.machine_state ?? \"Waiting for status\")"
-       max_lines: 1
-       overflow: "ellipsis"
-       id: "n5"
-      -
-       kind: "container"
-       children:
-        -
-         kind: "container"
-         id: "prow1"
-         children:
-          -
-           kind: "button"
-           text: "Tasks"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-           a11y:
-            label: "Tasks"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "operation-center.yaml"
-              mode: "push"
-           id: "n7"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-           asset: "icons/category.png"
-          -
-           kind: "button"
-           text: "Files"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-           a11y:
-            label: "Choose file"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "jobs.yaml"
-              mode: "push"
-           id: "home-choose-file"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-           asset: "icons/folder.png"
-         style:
-          background: "transparent"
-         layout:
-          direction: "row"
-          align: "stretch"
-          gap: 8
-          shrink: 0
-          basis: 18
-          min_height: 18
-          max_height: 2000
-          grow: 1
-        -
-         kind: "container"
-         id: "prow2"
-         children:
-          -
-           kind: "button"
-           text: "Job"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-           a11y:
-            label: "Current job"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "job.yaml"
-              mode: "push"
-           bindings:
-            text: >-
-             (machine.job.state ?? "") == "running" ? "Job running" :
-             (machine.job.state ?? "") == "paused" ? "Job paused" :
-             (machine.job.state ?? "") == "suspended" ? "Job suspended" :
-             (machine.job.state ?? "") == "starting" ? "Job starting" : "Job"
-           id: "home-current-job"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-           asset: "icons/player-play.png"
-          -
-           kind: "button"
-           text: "Move"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-           a11y:
-            label: "Move axes"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "motion.yaml"
-              mode: "push"
-           id: "home-move-axes"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-           asset: "icons/arrows-move.png"
-         style:
-          background: "transparent"
-         layout:
-          direction: "row"
-          align: "stretch"
-          gap: 8
-          shrink: 0
-          basis: 18
-          min_height: 18
-          max_height: 2000
-          grow: 1
-       layout:
-        direction: "column"
-        gap: 8
-        shrink: 0
-        grow: 2
-        basis: 44
-        min_height: 44
-        max_height: 4008
-       style:
-        background: "transparent"
-       id: "n6"
-     layout:
-      direction: "column"
-      gap: 4
-      grow: 1
-      basis: 0
-      overflow: "scroll"
-     style:
-      background: "transparent"
-     id: "n4"
-    -
-     kind: "container"
-     children:
-      -
-       kind: "button"
-       text: "Setup"
-       layout:
-        height: 18
-        shrink: 0
-        grow: 1
-        basis: 0
-       style:
-        text_role: "tiny_button"
-        background: "raised"
-        foreground: "foreground"
-        radius: 8
-       a11y:
-        label: "Interface settings and machine health"
-       events:
-        activate:
-         -
-          kind: "navigate"
-          target: "settings.yaml"
-          mode: "push"
-       id: "n12"
-       wrap: "none"
-       max_lines: 1
-       overflow: "ellipsis"
-      -
-       kind: "button"
-       text: "Stop"
-       layout:
-        height: 18
-        shrink: 0
-        grow: 1
-        basis: 0
-       style:
-        text_role: "tiny_button"
-        background: "danger_surface"
-        foreground: "error"
-        radius: 8
-       a11y:
-        label: "Stop"
-       events:
-        activate:
-         -
-          kind: "navigate"
-          target: "stop.yaml"
-          mode: "push"
-       id: "n13"
-       wrap: "none"
-       max_lines: 1
-       overflow: "ellipsis"
-     layout:
-      direction: "row"
-      wrap: false
-      gap: 6
-      shrink: 0
-      height: 18
-     style:
-      background: "transparent"
-     id: "n11"
-   layout:
-    direction: "column"
-    width:
-     percent: 100
-    height:
-     percent: 100
-    gap: 1
-    padding: 4
-   style:
-    background: "background"
-   id: "n1"
  -
   max_width: 699
   min_width: 320
@@ -1418,7 +730,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/home.png"
+       asset: "shared/icons/home.png"
        layout:
         width: 20
         height: 20
@@ -1528,15 +840,13 @@ variants:
             background: "raised"
             foreground: "foreground"
             radius: 8
-           a11y:
-            label: "Tasks"
            events:
             activate:
              -
               kind: "navigate"
               target: "operation-center.yaml"
               mode: "push"
-           asset: "icons/category.png"
+           asset: "shared/icons/category.png"
            id: "n8"
            icon_stack: true
           -
@@ -1560,14 +870,13 @@ variants:
               kind: "navigate"
               target: "jobs.yaml"
               mode: "push"
-           asset: "icons/folder.png"
+           asset: "shared/icons/folder.png"
            id: "home-choose-file"
            icon_stack: true
          style:
           background: "transparent"
          layout:
           direction: "row"
-          align: "stretch"
           gap: 8
           shrink: 0
           basis: 56
@@ -1599,7 +908,7 @@ variants:
               kind: "navigate"
               target: "job.yaml"
               mode: "push"
-           asset: "icons/player-play.png"
+           asset: "shared/icons/player-play.png"
            bindings:
             text: >-
              (machine.job.state ?? "") == "running" ? "Job running" :
@@ -1629,14 +938,13 @@ variants:
               kind: "navigate"
               target: "motion.yaml"
               mode: "push"
-           asset: "icons/arrows-move.png"
+           asset: "shared/icons/arrows-move.png"
            id: "home-move-axes"
            icon_stack: true
          style:
           background: "transparent"
          layout:
           direction: "row"
-          align: "stretch"
           gap: 8
           shrink: 0
           basis: 56
@@ -1644,7 +952,6 @@ variants:
           max_height: 2000
           grow: 1
        layout:
-        direction: "column"
         gap: 8
         shrink: 0
         grow: 2
@@ -1699,7 +1006,6 @@ variants:
              max_lines: 1
              overflow: "ellipsis"
            layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -1752,7 +1058,6 @@ variants:
              max_lines: 1
              overflow: "ellipsis"
            layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -1771,7 +1076,6 @@ variants:
           background: "transparent"
          layout:
           direction: "row"
-          align: "stretch"
           gap: 8
           basis: 60
           min_height: 60
@@ -1823,7 +1127,6 @@ variants:
              max_lines: 1
              overflow: "ellipsis"
            layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -1873,7 +1176,6 @@ variants:
              max_lines: 1
              overflow: "ellipsis"
            layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -1890,7 +1192,6 @@ variants:
           background: "transparent"
          layout:
           direction: "row"
-          align: "stretch"
           gap: 8
           basis: 60
           min_height: 60
@@ -1950,7 +1251,6 @@ variants:
              max_lines: 1
              overflow: "ellipsis"
            layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -2009,7 +1309,6 @@ variants:
              max_lines: 1
              overflow: "ellipsis"
            layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -2033,7 +1332,6 @@ variants:
           background: "transparent"
          layout:
           direction: "row"
-          align: "stretch"
           gap: 8
           basis: 60
           min_height: 60
@@ -2098,7 +1396,6 @@ variants:
              max_lines: 1
              overflow: "ellipsis"
            layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -2117,7 +1414,6 @@ variants:
           background: "transparent"
          layout:
           direction: "row"
-          align: "stretch"
           gap: 8
           basis: 60
           min_height: 60
@@ -2128,7 +1424,6 @@ variants:
           ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
           machine.configured_axes.Z)) ?? null) != null)
        layout:
-        direction: "column"
         gap: 8
         shrink: 0
         grow: 4
@@ -2139,7 +1434,6 @@ variants:
         background: "transparent"
        id: "n12"
      layout:
-      direction: "column"
       gap: 4
       grow: 1
       basis: 0
@@ -2172,7 +1466,7 @@ variants:
           target: "settings.yaml"
           mode: "push"
        id: "n35"
-       asset: "icons/settings.png"
+       asset: "shared/icons/settings.png"
       -
        kind: "button"
        text: "Stop"
@@ -2186,8 +1480,6 @@ variants:
         background: "danger_surface"
         foreground: "error"
         radius: 8
-       a11y:
-        label: "Stop"
        events:
         activate:
          -
@@ -2195,10 +1487,9 @@ variants:
           target: "stop.yaml"
           mode: "push"
        id: "n36"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
      layout:
       direction: "row"
-      wrap: false
       gap: 6
       shrink: 0
       height: 28
@@ -2206,7 +1497,6 @@ variants:
       background: "transparent"
      id: "n34"
    layout:
-    direction: "column"
     width:
      percent: 100
     height:
@@ -2234,7 +1524,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/home.png"
+       asset: "shared/icons/home.png"
        layout:
         width: 24
         height: 24
@@ -2312,7 +1602,6 @@ variants:
             text: "text(machine.machine_state ?? \"—\")"
            id: "n9"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -2350,7 +1639,6 @@ variants:
             text: "text(machine.job.path ?? \"—\")"
            id: "n12"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -2390,7 +1678,6 @@ variants:
              text(machine.job.percent.value ?? "—") : "—"
            id: "n15"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -2425,7 +1712,6 @@ variants:
          id: "n17"
          layout: {}
        layout:
-        direction: "column"
         width: 260
         shrink: 0
         gap: 6
@@ -2464,15 +1750,13 @@ variants:
               background: "raised"
               foreground: "foreground"
               radius: 8
-             a11y:
-              label: "Prepare"
              events:
               activate:
                -
                 kind: "navigate"
                 target: "print-preflight.yaml"
                 mode: "push"
-             asset: "icons/clipboard-check.png"
+             asset: "shared/icons/clipboard-check.png"
              id: "n21"
              visible_when: "machine.interface_profile.printer == true"
              icon_stack: true
@@ -2497,14 +1781,13 @@ variants:
                 kind: "navigate"
                 target: "jobs.yaml"
                 mode: "push"
-             asset: "icons/folder.png"
+             asset: "shared/icons/folder.png"
              id: "home-choose-file"
              icon_stack: true
            style:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             shrink: 0
             basis: 56
@@ -2536,7 +1819,7 @@ variants:
                 kind: "navigate"
                 target: "job.yaml"
                 mode: "push"
-             asset: "icons/player-play.png"
+             asset: "shared/icons/player-play.png"
              bindings:
               text: >-
                (machine.job.state ?? "") == "running" ? "Job running" :
@@ -2566,14 +1849,13 @@ variants:
                 kind: "navigate"
                 target: "motion.yaml"
                 mode: "push"
-             asset: "icons/arrows-move.png"
+             asset: "shared/icons/arrows-move.png"
              id: "home-move-axes"
              icon_stack: true
            style:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             shrink: 0
             basis: 56
@@ -2581,7 +1863,6 @@ variants:
             max_height: 2000
             grow: 1
          layout:
-          direction: "column"
           gap: 8
           shrink: 0
           grow: 2
@@ -2636,7 +1917,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -2691,7 +1971,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -2712,7 +1991,6 @@ variants:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             basis: 86
             min_height: 86
@@ -2723,7 +2001,6 @@ variants:
             (machine.interface_profile.extruder == true) ||
             (machine.interface_profile.heated_bed == true)
          layout:
-          direction: "column"
           gap: 8
           shrink: 0
           grow: 1
@@ -2734,7 +2011,6 @@ variants:
           background: "transparent"
          id: "n25"
        layout:
-        direction: "column"
         gap: 8
         grow: 1
         basis: 0
@@ -2776,7 +2052,7 @@ variants:
           target: "settings.yaml"
           mode: "push"
        id: "n33"
-       asset: "icons/settings.png"
+       asset: "shared/icons/settings.png"
       -
        kind: "button"
        text: "Stop"
@@ -2790,8 +2066,6 @@ variants:
         background: "danger_surface"
         foreground: "error"
         radius: 8
-       a11y:
-        label: "Stop"
        events:
         activate:
          -
@@ -2799,10 +2073,9 @@ variants:
           target: "stop.yaml"
           mode: "push"
        id: "n34"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
      layout:
       direction: "row"
-      wrap: false
       gap: 6
       shrink: 0
       height: 32
@@ -2810,7 +2083,6 @@ variants:
       background: "transparent"
      id: "n32"
    layout:
-    direction: "column"
     width:
      percent: 100
     height:
@@ -2837,7 +2109,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/home.png"
+       asset: "shared/icons/home.png"
        layout:
         width: 24
         height: 24
@@ -2915,7 +2187,6 @@ variants:
             text: "text(machine.machine_state ?? \"—\")"
            id: "n9"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -2953,7 +2224,6 @@ variants:
             text: "text(machine.job.path ?? \"—\")"
            id: "n12"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -2993,7 +2263,6 @@ variants:
              text(machine.job.percent.value ?? "—") : "—"
            id: "n15"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -3028,7 +2297,6 @@ variants:
          id: "n17"
          layout: {}
        layout:
-        direction: "column"
         width: 260
         shrink: 0
         gap: 6
@@ -3067,15 +2335,13 @@ variants:
               background: "raised"
               foreground: "foreground"
               radius: 8
-             a11y:
-              label: "Prepare"
              events:
               activate:
                -
                 kind: "navigate"
                 target: "milling-preflight.yaml"
                 mode: "push"
-             asset: "icons/clipboard-check.png"
+             asset: "shared/icons/clipboard-check.png"
              id: "n21"
              visible_when: "machine.interface_profile.cnc == true"
              icon_stack: true
@@ -3100,14 +2366,13 @@ variants:
                 kind: "navigate"
                 target: "jobs.yaml"
                 mode: "push"
-             asset: "icons/folder.png"
+             asset: "shared/icons/folder.png"
              id: "home-choose-file"
              icon_stack: true
            style:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             shrink: 0
             basis: 56
@@ -3139,7 +2404,7 @@ variants:
                 kind: "navigate"
                 target: "job.yaml"
                 mode: "push"
-             asset: "icons/player-play.png"
+             asset: "shared/icons/player-play.png"
              bindings:
               text: >-
                (machine.job.state ?? "") == "running" ? "Job running" :
@@ -3169,14 +2434,13 @@ variants:
                 kind: "navigate"
                 target: "motion.yaml"
                 mode: "push"
-             asset: "icons/arrows-move.png"
+             asset: "shared/icons/arrows-move.png"
              id: "home-move-axes"
              icon_stack: true
            style:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             shrink: 0
             basis: 56
@@ -3184,7 +2448,6 @@ variants:
             max_height: 2000
             grow: 1
          layout:
-          direction: "column"
           gap: 8
           shrink: 0
           grow: 2
@@ -3246,7 +2509,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -3310,7 +2572,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -3379,7 +2640,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -3402,7 +2662,6 @@ variants:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             basis: 86
             min_height: 86
@@ -3461,7 +2720,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -3482,7 +2740,6 @@ variants:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             basis: 86
             min_height: 86
@@ -3491,7 +2748,6 @@ variants:
             shrink: 0
            visible_when: "(machine.interface_profile.spindle == true)"
          layout:
-          direction: "column"
           gap: 8
           shrink: 0
           grow: 2
@@ -3502,7 +2758,6 @@ variants:
           background: "transparent"
          id: "n25"
        layout:
-        direction: "column"
         gap: 8
         grow: 1
         basis: 0
@@ -3544,7 +2799,7 @@ variants:
           target: "settings.yaml"
           mode: "push"
        id: "n39"
-       asset: "icons/settings.png"
+       asset: "shared/icons/settings.png"
       -
        kind: "button"
        text: "Stop"
@@ -3558,8 +2813,6 @@ variants:
         background: "danger_surface"
         foreground: "error"
         radius: 8
-       a11y:
-        label: "Stop"
        events:
         activate:
          -
@@ -3567,10 +2820,9 @@ variants:
           target: "stop.yaml"
           mode: "push"
        id: "n40"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
      layout:
       direction: "row"
-      wrap: false
       gap: 6
       shrink: 0
       height: 32
@@ -3578,7 +2830,6 @@ variants:
       background: "transparent"
      id: "n38"
    layout:
-    direction: "column"
     width:
      percent: 100
     height:
@@ -3605,7 +2856,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/home.png"
+       asset: "shared/icons/home.png"
        layout:
         width: 24
         height: 24
@@ -3683,7 +2934,6 @@ variants:
             text: "text(machine.machine_state ?? \"—\")"
            id: "n9"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -3721,7 +2971,6 @@ variants:
             text: "text(machine.job.path ?? \"—\")"
            id: "n12"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -3761,7 +3010,6 @@ variants:
              text(machine.job.percent.value ?? "—") : "—"
            id: "n15"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -3796,7 +3044,6 @@ variants:
          id: "n17"
          layout: {}
        layout:
-        direction: "column"
         width: 260
         shrink: 0
         gap: 6
@@ -3835,15 +3082,13 @@ variants:
               background: "raised"
               foreground: "foreground"
               radius: 8
-             a11y:
-              label: "Prepare"
              events:
               activate:
                -
                 kind: "navigate"
                 target: "laser-preflight.yaml"
                 mode: "push"
-             asset: "icons/clipboard-check.png"
+             asset: "shared/icons/clipboard-check.png"
              id: "n21"
              visible_when: "machine.interface_profile.laser == true"
              icon_stack: true
@@ -3868,14 +3113,13 @@ variants:
                 kind: "navigate"
                 target: "jobs.yaml"
                 mode: "push"
-             asset: "icons/folder.png"
+             asset: "shared/icons/folder.png"
              id: "home-choose-file"
              icon_stack: true
            style:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             shrink: 0
             basis: 56
@@ -3907,7 +3151,7 @@ variants:
                 kind: "navigate"
                 target: "job.yaml"
                 mode: "push"
-             asset: "icons/player-play.png"
+             asset: "shared/icons/player-play.png"
              bindings:
               text: >-
                (machine.job.state ?? "") == "running" ? "Job running" :
@@ -3937,14 +3181,13 @@ variants:
                 kind: "navigate"
                 target: "motion.yaml"
                 mode: "push"
-             asset: "icons/arrows-move.png"
+             asset: "shared/icons/arrows-move.png"
              id: "home-move-axes"
              icon_stack: true
            style:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             shrink: 0
             basis: 56
@@ -3952,7 +3195,6 @@ variants:
             max_height: 2000
             grow: 1
          layout:
-          direction: "column"
           gap: 8
           shrink: 0
           grow: 2
@@ -4014,7 +3256,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -4078,7 +3319,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -4147,7 +3387,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -4170,7 +3409,6 @@ variants:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             basis: 86
             min_height: 86
@@ -4227,7 +3465,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -4247,7 +3484,6 @@ variants:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             basis: 86
             min_height: 86
@@ -4255,7 +3491,6 @@ variants:
             grow: 1
             shrink: 0
          layout:
-          direction: "column"
           gap: 8
           shrink: 0
           grow: 2
@@ -4266,7 +3501,6 @@ variants:
           background: "transparent"
          id: "n25"
        layout:
-        direction: "column"
         gap: 8
         grow: 1
         basis: 0
@@ -4308,7 +3542,7 @@ variants:
           target: "settings.yaml"
           mode: "push"
        id: "n39"
-       asset: "icons/settings.png"
+       asset: "shared/icons/settings.png"
       -
        kind: "button"
        text: "Stop"
@@ -4322,8 +3556,6 @@ variants:
         background: "danger_surface"
         foreground: "error"
         radius: 8
-       a11y:
-        label: "Stop"
        events:
         activate:
          -
@@ -4331,10 +3563,9 @@ variants:
           target: "stop.yaml"
           mode: "push"
        id: "n40"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
      layout:
       direction: "row"
-      wrap: false
       gap: 6
       shrink: 0
       height: 32
@@ -4342,7 +3573,6 @@ variants:
       background: "transparent"
      id: "n38"
    layout:
-    direction: "column"
     width:
      percent: 100
     height:
@@ -4369,7 +3599,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/home.png"
+       asset: "shared/icons/home.png"
        layout:
         width: 24
         height: 24
@@ -4447,7 +3677,6 @@ variants:
             text: "text(machine.machine_state ?? \"—\")"
            id: "n9"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -4485,7 +3714,6 @@ variants:
             text: "text(machine.job.path ?? \"—\")"
            id: "n12"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -4525,7 +3753,6 @@ variants:
              text(machine.job.percent.value ?? "—") : "—"
            id: "n15"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -4560,7 +3787,6 @@ variants:
          id: "n17"
          layout: {}
        layout:
-        direction: "column"
         width: 260
         shrink: 0
         gap: 6
@@ -4599,15 +3825,13 @@ variants:
               background: "raised"
               foreground: "foreground"
               radius: 8
-             a11y:
-              label: "Prepare"
              events:
               activate:
                -
                 kind: "navigate"
                 target: "drawing-preflight.yaml"
                 mode: "push"
-             asset: "icons/clipboard-check.png"
+             asset: "shared/icons/clipboard-check.png"
              id: "n21"
              visible_when: "machine.interface_profile.plotter == true"
              icon_stack: true
@@ -4632,14 +3856,13 @@ variants:
                 kind: "navigate"
                 target: "jobs.yaml"
                 mode: "push"
-             asset: "icons/folder.png"
+             asset: "shared/icons/folder.png"
              id: "home-choose-file"
              icon_stack: true
            style:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             shrink: 0
             basis: 56
@@ -4671,7 +3894,7 @@ variants:
                 kind: "navigate"
                 target: "job.yaml"
                 mode: "push"
-             asset: "icons/player-play.png"
+             asset: "shared/icons/player-play.png"
              bindings:
               text: >-
                (machine.job.state ?? "") == "running" ? "Job running" :
@@ -4701,14 +3924,13 @@ variants:
                 kind: "navigate"
                 target: "motion.yaml"
                 mode: "push"
-             asset: "icons/arrows-move.png"
+             asset: "shared/icons/arrows-move.png"
              id: "home-move-axes"
              icon_stack: true
            style:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             shrink: 0
             basis: 56
@@ -4716,7 +3938,6 @@ variants:
             max_height: 2000
             grow: 1
          layout:
-          direction: "column"
           gap: 8
           shrink: 0
           grow: 2
@@ -4778,7 +3999,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -4842,7 +4062,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -4911,7 +4130,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -4934,7 +4152,6 @@ variants:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             basis: 86
             min_height: 86
@@ -4954,7 +4171,6 @@ variants:
             ((machine.configured_axes ?? null) == null ? "z" :
             machine.configured_axes.Z)) ?? null) != null)
          layout:
-          direction: "column"
           gap: 8
           shrink: 0
           grow: 1
@@ -4965,7 +4181,6 @@ variants:
           background: "transparent"
          id: "n25"
        layout:
-        direction: "column"
         gap: 8
         grow: 1
         basis: 0
@@ -5007,7 +4222,7 @@ variants:
           target: "settings.yaml"
           mode: "push"
        id: "n36"
-       asset: "icons/settings.png"
+       asset: "shared/icons/settings.png"
       -
        kind: "button"
        text: "Stop"
@@ -5021,8 +4236,6 @@ variants:
         background: "danger_surface"
         foreground: "error"
         radius: 8
-       a11y:
-        label: "Stop"
        events:
         activate:
          -
@@ -5030,10 +4243,9 @@ variants:
           target: "stop.yaml"
           mode: "push"
        id: "n37"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
      layout:
       direction: "row"
-      wrap: false
       gap: 6
       shrink: 0
       height: 32
@@ -5041,7 +4253,6 @@ variants:
       background: "transparent"
      id: "n35"
    layout:
-    direction: "column"
     width:
      percent: 100
     height:
@@ -5068,7 +4279,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/home.png"
+       asset: "shared/icons/home.png"
        layout:
         width: 24
         height: 24
@@ -5146,7 +4357,6 @@ variants:
             text: "text(machine.machine_state ?? \"—\")"
            id: "n9"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -5184,7 +4394,6 @@ variants:
             text: "text(machine.job.path ?? \"—\")"
            id: "n12"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -5224,7 +4433,6 @@ variants:
              text(machine.job.percent.value ?? "—") : "—"
            id: "n15"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -5259,7 +4467,6 @@ variants:
          id: "n17"
          layout: {}
        layout:
-        direction: "column"
         width: 260
         shrink: 0
         gap: 6
@@ -5298,15 +4505,13 @@ variants:
               background: "raised"
               foreground: "foreground"
               radius: 8
-             a11y:
-              label: "Prepare"
              events:
               activate:
                -
                 kind: "navigate"
                 target: "turning-preflight.yaml"
                 mode: "push"
-             asset: "icons/clipboard-check.png"
+             asset: "shared/icons/clipboard-check.png"
              id: "n21"
              visible_when: "machine.interface_profile.lathe == true"
              icon_stack: true
@@ -5331,14 +4536,13 @@ variants:
                 kind: "navigate"
                 target: "jobs.yaml"
                 mode: "push"
-             asset: "icons/folder.png"
+             asset: "shared/icons/folder.png"
              id: "home-choose-file"
              icon_stack: true
            style:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             shrink: 0
             basis: 56
@@ -5370,7 +4574,7 @@ variants:
                 kind: "navigate"
                 target: "job.yaml"
                 mode: "push"
-             asset: "icons/player-play.png"
+             asset: "shared/icons/player-play.png"
              bindings:
               text: >-
                (machine.job.state ?? "") == "running" ? "Job running" :
@@ -5400,14 +4604,13 @@ variants:
                 kind: "navigate"
                 target: "motion.yaml"
                 mode: "push"
-             asset: "icons/arrows-move.png"
+             asset: "shared/icons/arrows-move.png"
              id: "home-move-axes"
              icon_stack: true
            style:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             shrink: 0
             basis: 56
@@ -5415,7 +4618,6 @@ variants:
             max_height: 2000
             grow: 1
          layout:
-          direction: "column"
           gap: 8
           shrink: 0
           grow: 2
@@ -5477,7 +4679,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -5541,7 +4742,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -5596,7 +4796,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -5617,7 +4816,6 @@ variants:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             basis: 86
             min_height: 86
@@ -5631,7 +4829,6 @@ variants:
             : machine.configured_axes.Z)) ?? null) != null) ||
             (machine.interface_profile.spindle == true)
          layout:
-          direction: "column"
           gap: 8
           shrink: 0
           grow: 1
@@ -5642,7 +4839,6 @@ variants:
           background: "transparent"
          id: "n25"
        layout:
-        direction: "column"
         gap: 8
         grow: 1
         basis: 0
@@ -5684,7 +4880,7 @@ variants:
           target: "settings.yaml"
           mode: "push"
        id: "n36"
-       asset: "icons/settings.png"
+       asset: "shared/icons/settings.png"
       -
        kind: "button"
        text: "Stop"
@@ -5698,8 +4894,6 @@ variants:
         background: "danger_surface"
         foreground: "error"
         radius: 8
-       a11y:
-        label: "Stop"
        events:
         activate:
          -
@@ -5707,10 +4901,9 @@ variants:
           target: "stop.yaml"
           mode: "push"
        id: "n37"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
      layout:
       direction: "row"
-      wrap: false
       gap: 6
       shrink: 0
       height: 32
@@ -5718,7 +4911,6 @@ variants:
       background: "transparent"
      id: "n35"
    layout:
-    direction: "column"
     width:
      percent: 100
     height:
@@ -5756,7 +4948,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/home.png"
+       asset: "shared/icons/home.png"
        layout:
         width: 24
         height: 24
@@ -5834,7 +5026,6 @@ variants:
             text: "text(machine.machine_state ?? \"—\")"
            id: "n9"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -5872,7 +5063,6 @@ variants:
             text: "text(machine.job.path ?? \"—\")"
            id: "n12"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -5912,7 +5102,6 @@ variants:
              text(machine.job.percent.value ?? "—") : "—"
            id: "n15"
          layout:
-          direction: "column"
           gap: 3
           padding: 10
           shrink: 0
@@ -5947,7 +5136,6 @@ variants:
          id: "n17"
          layout: {}
        layout:
-        direction: "column"
         width: 260
         shrink: 0
         gap: 6
@@ -5986,15 +5174,13 @@ variants:
               background: "raised"
               foreground: "foreground"
               radius: 8
-             a11y:
-              label: "Tasks"
              events:
               activate:
                -
                 kind: "navigate"
                 target: "operation-center.yaml"
                 mode: "push"
-             asset: "icons/category.png"
+             asset: "shared/icons/category.png"
              id: "n21"
              icon_stack: true
             -
@@ -6018,14 +5204,13 @@ variants:
                 kind: "navigate"
                 target: "jobs.yaml"
                 mode: "push"
-             asset: "icons/folder.png"
+             asset: "shared/icons/folder.png"
              id: "home-choose-file"
              icon_stack: true
            style:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             shrink: 0
             basis: 56
@@ -6057,7 +5242,7 @@ variants:
                 kind: "navigate"
                 target: "job.yaml"
                 mode: "push"
-             asset: "icons/player-play.png"
+             asset: "shared/icons/player-play.png"
              bindings:
               text: >-
                (machine.job.state ?? "") == "running" ? "Job running" :
@@ -6087,14 +5272,13 @@ variants:
                 kind: "navigate"
                 target: "motion.yaml"
                 mode: "push"
-             asset: "icons/arrows-move.png"
+             asset: "shared/icons/arrows-move.png"
              id: "home-move-axes"
              icon_stack: true
            style:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             shrink: 0
             basis: 56
@@ -6102,7 +5286,6 @@ variants:
             max_height: 2000
             grow: 1
          layout:
-          direction: "column"
           gap: 8
           shrink: 0
           grow: 2
@@ -6164,7 +5347,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -6228,7 +5410,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -6297,7 +5478,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -6320,7 +5500,6 @@ variants:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             basis: 86
             min_height: 86
@@ -6381,7 +5560,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -6438,7 +5616,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -6493,7 +5670,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -6517,7 +5693,6 @@ variants:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             basis: 86
             min_height: 86
@@ -6570,7 +5745,6 @@ variants:
                max_lines: 1
                overflow: "ellipsis"
              layout:
-              direction: "column"
               gap: 1
               padding:
                top: 2
@@ -6591,7 +5765,6 @@ variants:
             background: "transparent"
            layout:
             direction: "row"
-            align: "stretch"
             gap: 8
             basis: 86
             min_height: 86
@@ -6600,7 +5773,6 @@ variants:
             shrink: 0
            visible_when: "(machine.interface_profile.laser == true)"
          layout:
-          direction: "column"
           gap: 8
           shrink: 0
           grow: 3
@@ -6611,7 +5783,6 @@ variants:
           background: "transparent"
          id: "n25"
        layout:
-        direction: "column"
         gap: 8
         grow: 1
         basis: 0
@@ -6653,7 +5824,7 @@ variants:
           target: "settings.yaml"
           mode: "push"
        id: "n48"
-       asset: "icons/settings.png"
+       asset: "shared/icons/settings.png"
       -
        kind: "button"
        text: "Stop"
@@ -6667,8 +5838,6 @@ variants:
         background: "danger_surface"
         foreground: "error"
         radius: 8
-       a11y:
-        label: "Stop"
        events:
         activate:
          -
@@ -6676,10 +5845,9 @@ variants:
           target: "stop.yaml"
           mode: "push"
        id: "n49"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
      layout:
       direction: "row"
-      wrap: false
       gap: 6
       shrink: 0
       height: 32
@@ -6687,1648 +5855,12 @@ variants:
       background: "transparent"
      id: "n47"
    layout:
-    direction: "column"
     width:
      percent: 100
     height:
      percent: 100
     gap: 3
     padding: 8
-   style:
-    background: "background"
-   id: "n1"
- -
-  shape: "rect"
-  min_width: 420
-  min_height: 160
-  max_height: 240
-  priority: 200
-  root:
-   kind: "container"
-   children:
-    -
-     kind: "container"
-     children:
-      -
-       kind: "icon"
-       asset: "icons/home.png"
-       layout:
-        width: 20
-        height: 20
-        shrink: 0
-       style:
-        foreground: "accent"
-        background: "transparent"
-       a11y:
-        label: "Universal workspace"
-       id: "n3"
-      -
-       kind: "text"
-       text: "Workspace"
-       wrap: "word"
-       layout:
-        height: "auto"
-        shrink: 1
-        min_width: 0
-       style:
-        text_role: "tiny_title"
-        foreground: "foreground"
-        background: "transparent"
-       max_lines: 2
-       overflow: "ellipsis"
-       bindings:
-        text: >-
-         ((machine.interface_profile.printer == true &&
-         machine.interface_profile.cnc == true) ||
-         (machine.interface_profile.printer == true &&
-         machine.interface_profile.laser == true) ||
-         (machine.interface_profile.printer == true &&
-         machine.interface_profile.plotter == true) ||
-         (machine.interface_profile.printer == true &&
-         machine.interface_profile.lathe == true) ||
-         (machine.interface_profile.cnc == true &&
-         machine.interface_profile.laser == true) ||
-         (machine.interface_profile.cnc == true &&
-         machine.interface_profile.plotter == true) ||
-         (machine.interface_profile.cnc == true &&
-         machine.interface_profile.lathe == true) ||
-         (machine.interface_profile.laser == true &&
-         machine.interface_profile.plotter == true) ||
-         (machine.interface_profile.laser == true &&
-         machine.interface_profile.lathe == true) ||
-         (machine.interface_profile.plotter == true &&
-         machine.interface_profile.lathe == true)) ? "Hybrid" :
-         machine.interface_profile.printer == true ? "Printer" :
-         machine.interface_profile.cnc == true ? "CNC" :
-         machine.interface_profile.laser == true ? "Laser" :
-         machine.interface_profile.plotter == true ? "Plotter" :
-         machine.interface_profile.lathe == true ? "Lathe" : "Universal"
-       id: "n4"
-     layout:
-      direction: "row"
-      align: "center"
-      justify: "center"
-      gap: 6
-      height: "auto"
-      shrink: 0
-      min_height: 20
-      padding:
-       top: 0
-       right: 8
-       bottom: 0
-       left: 8
-     style:
-      background: "transparent"
-     id: "n2"
-    -
-     kind: "container"
-     children:
-      -
-       kind: "text"
-       text: "Waiting for status"
-       wrap: "word"
-       layout:
-        height: "auto"
-        shrink: 0
-        width:
-         percent: 100
-       style:
-        text_role: "caption"
-        foreground: "accent"
-        background: "transparent"
-       bindings:
-        text: "text(machine.machine_state ?? \"Waiting for status\")"
-       max_lines: 1
-       overflow: "ellipsis"
-       id: "n6"
-      -
-       kind: "container"
-       children:
-        -
-         kind: "container"
-         id: "prow1"
-         children:
-          -
-           kind: "button"
-           text: "Tasks"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-           a11y:
-            label: "Tasks"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "operation-center.yaml"
-              mode: "push"
-           asset: "icons/category.png"
-           id: "n8"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-          -
-           kind: "button"
-           text: "Files"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-           a11y:
-            label: "Choose file"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "jobs.yaml"
-              mode: "push"
-           asset: "icons/folder.png"
-           id: "home-choose-file"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-         style:
-          background: "transparent"
-         layout:
-          direction: "row"
-          align: "stretch"
-          gap: 8
-          shrink: 0
-          basis: 34
-          min_height: 34
-          max_height: 2000
-          grow: 1
-        -
-         kind: "container"
-         id: "prow2"
-         children:
-          -
-           kind: "button"
-           text: "Job"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-           a11y:
-            label: "Current job"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "job.yaml"
-              mode: "push"
-           asset: "icons/player-play.png"
-           bindings:
-            text: >-
-             (machine.job.state ?? "") == "running" ? "Job running" :
-             (machine.job.state ?? "") == "paused" ? "Job paused" :
-             (machine.job.state ?? "") == "suspended" ? "Job suspended" :
-             (machine.job.state ?? "") == "starting" ? "Job starting" : "Job"
-           id: "home-current-job"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-          -
-           kind: "button"
-           text: "Move"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-           a11y:
-            label: "Move axes"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "motion.yaml"
-              mode: "push"
-           asset: "icons/arrows-move.png"
-           id: "home-move-axes"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-         style:
-          background: "transparent"
-         layout:
-          direction: "row"
-          align: "stretch"
-          gap: 8
-          shrink: 0
-          basis: 34
-          min_height: 34
-          max_height: 2000
-          grow: 1
-       layout:
-        direction: "column"
-        gap: 8
-        shrink: 0
-        grow: 2
-        basis: 76
-        min_height: 76
-        max_height: 4008
-       style:
-        background: "transparent"
-       id: "n7"
-      -
-       kind: "container"
-       children:
-        -
-         kind: "container"
-         id: "prow3"
-         children:
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "Hotend"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n14"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: >-
-               (at(machine.temperatures,
-               machine.interface_profile.hotend_output).value) == null ? "—" :
-               (concat(text(at(machine.temperatures,
-               machine.interface_profile.hotend_output).value ?? "—"), " °C"))
-             id: "n15"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: >-
-            machine.interface_profile.printer == true &&
-            machine.interface_profile.extruder == true
-           id: "n13"
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "Bed"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n17"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: >-
-               (at(machine.temperatures,
-               machine.interface_profile.bed_output).value) == null ? "—" :
-               (concat(text(at(machine.temperatures,
-               machine.interface_profile.bed_output).value ?? "—"), " °C"))
-             id: "n18"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: >-
-            machine.interface_profile.printer == true &&
-            machine.interface_profile.heated_bed == true
-           id: "n16"
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "Spindle"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n20"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: >-
-               (machine.spindle.speed.value) == null ? "—" :
-               (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
-             id: "n21"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: >-
-            machine.interface_profile.spindle == true &&
-            (machine.interface_profile.cnc == true ||
-            machine.interface_profile.lathe == true)
-           id: "n19"
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "Door"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n23"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: "concat(text(machine.door ?? \"—\"), \"\")"
-             id: "n24"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: "machine.interface_profile.laser == true"
-           id: "n22"
-         style:
-          background: "transparent"
-         layout:
-          direction: "row"
-          align: "stretch"
-          gap: 4
-          basis: 40
-          min_height: 40
-          max_height: 48
-          grow: 1
-          shrink: 0
-         visible_when: >-
-          (machine.interface_profile.printer == true &&
-          machine.interface_profile.extruder == true) ||
-          (machine.interface_profile.printer == true &&
-          machine.interface_profile.heated_bed == true) ||
-          (machine.interface_profile.spindle == true &&
-          (machine.interface_profile.cnc == true ||
-          machine.interface_profile.lathe == true)) ||
-          (machine.interface_profile.laser == true)
-        -
-         kind: "container"
-         id: "prow4"
-         children:
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "X"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n26"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: >-
-               at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "x" : machine.configured_axes.X)), "validity") == "known" &&
-               at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "x" : machine.configured_axes.X)), "value") != null &&
-               (at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "x" : machine.configured_axes.X)), "unit") ?? "") != "" ?
-               concat("", text(at(at(machine.axes, ((machine.configured_axes ??
-               null) == null ? "x" : machine.configured_axes.X)), "value")), "
-               ", at(at(machine.axes, ((machine.configured_axes ?? null) == null
-               ? "x" : machine.configured_axes.X)), "unit")) : "\u2014"
-             id: "n27"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: >-
-            (at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" :
-            machine.configured_axes.X)) ?? null) != null
-           id: "n25"
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "Y"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n29"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: >-
-               at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "y" : machine.configured_axes.Y)), "validity") == "known" &&
-               at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "y" : machine.configured_axes.Y)), "value") != null &&
-               (at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "y" : machine.configured_axes.Y)), "unit") ?? "") != "" ?
-               concat("", text(at(at(machine.axes, ((machine.configured_axes ??
-               null) == null ? "y" : machine.configured_axes.Y)), "value")), "
-               ", at(at(machine.axes, ((machine.configured_axes ?? null) == null
-               ? "y" : machine.configured_axes.Y)), "unit")) : "\u2014"
-             id: "n30"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: >-
-            (at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" :
-            machine.configured_axes.Y)) ?? null) != null &&
-            (machine.interface_profile.lathe != true ||
-            machine.interface_profile.printer == true ||
-            machine.interface_profile.cnc == true ||
-            machine.interface_profile.laser == true ||
-            machine.interface_profile.plotter == true)
-           id: "n28"
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "Z"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n32"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: >-
-               at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "z" : machine.configured_axes.Z)), "validity") == "known" &&
-               at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "z" : machine.configured_axes.Z)), "value") != null &&
-               (at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "z" : machine.configured_axes.Z)), "unit") ?? "") != "" ?
-               concat("", text(at(at(machine.axes, ((machine.configured_axes ??
-               null) == null ? "z" : machine.configured_axes.Z)), "value")), "
-               ", at(at(machine.axes, ((machine.configured_axes ?? null) == null
-               ? "z" : machine.configured_axes.Z)), "unit")) : "\u2014"
-             id: "n33"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: >-
-            (at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
-            machine.configured_axes.Z)) ?? null) != null
-           id: "n31"
-         style:
-          background: "transparent"
-         layout:
-          direction: "row"
-          align: "stretch"
-          gap: 4
-          basis: 40
-          min_height: 40
-          max_height: 48
-          grow: 1
-          shrink: 0
-         visible_when: >-
-          ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" :
-          machine.configured_axes.X)) ?? null) != null) || ((at(machine.axes,
-          ((machine.configured_axes ?? null) == null ? "y" :
-          machine.configured_axes.Y)) ?? null) != null &&
-          (machine.interface_profile.lathe != true ||
-          machine.interface_profile.printer == true ||
-          machine.interface_profile.cnc == true ||
-          machine.interface_profile.laser == true ||
-          machine.interface_profile.plotter == true)) || ((at(machine.axes,
-          ((machine.configured_axes ?? null) == null ? "z" :
-          machine.configured_axes.Z)) ?? null) != null)
-       layout:
-        direction: "column"
-        gap: 4
-        shrink: 0
-        grow: 2
-        basis: 84
-        min_height: 84
-        max_height: 100
-       style:
-        background: "transparent"
-       id: "n12"
-     layout:
-      direction: "column"
-      gap: 4
-      grow: 1
-      basis: 0
-      overflow: "scroll"
-     style:
-      background: "transparent"
-     id: "n5"
-    -
-     kind: "container"
-     children:
-      -
-       kind: "button"
-       text: "Setup"
-       layout:
-        height: 28
-        shrink: 0
-        grow: 1
-        basis: 0
-       style:
-        text_role: "tiny_button"
-        background: "raised"
-        foreground: "foreground"
-        radius: 8
-       a11y:
-        label: "Interface settings and machine health"
-       events:
-        activate:
-         -
-          kind: "navigate"
-          target: "settings.yaml"
-          mode: "push"
-       id: "n35"
-       wrap: "none"
-       max_lines: 1
-       overflow: "ellipsis"
-       asset: "icons/settings.png"
-      -
-       kind: "button"
-       text: "Stop"
-       layout:
-        height: 28
-        shrink: 0
-        grow: 1
-        basis: 0
-       style:
-        text_role: "tiny_button"
-        background: "danger_surface"
-        foreground: "error"
-        radius: 8
-       a11y:
-        label: "Stop"
-       events:
-        activate:
-         -
-          kind: "navigate"
-          target: "stop.yaml"
-          mode: "push"
-       id: "n36"
-       wrap: "none"
-       max_lines: 1
-       overflow: "ellipsis"
-       asset: "icons/player-stop.png"
-     layout:
-      direction: "row"
-      wrap: false
-      gap: 6
-      shrink: 0
-      height: 28
-     style:
-      background: "transparent"
-     id: "n34"
-   layout:
-    direction: "column"
-    width:
-     percent: 100
-    height:
-     percent: 100
-    gap: 3
-    padding: 3
-   style:
-    background: "background"
-   id: "n1"
- -
-  shape: "rect"
-  min_width: 640
-  max_width: 640
-  min_height: 172
-  max_height: 172
-  priority: 203
-  root:
-   kind: "container"
-   children:
-    -
-     kind: "container"
-     children:
-      -
-       kind: "icon"
-       asset: "icons/home.png"
-       layout:
-        width: 18
-        height: 18
-        shrink: 0
-       style:
-        foreground: "accent"
-        background: "transparent"
-       a11y:
-        label: "Universal workspace"
-       id: "n3"
-      -
-       kind: "text"
-       text: "Workspace"
-       wrap: "none"
-       layout:
-        shrink: 0
-       style:
-        text_role: "caption"
-        foreground: "foreground"
-        background: "transparent"
-       max_lines: 1
-       overflow: "ellipsis"
-       bindings:
-        text: >-
-         ((machine.interface_profile.printer == true &&
-         machine.interface_profile.cnc == true) ||
-         (machine.interface_profile.printer == true &&
-         machine.interface_profile.laser == true) ||
-         (machine.interface_profile.printer == true &&
-         machine.interface_profile.plotter == true) ||
-         (machine.interface_profile.printer == true &&
-         machine.interface_profile.lathe == true) ||
-         (machine.interface_profile.cnc == true &&
-         machine.interface_profile.laser == true) ||
-         (machine.interface_profile.cnc == true &&
-         machine.interface_profile.plotter == true) ||
-         (machine.interface_profile.cnc == true &&
-         machine.interface_profile.lathe == true) ||
-         (machine.interface_profile.laser == true &&
-         machine.interface_profile.plotter == true) ||
-         (machine.interface_profile.laser == true &&
-         machine.interface_profile.lathe == true) ||
-         (machine.interface_profile.plotter == true &&
-         machine.interface_profile.lathe == true)) ? "Hybrid" :
-         machine.interface_profile.printer == true ? "Printer" :
-         machine.interface_profile.cnc == true ? "CNC" :
-         machine.interface_profile.laser == true ? "Laser" :
-         machine.interface_profile.plotter == true ? "Plotter" :
-         machine.interface_profile.lathe == true ? "Lathe" : "Universal"
-       id: "n4"
-       text_rotation: -90
-     layout:
-      direction: "column"
-      align: "center"
-      justify: "center"
-      gap: 6
-      padding: 6
-      shrink: 0
-     style:
-      background: "surface"
-      radius: 8
-     id: "n2"
-    -
-     kind: "container"
-     children:
-      -
-       kind: "text"
-       text: "Waiting for status"
-       wrap: "word"
-       layout:
-        height: "auto"
-        shrink: 0
-        width:
-         percent: 100
-       style:
-        text_role: "caption"
-        foreground: "accent"
-        background: "transparent"
-       bindings:
-        text: "text(machine.machine_state ?? \"Waiting for status\")"
-       max_lines: 1
-       overflow: "ellipsis"
-       id: "n6"
-      -
-       kind: "container"
-       children:
-        -
-         kind: "container"
-         id: "prow1"
-         children:
-          -
-           kind: "button"
-           text: "Tasks"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-           a11y:
-            label: "Tasks"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "operation-center.yaml"
-              mode: "push"
-           asset: "icons/category.png"
-           id: "n8"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-          -
-           kind: "button"
-           text: "Files"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "accent"
-            foreground: "on_accent"
-            radius: 8
-           a11y:
-            label: "Choose file"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "jobs.yaml"
-              mode: "push"
-           asset: "icons/folder.png"
-           id: "home-choose-file"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-         style:
-          background: "transparent"
-         layout:
-          direction: "row"
-          align: "stretch"
-          gap: 8
-          shrink: 0
-          basis: 30
-          min_height: 30
-          max_height: 2000
-          grow: 1
-        -
-         kind: "container"
-         id: "prow2"
-         children:
-          -
-           kind: "button"
-           text: "Job"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-           a11y:
-            label: "Current job"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "job.yaml"
-              mode: "push"
-           asset: "icons/player-play.png"
-           bindings:
-            text: >-
-             (machine.job.state ?? "") == "running" ? "Job running" :
-             (machine.job.state ?? "") == "paused" ? "Job paused" :
-             (machine.job.state ?? "") == "suspended" ? "Job suspended" :
-             (machine.job.state ?? "") == "starting" ? "Job starting" : "Job"
-           id: "home-current-job"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-          -
-           kind: "button"
-           text: "Move"
-           layout:
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-           style:
-            text_role: "tiny_button"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-           a11y:
-            label: "Move axes"
-           events:
-            activate:
-             -
-              kind: "navigate"
-              target: "motion.yaml"
-              mode: "push"
-           asset: "icons/arrows-move.png"
-           id: "home-move-axes"
-           wrap: "none"
-           max_lines: 1
-           overflow: "ellipsis"
-         style:
-          background: "transparent"
-         layout:
-          direction: "row"
-          align: "stretch"
-          gap: 8
-          shrink: 0
-          basis: 30
-          min_height: 30
-          max_height: 2000
-          grow: 1
-       layout:
-        direction: "column"
-        gap: 8
-        shrink: 0
-        grow: 2
-        basis: 68
-        min_height: 68
-        max_height: 4008
-       style:
-        background: "transparent"
-       id: "n7"
-      -
-       kind: "container"
-       children:
-        -
-         kind: "container"
-         id: "prow3"
-         children:
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "Hotend"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n14"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: >-
-               (at(machine.temperatures,
-               machine.interface_profile.hotend_output).value) == null ? "—" :
-               (concat(text(at(machine.temperatures,
-               machine.interface_profile.hotend_output).value ?? "—"), " °C"))
-             id: "n15"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: >-
-            machine.interface_profile.printer == true &&
-            machine.interface_profile.extruder == true
-           id: "n13"
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "Bed"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n17"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: >-
-               (at(machine.temperatures,
-               machine.interface_profile.bed_output).value) == null ? "—" :
-               (concat(text(at(machine.temperatures,
-               machine.interface_profile.bed_output).value ?? "—"), " °C"))
-             id: "n18"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: >-
-            machine.interface_profile.printer == true &&
-            machine.interface_profile.heated_bed == true
-           id: "n16"
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "Spindle"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n20"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: >-
-               (machine.spindle.speed.value) == null ? "—" :
-               (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
-             id: "n21"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: >-
-            machine.interface_profile.spindle == true &&
-            (machine.interface_profile.cnc == true ||
-            machine.interface_profile.lathe == true)
-           id: "n19"
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "Door"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n23"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: "concat(text(machine.door ?? \"—\"), \"\")"
-             id: "n24"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: "machine.interface_profile.laser == true"
-           id: "n22"
-         style:
-          background: "transparent"
-         layout:
-          direction: "row"
-          align: "stretch"
-          gap: 4
-          basis: 40
-          min_height: 40
-          max_height: 48
-          grow: 1
-          shrink: 0
-         visible_when: >-
-          (machine.interface_profile.printer == true &&
-          machine.interface_profile.extruder == true) ||
-          (machine.interface_profile.printer == true &&
-          machine.interface_profile.heated_bed == true) ||
-          (machine.interface_profile.spindle == true &&
-          (machine.interface_profile.cnc == true ||
-          machine.interface_profile.lathe == true)) ||
-          (machine.interface_profile.laser == true)
-        -
-         kind: "container"
-         id: "prow4"
-         children:
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "X"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n26"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: >-
-               at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "x" : machine.configured_axes.X)), "validity") == "known" &&
-               at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "x" : machine.configured_axes.X)), "value") != null &&
-               (at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "x" : machine.configured_axes.X)), "unit") ?? "") != "" ?
-               concat("", text(at(at(machine.axes, ((machine.configured_axes ??
-               null) == null ? "x" : machine.configured_axes.X)), "value")), "
-               ", at(at(machine.axes, ((machine.configured_axes ?? null) == null
-               ? "x" : machine.configured_axes.X)), "unit")) : "\u2014"
-             id: "n27"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: >-
-            (at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" :
-            machine.configured_axes.X)) ?? null) != null
-           id: "n25"
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "Y"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n29"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: >-
-               at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "y" : machine.configured_axes.Y)), "validity") == "known" &&
-               at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "y" : machine.configured_axes.Y)), "value") != null &&
-               (at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "y" : machine.configured_axes.Y)), "unit") ?? "") != "" ?
-               concat("", text(at(at(machine.axes, ((machine.configured_axes ??
-               null) == null ? "y" : machine.configured_axes.Y)), "value")), "
-               ", at(at(machine.axes, ((machine.configured_axes ?? null) == null
-               ? "y" : machine.configured_axes.Y)), "unit")) : "\u2014"
-             id: "n30"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: >-
-            (at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" :
-            machine.configured_axes.Y)) ?? null) != null &&
-            (machine.interface_profile.lathe != true ||
-            machine.interface_profile.printer == true ||
-            machine.interface_profile.cnc == true ||
-            machine.interface_profile.laser == true ||
-            machine.interface_profile.plotter == true)
-           id: "n28"
-          -
-           kind: "container"
-           children:
-            -
-             kind: "text"
-             text: "Z"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "muted"
-              background: "transparent"
-             id: "n32"
-             max_lines: 1
-             overflow: "ellipsis"
-            -
-             kind: "text"
-             text: "—"
-             wrap: "none"
-             layout:
-              height: "auto"
-              shrink: 0
-             style:
-              text_role: "caption"
-              foreground: "foreground"
-              background: "transparent"
-             bindings:
-              text: >-
-               at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "z" : machine.configured_axes.Z)), "validity") == "known" &&
-               at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "z" : machine.configured_axes.Z)), "value") != null &&
-               (at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-               "z" : machine.configured_axes.Z)), "unit") ?? "") != "" ?
-               concat("", text(at(at(machine.axes, ((machine.configured_axes ??
-               null) == null ? "z" : machine.configured_axes.Z)), "value")), "
-               ", at(at(machine.axes, ((machine.configured_axes ?? null) == null
-               ? "z" : machine.configured_axes.Z)), "unit")) : "\u2014"
-             id: "n33"
-             max_lines: 1
-             overflow: "ellipsis"
-           layout:
-            direction: "column"
-            gap: 0
-            padding:
-             top: 2
-             right: 6
-             bottom: 2
-             left: 6
-            shrink: 0
-            grow: 1
-            basis: 0
-            min_width: 0
-            justify: "center"
-           style:
-            background: "surface"
-            radius: 12
-           visible_when: >-
-            (at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
-            machine.configured_axes.Z)) ?? null) != null
-           id: "n31"
-         style:
-          background: "transparent"
-         layout:
-          direction: "row"
-          align: "stretch"
-          gap: 4
-          basis: 40
-          min_height: 40
-          max_height: 48
-          grow: 1
-          shrink: 0
-         visible_when: >-
-          ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" :
-          machine.configured_axes.X)) ?? null) != null) || ((at(machine.axes,
-          ((machine.configured_axes ?? null) == null ? "y" :
-          machine.configured_axes.Y)) ?? null) != null &&
-          (machine.interface_profile.lathe != true ||
-          machine.interface_profile.printer == true ||
-          machine.interface_profile.cnc == true ||
-          machine.interface_profile.laser == true ||
-          machine.interface_profile.plotter == true)) || ((at(machine.axes,
-          ((machine.configured_axes ?? null) == null ? "z" :
-          machine.configured_axes.Z)) ?? null) != null)
-       layout:
-        direction: "column"
-        gap: 4
-        shrink: 0
-        grow: 2
-        basis: 84
-        min_height: 84
-        max_height: 100
-       style:
-        background: "transparent"
-       id: "n12"
-     layout:
-      direction: "column"
-      gap: 4
-      grow: 1
-      basis: 0
-      overflow: "scroll"
-     style:
-      background: "transparent"
-     id: "n5"
-    -
-     kind: "container"
-     children:
-      -
-       kind: "button"
-       text: "Setup"
-       layout:
-        basis: 0
-        grow: 1
-       style:
-        text_role: "tiny_button"
-        background: "raised"
-        foreground: "foreground"
-        radius: 8
-       a11y:
-        label: "Interface settings and machine health"
-       events:
-        activate:
-         -
-          kind: "navigate"
-          target: "settings.yaml"
-          mode: "push"
-       id: "n35"
-       asset: "icons/settings.png"
-       icon_stack: true
-       wrap: "none"
-       max_lines: 1
-      -
-       kind: "button"
-       text: "Stop"
-       layout:
-        basis: 0
-        grow: 1
-       style:
-        text_role: "tiny_button"
-        background: "danger_surface"
-        foreground: "error"
-        radius: 8
-       a11y:
-        label: "Stop"
-       events:
-        activate:
-         -
-          kind: "navigate"
-          target: "stop.yaml"
-          mode: "push"
-       id: "n36"
-       asset: "icons/player-stop.png"
-       icon_stack: true
-       wrap: "none"
-       max_lines: 1
-     layout:
-      direction: "column"
-      align: "stretch"
-      shrink: 0
-      gap: 6
-     style:
-      background: "transparent"
-     id: "n34"
-   layout:
-    direction: "row"
-    width:
-     percent: 100
-    height:
-     percent: 100
-    gap: 8
-    padding: 8
-    align: "stretch"
    style:
     background: "background"
    id: "n1"

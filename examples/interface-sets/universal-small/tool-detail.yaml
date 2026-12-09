@@ -19,7 +19,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/tools.png"
+          asset: "shared/icons/tools.png"
           layout:
             width: 20
             height: 20
@@ -160,7 +160,6 @@ root:
             foreground: "foreground"
             radius: 8
           a11y:
-            label: "Request tool 0"
             disabled_reason: >-
               Requires the appropriate observed state, connection, capability
               and host authorization.
@@ -199,7 +198,6 @@ root:
             foreground: "foreground"
             radius: 8
           a11y:
-            label: "Request tool 1"
             disabled_reason: >-
               Requires the appropriate observed state, connection, capability
               and host authorization.
@@ -238,7 +236,6 @@ root:
             foreground: "foreground"
             radius: 8
           a11y:
-            label: "Request tool 2"
             disabled_reason: >-
               Requires the appropriate observed state, connection, capability
               and host authorization.
@@ -277,7 +274,6 @@ root:
             foreground: "foreground"
             radius: 8
           a11y:
-            label: "Request tool 3"
             disabled_reason: >-
               Requires the appropriate observed state, connection, capability
               and host authorization.
@@ -315,8 +311,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Tool selection"
           events:
             activate:
               -
@@ -325,7 +319,7 @@ root:
                 mode: "push"
           id: "n15"
           text_align: "start"
-          asset: "icons/tools.png"
+          asset: "shared/icons/tools.png"
         -
           kind: "button"
           text: "Work coordinate systems"
@@ -340,8 +334,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Work coordinate systems"
           events:
             activate:
               -
@@ -350,9 +342,8 @@ root:
                 mode: "push"
           id: "n16"
           text_align: "start"
-          asset: "icons/grid-3x3.png"
+          asset: "shared/icons/grid-3x3.png"
       layout:
-        direction: "column"
         gap: 4
         grow: 1
         basis: 0
@@ -376,14 +367,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n19"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -397,8 +386,6 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
@@ -406,10 +393,9 @@ root:
                 target: "stop.yaml"
                 mode: "push"
           id: "n20"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 28
@@ -417,7 +403,6 @@ root:
         background: "transparent"
       id: "n18"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -429,434 +414,6 @@ root:
   id: "n1"
 variants:
   -
-    shape: "rect"
-    min_width: 700
-    min_height: 400
-    priority: 9
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/tools.png"
-              layout:
-                width: 28
-                height: 28
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (parameters.tool == "0") ? ("Tool 0") : (parameters.tool ==
-                  "1") ? ("Tool 1") : (parameters.tool == "2") ? ("Tool 2") :
-                  ("Tool 3")
-              id: "n3"
-            -
-              kind: "text"
-              text: "Tool"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "medium_compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              bindings:
-                text: >-
-                  (parameters.tool == "0") ? ("Tool 0") : (parameters.tool ==
-                  "1") ? ("Tool 1") : (parameters.tool == "2") ? ("Tool 2") :
-                  ("Tool 3")
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 8
-            height: "auto"
-            shrink: 0
-            min_height: 28
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "text"
-          text: ""
-          wrap: "word"
-          layout:
-            height: "auto"
-            shrink: 0
-          style:
-            text_role: "medium_caption"
-            foreground: "foreground"
-            background: "transparent"
-          bindings:
-            text: >-
-              session.tool_selection_delivery == "pending" ? "Request pending."
-              : session.tool_selection_delivery == "acknowledged" ? "Request
-              accepted. Check readings." : session.tool_selection_delivery ==
-              "not_sent" ? "Request not sent." : session.tool_selection_delivery
-              == "uncertain" ? "Delivery unknown. Check controller before
-              retrying." : ""
-          visible_when: "(session.tool_selection_delivery ?? \"\") != \"\""
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Reported tool"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "muted"
-                background: "transparent"
-              id: "n8"
-            -
-              kind: "text"
-              text: "No data"
-              wrap: "none"
-              layout:
-                height: "auto"
-                shrink: 0
-                width: 112
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  ((machine.tool.validity == "known" && (machine.tool.value ??
-                  -1) >= 0) ?? false) ? concat("T", text(machine.tool.value)) :
-                  "No data"
-              text_align: "end"
-              max_lines: 1
-              id: "n9"
-          layout:
-            direction: "row"
-            align: "center"
-            gap: 8
-            shrink: 0
-          id: "n7"
-          style:
-            background: "transparent"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Selection may move the machine."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "muted"
-                background: "transparent"
-              id: "n10"
-            -
-              kind: "button"
-              text: "Request tool 0"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Request tool 0"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_tool"
-                      tool: 0
-              enabled_when: >-
-                (((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
-                0 && (machine.job.state ?? "") != "running" &&
-                (machine.job.state ?? "") != "starting" && (machine.job.state ??
-                "") != "pause_requested" && (machine.job.state ?? "") !=
-                "resume_requested" && (machine.job.state ?? "") != "cancelling"
-                && (machine.job.state ?? "") != "suspended" &&
-                (machine.job.state ?? "") != "paused") &&
-                machine.capabilities.tool == true) &&
-                (session.tool_selection_delivery ?? "") != "pending") &&
-                !((machine.tool.validity == "known" && (machine.tool.value ??
-                -1) >= 0) && machine.tool.value == 0)
-              visible_when: "(parameters.tool == \"0\")"
-              id: "n11"
-            -
-              kind: "button"
-              text: "Request tool 1"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Request tool 1"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_tool"
-                      tool: 1
-              enabled_when: >-
-                (((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
-                0 && (machine.job.state ?? "") != "running" &&
-                (machine.job.state ?? "") != "starting" && (machine.job.state ??
-                "") != "pause_requested" && (machine.job.state ?? "") !=
-                "resume_requested" && (machine.job.state ?? "") != "cancelling"
-                && (machine.job.state ?? "") != "suspended" &&
-                (machine.job.state ?? "") != "paused") &&
-                machine.capabilities.tool == true) &&
-                (session.tool_selection_delivery ?? "") != "pending") &&
-                !((machine.tool.validity == "known" && (machine.tool.value ??
-                -1) >= 0) && machine.tool.value == 1)
-              visible_when: "(parameters.tool == \"1\")"
-              id: "n12"
-            -
-              kind: "button"
-              text: "Request tool 2"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Request tool 2"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_tool"
-                      tool: 2
-              enabled_when: >-
-                (((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
-                0 && (machine.job.state ?? "") != "running" &&
-                (machine.job.state ?? "") != "starting" && (machine.job.state ??
-                "") != "pause_requested" && (machine.job.state ?? "") !=
-                "resume_requested" && (machine.job.state ?? "") != "cancelling"
-                && (machine.job.state ?? "") != "suspended" &&
-                (machine.job.state ?? "") != "paused") &&
-                machine.capabilities.tool == true) &&
-                (session.tool_selection_delivery ?? "") != "pending") &&
-                !((machine.tool.validity == "known" && (machine.tool.value ??
-                -1) >= 0) && machine.tool.value == 2)
-              visible_when: "(parameters.tool == \"2\")"
-              id: "n13"
-            -
-              kind: "button"
-              text: "Request tool 3"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Request tool 3"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_tool"
-                      tool: 3
-              enabled_when: >-
-                (((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
-                0 && (machine.job.state ?? "") != "running" &&
-                (machine.job.state ?? "") != "starting" && (machine.job.state ??
-                "") != "pause_requested" && (machine.job.state ?? "") !=
-                "resume_requested" && (machine.job.state ?? "") != "cancelling"
-                && (machine.job.state ?? "") != "suspended" &&
-                (machine.job.state ?? "") != "paused") &&
-                machine.capabilities.tool == true) &&
-                (session.tool_selection_delivery ?? "") != "pending") &&
-                !((machine.tool.validity == "known" && (machine.tool.value ??
-                -1) >= 0) && machine.tool.value == 3)
-              visible_when: "(parameters.tool == \"3\")"
-              id: "n14"
-            -
-              kind: "button"
-              text: "Tool selection"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Tool selection"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "tools.yaml"
-                    mode: "push"
-              id: "n15"
-              text_align: "start"
-              asset: "icons/tools.png"
-            -
-              kind: "button"
-              text: "Work coordinate systems"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Work coordinate systems"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "coordinate-systems.yaml"
-                    mode: "push"
-              id: "n16"
-              text_align: "start"
-              asset: "icons/grid-3x3.png"
-          layout:
-            direction: "column"
-            gap: 6
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n6"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n19"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 11
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n20"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 8
-            shrink: 0
-            height: 39
-          style:
-            background: "transparent"
-          id: "n18"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 4
-        padding: 4
-      style:
-        background: "background"
-      id: "n1"
-  -
     max_width: 319
     priority: 10
     root:
@@ -867,7 +424,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 20
                 height: 20
@@ -1011,7 +568,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 0"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1054,7 +610,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 1"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1097,7 +652,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 2"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1140,7 +694,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 3"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1182,8 +735,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool selection"
               events:
                 activate:
                   -
@@ -1195,7 +746,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
             -
               kind: "button"
               text: "Work coordinate systems"
@@ -1210,8 +761,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinate systems"
               events:
                 activate:
                   -
@@ -1223,9 +772,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/grid-3x3.png"
+              asset: "shared/icons/grid-3x3.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1249,8 +797,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1259,7 +805,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1273,8 +819,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1285,10 +829,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1296,7 +839,6 @@ variants:
             background: "transparent"
           id: "n18"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1317,7 +859,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 12
                 height: 12
@@ -1455,7 +997,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 0"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1498,7 +1039,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 1"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1541,7 +1081,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 2"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1584,7 +1123,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 3"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1626,8 +1164,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool selection"
               events:
                 activate:
                   -
@@ -1639,7 +1175,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
             -
               kind: "button"
               text: "Work coordinate systems"
@@ -1654,8 +1190,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinate systems"
               events:
                 activate:
                   -
@@ -1667,9 +1201,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/grid-3x3.png"
+              asset: "shared/icons/grid-3x3.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1693,8 +1226,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1716,8 +1247,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1730,7 +1259,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -1738,7 +1266,6 @@ variants:
             background: "transparent"
           id: "n17"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1762,7 +1289,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 20
                 height: 20
@@ -1906,7 +1433,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 0"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1949,7 +1475,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 1"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1992,7 +1517,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 2"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2035,7 +1559,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 3"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2077,8 +1600,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool selection"
               events:
                 activate:
                   -
@@ -2090,7 +1611,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
             -
               kind: "button"
               text: "Work coordinate systems"
@@ -2105,8 +1626,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinate systems"
               events:
                 activate:
                   -
@@ -2118,9 +1637,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/grid-3x3.png"
+              asset: "shared/icons/grid-3x3.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2144,8 +1662,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2154,7 +1670,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -2168,8 +1684,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2180,10 +1694,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -2191,7 +1704,6 @@ variants:
             background: "transparent"
           id: "n18"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2212,7 +1724,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 12
                 height: 12
@@ -2332,7 +1844,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 0"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2375,7 +1886,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 1"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2418,7 +1928,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 2"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2461,7 +1970,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 3"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2503,8 +2011,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool selection"
               events:
                 activate:
                   -
@@ -2516,7 +2022,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
             -
               kind: "button"
               text: "Work coordinate systems"
@@ -2531,8 +2037,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinate systems"
               events:
                 activate:
                   -
@@ -2544,9 +2048,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/grid-3x3.png"
+              asset: "shared/icons/grid-3x3.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2570,8 +2073,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2593,8 +2094,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2607,7 +2106,6 @@ variants:
               text_align: "center"
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 22
@@ -2615,7 +2113,6 @@ variants:
             background: "transparent"
           id: "n18"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2645,7 +2142,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 12
                 height: 12
@@ -2779,7 +2276,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 0"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2822,7 +2318,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 1"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2865,7 +2360,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 2"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2908,7 +2402,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Request tool 3"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2950,8 +2443,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool selection"
               events:
                 activate:
                   -
@@ -2963,7 +2454,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
             -
               kind: "button"
               text: "Work coordinate systems"
@@ -2978,8 +2469,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinate systems"
               events:
                 activate:
                   -
@@ -2991,9 +2480,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/grid-3x3.png"
+              asset: "shared/icons/grid-3x3.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -3017,8 +2505,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3027,7 +2513,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -3041,8 +2527,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3053,10 +2537,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -3064,7 +2547,6 @@ variants:
             background: "transparent"
           id: "n18"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3089,7 +2571,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 18
                 height: 18
@@ -3123,7 +2605,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -3231,7 +2712,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Request tool 0"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -3275,7 +2755,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Request tool 1"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -3319,7 +2798,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Request tool 2"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -3363,7 +2841,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Request tool 3"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -3406,8 +2883,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Tool selection"
                   events:
                     activate:
                       -
@@ -3419,7 +2894,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/tools.png"
+                  asset: "shared/icons/tools.png"
                 -
                   kind: "button"
                   text: "Work coordinate systems"
@@ -3434,8 +2909,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Work coordinate systems"
                   events:
                     activate:
                       -
@@ -3447,9 +2920,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/grid-3x3.png"
+                  asset: "shared/icons/grid-3x3.png"
               layout:
-                direction: "column"
                 gap: 4
                 grow: 1
                 basis: 0
@@ -3458,7 +2930,6 @@ variants:
                 background: "transparent"
               id: "n6"
           layout:
-            direction: "column"
             grow: 1
             basis: 0
             min_width: 0
@@ -3480,14 +2951,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n19"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -3502,8 +2971,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3511,13 +2978,11 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n20"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -3531,7 +2996,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

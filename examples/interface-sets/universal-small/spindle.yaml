@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/tools.png"
+          asset: "shared/icons/tools.png"
           layout:
             width: 20
             height: 20
@@ -129,27 +129,8 @@ root:
       kind: "container"
       children:
         -
-          kind: "text"
-          text: "Waiting for the machine profile."
-          wrap: "word"
-          layout:
-            height: "auto"
-            shrink: 0
-          style:
-            text_role: "caption"
-            foreground: "foreground"
-            background: "transparent"
-          bindings:
-            text: >-
-              (machine.interface_profile.status ?? "unknown") == "error" ?
-              "Could not read the machine profile." :
-              (machine.interface_profile.status ?? "unknown") != "ready" ?
-              "Waiting for the machine profile." : "This guide is unavailable
-              for the current machine."
-          id: "unavailable-reason"
-        -
           kind: "button"
-          text: "Available tools"
+          text: "Spindle 0–1"
           layout:
             shrink: 0
             basis: 28
@@ -161,21 +142,92 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Available tools"
           events:
             activate:
               -
                 kind: "navigate"
-                target: "extensions.yaml"
+                target: "output-setpoint.yaml"
                 mode: "push"
-          visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
+                arguments:
+                  output: "spindle-normalized"
+          visible_when: >-
+            (machine.interface_profile.spindle == true &&
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.interface_profile.spindle_unit == "normalized") &&
+            (machine.interface_profile.spindle == true)
+          id: "n9"
+          text_align: "start"
+          asset: "shared/icons/adjustments.png"
+        -
+          kind: "button"
+          text: "Spindle RPM"
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "label"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "output-setpoint.yaml"
+                mode: "push"
+                arguments:
+                  output: "spindle"
+          visible_when: >-
+            (machine.interface_profile.spindle == true &&
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.interface_profile.spindle_unit == "rpm") &&
+            (machine.interface_profile.spindle == true)
           id: "n10"
           text_align: "start"
-          asset: "icons/apps.png"
+          asset: "shared/icons/adjustments.png"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Output mapping"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+                background: "transparent"
+              id: "n13"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: "text(machine.interface_profile.spindle_output ?? \"—\")"
+              id: "n14"
+          layout:
+            gap: 3
+            padding: 10
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
+          id: "n12"
         -
           kind: "button"
-          text: "Machine configuration"
+          text: "Off"
           layout:
             shrink: 0
             basis: 28
@@ -184,23 +236,371 @@ root:
             grow: 1
           style:
             text_role: "label"
-            background: "surface"
+            background: "raised"
             foreground: "foreground"
             radius: 8
           a11y:
-            label: "Machine configuration"
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
           events:
             activate:
               -
-                kind: "navigate"
-                target: "discovery.yaml"
-                mode: "push"
-          visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-          id: "n11"
-          text_align: "start"
-          asset: "icons/search.png"
+                kind: "machine_request"
+                intent:
+                  kind: "set_output"
+                  output_id:
+                    expr: "machine.interface_profile.spindle_output"
+                  value: 0
+                  unit: "rpm"
+          enabled_when: >-
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.capabilities.set_output == true &&
+            machine.interface_profile.spindle_unit == "rpm" &&
+            (screen.output_zero_delivery ?? "") != "pending"
+          id: "n15"
+          asset: "shared/icons/snowflake.png"
+        -
+          kind: "button"
+          text: "500 rpm"
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
+          events:
+            activate:
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "set_output"
+                  output_id:
+                    expr: "machine.interface_profile.spindle_output"
+                  value: 500
+                  unit: "rpm"
+          enabled_when: >-
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.capabilities.set_output == true &&
+            machine.interface_profile.spindle_unit == "rpm" &&
+            (screen.output_setpoint_delivery ?? "") != "pending"
+          id: "n16"
+        -
+          kind: "button"
+          text: "1000 rpm"
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
+          events:
+            activate:
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "set_output"
+                  output_id:
+                    expr: "machine.interface_profile.spindle_output"
+                  value: 1000
+                  unit: "rpm"
+          enabled_when: >-
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.capabilities.set_output == true &&
+            machine.interface_profile.spindle_unit == "rpm" &&
+            (screen.output_setpoint_delivery ?? "") != "pending"
+          id: "n17"
+        -
+          kind: "button"
+          text: "3000 rpm"
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
+          events:
+            activate:
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "set_output"
+                  output_id:
+                    expr: "machine.interface_profile.spindle_output"
+                  value: 3000
+                  unit: "rpm"
+          enabled_when: >-
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.capabilities.set_output == true &&
+            machine.interface_profile.spindle_unit == "rpm" &&
+            (screen.output_setpoint_delivery ?? "") != "pending"
+          id: "n18"
+        -
+          kind: "button"
+          text: "6000 rpm"
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
+          events:
+            activate:
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "set_output"
+                  output_id:
+                    expr: "machine.interface_profile.spindle_output"
+                  value: 6000
+                  unit: "rpm"
+          enabled_when: >-
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.capabilities.set_output == true &&
+            machine.interface_profile.spindle_unit == "rpm" &&
+            (screen.output_setpoint_delivery ?? "") != "pending"
+          id: "n19"
+        -
+          kind: "button"
+          text: "0 % spindle output"
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
+          events:
+            activate:
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "set_output"
+                  output_id:
+                    expr: "machine.interface_profile.spindle_output"
+                  value: 0
+                  unit: "normalized"
+          enabled_when: >-
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.capabilities.set_output == true &&
+            machine.interface_profile.spindle_unit == "normalized" &&
+            (screen.output_zero_delivery ?? "") != "pending"
+          id: "n21"
+        -
+          kind: "button"
+          text: "10 % spindle output"
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
+          events:
+            activate:
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "set_output"
+                  output_id:
+                    expr: "machine.interface_profile.spindle_output"
+                  value: 0.1
+                  unit: "normalized"
+          enabled_when: >-
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.capabilities.set_output == true &&
+            machine.interface_profile.spindle_unit == "normalized" &&
+            (screen.output_setpoint_delivery ?? "") != "pending"
+          id: "n22"
+        -
+          kind: "button"
+          text: "25 % spindle output"
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
+          events:
+            activate:
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "set_output"
+                  output_id:
+                    expr: "machine.interface_profile.spindle_output"
+                  value: 0.25
+                  unit: "normalized"
+          enabled_when: >-
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.capabilities.set_output == true &&
+            machine.interface_profile.spindle_unit == "normalized" &&
+            (screen.output_setpoint_delivery ?? "") != "pending"
+          id: "n23"
+        -
+          kind: "button"
+          text: "50 % spindle output"
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
+          events:
+            activate:
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "set_output"
+                  output_id:
+                    expr: "machine.interface_profile.spindle_output"
+                  value: 0.5
+                  unit: "normalized"
+          enabled_when: >-
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.capabilities.set_output == true &&
+            machine.interface_profile.spindle_unit == "normalized" &&
+            (screen.output_setpoint_delivery ?? "") != "pending"
+          id: "n24"
+        -
+          kind: "button"
+          text: "75 % spindle output"
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
+          events:
+            activate:
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "set_output"
+                  output_id:
+                    expr: "machine.interface_profile.spindle_output"
+                  value: 0.75
+                  unit: "normalized"
+          enabled_when: >-
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.capabilities.set_output == true &&
+            machine.interface_profile.spindle_unit == "normalized" &&
+            (screen.output_setpoint_delivery ?? "") != "pending"
+          id: "n25"
+        -
+          kind: "button"
+          text: "100 % spindle output"
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
+          events:
+            activate:
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "set_output"
+                  output_id:
+                    expr: "machine.interface_profile.spindle_output"
+                  value: 1
+                  unit: "normalized"
+          enabled_when: >-
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.capabilities.set_output == true &&
+            machine.interface_profile.spindle_unit == "normalized" &&
+            (screen.output_setpoint_delivery ?? "") != "pending"
+          id: "n26"
       layout:
-        direction: "column"
         gap: 4
         grow: 1
         basis: 0
@@ -224,14 +624,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
-          id: "n13"
-          asset: "icons/arrow-left.png"
+          id: "n29"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -245,27 +643,23 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
                 kind: "navigate"
                 target: "stop.yaml"
                 mode: "push"
-          id: "n14"
-          asset: "icons/player-stop.png"
+          id: "n30"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 28
       style:
         background: "transparent"
-      id: "n12"
+      id: "n28"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -281,7 +675,7 @@ variants:
     min_width: 400
     min_height: 180
     max_height: 240
-    priority: 0
+    priority: 8
     root:
       kind: "container"
       children:
@@ -290,7 +684,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 20
                 height: 20
@@ -401,27 +795,8 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Could not read the machine profile." :
-                  (machine.interface_profile.status ?? "unknown") != "ready" ?
-                  "Waiting for the machine profile." : "This guide is
-                  unavailable for the current machine."
-              id: "unavailable-reason"
-            -
               kind: "button"
-              text: "Available tools"
+              text: "Spindle 0–1"
               layout:
                 shrink: 0
                 basis: 28
@@ -433,24 +808,98 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Available tools"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "extensions.yaml"
+                    target: "output-setpoint.yaml"
                     mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
+                    arguments:
+                      output: "spindle-normalized"
+              visible_when: >-
+                (machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "normalized") &&
+                (machine.interface_profile.spindle == true)
+              id: "n9"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/adjustments.png"
+            -
+              kind: "button"
+              text: "Spindle RPM"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "output-setpoint.yaml"
+                    mode: "push"
+                    arguments:
+                      output: "spindle"
+              visible_when: >-
+                (machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "rpm") &&
+                (machine.interface_profile.spindle == true)
               id: "n10"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/apps.png"
+              asset: "shared/icons/adjustments.png"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Output mapping"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n13"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: "text(machine.interface_profile.spindle_output ?? \"—\")"
+                  id: "n14"
+              layout:
+                gap: 3
+                padding: 4
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 10
+              id: "n12"
             -
               kind: "button"
-              text: "Machine configuration"
+              text: "Off"
               layout:
                 shrink: 0
                 basis: 28
@@ -459,26 +908,404 @@ variants:
                 grow: 1
               style:
                 text_role: "tiny_button"
-                background: "surface"
+                background: "raised"
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Machine configuration"
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
               events:
                 activate:
                   -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              id: "n11"
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 0
+                      unit: "rpm"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (screen.output_zero_delivery ?? "") != "pending"
+              id: "n15"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/search.png"
+              asset: "shared/icons/snowflake.png"
+            -
+              kind: "button"
+              text: "500 rpm"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 500
+                      unit: "rpm"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n16"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "1000 rpm"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 1000
+                      unit: "rpm"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n17"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "3000 rpm"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 3000
+                      unit: "rpm"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "6000 rpm"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 6000
+                      unit: "rpm"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "0 % spindle output"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 0
+                      unit: "normalized"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (screen.output_zero_delivery ?? "") != "pending"
+              id: "n21"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "10 % spindle output"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 0.1
+                      unit: "normalized"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n22"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "25 % spindle output"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 0.25
+                      unit: "normalized"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n23"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "50 % spindle output"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 0.5
+                      unit: "normalized"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n24"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "75 % spindle output"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 0.75
+                      unit: "normalized"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n25"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "100 % spindle output"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 1
+                      unit: "normalized"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n26"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -502,17 +1329,15 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
-              id: "n13"
+              id: "n29"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -526,30 +1351,729 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n14"
+              id: "n30"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 4
             shrink: 0
             height: 28
           style:
             background: "transparent"
-          id: "n12"
+          id: "n28"
       layout:
-        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    priority: 10
+    shape: "round"
+    min_width: 320
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/tools.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Spindle"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Spindle"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: ""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (screen.output_setpoint_delivery ?? "") == "pending" ?
+                  "Setpoint request pending." : (screen.output_setpoint_delivery
+                  ?? "") == "acknowledged" ? "Setpoint request accepted. Check
+                  readings." : (screen.output_setpoint_delivery ?? "") ==
+                  "not_sent" ? "Setpoint request not sent." :
+                  (screen.output_setpoint_delivery ?? "") == "uncertain" ?
+                  "Setpoint delivery unknown. Check the controller before
+                  retrying." : ""
+              visible_when: "(screen.output_setpoint_delivery ?? \"\") != \"\""
+              id: "n6"
+            -
+              kind: "text"
+              text: ""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (screen.output_zero_delivery ?? "") == "pending" ? "Zero
+                  output request pending." : (screen.output_zero_delivery ?? "")
+                  == "acknowledged" ? "Zero output request accepted. Check
+                  readings." : (screen.output_zero_delivery ?? "") == "not_sent"
+                  ? "Zero output request not sent." :
+                  (screen.output_zero_delivery ?? "") == "uncertain" ? "Zero
+                  output delivery unknown. Check the controller before
+                  retrying." : ""
+              visible_when: "(screen.output_zero_delivery ?? \"\") != \"\""
+              id: "n7"
+          visible_when: >-
+            (screen.output_setpoint_delivery ?? "") != "" ||
+            (screen.output_zero_delivery ?? "") != ""
+          layout:
+            direction: "row"
+            gap: 4
+            shrink: 0
+          id: "n5"
+          style:
+            background: "transparent"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Spindle 0–1"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "output-setpoint.yaml"
+                    mode: "push"
+                    arguments:
+                      output: "spindle-normalized"
+              visible_when: >-
+                (machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "normalized") &&
+                (machine.interface_profile.spindle == true)
+              id: "n9"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/adjustments.png"
+            -
+              kind: "button"
+              text: "Spindle RPM"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "output-setpoint.yaml"
+                    mode: "push"
+                    arguments:
+                      output: "spindle"
+              visible_when: >-
+                (machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "rpm") &&
+                (machine.interface_profile.spindle == true)
+              id: "n10"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/adjustments.png"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Output mapping"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n13"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: "text(machine.interface_profile.spindle_output ?? \"—\")"
+                  id: "n14"
+              layout:
+                gap: 3
+                padding: 10
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 10
+              id: "n12"
+            -
+              kind: "button"
+              text: "Off"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 0
+                      unit: "rpm"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (screen.output_zero_delivery ?? "") != "pending"
+              id: "n15"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/snowflake.png"
+            -
+              kind: "button"
+              text: "500 rpm"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 500
+                      unit: "rpm"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n16"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "1000 rpm"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 1000
+                      unit: "rpm"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n17"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "3000 rpm"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 3000
+                      unit: "rpm"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "6000 rpm"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 6000
+                      unit: "rpm"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "0 % spindle output"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 0
+                      unit: "normalized"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (screen.output_zero_delivery ?? "") != "pending"
+              id: "n21"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "10 % spindle output"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 0.1
+                      unit: "normalized"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n22"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "25 % spindle output"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 0.25
+                      unit: "normalized"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n23"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "50 % spindle output"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 0.5
+                      unit: "normalized"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n24"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "75 % spindle output"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 0.75
+                      unit: "normalized"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n25"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "100 % spindle output"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_output"
+                      output_id:
+                        expr: "machine.interface_profile.spindle_output"
+                      value: 1
+                      unit: "normalized"
+              enabled_when: >-
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.capabilities.set_output == true &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (screen.output_setpoint_delivery ?? "") != "pending"
+              id: "n26"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n8"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n29"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n30"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n28"
+      layout:
         width:
           percent: 100
         height:
@@ -570,7 +2094,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 20
                 height: 20
@@ -694,8 +2218,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Spindle 0–1"
               events:
                 activate:
                   -
@@ -714,7 +2236,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/adjustments.png"
+              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle RPM"
@@ -729,8 +2251,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Spindle RPM"
               events:
                 activate:
                   -
@@ -749,7 +2269,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/adjustments.png"
+              asset: "shared/icons/adjustments.png"
             -
               kind: "container"
               children:
@@ -780,7 +2300,6 @@ variants:
                     text: "text(machine.interface_profile.spindle_output ?? \"—\")"
                   id: "n14"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -803,7 +2322,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Off"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -826,7 +2344,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/snowflake.png"
+              asset: "shared/icons/snowflake.png"
             -
               kind: "button"
               text: "500 rpm"
@@ -842,7 +2360,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "500 rpm"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -880,7 +2397,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "1000 rpm"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -918,7 +2434,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "3000 rpm"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -956,7 +2471,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "6000 rpm"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -994,7 +2508,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "0 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1032,7 +2545,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "10 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1070,7 +2582,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "25 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1108,7 +2619,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "50 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1146,7 +2656,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "75 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1184,7 +2693,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "100 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1208,7 +2716,6 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1232,8 +2739,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1242,7 +2747,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1256,8 +2761,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1268,10 +2771,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1279,7 +2781,6 @@ variants:
             background: "transparent"
           id: "n28"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1289,7 +2790,6 @@ variants:
       style:
         background: "background"
       id: "n1"
-    when: "machine.interface_profile.spindle == true"
   -
     max_height: 159
     priority: 20
@@ -1301,7 +2801,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 12
                 height: 12
@@ -1422,8 +2922,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Spindle 0–1"
               events:
                 activate:
                   -
@@ -1442,7 +2940,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/adjustments.png"
+              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle RPM"
@@ -1457,8 +2955,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Spindle RPM"
               events:
                 activate:
                   -
@@ -1477,7 +2973,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/adjustments.png"
+              asset: "shared/icons/adjustments.png"
             -
               kind: "container"
               children:
@@ -1508,7 +3004,6 @@ variants:
                     text: "text(machine.interface_profile.spindle_output ?? \"—\")"
                   id: "n13"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -1531,7 +3026,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Off"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1569,7 +3063,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "500 rpm"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1607,7 +3100,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "1000 rpm"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1645,7 +3137,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "3000 rpm"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1683,7 +3174,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "6000 rpm"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1721,7 +3211,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "0 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1759,7 +3248,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "10 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1797,7 +3285,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "25 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1835,7 +3322,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "50 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1873,7 +3359,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "75 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1911,7 +3396,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "100 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1935,7 +3419,6 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1959,8 +3442,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1982,8 +3463,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1996,7 +3475,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -2004,2010 +3482,12 @@ variants:
             background: "transparent"
           id: "n27"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
           percent: 100
         gap: 1
         padding: 1
-      style:
-        background: "background"
-      id: "n1"
-    when: "machine.interface_profile.spindle == true"
-  -
-    when: "machine.interface_profile.spindle == true"
-    priority: 1
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/tools.png"
-              layout:
-                width: 20
-                height: 20
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Spindle"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Spindle"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 1
-                basis: 0
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.output_setpoint_delivery ?? "") == "pending" ?
-                  "Setpoint request pending." : (screen.output_setpoint_delivery
-                  ?? "") == "acknowledged" ? "Setpoint request accepted. Check
-                  readings." : (screen.output_setpoint_delivery ?? "") ==
-                  "not_sent" ? "Setpoint request not sent." :
-                  (screen.output_setpoint_delivery ?? "") == "uncertain" ?
-                  "Setpoint delivery unknown. Check the controller before
-                  retrying." : ""
-              visible_when: "(screen.output_setpoint_delivery ?? \"\") != \"\""
-              id: "n6"
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 1
-                basis: 0
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.output_zero_delivery ?? "") == "pending" ? "Zero
-                  output request pending." : (screen.output_zero_delivery ?? "")
-                  == "acknowledged" ? "Zero output request accepted. Check
-                  readings." : (screen.output_zero_delivery ?? "") == "not_sent"
-                  ? "Zero output request not sent." :
-                  (screen.output_zero_delivery ?? "") == "uncertain" ? "Zero
-                  output delivery unknown. Check the controller before
-                  retrying." : ""
-              visible_when: "(screen.output_zero_delivery ?? \"\") != \"\""
-              id: "n7"
-          visible_when: >-
-            (screen.output_setpoint_delivery ?? "") != "" ||
-            (screen.output_zero_delivery ?? "") != ""
-          layout:
-            direction: "row"
-            gap: 4
-            shrink: 0
-          id: "n5"
-          style:
-            background: "transparent"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Spindle 0–1"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Spindle 0–1"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "output-setpoint.yaml"
-                    mode: "push"
-                    arguments:
-                      output: "spindle-normalized"
-              visible_when: >-
-                (machine.interface_profile.spindle == true &&
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized") &&
-                (machine.interface_profile.spindle == true)
-              id: "n9"
-              text_align: "start"
-              asset: "icons/adjustments.png"
-            -
-              kind: "button"
-              text: "Spindle RPM"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Spindle RPM"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "output-setpoint.yaml"
-                    mode: "push"
-                    arguments:
-                      output: "spindle"
-              visible_when: >-
-                (machine.interface_profile.spindle == true &&
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm") &&
-                (machine.interface_profile.spindle == true)
-              id: "n10"
-              text_align: "start"
-              asset: "icons/adjustments.png"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Output mapping"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                    background: "transparent"
-                  id: "n13"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "text(machine.interface_profile.spindle_output ?? \"—\")"
-                  id: "n14"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n12"
-            -
-              kind: "button"
-              text: "Off"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Off"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 0
-                      unit: "rpm"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
-                (screen.output_zero_delivery ?? "") != "pending"
-              id: "n15"
-              asset: "icons/snowflake.png"
-            -
-              kind: "button"
-              text: "500 rpm"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "500 rpm"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 500
-                      unit: "rpm"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n16"
-            -
-              kind: "button"
-              text: "1000 rpm"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "1000 rpm"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 1000
-                      unit: "rpm"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n17"
-            -
-              kind: "button"
-              text: "3000 rpm"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "3000 rpm"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 3000
-                      unit: "rpm"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n18"
-            -
-              kind: "button"
-              text: "6000 rpm"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "6000 rpm"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 6000
-                      unit: "rpm"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n19"
-            -
-              kind: "button"
-              text: "0 % spindle output"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "0 % spindle output"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 0
-                      unit: "normalized"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
-                (screen.output_zero_delivery ?? "") != "pending"
-              id: "n21"
-            -
-              kind: "button"
-              text: "10 % spindle output"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "10 % spindle output"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 0.1
-                      unit: "normalized"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n22"
-            -
-              kind: "button"
-              text: "25 % spindle output"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "25 % spindle output"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 0.25
-                      unit: "normalized"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n23"
-            -
-              kind: "button"
-              text: "50 % spindle output"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "50 % spindle output"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 0.5
-                      unit: "normalized"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n24"
-            -
-              kind: "button"
-              text: "75 % spindle output"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "75 % spindle output"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 0.75
-                      unit: "normalized"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n25"
-            -
-              kind: "button"
-              text: "100 % spindle output"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "100 % spindle output"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 1
-                      unit: "normalized"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n26"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n8"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n29"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "label"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n30"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n28"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_width: 319
-    priority: 2
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/tools.png"
-              layout:
-                width: 20
-                height: 20
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Spindle"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Spindle"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 1
-                basis: 0
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.output_setpoint_delivery ?? "") == "pending" ?
-                  "Setpoint request pending." : (screen.output_setpoint_delivery
-                  ?? "") == "acknowledged" ? "Setpoint request accepted. Check
-                  readings." : (screen.output_setpoint_delivery ?? "") ==
-                  "not_sent" ? "Setpoint request not sent." :
-                  (screen.output_setpoint_delivery ?? "") == "uncertain" ?
-                  "Setpoint delivery unknown. Check the controller before
-                  retrying." : ""
-              visible_when: "(screen.output_setpoint_delivery ?? \"\") != \"\""
-              id: "n6"
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 1
-                basis: 0
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.output_zero_delivery ?? "") == "pending" ? "Zero
-                  output request pending." : (screen.output_zero_delivery ?? "")
-                  == "acknowledged" ? "Zero output request accepted. Check
-                  readings." : (screen.output_zero_delivery ?? "") == "not_sent"
-                  ? "Zero output request not sent." :
-                  (screen.output_zero_delivery ?? "") == "uncertain" ? "Zero
-                  output delivery unknown. Check the controller before
-                  retrying." : ""
-              visible_when: "(screen.output_zero_delivery ?? \"\") != \"\""
-              id: "n7"
-          visible_when: >-
-            (screen.output_setpoint_delivery ?? "") != "" ||
-            (screen.output_zero_delivery ?? "") != ""
-          layout:
-            direction: "row"
-            gap: 4
-            shrink: 0
-          id: "n5"
-          style:
-            background: "transparent"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Could not read the machine profile." :
-                  (machine.interface_profile.status ?? "unknown") != "ready" ?
-                  "Waiting for the machine profile." : "This guide is
-                  unavailable for the current machine."
-              id: "unavailable-reason"
-            -
-              kind: "button"
-              text: "Available tools"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Machine configuration"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Machine configuration"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              id: "n11"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/search.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n8"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n13"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n14"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n12"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_height: 159
-    priority: 3
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/tools.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Spindle"
-              wrap: "word"
-              layout:
-                height: 12
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: 12
-            shrink: 0
-            padding:
-              top: 0
-              right: 3
-              bottom: 0
-              left: 3
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 1
-                basis: 0
-                min_width: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.output_setpoint_delivery ?? "") == "pending" ?
-                  "Setpoint request pending." : (screen.output_setpoint_delivery
-                  ?? "") == "acknowledged" ? "Setpoint request accepted. Check
-                  readings." : (screen.output_setpoint_delivery ?? "") ==
-                  "not_sent" ? "Setpoint request not sent." :
-                  (screen.output_setpoint_delivery ?? "") == "uncertain" ?
-                  "Setpoint delivery unknown. Check the controller before
-                  retrying." : ""
-              visible_when: "(screen.output_setpoint_delivery ?? \"\") != \"\""
-              id: "n5"
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 1
-                basis: 0
-                min_width: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.output_zero_delivery ?? "") == "pending" ? "Zero
-                  output request pending." : (screen.output_zero_delivery ?? "")
-                  == "acknowledged" ? "Zero output request accepted. Check
-                  readings." : (screen.output_zero_delivery ?? "") == "not_sent"
-                  ? "Zero output request not sent." :
-                  (screen.output_zero_delivery ?? "") == "uncertain" ? "Zero
-                  output delivery unknown. Check the controller before
-                  retrying." : ""
-              visible_when: "(screen.output_zero_delivery ?? \"\") != \"\""
-              id: "n6"
-          visible_when: >-
-            (screen.output_setpoint_delivery ?? "") != "" ||
-            (screen.output_zero_delivery ?? "") != ""
-          layout:
-            direction: "row"
-            gap: 4
-            shrink: 0
-          id: "n4"
-          style:
-            background: "transparent"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Could not read the machine profile." :
-                  (machine.interface_profile.status ?? "unknown") != "ready" ?
-                  "Waiting for the machine profile." : "This guide is
-                  unavailable for the current machine."
-              id: "unavailable-reason"
-            -
-              kind: "button"
-              text: "Available tools"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-              id: "n9"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Machine configuration"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Machine configuration"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/search.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n7"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n12"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n13"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 18
-          style:
-            background: "transparent"
-          id: "n11"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 1
-        padding: 1
-      style:
-        background: "background"
-      id: "n1"
-  -
-    shape: "round"
-    max_width: 319
-    min_height: 160
-    max_height: 319
-    priority: 35
-    when: "!((machine.interface_profile.spindle == true) ?? false)"
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/tools.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Spindle"
-              wrap: "none"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 16
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 0
-                basis: "auto"
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  screen.output_setpoint_delivery == "uncertain" ? "Set
-                  uncertain" : screen.output_setpoint_delivery == "not_sent" ?
-                  "Set not sent" : screen.output_setpoint_delivery == "pending"
-                  ? "Set pending" : screen.output_setpoint_delivery ==
-                  "acknowledged" ? "Set accepted" : ""
-              visible_when: >-
-                ((screen.output_setpoint_delivery ?? "") != "") &&
-                !((screen.output_setpoint_delivery ?? "") != "" &&
-                screen.output_setpoint_delivery == screen.output_zero_delivery)
-                && !((screen.output_setpoint_delivery ?? "") != "" &&
-                (screen.output_setpoint_delivery == "uncertain" ? 4 :
-                screen.output_setpoint_delivery == "not_sent" ? 3 :
-                screen.output_setpoint_delivery == "pending" ? 2 :
-                screen.output_setpoint_delivery == "acknowledged" ? 1 : 0) <
-                (screen.output_zero_delivery == "uncertain" ? 4 :
-                screen.output_zero_delivery == "not_sent" ? 3 :
-                screen.output_zero_delivery == "pending" ? 2 :
-                screen.output_zero_delivery == "acknowledged" ? 1 : 0))
-              id: "n6"
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 0
-                basis: "auto"
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  screen.output_zero_delivery == "uncertain" ? "Off uncertain" :
-                  screen.output_zero_delivery == "not_sent" ? "Off not sent" :
-                  screen.output_zero_delivery == "pending" ? "Off pending" :
-                  screen.output_zero_delivery == "acknowledged" ? "Off accepted"
-                  : ""
-              visible_when: >-
-                ((screen.output_zero_delivery ?? "") != "") &&
-                !((screen.output_setpoint_delivery ?? "") != "" &&
-                screen.output_setpoint_delivery == screen.output_zero_delivery)
-                && !((screen.output_zero_delivery ?? "") != "" &&
-                (screen.output_zero_delivery == "uncertain" ? 4 :
-                screen.output_zero_delivery == "not_sent" ? 3 :
-                screen.output_zero_delivery == "pending" ? 2 :
-                screen.output_zero_delivery == "acknowledged" ? 1 : 0) <
-                (screen.output_setpoint_delivery == "uncertain" ? 4 :
-                screen.output_setpoint_delivery == "not_sent" ? 3 :
-                screen.output_setpoint_delivery == "pending" ? 2 :
-                screen.output_setpoint_delivery == "acknowledged" ? 1 : 0))
-              id: "n7"
-            -
-              kind: "text"
-              text: "Both uncertain"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 0
-                basis: "auto"
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  screen.output_setpoint_delivery == "uncertain" ? "Both
-                  uncertain" : screen.output_setpoint_delivery == "not_sent" ?
-                  "Both not sent" : screen.output_setpoint_delivery == "pending"
-                  ? "Both pending" : screen.output_setpoint_delivery ==
-                  "acknowledged" ? "Both accepted" : ""
-              visible_when: >-
-                (screen.output_setpoint_delivery ?? "") != "" &&
-                screen.output_setpoint_delivery == screen.output_zero_delivery
-              id: "output_matching_delivery"
-          visible_when: >-
-            (screen.output_setpoint_delivery ?? "") != "" ||
-            (screen.output_zero_delivery ?? "") != ""
-          layout:
-            direction: "column"
-            gap: 0
-            shrink: 0
-          id: "n5"
-          style:
-            background: "transparent"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Check controller before retrying."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 0
-                basis: "auto"
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  ((screen.output_setpoint_delivery ?? "") != "" &&
-                  (screen.output_zero_delivery ?? "") != "" &&
-                  screen.output_setpoint_delivery !=
-                  screen.output_zero_delivery) ?
-                  concat(((screen.output_setpoint_delivery ?? "") != "" &&
-                  (screen.output_setpoint_delivery == "uncertain" ? 4 :
-                  screen.output_setpoint_delivery == "not_sent" ? 3 :
-                  screen.output_setpoint_delivery == "pending" ? 2 :
-                  screen.output_setpoint_delivery == "acknowledged" ? 1 : 0) <
-                  (screen.output_zero_delivery == "uncertain" ? 4 :
-                  screen.output_zero_delivery == "not_sent" ? 3 :
-                  screen.output_zero_delivery == "pending" ? 2 :
-                  screen.output_zero_delivery == "acknowledged" ? 1 : 0)) ?
-                  "Setpoint" : "Off", ((screen.output_setpoint_delivery ==
-                  "acknowledged" || screen.output_zero_delivery ==
-                  "acknowledged") ? " request accepted." :
-                  (screen.output_setpoint_delivery == "pending" ||
-                  screen.output_zero_delivery == "pending") ? " request
-                  pending." : (screen.output_setpoint_delivery == "not_sent" ||
-                  screen.output_zero_delivery == "not_sent") ? " request not
-                  sent." : ""), ((screen.output_setpoint_delivery == "uncertain"
-                  || screen.output_zero_delivery == "uncertain") ||
-                  (screen.output_setpoint_delivery == "acknowledged" ||
-                  screen.output_zero_delivery == "acknowledged")) ? " " : "",
-                  ((screen.output_setpoint_delivery == "uncertain" ||
-                  screen.output_zero_delivery == "uncertain") ? "Check
-                  controller before retrying." :
-                  (screen.output_setpoint_delivery == "acknowledged" ||
-                  screen.output_zero_delivery == "acknowledged") ? "Check output
-                  readings." : "")) : ((screen.output_setpoint_delivery ==
-                  "uncertain" || screen.output_zero_delivery == "uncertain") ?
-                  "Check controller before retrying." :
-                  (screen.output_setpoint_delivery == "acknowledged" ||
-                  screen.output_zero_delivery == "acknowledged") ? "Check output
-                  readings." : "")
-              visible_when: >-
-                (screen.output_setpoint_delivery == "uncertain" ||
-                screen.output_zero_delivery == "uncertain") ||
-                (screen.output_setpoint_delivery == "acknowledged" ||
-                screen.output_zero_delivery == "acknowledged") ||
-                ((screen.output_setpoint_delivery ?? "") != "" &&
-                (screen.output_zero_delivery ?? "") != "" &&
-                screen.output_setpoint_delivery != screen.output_zero_delivery)
-              id: "output_delivery_guidance"
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Profile read failed" : (machine.interface_profile.status ??
-                  "unknown") != "ready" ? "Profile loading" : "Not supported"
-              id: "unavailable-reason"
-            -
-              kind: "button"
-              text: "Tools"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n10"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Controller"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Controller configuration"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n11"
-              asset: "icons/search.png"
-          layout:
-            direction: "column"
-            gap: 1
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n8"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n13"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n14"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n12"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 0
-        padding:
-          top: 20
-          right: 0
-          bottom: 3
-          left: 0
-      style:
-        background: "background"
-      id: "n1"
-  -
-    shape: "round"
-    max_width: 319
-    min_height: 177
-    max_height: 319
-    priority: 36
-    when: "!((machine.interface_profile.spindle == true) ?? false)"
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/tools.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Spindle"
-              wrap: "none"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 16
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 0
-                basis: "auto"
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  screen.output_setpoint_delivery == "uncertain" ? "Set
-                  uncertain" : screen.output_setpoint_delivery == "not_sent" ?
-                  "Set not sent" : screen.output_setpoint_delivery == "pending"
-                  ? "Set pending" : screen.output_setpoint_delivery ==
-                  "acknowledged" ? "Set accepted" : ""
-              visible_when: >-
-                ((screen.output_setpoint_delivery ?? "") != "") &&
-                !((screen.output_setpoint_delivery ?? "") != "" &&
-                screen.output_setpoint_delivery == screen.output_zero_delivery)
-                && !((screen.output_setpoint_delivery ?? "") != "" &&
-                (screen.output_setpoint_delivery == "uncertain" ? 4 :
-                screen.output_setpoint_delivery == "not_sent" ? 3 :
-                screen.output_setpoint_delivery == "pending" ? 2 :
-                screen.output_setpoint_delivery == "acknowledged" ? 1 : 0) <
-                (screen.output_zero_delivery == "uncertain" ? 4 :
-                screen.output_zero_delivery == "not_sent" ? 3 :
-                screen.output_zero_delivery == "pending" ? 2 :
-                screen.output_zero_delivery == "acknowledged" ? 1 : 0))
-              id: "n6"
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 0
-                basis: "auto"
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  screen.output_zero_delivery == "uncertain" ? "Off uncertain" :
-                  screen.output_zero_delivery == "not_sent" ? "Off not sent" :
-                  screen.output_zero_delivery == "pending" ? "Off pending" :
-                  screen.output_zero_delivery == "acknowledged" ? "Off accepted"
-                  : ""
-              visible_when: >-
-                ((screen.output_zero_delivery ?? "") != "") &&
-                !((screen.output_setpoint_delivery ?? "") != "" &&
-                screen.output_setpoint_delivery == screen.output_zero_delivery)
-                && !((screen.output_zero_delivery ?? "") != "" &&
-                (screen.output_zero_delivery == "uncertain" ? 4 :
-                screen.output_zero_delivery == "not_sent" ? 3 :
-                screen.output_zero_delivery == "pending" ? 2 :
-                screen.output_zero_delivery == "acknowledged" ? 1 : 0) <
-                (screen.output_setpoint_delivery == "uncertain" ? 4 :
-                screen.output_setpoint_delivery == "not_sent" ? 3 :
-                screen.output_setpoint_delivery == "pending" ? 2 :
-                screen.output_setpoint_delivery == "acknowledged" ? 1 : 0))
-              id: "n7"
-            -
-              kind: "text"
-              text: "Both uncertain"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 0
-                basis: "auto"
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  screen.output_setpoint_delivery == "uncertain" ? "Both
-                  uncertain" : screen.output_setpoint_delivery == "not_sent" ?
-                  "Both not sent" : screen.output_setpoint_delivery == "pending"
-                  ? "Both pending" : screen.output_setpoint_delivery ==
-                  "acknowledged" ? "Both accepted" : ""
-              visible_when: >-
-                (screen.output_setpoint_delivery ?? "") != "" &&
-                screen.output_setpoint_delivery == screen.output_zero_delivery
-              id: "output_matching_delivery"
-          visible_when: >-
-            (screen.output_setpoint_delivery ?? "") != "" ||
-            (screen.output_zero_delivery ?? "") != ""
-          layout:
-            direction: "column"
-            gap: 0
-            shrink: 0
-          id: "n5"
-          style:
-            background: "transparent"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Check controller before retrying."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 0
-                basis: "auto"
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  ((screen.output_setpoint_delivery ?? "") != "" &&
-                  (screen.output_zero_delivery ?? "") != "" &&
-                  screen.output_setpoint_delivery !=
-                  screen.output_zero_delivery) ?
-                  concat(((screen.output_setpoint_delivery ?? "") != "" &&
-                  (screen.output_setpoint_delivery == "uncertain" ? 4 :
-                  screen.output_setpoint_delivery == "not_sent" ? 3 :
-                  screen.output_setpoint_delivery == "pending" ? 2 :
-                  screen.output_setpoint_delivery == "acknowledged" ? 1 : 0) <
-                  (screen.output_zero_delivery == "uncertain" ? 4 :
-                  screen.output_zero_delivery == "not_sent" ? 3 :
-                  screen.output_zero_delivery == "pending" ? 2 :
-                  screen.output_zero_delivery == "acknowledged" ? 1 : 0)) ?
-                  "Setpoint" : "Off", ((screen.output_setpoint_delivery ==
-                  "acknowledged" || screen.output_zero_delivery ==
-                  "acknowledged") ? " request accepted." :
-                  (screen.output_setpoint_delivery == "pending" ||
-                  screen.output_zero_delivery == "pending") ? " request
-                  pending." : (screen.output_setpoint_delivery == "not_sent" ||
-                  screen.output_zero_delivery == "not_sent") ? " request not
-                  sent." : ""), ((screen.output_setpoint_delivery == "uncertain"
-                  || screen.output_zero_delivery == "uncertain") ||
-                  (screen.output_setpoint_delivery == "acknowledged" ||
-                  screen.output_zero_delivery == "acknowledged")) ? " " : "",
-                  ((screen.output_setpoint_delivery == "uncertain" ||
-                  screen.output_zero_delivery == "uncertain") ? "Check
-                  controller before retrying." :
-                  (screen.output_setpoint_delivery == "acknowledged" ||
-                  screen.output_zero_delivery == "acknowledged") ? "Check output
-                  readings." : "")) : ((screen.output_setpoint_delivery ==
-                  "uncertain" || screen.output_zero_delivery == "uncertain") ?
-                  "Check controller before retrying." :
-                  (screen.output_setpoint_delivery == "acknowledged" ||
-                  screen.output_zero_delivery == "acknowledged") ? "Check output
-                  readings." : "")
-              visible_when: >-
-                (screen.output_setpoint_delivery == "uncertain" ||
-                screen.output_zero_delivery == "uncertain") ||
-                (screen.output_setpoint_delivery == "acknowledged" ||
-                screen.output_zero_delivery == "acknowledged") ||
-                ((screen.output_setpoint_delivery ?? "") != "" &&
-                (screen.output_zero_delivery ?? "") != "" &&
-                screen.output_setpoint_delivery != screen.output_zero_delivery)
-              id: "output_delivery_guidance"
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Profile read failed" : (machine.interface_profile.status ??
-                  "unknown") != "ready" ? "Profile loading" : "Not supported"
-              id: "unavailable-reason"
-            -
-              kind: "button"
-              text: "Tools"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n10"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Controller"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Controller configuration"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n11"
-              asset: "icons/search.png"
-          layout:
-            direction: "column"
-            gap: 1
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n8"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n13"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n14"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n12"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 0
-        padding:
-          top: 20
-          right: 0
-          bottom: 14
-          left: 0
       style:
         background: "background"
       id: "n1"
@@ -4022,7 +3502,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 12
                 height: 12
@@ -4159,7 +3639,6 @@ variants:
             (screen.output_setpoint_delivery ?? "") != "" ||
             (screen.output_zero_delivery ?? "") != ""
           layout:
-            direction: "column"
             gap: 0
             shrink: 0
           id: "n5"
@@ -4242,8 +3721,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Spindle 0–1"
               events:
                 activate:
                   -
@@ -4262,7 +3739,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/adjustments.png"
+              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle RPM"
@@ -4277,8 +3754,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Spindle RPM"
               events:
                 activate:
                   -
@@ -4297,7 +3772,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/adjustments.png"
+              asset: "shared/icons/adjustments.png"
             -
               kind: "container"
               children:
@@ -4328,7 +3803,6 @@ variants:
                     text: "text(machine.interface_profile.spindle_output ?? \"—\")"
                   id: "n14"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -4351,7 +3825,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Off"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -4374,7 +3847,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/snowflake.png"
+              asset: "shared/icons/snowflake.png"
             -
               kind: "button"
               text: "500 rpm"
@@ -4390,7 +3863,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "500 rpm"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -4428,7 +3900,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "1000 rpm"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -4466,7 +3937,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "3000 rpm"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -4504,7 +3974,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "6000 rpm"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -4542,7 +4011,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "0 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -4580,7 +4048,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "10 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -4618,7 +4085,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "25 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -4656,7 +4122,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "50 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -4694,7 +4159,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "75 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -4732,7 +4196,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "100 % spindle output"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -4756,7 +4219,6 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -4780,8 +4242,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -4803,8 +4263,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -4817,7 +4275,6 @@ variants:
               text_align: "center"
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 22
@@ -4825,7 +4282,6 @@ variants:
             background: "transparent"
           id: "n28"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -4839,7 +4295,6 @@ variants:
       style:
         background: "background"
       id: "n1"
-    when: "machine.interface_profile.spindle == true"
     shape: "round"
     min_height: 160
     max_height: 319
@@ -4849,7 +4304,7 @@ variants:
     max_width: 640
     min_height: 172
     max_height: 172
-    priority: 42
+    priority: 41
     root:
       kind: "container"
       children:
@@ -4858,7 +4313,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 18
                 height: 18
@@ -4884,7 +4339,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -4981,8 +4435,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Spindle 0–1"
                   events:
                     activate:
                       -
@@ -5001,7 +4453,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/adjustments.png"
+                  asset: "shared/icons/adjustments.png"
                 -
                   kind: "button"
                   text: "Spindle RPM"
@@ -5016,8 +4468,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Spindle RPM"
                   events:
                     activate:
                       -
@@ -5036,7 +4486,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/adjustments.png"
+                  asset: "shared/icons/adjustments.png"
                 -
                   kind: "container"
                   children:
@@ -5067,7 +4517,6 @@ variants:
                         text: "text(machine.interface_profile.spindle_output ?? \"—\")"
                       id: "n14"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding: 10
                     shrink: 0
@@ -5090,7 +4539,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Off"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -5113,7 +4561,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/snowflake.png"
+                  asset: "shared/icons/snowflake.png"
                 -
                   kind: "button"
                   text: "500 rpm"
@@ -5129,7 +4577,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "500 rpm"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -5167,7 +4614,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "1000 rpm"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -5205,7 +4651,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "3000 rpm"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -5243,7 +4688,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "6000 rpm"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -5281,7 +4725,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "0 % spindle output"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -5319,7 +4762,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "10 % spindle output"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -5357,7 +4799,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "25 % spindle output"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -5395,7 +4836,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "50 % spindle output"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -5433,7 +4873,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "75 % spindle output"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -5471,7 +4910,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "100 % spindle output"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -5495,7 +4933,6 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
               layout:
-                direction: "column"
                 gap: 4
                 grow: 1
                 basis: 0
@@ -5504,7 +4941,6 @@ variants:
                 background: "transparent"
               id: "n8"
           layout:
-            direction: "column"
             grow: 1
             basis: 0
             min_width: 0
@@ -5526,14 +4962,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n29"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -5548,8 +4982,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -5557,13 +4989,11 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n30"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -5577,302 +5007,13 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
-      style:
-        background: "background"
-      id: "n1"
-    when: "machine.interface_profile.spindle == true"
-  -
-    shape: "rect"
-    min_width: 640
-    max_width: 640
-    min_height: 172
-    max_height: 172
-    priority: 41
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/tools.png"
-              layout:
-                width: 18
-                height: 18
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Spindle"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Spindle"
-              wrap: "none"
-              layout:
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-              text_rotation: -90
-          layout:
-            direction: "column"
-            align: "center"
-            justify: "center"
-            gap: 6
-            padding: 6
-            shrink: 0
-          style:
-            background: "surface"
-            radius: 8
-          id: "n2"
-        -
-          kind: "container"
-          id: "long_bar_body"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: ""
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                    min_width: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: >-
-                      (screen.output_setpoint_delivery ?? "") == "pending" ?
-                      "Setpoint request pending." :
-                      (screen.output_setpoint_delivery ?? "") == "acknowledged"
-                      ? "Setpoint request accepted. Check readings." :
-                      (screen.output_setpoint_delivery ?? "") == "not_sent" ?
-                      "Setpoint request not sent." :
-                      (screen.output_setpoint_delivery ?? "") == "uncertain" ?
-                      "Setpoint delivery unknown. Check the controller before
-                      retrying." : ""
-                  visible_when: "(screen.output_setpoint_delivery ?? \"\") != \"\""
-                  id: "n6"
-                -
-                  kind: "text"
-                  text: ""
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                    min_width: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: >-
-                      (screen.output_zero_delivery ?? "") == "pending" ? "Zero
-                      output request pending." : (screen.output_zero_delivery ??
-                      "") == "acknowledged" ? "Zero output request accepted.
-                      Check readings." : (screen.output_zero_delivery ?? "") ==
-                      "not_sent" ? "Zero output request not sent." :
-                      (screen.output_zero_delivery ?? "") == "uncertain" ? "Zero
-                      output delivery unknown. Check the controller before
-                      retrying." : ""
-                  visible_when: "(screen.output_zero_delivery ?? \"\") != \"\""
-                  id: "n7"
-              visible_when: >-
-                (screen.output_setpoint_delivery ?? "") != "" ||
-                (screen.output_zero_delivery ?? "") != ""
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-              id: "n5"
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Waiting for the machine profile."
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: >-
-                      (machine.interface_profile.status ?? "unknown") == "error"
-                      ? "Could not read the machine profile." :
-                      (machine.interface_profile.status ?? "unknown") != "ready"
-                      ? "Waiting for the machine profile." : "This guide is
-                      unavailable for the current machine."
-                  id: "unavailable-reason"
-                -
-                  kind: "button"
-                  text: "Available tools"
-                  layout:
-                    shrink: 0
-                    basis: 28
-                    min_height: 28
-                    max_height: 44
-                    grow: 1
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Available tools"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "extensions.yaml"
-                        mode: "push"
-                  visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-                  id: "n10"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/apps.png"
-                -
-                  kind: "button"
-                  text: "Machine configuration"
-                  layout:
-                    shrink: 0
-                    basis: 28
-                    min_height: 28
-                    max_height: 44
-                    grow: 1
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Machine configuration"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "discovery.yaml"
-                        mode: "push"
-                  visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-                  id: "n11"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/search.png"
-              layout:
-                direction: "column"
-                gap: 4
-                grow: 1
-                basis: 0
-                overflow: "scroll"
-              style:
-                background: "transparent"
-              id: "n8"
-          layout:
-            direction: "column"
-            grow: 1
-            basis: 0
-            min_width: 0
-            gap: 4
-            overflow: "scroll"
-          style:
-            background: "transparent"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                basis: 0
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n13"
-              asset: "icons/arrow-left.png"
-              icon_stack: true
-              wrap: "none"
-              max_lines: 1
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                basis: 0
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n14"
-              asset: "icons/player-stop.png"
-              icon_stack: true
-              wrap: "none"
-              max_lines: 1
-          layout:
-            direction: "column"
-            align: "stretch"
-            shrink: 0
-            gap: 6
-          style:
-            background: "transparent"
-          id: "n12"
-      layout:
-        direction: "row"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 8
-        padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"
 state_defaults:
   output_setpoint_delivery: ""
   output_zero_delivery: ""
+requires: "machine.interface_profile.spindle == true"
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"

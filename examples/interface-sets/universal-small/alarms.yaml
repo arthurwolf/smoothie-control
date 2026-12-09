@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/alert-triangle.png"
+          asset: "shared/icons/alert-triangle.png"
           layout:
             width: 20
             height: 20
@@ -87,9 +87,7 @@ root:
               text_align: "center"
               id: "n7"
           layout:
-            direction: "column"
             justify: "center"
-            align: "stretch"
             padding: 10
             grow: 1
             basis: 0
@@ -133,7 +131,6 @@ root:
                   max_lines: 1
                   id: "n11"
               layout:
-                direction: "column"
                 gap: 3
                 padding:
                   top: 8
@@ -180,7 +177,6 @@ root:
                   max_lines: 1
                   id: "n14"
               layout:
-                direction: "column"
                 gap: 3
                 padding:
                   top: 8
@@ -227,7 +223,6 @@ root:
                   max_lines: 1
                   id: "n17"
               layout:
-                direction: "column"
                 gap: 3
                 padding:
                   top: 8
@@ -244,7 +239,6 @@ root:
               id: "n15"
           layout:
             direction: "row"
-            align: "stretch"
             gap: 6
             shrink: 0
           id: "n8"
@@ -265,8 +259,6 @@ root:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Read alarms"
               events:
                 activate:
                   -
@@ -282,7 +274,7 @@ root:
                       cancelable: true
               id: "read-alarm-messages"
               visible_when: "(len(machine.alarm_messages) ?? -1) > 0"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
             -
               kind: "button"
               text: "Refresh"
@@ -296,7 +288,6 @@ root:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Refresh"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -306,9 +297,8 @@ root:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              enabled_when: "true"
               id: "n19"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
             -
               kind: "button"
               text: "Connection"
@@ -321,8 +311,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Connection"
               events:
                 activate:
                   -
@@ -330,7 +318,7 @@ root:
                     target: "connection.yaml"
                     mode: "push"
               id: "n20"
-              asset: "icons/plug-connected.png"
+              asset: "shared/icons/plug-connected.png"
           layout:
             direction: "row"
             gap: 6
@@ -339,12 +327,10 @@ root:
             min_height: 28
             max_height: 96
             grow: 1
-            align: "stretch"
           id: "n18"
           style:
             background: "transparent"
       layout:
-        direction: "column"
         gap: 4
         grow: 1
         basis: 0
@@ -368,14 +354,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n23"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -389,8 +373,6 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
@@ -398,10 +380,9 @@ root:
                 target: "stop.yaml"
                 mode: "push"
           id: "n24"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 28
@@ -409,7 +390,6 @@ root:
         background: "transparent"
       id: "n22"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -420,419 +400,6 @@ root:
     background: "background"
   id: "n1"
 variants:
-  -
-    shape: "rect"
-    min_width: 700
-    min_height: 400
-    priority: 9
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/alert-triangle.png"
-              layout:
-                width: 28
-                height: 28
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Alarms"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Alarms"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "medium_compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 8
-            height: "auto"
-            shrink: 0
-            min_height: 28
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Alarm observations unavailable"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "medium_caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: >-
-                      (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm
-                      observations unavailable" : (len(machine.alarm_messages)
-                      ?? -1) > 0 ? join(machine.alarm_messages, "\n\n") : "No
-                      alarms reported"
-                  text_align: "center"
-                  id: "n7"
-              layout:
-                direction: "column"
-                justify: "center"
-                align: "stretch"
-                padding: 14
-                grow: 1
-                basis: 0
-                min_height: 48
-              style:
-                background: "surface"
-                radius: 14
-              id: "n6"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "State"
-                      wrap: "none"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "medium_caption"
-                        foreground: "muted"
-                        background: "transparent"
-                      max_lines: 1
-                      id: "n10"
-                    -
-                      kind: "text"
-                      text: "—"
-                      wrap: "none"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "medium_caption"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: "text(machine.machine_state ?? \"—\")"
-                      max_lines: 1
-                      id: "n11"
-                  layout:
-                    direction: "column"
-                    gap: 4
-                    padding:
-                      top: 11
-                      right: 7
-                      bottom: 11
-                      left: 8
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                    min_width: 0
-                  style:
-                    background: "surface"
-                    radius: 14
-                  id: "n9"
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "Probe"
-                      wrap: "none"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "medium_caption"
-                        foreground: "muted"
-                        background: "transparent"
-                      max_lines: 1
-                      id: "n13"
-                    -
-                      kind: "text"
-                      text: "—"
-                      wrap: "none"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "medium_caption"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: "text(machine.probe ?? \"—\")"
-                      max_lines: 1
-                      id: "n14"
-                  layout:
-                    direction: "column"
-                    gap: 4
-                    padding:
-                      top: 11
-                      right: 7
-                      bottom: 11
-                      left: 8
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                    min_width: 0
-                  style:
-                    background: "surface"
-                    radius: 14
-                  id: "n12"
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "Door"
-                      wrap: "none"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "medium_caption"
-                        foreground: "muted"
-                        background: "transparent"
-                      max_lines: 1
-                      id: "n16"
-                    -
-                      kind: "text"
-                      text: "—"
-                      wrap: "none"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "medium_caption"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: "text(machine.door ?? \"—\")"
-                      max_lines: 1
-                      id: "n17"
-                  layout:
-                    direction: "column"
-                    gap: 4
-                    padding:
-                      top: 11
-                      right: 7
-                      bottom: 11
-                      left: 8
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                    min_width: 0
-                  style:
-                    background: "surface"
-                    radius: 14
-                  id: "n15"
-              layout:
-                direction: "row"
-                align: "stretch"
-                gap: 8
-                shrink: 0
-              id: "n8"
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "Read alarms"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_label"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Read alarms"
-                  events:
-                    activate:
-                      -
-                        kind: "show_dialog"
-                        text_expr: "join(machine.alarm_messages, \"\\n\\n\")"
-                        dialog:
-                          id: "read-alarms"
-                          text: "Alarm observations unavailable"
-                          choices:
-                            -
-                              id: "done"
-                              label: "Done"
-                          cancelable: true
-                  id: "read-alarm-messages"
-                  visible_when: "(len(machine.alarm_messages) ?? -1) > 0"
-                  asset: "icons/refresh.png"
-                -
-                  kind: "button"
-                  text: "Refresh"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_label"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Refresh"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "refresh_status"
-                  enabled_when: "true"
-                  id: "n19"
-                  asset: "icons/refresh.png"
-                -
-                  kind: "button"
-                  text: "Connection"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_label"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Connection"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "connection.yaml"
-                        mode: "push"
-                  id: "n20"
-                  asset: "icons/plug-connected.png"
-              layout:
-                direction: "row"
-                gap: 8
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-                align: "stretch"
-              id: "n18"
-              style:
-                background: "transparent"
-          layout:
-            direction: "column"
-            gap: 6
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n23"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 11
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n24"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 8
-            shrink: 0
-            height: 39
-          style:
-            background: "transparent"
-          id: "n22"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 4
-        padding: 4
-      style:
-        background: "background"
-      id: "n1"
   -
     priority: 10
     shape: "round"
@@ -845,7 +412,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
               layout:
                 width: 20
                 height: 20
@@ -908,9 +475,7 @@ variants:
                   text_align: "center"
                   id: "n7"
               layout:
-                direction: "column"
                 justify: "center"
-                align: "stretch"
                 padding: 10
                 grow: 1
                 basis: 0
@@ -954,7 +519,6 @@ variants:
                       max_lines: 1
                       id: "n11"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -1001,7 +565,6 @@ variants:
                       max_lines: 1
                       id: "n14"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -1048,7 +611,6 @@ variants:
                       max_lines: 1
                       id: "n17"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -1065,7 +627,6 @@ variants:
                   id: "n15"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 6
                 shrink: 0
               id: "n8"
@@ -1086,8 +647,6 @@ variants:
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Read alarms"
                   events:
                     activate:
                       -
@@ -1106,7 +665,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Refresh"
@@ -1120,7 +679,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Refresh"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -1130,12 +688,11 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n19"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Connection"
@@ -1148,8 +705,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -1160,7 +715,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -1169,12 +724,10 @@ variants:
                 min_height: 28
                 max_height: 46
                 grow: 1
-                align: "stretch"
               id: "n18"
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1198,8 +751,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1208,7 +759,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1222,8 +773,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1234,10 +783,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1245,7 +793,6 @@ variants:
             background: "transparent"
           id: "n22"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1266,7 +813,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
               layout:
                 width: 20
                 height: 20
@@ -1334,9 +881,7 @@ variants:
                   text_align: "center"
                   id: "n7"
               layout:
-                direction: "column"
                 justify: "center"
-                align: "stretch"
                 padding: 10
                 grow: 1
                 basis: 0
@@ -1380,7 +925,6 @@ variants:
                       max_lines: 1
                       id: "n11"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -1427,7 +971,6 @@ variants:
                       max_lines: 1
                       id: "n14"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -1474,7 +1017,6 @@ variants:
                       max_lines: 1
                       id: "n17"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -1491,7 +1033,6 @@ variants:
                   id: "n15"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 6
                 shrink: 0
               id: "n8"
@@ -1512,8 +1053,6 @@ variants:
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Read alarms"
                   events:
                     activate:
                       -
@@ -1532,7 +1071,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Refresh"
@@ -1546,7 +1085,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Refresh"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -1556,12 +1094,11 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n19"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Connection"
@@ -1574,8 +1111,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -1586,7 +1121,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -1595,12 +1130,10 @@ variants:
                 min_height: 28
                 max_height: 60
                 grow: 1
-                align: "stretch"
               id: "n18"
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1624,8 +1157,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1634,7 +1165,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1648,8 +1179,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1660,10 +1189,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1671,7 +1199,6 @@ variants:
             background: "transparent"
           id: "n22"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1692,7 +1219,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
               layout:
                 width: 12
                 height: 12
@@ -1757,9 +1284,7 @@ variants:
                   text_align: "center"
                   id: "n6"
               layout:
-                direction: "column"
                 justify: "center"
-                align: "stretch"
                 padding: 10
                 grow: 1
                 basis: 0
@@ -1803,7 +1328,6 @@ variants:
                       max_lines: 1
                       id: "n10"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -1850,7 +1374,6 @@ variants:
                       max_lines: 1
                       id: "n13"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -1897,7 +1420,6 @@ variants:
                       max_lines: 1
                       id: "n16"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -1914,7 +1436,6 @@ variants:
                   id: "n14"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 6
                 shrink: 0
               id: "n7"
@@ -1935,8 +1456,6 @@ variants:
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Read alarms"
                   events:
                     activate:
                       -
@@ -1968,7 +1487,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Refresh"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -1978,7 +1496,6 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n18"
                   wrap: "none"
                   max_lines: 1
@@ -1995,8 +1512,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -2007,7 +1522,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -2016,12 +1531,10 @@ variants:
                 min_height: 18
                 max_height: 30
                 grow: 1
-                align: "stretch"
               id: "n17"
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2045,8 +1558,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2068,8 +1579,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2082,7 +1591,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -2090,7 +1598,6 @@ variants:
             background: "transparent"
           id: "n21"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2112,7 +1619,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
               layout:
                 width: 20
                 height: 20
@@ -2180,9 +1687,7 @@ variants:
                   text_align: "center"
                   id: "n7"
               layout:
-                direction: "column"
                 justify: "center"
-                align: "stretch"
                 padding: 10
                 grow: 1
                 basis: 0
@@ -2226,7 +1731,6 @@ variants:
                       max_lines: 1
                       id: "n11"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -2273,7 +1777,6 @@ variants:
                       max_lines: 1
                       id: "n14"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -2320,7 +1823,6 @@ variants:
                       max_lines: 1
                       id: "n17"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -2337,7 +1839,6 @@ variants:
                   id: "n15"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 6
                 shrink: 0
               id: "n8"
@@ -2358,8 +1859,6 @@ variants:
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Read alarms"
                   events:
                     activate:
                       -
@@ -2378,7 +1877,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Refresh"
@@ -2392,7 +1891,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Refresh"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -2402,12 +1900,11 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n19"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Connection"
@@ -2420,8 +1917,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -2432,7 +1927,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -2441,12 +1936,10 @@ variants:
                 min_height: 28
                 max_height: 52
                 grow: 1
-                align: "stretch"
               id: "n18"
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2470,8 +1963,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2480,7 +1971,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -2494,8 +1985,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2506,10 +1995,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -2517,7 +2005,6 @@ variants:
             background: "transparent"
           id: "n22"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2542,7 +2029,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
               layout:
                 width: 18
                 height: 18
@@ -2568,7 +2055,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -2604,9 +2090,7 @@ variants:
                   text_align: "center"
                   id: "n7"
               layout:
-                direction: "column"
                 justify: "center"
-                align: "stretch"
                 padding: 10
                 grow: 1
                 basis: 0
@@ -2650,7 +2134,6 @@ variants:
                       max_lines: 1
                       id: "n11"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -2697,7 +2180,6 @@ variants:
                       max_lines: 1
                       id: "n14"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -2744,7 +2226,6 @@ variants:
                       max_lines: 1
                       id: "n17"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding:
                       top: 8
@@ -2761,7 +2242,6 @@ variants:
                   id: "n15"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 6
                 shrink: 0
               id: "n8"
@@ -2782,8 +2262,6 @@ variants:
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Read alarms"
                   events:
                     activate:
                       -
@@ -2802,7 +2280,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Refresh"
@@ -2816,7 +2294,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Refresh"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -2826,12 +2303,11 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n19"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Connection"
@@ -2844,8 +2320,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -2856,7 +2330,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -2865,12 +2339,10 @@ variants:
                 min_height: 28
                 max_height: 44
                 grow: 1
-                align: "stretch"
               id: "n18"
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2892,14 +2364,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n23"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -2914,8 +2384,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2923,13 +2391,11 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n24"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -2943,7 +2409,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

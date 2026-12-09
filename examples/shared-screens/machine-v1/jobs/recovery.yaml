@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/player-play.png"
+          asset: "shared/icons/player-play.png"
           layout:
             width: 24
             height: 24
@@ -99,8 +99,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Connection"
               events:
                 activate:
                   -
@@ -108,7 +106,7 @@ root:
                     target: "connection.yaml"
                     mode: "push"
               id: "n9"
-              asset: "icons/plug-connected.png"
+              asset: "shared/icons/plug-connected.png"
             -
               kind: "button"
               text: "Refresh status"
@@ -122,7 +120,6 @@ root:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Refresh status"
                 disabled_reason: "Wait for the current refresh."
               events:
                 activate:
@@ -130,9 +127,9 @@ root:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+              enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
               id: "n10"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
           layout:
             direction: "row"
             gap: 6
@@ -141,7 +138,6 @@ root:
             min_height: 46
             max_height: 96
             grow: 1
-            align: "stretch"
           id: "n8"
           style:
             background: "transparent"
@@ -160,8 +156,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Alarms"
               events:
                 activate:
                   -
@@ -170,7 +164,7 @@ root:
                     mode: "push"
               id: "n12"
               text_align: "start"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
             -
               kind: "button"
               text: "Active job"
@@ -183,8 +177,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Active job"
               events:
                 activate:
                   -
@@ -193,7 +185,7 @@ root:
                     mode: "push"
               id: "n13"
               text_align: "start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
           layout:
             direction: "row"
             gap: 6
@@ -202,12 +194,10 @@ root:
             min_height: 46
             max_height: 96
             grow: 1
-            align: "stretch"
           id: "n11"
           style:
             background: "transparent"
       layout:
-        direction: "column"
         gap: 12
         grow: 1
         basis: 0
@@ -231,14 +221,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n16"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -252,19 +240,16 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
                 kind: "navigate"
-                target: "stop.yaml"
+                target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
           id: "n17"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 40
@@ -272,7 +257,6 @@ root:
         background: "transparent"
       id: "n15"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -296,7 +280,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 34
                 height: 34
@@ -376,8 +360,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 11
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -385,7 +367,7 @@ variants:
                         target: "connection.yaml"
                         mode: "push"
                   id: "n9"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
                 -
                   kind: "button"
                   text: "Refresh status"
@@ -399,7 +381,6 @@ variants:
                     foreground: "foreground"
                     radius: 11
                   a11y:
-                    label: "Refresh status"
                     disabled_reason: "Wait for the current refresh."
                   events:
                     activate:
@@ -407,9 +388,9 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                  enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                   id: "n10"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
               layout:
                 direction: "row"
                 gap: 8
@@ -418,7 +399,6 @@ variants:
                 min_height: 64
                 max_height: 104
                 grow: 1
-                align: "stretch"
               id: "n8"
               style:
                 background: "transparent"
@@ -437,8 +417,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 11
-                  a11y:
-                    label: "Alarms"
                   events:
                     activate:
                       -
@@ -447,7 +425,7 @@ variants:
                         mode: "push"
                   id: "n12"
                   text_align: "start"
-                  asset: "icons/alert-triangle.png"
+                  asset: "shared/icons/alert-triangle.png"
                 -
                   kind: "button"
                   text: "Active job"
@@ -460,8 +438,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 11
-                  a11y:
-                    label: "Active job"
                   events:
                     activate:
                       -
@@ -470,7 +446,7 @@ variants:
                         mode: "push"
                   id: "n13"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
                 direction: "row"
                 gap: 8
@@ -479,12 +455,10 @@ variants:
                 min_height: 64
                 max_height: 104
                 grow: 1
-                align: "stretch"
               id: "n11"
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 17
             grow: 1
             basis: 0
@@ -508,14 +482,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n16"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -529,19 +501,16 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 11
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n17"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 8
             shrink: 0
             height: 56
@@ -549,7 +518,6 @@ variants:
             background: "transparent"
           id: "n15"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -571,7 +539,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 20
                 height: 20
@@ -651,8 +619,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -663,7 +629,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
                 -
                   kind: "button"
                   text: "Refresh status"
@@ -677,7 +643,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Refresh status"
                     disabled_reason: "Wait for the current refresh."
                   events:
                     activate:
@@ -685,12 +650,12 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                  enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -699,7 +664,6 @@ variants:
                 min_height: 28
                 max_height: 46
                 grow: 1
-                align: "stretch"
               id: "n8"
               style:
                 background: "transparent"
@@ -718,8 +682,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Alarms"
                   events:
                     activate:
                       -
@@ -731,7 +693,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/alert-triangle.png"
+                  asset: "shared/icons/alert-triangle.png"
                 -
                   kind: "button"
                   text: "Active job"
@@ -744,8 +706,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Active job"
                   events:
                     activate:
                       -
@@ -757,7 +717,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -766,12 +726,10 @@ variants:
                 min_height: 28
                 max_height: 46
                 grow: 1
-                align: "stretch"
               id: "n11"
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -795,8 +753,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -805,7 +761,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -819,22 +775,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -842,7 +795,6 @@ variants:
             background: "transparent"
           id: "n15"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -863,7 +815,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 20
                 height: 20
@@ -943,8 +895,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -955,7 +905,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
                 -
                   kind: "button"
                   text: "Refresh status"
@@ -969,7 +919,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Refresh status"
                     disabled_reason: "Wait for the current refresh."
                   events:
                     activate:
@@ -977,12 +926,12 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                  enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -991,7 +940,6 @@ variants:
                 min_height: 28
                 max_height: 60
                 grow: 1
-                align: "stretch"
               id: "n8"
               style:
                 background: "transparent"
@@ -1010,8 +958,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Alarms"
                   events:
                     activate:
                       -
@@ -1023,7 +969,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/alert-triangle.png"
+                  asset: "shared/icons/alert-triangle.png"
                 -
                   kind: "button"
                   text: "Active job"
@@ -1036,8 +982,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Active job"
                   events:
                     activate:
                       -
@@ -1049,7 +993,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -1058,12 +1002,10 @@ variants:
                 min_height: 28
                 max_height: 60
                 grow: 1
-                align: "stretch"
               id: "n11"
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1087,8 +1029,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1097,7 +1037,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1111,22 +1051,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1134,7 +1071,6 @@ variants:
             background: "transparent"
           id: "n15"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1155,7 +1091,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 12
                 height: 12
@@ -1237,8 +1173,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -1249,7 +1183,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
                 -
                   kind: "button"
                   text: "Refresh status"
@@ -1263,7 +1197,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Refresh status"
                     disabled_reason: "Wait for the current refresh."
                   events:
                     activate:
@@ -1271,7 +1204,7 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                  enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
@@ -1284,7 +1217,6 @@ variants:
                 min_height: 18
                 max_height: 30
                 grow: 1
-                align: "stretch"
               id: "n7"
               style:
                 background: "transparent"
@@ -1303,8 +1235,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Alarms"
                   events:
                     activate:
                       -
@@ -1316,7 +1246,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/alert-triangle.png"
+                  asset: "shared/icons/alert-triangle.png"
                 -
                   kind: "button"
                   text: "Active job"
@@ -1329,8 +1259,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Active job"
                   events:
                     activate:
                       -
@@ -1342,7 +1270,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -1351,12 +1279,10 @@ variants:
                 min_height: 18
                 max_height: 30
                 grow: 1
-                align: "stretch"
               id: "n10"
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1380,8 +1306,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1403,13 +1327,11 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n16"
               wrap: "none"
@@ -1417,7 +1339,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -1425,7 +1346,6 @@ variants:
             background: "transparent"
           id: "n14"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1449,7 +1369,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 12
                 height: 12
@@ -1519,7 +1439,7 @@ variants:
               id: "n9"
               wrap: "none"
               max_lines: 1
-              asset: "icons/plug-connected.png"
+              asset: "shared/icons/plug-connected.png"
             -
               kind: "button"
               text: "Refresh"
@@ -1542,11 +1462,11 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+              enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
               id: "n10"
               wrap: "none"
               max_lines: 1
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
           layout:
             direction: "row"
             gap: 2
@@ -1595,8 +1515,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Alarms"
                   events:
                     activate:
                       -
@@ -1607,7 +1525,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   text_align: "start"
-                  asset: "icons/alert-triangle.png"
+                  asset: "shared/icons/alert-triangle.png"
                 -
                   kind: "button"
                   text: "Active job"
@@ -1620,8 +1538,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Active job"
                   events:
                     activate:
                       -
@@ -1632,7 +1548,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
                 direction: "row"
                 gap: 2
@@ -1641,7 +1557,6 @@ variants:
                 min_height: 20
                 max_height: 40
                 grow: 1
-                align: "stretch"
               id: "n11"
               style:
                 background: "transparent"
@@ -1662,7 +1577,6 @@ variants:
                   concat("Last reported: ", machine.job.path)
               id: "n7"
           layout:
-            direction: "column"
             gap: 2
             grow: 1
             basis: 0
@@ -1689,8 +1603,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1712,13 +1624,11 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n17"
               wrap: "none"
@@ -1726,7 +1636,6 @@ variants:
               max_lines: 1
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 20
@@ -1734,7 +1643,6 @@ variants:
             background: "transparent"
           id: "n15"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1760,7 +1668,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 20
                 height: 20
@@ -1840,8 +1748,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -1852,7 +1758,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
                 -
                   kind: "button"
                   text: "Refresh status"
@@ -1866,7 +1772,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Refresh status"
                     disabled_reason: "Wait for the current refresh."
                   events:
                     activate:
@@ -1874,12 +1779,12 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                  enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -1888,7 +1793,6 @@ variants:
                 min_height: 28
                 max_height: 52
                 grow: 1
-                align: "stretch"
               id: "n8"
               style:
                 background: "transparent"
@@ -1907,8 +1811,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Alarms"
                   events:
                     activate:
                       -
@@ -1920,7 +1822,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/alert-triangle.png"
+                  asset: "shared/icons/alert-triangle.png"
                 -
                   kind: "button"
                   text: "Active job"
@@ -1933,8 +1835,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Active job"
                   events:
                     activate:
                       -
@@ -1946,7 +1846,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -1955,12 +1855,10 @@ variants:
                 min_height: 28
                 max_height: 52
                 grow: 1
-                align: "stretch"
               id: "n11"
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1984,8 +1882,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1994,7 +1890,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -2008,22 +1904,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -2031,7 +1924,6 @@ variants:
             background: "transparent"
           id: "n15"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2056,7 +1948,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 18
                 height: 18
@@ -2068,7 +1960,6 @@ variants:
                 label: "Job recovery"
               id: "n3"
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -2136,8 +2027,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -2148,7 +2037,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
                 -
                   kind: "button"
                   text: "Refresh status"
@@ -2162,7 +2051,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Refresh status"
                     disabled_reason: "Wait for the current refresh."
                   events:
                     activate:
@@ -2170,12 +2058,12 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                  enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -2184,7 +2072,6 @@ variants:
                 min_height: 28
                 max_height: 44
                 grow: 1
-                align: "stretch"
               id: "n8"
               style:
                 background: "transparent"
@@ -2203,8 +2090,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Alarms"
                   events:
                     activate:
                       -
@@ -2216,7 +2101,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/alert-triangle.png"
+                  asset: "shared/icons/alert-triangle.png"
                 -
                   kind: "button"
                   text: "Active job"
@@ -2229,8 +2114,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Active job"
                   events:
                     activate:
                       -
@@ -2242,7 +2125,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -2251,12 +2134,10 @@ variants:
                 min_height: 28
                 max_height: 44
                 grow: 1
-                align: "stretch"
               id: "n11"
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2278,14 +2159,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n16"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -2300,22 +2179,18 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n17"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -2329,7 +2204,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

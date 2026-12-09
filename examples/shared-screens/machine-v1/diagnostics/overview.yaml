@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/settings.png"
+          asset: "shared/icons/settings.png"
           layout:
             width: 24
             height: 24
@@ -105,9 +105,8 @@ root:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              enabled_when: "true"
               id: "n8"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
             -
               kind: "button"
               text: "Connection"
@@ -120,8 +119,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Connection"
               events:
                 activate:
                   -
@@ -129,7 +126,7 @@ root:
                     target: "connection.yaml"
                     mode: "push"
               id: "n9"
-              asset: "icons/plug-connected.png"
+              asset: "shared/icons/plug-connected.png"
             -
               kind: "button"
               text: "Alarms"
@@ -142,8 +139,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Alarms"
               events:
                 activate:
                   -
@@ -151,7 +146,7 @@ root:
                     target: "shared/machine-v1/diagnostics/alarms.yaml"
                     mode: "push"
               id: "n10"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
           layout:
             direction: "row"
             gap: 6
@@ -160,7 +155,6 @@ root:
             min_height: 46
             max_height: 96
             grow: 1
-            align: "stretch"
           id: "n7"
           style:
             background: "transparent"
@@ -178,8 +172,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Inputs"
           events:
             activate:
               -
@@ -188,7 +180,7 @@ root:
                 mode: "push"
           id: "n11"
           text_align: "start"
-          asset: "icons/toggle-left.png"
+          asset: "shared/icons/toggle-left.png"
         -
           kind: "button"
           text: "Power"
@@ -203,8 +195,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Power"
           events:
             activate:
               -
@@ -213,7 +203,7 @@ root:
                 mode: "push"
           id: "n12"
           text_align: "start"
-          asset: "icons/bolt.png"
+          asset: "shared/icons/bolt.png"
         -
           kind: "button"
           text: "Network"
@@ -228,8 +218,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Network"
           events:
             activate:
               -
@@ -238,7 +226,7 @@ root:
                 mode: "push"
           id: "n13"
           text_align: "start"
-          asset: "icons/network.png"
+          asset: "shared/icons/network.png"
         -
           kind: "container"
           children:
@@ -269,7 +257,6 @@ root:
                 text: "text(machine.sd_present ?? \"—\")"
               id: "n16"
           layout:
-            direction: "column"
             gap: 3
             padding: 10
             shrink: 0
@@ -307,7 +294,6 @@ root:
                 text: "text(machine.network.ip ?? \"—\")"
               id: "n19"
           layout:
-            direction: "column"
             gap: 3
             padding: 10
             shrink: 0
@@ -345,7 +331,6 @@ root:
                 text: "text(machine.probe ?? \"—\")"
               id: "n22"
           layout:
-            direction: "column"
             gap: 3
             padding: 10
             shrink: 0
@@ -389,7 +374,6 @@ root:
                   "Unavailable"
               id: "n25"
           layout:
-            direction: "column"
             gap: 3
             padding: 10
             shrink: 0
@@ -411,8 +395,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Axis observations"
           events:
             activate:
               -
@@ -421,7 +403,7 @@ root:
                 mode: "push"
           id: "n26"
           text_align: "start"
-          asset: "icons/ruler-measure.png"
+          asset: "shared/icons/ruler-measure.png"
         -
           kind: "button"
           text: "Detected peripherals"
@@ -436,8 +418,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Detected peripherals"
           events:
             activate:
               -
@@ -446,9 +426,8 @@ root:
                 mode: "push"
           id: "n27"
           text_align: "start"
-          asset: "icons/search.png"
+          asset: "shared/icons/search.png"
       layout:
-        direction: "column"
         gap: 12
         grow: 1
         basis: 0
@@ -472,14 +451,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n29"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -493,19 +470,16 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
                 kind: "navigate"
-                target: "stop.yaml"
+                target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
           id: "n30"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 40
@@ -513,7 +487,6 @@ root:
         background: "transparent"
       id: "n28"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -537,7 +510,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/settings.png"
+              asset: "shared/icons/settings.png"
               layout:
                 width: 34
                 height: 34
@@ -622,9 +595,8 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n8"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Connection"
@@ -637,8 +609,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 11
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -646,7 +616,7 @@ variants:
                         target: "connection.yaml"
                         mode: "push"
                   id: "n9"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
                 -
                   kind: "button"
                   text: "Alarms"
@@ -659,8 +629,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 11
-                  a11y:
-                    label: "Alarms"
                   events:
                     activate:
                       -
@@ -668,7 +636,7 @@ variants:
                         target: "shared/machine-v1/diagnostics/alarms.yaml"
                         mode: "push"
                   id: "n10"
-                  asset: "icons/alert-triangle.png"
+                  asset: "shared/icons/alert-triangle.png"
               layout:
                 direction: "row"
                 gap: 8
@@ -677,7 +645,6 @@ variants:
                 min_height: 64
                 max_height: 104
                 grow: 1
-                align: "stretch"
               id: "n7"
               style:
                 background: "transparent"
@@ -695,8 +662,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Inputs"
               events:
                 activate:
                   -
@@ -705,7 +670,7 @@ variants:
                     mode: "push"
               id: "n11"
               text_align: "start"
-              asset: "icons/toggle-left.png"
+              asset: "shared/icons/toggle-left.png"
             -
               kind: "button"
               text: "Power"
@@ -720,8 +685,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Power"
               events:
                 activate:
                   -
@@ -730,7 +693,7 @@ variants:
                     mode: "push"
               id: "n12"
               text_align: "start"
-              asset: "icons/bolt.png"
+              asset: "shared/icons/bolt.png"
             -
               kind: "button"
               text: "Network"
@@ -745,8 +708,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Network"
               events:
                 activate:
                   -
@@ -755,7 +716,7 @@ variants:
                     mode: "push"
               id: "n13"
               text_align: "start"
-              asset: "icons/network.png"
+              asset: "shared/icons/network.png"
             -
               kind: "container"
               children:
@@ -786,7 +747,6 @@ variants:
                     text: "text(machine.sd_present ?? \"—\")"
                   id: "n16"
               layout:
-                direction: "column"
                 gap: 4
                 padding: 14
                 shrink: 0
@@ -824,7 +784,6 @@ variants:
                     text: "text(machine.network.ip ?? \"—\")"
                   id: "n19"
               layout:
-                direction: "column"
                 gap: 4
                 padding: 14
                 shrink: 0
@@ -862,7 +821,6 @@ variants:
                     text: "text(machine.probe ?? \"—\")"
                   id: "n22"
               layout:
-                direction: "column"
                 gap: 4
                 padding: 14
                 shrink: 0
@@ -906,7 +864,6 @@ variants:
                       "Unavailable"
                   id: "n25"
               layout:
-                direction: "column"
                 gap: 4
                 padding: 14
                 shrink: 0
@@ -928,8 +885,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Axis observations"
               events:
                 activate:
                   -
@@ -938,7 +893,7 @@ variants:
                     mode: "push"
               id: "n26"
               text_align: "start"
-              asset: "icons/ruler-measure.png"
+              asset: "shared/icons/ruler-measure.png"
             -
               kind: "button"
               text: "Detected peripherals"
@@ -953,8 +908,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Detected peripherals"
               events:
                 activate:
                   -
@@ -963,9 +916,8 @@ variants:
                     mode: "push"
               id: "n27"
               text_align: "start"
-              asset: "icons/search.png"
+              asset: "shared/icons/search.png"
           layout:
-            direction: "column"
             gap: 17
             grow: 1
             basis: 0
@@ -989,14 +941,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n29"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1010,19 +960,16 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 11
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n30"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 8
             shrink: 0
             height: 56
@@ -1030,7 +977,6 @@ variants:
             background: "transparent"
           id: "n28"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1123,12 +1069,11 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n8"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Connection"
@@ -1141,8 +1086,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -1153,7 +1096,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
                 -
                   kind: "button"
                   text: "Alarms"
@@ -1166,8 +1109,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Alarms"
                   events:
                     activate:
                       -
@@ -1178,7 +1119,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/alert-triangle.png"
+                  asset: "shared/icons/alert-triangle.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -1187,7 +1128,6 @@ variants:
                 min_height: 28
                 max_height: 60
                 grow: 1
-                align: "stretch"
               id: "n7"
               style:
                 background: "transparent"
@@ -1205,8 +1145,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Inputs"
               events:
                 activate:
                   -
@@ -1218,7 +1156,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/toggle-left.png"
+              asset: "shared/icons/toggle-left.png"
             -
               kind: "button"
               text: "Power"
@@ -1233,8 +1171,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Power"
               events:
                 activate:
                   -
@@ -1246,7 +1182,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/bolt.png"
+              asset: "shared/icons/bolt.png"
             -
               kind: "button"
               text: "Network"
@@ -1261,8 +1197,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Network"
               events:
                 activate:
                   -
@@ -1274,7 +1208,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/network.png"
+              asset: "shared/icons/network.png"
             -
               kind: "container"
               children:
@@ -1305,7 +1239,6 @@ variants:
                     text: "text(machine.sd_present ?? \"—\")"
                   id: "n16"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -1343,7 +1276,6 @@ variants:
                     text: "text(machine.network.ip ?? \"—\")"
                   id: "n19"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -1381,7 +1313,6 @@ variants:
                     text: "text(machine.probe ?? \"—\")"
                   id: "n22"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -1425,7 +1356,6 @@ variants:
                       "Unavailable"
                   id: "n25"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -1447,8 +1377,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Axis observations"
               events:
                 activate:
                   -
@@ -1460,7 +1388,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-measure.png"
+              asset: "shared/icons/ruler-measure.png"
             -
               kind: "button"
               text: "Detected peripherals"
@@ -1475,8 +1403,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Detected peripherals"
               events:
                 activate:
                   -
@@ -1488,9 +1414,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/search.png"
+              asset: "shared/icons/search.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1514,8 +1439,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1524,7 +1447,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1538,22 +1461,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n30"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1561,7 +1481,6 @@ variants:
             background: "transparent"
           id: "n28"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1582,7 +1501,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/settings.png"
+              asset: "shared/icons/settings.png"
               layout:
                 width: 12
                 height: 12
@@ -1664,7 +1583,6 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n7"
                   wrap: "none"
                   max_lines: 1
@@ -1681,8 +1599,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -1693,7 +1609,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
                 -
                   kind: "button"
                   text: "Alarms"
@@ -1706,8 +1622,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Alarms"
                   events:
                     activate:
                       -
@@ -1718,7 +1632,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/alert-triangle.png"
+                  asset: "shared/icons/alert-triangle.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -1727,7 +1641,6 @@ variants:
                 min_height: 18
                 max_height: 30
                 grow: 1
-                align: "stretch"
               id: "n6"
               style:
                 background: "transparent"
@@ -1745,8 +1658,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Inputs"
               events:
                 activate:
                   -
@@ -1758,7 +1669,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/toggle-left.png"
+              asset: "shared/icons/toggle-left.png"
             -
               kind: "button"
               text: "Power"
@@ -1773,8 +1684,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Power"
               events:
                 activate:
                   -
@@ -1786,7 +1695,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/bolt.png"
+              asset: "shared/icons/bolt.png"
             -
               kind: "button"
               text: "Network"
@@ -1801,8 +1710,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Network"
               events:
                 activate:
                   -
@@ -1814,7 +1721,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/network.png"
+              asset: "shared/icons/network.png"
             -
               kind: "container"
               children:
@@ -1845,7 +1752,6 @@ variants:
                     text: "text(machine.sd_present ?? \"—\")"
                   id: "n15"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -1883,7 +1789,6 @@ variants:
                     text: "text(machine.network.ip ?? \"—\")"
                   id: "n18"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -1921,7 +1826,6 @@ variants:
                     text: "text(machine.probe ?? \"—\")"
                   id: "n21"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -1965,7 +1869,6 @@ variants:
                       "Unavailable"
                   id: "n24"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -1987,8 +1890,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Axis observations"
               events:
                 activate:
                   -
@@ -2000,7 +1901,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-measure.png"
+              asset: "shared/icons/ruler-measure.png"
             -
               kind: "button"
               text: "Detected peripherals"
@@ -2015,8 +1916,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Detected peripherals"
               events:
                 activate:
                   -
@@ -2028,9 +1927,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/search.png"
+              asset: "shared/icons/search.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2054,8 +1952,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2077,13 +1973,11 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n29"
               wrap: "none"
@@ -2091,7 +1985,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -2099,7 +1992,6 @@ variants:
             background: "transparent"
           id: "n27"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2121,7 +2013,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/settings.png"
+              asset: "shared/icons/settings.png"
               layout:
                 width: 20
                 height: 20
@@ -2206,12 +2098,11 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n8"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Connection"
@@ -2224,8 +2115,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -2236,7 +2125,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
                 -
                   kind: "button"
                   text: "Alarms"
@@ -2249,8 +2138,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Alarms"
                   events:
                     activate:
                       -
@@ -2261,7 +2148,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/alert-triangle.png"
+                  asset: "shared/icons/alert-triangle.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -2270,7 +2157,6 @@ variants:
                 min_height: 28
                 max_height: 52
                 grow: 1
-                align: "stretch"
               id: "n7"
               style:
                 background: "transparent"
@@ -2288,8 +2174,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Inputs"
               events:
                 activate:
                   -
@@ -2301,7 +2185,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/toggle-left.png"
+              asset: "shared/icons/toggle-left.png"
             -
               kind: "button"
               text: "Power"
@@ -2316,8 +2200,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Power"
               events:
                 activate:
                   -
@@ -2329,7 +2211,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/bolt.png"
+              asset: "shared/icons/bolt.png"
             -
               kind: "button"
               text: "Network"
@@ -2344,8 +2226,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Network"
               events:
                 activate:
                   -
@@ -2357,7 +2237,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/network.png"
+              asset: "shared/icons/network.png"
             -
               kind: "container"
               children:
@@ -2388,7 +2268,6 @@ variants:
                     text: "text(machine.sd_present ?? \"—\")"
                   id: "n16"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -2426,7 +2305,6 @@ variants:
                     text: "text(machine.network.ip ?? \"—\")"
                   id: "n19"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -2464,7 +2342,6 @@ variants:
                     text: "text(machine.probe ?? \"—\")"
                   id: "n22"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -2508,7 +2385,6 @@ variants:
                       "Unavailable"
                   id: "n25"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -2530,8 +2406,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Axis observations"
               events:
                 activate:
                   -
@@ -2543,7 +2417,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-measure.png"
+              asset: "shared/icons/ruler-measure.png"
             -
               kind: "button"
               text: "Detected peripherals"
@@ -2558,8 +2432,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Detected peripherals"
               events:
                 activate:
                   -
@@ -2571,9 +2443,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/search.png"
+              asset: "shared/icons/search.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2597,8 +2468,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2607,7 +2476,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -2621,22 +2490,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n30"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -2644,7 +2510,6 @@ variants:
             background: "transparent"
           id: "n28"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2733,13 +2598,11 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              enabled_when: "true"
               id: "n8"
-              visible_when: "true"
               wrap: "none"
               max_lines: 1
               text_align: "center"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
             -
               kind: "button"
               text: "Connection"
@@ -2754,8 +2617,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Connection"
               events:
                 activate:
                   -
@@ -2766,7 +2627,7 @@ variants:
               wrap: "none"
               max_lines: 1
               text_align: "center"
-              asset: "icons/plug-connected.png"
+              asset: "shared/icons/plug-connected.png"
             -
               kind: "button"
               text: "Alarms"
@@ -2781,8 +2642,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Alarms"
               events:
                 activate:
                   -
@@ -2793,7 +2652,7 @@ variants:
               wrap: "none"
               max_lines: 1
               text_align: "center"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
             -
               kind: "button"
               text: "Inputs"
@@ -2808,8 +2667,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Inputs"
               events:
                 activate:
                   -
@@ -2821,7 +2678,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/toggle-left.png"
+              asset: "shared/icons/toggle-left.png"
             -
               kind: "button"
               text: "Power"
@@ -2836,8 +2693,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Power"
               events:
                 activate:
                   -
@@ -2849,7 +2704,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/bolt.png"
+              asset: "shared/icons/bolt.png"
             -
               kind: "button"
               text: "Network"
@@ -2864,8 +2719,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Network"
               events:
                 activate:
                   -
@@ -2877,7 +2730,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/network.png"
+              asset: "shared/icons/network.png"
             -
               kind: "container"
               children:
@@ -2908,7 +2761,6 @@ variants:
                     text: "text(machine.sd_present ?? \"—\")"
                   id: "n16"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -2946,7 +2798,6 @@ variants:
                     text: "text(machine.network.ip ?? \"—\")"
                   id: "n19"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -2984,7 +2835,6 @@ variants:
                     text: "text(machine.probe ?? \"—\")"
                   id: "n22"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -3028,7 +2878,6 @@ variants:
                       "Unavailable"
                   id: "n25"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -3050,8 +2899,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Axis observations"
               events:
                 activate:
                   -
@@ -3063,7 +2910,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-measure.png"
+              asset: "shared/icons/ruler-measure.png"
             -
               kind: "button"
               text: "Detected peripherals"
@@ -3078,8 +2925,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Detected peripherals"
               events:
                 activate:
                   -
@@ -3091,9 +2936,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/search.png"
+              asset: "shared/icons/search.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -3117,8 +2961,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3140,13 +2982,11 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n30"
               wrap: "none"
@@ -3154,7 +2994,6 @@ variants:
               text_align: "center"
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 22
@@ -3162,7 +3001,6 @@ variants:
             background: "transparent"
           id: "n28"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3192,7 +3030,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/settings.png"
+              asset: "shared/icons/settings.png"
               layout:
                 width: 12
                 height: 12
@@ -3272,12 +3110,11 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n8"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Connection"
@@ -3290,8 +3127,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -3302,7 +3137,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
                 -
                   kind: "button"
                   text: "Alarms"
@@ -3315,8 +3150,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Alarms"
                   events:
                     activate:
                       -
@@ -3327,7 +3160,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/alert-triangle.png"
+                  asset: "shared/icons/alert-triangle.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -3336,7 +3169,6 @@ variants:
                 min_height: 32
                 max_height: 48
                 grow: 1
-                align: "stretch"
               id: "n7"
               style:
                 background: "transparent"
@@ -3354,8 +3186,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Inputs"
               events:
                 activate:
                   -
@@ -3367,7 +3197,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/toggle-left.png"
+              asset: "shared/icons/toggle-left.png"
             -
               kind: "button"
               text: "Power"
@@ -3382,8 +3212,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Power"
               events:
                 activate:
                   -
@@ -3395,7 +3223,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/bolt.png"
+              asset: "shared/icons/bolt.png"
             -
               kind: "button"
               text: "Network"
@@ -3410,8 +3238,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Network"
               events:
                 activate:
                   -
@@ -3423,7 +3249,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/network.png"
+              asset: "shared/icons/network.png"
             -
               kind: "container"
               children:
@@ -3454,7 +3280,6 @@ variants:
                     text: "text(machine.sd_present ?? \"—\")"
                   id: "n16"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -3492,7 +3317,6 @@ variants:
                     text: "text(machine.network.ip ?? \"—\")"
                   id: "n19"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -3530,7 +3354,6 @@ variants:
                     text: "text(machine.probe ?? \"—\")"
                   id: "n22"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -3574,7 +3397,6 @@ variants:
                       "Unavailable"
                   id: "n25"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -3596,8 +3418,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Axis observations"
               events:
                 activate:
                   -
@@ -3609,7 +3429,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-measure.png"
+              asset: "shared/icons/ruler-measure.png"
             -
               kind: "button"
               text: "Detected peripherals"
@@ -3624,8 +3444,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Detected peripherals"
               events:
                 activate:
                   -
@@ -3637,9 +3455,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/search.png"
+              asset: "shared/icons/search.png"
           layout:
-            direction: "column"
             gap: 12
             grow: 1
             basis: 0
@@ -3663,8 +3480,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3673,7 +3488,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -3687,22 +3502,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n30"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 40
@@ -3710,7 +3522,6 @@ variants:
             background: "transparent"
           id: "n28"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3735,7 +3546,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/settings.png"
+              asset: "shared/icons/settings.png"
               layout:
                 width: 18
                 height: 18
@@ -3761,7 +3572,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -3814,12 +3624,11 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n8"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Connection"
@@ -3832,8 +3641,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Connection"
                   events:
                     activate:
                       -
@@ -3844,7 +3651,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
                 -
                   kind: "button"
                   text: "Alarms"
@@ -3857,8 +3664,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Alarms"
                   events:
                     activate:
                       -
@@ -3869,7 +3674,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/alert-triangle.png"
+                  asset: "shared/icons/alert-triangle.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -3878,7 +3683,6 @@ variants:
                 min_height: 28
                 max_height: 44
                 grow: 1
-                align: "stretch"
               id: "n7"
               style:
                 background: "transparent"
@@ -3896,8 +3700,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Inputs"
               events:
                 activate:
                   -
@@ -3909,7 +3711,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/toggle-left.png"
+              asset: "shared/icons/toggle-left.png"
             -
               kind: "button"
               text: "Power"
@@ -3924,8 +3726,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Power"
               events:
                 activate:
                   -
@@ -3937,7 +3737,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/bolt.png"
+              asset: "shared/icons/bolt.png"
             -
               kind: "button"
               text: "Network"
@@ -3952,8 +3752,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Network"
               events:
                 activate:
                   -
@@ -3965,7 +3763,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/network.png"
+              asset: "shared/icons/network.png"
             -
               kind: "container"
               children:
@@ -3996,7 +3794,6 @@ variants:
                     text: "text(machine.sd_present ?? \"—\")"
                   id: "n16"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -4034,7 +3831,6 @@ variants:
                     text: "text(machine.network.ip ?? \"—\")"
                   id: "n19"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -4072,7 +3868,6 @@ variants:
                     text: "text(machine.probe ?? \"—\")"
                   id: "n22"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -4116,7 +3911,6 @@ variants:
                       "Unavailable"
                   id: "n25"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -4138,8 +3932,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Axis observations"
               events:
                 activate:
                   -
@@ -4151,7 +3943,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-measure.png"
+              asset: "shared/icons/ruler-measure.png"
             -
               kind: "button"
               text: "Detected peripherals"
@@ -4166,8 +3958,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Detected peripherals"
               events:
                 activate:
                   -
@@ -4179,9 +3969,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/search.png"
+              asset: "shared/icons/search.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -4203,14 +3992,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n29"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -4225,22 +4012,18 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n30"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -4254,7 +4037,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

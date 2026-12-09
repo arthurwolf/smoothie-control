@@ -18,7 +18,7 @@ root:
    children:
     -
      kind: "icon"
-     asset: "icons/arrows-move.png"
+     asset: "shared/icons/arrows-move.png"
      layout: {"width":20,"height":20,"shrink":0}
      style: {"foreground":"accent","background":"transparent"}
      bindings:
@@ -73,12 +73,11 @@ root:
      text: "Machine status"
      layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
      style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-     a11y: {"label":"Machine status"}
      events: {"activate":[{"kind":"navigate","target":"status.yaml","mode":"push"}]}
      id: "n7"
      text_align: "start"
-     asset: "icons/activity.png"
-   layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+     asset: "shared/icons/activity.png"
+   layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
    style: {"background":"transparent"}
    id: "n5"
   -
@@ -89,23 +88,21 @@ root:
      text: "Back"
      layout: {"height":28,"shrink":0,"grow":1,"basis":0}
      style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-     a11y: {"label":"Back"}
      events: {"activate":[{"kind":"back"}]}
      id: "n9"
-     asset: "icons/arrow-left.png"
+     asset: "shared/icons/arrow-left.png"
     -
      kind: "button"
      text: "Stop"
      layout: {"height":28,"shrink":0,"grow":1,"basis":0}
      style: {"text_role":"label","background":"danger_surface","foreground":"error","radius":8}
-     a11y: {"label":"Stop"}
      events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
      id: "n10"
-     asset: "icons/player-stop.png"
-   layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+     asset: "shared/icons/player-stop.png"
+   layout: {"direction":"row","gap":6,"shrink":0,"height":28}
    style: {"background":"transparent"}
    id: "n8"
- layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+ layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
  style: {"background":"background"}
  id: "n1"
 variants:
@@ -120,7 +117,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -192,7 +189,6 @@ variants:
        text: "Jog A"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Jog A"}
        events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"a"}}]}
        visible_when: >-
         parameters.axis == "a" && (at(at(machine.axes, ((machine.configured_axes
@@ -204,7 +200,7 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
       -
        kind: "container"
        children:
@@ -275,7 +271,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -348,7 +344,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
@@ -421,7 +417,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -494,13 +490,13 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
           ((parameters.axis == "a" && parameters.mode == "fine") ||
           (parameters.axis == "a" && parameters.mode == "coarse"))
-       layout: {"direction":"column","gap":8,"shrink":0,"grow":4,"basis":136,"min_height":136,"max_height":264}
+       layout: {"gap":8,"shrink":0,"grow":4,"basis":136,"min_height":136,"max_height":264}
        style: {"background":"transparent"}
        visible_when: >-
         !(parameters.axis == "a" && (at(at(machine.axes,
@@ -608,7 +604,7 @@ variants:
              parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
              "A")))), "unit")) : "Unavailable"
            id: "n22"
-         layout: {"direction":"column","gap":2,"padding":4,"shrink":0}
+         layout: {"gap":2,"padding":4,"shrink":0}
          style: {"background":"surface","radius":12}
          id: "n20"
         -
@@ -639,10 +635,10 @@ variants:
              "Z" : "A")))) ?? "") == "known_unhomed" ? "Not referenced" :
              "Unknown"
            id: "n25"
-         layout: {"direction":"column","gap":2,"padding":4,"shrink":0}
+         layout: {"gap":2,"padding":4,"shrink":0}
          style: {"background":"surface","radius":12}
          id: "n23"
-       layout: {"direction":"column","wrap":false,"gap":3,"shrink":0}
+       layout: {"gap":3,"shrink":0}
        style: {"background":"transparent"}
        id: "n19"
       -
@@ -658,21 +654,20 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/arrows-diagonal.png"
+       asset: "shared/icons/arrows-diagonal.png"
       -
        kind: "button"
        text: "Axis observations"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Axis observations"}
        events: {"activate":[{"kind":"navigate","target":"observe-axis.yaml","mode":"push","arguments":{"axis":{"expr":"parameters.axis"}}}]}
        id: "n27"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/eye.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/eye.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
     -
@@ -683,29 +678,27 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n30"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n31"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n29"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -732,7 +725,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -794,7 +787,6 @@ variants:
        text: "Jog A"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Jog A"}
        events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"a"}}]}
        visible_when: >-
         parameters.axis == "a" && (at(at(machine.axes, ((machine.configured_axes
@@ -806,7 +798,7 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
       -
        kind: "container"
        children:
@@ -877,7 +869,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -950,7 +942,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
@@ -1023,7 +1015,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -1096,13 +1088,13 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
           ((parameters.axis == "a" && parameters.mode == "fine") ||
           (parameters.axis == "a" && parameters.mode == "coarse"))
-       layout: {"direction":"column","gap":8,"shrink":0,"grow":4,"basis":96,"min_height":96,"max_height":144}
+       layout: {"gap":8,"shrink":0,"grow":4,"basis":96,"min_height":96,"max_height":144}
        style: {"background":"transparent"}
        visible_when: >-
         !(parameters.axis == "a" && (at(at(machine.axes,
@@ -1210,7 +1202,7 @@ variants:
              parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
              "A")))), "unit")) : "Unavailable"
            id: "n21"
-         layout: {"direction":"column","gap":2,"padding":4,"shrink":0}
+         layout: {"gap":2,"padding":4,"shrink":0}
          style: {"background":"surface","radius":12}
          id: "n19"
         -
@@ -1241,10 +1233,10 @@ variants:
              "Z" : "A")))) ?? "") == "known_unhomed" ? "Not referenced" :
              "Unknown"
            id: "n24"
-         layout: {"direction":"column","gap":2,"padding":4,"shrink":0}
+         layout: {"gap":2,"padding":4,"shrink":0}
          style: {"background":"surface","radius":12}
          id: "n22"
-       layout: {"direction":"column","wrap":false,"gap":3,"shrink":0}
+       layout: {"gap":3,"shrink":0}
        style: {"background":"transparent"}
        id: "n18"
       -
@@ -1260,21 +1252,20 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/arrows-diagonal.png"
+       asset: "shared/icons/arrows-diagonal.png"
       -
        kind: "button"
        text: "Axis observations"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Axis observations"}
        events: {"activate":[{"kind":"navigate","target":"observe-axis.yaml","mode":"push","arguments":{"axis":{"expr":"parameters.axis"}}}]}
        id: "n26"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/eye.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/eye.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n4"
     -
@@ -1285,7 +1276,6 @@ variants:
        text: "Back"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n29"
        wrap: "none"
@@ -1296,16 +1286,15 @@ variants:
        text: "Stop"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n30"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":18}
+     layout: {"direction":"row","gap":6,"shrink":0,"height":18}
      style: {"background":"transparent"}
      id: "n28"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -1344,7 +1333,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -1416,7 +1405,6 @@ variants:
        text: "Jog A"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
        style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Jog A"}
        events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"a"}}]}
        visible_when: >-
         parameters.axis == "a" && (at(at(machine.axes, ((machine.configured_axes
@@ -1425,7 +1413,7 @@ variants:
         parameters.axis == "z" ? "Z" : "A")))), "unit") ?? "") == "degree"
        id: "n7"
        text_align: "start"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
       -
        kind: "container"
        children:
@@ -1490,7 +1478,7 @@ variants:
             (parameters.axis == "y" && parameters.mode == "coarse")
            id: "n10"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -1557,7 +1545,7 @@ variants:
             (parameters.axis == "a" && parameters.mode == "coarse")
            id: "n12"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
@@ -1624,7 +1612,7 @@ variants:
             (parameters.axis == "y" && parameters.mode == "coarse")
            id: "n14"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -1691,13 +1679,13 @@ variants:
             (parameters.axis == "a" && parameters.mode == "coarse")
            id: "n16"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
           ((parameters.axis == "a" && parameters.mode == "fine") ||
           (parameters.axis == "a" && parameters.mode == "coarse"))
-       layout: {"direction":"column","gap":8,"shrink":0,"grow":4,"basis":136,"min_height":136,"max_height":408}
+       layout: {"gap":8,"shrink":0,"grow":4,"basis":136,"min_height":136,"max_height":408}
        style: {"background":"transparent"}
        visible_when: >-
         !(parameters.axis == "a" && (at(at(machine.axes,
@@ -1805,7 +1793,7 @@ variants:
              parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
              "A")))), "unit")) : "Unavailable"
            id: "n22"
-         layout: {"direction":"column","gap":2,"padding":4,"shrink":0}
+         layout: {"gap":2,"padding":4,"shrink":0}
          style: {"background":"surface","radius":12}
          id: "n20"
         -
@@ -1836,10 +1824,10 @@ variants:
              "Z" : "A")))) ?? "") == "known_unhomed" ? "Not referenced" :
              "Unknown"
            id: "n25"
-         layout: {"direction":"column","gap":2,"padding":4,"shrink":0}
+         layout: {"gap":2,"padding":4,"shrink":0}
          style: {"background":"surface","radius":12}
          id: "n23"
-       layout: {"direction":"column","wrap":false,"gap":3,"shrink":0}
+       layout: {"gap":3,"shrink":0}
        style: {"background":"transparent"}
        id: "n19"
       -
@@ -1852,18 +1840,17 @@ variants:
         text: "parameters.mode == \"fine\" ? \"Switch to coarse\" : \"Switch to fine\""
        id: "n26"
        text_align: "start"
-       asset: "icons/arrows-diagonal.png"
+       asset: "shared/icons/arrows-diagonal.png"
       -
        kind: "button"
        text: "Axis observations"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
        style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Axis observations"}
        events: {"activate":[{"kind":"navigate","target":"observe-axis.yaml","mode":"push","arguments":{"axis":{"expr":"parameters.axis"}}}]}
        id: "n27"
        text_align: "start"
-       asset: "icons/eye.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/eye.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
     -
@@ -1874,23 +1861,21 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n30"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"label","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n31"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n29"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
    style: {"background":"background"}
    id: "n1"
  -
@@ -1904,7 +1889,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -1959,15 +1944,14 @@ variants:
        text: "Machine status"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Machine status"}
        events: {"activate":[{"kind":"navigate","target":"status.yaml","mode":"push"}]}
        id: "n7"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/activity.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/activity.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
     -
@@ -1978,29 +1962,27 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n9"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n10"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n8"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
    style: {"background":"background"}
    id: "n1"
  -
@@ -2014,7 +1996,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -2059,15 +2041,14 @@ variants:
        text: "Machine status"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Machine status"}
        events: {"activate":[{"kind":"navigate","target":"status.yaml","mode":"push"}]}
        id: "n6"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/activity.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/activity.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n4"
     -
@@ -2078,7 +2059,6 @@ variants:
        text: "Back"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n8"
        wrap: "none"
@@ -2089,16 +2069,15 @@ variants:
        text: "Stop"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n9"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":18}
+     layout: {"direction":"row","gap":6,"shrink":0,"height":18}
      style: {"background":"transparent"}
      id: "n7"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
    style: {"background":"background"}
    id: "n1"
  -
@@ -2112,7 +2091,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -2174,7 +2153,6 @@ variants:
        text: "Jog A"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Jog A"}
        events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"a"}}]}
        visible_when: >-
         parameters.axis == "a" && (at(at(machine.axes, ((machine.configured_axes
@@ -2186,7 +2164,7 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
       -
        kind: "container"
        children:
@@ -2257,7 +2235,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -2330,7 +2308,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
@@ -2403,7 +2381,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -2476,13 +2454,13 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
           ((parameters.axis == "a" && parameters.mode == "fine") ||
           (parameters.axis == "a" && parameters.mode == "coarse"))
-       layout: {"direction":"column","gap":8,"shrink":0,"grow":4,"basis":136,"min_height":136,"max_height":184}
+       layout: {"gap":8,"shrink":0,"grow":4,"basis":136,"min_height":136,"max_height":184}
        style: {"background":"transparent"}
        visible_when: >-
         !(parameters.axis == "a" && (at(at(machine.axes,
@@ -2590,7 +2568,7 @@ variants:
              parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
              "A")))), "unit")) : "Unavailable"
            id: "n22"
-         layout: {"direction":"column","gap":2,"padding":4,"shrink":0}
+         layout: {"gap":2,"padding":4,"shrink":0}
          style: {"background":"surface","radius":12}
          id: "n20"
         -
@@ -2621,10 +2599,10 @@ variants:
              "Z" : "A")))) ?? "") == "known_unhomed" ? "Not referenced" :
              "Unknown"
            id: "n25"
-         layout: {"direction":"column","gap":2,"padding":4,"shrink":0}
+         layout: {"gap":2,"padding":4,"shrink":0}
          style: {"background":"surface","radius":12}
          id: "n23"
-       layout: {"direction":"column","wrap":false,"gap":3,"shrink":0}
+       layout: {"gap":3,"shrink":0}
        style: {"background":"transparent"}
        id: "n19"
       -
@@ -2640,21 +2618,20 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/arrows-diagonal.png"
+       asset: "shared/icons/arrows-diagonal.png"
       -
        kind: "button"
        text: "Axis observations"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Axis observations"}
        events: {"activate":[{"kind":"navigate","target":"observe-axis.yaml","mode":"push","arguments":{"axis":{"expr":"parameters.axis"}}}]}
        id: "n27"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/eye.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/eye.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
     -
@@ -2665,7 +2642,6 @@ variants:
        text: "Back"
        layout: {"height":22,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"caption","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n30"
        wrap: "none"
@@ -2676,16 +2652,15 @@ variants:
        text: "Stop"
        layout: {"height":22,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"caption","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n31"
        wrap: "none"
        max_lines: 1
        text_align: "center"
-     layout: {"direction":"row","wrap":false,"gap":2,"shrink":0,"height":22}
+     layout: {"direction":"row","gap":2,"shrink":0,"height":22}
      style: {"background":"transparent"}
      id: "n29"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":5,"right":0,"bottom":18,"left":0}}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":5,"right":0,"bottom":18,"left":0}}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -2715,7 +2690,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -2760,15 +2735,14 @@ variants:
        text: "Machine status"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Machine status"}
        events: {"activate":[{"kind":"navigate","target":"status.yaml","mode":"push"}]}
        id: "n7"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/activity.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/activity.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
     -
@@ -2779,7 +2753,6 @@ variants:
        text: "Back"
        layout: {"height":22,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"caption","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n9"
        wrap: "none"
@@ -2790,16 +2763,15 @@ variants:
        text: "Stop"
        layout: {"height":22,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"caption","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n10"
        wrap: "none"
        max_lines: 1
        text_align: "center"
-     layout: {"direction":"row","wrap":false,"gap":2,"shrink":0,"height":22}
+     layout: {"direction":"row","gap":2,"shrink":0,"height":22}
      style: {"background":"transparent"}
      id: "n8"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":5,"right":0,"bottom":18,"left":0}}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":5,"right":0,"bottom":18,"left":0}}
    style: {"background":"background"}
    id: "n1"
   shape: "round"
@@ -2818,7 +2790,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -2863,15 +2835,14 @@ variants:
        text: "Machine status"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":46,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Machine status"}
        events: {"activate":[{"kind":"navigate","target":"status.yaml","mode":"push"}]}
        id: "n7"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/activity.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/activity.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
     -
@@ -2882,27 +2853,25 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n9"
        wrap: "none"
        max_lines: 1
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n10"
        wrap: "none"
        max_lines: 1
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n8"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":{"top":3,"right":3,"bottom":22,"left":3}}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":{"top":3,"right":3,"bottom":22,"left":3}}
    style: {"background":"background"}
    id: "n1"
  -
@@ -2931,7 +2900,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -2993,7 +2962,6 @@ variants:
        text: "Jog A"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":46,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Jog A"}
        events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"a"}}]}
        visible_when: >-
         parameters.axis == "a" && (at(at(machine.axes, ((machine.configured_axes
@@ -3005,7 +2973,7 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
       -
        kind: "container"
        children:
@@ -3076,7 +3044,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":46,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":46,"grow":1}
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -3149,7 +3117,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":46,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":46,"grow":1}
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
@@ -3222,7 +3190,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":46,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":46,"grow":1}
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -3295,13 +3263,13 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":46,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":46,"grow":1}
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
           ((parameters.axis == "a" && parameters.mode == "fine") ||
           (parameters.axis == "a" && parameters.mode == "coarse"))
-       layout: {"direction":"column","gap":8,"shrink":0,"grow":4,"basis":136,"min_height":136,"max_height":208}
+       layout: {"gap":8,"shrink":0,"grow":4,"basis":136,"min_height":136,"max_height":208}
        style: {"background":"transparent"}
        visible_when: >-
         !(parameters.axis == "a" && (at(at(machine.axes,
@@ -3409,7 +3377,7 @@ variants:
              parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
              "A")))), "unit")) : "Unavailable"
            id: "n22"
-         layout: {"direction":"column","gap":2,"padding":4,"shrink":0}
+         layout: {"gap":2,"padding":4,"shrink":0}
          style: {"background":"surface","radius":12}
          id: "n20"
         -
@@ -3440,10 +3408,10 @@ variants:
              "Z" : "A")))) ?? "") == "known_unhomed" ? "Not referenced" :
              "Unknown"
            id: "n25"
-         layout: {"direction":"column","gap":2,"padding":4,"shrink":0}
+         layout: {"gap":2,"padding":4,"shrink":0}
          style: {"background":"surface","radius":12}
          id: "n23"
-       layout: {"direction":"column","wrap":false,"gap":3,"shrink":0}
+       layout: {"gap":3,"shrink":0}
        style: {"background":"transparent"}
        id: "n19"
       -
@@ -3459,21 +3427,20 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/arrows-diagonal.png"
+       asset: "shared/icons/arrows-diagonal.png"
       -
        kind: "button"
        text: "Axis observations"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":46,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Axis observations"}
        events: {"activate":[{"kind":"navigate","target":"observe-axis.yaml","mode":"push","arguments":{"axis":{"expr":"parameters.axis"}}}]}
        id: "n27"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/eye.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/eye.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
     -
@@ -3484,27 +3451,25 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n30"
        wrap: "none"
        max_lines: 1
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n31"
        wrap: "none"
        max_lines: 1
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n29"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":{"top":3,"right":3,"bottom":22,"left":3}}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":{"top":3,"right":3,"bottom":22,"left":3}}
    style: {"background":"background"}
    id: "n1"
  -
@@ -3522,7 +3487,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":18,"height":18,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -3556,7 +3521,7 @@ variants:
          ("A coarse")
        id: "n4"
        text_rotation: -90
-     layout: {"direction":"column","align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
+     layout: {"align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
      style: {"background":"surface","radius":8}
      id: "n2"
     -
@@ -3595,7 +3560,6 @@ variants:
        text: "Jog A"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Jog A"}
        events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"a"}}]}
        visible_when: >-
         parameters.axis == "a" && (at(at(machine.axes, ((machine.configured_axes
@@ -3607,7 +3571,7 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
       -
        kind: "container"
        children:
@@ -3678,7 +3642,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -3751,7 +3715,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
@@ -3824,7 +3788,7 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -3897,13 +3861,13 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+         layout: {"direction":"row","gap":8,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
           ((parameters.axis == "a" && parameters.mode == "fine") ||
           (parameters.axis == "a" && parameters.mode == "coarse"))
-       layout: {"direction":"column","gap":8,"shrink":0,"grow":4,"basis":136,"min_height":136,"max_height":200}
+       layout: {"gap":8,"shrink":0,"grow":4,"basis":136,"min_height":136,"max_height":200}
        style: {"background":"transparent"}
        visible_when: >-
         !(parameters.axis == "a" && (at(at(machine.axes,
@@ -4011,7 +3975,7 @@ variants:
              parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
              "A")))), "unit")) : "Unavailable"
            id: "n22"
-         layout: {"direction":"column","gap":2,"padding":4,"shrink":0}
+         layout: {"gap":2,"padding":4,"shrink":0}
          style: {"background":"surface","radius":12}
          id: "n20"
         -
@@ -4042,10 +4006,10 @@ variants:
              "Z" : "A")))) ?? "") == "known_unhomed" ? "Not referenced" :
              "Unknown"
            id: "n25"
-         layout: {"direction":"column","gap":2,"padding":4,"shrink":0}
+         layout: {"gap":2,"padding":4,"shrink":0}
          style: {"background":"surface","radius":12}
          id: "n23"
-       layout: {"direction":"column","wrap":false,"gap":3,"shrink":0}
+       layout: {"gap":3,"shrink":0}
        style: {"background":"transparent"}
        id: "n19"
       -
@@ -4061,21 +4025,20 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/arrows-diagonal.png"
+       asset: "shared/icons/arrows-diagonal.png"
       -
        kind: "button"
        text: "Axis observations"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Axis observations"}
        events: {"activate":[{"kind":"navigate","target":"observe-axis.yaml","mode":"push","arguments":{"axis":{"expr":"parameters.axis"}}}]}
        id: "n27"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/eye.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/eye.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
     -
@@ -4086,10 +4049,9 @@ variants:
        text: "Back"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n30"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
@@ -4098,17 +4060,16 @@ variants:
        text: "Stop"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n31"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
-     layout: {"direction":"column","align":"stretch","shrink":0,"gap":6}
+     layout: {"shrink":0,"gap":6}
      style: {"background":"transparent"}
      id: "n29"
-   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8,"align":"stretch"}
+   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -4139,7 +4100,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":18,"height":18,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -4173,7 +4134,7 @@ variants:
          ("A coarse")
        id: "n4"
        text_rotation: -90
-     layout: {"direction":"column","align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
+     layout: {"align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
      style: {"background":"surface","radius":8}
      id: "n2"
     -
@@ -4195,15 +4156,14 @@ variants:
        text: "Machine status"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Machine status"}
        events: {"activate":[{"kind":"navigate","target":"status.yaml","mode":"push"}]}
        id: "n7"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/activity.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/activity.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
     -
@@ -4214,10 +4174,9 @@ variants:
        text: "Back"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n9"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
@@ -4226,17 +4185,16 @@ variants:
        text: "Stop"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n10"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
-     layout: {"direction":"column","align":"stretch","shrink":0,"gap":6}
+     layout: {"shrink":0,"gap":6}
      style: {"background":"transparent"}
      id: "n8"
-   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8,"align":"stretch"}
+   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8}
    style: {"background":"background"}
    id: "n1"
 parameters:

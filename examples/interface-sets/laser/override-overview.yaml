@@ -21,21 +21,21 @@ root:
    children:
     -
      kind: "icon"
-     asset: "icons/gauge.png"
+     asset: "shared/icons/gauge.png"
      visible_when: "parameters.override == \"feed\""
      layout: {"width":24,"height":24,"shrink":0}
      style: {"foreground":"accent","background":"transparent"}
      id: "n3"
     -
      kind: "icon"
-     asset: "icons/droplet.png"
+     asset: "shared/icons/droplet.png"
      visible_when: "parameters.override == \"flow\""
      layout: {"width":24,"height":24,"shrink":0}
      style: {"foreground":"accent","background":"transparent"}
      id: "n4"
     -
      kind: "icon"
-     asset: "icons/flame.png"
+     asset: "shared/icons/flame.png"
      visible_when: "parameters.override == \"speed\""
      layout: {"width":24,"height":24,"shrink":0}
      style: {"foreground":"accent","background":"transparent"}
@@ -104,24 +104,22 @@ root:
      text: "Available tools"
      layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
      style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
-     a11y: {"label":"Available tools"}
      events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
      visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
      id: "n10"
      text_align: "start"
-     asset: "icons/apps.png"
+     asset: "shared/icons/apps.png"
     -
      kind: "button"
      text: "Machine configuration"
      layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
      style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
-     a11y: {"label":"Machine configuration"}
      events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
      visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
      id: "n11"
      text_align: "start"
-     asset: "icons/search.png"
-   layout: {"direction":"column","gap":12,"grow":1,"basis":0,"overflow":"scroll"}
+     asset: "shared/icons/search.png"
+   layout: {"gap":12,"grow":1,"basis":0,"overflow":"scroll"}
    style: {"background":"transparent"}
    id: "n8"
   -
@@ -132,23 +130,21 @@ root:
      text: "Back"
      layout: {"height":40,"shrink":0,"grow":1,"basis":0}
      style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-     a11y: {"label":"Back"}
      events: {"activate":[{"kind":"back"}]}
      id: "n13"
-     asset: "icons/arrow-left.png"
+     asset: "shared/icons/arrow-left.png"
     -
      kind: "button"
      text: "Stop"
      layout: {"height":40,"shrink":0,"grow":1,"basis":0}
      style: {"text_role":"button","background":"danger_surface","foreground":"error","radius":8}
-     a11y: {"label":"Stop"}
-     events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+     events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
      id: "n14"
-     asset: "icons/player-stop.png"
-   layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":40}
+     asset: "shared/icons/player-stop.png"
+   layout: {"direction":"row","gap":6,"shrink":0,"height":40}
    style: {"background":"transparent"}
    id: "n12"
- layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":8}
+ layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":8}
  style: {"background":"background"}
  id: "n1"
 variants:
@@ -163,21 +159,21 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/gauge.png"
+       asset: "shared/icons/gauge.png"
        visible_when: "parameters.override == \"feed\""
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n3"
       -
        kind: "icon"
-       asset: "icons/droplet.png"
+       asset: "shared/icons/droplet.png"
        visible_when: "parameters.override == \"flow\""
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n4"
       -
        kind: "icon"
-       asset: "icons/flame.png"
+       asset: "shared/icons/flame.png"
        visible_when: "parameters.override == \"speed\""
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
@@ -253,7 +249,7 @@ variants:
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -270,7 +266,7 @@ variants:
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -287,7 +283,7 @@ variants:
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -304,7 +300,7 @@ variants:
          text: "110%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":110}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -321,7 +317,7 @@ variants:
          text: "125%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":125}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -338,7 +334,7 @@ variants:
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -357,7 +353,7 @@ variants:
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -376,7 +372,7 @@ variants:
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -395,7 +391,7 @@ variants:
          text: "110%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":110}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -414,7 +410,7 @@ variants:
          text: "125%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":125}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -433,7 +429,7 @@ variants:
          text: "25%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"25%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":25}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -452,7 +448,7 @@ variants:
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -471,7 +467,7 @@ variants:
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -490,7 +486,7 @@ variants:
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -504,7 +500,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1,"align":"stretch"}
+       layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        id: "n10"
        style: {"background":"transparent"}
       -
@@ -512,7 +508,6 @@ variants:
        text: "Precision adjustment"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Precision adjustment"}
        events: {"activate":[{"kind":"navigate","target":"override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: "(parameters.override == \"feed\") || (parameters.override == \"speed\")"
        id: "n26"
@@ -520,8 +515,8 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/plus-minus.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/plus-minus.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -532,29 +527,27 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n29"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
-       events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
        id: "n30"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n28"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -571,21 +564,21 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/gauge.png"
+       asset: "shared/icons/gauge.png"
        visible_when: "parameters.override == \"feed\""
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n3"
       -
        kind: "icon"
-       asset: "icons/droplet.png"
+       asset: "shared/icons/droplet.png"
        visible_when: "parameters.override == \"flow\""
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n4"
       -
        kind: "icon"
-       asset: "icons/flame.png"
+       asset: "shared/icons/flame.png"
        visible_when: "parameters.override == \"speed\""
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
@@ -661,7 +654,7 @@ variants:
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -678,7 +671,7 @@ variants:
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -695,7 +688,7 @@ variants:
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -712,7 +705,7 @@ variants:
          text: "110%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":110}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -729,7 +722,7 @@ variants:
          text: "125%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":125}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -746,7 +739,7 @@ variants:
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -765,7 +758,7 @@ variants:
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -784,7 +777,7 @@ variants:
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -803,7 +796,7 @@ variants:
          text: "110%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":110}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -822,7 +815,7 @@ variants:
          text: "125%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":125}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -841,7 +834,7 @@ variants:
          text: "25%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"25%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":25}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -860,7 +853,7 @@ variants:
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -879,7 +872,7 @@ variants:
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -898,7 +891,7 @@ variants:
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -912,7 +905,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"row","gap":4,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1,"align":"stretch"}
+       layout: {"direction":"row","gap":4,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        id: "n10"
        style: {"background":"transparent"}
       -
@@ -920,7 +913,6 @@ variants:
        text: "Precision adjustment"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Precision adjustment"}
        events: {"activate":[{"kind":"navigate","target":"override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: "(parameters.override == \"feed\") || (parameters.override == \"speed\")"
        id: "n26"
@@ -928,8 +920,8 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/plus-minus.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/plus-minus.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -940,7 +932,6 @@ variants:
        text: "Back"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n29"
        wrap: "none"
@@ -951,16 +942,15 @@ variants:
        text: "Stop"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
-       events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
        id: "n30"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":18}
+     layout: {"direction":"row","gap":6,"shrink":0,"height":18}
      style: {"background":"transparent"}
      id: "n28"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -978,21 +968,21 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/gauge.png"
+       asset: "shared/icons/gauge.png"
        visible_when: "parameters.override == \"feed\""
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n3"
       -
        kind: "icon"
-       asset: "icons/droplet.png"
+       asset: "shared/icons/droplet.png"
        visible_when: "parameters.override == \"flow\""
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n4"
       -
        kind: "icon"
-       asset: "icons/flame.png"
+       asset: "shared/icons/flame.png"
        visible_when: "parameters.override == \"speed\""
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
@@ -1068,7 +1058,7 @@ variants:
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1085,7 +1075,7 @@ variants:
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1102,7 +1092,7 @@ variants:
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1119,7 +1109,7 @@ variants:
          text: "110%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":110}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1136,7 +1126,7 @@ variants:
          text: "125%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":125}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1153,7 +1143,7 @@ variants:
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1172,7 +1162,7 @@ variants:
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1191,7 +1181,7 @@ variants:
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1210,7 +1200,7 @@ variants:
          text: "110%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":110}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1229,7 +1219,7 @@ variants:
          text: "125%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":125}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1248,7 +1238,7 @@ variants:
          text: "25%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"25%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":25}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1267,7 +1257,7 @@ variants:
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1286,7 +1276,7 @@ variants:
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1305,7 +1295,7 @@ variants:
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1319,7 +1309,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1,"align":"stretch"}
+       layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
        id: "n10"
        style: {"background":"transparent"}
       -
@@ -1327,7 +1317,6 @@ variants:
        text: "Precision adjustment"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Precision adjustment"}
        events: {"activate":[{"kind":"navigate","target":"override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: "(parameters.override == \"feed\") || (parameters.override == \"speed\")"
        id: "n26"
@@ -1335,8 +1324,8 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/plus-minus.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/plus-minus.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -1347,29 +1336,27 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n29"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
-       events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
        id: "n30"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n28"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -1388,21 +1375,21 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/gauge.png"
+       asset: "shared/icons/gauge.png"
        visible_when: "parameters.override == \"feed\""
        layout: {"width":24,"height":24,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n3"
       -
        kind: "icon"
-       asset: "icons/droplet.png"
+       asset: "shared/icons/droplet.png"
        visible_when: "parameters.override == \"flow\""
        layout: {"width":24,"height":24,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n4"
       -
        kind: "icon"
-       asset: "icons/flame.png"
+       asset: "shared/icons/flame.png"
        visible_when: "parameters.override == \"speed\""
        layout: {"width":24,"height":24,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
@@ -1478,7 +1465,7 @@ variants:
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1492,7 +1479,7 @@ variants:
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1506,7 +1493,7 @@ variants:
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1520,7 +1507,7 @@ variants:
          text: "110%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":110}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1534,7 +1521,7 @@ variants:
          text: "125%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":125}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1548,7 +1535,7 @@ variants:
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1564,7 +1551,7 @@ variants:
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1580,7 +1567,7 @@ variants:
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1596,7 +1583,7 @@ variants:
          text: "110%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":110}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1612,7 +1599,7 @@ variants:
          text: "125%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":125}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1628,7 +1615,7 @@ variants:
          text: "25%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"25%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":25}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1644,7 +1631,7 @@ variants:
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1660,7 +1647,7 @@ variants:
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1676,7 +1663,7 @@ variants:
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -1687,7 +1674,7 @@ variants:
           machine.overrides.speed.value == 100)
          visible_when: "parameters.override == \"speed\""
          id: "n24"
-       layout: {"direction":"row","gap":4,"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1,"align":"stretch"}
+       layout: {"direction":"row","gap":4,"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
        id: "n10"
        style: {"background":"transparent"}
       -
@@ -1695,13 +1682,12 @@ variants:
        text: "Precision adjustment"
        layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
        style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Precision adjustment"}
        events: {"activate":[{"kind":"navigate","target":"override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: "(parameters.override == \"feed\") || (parameters.override == \"speed\")"
        id: "n26"
        text_align: "start"
-       asset: "icons/plus-minus.png"
-     layout: {"direction":"column","gap":12,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/plus-minus.png"
+     layout: {"gap":12,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -1712,23 +1698,21 @@ variants:
        text: "Back"
        layout: {"height":40,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n29"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":40,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
-       events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
        id: "n30"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":40}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":40}
      style: {"background":"transparent"}
      id: "n28"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":8}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":8}
    style: {"background":"background"}
    id: "n1"
  -
@@ -1742,21 +1726,21 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/gauge.png"
+       asset: "shared/icons/gauge.png"
        visible_when: "parameters.override == \"feed\""
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n3"
       -
        kind: "icon"
-       asset: "icons/droplet.png"
+       asset: "shared/icons/droplet.png"
        visible_when: "parameters.override == \"flow\""
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n4"
       -
        kind: "icon"
-       asset: "icons/flame.png"
+       asset: "shared/icons/flame.png"
        visible_when: "parameters.override == \"speed\""
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
@@ -1825,7 +1809,6 @@ variants:
        text: "Available tools"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Available tools"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
        visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
        id: "n10"
@@ -1833,13 +1816,12 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/apps.png"
+       asset: "shared/icons/apps.png"
       -
        kind: "button"
        text: "Machine configuration"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Machine configuration"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
        visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
        id: "n11"
@@ -1847,8 +1829,8 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/search.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/search.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -1859,29 +1841,27 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n13"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
-       events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
        id: "n14"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n12"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
    style: {"background":"background"}
    id: "n1"
  -
@@ -1895,21 +1875,21 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/gauge.png"
+       asset: "shared/icons/gauge.png"
        visible_when: "parameters.override == \"feed\""
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n3"
       -
        kind: "icon"
-       asset: "icons/droplet.png"
+       asset: "shared/icons/droplet.png"
        visible_when: "parameters.override == \"flow\""
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n4"
       -
        kind: "icon"
-       asset: "icons/flame.png"
+       asset: "shared/icons/flame.png"
        visible_when: "parameters.override == \"speed\""
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
@@ -1978,7 +1958,6 @@ variants:
        text: "Available tools"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Available tools"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
        visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
        id: "n10"
@@ -1986,13 +1965,12 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/apps.png"
+       asset: "shared/icons/apps.png"
       -
        kind: "button"
        text: "Machine configuration"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Machine configuration"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
        visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
        id: "n11"
@@ -2000,8 +1978,8 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/search.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/search.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -2012,7 +1990,6 @@ variants:
        text: "Back"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n13"
        wrap: "none"
@@ -2023,16 +2000,15 @@ variants:
        text: "Stop"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
-       events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
        id: "n14"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":18}
+     layout: {"direction":"row","gap":6,"shrink":0,"height":18}
      style: {"background":"transparent"}
      id: "n12"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
    style: {"background":"background"}
    id: "n1"
  -
@@ -2052,7 +2028,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/gauge.png"
+       asset: "shared/icons/gauge.png"
        visible_when: "parameters.override == \"feed\""
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
@@ -2126,7 +2102,7 @@ variants:
        max_lines: 1
        text_align: "center"
        id: "n10"
-       asset: "icons/apps.png"
+       asset: "shared/icons/apps.png"
       -
        kind: "button"
        text: "Controller"
@@ -2139,8 +2115,8 @@ variants:
        max_lines: 1
        text_align: "center"
        id: "n11"
-       asset: "icons/search.png"
-     layout: {"direction":"column","gap":1,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/search.png"
+     layout: {"gap":1,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -2151,7 +2127,6 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n13"
        wrap: "none"
@@ -2162,16 +2137,15 @@ variants:
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
-       events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
        id: "n14"
        wrap: "none"
        max_lines: 1
        text_align: "center"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n12"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":19,"right":3,"bottom":3,"left":3}}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":19,"right":3,"bottom":3,"left":3}}
    style: {"background":"background"}
    id: "n1"
  -
@@ -2191,7 +2165,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/gauge.png"
+       asset: "shared/icons/gauge.png"
        visible_when: "parameters.override == \"feed\""
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
@@ -2265,7 +2239,7 @@ variants:
        max_lines: 1
        text_align: "center"
        id: "n10"
-       asset: "icons/apps.png"
+       asset: "shared/icons/apps.png"
       -
        kind: "button"
        text: "Controller"
@@ -2278,8 +2252,8 @@ variants:
        max_lines: 1
        text_align: "center"
        id: "n11"
-       asset: "icons/search.png"
-     layout: {"direction":"column","gap":1,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/search.png"
+     layout: {"gap":1,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -2290,7 +2264,6 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n13"
        wrap: "none"
@@ -2301,16 +2274,15 @@ variants:
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
-       events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
        id: "n14"
        wrap: "none"
        max_lines: 1
        text_align: "center"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n12"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":19,"right":3,"bottom":14,"left":3}}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":19,"right":3,"bottom":14,"left":3}}
    style: {"background":"background"}
    id: "n1"
  -
@@ -2330,7 +2302,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/gauge.png"
+       asset: "shared/icons/gauge.png"
        visible_when: "parameters.override == \"feed\""
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
@@ -2397,14 +2369,13 @@ variants:
        text: "Available tools"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Available tools"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
        visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
        wrap: "none"
        max_lines: 1
        text_align: "center"
        id: "n10"
-       asset: "icons/apps.png"
+       asset: "shared/icons/apps.png"
       -
        kind: "button"
        text: "Controller"
@@ -2417,8 +2388,8 @@ variants:
        max_lines: 1
        text_align: "center"
        id: "n11"
-       asset: "icons/search.png"
-     layout: {"direction":"column","gap":1,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/search.png"
+     layout: {"gap":1,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -2429,7 +2400,6 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n13"
        wrap: "none"
@@ -2440,16 +2410,15 @@ variants:
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
-       events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
        id: "n14"
        wrap: "none"
        max_lines: 1
        text_align: "center"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n12"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":19,"right":3,"bottom":14,"left":3}}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":19,"right":3,"bottom":14,"left":3}}
    style: {"background":"background"}
    id: "n1"
  -
@@ -2463,7 +2432,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/gauge.png"
+       asset: "shared/icons/gauge.png"
        visible_when: "parameters.override == \"feed\""
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
@@ -2538,7 +2507,7 @@ variants:
          text: "50%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2555,7 +2524,7 @@ variants:
          text: "75%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2572,7 +2541,7 @@ variants:
          text: "100%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2589,7 +2558,7 @@ variants:
          text: "110%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":110}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2606,7 +2575,7 @@ variants:
          text: "125%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":125}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2623,7 +2592,7 @@ variants:
          text: "50%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2642,7 +2611,7 @@ variants:
          text: "75%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2661,7 +2630,7 @@ variants:
          text: "100%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2680,7 +2649,7 @@ variants:
          text: "110%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":110}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2699,7 +2668,7 @@ variants:
          text: "125%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":125}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2718,7 +2687,7 @@ variants:
          text: "25%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"25%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":25}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2737,7 +2706,7 @@ variants:
          text: "50%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2756,7 +2725,7 @@ variants:
          text: "75%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2775,7 +2744,7 @@ variants:
          text: "100%"
          layout: {"height":28,"shrink":0,"grow":1,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2797,7 +2766,6 @@ variants:
        text: "Precision adjustment"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Precision adjustment"}
        events: {"activate":[{"kind":"navigate","target":"override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: "(parameters.override == \"feed\") || (parameters.override == \"speed\")"
        id: "n26"
@@ -2805,8 +2773,8 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/plus-minus.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/plus-minus.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -2817,7 +2785,6 @@ variants:
        text: "Back"
        layout: {"height":22,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"caption","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n29"
        wrap: "none"
@@ -2828,16 +2795,15 @@ variants:
        text: "Stop"
        layout: {"height":22,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"caption","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
-       events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
        id: "n30"
        wrap: "none"
        max_lines: 1
        text_align: "center"
-     layout: {"direction":"row","wrap":false,"gap":2,"shrink":0,"height":22}
+     layout: {"direction":"row","gap":2,"shrink":0,"height":22}
      style: {"background":"transparent"}
      id: "n28"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":5,"right":0,"bottom":12,"left":0}}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":5,"right":0,"bottom":12,"left":0}}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -2857,7 +2823,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/gauge.png"
+       asset: "shared/icons/gauge.png"
        visible_when: "parameters.override == \"feed\""
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
@@ -2932,7 +2898,7 @@ variants:
          text: "50%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2949,7 +2915,7 @@ variants:
          text: "75%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2966,7 +2932,7 @@ variants:
          text: "100%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -2983,7 +2949,7 @@ variants:
          text: "110%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":110}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -3000,7 +2966,7 @@ variants:
          text: "125%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":125}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -3017,7 +2983,7 @@ variants:
          text: "50%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -3036,7 +3002,7 @@ variants:
          text: "75%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -3055,7 +3021,7 @@ variants:
          text: "100%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -3074,7 +3040,7 @@ variants:
          text: "110%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":110}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -3093,7 +3059,7 @@ variants:
          text: "125%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":125}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -3112,7 +3078,7 @@ variants:
          text: "25%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"25%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":25}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -3131,7 +3097,7 @@ variants:
          text: "50%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":50}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -3150,7 +3116,7 @@ variants:
          text: "75%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":75}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -3169,7 +3135,7 @@ variants:
          text: "100%"
          layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":100}}]}
          enabled_when: >-
           (machine.capabilities.override == true && at(machine.capabilities,
@@ -3191,7 +3157,6 @@ variants:
        text: "Precision adjustment"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Precision adjustment"}
        events: {"activate":[{"kind":"navigate","target":"override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: "(parameters.override == \"feed\") || (parameters.override == \"speed\")"
        id: "n26"
@@ -3199,8 +3164,8 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/plus-minus.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/plus-minus.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -3211,7 +3176,6 @@ variants:
        text: "Back"
        layout: {"height":32,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"caption","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n29"
        wrap: "none"
@@ -3222,16 +3186,15 @@ variants:
        text: "Stop"
        layout: {"height":32,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"caption","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
-       events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
        id: "n30"
        wrap: "none"
        max_lines: 1
        text_align: "center"
-     layout: {"direction":"row","wrap":false,"gap":2,"shrink":0,"height":32}
+     layout: {"direction":"row","gap":2,"shrink":0,"height":32}
      style: {"background":"transparent"}
      id: "n28"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":6,"right":0,"bottom":18,"left":0}}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":6,"right":0,"bottom":18,"left":0}}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -3255,21 +3218,21 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/gauge.png"
+       asset: "shared/icons/gauge.png"
        visible_when: "parameters.override == \"feed\""
        layout: {"width":18,"height":18,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n3"
       -
        kind: "icon"
-       asset: "icons/droplet.png"
+       asset: "shared/icons/droplet.png"
        visible_when: "parameters.override == \"flow\""
        layout: {"width":18,"height":18,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n4"
       -
        kind: "icon"
-       asset: "icons/flame.png"
+       asset: "shared/icons/flame.png"
        visible_when: "parameters.override == \"speed\""
        layout: {"width":18,"height":18,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
@@ -3289,7 +3252,7 @@ variants:
          scale")
        id: "n6"
        text_rotation: -90
-     layout: {"direction":"column","align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
+     layout: {"align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
      style: {"background":"surface","radius":8}
      id: "n2"
     -
@@ -3352,7 +3315,7 @@ variants:
            text: "50%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":50}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3369,7 +3332,7 @@ variants:
            text: "75%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":75}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3386,7 +3349,7 @@ variants:
            text: "100%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":100}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3403,7 +3366,7 @@ variants:
            text: "110%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":110}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3420,7 +3383,7 @@ variants:
            text: "125%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":125}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3437,7 +3400,7 @@ variants:
            text: "50%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":50}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3456,7 +3419,7 @@ variants:
            text: "75%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":75}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3475,7 +3438,7 @@ variants:
            text: "100%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":100}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3494,7 +3457,7 @@ variants:
            text: "110%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"110%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":110}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3513,7 +3476,7 @@ variants:
            text: "125%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"125%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":125}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3532,7 +3495,7 @@ variants:
            text: "25%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"25%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":25}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3551,7 +3514,7 @@ variants:
            text: "50%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"50%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":50}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3570,7 +3533,7 @@ variants:
            text: "75%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"75%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":75}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3589,7 +3552,7 @@ variants:
            text: "100%"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"100%","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":100}}]}
            enabled_when: >-
             (machine.capabilities.override == true && at(machine.capabilities,
@@ -3603,7 +3566,7 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-         layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1,"align":"stretch"}
+         layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          id: "n10"
          style: {"background":"transparent"}
         -
@@ -3611,7 +3574,6 @@ variants:
          text: "Precision adjustment"
          layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-         a11y: {"label":"Precision adjustment"}
          events: {"activate":[{"kind":"navigate","target":"override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
          visible_when: "(parameters.override == \"feed\") || (parameters.override == \"speed\")"
          id: "n26"
@@ -3619,11 +3581,11 @@ variants:
          max_lines: 1
          overflow: "ellipsis"
          text_align: "start"
-         asset: "icons/plus-minus.png"
-       layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+         asset: "shared/icons/plus-minus.png"
+       layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
        style: {"background":"transparent"}
        id: "n8"
-     layout: {"direction":"column","grow":1,"basis":0,"min_width":0,"gap":4,"overflow":"scroll"}
+     layout: {"grow":1,"basis":0,"min_width":0,"gap":4,"overflow":"scroll"}
      style: {"background":"transparent"}
     -
      kind: "container"
@@ -3633,10 +3595,9 @@ variants:
        text: "Back"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n29"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
@@ -3645,17 +3606,16 @@ variants:
        text: "Stop"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
-       events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
        id: "n30"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
-     layout: {"direction":"column","align":"stretch","shrink":0,"gap":6}
+     layout: {"shrink":0,"gap":6}
      style: {"background":"transparent"}
      id: "n28"
-   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8,"align":"stretch"}
+   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -3676,21 +3636,21 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/gauge.png"
+       asset: "shared/icons/gauge.png"
        visible_when: "parameters.override == \"feed\""
        layout: {"width":18,"height":18,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n3"
       -
        kind: "icon"
-       asset: "icons/droplet.png"
+       asset: "shared/icons/droplet.png"
        visible_when: "parameters.override == \"flow\""
        layout: {"width":18,"height":18,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n4"
       -
        kind: "icon"
-       asset: "icons/flame.png"
+       asset: "shared/icons/flame.png"
        visible_when: "parameters.override == \"speed\""
        layout: {"width":18,"height":18,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
@@ -3710,7 +3670,7 @@ variants:
          scale")
        id: "n6"
        text_rotation: -90
-     layout: {"direction":"column","align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
+     layout: {"align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
      style: {"background":"surface","radius":8}
      id: "n2"
     -
@@ -3765,7 +3725,6 @@ variants:
          text: "Available tools"
          layout: {"shrink":0,"basis":30,"min_height":30,"max_height":48,"grow":1}
          style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
-         a11y: {"label":"Available tools"}
          events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
          visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
          id: "n10"
@@ -3773,13 +3732,12 @@ variants:
          max_lines: 1
          overflow: "ellipsis"
          text_align: "start"
-         asset: "icons/apps.png"
+         asset: "shared/icons/apps.png"
         -
          kind: "button"
          text: "Machine configuration"
          layout: {"shrink":0,"basis":30,"min_height":30,"max_height":48,"grow":1}
          style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
-         a11y: {"label":"Machine configuration"}
          events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
          visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
          id: "n11"
@@ -3787,11 +3745,11 @@ variants:
          max_lines: 1
          overflow: "ellipsis"
          text_align: "start"
-         asset: "icons/search.png"
-       layout: {"direction":"column","gap":12,"grow":1,"basis":0,"overflow":"scroll"}
+         asset: "shared/icons/search.png"
+       layout: {"gap":12,"grow":1,"basis":0,"overflow":"scroll"}
        style: {"background":"transparent"}
        id: "n8"
-     layout: {"direction":"column","grow":1,"basis":0,"min_width":0,"gap":4,"overflow":"scroll"}
+     layout: {"grow":1,"basis":0,"min_width":0,"gap":4,"overflow":"scroll"}
      style: {"background":"transparent"}
     -
      kind: "container"
@@ -3801,10 +3759,9 @@ variants:
        text: "Back"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n13"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
@@ -3813,17 +3770,16 @@ variants:
        text: "Stop"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
-       events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
+       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/stop.yaml","mode":"push"}]}
        id: "n14"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
-     layout: {"direction":"column","align":"stretch","shrink":0,"gap":6}
+     layout: {"shrink":0,"gap":6}
      style: {"background":"transparent"}
      id: "n12"
-   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8,"align":"stretch"}
+   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8}
    style: {"background":"background"}
    id: "n1"
 parameters:

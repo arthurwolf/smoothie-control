@@ -21,7 +21,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/arrow-bar-to-down.png"
+          asset: "shared/icons/arrow-bar-to-down.png"
           layout:
             width: 20
             height: 20
@@ -154,7 +154,6 @@ root:
             foreground: "on_accent"
             radius: 8
           a11y:
-            label: "Apply home Z offset"
             disabled_reason: >-
               Requires the appropriate observed state, connection, capability
               and host authorization.
@@ -180,7 +179,7 @@ root:
             machine.configured_axes.Z)), "validity") == "known")) &&
             screen.z_offset != null && session.home_z_delivery != "pending"
           id: "n9"
-          asset: "icons/home-move.png"
+          asset: "shared/icons/home-move.png"
         -
           kind: "text"
           text: "Applies after the next homing."
@@ -207,8 +206,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Set a work origin"
           events:
             activate:
               -
@@ -217,7 +214,7 @@ root:
                 mode: "push"
           id: "n11"
           text_align: "start"
-          asset: "icons/target.png"
+          asset: "shared/icons/target.png"
         -
           kind: "button"
           text: "Live Z adjustment"
@@ -232,8 +229,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Live Z adjustment"
           events:
             activate:
               -
@@ -243,9 +238,8 @@ root:
           id: "n12"
           visible_when: "machine.interface_profile.printer == true"
           text_align: "start"
-          asset: "icons/arrows-vertical.png"
+          asset: "shared/icons/arrows-vertical.png"
       layout:
-        direction: "column"
         gap: 4
         grow: 1
         basis: 0
@@ -269,14 +263,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n15"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -290,8 +282,6 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
@@ -299,10 +289,9 @@ root:
                 target: "stop.yaml"
                 mode: "push"
           id: "n16"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 28
@@ -310,7 +299,6 @@ root:
         background: "transparent"
       id: "n14"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -321,320 +309,6 @@ root:
     background: "background"
   id: "n1"
 variants:
-  -
-    shape: "rect"
-    min_width: 700
-    min_height: 400
-    priority: 9
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/arrow-bar-to-down.png"
-              layout:
-                width: 28
-                height: 28
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Home Z offset"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Home Z offset"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "medium_compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 8
-            height: "auto"
-            shrink: 0
-            min_height: 28
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "text"
-          text: ""
-          wrap: "word"
-          layout:
-            height: "auto"
-            shrink: 0
-          style:
-            text_role: "medium_caption"
-            foreground: "foreground"
-            background: "transparent"
-          bindings:
-            text: >-
-              session.home_z_delivery == "pending" ? "Request pending." :
-              session.home_z_delivery == "acknowledged" ? "Request accepted.
-              Check readings." : session.home_z_delivery == "not_sent" ?
-              "Request not sent." : session.home_z_delivery == "uncertain" ?
-              "Delivery unknown. Check controller before retrying." : ""
-          visible_when: "(session.home_z_delivery ?? \"\") != \"\""
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Home Z offset unavailable"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.capabilities.z_offset ?? false) == false ? "Home
-                  offset unavailable on this controller" :
-                  ((machine.machine_state == "Idle" && (machine.timestamp ?? 0)
-                  > 0 && (machine.job.state ?? "") != "running" &&
-                  (machine.job.state ?? "") != "starting" && (machine.job.state
-                  ?? "") != "pause_requested" && (machine.job.state ?? "") !=
-                  "resume_requested" && (machine.job.state ?? "") !=
-                  "cancelling" && (machine.job.state ?? "") != "suspended" &&
-                  (machine.job.state ?? "") != "paused") &&
-                  machine.capabilities.z_offset == true && (at(at(machine.axes,
-                  ((machine.configured_axes ?? null) == null ? "z" :
-                  machine.configured_axes.Z)), "unit") == "mm" &&
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "validity") == "known"))
-                  ? "Commit offset in mm, then apply" : "Wait for Idle and a
-                  reported Z axis"
-              id: "n7"
-            -
-              kind: "number_input"
-              id: "z_offset"
-              value: 0
-              layout:
-                height: 39
-                shrink: 0
-              a11y:
-                label: "Home Z offset in millimetres"
-              bindings:
-                value: "screen.z_offset ?? 0"
-              events:
-                change:
-                  -
-                    kind: "set_state"
-                    scope: "screen"
-                    key: "z_offset"
-                    value:
-                      expr: "screen.draft_z_offset"
-              min: -50
-              max: 50
-              step: 0.1
-              style:
-                text_role: "medium_label"
-            -
-              kind: "button"
-              text: "Apply home Z offset"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 11
-              a11y:
-                label: "Apply home Z offset"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_z_offset"
-                      value:
-                        expr: "screen.z_offset"
-              enabled_when: >-
-                ((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
-                0 && (machine.job.state ?? "") != "running" &&
-                (machine.job.state ?? "") != "starting" && (machine.job.state ??
-                "") != "pause_requested" && (machine.job.state ?? "") !=
-                "resume_requested" && (machine.job.state ?? "") != "cancelling"
-                && (machine.job.state ?? "") != "suspended" &&
-                (machine.job.state ?? "") != "paused") &&
-                machine.capabilities.z_offset == true && (at(at(machine.axes,
-                ((machine.configured_axes ?? null) == null ? "z" :
-                machine.configured_axes.Z)), "unit") == "mm" &&
-                at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "z" : machine.configured_axes.Z)), "validity") == "known")) &&
-                screen.z_offset != null && session.home_z_delivery != "pending"
-              id: "n9"
-              asset: "icons/home-move.png"
-            -
-              kind: "text"
-              text: "Applies after the next homing."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n10"
-            -
-              kind: "button"
-              text: "Set a work origin"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Set a work origin"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "work-offset.yaml"
-                    mode: "push"
-              id: "n11"
-              text_align: "start"
-              asset: "icons/target.png"
-            -
-              kind: "button"
-              text: "Live Z adjustment"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Live Z adjustment"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "babystep.yaml"
-                    mode: "push"
-              id: "n12"
-              visible_when: "machine.interface_profile.printer == true"
-              text_align: "start"
-              asset: "icons/arrows-vertical.png"
-          layout:
-            direction: "column"
-            gap: 6
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n6"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n15"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 11
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n16"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 8
-            shrink: 0
-            height: 39
-          style:
-            background: "transparent"
-          id: "n14"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 4
-        padding: 4
-      style:
-        background: "background"
-      id: "n1"
   -
     max_width: 319
     priority: 10
@@ -767,7 +441,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Apply home Z offset"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -797,7 +470,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
             -
               kind: "text"
               text: "Applies after the next homing."
@@ -824,8 +497,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Set a work origin"
               events:
                 activate:
                   -
@@ -837,7 +508,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/target.png"
+              asset: "shared/icons/target.png"
             -
               kind: "button"
               text: "Live Z adjustment"
@@ -852,8 +523,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Live Z adjustment"
               events:
                 activate:
                   -
@@ -866,9 +535,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrows-vertical.png"
+              asset: "shared/icons/arrows-vertical.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -892,8 +560,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -902,7 +568,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -916,8 +582,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -928,10 +592,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -939,7 +602,6 @@ variants:
             background: "transparent"
           id: "n14"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -960,7 +622,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
               layout:
                 width: 12
                 height: 12
@@ -1091,7 +753,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Apply home Z offset"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1147,8 +808,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Set a work origin"
               events:
                 activate:
                   -
@@ -1160,7 +819,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/target.png"
+              asset: "shared/icons/target.png"
             -
               kind: "button"
               text: "Live Z adjustment"
@@ -1175,8 +834,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Live Z adjustment"
               events:
                 activate:
                   -
@@ -1189,9 +846,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrows-vertical.png"
+              asset: "shared/icons/arrows-vertical.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1215,8 +871,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1238,8 +892,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1252,7 +904,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -1260,7 +911,6 @@ variants:
             background: "transparent"
           id: "n13"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1284,7 +934,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
               layout:
                 width: 24
                 height: 24
@@ -1413,7 +1063,6 @@ variants:
                             foreground: "on_accent"
                             radius: 8
                           a11y:
-                            label: "Apply home Z offset"
                             disabled_reason: >-
                               Requires the appropriate observed state,
                               connection, capability and host authorization.
@@ -1446,7 +1095,7 @@ variants:
                           wrap: "none"
                           max_lines: 1
                           overflow: "ellipsis"
-                          asset: "icons/home-move.png"
+                          asset: "shared/icons/home-move.png"
                       layout:
                         direction: "row"
                         gap: 6
@@ -1455,10 +1104,8 @@ variants:
                       style:
                         background: "transparent"
                   layout:
-                    direction: "column"
                     grow: 1
                     basis: 0
-                    align: "stretch"
                     justify: "center"
                     gap: 6
                   id: "n8"
@@ -1522,8 +1169,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Set a work origin"
                       events:
                         activate:
                           -
@@ -1535,7 +1180,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/target.png"
+                      asset: "shared/icons/target.png"
                     -
                       kind: "button"
                       text: "Live Z adjustment"
@@ -1547,8 +1192,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Live Z adjustment"
                       events:
                         activate:
                           -
@@ -1561,9 +1204,8 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-vertical.png"
+                      asset: "shared/icons/arrows-vertical.png"
                   layout:
-                    direction: "column"
                     grow: 1
                     basis: 0
                     gap: 4
@@ -1572,14 +1214,12 @@ variants:
                     background: "transparent"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 12
                 shrink: 0
               id: "n7"
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 12
             grow: 1
             basis: 0
@@ -1603,8 +1243,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1613,7 +1251,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1627,8 +1265,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1639,10 +1275,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 40
@@ -1650,7 +1285,6 @@ variants:
             background: "transparent"
           id: "n19"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1671,7 +1305,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
               layout:
                 width: 12
                 height: 12
@@ -1800,7 +1434,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Apply home Z offset"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1830,7 +1463,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
             -
               kind: "text"
               text: "Applies after the next homing."
@@ -1857,8 +1490,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Set a work origin"
               events:
                 activate:
                   -
@@ -1870,7 +1501,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/target.png"
+              asset: "shared/icons/target.png"
             -
               kind: "button"
               text: "Live Z adjustment"
@@ -1885,8 +1516,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Live Z adjustment"
               events:
                 activate:
                   -
@@ -1899,9 +1528,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrows-vertical.png"
+              asset: "shared/icons/arrows-vertical.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1925,8 +1553,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1948,8 +1574,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1962,7 +1586,6 @@ variants:
               text_align: "center"
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 22
@@ -1970,7 +1593,6 @@ variants:
             background: "transparent"
           id: "n14"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2000,7 +1622,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
               layout:
                 width: 12
                 height: 12
@@ -2127,7 +1749,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Apply home Z offset"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2157,7 +1778,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
             -
               kind: "text"
               text: "Applies after the next homing."
@@ -2184,8 +1805,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Set a work origin"
               events:
                 activate:
                   -
@@ -2197,7 +1816,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/target.png"
+              asset: "shared/icons/target.png"
             -
               kind: "button"
               text: "Live Z adjustment"
@@ -2212,8 +1831,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Live Z adjustment"
               events:
                 activate:
                   -
@@ -2226,9 +1843,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrows-vertical.png"
+              asset: "shared/icons/arrows-vertical.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2252,8 +1868,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2262,7 +1876,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -2276,8 +1890,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2288,10 +1900,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -2299,7 +1910,6 @@ variants:
             background: "transparent"
           id: "n14"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2324,7 +1934,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
               layout:
                 width: 18
                 height: 18
@@ -2350,7 +1960,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -2451,7 +2060,6 @@ variants:
                                 foreground: "on_accent"
                                 radius: 8
                               a11y:
-                                label: "Apply home Z offset"
                                 disabled_reason: >-
                                   Requires the appropriate observed state,
                                   connection, capability and host authorization.
@@ -2486,7 +2094,7 @@ variants:
                               wrap: "none"
                               max_lines: 1
                               overflow: "ellipsis"
-                              asset: "icons/home-move.png"
+                              asset: "shared/icons/home-move.png"
                           layout:
                             direction: "row"
                             gap: 6
@@ -2495,10 +2103,8 @@ variants:
                           style:
                             background: "transparent"
                       layout:
-                        direction: "column"
                         grow: 1
                         basis: 0
-                        align: "stretch"
                         justify: "center"
                         gap: 6
                       id: "n8"
@@ -2563,8 +2169,6 @@ variants:
                             background: "surface"
                             foreground: "foreground"
                             radius: 8
-                          a11y:
-                            label: "Set a work origin"
                           events:
                             activate:
                               -
@@ -2576,7 +2180,7 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                           text_align: "start"
-                          asset: "icons/target.png"
+                          asset: "shared/icons/target.png"
                         -
                           kind: "button"
                           text: "Live Z adjustment"
@@ -2588,8 +2192,6 @@ variants:
                             background: "surface"
                             foreground: "foreground"
                             radius: 8
-                          a11y:
-                            label: "Live Z adjustment"
                           events:
                             activate:
                               -
@@ -2602,9 +2204,8 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                           text_align: "start"
-                          asset: "icons/arrows-vertical.png"
+                          asset: "shared/icons/arrows-vertical.png"
                       layout:
-                        direction: "column"
                         grow: 1
                         basis: 0
                         gap: 4
@@ -2613,14 +2214,12 @@ variants:
                         background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 12
                     shrink: 0
                   id: "n7"
                   style:
                     background: "transparent"
               layout:
-                direction: "column"
                 gap: 12
                 grow: 1
                 basis: 0
@@ -2629,7 +2228,6 @@ variants:
                 background: "transparent"
               id: "n6"
           layout:
-            direction: "column"
             grow: 1
             basis: 0
             min_width: 0
@@ -2651,14 +2249,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n20"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -2673,8 +2269,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2682,13 +2276,11 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n21"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -2702,7 +2294,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

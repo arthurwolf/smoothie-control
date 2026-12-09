@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/flame.png"
+          asset: "shared/icons/flame.png"
           layout:
             width: 24
             height: 24
@@ -66,85 +66,258 @@ root:
       kind: "container"
       children:
         -
-          kind: "text"
-          text: "Waiting for the machine profile."
-          wrap: "word"
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "State"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n8"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "section"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: "text(machine.machine_state ?? \"—\")"
+                  id: "n9"
+              layout:
+                gap: 3
+                padding: 10
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 10
+              id: "n7"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Job"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n11"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "section"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: "text(machine.job.path ?? \"—\")"
+                  id: "n12"
+              layout:
+                gap: 3
+                padding: 10
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 10
+              id: "n10"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Progress"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n14"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "mono"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (machine.job.percent.validity ?? "unknown") == "known" ?
+                      text(machine.job.percent.value ?? "—") : "—"
+                  id: "n15"
+              layout:
+                gap: 3
+                padding: 10
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 10
+              id: "n13"
+            -
+              kind: "menu_link"
+              text: "Job"
+              icon: "icons/player-play.png"
+              variant: "current"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "job.yaml"
+                    mode: "push"
+              id: "n16"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Coordinates"
+              icon: "icons/focus-2.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "axis-info.yaml"
+                    mode: "push"
+              id: "n17"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Motion"
+              icon: "icons/arrows-move.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "motion.yaml"
+                    mode: "push"
+              id: "n18"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Settings"
+              icon: "icons/settings.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "settings.yaml"
+                    mode: "push"
+              id: "n19"
+              layout: {}
           layout:
-            height: "auto"
+            width: 260
             shrink: 0
+            gap: 6
+            overflow: "scroll"
           style:
-            text_role: "body"
-            foreground: "foreground"
+            background: "surface"
+            radius: 8
+          id: "n6"
+        -
+          kind: "divider"
+          orientation: "vertical"
+          size: "medium"
+          layout:
+            shrink: 0
+          id: "n20"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Door observation"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n23"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "section"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: "text(machine.door ?? \"—\")"
+                  id: "n24"
+              layout:
+                gap: 3
+                padding: 10
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 10
+              id: "n22"
+            -
+              kind: "text"
+              text: "Not supported."
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              id: "n27"
+          layout:
+            gap: 8
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          id: "n21"
+          style:
             background: "transparent"
-          bindings:
-            text: >-
-              (machine.interface_profile.status ?? "unknown") == "error" ?
-              "Could not read the machine profile." :
-              (machine.interface_profile.status ?? "unknown") != "ready" ?
-              "Waiting for the machine profile." : "This guide is unavailable
-              for the current machine."
-          id: "unavailable-reason"
-        -
-          kind: "button"
-          text: "Available tools"
-          layout:
-            shrink: 0
-            basis: 46
-            min_height: 46
-            max_height: 96
-            grow: 1
-          style:
-            text_role: "button"
-            background: "surface"
-            foreground: "foreground"
-            radius: 8
-          a11y:
-            label: "Available tools"
-          events:
-            activate:
-              -
-                kind: "navigate"
-                target: "extensions.yaml"
-                mode: "push"
-          visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-          id: "n7"
-          text_align: "start"
-          asset: "icons/apps.png"
-        -
-          kind: "button"
-          text: "Machine configuration"
-          layout:
-            shrink: 0
-            basis: 46
-            min_height: 46
-            max_height: 96
-            grow: 1
-          style:
-            text_role: "button"
-            background: "surface"
-            foreground: "foreground"
-            radius: 8
-          a11y:
-            label: "Machine configuration"
-          events:
-            activate:
-              -
-                kind: "navigate"
-                target: "discovery.yaml"
-                mode: "push"
-          visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-          id: "n8"
-          text_align: "start"
-          asset: "icons/search.png"
       layout:
-        direction: "column"
-        gap: 12
+        direction: "row"
+        gap: 14
         grow: 1
         basis: 0
-        overflow: "scroll"
+        overflow: "clip"
+      id: "n5"
       style:
         background: "transparent"
-      id: "n5"
     -
       kind: "container"
       children:
@@ -161,14 +334,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
-          id: "n10"
-          asset: "icons/arrow-left.png"
+          id: "n31"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -182,27 +353,23 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
                 kind: "navigate"
                 target: "stop.yaml"
                 mode: "push"
-          id: "n11"
-          asset: "icons/player-stop.png"
+          id: "n32"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 40
       style:
         background: "transparent"
-      id: "n9"
+      id: "n30"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -215,227 +382,9 @@ root:
 variants:
   -
     shape: "rect"
-    min_width: 400
-    min_height: 180
-    max_height: 240
-    priority: -1
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 24
-                height: 24
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Material / enclosure"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Material / enclosure"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 116
-              style:
-                text_role: "compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 3
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 4
-            height: "auto"
-            shrink: 0
-            min_height: 34
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "body"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Could not read the machine profile." :
-                  (machine.interface_profile.status ?? "unknown") != "ready" ?
-                  "Waiting for the machine profile." : "This guide is
-                  unavailable for the current machine."
-              id: "unavailable-reason"
-            -
-              kind: "button"
-              text: "Available tools"
-              layout:
-                shrink: 0
-                basis: 34
-                min_height: 34
-                max_height: 52
-                grow: 1
-              style:
-                text_role: "button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-              id: "n7"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Machine configuration"
-              layout:
-                shrink: 0
-                basis: 34
-                min_height: 34
-                max_height: 52
-                grow: 1
-              style:
-                text_role: "button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Machine configuration"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              id: "n8"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/search.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 40
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 40
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n11"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 4
-            shrink: 0
-            height: 40
-          style:
-            background: "transparent"
-          id: "n9"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 4
-      style:
-        background: "background"
-      id: "n1"
-  -
-    shape: "rect"
     min_width: 700
     min_height: 400
-    priority: 0
+    priority: 4
     root:
       kind: "container"
       children:
@@ -444,1052 +393,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 34
-                height: 34
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Material / enclosure"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Material / enclosure"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 162
-              style:
-                text_role: "medium_compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 3
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 8
-            height: "auto"
-            shrink: 0
-            min_height: 48
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_body"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Could not read the machine profile." :
-                  (machine.interface_profile.status ?? "unknown") != "ready" ?
-                  "Waiting for the machine profile." : "This guide is
-                  unavailable for the current machine."
-              id: "unavailable-reason"
-            -
-              kind: "button"
-              text: "Available tools"
-              layout:
-                shrink: 0
-                basis: 64
-                min_height: 64
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-              id: "n7"
-              text_align: "start"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Machine configuration"
-              layout:
-                shrink: 0
-                basis: 64
-                min_height: 64
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Machine configuration"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              id: "n8"
-              text_align: "start"
-              asset: "icons/search.png"
-          layout:
-            direction: "column"
-            gap: 17
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 56
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n10"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 56
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 11
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n11"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 8
-            shrink: 0
-            height: 56
-          style:
-            background: "transparent"
-          id: "n9"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 4
-        padding: 11
-      style:
-        background: "background"
-      id: "n1"
-  -
-    priority: 10
-    when: "machine.interface_profile.laser == true"
-    shape: "round"
-    min_width: 320
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 20
-                height: 20
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Material / enclosure"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Material"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-              a11y:
-                label: "Material / enclosure"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Door observation"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                    background: "transparent"
-                  id: "n7"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "text(machine.door ?? \"—\")"
-                  id: "n8"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n6"
-            -
-              kind: "button"
-              text: "Test fire / laser power"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Test fire / laser power"
-                disabled_reason: "Not supported."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "text"
-              text: "Not supported."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n11"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n15"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n16"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n14"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_width: 319
-    priority: 10
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 20
-                height: 20
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Material / enclosure"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Material"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-              a11y:
-                label: "Material / enclosure"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Door observation"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                    background: "transparent"
-                  id: "n7"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "text(machine.door ?? \"—\")"
-                  id: "n8"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n6"
-            -
-              kind: "button"
-              text: "Test fire / laser power"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Test fire / laser power"
-                disabled_reason: "Not supported."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "text"
-              text: "Not supported."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n11"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n15"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n16"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n14"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
-      style:
-        background: "background"
-      id: "n1"
-    when: "machine.interface_profile.laser == true"
-  -
-    max_height: 159
-    priority: 20
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Material / enclosure"
-              wrap: "word"
-              layout:
-                height: 12
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: 12
-            shrink: 0
-            padding:
-              top: 0
-              right: 3
-              bottom: 0
-              left: 3
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Door observation"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "tiny_button"
-                    foreground: "muted"
-                    background: "transparent"
-                  id: "n6"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "tiny_button"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "text(machine.door ?? \"—\")"
-                  id: "n7"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n5"
-            -
-              kind: "button"
-              text: "Test fire / laser power"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Test fire / laser power"
-                disabled_reason: "Not supported."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n9"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "text"
-              text: "Not supported."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n10"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n4"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n14"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n15"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 18
-          style:
-            background: "transparent"
-          id: "n13"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 1
-        padding: 1
-      style:
-        background: "background"
-      id: "n1"
-    when: "machine.interface_profile.laser == true"
-  -
-    max_width: 699
-    min_width: 320
-    priority: 5
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 24
-                height: 24
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Material / enclosure"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Material / enclosure"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 116
-              style:
-                text_role: "compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 3
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 34
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Door observation"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                    background: "transparent"
-                  id: "n7"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "text(machine.door ?? \"—\")"
-                  id: "n8"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n6"
-            -
-              kind: "button"
-              text: "Test fire / laser power"
-              layout:
-                shrink: 0
-                basis: 46
-                min_height: 46
-                max_height: 96
-                grow: 1
-              style:
-                text_role: "button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Test fire / laser power"
-                disabled_reason: "Not supported."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n10"
-            -
-              kind: "text"
-              text: "Not supported."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "body"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n11"
-          layout:
-            direction: "column"
-            gap: 12
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 40
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n15"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 40
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n16"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 40
-          style:
-            background: "transparent"
-          id: "n14"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 8
-      style:
-        background: "background"
-      id: "n1"
-    when: "machine.interface_profile.laser == true"
-  -
-    when: "machine.interface_profile.laser == true"
-    priority: 1
-    shape: "rect"
-    min_width: 700
-    min_height: 400
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
+              asset: "shared/icons/flame.png"
               layout:
                 width: 34
                 height: 34
@@ -1567,7 +471,6 @@ variants:
                         text: "text(machine.machine_state ?? \"—\")"
                       id: "n9"
                   layout:
-                    direction: "column"
                     gap: 4
                     padding: 14
                     shrink: 0
@@ -1605,7 +508,6 @@ variants:
                         text: "text(machine.job.path ?? \"—\")"
                       id: "n12"
                   layout:
-                    direction: "column"
                     gap: 4
                     padding: 14
                     shrink: 0
@@ -1645,7 +547,6 @@ variants:
                           ? text(machine.job.percent.value ?? "—") : "—"
                       id: "n15"
                   layout:
-                    direction: "column"
                     gap: 4
                     padding: 14
                     shrink: 0
@@ -1706,7 +607,6 @@ variants:
                   id: "n19"
                   layout: {}
               layout:
-                direction: "column"
                 width: 364
                 shrink: 0
                 gap: 8
@@ -1755,7 +655,6 @@ variants:
                         text: "text(machine.door ?? \"—\")"
                       id: "n24"
                   layout:
-                    direction: "column"
                     gap: 4
                     padding: 14
                     shrink: 0
@@ -1763,27 +662,6 @@ variants:
                     background: "surface"
                     radius: 14
                   id: "n22"
-                -
-                  kind: "button"
-                  text: "Test fire / laser power"
-                  layout:
-                    shrink: 0
-                    basis: 64
-                    min_height: 64
-                    max_height: 104
-                    grow: 1
-                  style:
-                    text_role: "medium_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Test fire / laser power"
-                    disabled_reason: "Not supported."
-                  events:
-                    activate: []
-                  enabled_when: "false"
-                  id: "n26"
                 -
                   kind: "text"
                   text: "Not supported."
@@ -1797,7 +675,6 @@ variants:
                     background: "transparent"
                   id: "n27"
               layout:
-                direction: "column"
                 gap: 11
                 grow: 1
                 basis: 0
@@ -1830,14 +707,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n31"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1851,8 +726,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 11
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1860,10 +733,9 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n32"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 8
             shrink: 0
             height: 56
@@ -1871,7 +743,6 @@ variants:
             background: "transparent"
           id: "n30"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1882,8 +753,9 @@ variants:
         background: "background"
       id: "n1"
   -
-    when: "machine.interface_profile.laser == true"
-    priority: 1
+    max_width: 699
+    min_width: 320
+    priority: 5
     root:
       kind: "container"
       children:
@@ -1892,7 +764,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/flame.png"
+              asset: "shared/icons/flame.png"
               layout:
                 width: 24
                 height: 24
@@ -1941,1899 +813,6 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "State"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "caption"
-                        foreground: "muted"
-                        background: "transparent"
-                      id: "n8"
-                    -
-                      kind: "text"
-                      text: "—"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "section"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: "text(machine.machine_state ?? \"—\")"
-                      id: "n9"
-                  layout:
-                    direction: "column"
-                    gap: 3
-                    padding: 10
-                    shrink: 0
-                  style:
-                    background: "surface"
-                    radius: 10
-                  id: "n7"
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "Job"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "caption"
-                        foreground: "muted"
-                        background: "transparent"
-                      id: "n11"
-                    -
-                      kind: "text"
-                      text: "—"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "section"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: "text(machine.job.path ?? \"—\")"
-                      id: "n12"
-                  layout:
-                    direction: "column"
-                    gap: 3
-                    padding: 10
-                    shrink: 0
-                  style:
-                    background: "surface"
-                    radius: 10
-                  id: "n10"
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "Progress"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "caption"
-                        foreground: "muted"
-                        background: "transparent"
-                      id: "n14"
-                    -
-                      kind: "text"
-                      text: "—"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "mono"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: >-
-                          (machine.job.percent.validity ?? "unknown") == "known"
-                          ? text(machine.job.percent.value ?? "—") : "—"
-                      id: "n15"
-                  layout:
-                    direction: "column"
-                    gap: 3
-                    padding: 10
-                    shrink: 0
-                  style:
-                    background: "surface"
-                    radius: 10
-                  id: "n13"
-                -
-                  kind: "menu_link"
-                  text: "Job"
-                  icon: "icons/player-play.png"
-                  variant: "current"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "job.yaml"
-                        mode: "push"
-                  id: "n16"
-                  layout: {}
-                -
-                  kind: "menu_link"
-                  text: "Coordinates"
-                  icon: "icons/focus-2.png"
-                  variant: "normal"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "axis-info.yaml"
-                        mode: "push"
-                  id: "n17"
-                  layout: {}
-                -
-                  kind: "menu_link"
-                  text: "Motion"
-                  icon: "icons/arrows-move.png"
-                  variant: "normal"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "motion.yaml"
-                        mode: "push"
-                  id: "n18"
-                  layout: {}
-                -
-                  kind: "menu_link"
-                  text: "Settings"
-                  icon: "icons/settings.png"
-                  variant: "normal"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "settings.yaml"
-                        mode: "push"
-                  id: "n19"
-                  layout: {}
-              layout:
-                direction: "column"
-                width: 260
-                shrink: 0
-                gap: 6
-                overflow: "scroll"
-              style:
-                background: "surface"
-                radius: 8
-              id: "n6"
-            -
-              kind: "divider"
-              orientation: "vertical"
-              size: "medium"
-              layout:
-                shrink: 0
-              id: "n20"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "Door observation"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "caption"
-                        foreground: "muted"
-                        background: "transparent"
-                      id: "n23"
-                    -
-                      kind: "text"
-                      text: "—"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "section"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: "text(machine.door ?? \"—\")"
-                      id: "n24"
-                  layout:
-                    direction: "column"
-                    gap: 3
-                    padding: 10
-                    shrink: 0
-                  style:
-                    background: "surface"
-                    radius: 10
-                  id: "n22"
-                -
-                  kind: "button"
-                  text: "Test fire / laser power"
-                  layout:
-                    shrink: 0
-                    basis: 46
-                    min_height: 46
-                    max_height: 96
-                    grow: 1
-                  style:
-                    text_role: "button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Test fire / laser power"
-                    disabled_reason: "Not supported."
-                  events:
-                    activate: []
-                  enabled_when: "false"
-                  id: "n26"
-                -
-                  kind: "text"
-                  text: "Not supported."
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "body"
-                    foreground: "foreground"
-                    background: "transparent"
-                  id: "n27"
-              layout:
-                direction: "column"
-                gap: 8
-                grow: 1
-                basis: 0
-                overflow: "scroll"
-              id: "n21"
-              style:
-                background: "transparent"
-          layout:
-            direction: "row"
-            gap: 14
-            grow: 1
-            basis: 0
-            overflow: "clip"
-          id: "n5"
-          style:
-            background: "transparent"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 40
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n31"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 40
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n32"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 40
-          style:
-            background: "transparent"
-          id: "n30"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 8
-      style:
-        background: "background"
-      id: "n1"
-  -
-    priority: 2
-    shape: "round"
-    min_width: 320
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 20
-                height: 20
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Material / enclosure"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Material"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-              a11y:
-                label: "Material / enclosure"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Could not read the machine profile." :
-                  (machine.interface_profile.status ?? "unknown") != "ready" ?
-                  "Waiting for the machine profile." : "This guide is
-                  unavailable for the current machine."
-              id: "unavailable-reason"
-            -
-              kind: "button"
-              text: "Available tools"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-              id: "n7"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Machine configuration"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Machine configuration"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              id: "n8"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/search.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n11"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n9"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_width: 319
-    priority: 2
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 20
-                height: 20
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Material / enclosure"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Material"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-              a11y:
-                label: "Material / enclosure"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Could not read the machine profile." :
-                  (machine.interface_profile.status ?? "unknown") != "ready" ?
-                  "Waiting for the machine profile." : "This guide is
-                  unavailable for the current machine."
-              id: "unavailable-reason"
-            -
-              kind: "button"
-              text: "Available tools"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-              id: "n7"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Machine configuration"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Machine configuration"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              id: "n8"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/search.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n11"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n9"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_height: 159
-    priority: 3
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Material / enclosure"
-              wrap: "word"
-              layout:
-                height: 12
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: 12
-            shrink: 0
-            padding:
-              top: 0
-              right: 3
-              bottom: 0
-              left: 3
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Could not read the machine profile." :
-                  (machine.interface_profile.status ?? "unknown") != "ready" ?
-                  "Waiting for the machine profile." : "This guide is
-                  unavailable for the current machine."
-              id: "unavailable-reason"
-            -
-              kind: "button"
-              text: "Available tools"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-              id: "n6"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Machine configuration"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Machine configuration"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              id: "n7"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/search.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n4"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n9"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 18
-          style:
-            background: "transparent"
-          id: "n8"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 1
-        padding: 1
-      style:
-        background: "background"
-      id: "n1"
-  -
-    shape: "round"
-    max_width: 319
-    min_height: 160
-    max_height: 319
-    priority: 35
-    when: "!((machine.interface_profile.laser == true) ?? false)"
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Material"
-              wrap: "none"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-              a11y:
-                label: "Material / enclosure"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 16
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Profile read failed" : (machine.interface_profile.status ??
-                  "unknown") != "ready" ? "Profile loading" : "Not supported"
-              id: "unavailable-reason"
-            -
-              kind: "button"
-              text: "Tools"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n7"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Controller"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Controller configuration"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n8"
-              asset: "icons/search.png"
-          layout:
-            direction: "column"
-            gap: 1
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n11"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n9"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 0
-        padding:
-          top: 20
-          right: 0
-          bottom: 3
-          left: 0
-      style:
-        background: "background"
-      id: "n1"
-  -
-    shape: "round"
-    max_width: 319
-    min_height: 177
-    max_height: 319
-    priority: 36
-    when: "!((machine.interface_profile.laser == true) ?? false)"
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Material"
-              wrap: "none"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-              a11y:
-                label: "Material / enclosure"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 16
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Profile read failed" : (machine.interface_profile.status ??
-                  "unknown") != "ready" ? "Profile loading" : "Not supported"
-              id: "unavailable-reason"
-            -
-              kind: "button"
-              text: "Tools"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n7"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Controller"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Controller configuration"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n8"
-              asset: "icons/search.png"
-          layout:
-            direction: "column"
-            gap: 1
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n11"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n9"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 0
-        padding:
-          top: 20
-          right: 0
-          bottom: 14
-          left: 0
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_width: 319
-    priority: 40
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Material"
-              wrap: "none"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-              a11y:
-                label: "Material / enclosure"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 14
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Door observation"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                    background: "transparent"
-                  id: "n7"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "text(machine.door ?? \"—\")"
-                  id: "n8"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n6"
-            -
-              kind: "button"
-              text: "Test fire / laser power"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Test fire / laser power"
-                disabled_reason: "Not supported."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "text"
-              text: "Not supported."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n11"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 22
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "caption"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n15"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 22
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "caption"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n16"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 2
-            shrink: 0
-            height: 22
-          style:
-            background: "transparent"
-          id: "n14"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 0
-        padding:
-          top: 3
-          right: 0
-          bottom: 4
-          left: 0
-      style:
-        background: "background"
-      id: "n1"
-    when: "machine.interface_profile.laser == true"
-    shape: "round"
-    min_height: 160
-    max_height: 319
-  -
-    max_width: 319
-    priority: 32
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Material"
-              wrap: "none"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-              a11y:
-                label: "Material / enclosure"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 14
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Could not read the machine profile." :
-                  (machine.interface_profile.status ?? "unknown") != "ready" ?
-                  "Waiting for the machine profile." : "This guide is
-                  unavailable for the current machine."
-              id: "unavailable-reason"
-            -
-              kind: "button"
-              text: "Available tools"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-              id: "n7"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Machine configuration"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Machine configuration"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              id: "n8"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/search.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 22
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "caption"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 22
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "caption"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n11"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 2
-            shrink: 0
-            height: 22
-          style:
-            background: "transparent"
-          id: "n9"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 0
-        padding:
-          top: 3
-          right: 0
-          bottom: 4
-          left: 0
-      style:
-        background: "background"
-      id: "n1"
-    shape: "round"
-    min_height: 160
-    max_height: 319
-  -
-    shape: "rect"
-    min_width: 640
-    max_width: 640
-    min_height: 172
-    max_height: 172
-    priority: 43
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 18
-                height: 18
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Material / enclosure"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Material / enclosure"
-              wrap: "none"
-              layout:
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-              text_rotation: -90
-          layout:
-            direction: "column"
-            align: "center"
-            justify: "center"
-            gap: 6
-            padding: 6
-            shrink: 0
-          style:
-            background: "surface"
-            radius: 8
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
                   kind: "text"
                   text: "Door observation"
                   wrap: "word"
@@ -3860,7 +839,6 @@ variants:
                     text: "text(machine.door ?? \"—\")"
                   id: "n8"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -3868,30 +846,6 @@ variants:
                 background: "surface"
                 radius: 10
               id: "n6"
-            -
-              kind: "button"
-              text: "Test fire / laser power"
-              layout:
-                shrink: 0
-                basis: 30
-                min_height: 30
-                max_height: 48
-                grow: 1
-              style:
-                text_role: "button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Test fire / laser power"
-                disabled_reason: "Not supported."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
             -
               kind: "text"
               text: "Not supported."
@@ -3905,7 +859,6 @@ variants:
                 background: "transparent"
               id: "n11"
           layout:
-            direction: "column"
             gap: 12
             grow: 1
             basis: 0
@@ -3920,37 +873,34 @@ variants:
               kind: "button"
               text: "Back"
               layout:
-                basis: 0
+                height: 40
+                shrink: 0
                 grow: 1
+                basis: 0
               style:
                 text_role: "button"
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n15"
-              asset: "icons/arrow-left.png"
-              icon_stack: true
-              wrap: "none"
-              max_lines: 1
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
               layout:
-                basis: 0
+                height: 40
+                shrink: 0
                 grow: 1
+                basis: 0
               style:
                 text_role: "button"
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3958,240 +908,26 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n16"
-              asset: "icons/player-stop.png"
-              icon_stack: true
-              wrap: "none"
-              max_lines: 1
+              asset: "shared/icons/player-stop.png"
           layout:
-            direction: "column"
-            align: "stretch"
-            shrink: 0
+            direction: "row"
             gap: 6
+            shrink: 0
+            height: 40
           style:
             background: "transparent"
           id: "n14"
       layout:
-        direction: "row"
         width:
           percent: 100
         height:
           percent: 100
-        gap: 8
+        gap: 3
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"
-    when: "machine.interface_profile.laser == true"
-  -
-    shape: "rect"
-    min_width: 640
-    max_width: 640
-    min_height: 172
-    max_height: 172
-    priority: 42
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/flame.png"
-              layout:
-                width: 18
-                height: 18
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Material / enclosure"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Material / enclosure"
-              wrap: "none"
-              layout:
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-              text_rotation: -90
-          layout:
-            direction: "column"
-            align: "center"
-            justify: "center"
-            gap: 6
-            padding: 6
-            shrink: 0
-          style:
-            background: "surface"
-            radius: 8
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "body"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "Could not read the machine profile." :
-                  (machine.interface_profile.status ?? "unknown") != "ready" ?
-                  "Waiting for the machine profile." : "This guide is
-                  unavailable for the current machine."
-              id: "unavailable-reason"
-            -
-              kind: "button"
-              text: "Available tools"
-              layout:
-                shrink: 0
-                basis: 30
-                min_height: 30
-                max_height: 48
-                grow: 1
-              style:
-                text_role: "button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
-              id: "n7"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Machine configuration"
-              layout:
-                shrink: 0
-                basis: 30
-                min_height: 30
-                max_height: 48
-                grow: 1
-              style:
-                text_role: "button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Machine configuration"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "discovery.yaml"
-                    mode: "push"
-              visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
-              id: "n8"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/search.png"
-          layout:
-            direction: "column"
-            gap: 12
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                basis: 0
-                grow: 1
-              style:
-                text_role: "button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n10"
-              asset: "icons/arrow-left.png"
-              icon_stack: true
-              wrap: "none"
-              max_lines: 1
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                basis: 0
-                grow: 1
-              style:
-                text_role: "button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n11"
-              asset: "icons/player-stop.png"
-              icon_stack: true
-              wrap: "none"
-              max_lines: 1
-          layout:
-            direction: "column"
-            align: "stretch"
-            shrink: 0
-            gap: 6
-          style:
-            background: "transparent"
-          id: "n9"
-      layout:
-        direction: "row"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 8
-        padding: 8
-        align: "stretch"
-      style:
-        background: "background"
-      id: "n1"
+requires: "machine.interface_profile.laser == true"
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"

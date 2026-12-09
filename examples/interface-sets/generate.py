@@ -8,6 +8,7 @@ Regeneration replaces only the generated files named by this authoring source.
 from pathlib import Path
 from copy import deepcopy
 import argparse
+import os
 import subprocess
 import json, hashlib, shutil, importlib.util
 from design_system import enhance_family, decorate_root, home_versions, adaptive_compact_home, axis_observation_template, override_ready, output_delivery_status, compact_output_delivery_status, compact_heater_presets, override_delivery_status, request_delivery_status, playback_delivery_status
@@ -19,7 +20,10 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from yaml_scalars import scalar_lines
 from parametric_nodes import route_alias
-from page_pruning import FamilyFiles, prune_hidden_controls
+from page_pruning import FamilyFiles, prune_absent_links, prune_hidden_controls
+import frame_pass
+from collections import Counter
+FRAMES_ENABLED=os.environ.get('SMOOTHIE_FRAMES','0')=='1'
 from operator_text import interface_text
 from parametric_pages import AXES, JOG_AXES, add_parametric_pages
 from position_help import position_freshness_callout
@@ -47,10 +51,12 @@ parser.add_argument('--shared-process-wave', action='store_true',
                     help='include exact matches for file browsing and printer playback in the isolated candidate')
 parser.add_argument('--shared-workflow-wave', action='store_true',
                     help='include exact matches for machine workflow screens in the isolated candidate')
+parser.add_argument('--shared-parameter-wave', action='store_true',
+                    help='include exact matches for parameterized screens in the isolated candidate')
 arguments = parser.parse_args()
 OUTPUT_PROJECT = arguments.output_root.resolve()
 if (arguments.shared_information_wave or arguments.shared_preferences_wave or arguments.shared_utilities_wave
-    or arguments.shared_process_wave or arguments.shared_workflow_wave) and not arguments.shared_task_pilot:
+    or arguments.shared_process_wave or arguments.shared_workflow_wave or arguments.shared_parameter_wave) and not arguments.shared_task_pilot:
  parser.error('Shared task expansion requires --shared-task-pilot')
 if (arguments.shared_task_pilot or arguments.without_shared_machine_tasks) and OUTPUT_PROJECT.is_relative_to(PROJECT):
  parser.error('Comparison generation requires an output root outside the checkout')
@@ -60,10 +66,114 @@ SHARED_TASK_PILOT = SharedTaskPilot(information=not arguments.shared_task_pilot 
                                     preferences=not arguments.shared_task_pilot or arguments.shared_preferences_wave,
                                     utilities=not arguments.shared_task_pilot or arguments.shared_utilities_wave,
                                     processes=not arguments.shared_task_pilot or arguments.shared_process_wave,
-                                    workflows=not arguments.shared_task_pilot or arguments.shared_workflow_wave) if not arguments.without_shared_machine_tasks else None
+                                    workflows=not arguments.shared_task_pilot or arguments.shared_workflow_wave,
+                                    parameterized=not arguments.shared_task_pilot or arguments.shared_parameter_wave) if not arguments.without_shared_machine_tasks else None
 OUTPUT_ROOT = OUTPUT_PROJECT / 'examples/interface-sets'
 # Leave room below the 262144 byte source limit for the review notes added after generation.
 SOURCE_BUDGET = 262144 - 2048
+shared_layouts = {}  # destination -> (screen key, long-bar variant count), for serialising the shared body
+
+
+def _drop_dead_buttons(children):
+ """Remove buttons that can never act (disabled for good, no action) and containers they leave empty."""
+ kept = []
+ for child in children:
+  if not isinstance(child, dict): kept.append(child); continue
+  if (child.get('kind') == 'button' and child.get('enabled_when') == 'false'
+      and not (child.get('events') or {}).get('activate')):
+   continue
+  if isinstance(child.get('children'), list):
+   before = len(child['children'])
+   child['children'] = _drop_dead_buttons(child['children'])
+   if before and not child['children'] and child.get('kind') == 'container' and not child.get('text'):
+    continue
+  kept.append(child)
+ return kept
+
+def strip_engine_defaults(value):
+ """Drop values the engine already assumes (contracts/spec: label falls back to the text, containers default to a
+ column with stretch alignment and no wrap, an absent enabled_when/visible_when means true) and generic filler text."""
+ if isinstance(value, list):
+  for item in value: strip_engine_defaults(item)
+  return value
+ if not isinstance(value, dict): return value
+ kind = value.get('kind')
+ layout = value.get('layout')
+ if kind == 'container' and isinstance(layout, dict):
+  if layout.get('direction') == 'column': del layout['direction']
+  if layout.get('align') == 'stretch': del layout['align']
+  if layout.get('wrap') is False: del layout['wrap']
+  if not layout: del value['layout']
+ for gate in ('enabled_when', 'visible_when'):
+  expression = value.get(gate)
+  if isinstance(expression, str):
+   while expression.startswith('true && '): expression = expression[len('true && '):]
+   if expression == 'true': del value[gate]
+   else: value[gate] = expression
+ a11y = value.get('a11y')
+ if isinstance(a11y, dict):
+  if kind in ('button', 'text') and isinstance(value.get('text'), str) and a11y.get('label') == value['text'] and 'text' not in (value.get('bindings') or {}):
+   del a11y['label']
+  if not a11y: del value['a11y']
+ for key, child in list(value.items()):
+  if key == 'children' and isinstance(child, list):
+   value[key] = _drop_dead_buttons(child)
+  strip_engine_defaults(child) if isinstance(child, (dict, list)) else None
+ return value
+
+# Size ranges of the two size-named universal sets (decided 2026-12-09). Small: every round display and any rectangle
+# narrower than 600 or shorter than 400 pixels. Large: rectangles at least 600 wide and 400 tall. Other sets keep every class.
+LARGE_MIN_WIDTH, LARGE_MIN_HEIGHT = 600, 400
+
+def variant_reaches(selector, family):
+ """True when some viewport in the family's size range can select a variant with this selector."""
+ shape = selector.get('shape')
+ min_w, min_h = selector.get('min_width', 0), selector.get('min_height', 0)
+ max_w, max_h = selector.get('max_width'), selector.get('max_height')
+ if family == 'universal-large':
+  if shape == 'round': return False
+  return (max_w is None or max_w >= LARGE_MIN_WIDTH) and (max_h is None or max_h >= LARGE_MIN_HEIGHT)
+ if family == 'universal-small':
+  if shape in (None, 'round'): return True
+  return min_w < LARGE_MIN_WIDTH or min_h < LARGE_MIN_HEIGHT
+ return True
+
+def prune_foreign_sizes(screen, family):
+ """Drop variants that no display in the size-named set's range can select (selection of the others is unchanged)."""
+ if family in ('universal-small', 'universal-large') and screen.get('variants'):
+  kept = [variant for variant in screen['variants'] if variant_reaches(variant, family)]
+  if kept: screen['variants'] = kept
+  else: del screen['variants']
+ return screen
+
+def use_shared_icons(value):
+ """Point every `icons/<name>.png` asset at the one shared icon folder (`shared/icons/`)."""
+ if isinstance(value,dict):
+  asset=value.get('asset')
+  if isinstance(asset,str) and asset.startswith('icons/'): value['asset']='shared/'+asset
+  for child in value.values(): use_shared_icons(child)
+ elif isinstance(value,list):
+  for child in value: use_shared_icons(child)
+ return value
+
+
+def screen_source(screen, header, family, key, long_bar_count):
+ """Serialise one screen document within the source budget."""
+ screen = prune_foreign_sizes(use_shared_icons(strip_engine_defaults(deepcopy(screen))), family)
+ # Compact indentation keeps the largest adaptive documents within the source limit.
+ indentation=1 if key in ('output-setpoint','move-axis','coordinate-system') or (family=='universal-large' and key in ('home','zero-work-origin','override-overview',*PLAYBACK_ROUTES)) else 2
+ compact_nodes=key in ('coordinate-system','zero-work-origin') or (key in ('heater-presets','output-setpoint') and family=='universal-large')
+ generated=header+yaml(screen,step=indentation,compact_nodes=compact_nodes)+'\n'
+ if len(generated.encode())>SOURCE_BUDGET:
+  generated=header+yaml(screen,step=1,compact_nodes=True)+'\n'
+ if len(generated.encode())>SOURCE_BUDGET:
+  generated=compact_screen_json(screen)
+ if len(generated.encode())>SOURCE_BUDGET and long_bar_count:
+  screen['variants']=[v for v in screen['variants'] if not (v.get('min_width'),v.get('max_width'),v.get('min_height'),v.get('max_height'))==(640,640,172,172)]
+  print(json.dumps({'type':'warning','screen':family+'/'+key,'dropped':'long-bar variants','reason':'document over the source budget'}))
+  generated=header+yaml(screen,step=1,compact_nodes=True)+'\n'
+ return generated
+
 shared_spec = importlib.util.spec_from_file_location('shared_device_screens', PROJECT/'examples/shared-screens/author.py')
 shared_author = importlib.util.module_from_spec(shared_spec)
 shared_spec.loader.exec_module(shared_author)
@@ -354,6 +464,7 @@ def page_availability(key, turning_workspace=False):
 # Filament and flow need an extruder, so only printer and universal sets carry them.
 # Bed heating stays detection-gated everywhere: a bed-only machine keeps thermal access.
 EXTRUDER_PAGES = ('hotend','filament','flow','adjust-flow','presets-flow','setpoint-hotend')
+REQUIRES_EXCLUDED={'jog-axis','move-axis','observe-axis'}  # these keep their own axis-specific reason
 def family_page_availability(family,key):
  """A named process family carries its own process; universal keeps detected lanes."""
  condition=page_availability(key,turning_workspace=family=='lathe')
@@ -1076,9 +1187,6 @@ def author_family(family,title,structure,theme_name):
   (output/name).parent.mkdir(parents=True,exist_ok=True);(output/name).write_bytes(raw)
  write_file('interface.yaml',yaml({'schema_version':'0.1','id':family,'title':title,'description':structure.replace('-', ' ').capitalize()+' navigation for '+title+'.'})+'\n','application/vnd.smoothie-control.interface+yaml')
  # No remote/vendor assets: bundle the existing licensed Tabler icon set.
- for asset in sorted((PROJECT/'demos/3d-printer/icons').glob('*.png')):
-  write_file('icons/'+asset.name,asset.read_bytes(),'image/png')
- write_file('icons/LICENSE.txt',(PROJECT/'demos/3d-printer/icons/LICENSE.txt').read_bytes(),'text/plain')
  write_file('theme.yaml',(PROJECT/'themes'/f'{theme_name}.yaml').read_bytes())
  def make_root(key,compact=False,wide=False,micro=False,version_children=None,version_title=None,semantic_fallback=False,short_job_browser=False,short_jog=False,short_round=False,short_home=False,short_map=False,short_job_review=False,motion_roomy=False):
   source_children=adaptive_compact_home(family,helpers,detailed=semantic_fallback) if adaptive and key=='home' and compact and version_children is None else pages[key] if version_children is None else version_children
@@ -1524,6 +1632,7 @@ def author_family(family,title,structure,theme_name):
       f'{delivery} == "uncertain" ? "Refresh unconfirmed" : '+existing)
   return root
  family_files=FamilyFiles(output)
+ built_screens={}
  for key in pages:
   if key not in parameters and family_page_availability(family,key)=='false':continue
   if key in legacy_routes:
@@ -1920,6 +2029,10 @@ def author_family(family,title,structure,theme_name):
   condition=family_page_availability(family,key)
   if key in parameters:
    screen['parameters'], _, condition=parameters[key]
+  if condition and condition!='false' and key not in REQUIRES_EXCLUDED and key not in parameters:  # parametric screens read parameters, which `requires` cannot see
+   # Task 16 pilot: the engine swaps in its shared placeholder while the requirement is not met.
+   screen['requires']=condition
+   condition=None
   if condition:
    available_root=screen['root']
    unavailable_children=[note('Not installed for this machine.'),note('The machine profile identifies installed tools.'),nav('Available tools','extensions')]
@@ -2668,60 +2781,66 @@ def author_family(family,title,structure,theme_name):
       heading.update(wrap='none',max_lines=1)
       heading['style']['text_role']='caption'
   prune_hidden_controls(screen)
+  if SHARED_TASK_PILOT is not None and SHARED_TASK_PILOT.family_routes.get(family,{}).get(key):
+   prune_absent_links(screen,{name+'.yaml' for name in pages if name in parameters or family_page_availability(family,name)!='false'})
   interface_text(screen)
   # Presentation is decided last, once every behaviour pass has finished with the tree.
-  polish_screen(screen,dashboard=key in ('home','override-adjust'))
+  polish_screen(screen,dashboard=key in ('home','override-adjust'),prune=lambda candidate:prune_foreign_sizes(candidate,family))
   if SHARED_TASK_PILOT is not None:
    screen=SHARED_TASK_PILOT.relocate(family,key,screen,route_alias)
+   destination=SHARED_TASK_PILOT.family_routes.get(family,{}).get(key)
+   if destination:shared_layouts[destination]=(key,len(added_long_bar))
   if key=='home':
    screen.setdefault('extensions',{})['smoothie:requires-controller']=True
   apply_short_display(screen,root=key=='home',machine_status=key not in ('home','status'))  # the home screen shows the machine state itself
-  # Compact indentation keeps the largest adaptive documents within the source limit.
-  indentation=1 if key in ('output-setpoint','move-axis','coordinate-system') or (family=='universal-large' and key in ('home','zero-work-origin','override-overview',*PLAYBACK_ROUTES)) else 2
-  compact_nodes=key in ('coordinate-system','zero-work-origin') or (key in ('heater-presets','output-setpoint') and family=='universal-large')
-  generated_header='# Generated by ../generate.py; edit the authoring source to preserve changes.\n'
-  generated=generated_header+yaml(screen,step=indentation,compact_nodes=compact_nodes)+'\n'
-  if len(generated.encode())>SOURCE_BUDGET:
-   generated=generated_header+yaml(screen,step=1,compact_nodes=True)+'\n'
-  if len(generated.encode())>SOURCE_BUDGET:
-   generated=compact_screen_json(screen)
-  if len(generated.encode())>SOURCE_BUDGET and added_long_bar:
-   del screen['variants'][-len(added_long_bar):]
-   print(json.dumps({'type':'warning','screen':family+'/'+key,'dropped':'long-bar variants','reason':'document over the source budget'}))
-   generated=generated_header+yaml(screen,step=1,compact_nodes=True)+'\n'
-  if family=='universal-large' and key=='output-setpoint':
-   # The decoded size budget also charges each geometry's accessibility text.
-   generated=generated.replace(
-       'Requires the appropriate observed state, connection, capability and host authorization.',
-       'Requires matching state, connection, capability and host authorization.')
   if 'smoothie-control:route-alias' in screen.get('extensions',{}):
-   family_files.stub(key+'.yaml',generated)
+   generated=screen_source(screen,'# Generated by ../generate.py; edit the authoring source to preserve changes.\n',family,key,len(added_long_bar))
+   family_files.stub(key+".yaml",generated,keep=True)
    continue
   family_files.screen(key+'.yaml',screen)
-  write_file(key+'.yaml',generated)
+  built_screens[key]=(screen,len(added_long_bar))
+ frame,frame_opt_outs=frame_pass.apply(family,{key:built[0] for key,built in built_screens.items()}) if FRAMES_ENABLED else (None,{key:'frames disabled' for key in built_screens})
+ print(json.dumps({'type':'frame_pass','family':family,'screens':len(built_screens),'frame':frame is not None,'opted_out':len(frame_opt_outs),'reasons':dict(Counter(frame_opt_outs.values()))}))
+ if frame is not None:
+  family_files.keep.add('frame.yaml')
+  write_file('frame.yaml','# Generated by ../generate.py (frame_pass.py): the page header and footer shared by this set.\n'+yaml(frame,step=2)+'\n')
+ for key,(screen,long_bars) in built_screens.items():
+  opt_out_note=''
+  if frame is not None and key in frame_opt_outs:
+   screen['frame']='none'
+   opt_out_note='# frame: none because '+frame_opt_outs[key]+'.\n'
+  header='# Generated by ../generate.py; edit the authoring source to preserve changes.\n'+opt_out_note
+  write_file(key+'.yaml',screen_source(screen,header,family,key,long_bars))
  manifest={'schema_version':'0.1','package_id':'smoothie-control.interface.'+family,'package_version':'0.1.0','entry_screen':'home.yaml','theme':'theme.yaml','required_capabilities':[],'plugins':[]}
  if SHARED_TASK_PILOT is not None:
-  required=SHARED_TASK_PILOT.requirements(family)
+  required=SHARED_TASK_PILOT.requirements(family,family_files.screens|set(family_files.stubs))
   if required:manifest['required_content']=required
+ if frame is not None:
+  manifest['frame']='frame.yaml'
+  manifest['required_content']=sorted({*manifest.get('required_content',[]),'frame.yaml'})
  (output/'package.yaml').write_text(yaml(manifest)+'\n')
  return {'id':family,'label':title,'path':family+'/package.yaml','entry_screen':'home.yaml','structure':structure,'theme':theme_name,'screen_count':0,'sources':SOURCES[family],'status':'authored-unverified'},family_files
 
 authored=[author_family(*family) for family in FAMILIES]
 catalogue=[entry for entry,_ in authored]
-# Every package carries the icons its own and the shared screens use; the wider curated set stays in assets/.
-for family in FAMILIES:
- for icon in sorted(USED_ICONS):
-  destination=OUTPUT_ROOT/family[0]/'icons'/(icon+'.png')
-  if not destination.exists():
-   destination.write_bytes((PROJECT/'assets/icons/tabler/png'/(icon+'.png')).read_bytes())
+# One icon folder for every interface set: examples/shared-screens/icons (referenced as shared/icons/<name>.png).
+SHARED_ICONS=OUTPUT_PROJECT/'examples/shared-screens/icons'
+SHARED_ICONS.mkdir(parents=True,exist_ok=True)
+for asset in sorted((PROJECT/'demos/3d-printer/icons').glob('*.png')):
+ (SHARED_ICONS/asset.name).write_bytes(asset.read_bytes())
+(SHARED_ICONS/'LICENSE.txt').write_bytes((PROJECT/'demos/3d-printer/icons/LICENSE.txt').read_bytes())
+for icon in sorted(USED_ICONS):
+ if not (SHARED_ICONS/(icon+'.png')).exists():
+  (SHARED_ICONS/(icon+'.png')).write_bytes((PROJECT/'assets/icons/tabler/png'/(icon+'.png')).read_bytes())
 if SHARED_TASK_PILOT is not None:
  for destination,screen in SHARED_TASK_PILOT.definitions():
-  apply_short_display(screen)
+  apply_short_display(screen,machine_status=shared_layouts[destination][0] not in ('home','status'))  # the status screen shows the machine state itself
   path=OUTPUT_PROJECT/'examples/shared-screens'/(destination.removeprefix('shared/')+'.yaml')
   path.parent.mkdir(parents=True,exist_ok=True)
-  path.write_text('# Generated by examples/interface-sets/generate.py.\n'+yaml(screen)+'\n')
+  key,long_bar_count=shared_layouts[destination]
+  path.write_text(screen_source(screen,'# Generated by examples/interface-sets/generate.py.\n','shared',key,long_bar_count))
 for entry,family_files in authored:
- requirements=SHARED_TASK_PILOT.requirements(entry['id']) if SHARED_TASK_PILOT is not None else ()
+ requirements=SHARED_TASK_PILOT.requirements(entry['id'],family_files.screens|set(family_files.stubs)) if SHARED_TASK_PILOT is not None else ()
  entry['screen_count']=family_files.finish(requirements)
 assert all(isinstance(item['label'],str) and item['label']==family[1]
            for item,family in zip(catalogue,FAMILIES)), 'Interface catalogue labels must retain their family names'

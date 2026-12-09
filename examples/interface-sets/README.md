@@ -4,23 +4,23 @@ Eleven authored YAML packages with a shared device-screen library sit alongside 
 
 | Package directory | Screens | Navigation |
 |---|---:|---|
-| `universal` | 169 | Touch task tiles; all detected manufacturing roles can appear together |
-| `printer` | 169 | Print, prepare, thermal controls, filament and active-print adjustments |
-| `cnc` | 169 | Position / setup / jog / automatic programs / tools / diagnostics |
-| `plotter` | 169 | Media → pen/origin → drawing → active plot |
-| `laser` | 169 | Material/enclosure → focus/origin → artwork → active job |
-| `lathe` | 169 | X/Z manual setup, programs, tools, spindle and cycle information |
-| `marlin` | 172 | Info → Main → Motion / Temperature / Tune / Configuration → Advanced |
-| `smoothie-glcd` | 172 | Watch → Main → Play / Jog increment → axis / Prepare / Custom / Configure / Probe |
-| `prusa` | 171 | Print / Preheat / Filament / Control / Settings / Info; extended controls |
-| `universal-small` | 169 | Single-column focus navigation with explicit Back and micro-height variants |
-| `universal-large` | 169 | Wide task workspace with sidebar; responsive machine-specific homes |
+| `universal` | 58 | Touch task tiles; all detected manufacturing roles can appear together |
+| `printer` | 39 | Print, prepare, thermal controls, filament and active-print adjustments |
+| `cnc` | 37 | Position / setup / jog / automatic programs / tools / diagnostics |
+| `plotter` | 38 | Media → pen/origin → drawing → active plot |
+| `laser` | 38 | Material/enclosure → focus/origin → artwork → active job |
+| `lathe` | 38 | X/Z manual setup, programs, tools and spindle |
+| `marlin` | 41 | Info → Main → Motion / Temperature / Tune / Configuration → Advanced |
+| `smoothie-glcd` | 41 | Watch → Main → Play / Jog increment → axis / Prepare / Custom / Configure / Probe |
+| `prusa` | 40 | Print / Preheat / Filament / Control / Settings / Info; extended controls |
+| `universal-small` | 79 | Single-column focus navigation with explicit Back and micro-height variants. Holds only small-display size classes: every round display and any rectangle narrower than 600 or shorter than 400 pixels |
+| `universal-large` | 79 | Wide task workspace with sidebar; responsive machine-specific homes. Holds only large-display size classes: rectangles at least 600 wide and 400 tall |
 
-Total: **1,867 machine-specific screen files**, plus three shared device screens stored once. Each family includes the common operating pages so an operator does not lose connection, detection, diagnostics or work-coordinate features when changing navigation style. Family roots and legacy trees are authored separately; shared task pages intentionally retain common semantics. The packages are not vendor firmware, pixel reproductions, or claims of vendor feature parity.
+Total: **423 machine-specific screens**, plus the shared screens under `examples/shared-screens/`, stored once. A named set holds only the pages its machine can use (a lathe set has no extruder, flow or laser pages); the three universal sets keep every machine's pages. A few forwarding files remain where another screen still links to an old page name; they are not counted as screens. The packages are not vendor firmware, pixel reproductions, or claims of vendor feature parity.
 
 The redesign adds grouped live observations, labelled static machine schematics, preparation and recovery routes, focused fine/coarse motion, numeric override/output editors, coordinate/tool selection and process-specific running monitors. Screen count describes authored coverage, not proven visual quality.
 
-Universal pages select machine-specific roots through `variants[].when`. Incoming links and direct page access share one availability rule. Descriptive cards disappear together; direct graph navigation to an unavailable page shows a configuration explanation. Bed-only machines retain thermal access, and absent-axis controls are hidden. Browser **Machine & peripherals** presets and individual flags preview these configurations temporarily; simulated profiles deny panel machine requests. Reset restores detected flags. See [redesign contracts and limits](../../docs/implementation/interface-redesign.md).
+Universal pages select machine-specific roots through `variants[].when`. Links and controls that a set can never show are not generated; in the universal sets, incoming links and direct page access share one availability rule. Descriptive cards disappear together; direct graph navigation to an unavailable page shows a configuration explanation. Bed-only machines retain thermal access, and absent-axis controls are hidden. Browser **Machine & peripherals** presets and individual flags preview these configurations temporarily; simulated profiles deny panel machine requests. Reset restores detected flags. See [redesign contracts and limits](../../docs/implementation/interface-redesign.md).
 
 ## Loading a package
 
@@ -48,7 +48,7 @@ The machine service retains its limits and authorization checks. Software Stop i
 
 ## Deliberately unavailable operations
 
-Pages visibly explain unsupported semantics instead of sending guessed G-code: filament loading/unloading without extruder policy, mesh leveling/probing cycles, tool-table writes, conversational turning, synchronized threading, pen servo/switch control, crop-mark alignment, laser test fire, automatic focus/framing, arbitrary legacy custom macros, alarm reset and configuration/EEPROM writes. These are distinct machine-service features, not buttons that can safely be filled in with a guessed string. The pages retain the relevant operator workflow and links to supported observations and controls.
+These operations have no control, because the interface never sends guessed G-code: filament loading/unloading without extruder policy, mesh leveling/probing cycles, tool-table writes, conversational turning, synchronized threading, pen servo/switch control, crop-mark alignment, laser test fire, automatic focus/framing, arbitrary legacy custom macros, alarm reset and configuration/EEPROM writes. These are distinct machine-service features, not buttons that can safely be filled in with a guessed string.
 
 ## Research basis
 

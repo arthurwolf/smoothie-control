@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/player-play.png"
+          asset: "shared/icons/player-play.png"
           layout:
             width: 20
             height: 20
@@ -160,7 +160,6 @@ root:
                 text: "text(machine.job.path ?? \"—\")"
               id: "n10"
           layout:
-            direction: "column"
             gap: 3
             padding: 10
             shrink: 0
@@ -183,8 +182,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Review selected job"
           events:
             activate:
               -
@@ -196,7 +193,7 @@ root:
           visible_when: "machine.job.state == \"selected\" && (machine.job.path ?? \"\") != \"\""
           id: "n11"
           text_align: "start"
-          asset: "icons/file-check.png"
+          asset: "shared/icons/file-check.png"
         -
           kind: "button"
           text: "Refresh files"
@@ -212,7 +209,6 @@ root:
             foreground: "foreground"
             radius: 8
           a11y:
-            label: "Refresh files"
             disabled_reason: >-
               Requires the appropriate observed state, connection, capability
               and host authorization.
@@ -224,7 +220,7 @@ root:
                   kind: "job_list"
           enabled_when: "(true) && at(machine.capabilities, \"job.list\") == true"
           id: "n7"
-          asset: "icons/refresh.png"
+          asset: "shared/icons/refresh.png"
         -
           kind: "text"
           text: "Confirm a file in the list to select it."
@@ -262,7 +258,6 @@ root:
             foreground: "on_accent"
             radius: 8
           a11y:
-            label: "Select highlighted file"
             disabled_reason: "Requires a selectable file and an authorized controller connection."
           events:
             activate:
@@ -284,7 +279,7 @@ root:
             == true) && at(machine.capabilities, "job.select") == true
           visible_when: "(len(machine.job_listing.items) ?? 0) > 0"
           id: "n16"
-          asset: "icons/check.png"
+          asset: "shared/icons/check.png"
         -
           kind: "list"
           id: "controller_files"
@@ -355,7 +350,6 @@ root:
             foreground: "on_accent"
             radius: 8
           a11y:
-            label: "Select entered path"
             disabled_reason: >-
               Requires the appropriate observed state, connection, capability
               and host authorization.
@@ -371,9 +365,8 @@ root:
             ((session.job_path ?? "") != "") && at(machine.capabilities,
             "job.select") == true
           id: "n19"
-          asset: "icons/check.png"
+          asset: "shared/icons/check.png"
       layout:
-        direction: "column"
         gap: 4
         grow: 1
         basis: 0
@@ -397,14 +390,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n24"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -418,8 +409,6 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
@@ -427,10 +416,9 @@ root:
                 target: "stop.yaml"
                 mode: "push"
           id: "n25"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 28
@@ -438,7 +426,6 @@ root:
         background: "transparent"
       id: "n23"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -449,452 +436,6 @@ root:
     background: "background"
   id: "n1"
 variants:
-  -
-    shape: "rect"
-    min_width: 700
-    min_height: 400
-    priority: 9
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/player-play.png"
-              layout:
-                width: 28
-                height: 28
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Machine SD"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Machine SD"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "medium_compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 8
-            height: "auto"
-            shrink: 0
-            min_height: 28
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "The controller returned no files."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  concat("The controller returned no files. ", ((((true) &&
-                  at(machine.capabilities, "job.list") == true) ?? false)) &&
-                  ((at(machine.capabilities, "job.select") ?? false) == true) ?
-                  "Refresh or enter a full path." : ((((true) &&
-                  at(machine.capabilities, "job.list") == true) ?? false)) ?
-                  "Refresh to check again." : ((at(machine.capabilities,
-                  "job.select") ?? false) == true) ? "Enter a full controller
-                  path." : "File commands unavailable on this connection.")
-              visible_when: >-
-                machine.job_listing.complete == true &&
-                (len(machine.job_listing.entries) ?? 0) == 0
-              id: "n12"
-            -
-              kind: "text"
-              text: "No file list available."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  concat("No file list available. ", ((((true) &&
-                  at(machine.capabilities, "job.list") == true) ?? false)) &&
-                  ((at(machine.capabilities, "job.select") ?? false) == true) ?
-                  "Refresh or enter a full path." : ((((true) &&
-                  at(machine.capabilities, "job.list") == true) ?? false)) ?
-                  "Refresh to check again." : ((at(machine.capabilities,
-                  "job.select") ?? false) == true) ? "Enter a full controller
-                  path." : "File commands unavailable on this connection.")
-              visible_when: >-
-                (machine.job_listing.complete ?? false) == false &&
-                (len(machine.job_listing.entries) ?? 0) == 0
-              id: "n13"
-            -
-              kind: "text"
-              text: "Partial file list."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              visible_when: >-
-                machine.job_listing.complete != true &&
-                (len(machine.job_listing.entries) ?? 0) > 0
-              id: "n14"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Selected machine job"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "medium_caption"
-                    foreground: "muted"
-                    background: "transparent"
-                  id: "n9"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "medium_caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "text(machine.job.path ?? \"—\")"
-                  id: "n10"
-              layout:
-                direction: "column"
-                gap: 4
-                padding: 14
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 14
-              id: "n8"
-              visible_when: "(machine.job.path ?? \"\") != \"\""
-            -
-              kind: "button"
-              text: "Review selected job"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Review selected job"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "job-review.yaml"
-                    mode: "push"
-                    arguments:
-                      return_to: "file_list"
-              visible_when: "machine.job.state == \"selected\" && (machine.job.path ?? \"\") != \"\""
-              id: "n11"
-              text_align: "start"
-              asset: "icons/file-check.png"
-            -
-              kind: "button"
-              text: "Refresh files"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Refresh files"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_list"
-              enabled_when: "(true) && at(machine.capabilities, \"job.list\") == true"
-              id: "n7"
-              asset: "icons/refresh.png"
-            -
-              kind: "text"
-              text: "Confirm a file in the list to select it."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.confirmed_file_highlight ?? "") == "" ? "Confirm a
-                  file in the list to select it." :
-                  at(machine.job_listing.selectable,
-                  screen.confirmed_file_highlight) == true ?
-                  concat("Highlighted: ", screen.confirmed_file_highlight) :
-                  "The highlighted entry is unavailable. Choose a file from the
-                  current list."
-              visible_when: >-
-                ((len(machine.job_listing.items) ?? 0) > 0) &&
-                (screen.confirmed_file_highlight ?? "") != ""
-              id: "n15"
-            -
-              kind: "button"
-              text: "Select highlighted file"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 11
-              a11y:
-                label: "Select highlighted file"
-                disabled_reason: "Requires a selectable file and an authorized controller connection."
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: "screen.confirmed_file_highlight"
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "screen.confirmed_file_highlight"
-              enabled_when: >-
-                ((screen.confirmed_file_highlight ?? "") != "" &&
-                at(machine.job_listing.selectable,
-                screen.confirmed_file_highlight) == true) &&
-                at(machine.capabilities, "job.select") == true
-              visible_when: "(len(machine.job_listing.items) ?? 0) > 0"
-              id: "n16"
-              asset: "icons/check.png"
-            -
-              kind: "list"
-              id: "controller_files"
-              window_size: 4096
-              layout:
-                height: 0
-                shrink: 0
-              a11y:
-                label: "Files on the controller"
-              visible_when: "(len(machine.job_listing.items) ?? 0) > 0"
-              bindings:
-                items: "machine.job_listing.items"
-                height: "(len(machine.job_listing.items) ?? 0) * 24"
-              events:
-                change:
-                  -
-                    kind: "set_state"
-                    scope: "screen"
-                    key: "confirmed_file_highlight"
-                    value:
-                      expr: "screen.draft_controller_files"
-                submit:
-                  -
-                    kind: "set_state"
-                    scope: "screen"
-                    key: "confirmed_file_highlight"
-                    value:
-                      expr: "screen.draft_controller_files"
-              style:
-                text_role: "medium_body"
-            -
-              kind: "text_input"
-              id: "job_path"
-              value: ""
-              layout:
-                height: 39
-                shrink: 0
-              a11y:
-                label: "Machine SD path (for example /sd/job.gcode)"
-              bindings:
-                value: "session.job_path ?? \"\""
-              events:
-                change:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "job_path"
-                    value:
-                      expr: >-
-                        screen.draft_job_path == "" ? "" :
-                        substr(screen.draft_job_path, 0, 4) == "/sd/" ?
-                        screen.draft_job_path : concat("/sd/",
-                        screen.draft_job_path)
-              max_length: 128
-              placeholder: "e.g. /sd/job.gcode"
-              style:
-                text_role: "medium_label"
-            -
-              kind: "button"
-              text: "Select entered path"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "accent"
-                foreground: "on_accent"
-                radius: 11
-              a11y:
-                label: "Select entered path"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "job_select"
-                      path:
-                        expr: "session.job_path"
-              enabled_when: >-
-                ((session.job_path ?? "") != "") && at(machine.capabilities,
-                "job.select") == true
-              id: "n19"
-              asset: "icons/check.png"
-          layout:
-            direction: "column"
-            gap: 6
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n24"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 11
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n25"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 8
-            shrink: 0
-            height: 39
-          style:
-            background: "transparent"
-          id: "n23"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 4
-        padding: 4
-      style:
-        background: "background"
-      id: "n1"
   -
     priority: 10
     shape: "round"
@@ -907,7 +448,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 20
                 height: 20
@@ -1042,7 +583,6 @@ variants:
                     text: "text(machine.job.path ?? \"—\")"
                   id: "n10"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -1065,8 +605,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review selected job"
               events:
                 activate:
                   -
@@ -1081,7 +619,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/file-check.png"
+              asset: "shared/icons/file-check.png"
             -
               kind: "button"
               text: "Refresh files"
@@ -1097,7 +635,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Refresh files"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1112,7 +649,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
             -
               kind: "text"
               text: "Confirm a file in the list to select it."
@@ -1152,7 +689,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Select highlighted file"
                 disabled_reason: "Requires a selectable file and an authorized controller connection."
               events:
                 activate:
@@ -1178,7 +714,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/check.png"
+              asset: "shared/icons/check.png"
             -
               kind: "list"
               id: "controller_files"
@@ -1249,7 +785,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Select entered path"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1268,9 +803,8 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/check.png"
+              asset: "shared/icons/check.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1294,8 +828,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1304,7 +836,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1318,8 +850,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1330,10 +860,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1341,7 +870,6 @@ variants:
             background: "transparent"
           id: "n23"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1489,7 +1017,6 @@ variants:
                     text: "text(machine.job.path ?? \"—\")"
                   id: "n10"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -1512,8 +1039,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review selected job"
               events:
                 activate:
                   -
@@ -1528,7 +1053,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/file-check.png"
+              asset: "shared/icons/file-check.png"
             -
               kind: "button"
               text: "Refresh files"
@@ -1544,7 +1069,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Refresh files"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1559,7 +1083,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
             -
               kind: "text"
               text: "Confirm a file in the list to select it."
@@ -1599,7 +1123,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Select highlighted file"
                 disabled_reason: "Requires a selectable file and an authorized controller connection."
               events:
                 activate:
@@ -1625,7 +1148,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/check.png"
+              asset: "shared/icons/check.png"
             -
               kind: "list"
               id: "controller_files"
@@ -1696,7 +1219,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Select entered path"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1715,9 +1237,8 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/check.png"
+              asset: "shared/icons/check.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1741,8 +1262,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1751,7 +1270,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1765,8 +1284,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1777,10 +1294,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1788,7 +1304,6 @@ variants:
             background: "transparent"
           id: "n23"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1809,7 +1324,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 12
                 height: 12
@@ -1946,7 +1461,6 @@ variants:
                     text: "text(machine.job.path ?? \"—\")"
                   id: "n9"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -1969,8 +1483,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review selected job"
               events:
                 activate:
                   -
@@ -1985,7 +1497,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/file-check.png"
+              asset: "shared/icons/file-check.png"
             -
               kind: "button"
               text: "Refresh files"
@@ -2001,7 +1513,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Refresh files"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2055,7 +1566,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Select highlighted file"
                 disabled_reason: "Requires a selectable file and an authorized controller connection."
               events:
                 activate:
@@ -2151,7 +1661,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Select entered path"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2171,7 +1680,6 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2195,8 +1703,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2218,8 +1724,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2232,7 +1736,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -2240,7 +1743,6 @@ variants:
             background: "transparent"
           id: "n22"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2262,7 +1764,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 12
                 height: 12
@@ -2417,7 +1919,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/file-check.png"
+              asset: "shared/icons/file-check.png"
             -
               kind: "button"
               text: "Refresh files"
@@ -2433,7 +1935,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Refresh files"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2448,7 +1949,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
             -
               kind: "text"
               text: "Confirm a file in the list to select it."
@@ -2488,7 +1989,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Select highlighted file"
                 disabled_reason: "Requires a selectable file and an authorized controller connection."
               events:
                 activate:
@@ -2514,7 +2014,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/check.png"
+              asset: "shared/icons/check.png"
             -
               kind: "list"
               id: "controller_files"
@@ -2585,7 +2085,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Select entered path"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2604,9 +2103,8 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/check.png"
+              asset: "shared/icons/check.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2630,8 +2128,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2639,7 +2135,7 @@ variants:
               id: "n24"
               wrap: "none"
               text_align: "center"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -2653,8 +2149,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2664,10 +2158,9 @@ variants:
               id: "n25"
               wrap: "none"
               text_align: "center"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 4
             shrink: 0
             height: 28
@@ -2675,7 +2168,6 @@ variants:
             background: "transparent"
           id: "n23"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2702,7 +2194,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 20
                 height: 20
@@ -2844,7 +2336,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Select file"
@@ -2884,7 +2376,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/check.png"
+                  asset: "shared/icons/check.png"
                 -
                   kind: "button"
                   text: "Review"
@@ -2912,7 +2404,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/file-check.png"
+                  asset: "shared/icons/file-check.png"
               layout:
                 direction: "row"
                 gap: 4
@@ -2921,7 +2413,6 @@ variants:
                 min_height: 28
                 max_height: 52
                 grow: 1
-                align: "stretch"
               style:
                 background: "transparent"
             -
@@ -2954,7 +2445,6 @@ variants:
                     text: "text(machine.job.path ?? \"—\")"
                   id: "n10"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -3057,7 +2547,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Select entered path"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -3076,9 +2565,8 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/check.png"
+              asset: "shared/icons/check.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -3102,8 +2590,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3112,7 +2598,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -3126,8 +2612,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3138,10 +2622,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -3149,7 +2632,6 @@ variants:
             background: "transparent"
           id: "n23"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3174,7 +2656,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 18
                 height: 18
@@ -3200,7 +2682,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -3310,7 +2791,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Select file"
@@ -3350,7 +2831,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/check.png"
+                  asset: "shared/icons/check.png"
                 -
                   kind: "button"
                   text: "Review"
@@ -3378,7 +2859,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/file-check.png"
+                  asset: "shared/icons/file-check.png"
               layout:
                 direction: "row"
                 gap: 4
@@ -3387,7 +2868,6 @@ variants:
                 min_height: 28
                 max_height: 44
                 grow: 1
-                align: "stretch"
               style:
                 background: "transparent"
             -
@@ -3420,7 +2900,6 @@ variants:
                     text: "text(machine.job.path ?? \"—\")"
                   id: "n10"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -3523,7 +3002,6 @@ variants:
                 foreground: "on_accent"
                 radius: 8
               a11y:
-                label: "Select entered path"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -3542,9 +3020,8 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/check.png"
+              asset: "shared/icons/check.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -3566,14 +3043,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n24"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -3588,8 +3063,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3597,13 +3070,11 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n25"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -3617,7 +3088,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

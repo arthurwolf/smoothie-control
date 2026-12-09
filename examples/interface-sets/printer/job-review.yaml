@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/player-play.png"
+          asset: "shared/icons/player-play.png"
           layout:
             width: 24
             height: 24
@@ -79,8 +79,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Choose file"
           events:
             activate:
               -
@@ -94,7 +92,7 @@ root:
           id: "review-choose-first-file"
           visible_when: "(machine.job.path ?? \"\") == \"\" && (screen.start_path ?? \"\") == \"\""
           text_align: "start"
-          asset: "icons/folder.png"
+          asset: "shared/icons/folder.png"
         -
           kind: "container"
           children:
@@ -156,7 +154,6 @@ root:
                 radius: 12
               id: "n8"
           layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -224,20 +221,18 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Thermal controls"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "temperature.yaml"
+                    target: "shared/machine-v1/common/temperature-alt.yaml"
                     mode: "push"
               id: "n15"
               visible_when: >-
                 (machine.interface_profile.extruder == true ||
                 machine.interface_profile.heated_bed == true)
               text_align: "start"
-              asset: "icons/temperature.png"
+              asset: "shared/icons/temperature.png"
             -
               kind: "button"
               text: "Print"
@@ -249,8 +244,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Print"
               events:
                 activate:
                   -
@@ -259,9 +252,8 @@ root:
                     mode: "push"
               id: "n16"
               text_align: "start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
           layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -283,8 +275,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Choose another file"
           events:
             activate:
               -
@@ -298,7 +288,7 @@ root:
           visible_when: "!((machine.job.path ?? \"\") == \"\" && (screen.start_path ?? \"\") == \"\")"
           id: "n17"
           text_align: "start"
-          asset: "icons/folder.png"
+          asset: "shared/icons/folder.png"
         -
           kind: "button"
           text: "Current job"
@@ -313,8 +303,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Current job"
           events:
             activate:
               -
@@ -323,7 +311,7 @@ root:
                 mode: "push"
           id: "n18"
           text_align: "start"
-          asset: "icons/player-play.png"
+          asset: "shared/icons/player-play.png"
         -
           kind: "button"
           text: "Refresh job status"
@@ -339,7 +327,6 @@ root:
             foreground: "foreground"
             radius: 8
           a11y:
-            label: "Refresh job status"
             disabled_reason: >-
               Requires the appropriate observed state, connection, capability
               and host authorization.
@@ -349,11 +336,9 @@ root:
                 kind: "machine_request"
                 intent:
                   kind: "refresh_status"
-          enabled_when: "true"
           id: "n19"
-          asset: "icons/refresh.png"
+          asset: "shared/icons/refresh.png"
       layout:
-        direction: "column"
         gap: 12
         grow: 1
         basis: 0
@@ -377,14 +362,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n23"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Start"
@@ -426,7 +409,7 @@ root:
             (screen.job_start_delivery ?? "") != "acknowledged") &&
             at(machine.capabilities, "job.start") == true
           id: "review-start"
-          asset: "icons/player-play.png"
+          asset: "shared/icons/player-play.png"
         -
           kind: "button"
           text: "Stop"
@@ -440,19 +423,16 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
                 kind: "navigate"
-                target: "stop.yaml"
+                target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
           id: "n25"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 40
@@ -460,7 +440,6 @@ root:
         background: "transparent"
       id: "n22"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -484,7 +463,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 34
                 height: 34
@@ -543,8 +522,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Choose file"
               events:
                 activate:
                   -
@@ -558,7 +535,7 @@ variants:
               id: "review-choose-first-file"
               visible_when: "(machine.job.path ?? \"\") == \"\" && (screen.start_path ?? \"\") == \"\""
               text_align: "start"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
             -
               kind: "container"
               children:
@@ -620,7 +597,6 @@ variants:
                     radius: 17
                   id: "n8"
               layout:
-                direction: "column"
                 gap: 8
                 padding: 11
                 shrink: 0
@@ -688,20 +664,18 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 11
-                  a11y:
-                    label: "Thermal controls"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "temperature.yaml"
+                        target: "shared/machine-v1/common/temperature-alt.yaml"
                         mode: "push"
                   id: "n15"
                   visible_when: >-
                     (machine.interface_profile.extruder == true ||
                     machine.interface_profile.heated_bed == true)
                   text_align: "start"
-                  asset: "icons/temperature.png"
+                  asset: "shared/icons/temperature.png"
                 -
                   kind: "button"
                   text: "Print"
@@ -713,8 +687,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 11
-                  a11y:
-                    label: "Print"
                   events:
                     activate:
                       -
@@ -723,9 +695,8 @@ variants:
                         mode: "push"
                   id: "n16"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
-                direction: "column"
                 gap: 8
                 padding: 11
                 shrink: 0
@@ -747,8 +718,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Choose another file"
               events:
                 activate:
                   -
@@ -762,7 +731,7 @@ variants:
               visible_when: "!((machine.job.path ?? \"\") == \"\" && (screen.start_path ?? \"\") == \"\")"
               id: "n17"
               text_align: "start"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
             -
               kind: "button"
               text: "Current job"
@@ -777,8 +746,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Current job"
               events:
                 activate:
                   -
@@ -787,7 +754,7 @@ variants:
                     mode: "push"
               id: "n18"
               text_align: "start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Refresh job status"
@@ -803,7 +770,6 @@ variants:
                 foreground: "foreground"
                 radius: 11
               a11y:
-                label: "Refresh job status"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -813,11 +779,9 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              enabled_when: "true"
               id: "n19"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
           layout:
-            direction: "column"
             gap: 17
             grow: 1
             basis: 0
@@ -841,14 +805,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n23"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Start"
@@ -891,7 +853,7 @@ variants:
                 (screen.job_start_delivery ?? "") != "acknowledged") &&
                 at(machine.capabilities, "job.start") == true
               id: "review-start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Stop"
@@ -905,19 +867,16 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 11
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n25"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 8
             shrink: 0
             height: 56
@@ -925,7 +884,6 @@ variants:
             background: "transparent"
           id: "n22"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -947,7 +905,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 20
                 height: 20
@@ -1001,8 +959,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Choose file"
               events:
                 activate:
                   -
@@ -1019,7 +975,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
             -
               kind: "container"
               children:
@@ -1081,7 +1037,6 @@ variants:
                     radius: 12
                   id: "n8"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -1149,13 +1104,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Thermal controls"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "temperature.yaml"
+                        target: "shared/machine-v1/common/temperature-alt.yaml"
                         mode: "push"
                   id: "n15"
                   visible_when: >-
@@ -1165,7 +1118,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/temperature.png"
+                  asset: "shared/icons/temperature.png"
                 -
                   kind: "button"
                   text: "Print"
@@ -1177,8 +1130,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Print"
                   events:
                     activate:
                       -
@@ -1190,9 +1141,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -1214,8 +1164,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Choose another file"
               events:
                 activate:
                   -
@@ -1232,7 +1180,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
             -
               kind: "button"
               text: "Current job"
@@ -1247,8 +1195,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Current job"
               events:
                 activate:
                   -
@@ -1260,7 +1206,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Refresh job status"
@@ -1276,7 +1222,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Refresh job status"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1286,14 +1231,12 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              enabled_when: "true"
               id: "n19"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1317,8 +1260,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1327,7 +1268,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Start"
@@ -1373,7 +1314,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Stop"
@@ -1387,22 +1328,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n25"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1410,7 +1348,6 @@ variants:
             background: "transparent"
           id: "n22"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1477,8 +1414,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Choose file"
               events:
                 activate:
                   -
@@ -1495,7 +1430,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
             -
               kind: "container"
               children:
@@ -1557,7 +1492,6 @@ variants:
                     radius: 12
                   id: "n8"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -1625,13 +1559,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Thermal controls"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "temperature.yaml"
+                        target: "shared/machine-v1/common/temperature-alt.yaml"
                         mode: "push"
                   id: "n15"
                   visible_when: >-
@@ -1641,7 +1573,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/temperature.png"
+                  asset: "shared/icons/temperature.png"
                 -
                   kind: "button"
                   text: "Print"
@@ -1653,8 +1585,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Print"
                   events:
                     activate:
                       -
@@ -1666,9 +1596,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -1690,8 +1619,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Choose another file"
               events:
                 activate:
                   -
@@ -1708,7 +1635,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
             -
               kind: "button"
               text: "Current job"
@@ -1723,8 +1650,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Current job"
               events:
                 activate:
                   -
@@ -1736,7 +1661,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Refresh job status"
@@ -1752,7 +1677,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Refresh job status"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1762,14 +1686,12 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              enabled_when: "true"
               id: "n19"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1793,8 +1715,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1803,7 +1723,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Start"
@@ -1849,7 +1769,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Stop"
@@ -1863,22 +1783,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n25"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1886,7 +1803,6 @@ variants:
             background: "transparent"
           id: "n22"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1907,7 +1823,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 12
                 height: 12
@@ -1963,8 +1879,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Choose file"
               events:
                 activate:
                   -
@@ -1981,7 +1895,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
             -
               kind: "container"
               children:
@@ -2043,7 +1957,6 @@ variants:
                     radius: 12
                   id: "n7"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -2111,13 +2024,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Thermal controls"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "temperature.yaml"
+                        target: "shared/machine-v1/common/temperature-alt.yaml"
                         mode: "push"
                   id: "n14"
                   visible_when: >-
@@ -2127,7 +2038,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/temperature.png"
+                  asset: "shared/icons/temperature.png"
                 -
                   kind: "button"
                   text: "Print"
@@ -2139,8 +2050,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Print"
                   events:
                     activate:
                       -
@@ -2152,9 +2061,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -2176,8 +2084,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Choose another file"
               events:
                 activate:
                   -
@@ -2194,7 +2100,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
             -
               kind: "button"
               text: "Current job"
@@ -2209,8 +2115,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Current job"
               events:
                 activate:
                   -
@@ -2222,7 +2126,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Refresh job status"
@@ -2238,7 +2142,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Refresh job status"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2248,13 +2151,11 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              enabled_when: "true"
               id: "n18"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2278,8 +2179,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2346,13 +2245,11 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n24"
               wrap: "none"
@@ -2360,7 +2257,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -2368,7 +2264,6 @@ variants:
             background: "transparent"
           id: "n21"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2392,7 +2287,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 20
                 height: 20
@@ -2466,8 +2361,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Choose file"
                   events:
                     activate:
                       -
@@ -2484,7 +2377,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/folder.png"
+                  asset: "shared/icons/folder.png"
               layout:
                 direction: "row"
                 align: "center"
@@ -2556,7 +2449,6 @@ variants:
                     radius: 12
                   id: "n10"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -2627,13 +2519,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Thermal controls"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "temperature.yaml"
+                        target: "shared/machine-v1/common/temperature-alt.yaml"
                         mode: "push"
                   id: "n17"
                   visible_when: >-
@@ -2643,7 +2533,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/temperature.png"
+                  asset: "shared/icons/temperature.png"
                 -
                   kind: "button"
                   text: "Print"
@@ -2655,8 +2545,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Print"
                   events:
                     activate:
                       -
@@ -2668,9 +2556,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -2692,8 +2579,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Choose another file"
               events:
                 activate:
                   -
@@ -2710,7 +2595,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
             -
               kind: "button"
               text: "Current job"
@@ -2725,8 +2610,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Current job"
               events:
                 activate:
                   -
@@ -2738,7 +2621,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Refresh job status"
@@ -2754,7 +2637,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Refresh job status"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2764,14 +2646,12 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              enabled_when: "true"
               id: "n21"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2795,8 +2675,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2805,7 +2683,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Start"
@@ -2851,7 +2729,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Stop"
@@ -2865,22 +2743,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n27"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -2888,7 +2763,6 @@ variants:
             background: "transparent"
           id: "n24"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2953,8 +2827,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Choose file"
               events:
                 activate:
                   -
@@ -2971,7 +2843,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
             -
               kind: "container"
               children:
@@ -3041,7 +2913,6 @@ variants:
                     !(((machine.job.path ?? "") == "" && (screen.start_path ??
                     "") == "") && machine.job.state == "idle")
               layout:
-                direction: "column"
                 gap: 0
                 padding: 0
                 shrink: 0
@@ -3109,13 +2980,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Thermal controls"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "temperature.yaml"
+                        target: "shared/machine-v1/common/temperature-alt.yaml"
                         mode: "push"
                   id: "n15"
                   visible_when: >-
@@ -3125,7 +2994,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/temperature.png"
+                  asset: "shared/icons/temperature.png"
                 -
                   kind: "button"
                   text: "Print"
@@ -3137,8 +3006,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Print"
                   events:
                     activate:
                       -
@@ -3150,9 +3017,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -3174,8 +3040,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Choose another file"
               events:
                 activate:
                   -
@@ -3192,7 +3056,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
             -
               kind: "button"
               text: "Current job"
@@ -3207,8 +3071,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Current job"
               events:
                 activate:
                   -
@@ -3220,7 +3082,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Refresh job status"
@@ -3236,7 +3098,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Refresh job status"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -3246,14 +3107,12 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              enabled_when: "true"
               id: "n19"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
           layout:
-            direction: "column"
             gap: 2
             grow: 1
             basis: 0
@@ -3277,8 +3136,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3345,13 +3202,11 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n25"
               wrap: "none"
@@ -3359,7 +3214,6 @@ variants:
               max_lines: 1
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 20
@@ -3367,7 +3221,6 @@ variants:
             background: "transparent"
           id: "n22"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3396,7 +3249,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 18
                 height: 18
@@ -3422,7 +3275,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -3485,7 +3337,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -3524,8 +3376,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Choose file"
                       events:
                         activate:
                           -
@@ -3542,7 +3392,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/folder.png"
+                      asset: "shared/icons/folder.png"
                   layout:
                     direction: "row"
                     align: "center"
@@ -3615,7 +3465,6 @@ variants:
                         radius: 12
                       id: "n10"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -3689,13 +3538,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Thermal controls"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "temperature.yaml"
+                            target: "shared/machine-v1/common/temperature-alt.yaml"
                             mode: "push"
                       id: "n17"
                       visible_when: >-
@@ -3705,7 +3552,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/temperature.png"
+                      asset: "shared/icons/temperature.png"
                     -
                       kind: "button"
                       text: "Print"
@@ -3717,8 +3564,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Print"
                       events:
                         activate:
                           -
@@ -3730,9 +3575,8 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/player-play.png"
+                      asset: "shared/icons/player-play.png"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -3754,8 +3598,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Choose another file"
                   events:
                     activate:
                       -
@@ -3772,7 +3614,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/folder.png"
+                  asset: "shared/icons/folder.png"
                 -
                   kind: "button"
                   text: "Current job"
@@ -3787,8 +3629,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Current job"
                   events:
                     activate:
                       -
@@ -3800,7 +3640,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "button"
                   text: "Refresh job status"
@@ -3816,7 +3656,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Refresh job status"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -3826,14 +3665,12 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n21"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
               layout:
-                direction: "column"
                 gap: 4
                 grow: 1
                 basis: 0
@@ -3842,7 +3679,6 @@ variants:
                 background: "transparent"
               id: "n5"
           layout:
-            direction: "column"
             grow: 1
             basis: 0
             min_width: 0
@@ -3864,14 +3700,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n25"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -3886,22 +3720,18 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n27"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -3915,7 +3745,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

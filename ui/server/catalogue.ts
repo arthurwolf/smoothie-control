@@ -80,14 +80,15 @@ export function readCatalogue(root: string): Screen[] {
     }
     cached = next;
     const screens: Screen[] = [];
-    const packageRoots = new Set<string>();
     for (const { screen } of next.values()) {
         if (!screen) continue;
-        if (screen.packageRoot.startsWith('examples/interface-sets/')) packageRoots.add(screen.packageRoot);
         if (!screen.route.startsWith('shared/machine-v1/')) screens.push(screen);
     }
     // A shared machine task is reviewed once per set that uses it, on that set's machine.
-    for (const packageRoot of packageRoots) {
+    const sets = join(root, 'examples/interface-sets');
+    for (const entry of existsSync(sets) ? readdirSync(sets, { withFileTypes: true }) : []) {
+        if (!entry.isDirectory()) continue;
+        const packageRoot = 'examples/interface-sets/' + entry.name;
         for (const route of sharedTasks(root, packageRoot)) {
             const file = contentFile(root, packageRoot, route);
             const canonical = file ? next.get(file)?.screen : undefined;

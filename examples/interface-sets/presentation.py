@@ -642,7 +642,7 @@ def _polish(screen, budget):
         polish_root(variant['root'], layout_class(variant))
 
 
-def polish_screen(screen, budget=108000, dashboard=False):
+def polish_screen(screen, budget=108000, dashboard=False, prune=None):
     """Apply the presentation rules to the default root and to every variant root.
 
     A document close to the engine's decode budget gets a leaner version of the
@@ -662,7 +662,8 @@ def polish_screen(screen, budget=108000, dashboard=False):
         _level[0] = level
         candidate = deepcopy(original)
         _polish(candidate, budget)
-        if document_cost(candidate) <= limit:
+        # The budget is measured on what ships: the size-named sets drop the variants their displays cannot select.
+        if document_cost(prune(deepcopy(candidate)) if prune else candidate) <= limit:
             break
     else:
         candidate = original

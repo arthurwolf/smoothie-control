@@ -21,7 +21,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/folder.png"
+          asset: "shared/icons/folder.png"
           style:
             foreground: "accent"
             background: "transparent"
@@ -122,7 +122,6 @@ root:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Home X"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -148,7 +147,7 @@ root:
                 ?? null) == null ? "x" : machine.configured_axes.X) ?? "") != ""
                 && (session.homing_delivery ?? "") != "pending"
               id: "n8"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
           layout:
             direction: "row"
             align: "center"
@@ -198,7 +197,6 @@ root:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Home Y"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -224,7 +222,7 @@ root:
                 ?? null) == null ? "y" : machine.configured_axes.Y) ?? "") != ""
                 && (session.homing_delivery ?? "") != "pending"
               id: "n11"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
           layout:
             direction: "row"
             align: "center"
@@ -279,7 +277,6 @@ root:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Home Z"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -305,7 +302,7 @@ root:
                 ?? null) == null ? "z" : machine.configured_axes.Z) ?? "") != ""
                 && (session.homing_delivery ?? "") != "pending"
               id: "n14"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
           layout:
             direction: "row"
             align: "center"
@@ -318,7 +315,6 @@ root:
           style:
             background: "transparent"
       layout:
-        direction: "column"
         gap: 4
         grow: 1
         basis: 0
@@ -342,8 +338,6 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
@@ -352,7 +346,7 @@ root:
           max_lines: 1
           text_align: "center"
           id: "n18"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Refresh"
@@ -383,7 +377,7 @@ root:
           max_lines: 1
           text_align: "center"
           id: "n19"
-          asset: "icons/refresh.png"
+          asset: "shared/icons/refresh.png"
         -
           kind: "button"
           text: "Stop"
@@ -397,8 +391,6 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
@@ -409,10 +401,9 @@ root:
           max_lines: 1
           text_align: "center"
           id: "n20"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 28
@@ -420,7 +411,6 @@ root:
         background: "transparent"
       id: "n17"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -436,441 +426,6 @@ root:
   id: "n1"
 variants:
   -
-    shape: "rect"
-    min_width: 700
-    min_height: 400
-    priority: 9
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/folder.png"
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-              layout:
-                width: 17
-                height: 17
-                shrink: 0
-            -
-              kind: "text"
-              text: "Reference axes"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "medium_compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 8
-            height: "auto"
-            shrink: 0
-            min_height: 28
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "text"
-          text: ""
-          wrap: "word"
-          layout:
-            height: "auto"
-            shrink: 0
-          style:
-            text_role: "medium_caption"
-            foreground: "foreground"
-            background: "transparent"
-          bindings:
-            text: >-
-              session.homing_delivery == "pending" ? "Request pending." :
-              session.homing_delivery == "acknowledged" ? "Request accepted.
-              Check readings." : session.homing_delivery == "not_sent" ?
-              "Request not sent." : session.homing_delivery == "uncertain" ?
-              "Delivery unknown. Check controller before retrying." : ""
-          visible_when: "(session.homing_delivery ?? \"\") != \"\""
-          id: "n4"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "X unknown"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: >-
-                      (at(machine.homed, ((machine.configured_axes ?? null) ==
-                      null ? "x" : machine.configured_axes.X)) ?? "") ==
-                      "known_homed" ? "X referenced" : (at(machine.homed,
-                      ((machine.configured_axes ?? null) == null ? "x" :
-                      machine.configured_axes.X)) ?? "") == "known_unhomed" ? "X
-                      unreferenced" : "X unknown"
-                  id: "n7"
-                -
-                  kind: "button"
-                  text: "Home X"
-                  layout:
-                    height: 39
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_label"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Home X"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "home"
-                          axes:
-                            expr: >-
-                              split(((machine.configured_axes ?? null) == null ?
-                              "x" : machine.configured_axes.X), " ")
-                  enabled_when: >-
-                    machine.machine_state == "Idle" && (machine.timestamp ?? 0)
-                    > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused" &&
-                    machine.capabilities.home == true &&
-                    (((machine.configured_axes ?? null) == null ? "x" :
-                    machine.configured_axes.X) ?? "") != "" &&
-                    (session.homing_delivery ?? "") != "pending"
-                  id: "n8"
-                  asset: "icons/home-move.png"
-              layout:
-                direction: "row"
-                align: "center"
-                gap: 8
-                shrink: 0
-              visible_when: >-
-                (at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "x" : machine.configured_axes.X)) ?? null) != null
-              id: "n6"
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Y unknown"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: >-
-                      (at(machine.homed, ((machine.configured_axes ?? null) ==
-                      null ? "y" : machine.configured_axes.Y)) ?? "") ==
-                      "known_homed" ? "Y referenced" : (at(machine.homed,
-                      ((machine.configured_axes ?? null) == null ? "y" :
-                      machine.configured_axes.Y)) ?? "") == "known_unhomed" ? "Y
-                      unreferenced" : "Y unknown"
-                  id: "n10"
-                -
-                  kind: "button"
-                  text: "Home Y"
-                  layout:
-                    height: 39
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_label"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Home Y"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "home"
-                          axes:
-                            expr: >-
-                              split(((machine.configured_axes ?? null) == null ?
-                              "y" : machine.configured_axes.Y), " ")
-                  enabled_when: >-
-                    machine.machine_state == "Idle" && (machine.timestamp ?? 0)
-                    > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused" &&
-                    machine.capabilities.home == true &&
-                    (((machine.configured_axes ?? null) == null ? "y" :
-                    machine.configured_axes.Y) ?? "") != "" &&
-                    (session.homing_delivery ?? "") != "pending"
-                  id: "n11"
-                  asset: "icons/home-move.png"
-              layout:
-                direction: "row"
-                align: "center"
-                gap: 8
-                shrink: 0
-              visible_when: >-
-                (at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "y" : machine.configured_axes.Y)) ?? null) != null &&
-                (machine.interface_profile.lathe != true ||
-                machine.interface_profile.printer == true ||
-                machine.interface_profile.cnc == true ||
-                machine.interface_profile.laser == true ||
-                machine.interface_profile.plotter == true)
-              id: "n9"
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Z unknown"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: >-
-                      (at(machine.homed, ((machine.configured_axes ?? null) ==
-                      null ? "z" : machine.configured_axes.Z)) ?? "") ==
-                      "known_homed" ? "Z referenced" : (at(machine.homed,
-                      ((machine.configured_axes ?? null) == null ? "z" :
-                      machine.configured_axes.Z)) ?? "") == "known_unhomed" ? "Z
-                      unreferenced" : "Z unknown"
-                  id: "n13"
-                -
-                  kind: "button"
-                  text: "Home Z"
-                  layout:
-                    height: 39
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_label"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Home Z"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "home"
-                          axes:
-                            expr: >-
-                              split(((machine.configured_axes ?? null) == null ?
-                              "z" : machine.configured_axes.Z), " ")
-                  enabled_when: >-
-                    machine.machine_state == "Idle" && (machine.timestamp ?? 0)
-                    > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused" &&
-                    machine.capabilities.home == true &&
-                    (((machine.configured_axes ?? null) == null ? "z" :
-                    machine.configured_axes.Z) ?? "") != "" &&
-                    (session.homing_delivery ?? "") != "pending"
-                  id: "n14"
-                  asset: "icons/home-move.png"
-              layout:
-                direction: "row"
-                align: "center"
-                gap: 8
-                shrink: 0
-              visible_when: >-
-                (at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "z" : machine.configured_axes.Z)) ?? null) != null
-              id: "n12"
-              style:
-                background: "transparent"
-          layout:
-            direction: "column"
-            gap: 6
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n18"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Refresh"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Refresh reference status"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "query"
-                      query_kind: "homing"
-              enabled_when: "at(machine.capabilities, \"query.homing\") == true"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n19"
-              asset: "icons/refresh.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 11
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n20"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 8
-            shrink: 0
-            height: 39
-          style:
-            background: "transparent"
-          id: "n17"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 4
-        padding:
-          top: 7
-          right: 4
-          bottom: 20
-          left: 4
-      style:
-        background: "background"
-      id: "n1"
-  -
     priority: 10
     shape: "round"
     min_width: 320
@@ -882,7 +437,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
               style:
                 foreground: "accent"
                 background: "transparent"
@@ -979,7 +534,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home X"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -1010,7 +564,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
               layout:
                 direction: "row"
                 align: "center"
@@ -1061,7 +615,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home Y"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -1092,7 +645,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
               layout:
                 direction: "row"
                 align: "center"
@@ -1148,7 +701,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home Z"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -1179,7 +731,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
               layout:
                 direction: "row"
                 align: "center"
@@ -1192,7 +744,6 @@ variants:
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1216,8 +767,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1226,7 +775,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n18"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Refresh"
@@ -1257,7 +806,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n19"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
             -
               kind: "button"
               text: "Stop"
@@ -1271,8 +820,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1283,10 +830,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n20"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1294,7 +840,6 @@ variants:
             background: "transparent"
           id: "n17"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1410,7 +955,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home X"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -1441,7 +985,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
               layout:
                 direction: "row"
                 align: "center"
@@ -1492,7 +1036,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home Y"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -1523,7 +1066,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
               layout:
                 direction: "row"
                 align: "center"
@@ -1579,7 +1122,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home Z"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -1610,7 +1152,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
               layout:
                 direction: "row"
                 align: "center"
@@ -1623,7 +1165,6 @@ variants:
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1647,8 +1188,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1657,7 +1196,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n18"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Refresh"
@@ -1688,7 +1227,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n19"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
             -
               kind: "button"
               text: "Stop"
@@ -1702,8 +1241,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1714,10 +1251,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n20"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1725,7 +1261,6 @@ variants:
             background: "transparent"
           id: "n17"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1750,7 +1285,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
               style:
                 foreground: "accent"
                 background: "transparent"
@@ -1851,7 +1386,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home X"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -1932,7 +1466,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home Y"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -2018,7 +1551,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home Z"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -2061,7 +1593,6 @@ variants:
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2085,8 +1616,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2138,8 +1667,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2152,7 +1679,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -2160,7 +1686,6 @@ variants:
             background: "transparent"
           id: "n17"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2182,7 +1707,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
               style:
                 foreground: "accent"
                 background: "transparent"
@@ -2284,7 +1809,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home X"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -2315,7 +1839,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
               layout:
                 direction: "row"
                 align: "center"
@@ -2366,7 +1890,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home Y"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -2397,7 +1920,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
               layout:
                 direction: "row"
                 align: "center"
@@ -2453,7 +1976,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home Z"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -2484,7 +2006,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
               layout:
                 direction: "row"
                 align: "center"
@@ -2497,7 +2019,6 @@ variants:
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2521,8 +2042,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2531,7 +2050,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n18"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Refresh"
@@ -2562,7 +2081,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n19"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
             -
               kind: "button"
               text: "Stop"
@@ -2576,8 +2095,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2588,10 +2105,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n20"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -2599,7 +2115,6 @@ variants:
             background: "transparent"
           id: "n17"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2712,7 +2227,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home X"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -2743,7 +2257,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
               layout:
                 direction: "row"
                 align: "center"
@@ -2794,7 +2308,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home Y"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -2825,7 +2338,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
               layout:
                 direction: "row"
                 align: "center"
@@ -2881,7 +2394,6 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Home Z"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -2912,7 +2424,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
               layout:
                 direction: "row"
                 align: "center"
@@ -2925,7 +2437,6 @@ variants:
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2949,8 +2460,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3003,8 +2512,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3017,7 +2524,6 @@ variants:
               id: "n20"
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 22
@@ -3025,7 +2531,6 @@ variants:
             background: "transparent"
           id: "n17"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3057,7 +2562,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
               style:
                 foreground: "accent"
                 background: "transparent"
@@ -3081,7 +2586,6 @@ variants:
               id: "n3"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -3129,7 +2633,7 @@ variants:
                   max_lines: 1
                   text_align: "center"
                   id: "n19"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -3198,7 +2702,6 @@ variants:
                         foreground: "foreground"
                         radius: 8
                       a11y:
-                        label: "Home X"
                         disabled_reason: >-
                           Requires the appropriate observed state, connection,
                           capability and host authorization.
@@ -3229,7 +2732,7 @@ variants:
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      asset: "icons/home-move.png"
+                      asset: "shared/icons/home-move.png"
                   layout:
                     direction: "row"
                     align: "center"
@@ -3280,7 +2783,6 @@ variants:
                         foreground: "foreground"
                         radius: 8
                       a11y:
-                        label: "Home Y"
                         disabled_reason: >-
                           Requires the appropriate observed state, connection,
                           capability and host authorization.
@@ -3311,7 +2813,7 @@ variants:
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      asset: "icons/home-move.png"
+                      asset: "shared/icons/home-move.png"
                   layout:
                     direction: "row"
                     align: "center"
@@ -3367,7 +2869,6 @@ variants:
                         foreground: "foreground"
                         radius: 8
                       a11y:
-                        label: "Home Z"
                         disabled_reason: >-
                           Requires the appropriate observed state, connection,
                           capability and host authorization.
@@ -3398,7 +2899,7 @@ variants:
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      asset: "icons/home-move.png"
+                      asset: "shared/icons/home-move.png"
                   layout:
                     direction: "row"
                     align: "center"
@@ -3411,7 +2912,6 @@ variants:
                   style:
                     background: "transparent"
               layout:
-                direction: "column"
                 gap: 4
                 grow: 1
                 basis: 0
@@ -3420,7 +2920,6 @@ variants:
                 background: "transparent"
               id: "n5"
           layout:
-            direction: "column"
             grow: 1
             basis: 0
             min_width: 0
@@ -3442,8 +2941,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3452,7 +2949,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n18"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
             -
               kind: "button"
@@ -3465,8 +2962,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3477,11 +2972,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n20"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -3495,7 +2988,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

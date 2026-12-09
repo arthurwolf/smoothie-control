@@ -18,7 +18,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/arrows-move.png"
+          asset: "shared/icons/arrows-move.png"
           layout:
             width: 24
             height: 24
@@ -70,7 +70,7 @@ root:
           children:
             -
               kind: "icon"
-              asset: "icons/focus-2.png"
+              asset: "shared/icons/focus-2.png"
               layout:
                 width: 24
                 height: 24
@@ -84,7 +84,7 @@ root:
               id: "n7"
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 24
                 height: 24
@@ -125,7 +125,6 @@ root:
                 text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
               id: "n10"
           layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -153,13 +152,11 @@ root:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "X"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "move-axis.yaml"
+                        target: "shared/machine-v1/motion/move-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "x"
@@ -170,7 +167,7 @@ root:
                     ? "x" : machine.configured_axes.X)) ?? null) != null
                   id: "n12"
                   text_align: "start"
-                  asset: "icons/arrows-diagonal.png"
+                  asset: "shared/icons/arrows-diagonal.png"
                 -
                   kind: "button"
                   text: "Y"
@@ -184,13 +181,11 @@ root:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Y"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "move-axis.yaml"
+                        target: "shared/machine-v1/motion/move-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "y"
@@ -206,12 +201,11 @@ root:
                     machine.interface_profile.plotter == true)
                   id: "n13"
                   text_align: "start"
-                  asset: "icons/arrows-diagonal.png"
+                  asset: "shared/icons/arrows-diagonal.png"
               style:
                 background: "transparent"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 8
                 shrink: 0
                 basis: 46
@@ -245,13 +239,11 @@ root:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Z"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "move-axis.yaml"
+                        target: "shared/machine-v1/motion/move-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "z"
@@ -262,7 +254,7 @@ root:
                     ? "z" : machine.configured_axes.Z)) ?? null) != null
                   id: "n14"
                   text_align: "start"
-                  asset: "icons/arrows-diagonal.png"
+                  asset: "shared/icons/arrows-diagonal.png"
                 -
                   kind: "button"
                   text: "A"
@@ -276,13 +268,11 @@ root:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "A"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "move-axis.yaml"
+                        target: "shared/machine-v1/motion/move-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "a"
@@ -298,12 +288,11 @@ root:
                     null ? "a" : machine.configured_axes.A)) ?? null) != null)
                   id: "n15"
                   text_align: "start"
-                  asset: "icons/arrows-diagonal.png"
+                  asset: "shared/icons/arrows-diagonal.png"
               style:
                 background: "transparent"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 8
                 shrink: 0
                 basis: 46
@@ -321,7 +310,6 @@ root:
                 ((at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "a" : machine.configured_axes.A)) ?? null) != null))
           layout:
-            direction: "column"
             gap: 8
             shrink: 0
             grow: 2
@@ -363,7 +351,6 @@ root:
             machine.interface_profile.plotter == true))) ?? false))
           id: "n16"
       layout:
-        direction: "column"
         gap: 12
         grow: 1
         basis: 0
@@ -387,14 +374,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n18"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -408,19 +393,16 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
                 kind: "navigate"
-                target: "stop.yaml"
+                target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
           id: "n19"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 40
@@ -428,7 +410,6 @@ root:
         background: "transparent"
       id: "n17"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -453,7 +434,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 24
                 height: 24
@@ -505,7 +486,7 @@ variants:
               children:
                 -
                   kind: "icon"
-                  asset: "icons/focus-2.png"
+                  asset: "shared/icons/focus-2.png"
                   layout:
                     width: 24
                     height: 24
@@ -519,7 +500,7 @@ variants:
                   id: "n7"
                 -
                   kind: "icon"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                   layout:
                     width: 24
                     height: 24
@@ -560,7 +541,6 @@ variants:
                     text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
                   id: "n10"
               layout:
-                direction: "column"
                 gap: 4
                 padding: 4
                 shrink: 0
@@ -588,13 +568,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "X"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "x"
@@ -609,7 +587,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "Y"
@@ -623,13 +601,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Y"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "y"
@@ -648,12 +624,11 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 4
                     shrink: 0
                     basis: 34
@@ -687,13 +662,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Z"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "z"
@@ -708,7 +681,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "A"
@@ -722,13 +695,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "A"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "a"
@@ -748,12 +719,11 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 4
                     shrink: 0
                     basis: 34
@@ -771,7 +741,6 @@ variants:
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "a" : machine.configured_axes.A)) ?? null) != null))
               layout:
-                direction: "column"
                 gap: 4
                 shrink: 0
                 grow: 2
@@ -813,7 +782,6 @@ variants:
                 machine.interface_profile.plotter == true))) ?? false))
               id: "n16"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -837,8 +805,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -847,7 +813,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -861,22 +827,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n19"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 4
             shrink: 0
             height: 40
@@ -884,7 +847,6 @@ variants:
             background: "transparent"
           id: "n17"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -907,7 +869,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 34
                 height: 34
@@ -959,7 +921,7 @@ variants:
               children:
                 -
                   kind: "icon"
-                  asset: "icons/focus-2.png"
+                  asset: "shared/icons/focus-2.png"
                   layout:
                     width: 34
                     height: 34
@@ -973,7 +935,7 @@ variants:
                   id: "n7"
                 -
                   kind: "icon"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                   layout:
                     width: 34
                     height: 34
@@ -1014,7 +976,6 @@ variants:
                     text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
                   id: "n10"
               layout:
-                direction: "column"
                 gap: 8
                 padding: 11
                 shrink: 0
@@ -1042,13 +1003,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 11
-                      a11y:
-                        label: "X"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "x"
@@ -1060,7 +1019,7 @@ variants:
                         null
                       id: "n12"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "Y"
@@ -1074,13 +1033,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 11
-                      a11y:
-                        label: "Y"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "y"
@@ -1096,12 +1053,11 @@ variants:
                         machine.interface_profile.plotter == true)
                       id: "n13"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 11
                     shrink: 0
                     basis: 64
@@ -1135,13 +1091,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 11
-                      a11y:
-                        label: "Z"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "z"
@@ -1153,7 +1107,7 @@ variants:
                         null
                       id: "n14"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "A"
@@ -1167,13 +1121,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 11
-                      a11y:
-                        label: "A"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "a"
@@ -1190,12 +1142,11 @@ variants:
                         null)
                       id: "n15"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 11
                     shrink: 0
                     basis: 64
@@ -1213,7 +1164,6 @@ variants:
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "a" : machine.configured_axes.A)) ?? null) != null))
               layout:
-                direction: "column"
                 gap: 11
                 shrink: 0
                 grow: 2
@@ -1255,7 +1205,6 @@ variants:
                 machine.interface_profile.plotter == true))) ?? false))
               id: "n16"
           layout:
-            direction: "column"
             gap: 17
             grow: 1
             basis: 0
@@ -1279,14 +1228,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n18"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1300,19 +1247,16 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 11
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n19"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 8
             shrink: 0
             height: 56
@@ -1320,7 +1264,6 @@ variants:
             background: "transparent"
           id: "n17"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1341,7 +1284,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 20
                 height: 20
@@ -1393,7 +1336,7 @@ variants:
               children:
                 -
                   kind: "icon"
-                  asset: "icons/focus-2.png"
+                  asset: "shared/icons/focus-2.png"
                   layout:
                     width: 24
                     height: 24
@@ -1407,7 +1350,7 @@ variants:
                   id: "n7"
                 -
                   kind: "icon"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                   layout:
                     width: 24
                     height: 24
@@ -1448,7 +1391,6 @@ variants:
                     text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
                   id: "n10"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -1476,13 +1418,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "X"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "x"
@@ -1497,7 +1437,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "Y"
@@ -1511,13 +1451,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Y"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "y"
@@ -1536,12 +1474,11 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 8
                     shrink: 0
                     basis: 28
@@ -1575,13 +1512,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Z"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "z"
@@ -1596,7 +1531,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "A"
@@ -1610,13 +1545,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "A"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "a"
@@ -1636,12 +1569,11 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 8
                     shrink: 0
                     basis: 28
@@ -1659,7 +1591,6 @@ variants:
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "a" : machine.configured_axes.A)) ?? null) != null))
               layout:
-                direction: "column"
                 gap: 8
                 shrink: 0
                 grow: 2
@@ -1701,7 +1632,6 @@ variants:
                 machine.interface_profile.plotter == true))) ?? false))
               id: "n16"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1725,8 +1655,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1735,7 +1663,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1749,22 +1677,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n19"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1772,7 +1697,6 @@ variants:
             background: "transparent"
           id: "n17"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1793,7 +1717,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 12
                 height: 12
@@ -1842,7 +1766,7 @@ variants:
               children:
                 -
                   kind: "icon"
-                  asset: "icons/focus-2.png"
+                  asset: "shared/icons/focus-2.png"
                   layout:
                     width: 24
                     height: 24
@@ -1856,7 +1780,7 @@ variants:
                   id: "n6"
                 -
                   kind: "icon"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                   layout:
                     width: 24
                     height: 24
@@ -1897,7 +1821,6 @@ variants:
                     text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
                   id: "n9"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -1925,13 +1848,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "X"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "x"
@@ -1946,7 +1867,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "Y"
@@ -1960,13 +1881,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Y"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "y"
@@ -1985,12 +1904,11 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 8
                     shrink: 0
                     basis: 18
@@ -2024,13 +1942,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Z"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "z"
@@ -2045,7 +1961,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "A"
@@ -2059,13 +1975,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "A"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "a"
@@ -2085,12 +1999,11 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 8
                     shrink: 0
                     basis: 18
@@ -2108,7 +2021,6 @@ variants:
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "a" : machine.configured_axes.A)) ?? null) != null))
               layout:
-                direction: "column"
                 gap: 8
                 shrink: 0
                 grow: 2
@@ -2150,7 +2062,6 @@ variants:
                 machine.interface_profile.plotter == true))) ?? false))
               id: "n15"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2174,8 +2085,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2197,13 +2106,11 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n18"
               wrap: "none"
@@ -2211,7 +2118,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -2219,7 +2125,6 @@ variants:
             background: "transparent"
           id: "n16"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2240,7 +2145,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 12
                 height: 12
@@ -2314,13 +2219,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "X"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "x"
@@ -2335,7 +2238,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "Y"
@@ -2349,13 +2252,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Y"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "y"
@@ -2374,12 +2275,11 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 8
                     shrink: 0
                     basis: 28
@@ -2413,13 +2313,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Z"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "z"
@@ -2434,7 +2332,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "A"
@@ -2448,13 +2346,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "A"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "a"
@@ -2474,12 +2370,11 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 8
                     shrink: 0
                     basis: 28
@@ -2497,7 +2392,6 @@ variants:
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "a" : machine.configured_axes.A)) ?? null) != null))
               layout:
-                direction: "column"
                 gap: 8
                 shrink: 0
                 grow: 2
@@ -2539,7 +2433,6 @@ variants:
                 machine.interface_profile.plotter == true))) ?? false))
               id: "n16"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2563,8 +2456,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2586,13 +2477,11 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n19"
               wrap: "none"
@@ -2600,7 +2489,6 @@ variants:
               text_align: "center"
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 22
@@ -2608,7 +2496,6 @@ variants:
             background: "transparent"
           id: "n17"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2638,7 +2525,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 12
                 height: 12
@@ -2683,7 +2570,7 @@ variants:
               children:
                 -
                   kind: "icon"
-                  asset: "icons/focus-2.png"
+                  asset: "shared/icons/focus-2.png"
                   layout:
                     width: 24
                     height: 24
@@ -2697,7 +2584,7 @@ variants:
                   id: "n7"
                 -
                   kind: "icon"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                   layout:
                     width: 24
                     height: 24
@@ -2738,7 +2625,6 @@ variants:
                     text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
                   id: "n10"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -2766,13 +2652,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "X"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "x"
@@ -2787,7 +2671,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "Y"
@@ -2801,13 +2685,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Y"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "y"
@@ -2826,12 +2708,11 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 8
                     shrink: 0
                     basis: 32
@@ -2865,13 +2746,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Z"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "z"
@@ -2886,7 +2765,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "A"
@@ -2900,13 +2779,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "A"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "a"
@@ -2926,12 +2803,11 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 8
                     shrink: 0
                     basis: 32
@@ -2949,7 +2825,6 @@ variants:
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "a" : machine.configured_axes.A)) ?? null) != null))
               layout:
-                direction: "column"
                 gap: 8
                 shrink: 0
                 grow: 2
@@ -2991,7 +2866,6 @@ variants:
                 machine.interface_profile.plotter == true))) ?? false))
               id: "n16"
           layout:
-            direction: "column"
             gap: 12
             grow: 1
             basis: 0
@@ -3015,8 +2889,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3025,7 +2897,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -3039,22 +2911,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n19"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 40
@@ -3062,7 +2931,6 @@ variants:
             background: "transparent"
           id: "n17"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3087,7 +2955,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 18
                 height: 18
@@ -3115,7 +2983,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -3133,7 +3000,7 @@ variants:
               children:
                 -
                   kind: "icon"
-                  asset: "icons/focus-2.png"
+                  asset: "shared/icons/focus-2.png"
                   layout:
                     width: 24
                     height: 24
@@ -3147,7 +3014,7 @@ variants:
                   id: "n7"
                 -
                   kind: "icon"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                   layout:
                     width: 24
                     height: 24
@@ -3188,7 +3055,6 @@ variants:
                     text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
                   id: "n10"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -3216,13 +3082,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "X"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "x"
@@ -3237,7 +3101,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "Y"
@@ -3251,13 +3115,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Y"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "y"
@@ -3276,12 +3138,11 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 8
                     shrink: 0
                     basis: 30
@@ -3315,13 +3176,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Z"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "z"
@@ -3336,7 +3195,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
                       text: "A"
@@ -3350,13 +3209,11 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "A"
                       events:
                         activate:
                           -
                             kind: "navigate"
-                            target: "move-axis.yaml"
+                            target: "shared/machine-v1/motion/move-axis.yaml"
                             mode: "push"
                             arguments:
                               axis: "a"
@@ -3376,12 +3233,11 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-diagonal.png"
+                      asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
                   layout:
                     direction: "row"
-                    align: "stretch"
                     gap: 8
                     shrink: 0
                     basis: 30
@@ -3399,7 +3255,6 @@ variants:
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "a" : machine.configured_axes.A)) ?? null) != null))
               layout:
-                direction: "column"
                 gap: 8
                 shrink: 0
                 grow: 2
@@ -3441,7 +3296,6 @@ variants:
                 machine.interface_profile.plotter == true))) ?? false))
               id: "n16"
           layout:
-            direction: "column"
             gap: 12
             grow: 1
             basis: 0
@@ -3463,14 +3317,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n18"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -3485,22 +3337,18 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n19"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -3514,7 +3362,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

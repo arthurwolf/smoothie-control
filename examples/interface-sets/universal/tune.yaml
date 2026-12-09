@@ -19,7 +19,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/adjustments-horizontal.png"
+          asset: "shared/icons/adjustments-horizontal.png"
           layout:
             width: 24
             height: 24
@@ -115,7 +115,7 @@ root:
                       laser %"
                   id: "n9"
                   text_align: "start"
-                  asset: "icons/plus-minus.png"
+                  asset: "shared/icons/plus-minus.png"
                 -
                   kind: "button"
                   text: "Presets"
@@ -130,8 +130,6 @@ root:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Presets"
                   events:
                     activate:
                       -
@@ -143,7 +141,7 @@ root:
                   visible_when: "machine.interface_profile.laser == true"
                   id: "n10"
                   text_align: "start"
-                  asset: "icons/percentage.png"
+                  asset: "shared/icons/percentage.png"
               layout:
                 direction: "row"
                 wrap: true
@@ -153,7 +151,6 @@ root:
                 background: "transparent"
               id: "n8"
           layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -213,7 +210,7 @@ root:
                       flow %"
                   id: "n14"
                   text_align: "start"
-                  asset: "icons/plus-minus.png"
+                  asset: "shared/icons/plus-minus.png"
                 -
                   kind: "button"
                   text: "Presets"
@@ -228,8 +225,6 @@ root:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Presets"
                   events:
                     activate:
                       -
@@ -241,7 +236,7 @@ root:
                   visible_when: "machine.interface_profile.extruder == true"
                   id: "n15"
                   text_align: "start"
-                  asset: "icons/percentage.png"
+                  asset: "shared/icons/percentage.png"
               layout:
                 direction: "row"
                 wrap: true
@@ -251,7 +246,6 @@ root:
                 background: "transparent"
               id: "n13"
           layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -310,7 +304,7 @@ root:
                       feed %"
                   id: "n19"
                   text_align: "start"
-                  asset: "icons/plus-minus.png"
+                  asset: "shared/icons/plus-minus.png"
                 -
                   kind: "button"
                   text: "Presets"
@@ -325,8 +319,6 @@ root:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Presets"
                   events:
                     activate:
                       -
@@ -337,7 +329,7 @@ root:
                           override: "feed"
                   id: "n20"
                   text_align: "start"
-                  asset: "icons/percentage.png"
+                  asset: "shared/icons/percentage.png"
               layout:
                 direction: "row"
                 wrap: true
@@ -347,14 +339,12 @@ root:
                 background: "transparent"
               id: "n18"
           layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
           style:
             background: "surface"
             radius: 12
-          visible_when: "true"
           id: "n16"
         -
           kind: "button"
@@ -370,20 +360,18 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Temperatures"
           events:
             activate:
               -
                 kind: "navigate"
-                target: "temperature.yaml"
+                target: "shared/machine-v1/common/temperature-alt.yaml"
                 mode: "push"
           visible_when: >-
             (machine.interface_profile.extruder == true ||
             machine.interface_profile.heated_bed == true)
           id: "n21"
           text_align: "start"
-          asset: "icons/temperature.png"
+          asset: "shared/icons/temperature.png"
         -
           kind: "button"
           text: "Fan"
@@ -398,20 +386,18 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Fan"
           events:
             activate:
               -
                 kind: "navigate"
-                target: "fan.yaml"
+                target: "shared/machine-v1/outputs/fan.yaml"
                 mode: "push"
           visible_when: >-
             ((len(machine.fan_choices) ?? 0) <= 1) &&
             (machine.interface_profile.fan == true)
           id: "n22"
           text_align: "start"
-          asset: "icons/windmill.png"
+          asset: "shared/icons/windmill.png"
         -
           kind: "container"
           visible_when: "(len(machine.fan_choices) ?? 0) > 1"
@@ -444,14 +430,13 @@ root:
                 submit:
                   -
                     kind: "navigate"
-                    target: "fan.yaml"
+                    target: "shared/machine-v1/outputs/fan.yaml"
                     mode: "push"
                     arguments:
                       fan:
                         expr: "screen.draft_tune_fans ?? \"0\""
               visible_when: "machine.interface_profile.fan == true"
           layout:
-            direction: "column"
             gap: 4
             shrink: 0
           id: "n23"
@@ -471,8 +456,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Live Z adjustment"
           events:
             activate:
               -
@@ -482,9 +465,8 @@ root:
           visible_when: "machine.interface_profile.printer == true"
           id: "n26"
           text_align: "start"
-          asset: "icons/arrows-vertical.png"
+          asset: "shared/icons/arrows-vertical.png"
       layout:
-        direction: "column"
         gap: 12
         grow: 1
         basis: 0
@@ -508,14 +490,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n28"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -529,19 +509,16 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
                 kind: "navigate"
-                target: "stop.yaml"
+                target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
           id: "n29"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 40
@@ -549,7 +526,6 @@ root:
         background: "transparent"
       id: "n27"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -573,7 +549,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/adjustments-horizontal.png"
+              asset: "shared/icons/adjustments-horizontal.png"
               layout:
                 width: 34
                 height: 34
@@ -669,7 +645,7 @@ variants:
                           "Adjust laser %"
                       id: "n9"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -684,8 +660,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 11
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -697,7 +671,7 @@ variants:
                       visible_when: "machine.interface_profile.laser == true"
                       id: "n10"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -707,7 +681,6 @@ variants:
                     background: "transparent"
                   id: "n8"
               layout:
-                direction: "column"
                 gap: 8
                 padding: 11
                 shrink: 0
@@ -767,7 +740,7 @@ variants:
                           "Adjust flow %"
                       id: "n14"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -782,8 +755,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 11
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -795,7 +766,7 @@ variants:
                       visible_when: "machine.interface_profile.extruder == true"
                       id: "n15"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -805,7 +776,6 @@ variants:
                     background: "transparent"
                   id: "n13"
               layout:
-                direction: "column"
                 gap: 8
                 padding: 11
                 shrink: 0
@@ -864,7 +834,7 @@ variants:
                           "Adjust feed %"
                       id: "n19"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -879,8 +849,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 11
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -891,7 +859,7 @@ variants:
                               override: "feed"
                       id: "n20"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -901,14 +869,12 @@ variants:
                     background: "transparent"
                   id: "n18"
               layout:
-                direction: "column"
                 gap: 8
                 padding: 11
                 shrink: 0
               style:
                 background: "surface"
                 radius: 17
-              visible_when: "true"
               id: "n16"
             -
               kind: "button"
@@ -924,20 +890,18 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Temperatures"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "temperature.yaml"
+                    target: "shared/machine-v1/common/temperature-alt.yaml"
                     mode: "push"
               visible_when: >-
                 (machine.interface_profile.extruder == true ||
                 machine.interface_profile.heated_bed == true)
               id: "n21"
               text_align: "start"
-              asset: "icons/temperature.png"
+              asset: "shared/icons/temperature.png"
             -
               kind: "button"
               text: "Fan"
@@ -952,20 +916,18 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Fan"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "fan.yaml"
+                    target: "shared/machine-v1/outputs/fan.yaml"
                     mode: "push"
               visible_when: >-
                 ((len(machine.fan_choices) ?? 0) <= 1) &&
                 (machine.interface_profile.fan == true)
               id: "n22"
               text_align: "start"
-              asset: "icons/windmill.png"
+              asset: "shared/icons/windmill.png"
             -
               kind: "container"
               visible_when: "(len(machine.fan_choices) ?? 0) > 1"
@@ -998,7 +960,7 @@ variants:
                     submit:
                       -
                         kind: "navigate"
-                        target: "fan.yaml"
+                        target: "shared/machine-v1/outputs/fan.yaml"
                         mode: "push"
                         arguments:
                           fan:
@@ -1007,7 +969,6 @@ variants:
                   style:
                     text_role: "medium_body"
               layout:
-                direction: "column"
                 gap: 6
                 shrink: 0
               id: "n23"
@@ -1027,8 +988,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Live Z adjustment"
               events:
                 activate:
                   -
@@ -1038,9 +997,8 @@ variants:
               visible_when: "machine.interface_profile.printer == true"
               id: "n26"
               text_align: "start"
-              asset: "icons/arrows-vertical.png"
+              asset: "shared/icons/arrows-vertical.png"
           layout:
-            direction: "column"
             gap: 17
             grow: 1
             basis: 0
@@ -1064,14 +1022,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n28"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1085,19 +1041,16 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 11
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n29"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 8
             shrink: 0
             height: 56
@@ -1105,7 +1058,6 @@ variants:
             background: "transparent"
           id: "n27"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1126,7 +1078,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/adjustments-horizontal.png"
+              asset: "shared/icons/adjustments-horizontal.png"
               layout:
                 width: 20
                 height: 20
@@ -1225,7 +1177,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -1240,8 +1192,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -1256,7 +1206,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -1266,7 +1216,6 @@ variants:
                     background: "transparent"
                   id: "n8"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -1329,7 +1278,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -1344,8 +1293,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -1360,7 +1307,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -1370,7 +1317,6 @@ variants:
                     background: "transparent"
                   id: "n13"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -1432,7 +1378,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -1447,8 +1393,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -1462,7 +1406,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -1472,14 +1416,12 @@ variants:
                     background: "transparent"
                   id: "n18"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
               style:
                 background: "surface"
                 radius: 12
-              visible_when: "true"
               id: "n16"
             -
               kind: "button"
@@ -1495,13 +1437,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Temperatures"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "temperature.yaml"
+                    target: "shared/machine-v1/common/temperature-alt.yaml"
                     mode: "push"
               visible_when: >-
                 (machine.interface_profile.extruder == true ||
@@ -1511,7 +1451,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/temperature.png"
+              asset: "shared/icons/temperature.png"
             -
               kind: "button"
               text: "Fan"
@@ -1526,13 +1466,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fan"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "fan.yaml"
+                    target: "shared/machine-v1/outputs/fan.yaml"
                     mode: "push"
               visible_when: >-
                 ((len(machine.fan_choices) ?? 0) <= 1) &&
@@ -1542,7 +1480,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/windmill.png"
+              asset: "shared/icons/windmill.png"
             -
               kind: "container"
               visible_when: "(len(machine.fan_choices) ?? 0) > 1"
@@ -1575,14 +1513,13 @@ variants:
                     submit:
                       -
                         kind: "navigate"
-                        target: "fan.yaml"
+                        target: "shared/machine-v1/outputs/fan.yaml"
                         mode: "push"
                         arguments:
                           fan:
                             expr: "screen.draft_tune_fans ?? \"0\""
                   visible_when: "machine.interface_profile.fan == true"
               layout:
-                direction: "column"
                 gap: 4
                 shrink: 0
               id: "n23"
@@ -1602,8 +1539,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Live Z adjustment"
               events:
                 activate:
                   -
@@ -1616,9 +1551,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrows-vertical.png"
+              asset: "shared/icons/arrows-vertical.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1642,8 +1576,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1652,7 +1584,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1666,22 +1598,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n29"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1689,7 +1618,6 @@ variants:
             background: "transparent"
           id: "n27"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1710,7 +1638,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/adjustments-horizontal.png"
+              asset: "shared/icons/adjustments-horizontal.png"
               layout:
                 width: 12
                 height: 12
@@ -1806,7 +1734,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -1821,8 +1749,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -1837,7 +1763,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -1847,7 +1773,6 @@ variants:
                     background: "transparent"
                   id: "n7"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -1910,7 +1835,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -1925,8 +1850,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -1941,7 +1864,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -1951,7 +1874,6 @@ variants:
                     background: "transparent"
                   id: "n12"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -2013,7 +1935,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -2028,8 +1950,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -2043,7 +1963,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -2053,14 +1973,12 @@ variants:
                     background: "transparent"
                   id: "n17"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
               style:
                 background: "surface"
                 radius: 12
-              visible_when: "true"
               id: "n15"
             -
               kind: "button"
@@ -2076,13 +1994,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Temperatures"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "temperature.yaml"
+                    target: "shared/machine-v1/common/temperature-alt.yaml"
                     mode: "push"
               visible_when: >-
                 (machine.interface_profile.extruder == true ||
@@ -2092,7 +2008,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/temperature.png"
+              asset: "shared/icons/temperature.png"
             -
               kind: "button"
               text: "Fan"
@@ -2107,13 +2023,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fan"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "fan.yaml"
+                    target: "shared/machine-v1/outputs/fan.yaml"
                     mode: "push"
               visible_when: >-
                 ((len(machine.fan_choices) ?? 0) <= 1) &&
@@ -2123,7 +2037,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/windmill.png"
+              asset: "shared/icons/windmill.png"
             -
               kind: "container"
               visible_when: "(len(machine.fan_choices) ?? 0) > 1"
@@ -2156,14 +2070,13 @@ variants:
                     submit:
                       -
                         kind: "navigate"
-                        target: "fan.yaml"
+                        target: "shared/machine-v1/outputs/fan.yaml"
                         mode: "push"
                         arguments:
                           fan:
                             expr: "screen.draft_tune_fans ?? \"0\""
                   visible_when: "machine.interface_profile.fan == true"
               layout:
-                direction: "column"
                 gap: 4
                 shrink: 0
               id: "n22"
@@ -2183,8 +2096,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Live Z adjustment"
               events:
                 activate:
                   -
@@ -2197,9 +2108,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrows-vertical.png"
+              asset: "shared/icons/arrows-vertical.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2223,8 +2133,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2246,13 +2154,11 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n28"
               wrap: "none"
@@ -2260,7 +2166,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -2268,7 +2173,6 @@ variants:
             background: "transparent"
           id: "n26"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2291,7 +2195,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/adjustments-horizontal.png"
+              asset: "shared/icons/adjustments-horizontal.png"
               layout:
                 width: 20
                 height: 20
@@ -2390,7 +2294,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -2405,8 +2309,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -2421,7 +2323,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -2431,7 +2333,6 @@ variants:
                     background: "transparent"
                   id: "n8"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -2494,7 +2395,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -2509,8 +2410,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -2525,7 +2424,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -2535,7 +2434,6 @@ variants:
                     background: "transparent"
                   id: "n13"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -2597,7 +2495,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -2612,8 +2510,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -2627,7 +2523,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -2637,14 +2533,12 @@ variants:
                     background: "transparent"
                   id: "n18"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
               style:
                 background: "surface"
                 radius: 12
-              visible_when: "true"
               id: "n16"
             -
               kind: "button"
@@ -2660,13 +2554,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Temperatures"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "temperature.yaml"
+                    target: "shared/machine-v1/common/temperature-alt.yaml"
                     mode: "push"
               visible_when: >-
                 (machine.interface_profile.extruder == true ||
@@ -2676,7 +2568,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/temperature.png"
+              asset: "shared/icons/temperature.png"
             -
               kind: "button"
               text: "Fan"
@@ -2691,13 +2583,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fan"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "fan.yaml"
+                    target: "shared/machine-v1/outputs/fan.yaml"
                     mode: "push"
               visible_when: >-
                 ((len(machine.fan_choices) ?? 0) <= 1) &&
@@ -2707,7 +2597,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/windmill.png"
+              asset: "shared/icons/windmill.png"
             -
               kind: "container"
               visible_when: "(len(machine.fan_choices) ?? 0) > 1"
@@ -2740,14 +2630,13 @@ variants:
                     submit:
                       -
                         kind: "navigate"
-                        target: "fan.yaml"
+                        target: "shared/machine-v1/outputs/fan.yaml"
                         mode: "push"
                         arguments:
                           fan:
                             expr: "screen.draft_tune_fans ?? \"0\""
                   visible_when: "machine.interface_profile.fan == true"
               layout:
-                direction: "column"
                 gap: 4
                 shrink: 0
               id: "n23"
@@ -2767,8 +2656,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Live Z adjustment"
               events:
                 activate:
                   -
@@ -2781,9 +2668,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrows-vertical.png"
+              asset: "shared/icons/arrows-vertical.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2807,8 +2693,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2817,7 +2701,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -2831,22 +2715,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n29"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -2854,7 +2735,6 @@ variants:
             background: "transparent"
           id: "n27"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2875,7 +2755,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/adjustments-horizontal.png"
+              asset: "shared/icons/adjustments-horizontal.png"
               layout:
                 width: 12
                 height: 12
@@ -2969,7 +2849,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -2984,8 +2864,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -3000,7 +2878,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -3010,7 +2888,6 @@ variants:
                     background: "transparent"
                   id: "n8"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -3073,7 +2950,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -3088,8 +2965,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -3104,7 +2979,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -3114,7 +2989,6 @@ variants:
                     background: "transparent"
                   id: "n13"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -3176,7 +3050,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -3191,8 +3065,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -3206,7 +3078,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -3216,14 +3088,12 @@ variants:
                     background: "transparent"
                   id: "n18"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
               style:
                 background: "surface"
                 radius: 12
-              visible_when: "true"
               id: "n16"
             -
               kind: "button"
@@ -3239,13 +3109,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Temperatures"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "temperature.yaml"
+                    target: "shared/machine-v1/common/temperature-alt.yaml"
                     mode: "push"
               visible_when: >-
                 (machine.interface_profile.extruder == true ||
@@ -3255,7 +3123,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/temperature.png"
+              asset: "shared/icons/temperature.png"
             -
               kind: "button"
               text: "Fan"
@@ -3270,13 +3138,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fan"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "fan.yaml"
+                    target: "shared/machine-v1/outputs/fan.yaml"
                     mode: "push"
               visible_when: >-
                 ((len(machine.fan_choices) ?? 0) <= 1) &&
@@ -3286,7 +3152,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/windmill.png"
+              asset: "shared/icons/windmill.png"
             -
               kind: "container"
               visible_when: "(len(machine.fan_choices) ?? 0) > 1"
@@ -3319,14 +3185,13 @@ variants:
                     submit:
                       -
                         kind: "navigate"
-                        target: "fan.yaml"
+                        target: "shared/machine-v1/outputs/fan.yaml"
                         mode: "push"
                         arguments:
                           fan:
                             expr: "screen.draft_tune_fans ?? \"0\""
                   visible_when: "machine.interface_profile.fan == true"
               layout:
-                direction: "column"
                 gap: 4
                 shrink: 0
               id: "n23"
@@ -3346,8 +3211,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Live Z adjustment"
               events:
                 activate:
                   -
@@ -3360,9 +3223,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrows-vertical.png"
+              asset: "shared/icons/arrows-vertical.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -3386,8 +3248,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3409,13 +3269,11 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n29"
               wrap: "none"
@@ -3423,7 +3281,6 @@ variants:
               text_align: "center"
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 22
@@ -3431,7 +3288,6 @@ variants:
             background: "transparent"
           id: "n27"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3459,7 +3315,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/adjustments-horizontal.png"
+              asset: "shared/icons/adjustments-horizontal.png"
               layout:
                 width: 12
                 height: 12
@@ -3553,7 +3409,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -3568,8 +3424,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -3584,7 +3438,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -3594,7 +3448,6 @@ variants:
                     background: "transparent"
                   id: "n8"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -3657,7 +3510,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -3672,8 +3525,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -3688,7 +3539,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -3698,7 +3549,6 @@ variants:
                     background: "transparent"
                   id: "n13"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -3760,7 +3610,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -3775,8 +3625,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -3790,7 +3638,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -3800,14 +3648,12 @@ variants:
                     background: "transparent"
                   id: "n18"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
               style:
                 background: "surface"
                 radius: 12
-              visible_when: "true"
               id: "n16"
             -
               kind: "button"
@@ -3823,13 +3669,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Temperatures"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "temperature.yaml"
+                    target: "shared/machine-v1/common/temperature-alt.yaml"
                     mode: "push"
               visible_when: >-
                 (machine.interface_profile.extruder == true ||
@@ -3839,7 +3683,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/temperature.png"
+              asset: "shared/icons/temperature.png"
             -
               kind: "button"
               text: "Fan"
@@ -3854,13 +3698,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fan"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "fan.yaml"
+                    target: "shared/machine-v1/outputs/fan.yaml"
                     mode: "push"
               visible_when: >-
                 ((len(machine.fan_choices) ?? 0) <= 1) &&
@@ -3870,7 +3712,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/windmill.png"
+              asset: "shared/icons/windmill.png"
             -
               kind: "container"
               visible_when: "(len(machine.fan_choices) ?? 0) > 1"
@@ -3903,14 +3745,13 @@ variants:
                     submit:
                       -
                         kind: "navigate"
-                        target: "fan.yaml"
+                        target: "shared/machine-v1/outputs/fan.yaml"
                         mode: "push"
                         arguments:
                           fan:
                             expr: "screen.draft_tune_fans ?? \"0\""
                   visible_when: "machine.interface_profile.fan == true"
               layout:
-                direction: "column"
                 gap: 4
                 shrink: 0
               id: "n23"
@@ -3930,8 +3771,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Live Z adjustment"
               events:
                 activate:
                   -
@@ -3944,9 +3783,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrows-vertical.png"
+              asset: "shared/icons/arrows-vertical.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -3970,8 +3808,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3993,13 +3829,11 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n29"
               wrap: "none"
@@ -4007,7 +3841,6 @@ variants:
               text_align: "center"
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 32
@@ -4015,7 +3848,6 @@ variants:
             background: "transparent"
           id: "n27"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -4045,7 +3877,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/adjustments-horizontal.png"
+              asset: "shared/icons/adjustments-horizontal.png"
               layout:
                 width: 12
                 height: 12
@@ -4137,7 +3969,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -4152,8 +3984,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -4168,7 +3998,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -4178,7 +4008,6 @@ variants:
                     background: "transparent"
                   id: "n8"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -4241,7 +4070,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -4256,8 +4085,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -4272,7 +4099,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -4282,7 +4109,6 @@ variants:
                     background: "transparent"
                   id: "n13"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -4344,7 +4170,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -4359,8 +4185,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -4374,7 +4198,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -4384,14 +4208,12 @@ variants:
                     background: "transparent"
                   id: "n18"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
               style:
                 background: "surface"
                 radius: 12
-              visible_when: "true"
               id: "n16"
             -
               kind: "button"
@@ -4407,13 +4229,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Temperatures"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "temperature.yaml"
+                    target: "shared/machine-v1/common/temperature-alt.yaml"
                     mode: "push"
               visible_when: >-
                 (machine.interface_profile.extruder == true ||
@@ -4423,7 +4243,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/temperature.png"
+              asset: "shared/icons/temperature.png"
             -
               kind: "button"
               text: "Fan"
@@ -4438,13 +4258,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fan"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "fan.yaml"
+                    target: "shared/machine-v1/outputs/fan.yaml"
                     mode: "push"
               visible_when: >-
                 ((len(machine.fan_choices) ?? 0) <= 1) &&
@@ -4454,7 +4272,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/windmill.png"
+              asset: "shared/icons/windmill.png"
             -
               kind: "container"
               visible_when: "(len(machine.fan_choices) ?? 0) > 1"
@@ -4487,14 +4305,13 @@ variants:
                     submit:
                       -
                         kind: "navigate"
-                        target: "fan.yaml"
+                        target: "shared/machine-v1/outputs/fan.yaml"
                         mode: "push"
                         arguments:
                           fan:
                             expr: "screen.draft_tune_fans ?? \"0\""
                   visible_when: "machine.interface_profile.fan == true"
               layout:
-                direction: "column"
                 gap: 4
                 shrink: 0
               id: "n23"
@@ -4514,8 +4331,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Live Z adjustment"
               events:
                 activate:
                   -
@@ -4528,9 +4343,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrows-vertical.png"
+              asset: "shared/icons/arrows-vertical.png"
           layout:
-            direction: "column"
             gap: 12
             grow: 1
             basis: 0
@@ -4554,8 +4368,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -4564,7 +4376,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -4578,22 +4390,19 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n29"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 40
@@ -4601,7 +4410,6 @@ variants:
             background: "transparent"
           id: "n27"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -4626,7 +4434,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/adjustments-horizontal.png"
+              asset: "shared/icons/adjustments-horizontal.png"
               layout:
                 width: 18
                 height: 18
@@ -4652,7 +4460,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -4719,7 +4526,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -4734,8 +4541,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -4750,7 +4555,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -4760,7 +4565,6 @@ variants:
                     background: "transparent"
                   id: "n8"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -4823,7 +4627,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -4838,8 +4642,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -4854,7 +4656,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -4864,7 +4666,6 @@ variants:
                     background: "transparent"
                   id: "n13"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -4926,7 +4727,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Presets"
@@ -4941,8 +4742,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Presets"
                       events:
                         activate:
                           -
@@ -4956,7 +4755,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/percentage.png"
+                      asset: "shared/icons/percentage.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -4966,14 +4765,12 @@ variants:
                     background: "transparent"
                   id: "n18"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
               style:
                 background: "surface"
                 radius: 12
-              visible_when: "true"
               id: "n16"
             -
               kind: "button"
@@ -4989,13 +4786,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Temperatures"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "temperature.yaml"
+                    target: "shared/machine-v1/common/temperature-alt.yaml"
                     mode: "push"
               visible_when: >-
                 (machine.interface_profile.extruder == true ||
@@ -5005,7 +4800,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/temperature.png"
+              asset: "shared/icons/temperature.png"
             -
               kind: "button"
               text: "Fan"
@@ -5020,13 +4815,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fan"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "fan.yaml"
+                    target: "shared/machine-v1/outputs/fan.yaml"
                     mode: "push"
               visible_when: >-
                 ((len(machine.fan_choices) ?? 0) <= 1) &&
@@ -5036,7 +4829,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/windmill.png"
+              asset: "shared/icons/windmill.png"
             -
               kind: "container"
               visible_when: "(len(machine.fan_choices) ?? 0) > 1"
@@ -5069,14 +4862,13 @@ variants:
                     submit:
                       -
                         kind: "navigate"
-                        target: "fan.yaml"
+                        target: "shared/machine-v1/outputs/fan.yaml"
                         mode: "push"
                         arguments:
                           fan:
                             expr: "screen.draft_tune_fans ?? \"0\""
                   visible_when: "machine.interface_profile.fan == true"
               layout:
-                direction: "column"
                 gap: 4
                 shrink: 0
               id: "n23"
@@ -5096,8 +4888,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Live Z adjustment"
               events:
                 activate:
                   -
@@ -5110,9 +4900,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrows-vertical.png"
+              asset: "shared/icons/arrows-vertical.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -5134,14 +4923,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n28"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -5156,22 +4943,18 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "stop.yaml"
+                    target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
               id: "n29"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -5185,7 +4968,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

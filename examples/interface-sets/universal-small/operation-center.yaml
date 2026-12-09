@@ -18,7 +18,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/category.png"
+          asset: "shared/icons/category.png"
           layout:
             width: 20
             height: 20
@@ -103,8 +103,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Available tools"
           events:
             activate:
               -
@@ -120,7 +118,7 @@ root:
             (machine.interface_profile.lathe ?? false) == true)
           id: "n7"
           text_align: "start"
-          asset: "icons/apps.png"
+          asset: "shared/icons/apps.png"
         -
           kind: "button"
           text: "Printing"
@@ -135,8 +133,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Printing"
           events:
             activate:
               -
@@ -149,7 +145,7 @@ root:
             (machine.interface_profile.printer == true)
           id: "n8"
           text_align: "start"
-          asset: "icons/clipboard-check.png"
+          asset: "shared/icons/clipboard-check.png"
         -
           kind: "button"
           text: "Milling / routing"
@@ -164,8 +160,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Milling / routing"
           events:
             activate:
               -
@@ -178,7 +172,7 @@ root:
             (machine.interface_profile.cnc == true)
           id: "n9"
           text_align: "start"
-          asset: "icons/clipboard-check.png"
+          asset: "shared/icons/clipboard-check.png"
         -
           kind: "button"
           text: "Laser"
@@ -193,8 +187,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Laser"
           events:
             activate:
               -
@@ -207,7 +199,7 @@ root:
             (machine.interface_profile.laser == true)
           id: "n10"
           text_align: "start"
-          asset: "icons/clipboard-check.png"
+          asset: "shared/icons/clipboard-check.png"
         -
           kind: "button"
           text: "Plotting"
@@ -222,8 +214,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Plotting"
           events:
             activate:
               -
@@ -236,7 +226,7 @@ root:
             (machine.interface_profile.plotter == true)
           id: "n11"
           text_align: "start"
-          asset: "icons/clipboard-check.png"
+          asset: "shared/icons/clipboard-check.png"
         -
           kind: "button"
           text: "Turning"
@@ -251,8 +241,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Turning"
           events:
             activate:
               -
@@ -265,9 +253,8 @@ root:
             (machine.interface_profile.lathe == true)
           id: "n12"
           text_align: "start"
-          asset: "icons/clipboard-check.png"
+          asset: "shared/icons/clipboard-check.png"
       layout:
-        direction: "column"
         gap: 4
         grow: 1
         basis: 0
@@ -291,14 +278,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n15"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -312,8 +297,6 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
@@ -321,10 +304,9 @@ root:
                 target: "stop.yaml"
                 mode: "push"
           id: "n16"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 28
@@ -332,7 +314,6 @@ root:
         background: "transparent"
       id: "n14"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -343,343 +324,6 @@ root:
     background: "background"
   id: "n1"
 variants:
-  -
-    shape: "rect"
-    min_width: 700
-    min_height: 400
-    priority: 9
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/category.png"
-              layout:
-                width: 28
-                height: 28
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Choose operation"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Choose operation"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "medium_compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 8
-            height: "auto"
-            shrink: 0
-            min_height: 28
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Waiting for the machine profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "accent"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.interface_profile.status ?? "unknown") == "error" ?
-                  "The machine profile could not be read." :
-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
-                  "No supported operations were reported." : "Waiting for the
-                  machine profile."
-              visible_when: >-
-                !(((machine.interface_profile.status ?? "unknown") == "ready")
-                && ((machine.interface_profile.printer ?? false) == true ||
-                (machine.interface_profile.cnc ?? false) == true ||
-                (machine.interface_profile.laser ?? false) == true ||
-                (machine.interface_profile.plotter ?? false) == true ||
-                (machine.interface_profile.lathe ?? false) == true))
-              id: "n6"
-            -
-              kind: "button"
-              text: "Available tools"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              visible_when: >-
-                ((machine.interface_profile.status ?? "unknown") == "ready") &&
-                !((machine.interface_profile.printer ?? false) == true ||
-                (machine.interface_profile.cnc ?? false) == true ||
-                (machine.interface_profile.laser ?? false) == true ||
-                (machine.interface_profile.plotter ?? false) == true ||
-                (machine.interface_profile.lathe ?? false) == true)
-              id: "n7"
-              text_align: "start"
-              asset: "icons/apps.png"
-            -
-              kind: "button"
-              text: "Printing"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Printing"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "print-preflight.yaml"
-                    mode: "push"
-              visible_when: >-
-                (((machine.interface_profile.status ?? "unknown") == "ready") &&
-                (machine.interface_profile.printer == true)) &&
-                (machine.interface_profile.printer == true)
-              id: "n8"
-              text_align: "start"
-              asset: "icons/clipboard-check.png"
-            -
-              kind: "button"
-              text: "Milling / routing"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Milling / routing"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "milling-preflight.yaml"
-                    mode: "push"
-              visible_when: >-
-                (((machine.interface_profile.status ?? "unknown") == "ready") &&
-                (machine.interface_profile.cnc == true)) &&
-                (machine.interface_profile.cnc == true)
-              id: "n9"
-              text_align: "start"
-              asset: "icons/clipboard-check.png"
-            -
-              kind: "button"
-              text: "Laser"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Laser"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "laser-preflight.yaml"
-                    mode: "push"
-              visible_when: >-
-                (((machine.interface_profile.status ?? "unknown") == "ready") &&
-                (machine.interface_profile.laser == true)) &&
-                (machine.interface_profile.laser == true)
-              id: "n10"
-              text_align: "start"
-              asset: "icons/clipboard-check.png"
-            -
-              kind: "button"
-              text: "Plotting"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Plotting"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "drawing-preflight.yaml"
-                    mode: "push"
-              visible_when: >-
-                (((machine.interface_profile.status ?? "unknown") == "ready") &&
-                (machine.interface_profile.plotter == true)) &&
-                (machine.interface_profile.plotter == true)
-              id: "n11"
-              text_align: "start"
-              asset: "icons/clipboard-check.png"
-            -
-              kind: "button"
-              text: "Turning"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Turning"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "turning-preflight.yaml"
-                    mode: "push"
-              visible_when: >-
-                (((machine.interface_profile.status ?? "unknown") == "ready") &&
-                (machine.interface_profile.lathe == true)) &&
-                (machine.interface_profile.lathe == true)
-              id: "n12"
-              text_align: "start"
-              asset: "icons/clipboard-check.png"
-          layout:
-            direction: "column"
-            gap: 6
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n15"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 11
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n16"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 8
-            shrink: 0
-            height: 39
-          style:
-            background: "transparent"
-          id: "n14"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 4
-        padding: 4
-      style:
-        background: "background"
-      id: "n1"
   -
     max_width: 319
     priority: 10
@@ -763,8 +407,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Available tools"
               events:
                 activate:
                   -
@@ -783,7 +425,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/apps.png"
+              asset: "shared/icons/apps.png"
             -
               kind: "button"
               text: "Printing"
@@ -798,8 +440,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Printing"
               events:
                 activate:
                   -
@@ -815,7 +455,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Milling / routing"
@@ -830,8 +470,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Milling / routing"
               events:
                 activate:
                   -
@@ -847,7 +485,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Laser"
@@ -862,8 +500,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Laser"
               events:
                 activate:
                   -
@@ -879,7 +515,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Plotting"
@@ -894,8 +530,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Plotting"
               events:
                 activate:
                   -
@@ -911,7 +545,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Turning"
@@ -926,8 +560,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Turning"
               events:
                 activate:
                   -
@@ -943,9 +575,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -969,8 +600,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -979,7 +608,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -993,8 +622,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1005,10 +632,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1016,7 +642,6 @@ variants:
             background: "transparent"
           id: "n14"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1037,7 +662,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/category.png"
+              asset: "shared/icons/category.png"
               layout:
                 width: 12
                 height: 12
@@ -1119,8 +744,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Available tools"
               events:
                 activate:
                   -
@@ -1139,7 +762,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/apps.png"
+              asset: "shared/icons/apps.png"
             -
               kind: "button"
               text: "Printing"
@@ -1154,8 +777,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Printing"
               events:
                 activate:
                   -
@@ -1171,7 +792,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Milling / routing"
@@ -1186,8 +807,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Milling / routing"
               events:
                 activate:
                   -
@@ -1203,7 +822,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Laser"
@@ -1218,8 +837,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Laser"
               events:
                 activate:
                   -
@@ -1235,7 +852,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Plotting"
@@ -1250,8 +867,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Plotting"
               events:
                 activate:
                   -
@@ -1267,7 +882,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Turning"
@@ -1282,8 +897,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Turning"
               events:
                 activate:
                   -
@@ -1299,9 +912,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1325,8 +937,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1348,8 +958,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1362,7 +970,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -1370,7 +977,6 @@ variants:
             background: "transparent"
           id: "n13"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1393,7 +999,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/category.png"
+              asset: "shared/icons/category.png"
               layout:
                 width: 20
                 height: 20
@@ -1478,8 +1084,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Available tools"
               events:
                 activate:
                   -
@@ -1498,7 +1102,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/apps.png"
+              asset: "shared/icons/apps.png"
             -
               kind: "button"
               text: "Printing"
@@ -1513,8 +1117,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Printing"
               events:
                 activate:
                   -
@@ -1530,7 +1132,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Milling / routing"
@@ -1545,8 +1147,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Milling / routing"
               events:
                 activate:
                   -
@@ -1562,7 +1162,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Laser"
@@ -1577,8 +1177,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Laser"
               events:
                 activate:
                   -
@@ -1594,7 +1192,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Plotting"
@@ -1609,8 +1207,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Plotting"
               events:
                 activate:
                   -
@@ -1626,7 +1222,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Turning"
@@ -1641,8 +1237,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Turning"
               events:
                 activate:
                   -
@@ -1658,9 +1252,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1684,8 +1277,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1694,7 +1285,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1708,8 +1299,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1720,10 +1309,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1731,7 +1319,6 @@ variants:
             background: "transparent"
           id: "n14"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1820,8 +1407,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Available tools"
               events:
                 activate:
                   -
@@ -1840,7 +1425,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/apps.png"
+              asset: "shared/icons/apps.png"
             -
               kind: "button"
               text: "Printing"
@@ -1855,8 +1440,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Printing"
               events:
                 activate:
                   -
@@ -1872,7 +1455,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Milling / routing"
@@ -1887,8 +1470,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Milling / routing"
               events:
                 activate:
                   -
@@ -1904,7 +1485,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Laser"
@@ -1919,8 +1500,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Laser"
               events:
                 activate:
                   -
@@ -1936,7 +1515,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Plotting"
@@ -1951,8 +1530,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Plotting"
               events:
                 activate:
                   -
@@ -1968,7 +1545,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Turning"
@@ -1983,8 +1560,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Turning"
               events:
                 activate:
                   -
@@ -2000,9 +1575,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2026,8 +1600,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2049,8 +1621,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2063,7 +1633,6 @@ variants:
               text_align: "center"
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 22
@@ -2071,7 +1640,6 @@ variants:
             background: "transparent"
           id: "n14"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2103,7 +1671,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/category.png"
+              asset: "shared/icons/category.png"
               layout:
                 width: 12
                 height: 12
@@ -2183,8 +1751,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Available tools"
               events:
                 activate:
                   -
@@ -2203,7 +1769,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/apps.png"
+              asset: "shared/icons/apps.png"
             -
               kind: "button"
               text: "Printing"
@@ -2218,8 +1784,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Printing"
               events:
                 activate:
                   -
@@ -2235,7 +1799,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Milling / routing"
@@ -2250,8 +1814,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Milling / routing"
               events:
                 activate:
                   -
@@ -2267,7 +1829,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Laser"
@@ -2282,8 +1844,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Laser"
               events:
                 activate:
                   -
@@ -2299,7 +1859,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Plotting"
@@ -2314,8 +1874,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Plotting"
               events:
                 activate:
                   -
@@ -2331,7 +1889,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Turning"
@@ -2346,8 +1904,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Turning"
               events:
                 activate:
                   -
@@ -2363,9 +1919,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
           layout:
-            direction: "column"
             gap: 5
             grow: 1
             basis: 0
@@ -2389,8 +1944,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2399,7 +1952,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -2413,8 +1966,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2425,10 +1976,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 34
@@ -2436,7 +1986,6 @@ variants:
             background: "transparent"
           id: "n14"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2465,7 +2014,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/category.png"
+              asset: "shared/icons/category.png"
               layout:
                 width: 18
                 height: 18
@@ -2491,7 +2040,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -2544,8 +2092,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Available tools"
               events:
                 activate:
                   -
@@ -2564,7 +2110,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/apps.png"
+              asset: "shared/icons/apps.png"
             -
               kind: "button"
               text: "Printing"
@@ -2579,8 +2125,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Printing"
               events:
                 activate:
                   -
@@ -2596,7 +2140,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Milling / routing"
@@ -2611,8 +2155,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Milling / routing"
               events:
                 activate:
                   -
@@ -2628,7 +2170,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Laser"
@@ -2643,8 +2185,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Laser"
               events:
                 activate:
                   -
@@ -2660,7 +2200,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Plotting"
@@ -2675,8 +2215,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Plotting"
               events:
                 activate:
                   -
@@ -2692,7 +2230,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
             -
               kind: "button"
               text: "Turning"
@@ -2707,8 +2245,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Turning"
               events:
                 activate:
                   -
@@ -2724,9 +2260,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/clipboard-check.png"
+              asset: "shared/icons/clipboard-check.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2748,14 +2283,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n15"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -2770,8 +2303,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2779,13 +2310,11 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n16"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -2799,7 +2328,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

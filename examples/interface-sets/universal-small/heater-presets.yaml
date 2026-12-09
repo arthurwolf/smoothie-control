@@ -20,7 +20,7 @@ root:
    children:
     -
      kind: "icon"
-     asset: "icons/temperature-plus.png"
+     asset: "shared/icons/temperature-plus.png"
      layout: {"width":20,"height":20,"shrink":0}
      style: {"foreground":"accent","background":"transparent"}
      bindings:
@@ -102,24 +102,22 @@ root:
      text: "Available tools"
      layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
      style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-     a11y: {"label":"Available tools"}
      events: {"activate":[{"kind":"navigate","target":"extensions.yaml","mode":"push"}]}
      visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
      id: "n10"
      text_align: "start"
-     asset: "icons/apps.png"
+     asset: "shared/icons/apps.png"
     -
      kind: "button"
      text: "Machine configuration"
      layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
      style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-     a11y: {"label":"Machine configuration"}
      events: {"activate":[{"kind":"navigate","target":"discovery.yaml","mode":"push"}]}
      visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
      id: "n11"
      text_align: "start"
-     asset: "icons/search.png"
-   layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+     asset: "shared/icons/search.png"
+   layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
    style: {"background":"transparent"}
    id: "n8"
   -
@@ -130,23 +128,21 @@ root:
      text: "Back"
      layout: {"height":28,"shrink":0,"grow":1,"basis":0}
      style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-     a11y: {"label":"Back"}
      events: {"activate":[{"kind":"back"}]}
      id: "n13"
-     asset: "icons/arrow-left.png"
+     asset: "shared/icons/arrow-left.png"
     -
      kind: "button"
      text: "Stop"
      layout: {"height":28,"shrink":0,"grow":1,"basis":0}
      style: {"text_role":"label","background":"danger_surface","foreground":"error","radius":8}
-     a11y: {"label":"Stop"}
      events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
      id: "n14"
-     asset: "icons/player-stop.png"
-   layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+     asset: "shared/icons/player-stop.png"
+   layout: {"direction":"row","gap":6,"shrink":0,"height":28}
    style: {"background":"transparent"}
    id: "n12"
- layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+ layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
  style: {"background":"background"}
  id: "n1"
 variants:
@@ -161,7 +157,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/temperature-plus.png"
+       asset: "shared/icons/temperature-plus.png"
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -282,7 +278,7 @@ variants:
              id: "n12"
              max_lines: 1
              overflow: "ellipsis"
-           layout: {"direction":"column","gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+           layout: {"gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
            style: {"background":"surface","radius":12}
            id: "n10"
           -
@@ -333,12 +329,12 @@ variants:
              id: "n15"
              max_lines: 1
              overflow: "ellipsis"
-           layout: {"direction":"column","gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+           layout: {"gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
            style: {"background":"surface","radius":12}
            id: "n13"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":4,"basis":34,"min_height":34,"max_height":72,"grow":1,"shrink":0}
-       layout: {"direction":"column","gap":4,"shrink":0,"grow":1,"basis":34,"min_height":34,"max_height":72}
+         layout: {"direction":"row","gap":4,"basis":34,"min_height":34,"max_height":72,"grow":1,"shrink":0}
+       layout: {"gap":4,"shrink":0,"grow":1,"basis":34,"min_height":34,"max_height":72}
        style: {"background":"transparent"}
        id: "n9"
       -
@@ -349,7 +345,7 @@ variants:
          text: "Off"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Off","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":0,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -361,13 +357,13 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/snowflake.png"
+         asset: "shared/icons/snowflake.png"
         -
          kind: "button"
          text: "Off"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Off","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":0,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -379,13 +375,13 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/snowflake.png"
+         asset: "shared/icons/snowflake.png"
         -
          kind: "button"
          text: "170 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"170 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":170,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -402,7 +398,7 @@ variants:
          text: "40 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"40 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":40,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -419,7 +415,7 @@ variants:
          text: "190 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"190 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":190,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -436,7 +432,7 @@ variants:
          text: "50 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":50,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -448,7 +444,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1,"align":"stretch"}
+       layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        id: "n16"
        style: {"background":"transparent"}
       -
@@ -459,7 +455,7 @@ variants:
          text: "200 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"200 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":200,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -476,7 +472,7 @@ variants:
          text: "60 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"60 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":60,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -493,7 +489,7 @@ variants:
          text: "210 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"210 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":210,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -510,7 +506,7 @@ variants:
          text: "80 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"80 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":80,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -527,7 +523,7 @@ variants:
          text: "220 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"220 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":220,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -544,7 +540,7 @@ variants:
          text: "100 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":100,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -556,7 +552,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1,"align":"stretch"}
+       layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        id: "n23"
        style: {"background":"transparent"}
       -
@@ -564,7 +560,6 @@ variants:
        text: "Numeric setpoint"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Numeric setpoint"}
        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"hotend"}}]}
        visible_when: >-
         (machine.interface_profile.extruder == true) && ((parameters.heater ==
@@ -574,13 +569,12 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/adjustments.png"
+       asset: "shared/icons/adjustments.png"
       -
        kind: "button"
        text: "Numeric setpoint"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Numeric setpoint"}
        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"bed"}}]}
        visible_when: "(machine.interface_profile.heated_bed == true) && ((parameters.heater == \"bed\"))"
        id: "n31"
@@ -588,7 +582,7 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/adjustments.png"
+       asset: "shared/icons/adjustments.png"
       -
        kind: "container"
        children:
@@ -611,10 +605,10 @@ variants:
            (text(machine.interface_profile.hotend_output ?? "—")) :
            (text(machine.interface_profile.bed_output ?? "—"))
          id: "n35"
-       layout: {"direction":"column","gap":3,"padding":10,"shrink":0}
+       layout: {"gap":3,"padding":10,"shrink":0}
        style: {"background":"surface","radius":10}
        id: "n33"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -625,29 +619,27 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n37"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n38"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n36"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -665,7 +657,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/temperature-plus.png"
+       asset: "shared/icons/temperature-plus.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -784,7 +776,7 @@ variants:
              id: "n11"
              max_lines: 1
              overflow: "ellipsis"
-           layout: {"direction":"column","gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+           layout: {"gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
            style: {"background":"surface","radius":12}
            id: "n9"
           -
@@ -835,12 +827,12 @@ variants:
              id: "n14"
              max_lines: 1
              overflow: "ellipsis"
-           layout: {"direction":"column","gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+           layout: {"gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
            style: {"background":"surface","radius":12}
            id: "n12"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":4,"basis":26,"min_height":26,"max_height":32,"grow":1,"shrink":0}
-       layout: {"direction":"column","gap":4,"shrink":0,"grow":1,"basis":26,"min_height":26,"max_height":32}
+         layout: {"direction":"row","gap":4,"basis":26,"min_height":26,"max_height":32,"grow":1,"shrink":0}
+       layout: {"gap":4,"shrink":0,"grow":1,"basis":26,"min_height":26,"max_height":32}
        style: {"background":"transparent"}
        id: "n8"
       -
@@ -851,7 +843,7 @@ variants:
          text: "Off"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Off","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":0,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -868,7 +860,7 @@ variants:
          text: "Off"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Off","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":0,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -885,7 +877,7 @@ variants:
          text: "170 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"170 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":170,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -902,7 +894,7 @@ variants:
          text: "40 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"40 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":40,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -919,7 +911,7 @@ variants:
          text: "190 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"190 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":190,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -936,7 +928,7 @@ variants:
          text: "50 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":50,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -948,7 +940,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"row","gap":6,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1,"align":"stretch"}
+       layout: {"direction":"row","gap":6,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        id: "n15"
        style: {"background":"transparent"}
       -
@@ -959,7 +951,7 @@ variants:
          text: "200 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"200 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":200,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -976,7 +968,7 @@ variants:
          text: "60 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"60 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":60,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -993,7 +985,7 @@ variants:
          text: "210 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"210 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":210,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -1010,7 +1002,7 @@ variants:
          text: "80 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"80 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":80,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -1027,7 +1019,7 @@ variants:
          text: "220 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"220 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":220,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -1044,7 +1036,7 @@ variants:
          text: "100 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":100,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -1056,7 +1048,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"row","gap":6,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1,"align":"stretch"}
+       layout: {"direction":"row","gap":6,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        id: "n22"
        style: {"background":"transparent"}
       -
@@ -1064,7 +1056,6 @@ variants:
        text: "Numeric setpoint"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Numeric setpoint"}
        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"hotend"}}]}
        visible_when: >-
         (machine.interface_profile.extruder == true) && ((parameters.heater ==
@@ -1074,13 +1065,12 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/adjustments.png"
+       asset: "shared/icons/adjustments.png"
       -
        kind: "button"
        text: "Numeric setpoint"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Numeric setpoint"}
        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"bed"}}]}
        visible_when: "(machine.interface_profile.heated_bed == true) && ((parameters.heater == \"bed\"))"
        id: "n30"
@@ -1088,7 +1078,7 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/adjustments.png"
+       asset: "shared/icons/adjustments.png"
       -
        kind: "container"
        children:
@@ -1111,10 +1101,10 @@ variants:
            (text(machine.interface_profile.hotend_output ?? "—")) :
            (text(machine.interface_profile.bed_output ?? "—"))
          id: "n34"
-       layout: {"direction":"column","gap":3,"padding":10,"shrink":0}
+       layout: {"gap":3,"padding":10,"shrink":0}
        style: {"background":"surface","radius":10}
        id: "n32"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n7"
     -
@@ -1125,7 +1115,6 @@ variants:
        text: "Back"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n36"
        wrap: "none"
@@ -1136,16 +1125,15 @@ variants:
        text: "Stop"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n37"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":18}
+     layout: {"direction":"row","gap":6,"shrink":0,"height":18}
      style: {"background":"transparent"}
      id: "n35"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -1165,7 +1153,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/temperature-plus.png"
+       asset: "shared/icons/temperature-plus.png"
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -1286,7 +1274,7 @@ variants:
              id: "n12"
              max_lines: 1
              overflow: "ellipsis"
-           layout: {"direction":"column","gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+           layout: {"gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
            style: {"background":"surface","radius":12}
            id: "n10"
           -
@@ -1337,12 +1325,12 @@ variants:
              id: "n15"
              max_lines: 1
              overflow: "ellipsis"
-           layout: {"direction":"column","gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+           layout: {"gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
            style: {"background":"surface","radius":12}
            id: "n13"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":4,"basis":40,"min_height":40,"max_height":52,"grow":1,"shrink":0}
-       layout: {"direction":"column","gap":4,"shrink":0,"grow":1,"basis":40,"min_height":40,"max_height":52}
+         layout: {"direction":"row","gap":4,"basis":40,"min_height":40,"max_height":52,"grow":1,"shrink":0}
+       layout: {"gap":4,"shrink":0,"grow":1,"basis":40,"min_height":40,"max_height":52}
        style: {"background":"transparent"}
        id: "n9"
       -
@@ -1353,7 +1341,7 @@ variants:
          text: "Off"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Off","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":0,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -1365,13 +1353,13 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/snowflake.png"
+         asset: "shared/icons/snowflake.png"
         -
          kind: "button"
          text: "Off"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Off","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":0,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -1383,13 +1371,13 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/snowflake.png"
+         asset: "shared/icons/snowflake.png"
         -
          kind: "button"
          text: "170 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"170 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":170,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -1406,7 +1394,7 @@ variants:
          text: "40 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"40 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":40,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -1423,7 +1411,7 @@ variants:
          text: "190 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"190 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":190,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -1440,7 +1428,7 @@ variants:
          text: "50 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":50,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -1457,7 +1445,7 @@ variants:
          text: "200 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"200 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":200,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -1474,7 +1462,7 @@ variants:
          text: "60 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"60 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":60,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -1491,7 +1479,7 @@ variants:
          text: "210 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"210 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":210,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -1508,7 +1496,7 @@ variants:
          text: "80 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"80 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":80,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -1525,7 +1513,7 @@ variants:
          text: "220 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"220 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":220,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -1542,7 +1530,7 @@ variants:
          text: "100 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":100,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -1554,7 +1542,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1,"align":"stretch"}
+       layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
        id: "n16"
        style: {"background":"transparent"}
       -
@@ -1562,7 +1550,6 @@ variants:
        text: "Numeric setpoint"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Numeric setpoint"}
        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"hotend"}}]}
        visible_when: >-
         (machine.interface_profile.extruder == true) && ((parameters.heater ==
@@ -1572,13 +1559,12 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/adjustments.png"
+       asset: "shared/icons/adjustments.png"
       -
        kind: "button"
        text: "Numeric setpoint"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Numeric setpoint"}
        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"bed"}}]}
        visible_when: "(machine.interface_profile.heated_bed == true) && ((parameters.heater == \"bed\"))"
        id: "n30"
@@ -1586,7 +1572,7 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/adjustments.png"
+       asset: "shared/icons/adjustments.png"
       -
        kind: "container"
        children:
@@ -1609,10 +1595,10 @@ variants:
            (text(machine.interface_profile.hotend_output ?? "—")) :
            (text(machine.interface_profile.bed_output ?? "—"))
          id: "n34"
-       layout: {"direction":"column","gap":3,"padding":10,"shrink":0}
+       layout: {"gap":3,"padding":10,"shrink":0}
        style: {"background":"surface","radius":10}
        id: "n32"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -1623,29 +1609,27 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n36"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n37"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n35"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -1666,7 +1650,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/temperature-plus.png"
+       asset: "shared/icons/temperature-plus.png"
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -1787,7 +1771,7 @@ variants:
              id: "n12"
              max_lines: 1
              overflow: "ellipsis"
-           layout: {"direction":"column","gap":6,"padding":8,"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+           layout: {"gap":6,"padding":8,"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
            style: {"background":"surface","radius":12}
            id: "n10"
           -
@@ -1838,12 +1822,12 @@ variants:
              id: "n15"
              max_lines: 1
              overflow: "ellipsis"
-           layout: {"direction":"column","gap":6,"padding":8,"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+           layout: {"gap":6,"padding":8,"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
            style: {"background":"surface","radius":12}
            id: "n13"
          style: {"background":"transparent"}
-         layout: {"direction":"row","align":"stretch","gap":8,"basis":60,"min_height":60,"max_height":130,"grow":1,"shrink":0}
-       layout: {"direction":"column","gap":8,"shrink":0,"grow":1,"basis":60,"min_height":60,"max_height":130}
+         layout: {"direction":"row","gap":8,"basis":60,"min_height":60,"max_height":130,"grow":1,"shrink":0}
+       layout: {"gap":8,"shrink":0,"grow":1,"basis":60,"min_height":60,"max_height":130}
        style: {"background":"transparent"}
        id: "n9"
       -
@@ -1854,7 +1838,7 @@ variants:
          text: "Off"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Off","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":0,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -1863,13 +1847,13 @@ variants:
           (screen.output_zero_delivery ?? "") != "pending"
          visible_when: "(parameters.heater == \"hotend\")"
          id: "n17"
-         asset: "icons/snowflake.png"
+         asset: "shared/icons/snowflake.png"
         -
          kind: "button"
          text: "Off"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Off","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":0,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -1878,13 +1862,13 @@ variants:
           (screen.output_zero_delivery ?? "") != "pending"
          visible_when: "(parameters.heater == \"bed\")"
          id: "n18"
-         asset: "icons/snowflake.png"
+         asset: "shared/icons/snowflake.png"
         -
          kind: "button"
          text: "170 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"170 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":170,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -1898,7 +1882,7 @@ variants:
          text: "40 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"40 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":40,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -1912,7 +1896,7 @@ variants:
          text: "190 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"190 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":190,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -1926,7 +1910,7 @@ variants:
          text: "50 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":50,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -1935,7 +1919,7 @@ variants:
           (screen.output_setpoint_delivery ?? "") != "pending"
          visible_when: "(parameters.heater == \"bed\")"
          id: "n22"
-       layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1,"align":"stretch"}
+       layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
        id: "n16"
        style: {"background":"transparent"}
       -
@@ -1946,7 +1930,7 @@ variants:
          text: "200 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"200 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":200,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -1960,7 +1944,7 @@ variants:
          text: "60 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"60 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":60,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -1974,7 +1958,7 @@ variants:
          text: "210 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"210 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":210,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -1988,7 +1972,7 @@ variants:
          text: "80 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"80 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":80,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -2002,7 +1986,7 @@ variants:
          text: "220 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"220 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":220,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -2016,7 +2000,7 @@ variants:
          text: "100 °C"
          layout: {"shrink":0,"grow":1,"basis":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":100,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -2025,7 +2009,7 @@ variants:
           (screen.output_setpoint_delivery ?? "") != "pending"
          visible_when: "(parameters.heater == \"bed\")"
          id: "n29"
-       layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1,"align":"stretch"}
+       layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
        id: "n23"
        style: {"background":"transparent"}
       -
@@ -2033,25 +2017,23 @@ variants:
        text: "Numeric setpoint"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
        style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Numeric setpoint"}
        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"hotend"}}]}
        visible_when: >-
         (machine.interface_profile.extruder == true) && ((parameters.heater ==
         "hotend"))
        id: "n30"
        text_align: "start"
-       asset: "icons/adjustments.png"
+       asset: "shared/icons/adjustments.png"
       -
        kind: "button"
        text: "Numeric setpoint"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
        style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Numeric setpoint"}
        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"bed"}}]}
        visible_when: "(machine.interface_profile.heated_bed == true) && ((parameters.heater == \"bed\"))"
        id: "n31"
        text_align: "start"
-       asset: "icons/adjustments.png"
+       asset: "shared/icons/adjustments.png"
       -
        kind: "container"
        children:
@@ -2074,10 +2056,10 @@ variants:
            (text(machine.interface_profile.hotend_output ?? "—")) :
            (text(machine.interface_profile.bed_output ?? "—"))
          id: "n35"
-       layout: {"direction":"column","gap":3,"padding":10,"shrink":0}
+       layout: {"gap":3,"padding":10,"shrink":0}
        style: {"background":"surface","radius":10}
        id: "n33"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -2088,23 +2070,21 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n37"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"label","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n38"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n36"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
    style: {"background":"background"}
    id: "n1"
  -
@@ -2118,7 +2098,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/temperature-plus.png"
+       asset: "shared/icons/temperature-plus.png"
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -2202,7 +2182,6 @@ variants:
        text: "Available tools"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Available tools"}
        events: {"activate":[{"kind":"navigate","target":"extensions.yaml","mode":"push"}]}
        visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
        id: "n10"
@@ -2210,13 +2189,12 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/apps.png"
+       asset: "shared/icons/apps.png"
       -
        kind: "button"
        text: "Machine configuration"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Machine configuration"}
        events: {"activate":[{"kind":"navigate","target":"discovery.yaml","mode":"push"}]}
        visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
        id: "n11"
@@ -2224,8 +2202,8 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/search.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/search.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -2236,29 +2214,27 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n13"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n14"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n12"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
    style: {"background":"background"}
    id: "n1"
  -
@@ -2272,7 +2248,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/temperature-plus.png"
+       asset: "shared/icons/temperature-plus.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -2354,7 +2330,6 @@ variants:
        text: "Available tools"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Available tools"}
        events: {"activate":[{"kind":"navigate","target":"extensions.yaml","mode":"push"}]}
        visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
        id: "n9"
@@ -2362,13 +2337,12 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/apps.png"
+       asset: "shared/icons/apps.png"
       -
        kind: "button"
        text: "Machine configuration"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Machine configuration"}
        events: {"activate":[{"kind":"navigate","target":"discovery.yaml","mode":"push"}]}
        visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
        id: "n10"
@@ -2376,8 +2350,8 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/search.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/search.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n7"
     -
@@ -2388,7 +2362,6 @@ variants:
        text: "Back"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n12"
        wrap: "none"
@@ -2399,16 +2372,15 @@ variants:
        text: "Stop"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n13"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":18}
+     layout: {"direction":"row","gap":6,"shrink":0,"height":18}
      style: {"background":"transparent"}
      id: "n11"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
    style: {"background":"background"}
    id: "n1"
  -
@@ -2429,7 +2401,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/temperature-plus.png"
+       asset: "shared/icons/temperature-plus.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -2522,7 +2494,7 @@ variants:
      visible_when: >-
       (screen.output_setpoint_delivery ?? "") != "" ||
       (screen.output_zero_delivery ?? "") != ""
-     layout: {"direction":"column","gap":0,"shrink":0}
+     layout: {"gap":0,"shrink":0}
      id: "n5"
      style: {"background":"transparent"}
     -
@@ -2600,7 +2572,7 @@ variants:
        max_lines: 1
        text_align: "center"
        id: "n10"
-       asset: "icons/apps.png"
+       asset: "shared/icons/apps.png"
       -
        kind: "button"
        text: "Controller"
@@ -2613,8 +2585,8 @@ variants:
        max_lines: 1
        text_align: "center"
        id: "n11"
-       asset: "icons/search.png"
-     layout: {"direction":"column","gap":1,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/search.png"
+     layout: {"gap":1,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -2625,7 +2597,6 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n13"
        wrap: "none"
@@ -2636,16 +2607,15 @@ variants:
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n14"
        wrap: "none"
        max_lines: 1
        text_align: "center"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n12"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":19,"right":3,"bottom":3,"left":3}}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":19,"right":3,"bottom":3,"left":3}}
    style: {"background":"background"}
    id: "n1"
  -
@@ -2666,7 +2636,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/temperature-plus.png"
+       asset: "shared/icons/temperature-plus.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -2759,7 +2729,7 @@ variants:
      visible_when: >-
       (screen.output_setpoint_delivery ?? "") != "" ||
       (screen.output_zero_delivery ?? "") != ""
-     layout: {"direction":"column","gap":0,"shrink":0}
+     layout: {"gap":0,"shrink":0}
      id: "n5"
      style: {"background":"transparent"}
     -
@@ -2837,7 +2807,7 @@ variants:
        max_lines: 1
        text_align: "center"
        id: "n10"
-       asset: "icons/apps.png"
+       asset: "shared/icons/apps.png"
       -
        kind: "button"
        text: "Controller"
@@ -2850,8 +2820,8 @@ variants:
        max_lines: 1
        text_align: "center"
        id: "n11"
-       asset: "icons/search.png"
-     layout: {"direction":"column","gap":1,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/search.png"
+     layout: {"gap":1,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -2862,7 +2832,6 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n13"
        wrap: "none"
@@ -2873,16 +2842,15 @@ variants:
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n14"
        wrap: "none"
        max_lines: 1
        text_align: "center"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n12"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":19,"right":3,"bottom":14,"left":3}}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":{"top":19,"right":3,"bottom":14,"left":3}}
    style: {"background":"background"}
    id: "n1"
  -
@@ -2896,7 +2864,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/temperature-plus.png"
+       asset: "shared/icons/temperature-plus.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -2989,7 +2957,7 @@ variants:
      visible_when: >-
       (screen.output_setpoint_delivery ?? "") != "" ||
       (screen.output_zero_delivery ?? "") != ""
-     layout: {"direction":"column","gap":0,"shrink":0}
+     layout: {"gap":0,"shrink":0}
      id: "n5"
      style: {"background":"transparent"}
     -
@@ -3083,7 +3051,7 @@ variants:
              "stale" : "unavailable"))
            id: "n12"
            text_align: "start"
-         layout: {"direction":"column","gap":6,"padding":2,"shrink":0,"grow":0,"basis":"auto"}
+         layout: {"gap":6,"padding":2,"shrink":0,"grow":0,"basis":"auto"}
          style: {"background":"surface","radius":12}
          id: "n10"
         -
@@ -3121,10 +3089,10 @@ variants:
              ?? "") == "stale" ? "stale" : "unavailable"))
            id: "n15"
            text_align: "start"
-         layout: {"direction":"column","gap":6,"padding":2,"shrink":0,"grow":0,"basis":"auto"}
+         layout: {"gap":6,"padding":2,"shrink":0,"grow":0,"basis":"auto"}
          style: {"background":"surface","radius":12}
          id: "n13"
-       layout: {"direction":"column","wrap":false,"gap":2,"shrink":0}
+       layout: {"gap":2,"shrink":0}
        style: {"background":"transparent"}
        id: "n9"
       -
@@ -3135,7 +3103,7 @@ variants:
          text: "Off"
          layout: {"height":28,"shrink":0,"grow":1,"basis":52,"min_width":52}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Off","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":0,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -3147,13 +3115,13 @@ variants:
          wrap: "none"
          max_lines: 1
          text_align: "center"
-         asset: "icons/snowflake.png"
+         asset: "shared/icons/snowflake.png"
         -
          kind: "button"
          text: "Off"
          layout: {"height":28,"shrink":0,"grow":1,"basis":52,"min_width":52}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Off","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":0,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -3165,13 +3133,13 @@ variants:
          wrap: "none"
          max_lines: 1
          text_align: "center"
-         asset: "icons/snowflake.png"
+         asset: "shared/icons/snowflake.png"
         -
          kind: "button"
          text: "170 °C"
          layout: {"height":28,"shrink":0,"grow":1,"basis":52,"min_width":52}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"170 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":170,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -3188,7 +3156,7 @@ variants:
          text: "40 °C"
          layout: {"height":28,"shrink":0,"grow":1,"basis":52,"min_width":52}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"40 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":40,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -3205,7 +3173,7 @@ variants:
          text: "190 °C"
          layout: {"height":28,"shrink":0,"grow":1,"basis":52,"min_width":52}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"190 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":190,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -3222,7 +3190,7 @@ variants:
          text: "50 °C"
          layout: {"height":28,"shrink":0,"grow":1,"basis":52,"min_width":52}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"50 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":50,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -3239,7 +3207,7 @@ variants:
          text: "200 °C"
          layout: {"height":28,"shrink":0,"grow":1,"basis":52,"min_width":52}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"200 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":200,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -3256,7 +3224,7 @@ variants:
          text: "60 °C"
          layout: {"height":28,"shrink":0,"grow":1,"basis":52,"min_width":52}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"60 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":60,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -3273,7 +3241,7 @@ variants:
          text: "210 °C"
          layout: {"height":28,"shrink":0,"grow":1,"basis":52,"min_width":52}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"210 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":210,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -3290,7 +3258,7 @@ variants:
          text: "80 °C"
          layout: {"height":28,"shrink":0,"grow":1,"basis":52,"min_width":52}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"80 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":80,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -3307,7 +3275,7 @@ variants:
          text: "220 °C"
          layout: {"height":28,"shrink":0,"grow":1,"basis":52,"min_width":52}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"220 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":220,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -3324,7 +3292,7 @@ variants:
          text: "100 °C"
          layout: {"height":28,"shrink":0,"grow":1,"basis":52,"min_width":52}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"100 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+         a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":100,"unit":"celsius"}}]}
          enabled_when: >-
           (machine.interface_profile.bed_output ?? "") != "" &&
@@ -3344,7 +3312,6 @@ variants:
        text: "Numeric setpoint"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Numeric setpoint"}
        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"hotend"}}]}
        visible_when: >-
         (machine.interface_profile.extruder == true) && ((parameters.heater ==
@@ -3354,13 +3321,12 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/adjustments.png"
+       asset: "shared/icons/adjustments.png"
       -
        kind: "button"
        text: "Numeric setpoint"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Numeric setpoint"}
        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"bed"}}]}
        visible_when: "(machine.interface_profile.heated_bed == true) && ((parameters.heater == \"bed\"))"
        id: "n31"
@@ -3368,7 +3334,7 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/adjustments.png"
+       asset: "shared/icons/adjustments.png"
       -
        kind: "container"
        children:
@@ -3391,10 +3357,10 @@ variants:
            (text(machine.interface_profile.hotend_output ?? "—")) :
            (text(machine.interface_profile.bed_output ?? "—"))
          id: "n35"
-       layout: {"direction":"column","gap":3,"padding":10,"shrink":0}
+       layout: {"gap":3,"padding":10,"shrink":0}
        style: {"background":"surface","radius":10}
        id: "n33"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -3405,7 +3371,6 @@ variants:
        text: "Back"
        layout: {"height":22,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"caption","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n37"
        wrap: "none"
@@ -3416,16 +3381,15 @@ variants:
        text: "Stop"
        layout: {"height":22,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"caption","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n38"
        wrap: "none"
        max_lines: 1
        text_align: "center"
-     layout: {"direction":"row","wrap":false,"gap":2,"shrink":0,"height":22}
+     layout: {"direction":"row","gap":2,"shrink":0,"height":22}
      style: {"background":"transparent"}
      id: "n36"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":0,"padding":{"top":3,"right":0,"bottom":12,"left":0}}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":0,"padding":{"top":3,"right":0,"bottom":12,"left":0}}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -3450,7 +3414,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/temperature-plus.png"
+       asset: "shared/icons/temperature-plus.png"
        layout: {"width":18,"height":18,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -3468,7 +3432,7 @@ variants:
         text: "(parameters.heater == \"hotend\") ? (\"Hotend\") : (\"Heated bed\")"
        id: "n4"
        text_rotation: -90
-     layout: {"direction":"column","align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
+     layout: {"align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
      style: {"background":"surface","radius":8}
      id: "n2"
     -
@@ -3576,7 +3540,7 @@ variants:
                id: "n12"
                max_lines: 1
                overflow: "ellipsis"
-             layout: {"direction":"column","gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+             layout: {"gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
              style: {"background":"surface","radius":12}
              id: "n10"
             -
@@ -3627,12 +3591,12 @@ variants:
                id: "n15"
                max_lines: 1
                overflow: "ellipsis"
-             layout: {"direction":"column","gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+             layout: {"gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
              style: {"background":"surface","radius":12}
              id: "n13"
            style: {"background":"transparent"}
-           layout: {"direction":"row","align":"stretch","gap":4,"basis":40,"min_height":40,"max_height":48,"grow":1,"shrink":0}
-         layout: {"direction":"column","gap":4,"shrink":0,"grow":1,"basis":40,"min_height":40,"max_height":48}
+           layout: {"direction":"row","gap":4,"basis":40,"min_height":40,"max_height":48,"grow":1,"shrink":0}
+         layout: {"gap":4,"shrink":0,"grow":1,"basis":40,"min_height":40,"max_height":48}
          style: {"background":"transparent"}
          id: "n9"
         -
@@ -3643,7 +3607,7 @@ variants:
            text: "Off"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"Off","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":0,"unit":"celsius"}}]}
            enabled_when: >-
             (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -3655,13 +3619,13 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-           asset: "icons/snowflake.png"
+           asset: "shared/icons/snowflake.png"
           -
            kind: "button"
            text: "Off"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"Off","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":0,"unit":"celsius"}}]}
            enabled_when: >-
             (machine.interface_profile.bed_output ?? "") != "" &&
@@ -3673,13 +3637,13 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-           asset: "icons/snowflake.png"
+           asset: "shared/icons/snowflake.png"
           -
            kind: "button"
            text: "170 °C"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"170 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":170,"unit":"celsius"}}]}
            enabled_when: >-
             (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -3696,7 +3660,7 @@ variants:
            text: "40 °C"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"40 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":40,"unit":"celsius"}}]}
            enabled_when: >-
             (machine.interface_profile.bed_output ?? "") != "" &&
@@ -3713,7 +3677,7 @@ variants:
            text: "190 °C"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"190 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":190,"unit":"celsius"}}]}
            enabled_when: >-
             (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -3730,7 +3694,7 @@ variants:
            text: "50 °C"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"50 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":50,"unit":"celsius"}}]}
            enabled_when: >-
             (machine.interface_profile.bed_output ?? "") != "" &&
@@ -3747,7 +3711,7 @@ variants:
            text: "200 °C"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"200 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":200,"unit":"celsius"}}]}
            enabled_when: >-
             (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -3764,7 +3728,7 @@ variants:
            text: "60 °C"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"60 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":60,"unit":"celsius"}}]}
            enabled_when: >-
             (machine.interface_profile.bed_output ?? "") != "" &&
@@ -3781,7 +3745,7 @@ variants:
            text: "210 °C"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"210 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":210,"unit":"celsius"}}]}
            enabled_when: >-
             (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -3798,7 +3762,7 @@ variants:
            text: "80 °C"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"80 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":80,"unit":"celsius"}}]}
            enabled_when: >-
             (machine.interface_profile.bed_output ?? "") != "" &&
@@ -3815,7 +3779,7 @@ variants:
            text: "220 °C"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"220 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":220,"unit":"celsius"}}]}
            enabled_when: >-
             (machine.interface_profile.hotend_output ?? "") != "" &&
@@ -3832,7 +3796,7 @@ variants:
            text: "100 °C"
            layout: {"shrink":0,"grow":1,"basis":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"100 °C","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
+           a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":100,"unit":"celsius"}}]}
            enabled_when: >-
             (machine.interface_profile.bed_output ?? "") != "" &&
@@ -3844,7 +3808,7 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-         layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1,"align":"stretch"}
+         layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          id: "n16"
          style: {"background":"transparent"}
         -
@@ -3852,7 +3816,6 @@ variants:
          text: "Numeric setpoint"
          layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-         a11y: {"label":"Numeric setpoint"}
          events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"hotend"}}]}
          visible_when: >-
           (machine.interface_profile.extruder == true) && ((parameters.heater ==
@@ -3862,13 +3825,12 @@ variants:
          max_lines: 1
          overflow: "ellipsis"
          text_align: "start"
-         asset: "icons/adjustments.png"
+         asset: "shared/icons/adjustments.png"
         -
          kind: "button"
          text: "Numeric setpoint"
          layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-         a11y: {"label":"Numeric setpoint"}
          events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"bed"}}]}
          visible_when: "(machine.interface_profile.heated_bed == true) && ((parameters.heater == \"bed\"))"
          id: "n30"
@@ -3876,7 +3838,7 @@ variants:
          max_lines: 1
          overflow: "ellipsis"
          text_align: "start"
-         asset: "icons/adjustments.png"
+         asset: "shared/icons/adjustments.png"
         -
          kind: "container"
          children:
@@ -3899,13 +3861,13 @@ variants:
              (text(machine.interface_profile.hotend_output ?? "—")) :
              (text(machine.interface_profile.bed_output ?? "—"))
            id: "n34"
-         layout: {"direction":"column","gap":3,"padding":10,"shrink":0}
+         layout: {"gap":3,"padding":10,"shrink":0}
          style: {"background":"surface","radius":10}
          id: "n32"
-       layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
        style: {"background":"transparent"}
        id: "n8"
-     layout: {"direction":"column","grow":1,"basis":0,"min_width":0,"gap":4,"overflow":"scroll"}
+     layout: {"grow":1,"basis":0,"min_width":0,"gap":4,"overflow":"scroll"}
      style: {"background":"transparent"}
     -
      kind: "container"
@@ -3915,10 +3877,9 @@ variants:
        text: "Back"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n36"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
@@ -3927,17 +3888,16 @@ variants:
        text: "Stop"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n37"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
-     layout: {"direction":"column","align":"stretch","shrink":0,"gap":6}
+     layout: {"shrink":0,"gap":6}
      style: {"background":"transparent"}
      id: "n35"
-   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8,"align":"stretch"}
+   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -3959,7 +3919,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/temperature-plus.png"
+       asset: "shared/icons/temperature-plus.png"
        layout: {"width":18,"height":18,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -3977,7 +3937,7 @@ variants:
         text: "(parameters.heater == \"hotend\") ? (\"Hotend\") : (\"Heated bed\")"
        id: "n4"
        text_rotation: -90
-     layout: {"direction":"column","align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
+     layout: {"align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
      style: {"background":"surface","radius":8}
      id: "n2"
     -
@@ -4048,7 +4008,6 @@ variants:
          text: "Available tools"
          layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-         a11y: {"label":"Available tools"}
          events: {"activate":[{"kind":"navigate","target":"extensions.yaml","mode":"push"}]}
          visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
          id: "n10"
@@ -4056,13 +4015,12 @@ variants:
          max_lines: 1
          overflow: "ellipsis"
          text_align: "start"
-         asset: "icons/apps.png"
+         asset: "shared/icons/apps.png"
         -
          kind: "button"
          text: "Machine configuration"
          layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-         a11y: {"label":"Machine configuration"}
          events: {"activate":[{"kind":"navigate","target":"discovery.yaml","mode":"push"}]}
          visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
          id: "n11"
@@ -4070,11 +4028,11 @@ variants:
          max_lines: 1
          overflow: "ellipsis"
          text_align: "start"
-         asset: "icons/search.png"
-       layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+         asset: "shared/icons/search.png"
+       layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
        style: {"background":"transparent"}
        id: "n8"
-     layout: {"direction":"column","grow":1,"basis":0,"min_width":0,"gap":4,"overflow":"scroll"}
+     layout: {"grow":1,"basis":0,"min_width":0,"gap":4,"overflow":"scroll"}
      style: {"background":"transparent"}
     -
      kind: "container"
@@ -4084,10 +4042,9 @@ variants:
        text: "Back"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n13"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
@@ -4096,17 +4053,16 @@ variants:
        text: "Stop"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n14"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
-     layout: {"direction":"column","align":"stretch","shrink":0,"gap":6}
+     layout: {"shrink":0,"gap":6}
      style: {"background":"transparent"}
      id: "n12"
-   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8,"align":"stretch"}
+   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8}
    style: {"background":"background"}
    id: "n1"
 state_defaults:

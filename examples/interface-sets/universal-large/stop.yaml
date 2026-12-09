@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
           layout:
             width: 24
             height: 24
@@ -128,8 +128,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Inspect alarms"
           events:
             activate:
               -
@@ -138,9 +136,8 @@ root:
                 mode: "push"
           id: "n9"
           text_align: "start"
-          asset: "icons/alert-triangle.png"
+          asset: "shared/icons/alert-triangle.png"
       layout:
-        direction: "column"
         gap: 12
         grow: 1
         basis: 0
@@ -164,14 +161,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n11"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -198,10 +193,9 @@ root:
                   kind: "stop"
           enabled_when: "(true) && at(machine.capabilities, \"stop\") == true"
           id: "n12"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 40
@@ -209,7 +203,6 @@ root:
         background: "transparent"
       id: "n10"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -233,7 +226,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               layout:
                 width: 34
                 height: 34
@@ -342,8 +335,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Inspect alarms"
               events:
                 activate:
                   -
@@ -352,9 +343,8 @@ variants:
                     mode: "push"
               id: "n9"
               text_align: "start"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
           layout:
-            direction: "column"
             gap: 17
             grow: 1
             basis: 0
@@ -378,14 +368,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 11
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n11"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -412,10 +400,9 @@ variants:
                       kind: "stop"
               enabled_when: "(true) && at(machine.capabilities, \"stop\") == true"
               id: "n12"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 8
             shrink: 0
             height: 56
@@ -423,651 +410,12 @@ variants:
             background: "transparent"
           id: "n10"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
           percent: 100
         gap: 4
         padding: 11
-      style:
-        background: "background"
-      id: "n1"
-  -
-    priority: 10
-    shape: "round"
-    min_width: 320
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/player-stop.png"
-              layout:
-                width: 20
-                height: 20
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Software stop"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Software stop"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Machine state unknown"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: "concat(\"Reported machine state: \", text(machine.machine_state ?? \"unknown\"))"
-              id: "n6"
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
-                  request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
-                  (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
-              visible_when: >-
-                (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
-                "stop") ?? false) != true)
-              id: "n7"
-            -
-              kind: "text"
-              text: "Software stop, not an E-stop."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n8"
-            -
-              kind: "button"
-              text: "Inspect alarms"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Inspect alarms"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "alarms.yaml"
-                    mode: "push"
-              id: "n9"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/alert-triangle.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n11"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Send stop now"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "stop"
-              enabled_when: "(true) && at(machine.capabilities, \"stop\") == true"
-              id: "n12"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n10"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_width: 319
-    priority: 10
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Software stop"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Machine state unknown"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: "concat(\"Reported machine state: \", text(machine.machine_state ?? \"unknown\"))"
-              id: "n6"
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
-                  request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
-                  (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
-              visible_when: >-
-                (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
-                "stop") ?? false) != true)
-              id: "n7"
-            -
-              kind: "text"
-              text: "Software stop, not an E-stop."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n8"
-            -
-              kind: "button"
-              text: "Inspect alarms"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Inspect alarms"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "alarms.yaml"
-                    mode: "push"
-              id: "n9"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/alert-triangle.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n11"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Send stop now"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "stop"
-              enabled_when: "(true) && at(machine.capabilities, \"stop\") == true"
-              id: "n12"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n10"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_height: 159
-    priority: 20
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/player-stop.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Software stop"
-              wrap: "word"
-              layout:
-                height: 12
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: 12
-            shrink: 0
-            padding:
-              top: 0
-              right: 3
-              bottom: 0
-              left: 3
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Machine state unknown"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: "concat(\"Reported machine state: \", text(machine.machine_state ?? \"unknown\"))"
-              id: "n5"
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
-                  request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
-                  (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
-              visible_when: >-
-                (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
-                "stop") ?? false) != true)
-              id: "n6"
-            -
-              kind: "text"
-              text: "Software stop, not an E-stop."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n7"
-            -
-              kind: "button"
-              text: "Inspect alarms"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Inspect alarms"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "alarms.yaml"
-                    mode: "push"
-              id: "n8"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/alert-triangle.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n4"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Send stop now"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "stop"
-              enabled_when: "(true) && at(machine.capabilities, \"stop\") == true"
-              id: "n11"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 18
-          style:
-            background: "transparent"
-          id: "n9"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 1
-        padding: 1
       style:
         background: "background"
       id: "n1"
@@ -1083,7 +431,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               layout:
                 width: 24
                 height: 24
@@ -1192,8 +540,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Inspect alarms"
               events:
                 activate:
                   -
@@ -1202,9 +548,8 @@ variants:
                     mode: "push"
               id: "n9"
               text_align: "start"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
           layout:
-            direction: "column"
             gap: 12
             grow: 1
             basis: 0
@@ -1228,14 +573,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n11"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1262,10 +605,9 @@ variants:
                       kind: "stop"
               enabled_when: "(true) && at(machine.capabilities, \"stop\") == true"
               id: "n12"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 40
@@ -1273,655 +615,12 @@ variants:
             background: "transparent"
           id: "n10"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
           percent: 100
         gap: 3
         padding: 8
-      style:
-        background: "background"
-      id: "n1"
-  -
-    min_height: 160
-    max_height: 240
-    priority: 25
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/player-stop.png"
-              layout:
-                width: 20
-                height: 20
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Software stop"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Software stop"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Machine state unknown"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: "concat(\"Reported machine state: \", text(machine.machine_state ?? \"unknown\"))"
-              id: "n6"
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
-                  request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
-                  (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
-              visible_when: >-
-                (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
-                "stop") ?? false) != true)
-              id: "n7"
-            -
-              kind: "text"
-              text: "Software stop, not an E-stop."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n8"
-            -
-              kind: "button"
-              text: "Inspect alarms"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 52
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Inspect alarms"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "alarms.yaml"
-                    mode: "push"
-              id: "n9"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/alert-triangle.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n11"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Send stop now"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "stop"
-              enabled_when: "(true) && at(machine.capabilities, \"stop\") == true"
-              id: "n12"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n10"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_width: 319
-    priority: 40
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Software stop"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Not an E-stop."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n8"
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
-                  request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
-                  (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
-              visible_when: >-
-                (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
-                "stop") ?? false) != true)
-              id: "n7"
-            -
-              kind: "text"
-              text: "Machine state unknown"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: "concat(\"Reported: \", text(machine.machine_state ?? \"unknown\"))"
-              id: "n6"
-            -
-              kind: "button"
-              text: "Inspect alarms"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Inspect alarms"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "alarms.yaml"
-                    mode: "push"
-              id: "n9"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/alert-triangle.png"
-          layout:
-            direction: "column"
-            gap: 1
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n11"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Send stop now"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "stop"
-              enabled_when: "(true) && at(machine.capabilities, \"stop\") == true"
-              id: "n12"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n10"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding:
-          top: 5
-          right: 3
-          bottom: 5
-          left: 3
-      style:
-        background: "background"
-      id: "n1"
-    shape: "round"
-    min_height: 160
-    max_height: 240
-  -
-    shape: "rect"
-    min_width: 640
-    max_width: 640
-    min_height: 172
-    max_height: 172
-    priority: 43
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/player-stop.png"
-              layout:
-                width: 18
-                height: 18
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Software stop"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Software stop"
-              wrap: "none"
-              layout:
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-              text_rotation: -90
-          layout:
-            direction: "column"
-            align: "center"
-            justify: "center"
-            gap: 6
-            padding: 6
-            shrink: 0
-          style:
-            background: "surface"
-            radius: 8
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Machine state unknown"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: "concat(\"Reported machine state: \", text(machine.machine_state ?? \"unknown\"))"
-              id: "n6"
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
-                  request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
-                  (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
-              visible_when: >-
-                (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
-                "stop") ?? false) != true)
-              id: "n7"
-            -
-              kind: "text"
-              text: "Software stop, not an E-stop."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n8"
-            -
-              kind: "button"
-              text: "Inspect alarms"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 44
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Inspect alarms"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "alarms.yaml"
-                    mode: "push"
-              id: "n9"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/alert-triangle.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                basis: 0
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n11"
-              asset: "icons/arrow-left.png"
-              icon_stack: true
-              wrap: "none"
-              max_lines: 1
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                basis: 0
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Send stop now"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "stop"
-              enabled_when: "(true) && at(machine.capabilities, \"stop\") == true"
-              id: "n12"
-              asset: "icons/player-stop.png"
-              icon_stack: true
-              wrap: "none"
-              max_lines: 1
-          layout:
-            direction: "column"
-            align: "stretch"
-            shrink: 0
-            gap: 6
-          style:
-            background: "transparent"
-          id: "n10"
-      layout:
-        direction: "row"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 8
-        padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

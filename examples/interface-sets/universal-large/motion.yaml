@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/arrows-move.png"
+          asset: "shared/icons/arrows-move.png"
           layout:
             width: 24
             height: 24
@@ -98,7 +98,6 @@ root:
                     text: "text(machine.machine_state ?? \"—\")"
                   id: "n9"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -136,7 +135,6 @@ root:
                     text: "text(machine.job.path ?? \"—\")"
                   id: "n12"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -176,7 +174,6 @@ root:
                       text(machine.job.percent.value ?? "—") : "—"
                   id: "n15"
               layout:
-                direction: "column"
                 gap: 3
                 padding: 10
                 shrink: 0
@@ -237,7 +234,6 @@ root:
               id: "n19"
               layout: {}
           layout:
-            direction: "column"
             width: 260
             shrink: 0
             gap: 6
@@ -270,13 +266,11 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog X"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "x"
@@ -285,7 +279,7 @@ root:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "x" : machine.configured_axes.X)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog Y"
@@ -300,13 +294,11 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog Y"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "y"
@@ -320,7 +312,7 @@ root:
                 machine.interface_profile.laser == true ||
                 machine.interface_profile.plotter == true)
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog Z"
@@ -335,13 +327,11 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog Z"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "z"
@@ -350,7 +340,7 @@ root:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "z" : machine.configured_axes.Z)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog A"
@@ -365,13 +355,11 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog A"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "a"
@@ -380,7 +368,7 @@ root:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "a" : machine.configured_axes.A)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog B"
@@ -395,13 +383,11 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog B"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "b"
@@ -410,7 +396,7 @@ root:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "b" : machine.configured_axes.B)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog C"
@@ -425,13 +411,11 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog C"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "c"
@@ -440,7 +424,7 @@ root:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "c" : machine.configured_axes.C)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Filament setup"
@@ -455,8 +439,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Filament setup"
               events:
                 activate:
                   -
@@ -466,7 +448,7 @@ root:
               visible_when: "machine.interface_profile.extruder == true"
               id: "n28"
               text_align: "start"
-              asset: "icons/line-dashed.png"
+              asset: "shared/icons/line-dashed.png"
             -
               kind: "button"
               text: "Home axes"
@@ -481,8 +463,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Home axes"
               events:
                 activate:
                   -
@@ -491,7 +471,7 @@ root:
                     mode: "push"
               id: "n29"
               text_align: "start"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
             -
               kind: "button"
               text: "Work coordinates"
@@ -506,8 +486,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinates"
               events:
                 activate:
                   -
@@ -516,7 +494,7 @@ root:
                     mode: "push"
               id: "n30"
               text_align: "start"
-              asset: "icons/target.png"
+              asset: "shared/icons/target.png"
             -
               kind: "button"
               text: "Z offset"
@@ -531,8 +509,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Z offset"
               events:
                 activate:
                   -
@@ -541,7 +517,7 @@ root:
                     mode: "push"
               id: "n31"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Probe"
@@ -556,8 +532,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Probe"
               events:
                 activate:
                   -
@@ -567,7 +541,7 @@ root:
               visible_when: "machine.interface_profile.probe == true"
               id: "n32"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Fine positioning"
@@ -582,8 +556,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fine positioning"
               events:
                 activate:
                   -
@@ -594,7 +566,7 @@ root:
                       mode: "fine"
               id: "n33"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
             -
               kind: "button"
               text: "Travel positioning"
@@ -609,8 +581,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Travel positioning"
               events:
                 activate:
                   -
@@ -621,9 +591,8 @@ root:
                       mode: "coarse"
               id: "n34"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
           layout:
-            direction: "column"
             gap: 8
             grow: 1
             basis: 0
@@ -656,8 +625,6 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
@@ -666,7 +633,7 @@ root:
           max_lines: 1
           text_align: "center"
           id: "n36"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Move to"
@@ -692,7 +659,7 @@ root:
           max_lines: 1
           text_align: "center"
           id: "n37"
-          asset: "icons/map-pin.png"
+          asset: "shared/icons/map-pin.png"
         -
           kind: "button"
           text: "Stop"
@@ -706,8 +673,6 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
@@ -718,10 +683,9 @@ root:
           max_lines: 1
           text_align: "center"
           id: "n38"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 40
@@ -729,7 +693,6 @@ root:
         background: "transparent"
       id: "n35"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -740,1771 +703,6 @@ root:
     background: "background"
   id: "n1"
 variants:
-  -
-    priority: 10
-    shape: "round"
-    min_width: 320
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/arrows-move.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Manual movement"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "X"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog X"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "x"
-                  id: "n6"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "x" : machine.configured_axes.X)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "Y"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog Y"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "y"
-                  id: "n7"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "y" : machine.configured_axes.Y)) ?? null) != null &&
-                    (machine.interface_profile.lathe != true ||
-                    machine.interface_profile.printer == true ||
-                    machine.interface_profile.cnc == true ||
-                    machine.interface_profile.laser == true ||
-                    machine.interface_profile.plotter == true)
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "Z"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog Z"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "z"
-                  id: "n8"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "z" : machine.configured_axes.Z)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-                align: "stretch"
-              id: "n5"
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "A"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog A"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "a"
-                  id: "n10"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "a" : machine.configured_axes.A)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "B"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog B"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "b"
-                  id: "n11"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "b" : machine.configured_axes.B)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "C"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog C"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "c"
-                  id: "n12"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "c" : machine.configured_axes.C)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-                align: "stretch"
-              visible_when: >-
-                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "a" : machine.configured_axes.A)) ?? null) != null) ?? false) ||
-                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "b" : machine.configured_axes.B)) ?? null) != null) ?? false) ||
-                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "c" : machine.configured_axes.C)) ?? null) != null) ?? false)
-              id: "n9"
-              style:
-                background: "transparent"
-            -
-              kind: "button"
-              text: "Filament setup"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Filament setup"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "filament.yaml"
-                    mode: "push"
-              visible_when: "machine.interface_profile.extruder == true"
-              id: "n13"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/line-dashed.png"
-            -
-              kind: "button"
-              text: "Home axes"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Home axes"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "homing.yaml"
-                    mode: "push"
-              id: "n14"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/home-move.png"
-            -
-              kind: "button"
-              text: "Work coordinates"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Work coordinates"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "work-offset.yaml"
-                    mode: "push"
-              id: "n15"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/target.png"
-            -
-              kind: "button"
-              text: "Z offset"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Z offset"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "z-offset.yaml"
-                    mode: "push"
-              id: "n16"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
-            -
-              kind: "button"
-              text: "Probe"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Probe"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "probe.yaml"
-                    mode: "push"
-              visible_when: "machine.interface_profile.probe == true"
-              id: "n17"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
-            -
-              kind: "button"
-              text: "Fine positioning"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Fine positioning"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "motion-step-menu.yaml"
-                    mode: "push"
-                    arguments:
-                      mode: "fine"
-              id: "n18"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/ruler-2.png"
-            -
-              kind: "button"
-              text: "Travel positioning"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Travel positioning"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "motion-step-menu.yaml"
-                    mode: "push"
-                    arguments:
-                      mode: "coarse"
-              id: "n19"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/ruler-2.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n4"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n21"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Map"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Absolute move"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "absolute-move.yaml"
-                    mode: "push"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n22"
-              asset: "icons/map-pin.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n23"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n20"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding:
-          top: 5
-          right: 3
-          bottom: 14
-          left: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_width: 319
-    priority: 10
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Manual movement"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "X"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog X"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "x"
-                  id: "n6"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "x" : machine.configured_axes.X)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "Y"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog Y"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "y"
-                  id: "n7"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "y" : machine.configured_axes.Y)) ?? null) != null &&
-                    (machine.interface_profile.lathe != true ||
-                    machine.interface_profile.printer == true ||
-                    machine.interface_profile.cnc == true ||
-                    machine.interface_profile.laser == true ||
-                    machine.interface_profile.plotter == true)
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "Z"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog Z"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "z"
-                  id: "n8"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "z" : machine.configured_axes.Z)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-                align: "stretch"
-              id: "n5"
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "A"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog A"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "a"
-                  id: "n10"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "a" : machine.configured_axes.A)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "B"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog B"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "b"
-                  id: "n11"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "b" : machine.configured_axes.B)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "C"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog C"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "c"
-                  id: "n12"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "c" : machine.configured_axes.C)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-                align: "stretch"
-              visible_when: >-
-                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "a" : machine.configured_axes.A)) ?? null) != null) ?? false) ||
-                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "b" : machine.configured_axes.B)) ?? null) != null) ?? false) ||
-                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "c" : machine.configured_axes.C)) ?? null) != null) ?? false)
-              id: "n9"
-              style:
-                background: "transparent"
-            -
-              kind: "button"
-              text: "Filament setup"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Filament setup"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "filament.yaml"
-                    mode: "push"
-              visible_when: "machine.interface_profile.extruder == true"
-              id: "n13"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/line-dashed.png"
-            -
-              kind: "button"
-              text: "Home axes"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Home axes"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "homing.yaml"
-                    mode: "push"
-              id: "n14"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/home-move.png"
-            -
-              kind: "button"
-              text: "Work coordinates"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Work coordinates"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "work-offset.yaml"
-                    mode: "push"
-              id: "n15"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/target.png"
-            -
-              kind: "button"
-              text: "Z offset"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Z offset"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "z-offset.yaml"
-                    mode: "push"
-              id: "n16"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
-            -
-              kind: "button"
-              text: "Probe"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Probe"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "probe.yaml"
-                    mode: "push"
-              visible_when: "machine.interface_profile.probe == true"
-              id: "n17"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
-            -
-              kind: "button"
-              text: "Fine positioning"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Fine positioning"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "motion-step-menu.yaml"
-                    mode: "push"
-                    arguments:
-                      mode: "fine"
-              id: "n18"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/ruler-2.png"
-            -
-              kind: "button"
-              text: "Travel positioning"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Travel positioning"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "motion-step-menu.yaml"
-                    mode: "push"
-                    arguments:
-                      mode: "coarse"
-              id: "n19"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/ruler-2.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n4"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n21"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Map"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Absolute move"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "absolute-move.yaml"
-                    mode: "push"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n22"
-              asset: "icons/map-pin.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n23"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n20"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding:
-          top: 5
-          right: 3
-          bottom: 14
-          left: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_height: 159
-    priority: 20
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/arrows-move.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Manual movement"
-              wrap: "word"
-              layout:
-                height: 12
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: 12
-            shrink: 0
-            padding:
-              top: 0
-              right: 3
-              bottom: 0
-              left: 3
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "X"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog X"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "x"
-                  id: "n6"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "x" : machine.configured_axes.X)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "Y"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog Y"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "y"
-                  id: "n7"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "y" : machine.configured_axes.Y)) ?? null) != null &&
-                    (machine.interface_profile.lathe != true ||
-                    machine.interface_profile.printer == true ||
-                    machine.interface_profile.cnc == true ||
-                    machine.interface_profile.laser == true ||
-                    machine.interface_profile.plotter == true)
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "Z"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog Z"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "z"
-                  id: "n8"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "z" : machine.configured_axes.Z)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-                align: "stretch"
-              id: "n5"
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "A"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog A"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "a"
-                  id: "n10"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "a" : machine.configured_axes.A)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "B"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog B"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "b"
-                  id: "n11"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "b" : machine.configured_axes.B)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "C"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog C"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "c"
-                  id: "n12"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "c" : machine.configured_axes.C)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-                align: "stretch"
-              visible_when: >-
-                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "a" : machine.configured_axes.A)) ?? null) != null) ?? false) ||
-                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "b" : machine.configured_axes.B)) ?? null) != null) ?? false) ||
-                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "c" : machine.configured_axes.C)) ?? null) != null) ?? false)
-              id: "n9"
-              style:
-                background: "transparent"
-            -
-              kind: "button"
-              text: "Filament setup"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Filament setup"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "filament.yaml"
-                    mode: "push"
-              visible_when: "machine.interface_profile.extruder == true"
-              id: "n13"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/line-dashed.png"
-            -
-              kind: "button"
-              text: "Home axes"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Home axes"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "homing.yaml"
-                    mode: "push"
-              id: "n14"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/home-move.png"
-            -
-              kind: "button"
-              text: "Work coordinates"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Work coordinates"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "work-offset.yaml"
-                    mode: "push"
-              id: "n15"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/target.png"
-            -
-              kind: "button"
-              text: "Z offset"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Z offset"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "z-offset.yaml"
-                    mode: "push"
-              id: "n16"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
-            -
-              kind: "button"
-              text: "Probe"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Probe"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "probe.yaml"
-                    mode: "push"
-              visible_when: "machine.interface_profile.probe == true"
-              id: "n17"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
-            -
-              kind: "button"
-              text: "Fine positioning"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Fine positioning"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "motion-step-menu.yaml"
-                    mode: "push"
-                    arguments:
-                      mode: "fine"
-              id: "n18"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/ruler-2.png"
-            -
-              kind: "button"
-              text: "Travel positioning"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Travel positioning"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "motion-step-menu.yaml"
-                    mode: "push"
-                    arguments:
-                      mode: "coarse"
-              id: "n19"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/ruler-2.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n4"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n21"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "Map"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Absolute move"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "absolute-move.yaml"
-                    mode: "push"
-              id: "n22"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n23"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 18
-          style:
-            background: "transparent"
-          id: "n20"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 1
-        padding: 1
-      style:
-        background: "background"
-      id: "n1"
   -
     max_width: 699
     min_width: 320
@@ -2517,7 +715,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 24
                 height: 24
@@ -2579,13 +777,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Jog X"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "jog-axis.yaml"
+                        target: "shared/machine-v1/motion/jog-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "x"
@@ -2594,7 +790,7 @@ variants:
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "x" : machine.configured_axes.X)) ?? null) != null
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Jog Y"
@@ -2608,13 +804,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Jog Y"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "jog-axis.yaml"
+                        target: "shared/machine-v1/motion/jog-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "y"
@@ -2628,12 +822,11 @@ variants:
                     machine.interface_profile.laser == true ||
                     machine.interface_profile.plotter == true)
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
               style:
                 background: "transparent"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 12
                 shrink: 0
                 basis: 46
@@ -2667,13 +860,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Jog Z"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "jog-axis.yaml"
+                        target: "shared/machine-v1/motion/jog-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "z"
@@ -2682,7 +873,7 @@ variants:
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "z" : machine.configured_axes.Z)) ?? null) != null
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Jog A"
@@ -2696,13 +887,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Jog A"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "jog-axis.yaml"
+                        target: "shared/machine-v1/motion/jog-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "a"
@@ -2711,12 +900,11 @@ variants:
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "a" : machine.configured_axes.A)) ?? null) != null
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
               style:
                 background: "transparent"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 12
                 shrink: 0
                 basis: 46
@@ -2745,13 +933,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Jog B"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "jog-axis.yaml"
+                        target: "shared/machine-v1/motion/jog-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "b"
@@ -2760,7 +946,7 @@ variants:
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "b" : machine.configured_axes.B)) ?? null) != null
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Jog C"
@@ -2774,13 +960,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Jog C"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "jog-axis.yaml"
+                        target: "shared/machine-v1/motion/jog-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "c"
@@ -2789,12 +973,11 @@ variants:
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "c" : machine.configured_axes.C)) ?? null) != null
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
               style:
                 background: "transparent"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 12
                 shrink: 0
                 basis: 46
@@ -2823,8 +1006,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Filament setup"
                   events:
                     activate:
                       -
@@ -2834,7 +1015,7 @@ variants:
                   visible_when: "machine.interface_profile.extruder == true"
                   id: "n12"
                   text_align: "start"
-                  asset: "icons/line-dashed.png"
+                  asset: "shared/icons/line-dashed.png"
                 -
                   kind: "button"
                   text: "Home axes"
@@ -2848,8 +1029,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Home axes"
                   events:
                     activate:
                       -
@@ -2858,12 +1037,11 @@ variants:
                         mode: "push"
                   id: "n13"
                   text_align: "start"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
               style:
                 background: "transparent"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 12
                 shrink: 0
                 basis: 46
@@ -2887,8 +1065,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Work coordinates"
                   events:
                     activate:
                       -
@@ -2897,7 +1073,7 @@ variants:
                         mode: "push"
                   id: "n14"
                   text_align: "start"
-                  asset: "icons/target.png"
+                  asset: "shared/icons/target.png"
                 -
                   kind: "button"
                   text: "Z offset"
@@ -2911,8 +1087,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Z offset"
                   events:
                     activate:
                       -
@@ -2921,12 +1095,11 @@ variants:
                         mode: "push"
                   id: "n15"
                   text_align: "start"
-                  asset: "icons/arrow-bar-to-down.png"
+                  asset: "shared/icons/arrow-bar-to-down.png"
               style:
                 background: "transparent"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 12
                 shrink: 0
                 basis: 46
@@ -2950,8 +1123,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Probe"
                   events:
                     activate:
                       -
@@ -2961,7 +1132,7 @@ variants:
                   visible_when: "machine.interface_profile.probe == true"
                   id: "n16"
                   text_align: "start"
-                  asset: "icons/arrow-bar-to-down.png"
+                  asset: "shared/icons/arrow-bar-to-down.png"
                 -
                   kind: "button"
                   text: "Fine positioning"
@@ -2975,8 +1146,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Fine positioning"
                   events:
                     activate:
                       -
@@ -2987,12 +1156,11 @@ variants:
                           mode: "fine"
                   id: "n17"
                   text_align: "start"
-                  asset: "icons/ruler-2.png"
+                  asset: "shared/icons/ruler-2.png"
               style:
                 background: "transparent"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 12
                 shrink: 0
                 basis: 46
@@ -3016,8 +1184,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Travel positioning"
                   events:
                     activate:
                       -
@@ -3028,12 +1194,11 @@ variants:
                           mode: "coarse"
                   id: "n18"
                   text_align: "start"
-                  asset: "icons/ruler-2.png"
+                  asset: "shared/icons/ruler-2.png"
               style:
                 background: "transparent"
               layout:
                 direction: "row"
-                align: "stretch"
                 gap: 12
                 shrink: 0
                 basis: 46
@@ -3041,7 +1206,6 @@ variants:
                 max_height: 96
                 grow: 1
           layout:
-            direction: "column"
             gap: 12
             grow: 1
             basis: 0
@@ -3065,8 +1229,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3075,7 +1237,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n20"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Move to"
@@ -3101,7 +1263,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n21"
-              asset: "icons/map-pin.png"
+              asset: "shared/icons/map-pin.png"
             -
               kind: "button"
               text: "Stop"
@@ -3115,8 +1277,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3127,10 +1287,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n22"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 40
@@ -3138,7 +1297,6 @@ variants:
             background: "transparent"
           id: "n19"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3161,7 +1319,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 24
                 height: 24
@@ -3267,7 +1425,6 @@ variants:
                     (machine.job.state ?? "") != "paused" &&
                     machine.capabilities.jog == true)
                   layout:
-                    direction: "column"
                     gap: 8
                     shrink: 0
                   id: "n7"
@@ -3357,13 +1514,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog X"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "x"
@@ -3372,7 +1527,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "x" : machine.configured_axes.X)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog Y"
@@ -3387,13 +1542,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog Y"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "y"
@@ -3407,7 +1560,7 @@ variants:
                 machine.interface_profile.laser == true ||
                 machine.interface_profile.plotter == true)
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog Z"
@@ -3422,13 +1575,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog Z"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "z"
@@ -3437,7 +1588,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "z" : machine.configured_axes.Z)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog A"
@@ -3452,13 +1603,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog A"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "a"
@@ -3467,7 +1616,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "a" : machine.configured_axes.A)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog B"
@@ -3482,13 +1631,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog B"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "b"
@@ -3497,7 +1644,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "b" : machine.configured_axes.B)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog C"
@@ -3512,13 +1659,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog C"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "c"
@@ -3527,7 +1672,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "c" : machine.configured_axes.C)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Filament setup"
@@ -3542,8 +1687,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Filament setup"
               events:
                 activate:
                   -
@@ -3553,7 +1696,7 @@ variants:
               visible_when: "machine.interface_profile.extruder == true"
               id: "n17"
               text_align: "start"
-              asset: "icons/line-dashed.png"
+              asset: "shared/icons/line-dashed.png"
             -
               kind: "button"
               text: "Home axes"
@@ -3568,8 +1711,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Home axes"
               events:
                 activate:
                   -
@@ -3578,7 +1719,7 @@ variants:
                     mode: "push"
               id: "n18"
               text_align: "start"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
             -
               kind: "button"
               text: "Work coordinates"
@@ -3593,8 +1734,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinates"
               events:
                 activate:
                   -
@@ -3603,7 +1742,7 @@ variants:
                     mode: "push"
               id: "n19"
               text_align: "start"
-              asset: "icons/target.png"
+              asset: "shared/icons/target.png"
             -
               kind: "button"
               text: "Z offset"
@@ -3618,8 +1757,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Z offset"
               events:
                 activate:
                   -
@@ -3628,7 +1765,7 @@ variants:
                     mode: "push"
               id: "n20"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Probe"
@@ -3643,8 +1780,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Probe"
               events:
                 activate:
                   -
@@ -3654,7 +1789,7 @@ variants:
               visible_when: "machine.interface_profile.probe == true"
               id: "n21"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Fine positioning"
@@ -3669,8 +1804,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fine positioning"
               events:
                 activate:
                   -
@@ -3681,7 +1814,7 @@ variants:
                       mode: "fine"
               id: "n22"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
             -
               kind: "button"
               text: "Travel positioning"
@@ -3696,8 +1829,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Travel positioning"
               events:
                 activate:
                   -
@@ -3708,9 +1839,8 @@ variants:
                       mode: "coarse"
               id: "n23"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
           layout:
-            direction: "column"
             gap: 12
             grow: 1
             basis: 0
@@ -3734,8 +1864,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3744,7 +1872,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n25"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Exact"
@@ -3765,7 +1893,7 @@ variants:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis:
@@ -3822,7 +1950,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n26"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Move to"
@@ -3848,7 +1976,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n27"
-              asset: "icons/map-pin.png"
+              asset: "shared/icons/map-pin.png"
             -
               kind: "button"
               text: "Stop"
@@ -3862,8 +1990,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3874,10 +2000,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n28"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 40
@@ -3885,7 +2010,6 @@ variants:
             background: "transparent"
           id: "n24"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3908,7 +2032,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 24
                 height: 24
@@ -4014,7 +2138,6 @@ variants:
                     (machine.job.state ?? "") != "paused" &&
                     machine.capabilities.jog == true)
                   layout:
-                    direction: "column"
                     gap: 8
                     shrink: 0
                   id: "n7"
@@ -4104,13 +2227,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog X"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "x"
@@ -4119,7 +2240,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "x" : machine.configured_axes.X)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog Y"
@@ -4134,13 +2255,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog Y"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "y"
@@ -4154,7 +2273,7 @@ variants:
                 machine.interface_profile.laser == true ||
                 machine.interface_profile.plotter == true)
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog Z"
@@ -4169,13 +2288,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog Z"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "z"
@@ -4184,7 +2301,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "z" : machine.configured_axes.Z)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog A"
@@ -4199,13 +2316,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog A"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "a"
@@ -4214,7 +2329,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "a" : machine.configured_axes.A)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog B"
@@ -4229,13 +2344,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog B"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "b"
@@ -4244,7 +2357,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "b" : machine.configured_axes.B)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog C"
@@ -4259,13 +2372,11 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog C"
               events:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis: "c"
@@ -4274,7 +2385,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "c" : machine.configured_axes.C)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Filament setup"
@@ -4289,8 +2400,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Filament setup"
               events:
                 activate:
                   -
@@ -4300,7 +2409,7 @@ variants:
               visible_when: "machine.interface_profile.extruder == true"
               id: "n17"
               text_align: "start"
-              asset: "icons/line-dashed.png"
+              asset: "shared/icons/line-dashed.png"
             -
               kind: "button"
               text: "Home axes"
@@ -4315,8 +2424,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Home axes"
               events:
                 activate:
                   -
@@ -4325,7 +2432,7 @@ variants:
                     mode: "push"
               id: "n18"
               text_align: "start"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
             -
               kind: "button"
               text: "Work coordinates"
@@ -4340,8 +2447,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinates"
               events:
                 activate:
                   -
@@ -4350,7 +2455,7 @@ variants:
                     mode: "push"
               id: "n19"
               text_align: "start"
-              asset: "icons/target.png"
+              asset: "shared/icons/target.png"
             -
               kind: "button"
               text: "Z offset"
@@ -4365,8 +2470,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Z offset"
               events:
                 activate:
                   -
@@ -4375,7 +2478,7 @@ variants:
                     mode: "push"
               id: "n20"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Probe"
@@ -4390,8 +2493,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Probe"
               events:
                 activate:
                   -
@@ -4401,7 +2502,7 @@ variants:
               visible_when: "machine.interface_profile.probe == true"
               id: "n21"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Fine positioning"
@@ -4416,8 +2517,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fine positioning"
               events:
                 activate:
                   -
@@ -4428,7 +2527,7 @@ variants:
                       mode: "fine"
               id: "n22"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
             -
               kind: "button"
               text: "Travel positioning"
@@ -4443,8 +2542,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Travel positioning"
               events:
                 activate:
                   -
@@ -4455,9 +2552,8 @@ variants:
                       mode: "coarse"
               id: "n23"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
           layout:
-            direction: "column"
             gap: 12
             grow: 1
             basis: 0
@@ -4481,8 +2577,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -4491,7 +2585,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n25"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Exact"
@@ -4512,7 +2606,7 @@ variants:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis:
@@ -4569,7 +2663,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n26"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Move to"
@@ -4595,7 +2689,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n27"
-              asset: "icons/map-pin.png"
+              asset: "shared/icons/map-pin.png"
             -
               kind: "button"
               text: "Stop"
@@ -4609,8 +2703,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -4621,10 +2713,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n28"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 40
@@ -4632,610 +2723,12 @@ variants:
             background: "transparent"
           id: "n24"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
           percent: 100
         gap: 3
         padding: 8
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_height: 240
-    min_height: 160
-    priority: 25
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/arrows-move.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Manual movement"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "X"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog X"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "x"
-                  id: "n6"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "x" : machine.configured_axes.X)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "Y"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog Y"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "y"
-                  id: "n7"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "y" : machine.configured_axes.Y)) ?? null) != null &&
-                    (machine.interface_profile.lathe != true ||
-                    machine.interface_profile.printer == true ||
-                    machine.interface_profile.cnc == true ||
-                    machine.interface_profile.laser == true ||
-                    machine.interface_profile.plotter == true)
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "Z"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog Z"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "z"
-                  id: "n8"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "z" : machine.configured_axes.Z)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 52
-                grow: 1
-                align: "stretch"
-              id: "n5"
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "A"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog A"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "a"
-                  id: "n10"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "a" : machine.configured_axes.A)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "B"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog B"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "b"
-                  id: "n11"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "b" : machine.configured_axes.B)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-                -
-                  kind: "button"
-                  text: "C"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Jog C"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "jog-axis.yaml"
-                        mode: "push"
-                        arguments:
-                          axis: "c"
-                  id: "n12"
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "c" : machine.configured_axes.C)) ?? null) != null
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrows-move.png"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 52
-                grow: 1
-                align: "stretch"
-              visible_when: >-
-                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "a" : machine.configured_axes.A)) ?? null) != null) ?? false) ||
-                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "b" : machine.configured_axes.B)) ?? null) != null) ?? false) ||
-                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "c" : machine.configured_axes.C)) ?? null) != null) ?? false)
-              id: "n9"
-              style:
-                background: "transparent"
-            -
-              kind: "button"
-              text: "Filament setup"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 52
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Filament setup"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "filament.yaml"
-                    mode: "push"
-              visible_when: "machine.interface_profile.extruder == true"
-              id: "n13"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/line-dashed.png"
-            -
-              kind: "button"
-              text: "Home axes"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 52
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Home axes"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "homing.yaml"
-                    mode: "push"
-              id: "n14"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/home-move.png"
-            -
-              kind: "button"
-              text: "Work coordinates"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 52
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Work coordinates"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "work-offset.yaml"
-                    mode: "push"
-              id: "n15"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/target.png"
-            -
-              kind: "button"
-              text: "Z offset"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 52
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Z offset"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "z-offset.yaml"
-                    mode: "push"
-              id: "n16"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
-            -
-              kind: "button"
-              text: "Probe"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 52
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Probe"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "probe.yaml"
-                    mode: "push"
-              visible_when: "machine.interface_profile.probe == true"
-              id: "n17"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
-            -
-              kind: "button"
-              text: "Fine positioning"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 52
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Fine positioning"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "motion-step-menu.yaml"
-                    mode: "push"
-                    arguments:
-                      mode: "fine"
-              id: "n18"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/ruler-2.png"
-            -
-              kind: "button"
-              text: "Travel positioning"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 52
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Travel positioning"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "motion-step-menu.yaml"
-                    mode: "push"
-                    arguments:
-                      mode: "coarse"
-              id: "n19"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "icons/ruler-2.png"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n4"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n21"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Map"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Absolute move"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "absolute-move.yaml"
-                    mode: "push"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n22"
-              asset: "icons/map-pin.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n23"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n20"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding:
-          top: 5
-          right: 3
-          bottom: 14
-          left: 3
       style:
         background: "background"
       id: "n1"
@@ -5252,7 +2745,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 24
                 height: 24
@@ -5330,7 +2823,6 @@ variants:
                         text: "text(machine.machine_state ?? \"—\")"
                       id: "n9"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding: 10
                     shrink: 0
@@ -5368,7 +2860,6 @@ variants:
                         text: "text(machine.job.path ?? \"—\")"
                       id: "n12"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding: 10
                     shrink: 0
@@ -5408,7 +2899,6 @@ variants:
                           ? text(machine.job.percent.value ?? "—") : "—"
                       id: "n15"
                   layout:
-                    direction: "column"
                     gap: 3
                     padding: 10
                     shrink: 0
@@ -5469,7 +2959,6 @@ variants:
                   id: "n19"
                   layout: {}
               layout:
-                direction: "column"
                 width: 260
                 shrink: 0
                 gap: 6
@@ -5549,7 +3038,6 @@ variants:
                         && (machine.job.state ?? "") != "paused" &&
                         machine.capabilities.jog == true)
                       layout:
-                        direction: "column"
                         gap: 8
                         shrink: 0
                       id: "n23"
@@ -5642,13 +3130,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Jog X"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "jog-axis.yaml"
+                        target: "shared/machine-v1/motion/jog-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "x"
@@ -5657,7 +3143,7 @@ variants:
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "x" : machine.configured_axes.X)) ?? null) != null
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Jog Y"
@@ -5672,13 +3158,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Jog Y"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "jog-axis.yaml"
+                        target: "shared/machine-v1/motion/jog-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "y"
@@ -5692,7 +3176,7 @@ variants:
                     machine.interface_profile.laser == true ||
                     machine.interface_profile.plotter == true)
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Jog Z"
@@ -5707,13 +3191,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Jog Z"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "jog-axis.yaml"
+                        target: "shared/machine-v1/motion/jog-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "z"
@@ -5722,7 +3204,7 @@ variants:
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "z" : machine.configured_axes.Z)) ?? null) != null
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Jog A"
@@ -5737,13 +3219,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Jog A"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "jog-axis.yaml"
+                        target: "shared/machine-v1/motion/jog-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "a"
@@ -5752,7 +3232,7 @@ variants:
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "a" : machine.configured_axes.A)) ?? null) != null
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Jog B"
@@ -5767,13 +3247,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Jog B"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "jog-axis.yaml"
+                        target: "shared/machine-v1/motion/jog-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "b"
@@ -5782,7 +3260,7 @@ variants:
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "b" : machine.configured_axes.B)) ?? null) != null
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Jog C"
@@ -5797,13 +3275,11 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Jog C"
                   events:
                     activate:
                       -
                         kind: "navigate"
-                        target: "jog-axis.yaml"
+                        target: "shared/machine-v1/motion/jog-axis.yaml"
                         mode: "push"
                         arguments:
                           axis: "c"
@@ -5812,7 +3288,7 @@ variants:
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "c" : machine.configured_axes.C)) ?? null) != null
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Filament setup"
@@ -5827,8 +3303,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Filament setup"
                   events:
                     activate:
                       -
@@ -5838,7 +3312,7 @@ variants:
                   visible_when: "machine.interface_profile.extruder == true"
                   id: "n33"
                   text_align: "start"
-                  asset: "icons/line-dashed.png"
+                  asset: "shared/icons/line-dashed.png"
                 -
                   kind: "button"
                   text: "Home axes"
@@ -5853,8 +3327,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Home axes"
                   events:
                     activate:
                       -
@@ -5863,7 +3335,7 @@ variants:
                         mode: "push"
                   id: "n34"
                   text_align: "start"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
                 -
                   kind: "button"
                   text: "Work coordinates"
@@ -5878,8 +3350,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Work coordinates"
                   events:
                     activate:
                       -
@@ -5888,7 +3358,7 @@ variants:
                         mode: "push"
                   id: "n35"
                   text_align: "start"
-                  asset: "icons/target.png"
+                  asset: "shared/icons/target.png"
                 -
                   kind: "button"
                   text: "Z offset"
@@ -5903,8 +3373,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Z offset"
                   events:
                     activate:
                       -
@@ -5913,7 +3381,7 @@ variants:
                         mode: "push"
                   id: "n36"
                   text_align: "start"
-                  asset: "icons/arrow-bar-to-down.png"
+                  asset: "shared/icons/arrow-bar-to-down.png"
                 -
                   kind: "button"
                   text: "Probe"
@@ -5928,8 +3396,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Probe"
                   events:
                     activate:
                       -
@@ -5939,7 +3405,7 @@ variants:
                   visible_when: "machine.interface_profile.probe == true"
                   id: "n37"
                   text_align: "start"
-                  asset: "icons/arrow-bar-to-down.png"
+                  asset: "shared/icons/arrow-bar-to-down.png"
                 -
                   kind: "button"
                   text: "Fine positioning"
@@ -5954,8 +3420,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Fine positioning"
                   events:
                     activate:
                       -
@@ -5966,7 +3430,7 @@ variants:
                           mode: "fine"
                   id: "n38"
                   text_align: "start"
-                  asset: "icons/ruler-2.png"
+                  asset: "shared/icons/ruler-2.png"
                 -
                   kind: "button"
                   text: "Travel positioning"
@@ -5981,8 +3445,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Travel positioning"
                   events:
                     activate:
                       -
@@ -5993,9 +3455,8 @@ variants:
                           mode: "coarse"
                   id: "n39"
                   text_align: "start"
-                  asset: "icons/ruler-2.png"
+                  asset: "shared/icons/ruler-2.png"
               layout:
-                direction: "column"
                 gap: 8
                 grow: 1
                 basis: 0
@@ -6028,8 +3489,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -6038,7 +3497,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n41"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Exact"
@@ -6059,7 +3518,7 @@ variants:
                 activate:
                   -
                     kind: "navigate"
-                    target: "jog-axis.yaml"
+                    target: "shared/machine-v1/motion/jog-axis.yaml"
                     mode: "push"
                     arguments:
                       axis:
@@ -6116,7 +3575,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n42"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Move to"
@@ -6142,7 +3601,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n43"
-              asset: "icons/map-pin.png"
+              asset: "shared/icons/map-pin.png"
             -
               kind: "button"
               text: "Stop"
@@ -6156,8 +3615,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -6168,10 +3625,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n44"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 40
@@ -6179,630 +3635,12 @@ variants:
             background: "transparent"
           id: "n40"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
           percent: 100
         gap: 3
         padding: 8
-      style:
-        background: "background"
-      id: "n1"
-  -
-    shape: "rect"
-    min_width: 640
-    max_width: 640
-    min_height: 172
-    max_height: 172
-    priority: 39
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/arrows-move.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Manual movement"
-              wrap: "none"
-              layout:
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n3"
-              text_rotation: -90
-          layout:
-            direction: "column"
-            align: "center"
-            justify: "center"
-            gap: 6
-            padding: 6
-            shrink: 0
-          style:
-            background: "surface"
-            radius: 8
-          id: "n2"
-        -
-          kind: "container"
-          id: "long_bar_body"
-          children:
-            -
-              kind: "container"
-              id: "long_bar_tasks"
-              children:
-                -
-                  kind: "button"
-                  text: "Map"
-                  layout:
-                    height: 28
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Absolute move"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "absolute-move.yaml"
-                        mode: "push"
-                  wrap: "none"
-                  max_lines: 1
-                  text_align: "center"
-                  id: "n22"
-                  asset: "icons/map-pin.png"
-              layout:
-                direction: "row"
-                gap: 6
-                shrink: 0
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "button"
-                      text: "X"
-                      layout:
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "tiny_button"
-                        background: "surface"
-                        foreground: "foreground"
-                        radius: 8
-                      a11y:
-                        label: "Jog X"
-                      events:
-                        activate:
-                          -
-                            kind: "navigate"
-                            target: "jog-axis.yaml"
-                            mode: "push"
-                            arguments:
-                              axis: "x"
-                      id: "n6"
-                      visible_when: >-
-                        (at(machine.axes, ((machine.configured_axes ?? null) ==
-                        null ? "x" : machine.configured_axes.X)) ?? null) !=
-                        null
-                      wrap: "none"
-                      max_lines: 1
-                      overflow: "ellipsis"
-                      text_align: "start"
-                      asset: "icons/arrows-move.png"
-                    -
-                      kind: "button"
-                      text: "Y"
-                      layout:
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "tiny_button"
-                        background: "surface"
-                        foreground: "foreground"
-                        radius: 8
-                      a11y:
-                        label: "Jog Y"
-                      events:
-                        activate:
-                          -
-                            kind: "navigate"
-                            target: "jog-axis.yaml"
-                            mode: "push"
-                            arguments:
-                              axis: "y"
-                      id: "n7"
-                      visible_when: >-
-                        (at(machine.axes, ((machine.configured_axes ?? null) ==
-                        null ? "y" : machine.configured_axes.Y)) ?? null) !=
-                        null && (machine.interface_profile.lathe != true ||
-                        machine.interface_profile.printer == true ||
-                        machine.interface_profile.cnc == true ||
-                        machine.interface_profile.laser == true ||
-                        machine.interface_profile.plotter == true)
-                      wrap: "none"
-                      max_lines: 1
-                      overflow: "ellipsis"
-                      text_align: "start"
-                      asset: "icons/arrows-move.png"
-                    -
-                      kind: "button"
-                      text: "Z"
-                      layout:
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "tiny_button"
-                        background: "surface"
-                        foreground: "foreground"
-                        radius: 8
-                      a11y:
-                        label: "Jog Z"
-                      events:
-                        activate:
-                          -
-                            kind: "navigate"
-                            target: "jog-axis.yaml"
-                            mode: "push"
-                            arguments:
-                              axis: "z"
-                      id: "n8"
-                      visible_when: >-
-                        (at(machine.axes, ((machine.configured_axes ?? null) ==
-                        null ? "z" : machine.configured_axes.Z)) ?? null) !=
-                        null
-                      wrap: "none"
-                      max_lines: 1
-                      overflow: "ellipsis"
-                      text_align: "start"
-                      asset: "icons/arrows-move.png"
-                  layout:
-                    direction: "row"
-                    gap: 4
-                    shrink: 0
-                    basis: 28
-                    min_height: 28
-                    max_height: 44
-                    grow: 1
-                    align: "stretch"
-                  id: "n5"
-                  style:
-                    background: "transparent"
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "button"
-                      text: "A"
-                      layout:
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "tiny_button"
-                        background: "surface"
-                        foreground: "foreground"
-                        radius: 8
-                      a11y:
-                        label: "Jog A"
-                      events:
-                        activate:
-                          -
-                            kind: "navigate"
-                            target: "jog-axis.yaml"
-                            mode: "push"
-                            arguments:
-                              axis: "a"
-                      id: "n10"
-                      visible_when: >-
-                        (at(machine.axes, ((machine.configured_axes ?? null) ==
-                        null ? "a" : machine.configured_axes.A)) ?? null) !=
-                        null
-                      wrap: "none"
-                      max_lines: 1
-                      overflow: "ellipsis"
-                      text_align: "start"
-                      asset: "icons/arrows-move.png"
-                    -
-                      kind: "button"
-                      text: "B"
-                      layout:
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "tiny_button"
-                        background: "surface"
-                        foreground: "foreground"
-                        radius: 8
-                      a11y:
-                        label: "Jog B"
-                      events:
-                        activate:
-                          -
-                            kind: "navigate"
-                            target: "jog-axis.yaml"
-                            mode: "push"
-                            arguments:
-                              axis: "b"
-                      id: "n11"
-                      visible_when: >-
-                        (at(machine.axes, ((machine.configured_axes ?? null) ==
-                        null ? "b" : machine.configured_axes.B)) ?? null) !=
-                        null
-                      wrap: "none"
-                      max_lines: 1
-                      overflow: "ellipsis"
-                      text_align: "start"
-                      asset: "icons/arrows-move.png"
-                    -
-                      kind: "button"
-                      text: "C"
-                      layout:
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "tiny_button"
-                        background: "surface"
-                        foreground: "foreground"
-                        radius: 8
-                      a11y:
-                        label: "Jog C"
-                      events:
-                        activate:
-                          -
-                            kind: "navigate"
-                            target: "jog-axis.yaml"
-                            mode: "push"
-                            arguments:
-                              axis: "c"
-                      id: "n12"
-                      visible_when: >-
-                        (at(machine.axes, ((machine.configured_axes ?? null) ==
-                        null ? "c" : machine.configured_axes.C)) ?? null) !=
-                        null
-                      wrap: "none"
-                      max_lines: 1
-                      overflow: "ellipsis"
-                      text_align: "start"
-                      asset: "icons/arrows-move.png"
-                  layout:
-                    direction: "row"
-                    gap: 4
-                    shrink: 0
-                    basis: 28
-                    min_height: 28
-                    max_height: 44
-                    grow: 1
-                    align: "stretch"
-                  visible_when: >-
-                    (((at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "a" : machine.configured_axes.A)) ?? null) != null)
-                    ?? false) || (((at(machine.axes, ((machine.configured_axes
-                    ?? null) == null ? "b" : machine.configured_axes.B)) ??
-                    null) != null) ?? false) || (((at(machine.axes,
-                    ((machine.configured_axes ?? null) == null ? "c" :
-                    machine.configured_axes.C)) ?? null) != null) ?? false)
-                  id: "n9"
-                  style:
-                    background: "transparent"
-                -
-                  kind: "button"
-                  text: "Filament setup"
-                  layout:
-                    shrink: 0
-                    basis: 28
-                    min_height: 28
-                    max_height: 44
-                    grow: 1
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Filament setup"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "filament.yaml"
-                        mode: "push"
-                  visible_when: "machine.interface_profile.extruder == true"
-                  id: "n13"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/line-dashed.png"
-                -
-                  kind: "button"
-                  text: "Home axes"
-                  layout:
-                    shrink: 0
-                    basis: 28
-                    min_height: 28
-                    max_height: 44
-                    grow: 1
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Home axes"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "homing.yaml"
-                        mode: "push"
-                  id: "n14"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/home-move.png"
-                -
-                  kind: "button"
-                  text: "Work coordinates"
-                  layout:
-                    shrink: 0
-                    basis: 28
-                    min_height: 28
-                    max_height: 44
-                    grow: 1
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Work coordinates"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "work-offset.yaml"
-                        mode: "push"
-                  id: "n15"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/target.png"
-                -
-                  kind: "button"
-                  text: "Z offset"
-                  layout:
-                    shrink: 0
-                    basis: 28
-                    min_height: 28
-                    max_height: 44
-                    grow: 1
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Z offset"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "z-offset.yaml"
-                        mode: "push"
-                  id: "n16"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrow-bar-to-down.png"
-                -
-                  kind: "button"
-                  text: "Probe"
-                  layout:
-                    shrink: 0
-                    basis: 28
-                    min_height: 28
-                    max_height: 44
-                    grow: 1
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Probe"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "probe.yaml"
-                        mode: "push"
-                  visible_when: "machine.interface_profile.probe == true"
-                  id: "n17"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/arrow-bar-to-down.png"
-                -
-                  kind: "button"
-                  text: "Fine positioning"
-                  layout:
-                    shrink: 0
-                    basis: 28
-                    min_height: 28
-                    max_height: 44
-                    grow: 1
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Fine positioning"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "motion-step-menu.yaml"
-                        mode: "push"
-                        arguments:
-                          mode: "fine"
-                  id: "n18"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/ruler-2.png"
-                -
-                  kind: "button"
-                  text: "Travel positioning"
-                  layout:
-                    shrink: 0
-                    basis: 28
-                    min_height: 28
-                    max_height: 44
-                    grow: 1
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Travel positioning"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "motion-step-menu.yaml"
-                        mode: "push"
-                        arguments:
-                          mode: "coarse"
-                  id: "n19"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "icons/ruler-2.png"
-              layout:
-                direction: "column"
-                gap: 4
-                grow: 1
-                basis: 0
-                overflow: "scroll"
-              style:
-                background: "transparent"
-              id: "n4"
-          layout:
-            direction: "column"
-            grow: 1
-            basis: 0
-            min_width: 0
-            gap: 4
-            overflow: "scroll"
-          style:
-            background: "transparent"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                basis: 0
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n21"
-              asset: "icons/arrow-left.png"
-              icon_stack: true
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                basis: 0
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n23"
-              asset: "icons/player-stop.png"
-              icon_stack: true
-          layout:
-            direction: "column"
-            align: "stretch"
-            shrink: 0
-            gap: 6
-          style:
-            background: "transparent"
-          id: "n20"
-      layout:
-        direction: "row"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 8
-        padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

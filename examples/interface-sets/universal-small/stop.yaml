@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
           layout:
             width: 20
             height: 20
@@ -128,8 +128,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Inspect alarms"
           events:
             activate:
               -
@@ -138,9 +136,8 @@ root:
                 mode: "push"
           id: "n9"
           text_align: "start"
-          asset: "icons/alert-triangle.png"
+          asset: "shared/icons/alert-triangle.png"
       layout:
-        direction: "column"
         gap: 4
         grow: 1
         basis: 0
@@ -164,14 +161,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n11"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -198,10 +193,9 @@ root:
                   kind: "stop"
           enabled_when: "(true) && at(machine.capabilities, \"stop\") == true"
           id: "n12"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 28
@@ -209,7 +203,6 @@ root:
         background: "transparent"
       id: "n10"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -220,219 +213,6 @@ root:
     background: "background"
   id: "n1"
 variants:
-  -
-    shape: "rect"
-    min_width: 700
-    min_height: 400
-    priority: 9
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/player-stop.png"
-              layout:
-                width: 28
-                height: 28
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Software stop"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Software stop"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "medium_compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 8
-            height: "auto"
-            shrink: 0
-            min_height: 28
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Machine state unknown"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: "concat(\"Reported machine state: \", text(machine.machine_state ?? \"unknown\"))"
-              id: "n6"
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
-                  request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
-                  (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
-              visible_when: >-
-                (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
-                "stop") ?? false) != true)
-              id: "n7"
-            -
-              kind: "text"
-              text: "Software stop, not an E-stop."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n8"
-            -
-              kind: "button"
-              text: "Inspect alarms"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Inspect alarms"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "alarms.yaml"
-                    mode: "push"
-              id: "n9"
-              text_align: "start"
-              asset: "icons/alert-triangle.png"
-          layout:
-            direction: "column"
-            gap: 6
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n11"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 11
-              a11y:
-                label: "Send stop now"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "stop"
-              enabled_when: "(true) && at(machine.capabilities, \"stop\") == true"
-              id: "n12"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 8
-            shrink: 0
-            height: 39
-          style:
-            background: "transparent"
-          id: "n10"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 4
-        padding: 4
-      style:
-        background: "background"
-      id: "n1"
   -
     priority: 10
     shape: "round"
@@ -445,7 +225,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               layout:
                 width: 20
                 height: 20
@@ -549,8 +329,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Inspect alarms"
               events:
                 activate:
                   -
@@ -562,9 +340,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -588,8 +365,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -598,7 +373,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -628,10 +403,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -639,7 +413,6 @@ variants:
             background: "transparent"
           id: "n10"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -756,8 +529,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Inspect alarms"
               events:
                 activate:
                   -
@@ -769,9 +540,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -795,8 +565,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -805,7 +573,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -835,10 +603,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -846,7 +613,6 @@ variants:
             background: "transparent"
           id: "n10"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -867,7 +633,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               layout:
                 width: 12
                 height: 12
@@ -973,8 +739,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Inspect alarms"
               events:
                 activate:
                   -
@@ -986,9 +750,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1012,8 +775,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1053,7 +814,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -1061,7 +821,6 @@ variants:
             background: "transparent"
           id: "n9"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1083,7 +842,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               layout:
                 width: 20
                 height: 20
@@ -1192,8 +951,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Inspect alarms"
               events:
                 activate:
                   -
@@ -1205,9 +962,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1231,8 +987,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1241,7 +995,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1271,10 +1025,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1282,7 +1035,6 @@ variants:
             background: "transparent"
           id: "n10"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1394,8 +1146,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Inspect alarms"
               events:
                 activate:
                   -
@@ -1407,9 +1157,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
           layout:
-            direction: "column"
             gap: 1
             grow: 1
             basis: 0
@@ -1433,8 +1182,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1474,7 +1221,6 @@ variants:
               text_align: "center"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1482,7 +1228,6 @@ variants:
             background: "transparent"
           id: "n10"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1514,7 +1259,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               layout:
                 width: 18
                 height: 18
@@ -1540,7 +1285,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -1617,8 +1361,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Inspect alarms"
               events:
                 activate:
                   -
@@ -1630,9 +1372,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/alert-triangle.png"
+              asset: "shared/icons/alert-triangle.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1654,14 +1395,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n11"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -1689,13 +1428,11 @@ variants:
                       kind: "stop"
               enabled_when: "(true) && at(machine.capabilities, \"stop\") == true"
               id: "n12"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -1709,7 +1446,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

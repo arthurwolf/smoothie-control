@@ -21,7 +21,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/tools.png"
+          asset: "shared/icons/tools.png"
           layout:
             width: 20
             height: 20
@@ -212,7 +212,6 @@ root:
             min_height: 28
             max_height: 96
             grow: 1
-            align: "stretch"
           id: "n9"
           style:
             background: "transparent"
@@ -301,31 +300,9 @@ root:
             min_height: 28
             max_height: 96
             grow: 1
-            align: "stretch"
           id: "n12"
           style:
             background: "transparent"
-        -
-          kind: "button"
-          text: "Edit tool geometry / wear"
-          layout:
-            shrink: 0
-            basis: 28
-            min_height: 28
-            max_height: 96
-            grow: 1
-          style:
-            text_role: "label"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-          a11y:
-            label: "Edit tool geometry / wear"
-            disabled_reason: "Tool tables are maintained on the controller."
-          events:
-            activate: []
-          enabled_when: "false"
-          id: "n15"
         -
           kind: "button"
           text: "Tool 0 details"
@@ -340,8 +317,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Tool 0 details"
           events:
             activate:
               -
@@ -352,7 +327,7 @@ root:
                   tool: "0"
           id: "n17"
           text_align: "start"
-          asset: "icons/tool.png"
+          asset: "shared/icons/tool.png"
         -
           kind: "button"
           text: "Tool 1 details"
@@ -367,8 +342,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Tool 1 details"
           events:
             activate:
               -
@@ -379,7 +352,7 @@ root:
                   tool: "1"
           id: "n18"
           text_align: "start"
-          asset: "icons/tool.png"
+          asset: "shared/icons/tool.png"
         -
           kind: "button"
           text: "Tool 2 details"
@@ -394,8 +367,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Tool 2 details"
           events:
             activate:
               -
@@ -406,7 +377,7 @@ root:
                   tool: "2"
           id: "n19"
           text_align: "start"
-          asset: "icons/tool.png"
+          asset: "shared/icons/tool.png"
         -
           kind: "button"
           text: "Tool 3 details"
@@ -421,8 +392,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Tool 3 details"
           events:
             activate:
               -
@@ -433,9 +402,8 @@ root:
                   tool: "3"
           id: "n20"
           text_align: "start"
-          asset: "icons/tool.png"
+          asset: "shared/icons/tool.png"
       layout:
-        direction: "column"
         gap: 4
         grow: 1
         basis: 0
@@ -459,14 +427,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n24"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -480,8 +446,6 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
@@ -489,10 +453,9 @@ root:
                 target: "stop.yaml"
                 mode: "push"
           id: "n25"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 28
@@ -500,7 +463,6 @@ root:
         background: "transparent"
       id: "n23"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -511,515 +473,6 @@ root:
     background: "background"
   id: "n1"
 variants:
-  -
-    shape: "rect"
-    min_width: 700
-    min_height: 400
-    priority: 9
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/tools.png"
-              layout:
-                width: 28
-                height: 28
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Tool selection"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Tool selection"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "medium_compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 8
-            height: "auto"
-            shrink: 0
-            min_height: 28
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "text"
-          text: ""
-          wrap: "word"
-          layout:
-            height: "auto"
-            shrink: 0
-          style:
-            text_role: "medium_caption"
-            foreground: "foreground"
-            background: "transparent"
-          bindings:
-            text: >-
-              session.tool_selection_delivery == "pending" ? "Request pending."
-              : session.tool_selection_delivery == "acknowledged" ? "Request
-              accepted. Check readings." : session.tool_selection_delivery ==
-              "not_sent" ? "Request not sent." : session.tool_selection_delivery
-              == "uncertain" ? "Delivery unknown. Check controller before
-              retrying." : ""
-          visible_when: "(session.tool_selection_delivery ?? \"\") != \"\""
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Current tool unavailable"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  ((machine.tool.validity == "known" && (machine.tool.value ??
-                  -1) >= 0) ?? false) ? concat("Controller reports T",
-                  text(machine.tool.value)) : "Current tool unavailable"
-              id: "n7"
-            -
-              kind: "text"
-              text: "Tool selection unavailable"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.capabilities.tool ?? false) == false ? "Tool
-                  selection unavailable on this controller" :
-                  ((machine.machine_state == "Idle" && (machine.timestamp ?? 0)
-                  > 0 && (machine.job.state ?? "") != "running" &&
-                  (machine.job.state ?? "") != "starting" && (machine.job.state
-                  ?? "") != "pause_requested" && (machine.job.state ?? "") !=
-                  "resume_requested" && (machine.job.state ?? "") !=
-                  "cancelling" && (machine.job.state ?? "") != "suspended" &&
-                  (machine.job.state ?? "") != "paused") &&
-                  machine.capabilities.tool == true) ? "Check the tool-change
-                  area before selecting" : "Wait for the controller to report
-                  Idle"
-              id: "n8"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "T0"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_label"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Select tool 0"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 0
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 0)
-                  id: "n10"
-                -
-                  kind: "button"
-                  text: "T1"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_label"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Select tool 1"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 1
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 1)
-                  id: "n11"
-              layout:
-                direction: "row"
-                gap: 8
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-                align: "stretch"
-              id: "n9"
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "T2"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_label"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Select tool 2"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 2
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 2)
-                  id: "n13"
-                -
-                  kind: "button"
-                  text: "T3"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_label"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Select tool 3"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 3
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 3)
-                  id: "n14"
-              layout:
-                direction: "row"
-                gap: 8
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-                align: "stretch"
-              id: "n12"
-              style:
-                background: "transparent"
-            -
-              kind: "button"
-              text: "Edit tool geometry / wear"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Edit tool geometry / wear"
-                disabled_reason: "Tool tables are maintained on the controller."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n15"
-            -
-              kind: "button"
-              text: "Tool 0 details"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Tool 0 details"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "tool-detail.yaml"
-                    mode: "push"
-                    arguments:
-                      tool: "0"
-              id: "n17"
-              text_align: "start"
-              asset: "icons/tool.png"
-            -
-              kind: "button"
-              text: "Tool 1 details"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Tool 1 details"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "tool-detail.yaml"
-                    mode: "push"
-                    arguments:
-                      tool: "1"
-              id: "n18"
-              text_align: "start"
-              asset: "icons/tool.png"
-            -
-              kind: "button"
-              text: "Tool 2 details"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Tool 2 details"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "tool-detail.yaml"
-                    mode: "push"
-                    arguments:
-                      tool: "2"
-              id: "n19"
-              text_align: "start"
-              asset: "icons/tool.png"
-            -
-              kind: "button"
-              text: "Tool 3 details"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "surface"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Tool 3 details"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "tool-detail.yaml"
-                    mode: "push"
-                    arguments:
-                      tool: "3"
-              id: "n20"
-              text_align: "start"
-              asset: "icons/tool.png"
-          layout:
-            direction: "column"
-            gap: 6
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n6"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n24"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 11
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n25"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 8
-            shrink: 0
-            height: 39
-          style:
-            background: "transparent"
-          id: "n23"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 4
-        padding: 4
-      style:
-        background: "background"
-      id: "n1"
   -
     max_width: 319
     priority: 10
@@ -1220,7 +673,6 @@ variants:
                 min_height: 28
                 max_height: 60
                 grow: 1
-                align: "stretch"
               id: "n9"
               style:
                 background: "transparent"
@@ -1317,34 +769,9 @@ variants:
                 min_height: 28
                 max_height: 60
                 grow: 1
-                align: "stretch"
               id: "n12"
               style:
                 background: "transparent"
-            -
-              kind: "button"
-              text: "Edit tool geometry / wear"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Edit tool geometry / wear"
-                disabled_reason: "Tool tables are maintained on the controller."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n15"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
             -
               kind: "button"
               text: "Tool 0 details"
@@ -1359,8 +786,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 0 details"
               events:
                 activate:
                   -
@@ -1374,7 +799,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 1 details"
@@ -1389,8 +814,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 1 details"
               events:
                 activate:
                   -
@@ -1404,7 +827,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 2 details"
@@ -1419,8 +842,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 2 details"
               events:
                 activate:
                   -
@@ -1434,7 +855,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 3 details"
@@ -1449,8 +870,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 3 details"
               events:
                 activate:
                   -
@@ -1464,9 +883,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1490,8 +908,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1500,7 +916,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1514,8 +930,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1526,10 +940,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1537,7 +950,6 @@ variants:
             background: "transparent"
           id: "n23"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1558,7 +970,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 12
                 height: 12
@@ -1757,7 +1169,6 @@ variants:
                 min_height: 18
                 max_height: 30
                 grow: 1
-                align: "stretch"
               id: "n8"
               style:
                 background: "transparent"
@@ -1854,34 +1265,9 @@ variants:
                 min_height: 18
                 max_height: 30
                 grow: 1
-                align: "stretch"
               id: "n11"
               style:
                 background: "transparent"
-            -
-              kind: "button"
-              text: "Edit tool geometry / wear"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Edit tool geometry / wear"
-                disabled_reason: "Tool tables are maintained on the controller."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n14"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
             -
               kind: "button"
               text: "Tool 0 details"
@@ -1896,8 +1282,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 0 details"
               events:
                 activate:
                   -
@@ -1911,7 +1295,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 1 details"
@@ -1926,8 +1310,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 1 details"
               events:
                 activate:
                   -
@@ -1941,7 +1323,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 2 details"
@@ -1956,8 +1338,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 2 details"
               events:
                 activate:
                   -
@@ -1971,7 +1351,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 3 details"
@@ -1986,8 +1366,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 3 details"
               events:
                 activate:
                   -
@@ -2001,9 +1379,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2027,8 +1404,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2050,8 +1425,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2064,7 +1437,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -2072,7 +1444,6 @@ variants:
             background: "transparent"
           id: "n22"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2096,7 +1467,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 20
                 height: 20
@@ -2380,34 +1751,9 @@ variants:
                 min_height: 28
                 max_height: 52
                 grow: 1
-                align: "stretch"
               id: "n9"
               style:
                 background: "transparent"
-            -
-              kind: "button"
-              text: "Edit tool geometry / wear"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 52
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Edit tool geometry / wear"
-                disabled_reason: "Tool tables are maintained on the controller."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n14"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
             -
               kind: "button"
               text: "Tool 0 details"
@@ -2422,8 +1768,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 0 details"
               events:
                 activate:
                   -
@@ -2437,7 +1781,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 1 details"
@@ -2452,8 +1796,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 1 details"
               events:
                 activate:
                   -
@@ -2467,7 +1809,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 2 details"
@@ -2482,8 +1824,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 2 details"
               events:
                 activate:
                   -
@@ -2497,7 +1837,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 3 details"
@@ -2512,8 +1852,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 3 details"
               events:
                 activate:
                   -
@@ -2527,9 +1865,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2553,8 +1890,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2563,7 +1898,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -2577,8 +1912,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2589,10 +1922,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -2600,7 +1932,6 @@ variants:
             background: "transparent"
           id: "n22"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2621,7 +1952,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 12
                 height: 12
@@ -2836,7 +2167,6 @@ variants:
                 min_height: 28
                 max_height: 40
                 grow: 1
-                align: "stretch"
               id: "n9"
               style:
                 background: "transparent"
@@ -2933,34 +2263,9 @@ variants:
                 min_height: 28
                 max_height: 40
                 grow: 1
-                align: "stretch"
               id: "n12"
               style:
                 background: "transparent"
-            -
-              kind: "button"
-              text: "Edit tool geometry / wear"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Edit tool geometry / wear"
-                disabled_reason: "Tool tables are maintained on the controller."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n15"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
             -
               kind: "button"
               text: "Tool 0 details"
@@ -2975,8 +2280,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 0 details"
               events:
                 activate:
                   -
@@ -2990,7 +2293,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 1 details"
@@ -3005,8 +2308,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 1 details"
               events:
                 activate:
                   -
@@ -3020,7 +2321,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 2 details"
@@ -3035,8 +2336,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 2 details"
               events:
                 activate:
                   -
@@ -3050,7 +2349,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 3 details"
@@ -3065,8 +2364,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 3 details"
               events:
                 activate:
                   -
@@ -3080,9 +2377,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -3106,8 +2402,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3129,8 +2423,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3143,7 +2435,6 @@ variants:
               text_align: "center"
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 22
@@ -3151,7 +2442,6 @@ variants:
             background: "transparent"
           id: "n23"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3181,7 +2471,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 12
                 height: 12
@@ -3378,7 +2668,6 @@ variants:
                 min_height: 28
                 max_height: 46
                 grow: 1
-                align: "stretch"
               id: "n9"
               style:
                 background: "transparent"
@@ -3475,34 +2764,9 @@ variants:
                 min_height: 28
                 max_height: 46
                 grow: 1
-                align: "stretch"
               id: "n12"
               style:
                 background: "transparent"
-            -
-              kind: "button"
-              text: "Edit tool geometry / wear"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Edit tool geometry / wear"
-                disabled_reason: "Tool tables are maintained on the controller."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n15"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
             -
               kind: "button"
               text: "Tool 0 details"
@@ -3517,8 +2781,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 0 details"
               events:
                 activate:
                   -
@@ -3532,7 +2794,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 1 details"
@@ -3547,8 +2809,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 1 details"
               events:
                 activate:
                   -
@@ -3562,7 +2822,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 2 details"
@@ -3577,8 +2837,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 2 details"
               events:
                 activate:
                   -
@@ -3592,7 +2850,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
             -
               kind: "button"
               text: "Tool 3 details"
@@ -3607,8 +2865,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Tool 3 details"
               events:
                 activate:
                   -
@@ -3622,9 +2878,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/tool.png"
+              asset: "shared/icons/tool.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -3648,8 +2903,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3658,7 +2911,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -3672,8 +2925,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3684,10 +2935,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -3695,7 +2945,6 @@ variants:
             background: "transparent"
           id: "n23"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3720,7 +2969,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/tools.png"
+              asset: "shared/icons/tools.png"
               layout:
                 width: 18
                 height: 18
@@ -3746,7 +2995,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -4007,34 +3255,9 @@ variants:
                     min_height: 28
                     max_height: 44
                     grow: 1
-                    align: "stretch"
                   id: "n9"
                   style:
                     background: "transparent"
-                -
-                  kind: "button"
-                  text: "Edit tool geometry / wear"
-                  layout:
-                    shrink: 0
-                    basis: 28
-                    min_height: 28
-                    max_height: 44
-                    grow: 1
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Edit tool geometry / wear"
-                    disabled_reason: "Tool tables are maintained on the controller."
-                  events:
-                    activate: []
-                  enabled_when: "false"
-                  id: "n14"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
                 -
                   kind: "button"
                   text: "Tool 0 details"
@@ -4049,8 +3272,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Tool 0 details"
                   events:
                     activate:
                       -
@@ -4064,7 +3285,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/tool.png"
+                  asset: "shared/icons/tool.png"
                 -
                   kind: "button"
                   text: "Tool 1 details"
@@ -4079,8 +3300,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Tool 1 details"
                   events:
                     activate:
                       -
@@ -4094,7 +3313,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/tool.png"
+                  asset: "shared/icons/tool.png"
                 -
                   kind: "button"
                   text: "Tool 2 details"
@@ -4109,8 +3328,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Tool 2 details"
                   events:
                     activate:
                       -
@@ -4124,7 +3341,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/tool.png"
+                  asset: "shared/icons/tool.png"
                 -
                   kind: "button"
                   text: "Tool 3 details"
@@ -4139,8 +3356,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Tool 3 details"
                   events:
                     activate:
                       -
@@ -4154,9 +3369,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/tool.png"
+                  asset: "shared/icons/tool.png"
               layout:
-                direction: "column"
                 gap: 4
                 grow: 1
                 basis: 0
@@ -4165,7 +3379,6 @@ variants:
                 background: "transparent"
               id: "n6"
           layout:
-            direction: "column"
             grow: 1
             basis: 0
             min_width: 0
@@ -4187,14 +3400,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n23"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -4209,8 +3420,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -4218,13 +3427,11 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n24"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -4238,7 +3445,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

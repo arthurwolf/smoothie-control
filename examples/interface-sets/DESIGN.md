@@ -21,12 +21,15 @@ configuration flags. The runtime owns version selection. Configuration discovery
 runs automatically; inspection pages explain the result rather than establishing
 an operator-driven detection prerequisite. The host owns simulated overrides.
 
-The added task library distinguishes preparation, program selection, running,
-interruption recovery, coordinate reference, output mapping and physical care.
-Inspection guides describe physical decisions and link to existing typed controls.
-They do not claim a check happened, synthesize telemetry, store maintenance records,
-generate conversational toolpaths, fire a laser or invent controller commands.
-Unsupported routines remain explicit in the existing relevant control screens.
+The task library covers preparation, program selection, running, interruption
+recovery, coordinate reference, output mapping and physical care. Preparation pages
+hold links to controls only, never procedures. A set with one kind of operation links
+straight to its preparation page. Operations the machine service does not support have
+no page or button.
+
+`page_pruning.py` keeps each set to its own machine: pages and controls the set can
+never show are not written, forwarding files exist only while something links to the
+old name, and stale generated files are deleted on regeneration.
 
 Marlin and Smoothieware GLCD retain their encoder-oriented main trees; Prusa retains
 its Print / Preheat / Filament / Control / Settings / Info structure. The shared
@@ -61,10 +64,10 @@ Action hierarchy uses the original demo semantic tokens: `accent`/`on_accent` fo
 
 ## Round-panel density pass
 
-The current authoring corpus has 1,867 screens across eleven packages: 169 per main
-family, 172 each for Marlin and GLCD, and 171 for Prusa. These totals distinguish
-functional operating surfaces from inspection and recovery guides; increasing the
-count does not establish usability.
+After the shared-library moves, the packages hold 25 to 32 screen files per named set, 50 for
+universal, 79 for universal-large and 80 for universal-small; screens identical across sets
+live once under `examples/shared-screens/machine-v1/`. A screen count does
+not establish usability.
 
 Home headers use concise family names; all headers use a single line with ellipsis
 rather than clipping a wrapped second line. The dashboard hero leads with full-width
@@ -104,7 +107,7 @@ menu. Two equal-width footer actions leave room for rotary input hints within th
 round bottom chord; a root Back button is omitted. The schematic
 and state are compact; detailed guidance stays on destination screens. All workflows
 remain reachable. Rendered coverage must confirm these choices rather than treating
-the source dimensions or the 1,867-screen count as visual proof.
+the source dimensions or the screen count as visual proof.
 
 
 Dashboard primary actions precede optional telemetry, preserving their priority when
@@ -140,7 +143,7 @@ headings use the short title Hybrid. Tiny 256 × 144 home buttons omit icons whi
 retaining input hints and their established 18 px controls. Prusa keeps its eight
 original destinations as a two-column tile menu; Marlin and GLCD retain their
 watch-state/menu-entry structure. The home refinement changed only eleven home documents
-and their package manifests; the 1,867-screen workflow corpus is retained. Manifest
+and their package manifests; the workflow screens are retained. Manifest
 lengths, hashes, icon references, document budgets and viewport boundaries passed
 authoring readback; final rendered qualification remains pending.
 

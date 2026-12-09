@@ -30,6 +30,32 @@ def prune_hidden_controls(screen):
         prune(root)
 
 
+def prune_absent_links(screen, local_pages):
+    """Drop controls whose only action opens a local screen this set does not generate, and containers they empty."""
+    def dead(node):
+        targets = [t for t in navigation_targets(node.get('events', {}))]
+        return node.get('kind') == 'button' and bool(targets) and all(
+            t.endswith('.yaml') and not t.startswith('shared/') and t not in local_pages for t in targets)
+
+    def prune(node):
+        children = node.get('children')
+        if not children:
+            return
+        kept = []
+        for child in children:
+            if dead(child):
+                continue
+            had_children = bool(child.get('children'))
+            prune(child)
+            if had_children and not child['children']:
+                continue
+            kept.append(child)
+        node['children'] = kept
+
+    for root in (screen['root'], *(variant['root'] for variant in screen.get('variants', ()))):
+        prune(root)
+
+
 def navigation_targets(document):
     """Every package-relative screen a document can navigate to."""
     pending, targets = [document], set()
@@ -52,22 +78,25 @@ class FamilyFiles:
         self.stubs = {}
         self.screens = set()
         self.linked = set()
+        self.keep = set()
 
     def screen(self, name, document):
         self.screens.add(name)
         self.linked |= navigation_targets(document)
 
-    def stub(self, name, source):
+    def stub(self, name, source, keep=False):
         self.stubs[name] = source
+        if keep:
+            self.keep.add(name)
 
     def finish(self, shared_requirements=()):
         """Write the stubs in use, remove stale generated screens and report the screen count."""
-        linked = self.linked | set(shared_requirements)
+        linked = self.linked | set(shared_requirements) | self.keep
         used = {name: source for name, source in self.stubs.items() if name in linked}
         for name, source in used.items():
             (self.directory / name).write_text(source)
         for path in self.directory.glob('*.yaml'):
-            if path.name in self.screens or path.name in used:
+            if path.name in self.screens or path.name in used or path.name in self.keep:
                 continue
             with path.open() as handle:
                 head = handle.read(4096)

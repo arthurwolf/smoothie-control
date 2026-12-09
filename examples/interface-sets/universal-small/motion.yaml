@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/arrows-move.png"
+          asset: "shared/icons/arrows-move.png"
           layout:
             width: 12
             height: 12
@@ -93,7 +93,7 @@ root:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "x" : machine.configured_axes.X)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Y"
@@ -126,7 +126,7 @@ root:
                 machine.interface_profile.laser == true ||
                 machine.interface_profile.plotter == true)
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Z"
@@ -154,7 +154,7 @@ root:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "z" : machine.configured_axes.Z)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
           layout:
             direction: "row"
             gap: 4
@@ -163,7 +163,6 @@ root:
             min_height: 28
             max_height: 96
             grow: 1
-            align: "stretch"
           id: "n5"
           style:
             background: "transparent"
@@ -197,7 +196,7 @@ root:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "a" : machine.configured_axes.A)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "B"
@@ -225,7 +224,7 @@ root:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "b" : machine.configured_axes.B)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "C"
@@ -253,7 +252,7 @@ root:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "c" : machine.configured_axes.C)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
           layout:
             direction: "row"
             gap: 4
@@ -262,7 +261,6 @@ root:
             min_height: 28
             max_height: 96
             grow: 1
-            align: "stretch"
           visible_when: >-
             (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a"
             : machine.configured_axes.A)) ?? null) != null) ?? false) ||
@@ -287,8 +285,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Filament setup"
           events:
             activate:
               -
@@ -298,7 +294,7 @@ root:
           visible_when: "machine.interface_profile.extruder == true"
           id: "n13"
           text_align: "start"
-          asset: "icons/line-dashed.png"
+          asset: "shared/icons/line-dashed.png"
         -
           kind: "button"
           text: "Home axes"
@@ -313,8 +309,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Home axes"
           events:
             activate:
               -
@@ -323,7 +317,7 @@ root:
                 mode: "push"
           id: "n14"
           text_align: "start"
-          asset: "icons/home-move.png"
+          asset: "shared/icons/home-move.png"
         -
           kind: "button"
           text: "Work coordinates"
@@ -338,8 +332,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Work coordinates"
           events:
             activate:
               -
@@ -348,7 +340,7 @@ root:
                 mode: "push"
           id: "n15"
           text_align: "start"
-          asset: "icons/target.png"
+          asset: "shared/icons/target.png"
         -
           kind: "button"
           text: "Z offset"
@@ -363,8 +355,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Z offset"
           events:
             activate:
               -
@@ -373,7 +363,7 @@ root:
                 mode: "push"
           id: "n16"
           text_align: "start"
-          asset: "icons/arrow-bar-to-down.png"
+          asset: "shared/icons/arrow-bar-to-down.png"
         -
           kind: "button"
           text: "Probe"
@@ -388,8 +378,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Probe"
           events:
             activate:
               -
@@ -399,7 +387,7 @@ root:
           visible_when: "machine.interface_profile.probe == true"
           id: "n17"
           text_align: "start"
-          asset: "icons/arrow-bar-to-down.png"
+          asset: "shared/icons/arrow-bar-to-down.png"
         -
           kind: "button"
           text: "Fine positioning"
@@ -414,8 +402,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Fine positioning"
           events:
             activate:
               -
@@ -426,7 +412,7 @@ root:
                   mode: "fine"
           id: "n18"
           text_align: "start"
-          asset: "icons/ruler-2.png"
+          asset: "shared/icons/ruler-2.png"
         -
           kind: "button"
           text: "Travel positioning"
@@ -441,8 +427,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Travel positioning"
           events:
             activate:
               -
@@ -453,9 +437,8 @@ root:
                   mode: "coarse"
           id: "n19"
           text_align: "start"
-          asset: "icons/ruler-2.png"
+          asset: "shared/icons/ruler-2.png"
       layout:
-        direction: "column"
         gap: 4
         grow: 1
         basis: 0
@@ -479,8 +462,6 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
@@ -489,7 +470,7 @@ root:
           max_lines: 1
           text_align: "center"
           id: "n21"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Map"
@@ -515,7 +496,7 @@ root:
           max_lines: 1
           text_align: "center"
           id: "n22"
-          asset: "icons/map-pin.png"
+          asset: "shared/icons/map-pin.png"
         -
           kind: "button"
           text: "Stop"
@@ -529,8 +510,6 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
@@ -541,10 +520,9 @@ root:
           max_lines: 1
           text_align: "center"
           id: "n23"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 28
@@ -552,7 +530,6 @@ root:
         background: "transparent"
       id: "n20"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -579,7 +556,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 12
                 height: 12
@@ -650,7 +627,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Y"
@@ -686,7 +663,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Z"
@@ -717,7 +694,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
               layout:
                 direction: "row"
                 gap: 4
@@ -726,7 +703,6 @@ variants:
                 min_height: 28
                 max_height: 46
                 grow: 1
-                align: "stretch"
               id: "n5"
               style:
                 background: "transparent"
@@ -763,7 +739,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "B"
@@ -794,7 +770,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "C"
@@ -825,7 +801,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
               layout:
                 direction: "row"
                 gap: 4
@@ -834,7 +810,6 @@ variants:
                 min_height: 28
                 max_height: 46
                 grow: 1
-                align: "stretch"
               visible_when: >-
                 (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "a" : machine.configured_axes.A)) ?? null) != null) ?? false) ||
@@ -859,8 +834,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Filament setup"
               events:
                 activate:
                   -
@@ -873,7 +846,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/line-dashed.png"
+              asset: "shared/icons/line-dashed.png"
             -
               kind: "button"
               text: "Home axes"
@@ -888,8 +861,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Home axes"
               events:
                 activate:
                   -
@@ -901,7 +872,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
             -
               kind: "button"
               text: "Work coordinates"
@@ -916,8 +887,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinates"
               events:
                 activate:
                   -
@@ -929,7 +898,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/target.png"
+              asset: "shared/icons/target.png"
             -
               kind: "button"
               text: "Z offset"
@@ -944,8 +913,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Z offset"
               events:
                 activate:
                   -
@@ -957,7 +924,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Probe"
@@ -972,8 +939,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Probe"
               events:
                 activate:
                   -
@@ -986,7 +951,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Fine positioning"
@@ -1001,8 +966,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fine positioning"
               events:
                 activate:
                   -
@@ -1016,7 +979,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
             -
               kind: "button"
               text: "Travel positioning"
@@ -1031,8 +994,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Travel positioning"
               events:
                 activate:
                   -
@@ -1046,9 +1007,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1072,8 +1032,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1082,7 +1040,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n21"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Map"
@@ -1108,7 +1066,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n22"
-              asset: "icons/map-pin.png"
+              asset: "shared/icons/map-pin.png"
             -
               kind: "button"
               text: "Stop"
@@ -1122,8 +1080,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1134,10 +1090,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n23"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1145,7 +1100,6 @@ variants:
             background: "transparent"
           id: "n20"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1235,7 +1189,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Y"
@@ -1271,7 +1225,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Z"
@@ -1302,7 +1256,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
               layout:
                 direction: "row"
                 gap: 4
@@ -1311,7 +1265,6 @@ variants:
                 min_height: 28
                 max_height: 60
                 grow: 1
-                align: "stretch"
               id: "n5"
               style:
                 background: "transparent"
@@ -1348,7 +1301,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "B"
@@ -1379,7 +1332,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "C"
@@ -1410,7 +1363,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
               layout:
                 direction: "row"
                 gap: 4
@@ -1419,7 +1372,6 @@ variants:
                 min_height: 28
                 max_height: 60
                 grow: 1
-                align: "stretch"
               visible_when: >-
                 (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "a" : machine.configured_axes.A)) ?? null) != null) ?? false) ||
@@ -1444,8 +1396,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Filament setup"
               events:
                 activate:
                   -
@@ -1458,7 +1408,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/line-dashed.png"
+              asset: "shared/icons/line-dashed.png"
             -
               kind: "button"
               text: "Home axes"
@@ -1473,8 +1423,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Home axes"
               events:
                 activate:
                   -
@@ -1486,7 +1434,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
             -
               kind: "button"
               text: "Work coordinates"
@@ -1501,8 +1449,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinates"
               events:
                 activate:
                   -
@@ -1514,7 +1460,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/target.png"
+              asset: "shared/icons/target.png"
             -
               kind: "button"
               text: "Z offset"
@@ -1529,8 +1475,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Z offset"
               events:
                 activate:
                   -
@@ -1542,7 +1486,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Probe"
@@ -1557,8 +1501,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Probe"
               events:
                 activate:
                   -
@@ -1571,7 +1513,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Fine positioning"
@@ -1586,8 +1528,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fine positioning"
               events:
                 activate:
                   -
@@ -1601,7 +1541,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
             -
               kind: "button"
               text: "Travel positioning"
@@ -1616,8 +1556,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Travel positioning"
               events:
                 activate:
                   -
@@ -1631,9 +1569,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1657,8 +1594,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1667,7 +1602,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n21"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Map"
@@ -1693,7 +1628,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n22"
-              asset: "icons/map-pin.png"
+              asset: "shared/icons/map-pin.png"
             -
               kind: "button"
               text: "Stop"
@@ -1707,8 +1642,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1719,10 +1652,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n23"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1730,7 +1662,6 @@ variants:
             background: "transparent"
           id: "n20"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1755,7 +1686,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 12
                 height: 12
@@ -1830,7 +1761,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Y"
@@ -1866,7 +1797,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Z"
@@ -1897,7 +1828,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
               layout:
                 direction: "row"
                 gap: 4
@@ -1906,7 +1837,6 @@ variants:
                 min_height: 18
                 max_height: 30
                 grow: 1
-                align: "stretch"
               id: "n5"
               style:
                 background: "transparent"
@@ -1943,7 +1873,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "B"
@@ -1974,7 +1904,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "C"
@@ -2005,7 +1935,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
               layout:
                 direction: "row"
                 gap: 4
@@ -2014,7 +1944,6 @@ variants:
                 min_height: 18
                 max_height: 30
                 grow: 1
-                align: "stretch"
               visible_when: >-
                 (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "a" : machine.configured_axes.A)) ?? null) != null) ?? false) ||
@@ -2039,8 +1968,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Filament setup"
               events:
                 activate:
                   -
@@ -2053,7 +1980,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/line-dashed.png"
+              asset: "shared/icons/line-dashed.png"
             -
               kind: "button"
               text: "Home axes"
@@ -2068,8 +1995,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Home axes"
               events:
                 activate:
                   -
@@ -2081,7 +2006,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
             -
               kind: "button"
               text: "Work coordinates"
@@ -2096,8 +2021,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinates"
               events:
                 activate:
                   -
@@ -2109,7 +2032,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/target.png"
+              asset: "shared/icons/target.png"
             -
               kind: "button"
               text: "Z offset"
@@ -2124,8 +2047,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Z offset"
               events:
                 activate:
                   -
@@ -2137,7 +2058,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Probe"
@@ -2152,8 +2073,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Probe"
               events:
                 activate:
                   -
@@ -2166,7 +2085,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Fine positioning"
@@ -2181,8 +2100,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fine positioning"
               events:
                 activate:
                   -
@@ -2196,7 +2113,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
             -
               kind: "button"
               text: "Travel positioning"
@@ -2211,8 +2128,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Travel positioning"
               events:
                 activate:
                   -
@@ -2226,9 +2141,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2252,8 +2166,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2300,8 +2212,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2314,7 +2224,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -2322,7 +2231,6 @@ variants:
             background: "transparent"
           id: "n20"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2345,7 +2253,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 24
                 height: 24
@@ -2451,7 +2359,6 @@ variants:
                     (machine.job.state ?? "") != "paused" &&
                     machine.capabilities.jog == true)
                   layout:
-                    direction: "column"
                     gap: 8
                     shrink: 0
                   id: "n7"
@@ -2541,8 +2448,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog X"
               events:
                 activate:
                   -
@@ -2556,7 +2461,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "x" : machine.configured_axes.X)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog Y"
@@ -2571,8 +2476,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog Y"
               events:
                 activate:
                   -
@@ -2591,7 +2494,7 @@ variants:
                 machine.interface_profile.laser == true ||
                 machine.interface_profile.plotter == true)
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog Z"
@@ -2606,8 +2509,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog Z"
               events:
                 activate:
                   -
@@ -2621,7 +2522,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "z" : machine.configured_axes.Z)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog A"
@@ -2636,8 +2537,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog A"
               events:
                 activate:
                   -
@@ -2651,7 +2550,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "a" : machine.configured_axes.A)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog B"
@@ -2666,8 +2565,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog B"
               events:
                 activate:
                   -
@@ -2681,7 +2578,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "b" : machine.configured_axes.B)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog C"
@@ -2696,8 +2593,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog C"
               events:
                 activate:
                   -
@@ -2711,7 +2606,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "c" : machine.configured_axes.C)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Filament setup"
@@ -2726,8 +2621,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Filament setup"
               events:
                 activate:
                   -
@@ -2737,7 +2630,7 @@ variants:
               visible_when: "machine.interface_profile.extruder == true"
               id: "n17"
               text_align: "start"
-              asset: "icons/line-dashed.png"
+              asset: "shared/icons/line-dashed.png"
             -
               kind: "button"
               text: "Home axes"
@@ -2752,8 +2645,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Home axes"
               events:
                 activate:
                   -
@@ -2762,7 +2653,7 @@ variants:
                     mode: "push"
               id: "n18"
               text_align: "start"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
             -
               kind: "button"
               text: "Work coordinates"
@@ -2777,8 +2668,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinates"
               events:
                 activate:
                   -
@@ -2787,7 +2676,7 @@ variants:
                     mode: "push"
               id: "n19"
               text_align: "start"
-              asset: "icons/target.png"
+              asset: "shared/icons/target.png"
             -
               kind: "button"
               text: "Z offset"
@@ -2802,8 +2691,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Z offset"
               events:
                 activate:
                   -
@@ -2812,7 +2699,7 @@ variants:
                     mode: "push"
               id: "n20"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Probe"
@@ -2827,8 +2714,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Probe"
               events:
                 activate:
                   -
@@ -2838,7 +2723,7 @@ variants:
               visible_when: "machine.interface_profile.probe == true"
               id: "n21"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Fine positioning"
@@ -2853,8 +2738,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fine positioning"
               events:
                 activate:
                   -
@@ -2865,7 +2748,7 @@ variants:
                       mode: "fine"
               id: "n22"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
             -
               kind: "button"
               text: "Travel positioning"
@@ -2880,8 +2763,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Travel positioning"
               events:
                 activate:
                   -
@@ -2892,9 +2773,8 @@ variants:
                       mode: "coarse"
               id: "n23"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
           layout:
-            direction: "column"
             gap: 12
             grow: 1
             basis: 0
@@ -2918,8 +2798,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2928,7 +2806,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n25"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Exact"
@@ -3006,7 +2884,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n26"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Move to"
@@ -3032,7 +2910,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n27"
-              asset: "icons/map-pin.png"
+              asset: "shared/icons/map-pin.png"
             -
               kind: "button"
               text: "Stop"
@@ -3046,8 +2924,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3058,10 +2934,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n28"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 40
@@ -3069,7 +2944,6 @@ variants:
             background: "transparent"
           id: "n24"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3092,7 +2966,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 24
                 height: 24
@@ -3198,7 +3072,6 @@ variants:
                     (machine.job.state ?? "") != "paused" &&
                     machine.capabilities.jog == true)
                   layout:
-                    direction: "column"
                     gap: 8
                     shrink: 0
                   id: "n7"
@@ -3288,8 +3161,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog X"
               events:
                 activate:
                   -
@@ -3303,7 +3174,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "x" : machine.configured_axes.X)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog Y"
@@ -3318,8 +3189,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog Y"
               events:
                 activate:
                   -
@@ -3338,7 +3207,7 @@ variants:
                 machine.interface_profile.laser == true ||
                 machine.interface_profile.plotter == true)
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog Z"
@@ -3353,8 +3222,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog Z"
               events:
                 activate:
                   -
@@ -3368,7 +3235,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "z" : machine.configured_axes.Z)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog A"
@@ -3383,8 +3250,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog A"
               events:
                 activate:
                   -
@@ -3398,7 +3263,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "a" : machine.configured_axes.A)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog B"
@@ -3413,8 +3278,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog B"
               events:
                 activate:
                   -
@@ -3428,7 +3291,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "b" : machine.configured_axes.B)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Jog C"
@@ -3443,8 +3306,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Jog C"
               events:
                 activate:
                   -
@@ -3458,7 +3319,7 @@ variants:
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "c" : machine.configured_axes.C)) ?? null) != null
               text_align: "start"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Filament setup"
@@ -3473,8 +3334,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Filament setup"
               events:
                 activate:
                   -
@@ -3484,7 +3343,7 @@ variants:
               visible_when: "machine.interface_profile.extruder == true"
               id: "n17"
               text_align: "start"
-              asset: "icons/line-dashed.png"
+              asset: "shared/icons/line-dashed.png"
             -
               kind: "button"
               text: "Home axes"
@@ -3499,8 +3358,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Home axes"
               events:
                 activate:
                   -
@@ -3509,7 +3366,7 @@ variants:
                     mode: "push"
               id: "n18"
               text_align: "start"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
             -
               kind: "button"
               text: "Work coordinates"
@@ -3524,8 +3381,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinates"
               events:
                 activate:
                   -
@@ -3534,7 +3389,7 @@ variants:
                     mode: "push"
               id: "n19"
               text_align: "start"
-              asset: "icons/target.png"
+              asset: "shared/icons/target.png"
             -
               kind: "button"
               text: "Z offset"
@@ -3549,8 +3404,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Z offset"
               events:
                 activate:
                   -
@@ -3559,7 +3412,7 @@ variants:
                     mode: "push"
               id: "n20"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Probe"
@@ -3574,8 +3427,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Probe"
               events:
                 activate:
                   -
@@ -3585,7 +3436,7 @@ variants:
               visible_when: "machine.interface_profile.probe == true"
               id: "n21"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Fine positioning"
@@ -3600,8 +3451,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fine positioning"
               events:
                 activate:
                   -
@@ -3612,7 +3461,7 @@ variants:
                       mode: "fine"
               id: "n22"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
             -
               kind: "button"
               text: "Travel positioning"
@@ -3627,8 +3476,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Travel positioning"
               events:
                 activate:
                   -
@@ -3639,9 +3486,8 @@ variants:
                       mode: "coarse"
               id: "n23"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
           layout:
-            direction: "column"
             gap: 12
             grow: 1
             basis: 0
@@ -3665,8 +3511,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3675,7 +3519,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n25"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Exact"
@@ -3753,7 +3597,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n26"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
               text: "Move to"
@@ -3779,7 +3623,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n27"
-              asset: "icons/map-pin.png"
+              asset: "shared/icons/map-pin.png"
             -
               kind: "button"
               text: "Stop"
@@ -3793,8 +3637,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3805,10 +3647,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n28"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 40
@@ -3816,7 +3657,6 @@ variants:
             background: "transparent"
           id: "n24"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3838,7 +3678,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 12
                 height: 12
@@ -3914,7 +3754,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Y"
@@ -3950,7 +3790,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "Z"
@@ -3981,7 +3821,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
               layout:
                 direction: "row"
                 gap: 4
@@ -3990,7 +3830,6 @@ variants:
                 min_height: 28
                 max_height: 52
                 grow: 1
-                align: "stretch"
               id: "n5"
               style:
                 background: "transparent"
@@ -4027,7 +3866,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "B"
@@ -4058,7 +3897,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
                 -
                   kind: "button"
                   text: "C"
@@ -4089,7 +3928,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrows-move.png"
+                  asset: "shared/icons/arrows-move.png"
               layout:
                 direction: "row"
                 gap: 4
@@ -4098,7 +3937,6 @@ variants:
                 min_height: 28
                 max_height: 52
                 grow: 1
-                align: "stretch"
               visible_when: >-
                 (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "a" : machine.configured_axes.A)) ?? null) != null) ?? false) ||
@@ -4123,8 +3961,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Filament setup"
               events:
                 activate:
                   -
@@ -4137,7 +3973,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/line-dashed.png"
+              asset: "shared/icons/line-dashed.png"
             -
               kind: "button"
               text: "Home axes"
@@ -4152,8 +3988,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Home axes"
               events:
                 activate:
                   -
@@ -4165,7 +3999,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/home-move.png"
+              asset: "shared/icons/home-move.png"
             -
               kind: "button"
               text: "Work coordinates"
@@ -4180,8 +4014,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Work coordinates"
               events:
                 activate:
                   -
@@ -4193,7 +4025,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/target.png"
+              asset: "shared/icons/target.png"
             -
               kind: "button"
               text: "Z offset"
@@ -4208,8 +4040,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Z offset"
               events:
                 activate:
                   -
@@ -4221,7 +4051,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Probe"
@@ -4236,8 +4066,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Probe"
               events:
                 activate:
                   -
@@ -4250,7 +4078,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/arrow-bar-to-down.png"
+              asset: "shared/icons/arrow-bar-to-down.png"
             -
               kind: "button"
               text: "Fine positioning"
@@ -4265,8 +4093,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Fine positioning"
               events:
                 activate:
                   -
@@ -4280,7 +4106,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
             -
               kind: "button"
               text: "Travel positioning"
@@ -4295,8 +4121,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Travel positioning"
               events:
                 activate:
                   -
@@ -4310,9 +4134,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/ruler-2.png"
+              asset: "shared/icons/ruler-2.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -4336,8 +4159,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -4346,7 +4167,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n21"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Map"
@@ -4372,7 +4193,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n22"
-              asset: "icons/map-pin.png"
+              asset: "shared/icons/map-pin.png"
             -
               kind: "button"
               text: "Stop"
@@ -4386,8 +4207,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -4398,10 +4217,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n23"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -4409,7 +4227,6 @@ variants:
             background: "transparent"
           id: "n20"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -4438,7 +4255,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/arrows-move.png"
+              asset: "shared/icons/arrows-move.png"
               layout:
                 width: 12
                 height: 12
@@ -4462,7 +4279,6 @@ variants:
               id: "n3"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -4505,7 +4321,7 @@ variants:
                   max_lines: 1
                   text_align: "center"
                   id: "n22"
-                  asset: "icons/map-pin.png"
+                  asset: "shared/icons/map-pin.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -4549,7 +4365,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-move.png"
+                      asset: "shared/icons/arrows-move.png"
                     -
                       kind: "button"
                       text: "Y"
@@ -4585,7 +4401,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-move.png"
+                      asset: "shared/icons/arrows-move.png"
                     -
                       kind: "button"
                       text: "Z"
@@ -4617,7 +4433,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-move.png"
+                      asset: "shared/icons/arrows-move.png"
                   layout:
                     direction: "row"
                     gap: 4
@@ -4626,7 +4442,6 @@ variants:
                     min_height: 28
                     max_height: 44
                     grow: 1
-                    align: "stretch"
                   id: "n5"
                   style:
                     background: "transparent"
@@ -4664,7 +4479,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-move.png"
+                      asset: "shared/icons/arrows-move.png"
                     -
                       kind: "button"
                       text: "B"
@@ -4696,7 +4511,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-move.png"
+                      asset: "shared/icons/arrows-move.png"
                     -
                       kind: "button"
                       text: "C"
@@ -4728,7 +4543,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/arrows-move.png"
+                      asset: "shared/icons/arrows-move.png"
                   layout:
                     direction: "row"
                     gap: 4
@@ -4737,7 +4552,6 @@ variants:
                     min_height: 28
                     max_height: 44
                     grow: 1
-                    align: "stretch"
                   visible_when: >-
                     (((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "a" : machine.configured_axes.A)) ?? null) != null)
@@ -4763,8 +4577,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Filament setup"
                   events:
                     activate:
                       -
@@ -4777,7 +4589,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/line-dashed.png"
+                  asset: "shared/icons/line-dashed.png"
                 -
                   kind: "button"
                   text: "Home axes"
@@ -4792,8 +4604,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Home axes"
                   events:
                     activate:
                       -
@@ -4805,7 +4615,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/home-move.png"
+                  asset: "shared/icons/home-move.png"
                 -
                   kind: "button"
                   text: "Work coordinates"
@@ -4820,8 +4630,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Work coordinates"
                   events:
                     activate:
                       -
@@ -4833,7 +4641,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/target.png"
+                  asset: "shared/icons/target.png"
                 -
                   kind: "button"
                   text: "Z offset"
@@ -4848,8 +4656,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Z offset"
                   events:
                     activate:
                       -
@@ -4861,7 +4667,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrow-bar-to-down.png"
+                  asset: "shared/icons/arrow-bar-to-down.png"
                 -
                   kind: "button"
                   text: "Probe"
@@ -4876,8 +4682,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Probe"
                   events:
                     activate:
                       -
@@ -4890,7 +4694,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/arrow-bar-to-down.png"
+                  asset: "shared/icons/arrow-bar-to-down.png"
                 -
                   kind: "button"
                   text: "Fine positioning"
@@ -4905,8 +4709,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Fine positioning"
                   events:
                     activate:
                       -
@@ -4920,7 +4722,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/ruler-2.png"
+                  asset: "shared/icons/ruler-2.png"
                 -
                   kind: "button"
                   text: "Travel positioning"
@@ -4935,8 +4737,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Travel positioning"
                   events:
                     activate:
                       -
@@ -4950,9 +4750,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/ruler-2.png"
+                  asset: "shared/icons/ruler-2.png"
               layout:
-                direction: "column"
                 gap: 4
                 grow: 1
                 basis: 0
@@ -4961,7 +4760,6 @@ variants:
                 background: "transparent"
               id: "n4"
           layout:
-            direction: "column"
             grow: 1
             basis: 0
             min_width: 0
@@ -4983,8 +4781,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -4993,7 +4789,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n21"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
             -
               kind: "button"
@@ -5006,8 +4802,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -5018,11 +4812,9 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n23"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -5036,7 +4828,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/plug-connected.png"
+          asset: "shared/icons/plug-connected.png"
           layout:
             width: 20
             height: 20
@@ -132,9 +132,8 @@ root:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              enabled_when: "true"
               id: "n9"
-              asset: "icons/refresh.png"
+              asset: "shared/icons/refresh.png"
             -
               kind: "button"
               text: "Config"
@@ -156,7 +155,7 @@ root:
                     target: "discovery.yaml"
                     mode: "push"
               id: "n10"
-              asset: "icons/search.png"
+              asset: "shared/icons/search.png"
             -
               kind: "button"
               text: "Review"
@@ -178,7 +177,7 @@ root:
                     target: "connection-review.yaml"
                     mode: "push"
               id: "n11"
-              asset: "icons/plug-connected.png"
+              asset: "shared/icons/plug-connected.png"
           layout:
             direction: "row"
             gap: 6
@@ -187,7 +186,6 @@ root:
             min_height: 28
             max_height: 96
             grow: 1
-            align: "stretch"
           id: "n8"
           style:
             background: "transparent"
@@ -206,7 +204,6 @@ root:
             foreground: "foreground"
             radius: 8
           a11y:
-            label: "Check controller firmware"
             disabled_reason: >-
               Requires the appropriate observed state, connection, capability
               and host authorization.
@@ -217,7 +214,6 @@ root:
                 intent:
                   kind: "query"
                   query_kind: "firmware_identity"
-          enabled_when: "true"
           visible_when: >-
             !(capabilities.target_pi ?? false) && (machine.connection_state ??
             "disconnected") == "connected" && at(machine.capabilities,
@@ -257,7 +253,6 @@ root:
             background: "transparent"
           id: "n14"
       layout:
-        direction: "column"
         gap: 4
         grow: 1
         basis: 0
@@ -281,14 +276,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n16"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -302,8 +295,6 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
@@ -311,10 +302,9 @@ root:
                 target: "stop.yaml"
                 mode: "push"
           id: "n17"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 28
@@ -322,7 +312,6 @@ root:
         background: "transparent"
       id: "n15"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -333,331 +322,6 @@ root:
     background: "background"
   id: "n1"
 variants:
-  -
-    shape: "rect"
-    min_width: 700
-    min_height: 400
-    priority: 9
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/plug-connected.png"
-              layout:
-                width: 28
-                height: 28
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Connection"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Connection"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "medium_compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 8
-            height: "auto"
-            shrink: 0
-            min_height: 28
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Controller disconnected"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.connection_state ?? "disconnected") == "connected" ?
-                  concat("Connected · ", text(machine.machine_state ?? "state
-                  unknown")) : (machine.connection_state ?? "disconnected") ==
-                  "connecting" ? "Connecting to controller…" :
-                  (machine.connection_state ?? "disconnected") == "closing" ?
-                  "Disconnecting from controller…" : (machine.connection_state
-                  ?? "disconnected") == "error" ? "Controller connection failed"
-                  : "Controller disconnected"
-              id: "n6"
-            -
-              kind: "text"
-              text: "Choose a controller in host connection settings."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (machine.connection_state ?? "disconnected") == "connected" ?
-                  "Connected." : (machine.connection_state ?? "disconnected") ==
-                  "connecting" || (machine.connection_state ?? "disconnected")
-                  == "closing" ? "Wait for the connection to settle." : "Choose
-                  a controller in host connection settings."
-              id: "n7"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "Refresh"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_label"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Refresh status"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "refresh_status"
-                  enabled_when: "true"
-                  id: "n9"
-                  asset: "icons/refresh.png"
-                -
-                  kind: "button"
-                  text: "Config"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_label"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Machine configuration"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "discovery.yaml"
-                        mode: "push"
-                  id: "n10"
-                  asset: "icons/search.png"
-                -
-                  kind: "button"
-                  text: "Review"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "medium_label"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Connection review"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "connection-review.yaml"
-                        mode: "push"
-                  id: "n11"
-                  asset: "icons/plug-connected.png"
-              layout:
-                direction: "row"
-                gap: 8
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-                align: "stretch"
-              id: "n8"
-              style:
-                background: "transparent"
-            -
-              kind: "button"
-              text: "Check controller firmware"
-              layout:
-                shrink: 0
-                basis: 39
-                min_height: 39
-                max_height: 104
-                grow: 1
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Check controller firmware"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "query"
-                      query_kind: "firmware_identity"
-              enabled_when: "true"
-              visible_when: >-
-                !(capabilities.target_pi ?? false) && (machine.connection_state
-                ?? "disconnected") == "connected" && at(machine.capabilities,
-                "query.firmware_identity") == true
-              id: "n12"
-            -
-              kind: "text"
-              text: "XY map and rotary unavailable"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  ((machine.capabilities.move_absolute_xy ?? false) ||
-                  (at(machine.capabilities, "jog.rotary") ?? false)) ? "XY map
-                  or rotary available" : "XY map and rotary unavailable"
-              visible_when: >-
-                !(capabilities.target_pi ?? false) && (machine.connection_state
-                ?? "disconnected") == "connected" && at(machine.capabilities,
-                "query.firmware_identity") == true
-              id: "n13"
-            -
-              kind: "text"
-              text: "Network is set in the host."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "muted"
-                background: "transparent"
-              id: "n14"
-          layout:
-            direction: "column"
-            gap: 6
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n16"
-              asset: "icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 39
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_label"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 11
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n17"
-              asset: "icons/player-stop.png"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 8
-            shrink: 0
-            height: 39
-          style:
-            background: "transparent"
-          id: "n15"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 4
-        padding: 4
-      style:
-        background: "background"
-      id: "n1"
   -
     max_width: 319
     priority: 10
@@ -768,12 +432,11 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Config"
@@ -798,7 +461,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/search.png"
+                  asset: "shared/icons/search.png"
                 -
                   kind: "button"
                   text: "Review"
@@ -823,7 +486,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -832,7 +495,6 @@ variants:
                 min_height: 28
                 max_height: 60
                 grow: 1
-                align: "stretch"
               id: "n8"
               style:
                 background: "transparent"
@@ -851,7 +513,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Check controller firmware"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -862,7 +523,6 @@ variants:
                     intent:
                       kind: "query"
                       query_kind: "firmware_identity"
-              enabled_when: "true"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
@@ -905,7 +565,6 @@ variants:
                 background: "transparent"
               id: "n14"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -929,8 +588,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -939,7 +596,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -953,8 +610,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -965,10 +620,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -976,7 +630,6 @@ variants:
             background: "transparent"
           id: "n15"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -997,7 +650,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/plug-connected.png"
+              asset: "shared/icons/plug-connected.png"
               layout:
                 width: 12
                 height: 12
@@ -1106,7 +759,6 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n8"
                   wrap: "none"
                   max_lines: 1
@@ -1135,7 +787,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/search.png"
+                  asset: "shared/icons/search.png"
                 -
                   kind: "button"
                   text: "Review"
@@ -1160,7 +812,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -1169,7 +821,6 @@ variants:
                 min_height: 18
                 max_height: 30
                 grow: 1
-                align: "stretch"
               id: "n7"
               style:
                 background: "transparent"
@@ -1188,7 +839,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Check controller firmware"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1199,7 +849,6 @@ variants:
                     intent:
                       kind: "query"
                       query_kind: "firmware_identity"
-              enabled_when: "true"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
@@ -1242,7 +891,6 @@ variants:
                 background: "transparent"
               id: "n13"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1266,8 +914,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1289,8 +935,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1303,7 +947,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -1311,7 +954,6 @@ variants:
             background: "transparent"
           id: "n14"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1333,7 +975,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/plug-connected.png"
+              asset: "shared/icons/plug-connected.png"
               layout:
                 width: 20
                 height: 20
@@ -1445,12 +1087,11 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Config"
@@ -1475,7 +1116,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/search.png"
+                  asset: "shared/icons/search.png"
                 -
                   kind: "button"
                   text: "Review"
@@ -1500,7 +1141,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -1509,7 +1150,6 @@ variants:
                 min_height: 28
                 max_height: 52
                 grow: 1
-                align: "stretch"
               id: "n8"
               style:
                 background: "transparent"
@@ -1528,7 +1168,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Check controller firmware"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1539,7 +1178,6 @@ variants:
                     intent:
                       kind: "query"
                       query_kind: "firmware_identity"
-              enabled_when: "true"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
@@ -1582,7 +1220,6 @@ variants:
                 background: "transparent"
               id: "n14"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1606,8 +1243,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1616,7 +1251,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -1630,8 +1265,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1642,10 +1275,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -1653,7 +1285,6 @@ variants:
             background: "transparent"
           id: "n15"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1771,11 +1402,10 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Config"
@@ -1799,7 +1429,7 @@ variants:
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
-                  asset: "icons/search.png"
+                  asset: "shared/icons/search.png"
                 -
                   kind: "button"
                   text: "Review"
@@ -1823,7 +1453,7 @@ variants:
                   id: "n11"
                   wrap: "none"
                   max_lines: 1
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -1832,7 +1462,6 @@ variants:
                 min_height: 28
                 max_height: 40
                 grow: 1
-                align: "stretch"
               id: "n8"
               style:
                 background: "transparent"
@@ -1851,7 +1480,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Check controller firmware"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1862,7 +1490,6 @@ variants:
                     intent:
                       kind: "query"
                       query_kind: "firmware_identity"
-              enabled_when: "true"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
@@ -1904,7 +1531,6 @@ variants:
                 background: "transparent"
               id: "n14"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1928,8 +1554,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1950,8 +1574,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1963,7 +1585,6 @@ variants:
               max_lines: 1
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 32
@@ -1971,7 +1592,6 @@ variants:
             background: "transparent"
           id: "n15"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2074,11 +1694,10 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -2087,7 +1706,6 @@ variants:
                 min_height: 28
                 max_height: 40
                 grow: 1
-                align: "stretch"
               id: "n8"
               style:
                 background: "transparent"
@@ -2118,7 +1736,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   text_align: "start"
-                  asset: "icons/search.png"
+                  asset: "shared/icons/search.png"
                 -
                   kind: "button"
                   text: "Review"
@@ -2143,7 +1761,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   text_align: "start"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -2152,7 +1770,6 @@ variants:
                 min_height: 28
                 max_height: 40
                 grow: 1
-                align: "stretch"
               id: "connection-secondary-actions"
               style:
                 background: "transparent"
@@ -2190,7 +1807,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Check controller firmware"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2201,7 +1817,6 @@ variants:
                     intent:
                       kind: "query"
                       query_kind: "firmware_identity"
-              enabled_when: "true"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
@@ -2243,7 +1858,6 @@ variants:
                 background: "transparent"
               id: "n14"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2267,8 +1881,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2289,8 +1901,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2302,7 +1912,6 @@ variants:
               max_lines: 1
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -2310,7 +1919,6 @@ variants:
             background: "transparent"
           id: "n15"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2413,7 +2021,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   text_align: "start"
-                  asset: "icons/search.png"
+                  asset: "shared/icons/search.png"
                 -
                   kind: "button"
                   text: "Review"
@@ -2438,7 +2046,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   text_align: "start"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 2
@@ -2447,7 +2055,6 @@ variants:
                 min_height: 22
                 max_height: 40
                 grow: 1
-                align: "stretch"
               id: "connection-secondary-actions"
               style:
                 background: "transparent"
@@ -2477,11 +2084,10 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
               layout:
                 direction: "row"
                 gap: 2
@@ -2490,7 +2096,6 @@ variants:
                 min_height: 22
                 max_height: 40
                 grow: 1
-                align: "stretch"
               id: "n8"
               style:
                 background: "transparent"
@@ -2528,7 +2133,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Check controller firmware"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2539,7 +2143,6 @@ variants:
                     intent:
                       kind: "query"
                       query_kind: "firmware_identity"
-              enabled_when: "true"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
@@ -2581,7 +2184,6 @@ variants:
                 background: "transparent"
               id: "n14"
           layout:
-            direction: "column"
             gap: 1
             grow: 1
             basis: 0
@@ -2605,8 +2207,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2627,8 +2227,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2640,7 +2238,6 @@ variants:
               max_lines: 1
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 22
@@ -2648,7 +2245,6 @@ variants:
             background: "transparent"
           id: "n15"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2768,11 +2364,10 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Config"
@@ -2796,7 +2391,7 @@ variants:
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
-                  asset: "icons/search.png"
+                  asset: "shared/icons/search.png"
                 -
                   kind: "button"
                   text: "Review"
@@ -2820,7 +2415,7 @@ variants:
                   id: "n11"
                   wrap: "none"
                   max_lines: 1
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -2829,7 +2424,6 @@ variants:
                 min_height: 28
                 max_height: 40
                 grow: 1
-                align: "stretch"
               id: "n8"
               style:
                 background: "transparent"
@@ -2848,7 +2442,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Check controller firmware"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2859,7 +2452,6 @@ variants:
                     intent:
                       kind: "query"
                       query_kind: "firmware_identity"
-              enabled_when: "true"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
@@ -2901,7 +2493,6 @@ variants:
                 background: "transparent"
               id: "n14"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2925,8 +2516,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2947,8 +2536,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2960,7 +2547,6 @@ variants:
               max_lines: 1
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 40
@@ -2968,7 +2554,6 @@ variants:
             background: "transparent"
           id: "n15"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2997,7 +2582,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/plug-connected.png"
+              asset: "shared/icons/plug-connected.png"
               layout:
                 width: 18
                 height: 18
@@ -3023,7 +2608,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -3103,12 +2687,11 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true"
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
                 -
                   kind: "button"
                   text: "Config"
@@ -3133,7 +2716,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/search.png"
+                  asset: "shared/icons/search.png"
                 -
                   kind: "button"
                   text: "Review"
@@ -3158,7 +2741,7 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  asset: "icons/plug-connected.png"
+                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -3167,7 +2750,6 @@ variants:
                 min_height: 28
                 max_height: 44
                 grow: 1
-                align: "stretch"
               id: "n8"
               style:
                 background: "transparent"
@@ -3186,7 +2768,6 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Check controller firmware"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -3197,7 +2778,6 @@ variants:
                     intent:
                       kind: "query"
                       query_kind: "firmware_identity"
-              enabled_when: "true"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
@@ -3240,7 +2820,6 @@ variants:
                 background: "transparent"
               id: "n14"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -3262,14 +2841,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n16"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -3284,8 +2861,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3293,13 +2868,11 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n17"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -3313,7 +2886,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

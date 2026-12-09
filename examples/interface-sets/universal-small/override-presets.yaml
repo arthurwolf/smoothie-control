@@ -19,7 +19,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/gauge.png"
+          asset: "shared/icons/gauge.png"
           visible_when: "parameters.override == \"feed\""
           layout:
             width: 20
@@ -31,7 +31,7 @@ root:
           id: "n3"
         -
           kind: "icon"
-          asset: "icons/droplet.png"
+          asset: "shared/icons/droplet.png"
           visible_when: "parameters.override == \"flow\""
           layout:
             width: 20
@@ -43,7 +43,7 @@ root:
           id: "n4"
         -
           kind: "icon"
-          asset: "icons/flame.png"
+          asset: "shared/icons/flame.png"
           visible_when: "parameters.override == \"speed\""
           layout:
             width: 20
@@ -125,8 +125,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Available tools"
           events:
             activate:
               -
@@ -136,7 +134,7 @@ root:
           visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
           id: "n9"
           text_align: "start"
-          asset: "icons/apps.png"
+          asset: "shared/icons/apps.png"
         -
           kind: "button"
           text: "Machine configuration"
@@ -151,8 +149,6 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Machine configuration"
           events:
             activate:
               -
@@ -162,9 +158,8 @@ root:
           visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
           id: "n10"
           text_align: "start"
-          asset: "icons/search.png"
+          asset: "shared/icons/search.png"
       layout:
-        direction: "column"
         gap: 4
         grow: 1
         basis: 0
@@ -188,14 +183,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n12"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -209,8 +202,6 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
@@ -218,10 +209,9 @@ root:
                 target: "stop.yaml"
                 mode: "push"
           id: "n13"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 28
@@ -229,7 +219,6 @@ root:
         background: "transparent"
       id: "n11"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -251,7 +240,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/gauge.png"
+              asset: "shared/icons/gauge.png"
               visible_when: "parameters.override == \"feed\""
               layout:
                 width: 20
@@ -263,7 +252,7 @@ variants:
               id: "n3"
             -
               kind: "icon"
-              asset: "icons/droplet.png"
+              asset: "shared/icons/droplet.png"
               visible_when: "parameters.override == \"flow\""
               layout:
                 width: 20
@@ -275,7 +264,7 @@ variants:
               id: "n4"
             -
               kind: "icon"
-              asset: "icons/flame.png"
+              asset: "shared/icons/flame.png"
               visible_when: "parameters.override == \"speed\""
               layout:
                 width: 20
@@ -766,7 +755,6 @@ variants:
                       concat(text(session.operator_speed_percent), "%"))
                   id: "n25"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -788,8 +776,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -805,7 +791,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
             -
               kind: "button"
               text: "Review draft"
@@ -820,8 +806,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -839,7 +823,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
             -
               kind: "button"
               text: "Review draft"
@@ -854,8 +838,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -871,9 +853,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -897,8 +878,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -907,7 +886,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -921,8 +900,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -933,10 +910,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -944,7 +920,6 @@ variants:
             background: "transparent"
           id: "n29"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -970,7 +945,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/gauge.png"
+              asset: "shared/icons/gauge.png"
               visible_when: "parameters.override == \"feed\""
               layout:
                 width: 12
@@ -982,7 +957,7 @@ variants:
               id: "n3"
             -
               kind: "icon"
-              asset: "icons/droplet.png"
+              asset: "shared/icons/droplet.png"
               visible_when: "parameters.override == \"flow\""
               layout:
                 width: 12
@@ -994,7 +969,7 @@ variants:
               id: "n4"
             -
               kind: "icon"
-              asset: "icons/flame.png"
+              asset: "shared/icons/flame.png"
               visible_when: "parameters.override == \"speed\""
               layout:
                 width: 12
@@ -1484,7 +1459,6 @@ variants:
                       concat(text(session.operator_speed_percent), "%"))
                   id: "n25"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -1506,8 +1480,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -1523,7 +1495,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
             -
               kind: "button"
               text: "Review draft"
@@ -1538,8 +1510,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -1557,7 +1527,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
             -
               kind: "button"
               text: "Review draft"
@@ -1572,8 +1542,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -1589,9 +1557,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -1615,8 +1582,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -1638,8 +1603,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -1652,7 +1615,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -1660,7 +1622,6 @@ variants:
             background: "transparent"
           id: "n29"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -1689,7 +1650,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/gauge.png"
+              asset: "shared/icons/gauge.png"
               visible_when: "parameters.override == \"feed\""
               layout:
                 width: 20
@@ -1701,7 +1662,7 @@ variants:
               id: "n3"
             -
               kind: "icon"
-              asset: "icons/droplet.png"
+              asset: "shared/icons/droplet.png"
               visible_when: "parameters.override == \"flow\""
               layout:
                 width: 20
@@ -1713,7 +1674,7 @@ variants:
               id: "n4"
             -
               kind: "icon"
-              asset: "icons/flame.png"
+              asset: "shared/icons/flame.png"
               visible_when: "parameters.override == \"speed\""
               layout:
                 width: 20
@@ -2204,7 +2165,6 @@ variants:
                       concat(text(session.operator_speed_percent), "%"))
                   id: "n25"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -2226,8 +2186,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -2243,7 +2201,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
             -
               kind: "button"
               text: "Review draft"
@@ -2258,8 +2216,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -2277,7 +2233,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
             -
               kind: "button"
               text: "Review draft"
@@ -2292,8 +2248,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -2309,9 +2263,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2335,8 +2288,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2345,7 +2296,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -2359,8 +2310,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2371,10 +2320,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -2382,7 +2330,6 @@ variants:
             background: "transparent"
           id: "n29"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2411,7 +2358,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/gauge.png"
+              asset: "shared/icons/gauge.png"
               visible_when: "parameters.override == \"feed\""
               layout:
                 width: 20
@@ -2423,7 +2370,7 @@ variants:
               id: "n3"
             -
               kind: "icon"
-              asset: "icons/droplet.png"
+              asset: "shared/icons/droplet.png"
               visible_when: "parameters.override == \"flow\""
               layout:
                 width: 20
@@ -2435,7 +2382,7 @@ variants:
               id: "n4"
             -
               kind: "icon"
-              asset: "icons/flame.png"
+              asset: "shared/icons/flame.png"
               visible_when: "parameters.override == \"speed\""
               layout:
                 width: 20
@@ -2884,7 +2831,6 @@ variants:
                       id: "n23"
                   layout:
                     direction: "row"
-                    wrap: false
                     gap: 6
                     shrink: 0
                     grow: 3
@@ -2937,7 +2883,6 @@ variants:
                               concat(text(session.operator_speed_percent), "%"))
                           id: "n27"
                       layout:
-                        direction: "column"
                         gap: 6
                         padding: 8
                         shrink: 0
@@ -2956,8 +2901,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Review draft"
                       events:
                         activate:
                           -
@@ -2973,7 +2916,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Review draft"
@@ -2985,8 +2928,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Review draft"
                       events:
                         activate:
                           -
@@ -3004,7 +2945,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Review draft"
@@ -3016,8 +2957,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Review draft"
                       events:
                         activate:
                           -
@@ -3033,12 +2972,10 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                   layout:
-                    direction: "column"
                     grow: 2
                     basis: 0
-                    align: "stretch"
                     gap: 4
                   id: "n24"
                   style:
@@ -3052,7 +2989,6 @@ variants:
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -3076,8 +3012,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -3086,7 +3020,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -3100,8 +3034,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3112,10 +3044,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -3123,7 +3054,6 @@ variants:
             background: "transparent"
           id: "n31"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3153,7 +3083,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/gauge.png"
+              asset: "shared/icons/gauge.png"
               visible_when: "parameters.override == \"feed\""
               layout:
                 width: 20
@@ -3165,7 +3095,7 @@ variants:
               id: "n3"
             -
               kind: "icon"
-              asset: "icons/droplet.png"
+              asset: "shared/icons/droplet.png"
               visible_when: "parameters.override == \"flow\""
               layout:
                 width: 20
@@ -3177,7 +3107,7 @@ variants:
               id: "n4"
             -
               kind: "icon"
-              asset: "icons/flame.png"
+              asset: "shared/icons/flame.png"
               visible_when: "parameters.override == \"speed\""
               layout:
                 width: 20
@@ -3668,7 +3598,6 @@ variants:
                       concat(text(session.operator_speed_percent), "%"))
                   id: "n25"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -3690,8 +3619,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -3704,7 +3631,7 @@ variants:
               visible_when: "(parameters.override == \"feed\")"
               id: "n26"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
             -
               kind: "button"
               text: "Review draft"
@@ -3719,8 +3646,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -3735,7 +3660,7 @@ variants:
                 ((parameters.override == "flow"))
               id: "n27"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
             -
               kind: "button"
               text: "Review draft"
@@ -3750,8 +3675,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -3764,9 +3687,8 @@ variants:
               visible_when: "(machine.interface_profile.laser == true) && ((parameters.override == \"speed\"))"
               id: "n28"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -3790,14 +3712,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n30"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -3811,8 +3731,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -3820,10 +3738,9 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n31"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -3831,7 +3748,6 @@ variants:
             background: "transparent"
           id: "n29"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -3852,7 +3768,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/gauge.png"
+              asset: "shared/icons/gauge.png"
               visible_when: "parameters.override == \"feed\""
               layout:
                 width: 20
@@ -3864,7 +3780,7 @@ variants:
               id: "n3"
             -
               kind: "icon"
-              asset: "icons/droplet.png"
+              asset: "shared/icons/droplet.png"
               visible_when: "parameters.override == \"flow\""
               layout:
                 width: 20
@@ -3876,7 +3792,7 @@ variants:
               id: "n4"
             -
               kind: "icon"
-              asset: "icons/flame.png"
+              asset: "shared/icons/flame.png"
               visible_when: "parameters.override == \"speed\""
               layout:
                 width: 20
@@ -3958,8 +3874,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Available tools"
               events:
                 activate:
                   -
@@ -3972,7 +3886,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/apps.png"
+              asset: "shared/icons/apps.png"
             -
               kind: "button"
               text: "Machine configuration"
@@ -3987,8 +3901,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Machine configuration"
               events:
                 activate:
                   -
@@ -4001,9 +3913,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/search.png"
+              asset: "shared/icons/search.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -4027,8 +3938,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -4037,7 +3946,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -4051,8 +3960,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -4063,10 +3970,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -4074,7 +3980,6 @@ variants:
             background: "transparent"
           id: "n11"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -4095,7 +4000,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/gauge.png"
+              asset: "shared/icons/gauge.png"
               visible_when: "parameters.override == \"feed\""
               layout:
                 width: 12
@@ -4107,7 +4012,7 @@ variants:
               id: "n3"
             -
               kind: "icon"
-              asset: "icons/droplet.png"
+              asset: "shared/icons/droplet.png"
               visible_when: "parameters.override == \"flow\""
               layout:
                 width: 12
@@ -4119,7 +4024,7 @@ variants:
               id: "n4"
             -
               kind: "icon"
-              asset: "icons/flame.png"
+              asset: "shared/icons/flame.png"
               visible_when: "parameters.override == \"speed\""
               layout:
                 width: 12
@@ -4200,8 +4105,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Available tools"
               events:
                 activate:
                   -
@@ -4214,7 +4117,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/apps.png"
+              asset: "shared/icons/apps.png"
             -
               kind: "button"
               text: "Machine configuration"
@@ -4229,8 +4132,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Machine configuration"
               events:
                 activate:
                   -
@@ -4243,9 +4144,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/search.png"
+              asset: "shared/icons/search.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -4269,8 +4169,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -4292,8 +4190,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -4306,7 +4202,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -4314,7 +4209,6 @@ variants:
             background: "transparent"
           id: "n11"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -4343,7 +4237,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/gauge.png"
+              asset: "shared/icons/gauge.png"
               visible_when: "parameters.override == \"feed\""
               layout:
                 width: 12
@@ -4431,7 +4325,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n9"
-              asset: "icons/apps.png"
+              asset: "shared/icons/apps.png"
             -
               kind: "button"
               text: "Controller"
@@ -4459,9 +4353,8 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n10"
-              asset: "icons/search.png"
+              asset: "shared/icons/search.png"
           layout:
-            direction: "column"
             gap: 1
             grow: 1
             basis: 0
@@ -4485,8 +4378,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -4508,8 +4399,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -4522,7 +4411,6 @@ variants:
               text_align: "center"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -4530,7 +4418,6 @@ variants:
             background: "transparent"
           id: "n11"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -4563,7 +4450,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/gauge.png"
+              asset: "shared/icons/gauge.png"
               visible_when: "parameters.override == \"feed\""
               layout:
                 width: 12
@@ -4651,7 +4538,7 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n9"
-              asset: "icons/apps.png"
+              asset: "shared/icons/apps.png"
             -
               kind: "button"
               text: "Controller"
@@ -4679,9 +4566,8 @@ variants:
               max_lines: 1
               text_align: "center"
               id: "n10"
-              asset: "icons/search.png"
+              asset: "shared/icons/search.png"
           layout:
-            direction: "column"
             gap: 1
             grow: 1
             basis: 0
@@ -4705,8 +4591,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -4728,8 +4612,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -4742,7 +4624,6 @@ variants:
               text_align: "center"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -4750,7 +4631,6 @@ variants:
             background: "transparent"
           id: "n11"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -4775,7 +4655,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/gauge.png"
+              asset: "shared/icons/gauge.png"
               visible_when: "parameters.override == \"feed\""
               layout:
                 width: 12
@@ -5261,7 +5141,6 @@ variants:
                       concat(text(session.operator_speed_percent), "%"))
                   id: "n25"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -5283,8 +5162,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -5300,7 +5177,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
             -
               kind: "button"
               text: "Review draft"
@@ -5315,8 +5192,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -5334,7 +5209,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
             -
               kind: "button"
               text: "Review draft"
@@ -5349,8 +5224,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review draft"
               events:
                 activate:
                   -
@@ -5366,9 +5239,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/plus-minus.png"
+              asset: "shared/icons/plus-minus.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -5392,8 +5264,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -5415,8 +5285,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -5429,7 +5297,6 @@ variants:
               text_align: "center"
           layout:
             direction: "row"
-            wrap: false
             gap: 2
             shrink: 0
             height: 22
@@ -5437,7 +5304,6 @@ variants:
             background: "transparent"
           id: "n29"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -5474,7 +5340,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/gauge.png"
+              asset: "shared/icons/gauge.png"
               visible_when: "parameters.override == \"feed\""
               layout:
                 width: 18
@@ -5486,7 +5352,7 @@ variants:
               id: "n3"
             -
               kind: "icon"
-              asset: "icons/droplet.png"
+              asset: "shared/icons/droplet.png"
               visible_when: "parameters.override == \"flow\""
               layout:
                 width: 18
@@ -5498,7 +5364,7 @@ variants:
               id: "n4"
             -
               kind: "icon"
-              asset: "icons/flame.png"
+              asset: "shared/icons/flame.png"
               visible_when: "parameters.override == \"speed\""
               layout:
                 width: 18
@@ -5528,7 +5394,6 @@ variants:
               id: "n6"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -5941,7 +5806,6 @@ variants:
                       id: "n23"
                   layout:
                     direction: "row"
-                    wrap: false
                     gap: 6
                     shrink: 0
                     grow: 3
@@ -5994,7 +5858,6 @@ variants:
                               concat(text(session.operator_speed_percent), "%"))
                           id: "n27"
                       layout:
-                        direction: "column"
                         gap: 6
                         padding: 8
                         shrink: 0
@@ -6013,8 +5876,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Review draft"
                       events:
                         activate:
                           -
@@ -6030,7 +5891,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Review draft"
@@ -6042,8 +5903,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Review draft"
                       events:
                         activate:
                           -
@@ -6061,7 +5920,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                     -
                       kind: "button"
                       text: "Review draft"
@@ -6073,8 +5932,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Review draft"
                       events:
                         activate:
                           -
@@ -6090,12 +5947,10 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/plus-minus.png"
+                      asset: "shared/icons/plus-minus.png"
                   layout:
-                    direction: "column"
                     grow: 2
                     basis: 0
-                    align: "stretch"
                     gap: 4
                   id: "n24"
                   style:
@@ -6109,7 +5964,6 @@ variants:
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -6131,14 +5985,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n32"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -6153,8 +6005,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -6162,13 +6012,11 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n33"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -6182,7 +6030,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"
@@ -6206,7 +6053,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/gauge.png"
+              asset: "shared/icons/gauge.png"
               visible_when: "parameters.override == \"feed\""
               layout:
                 width: 18
@@ -6218,7 +6065,7 @@ variants:
               id: "n3"
             -
               kind: "icon"
-              asset: "icons/droplet.png"
+              asset: "shared/icons/droplet.png"
               visible_when: "parameters.override == \"flow\""
               layout:
                 width: 18
@@ -6230,7 +6077,7 @@ variants:
               id: "n4"
             -
               kind: "icon"
-              asset: "icons/flame.png"
+              asset: "shared/icons/flame.png"
               visible_when: "parameters.override == \"speed\""
               layout:
                 width: 18
@@ -6260,7 +6107,6 @@ variants:
               id: "n6"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -6306,8 +6152,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Available tools"
               events:
                 activate:
                   -
@@ -6320,7 +6164,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/apps.png"
+              asset: "shared/icons/apps.png"
             -
               kind: "button"
               text: "Machine configuration"
@@ -6335,8 +6179,6 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Machine configuration"
               events:
                 activate:
                   -
@@ -6349,9 +6191,8 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "icons/search.png"
+              asset: "shared/icons/search.png"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -6373,14 +6214,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n12"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -6395,8 +6234,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -6404,13 +6241,11 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n13"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -6424,7 +6259,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"

@@ -20,7 +20,7 @@ root:
    children:
     -
      kind: "icon"
-     asset: "icons/arrows-move.png"
+     asset: "shared/icons/arrows-move.png"
      layout: {"width":20,"height":20,"shrink":0}
      style: {"foreground":"accent","background":"transparent"}
      bindings:
@@ -65,12 +65,11 @@ root:
      text: "Manual movement"
      layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
      style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-     a11y: {"label":"Manual movement"}
      events: {"activate":[{"kind":"navigate","target":"motion.yaml","mode":"push"}]}
      id: "n7"
      text_align: "start"
-     asset: "icons/arrows-move.png"
-   layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+     asset: "shared/icons/arrows-move.png"
+   layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
    style: {"background":"transparent"}
    id: "n5"
   -
@@ -81,23 +80,21 @@ root:
      text: "Back"
      layout: {"height":28,"shrink":0,"grow":1,"basis":0}
      style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-     a11y: {"label":"Back"}
      events: {"activate":[{"kind":"back"}]}
      id: "n9"
-     asset: "icons/arrow-left.png"
+     asset: "shared/icons/arrow-left.png"
     -
      kind: "button"
      text: "Stop"
      layout: {"height":28,"shrink":0,"grow":1,"basis":0}
      style: {"text_role":"label","background":"danger_surface","foreground":"error","radius":8}
-     a11y: {"label":"Stop"}
      events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
      id: "n10"
-     asset: "icons/player-stop.png"
-   layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+     asset: "shared/icons/player-stop.png"
+   layout: {"direction":"row","gap":6,"shrink":0,"height":28}
    style: {"background":"transparent"}
    id: "n8"
- layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+ layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
  style: {"background":"background"}
  id: "n1"
 variants:
@@ -112,7 +109,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -242,7 +239,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "X"
@@ -279,7 +276,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "Y"
@@ -316,7 +313,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "Z"
@@ -348,7 +345,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "A"
@@ -380,7 +377,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "B"
@@ -412,7 +409,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "C"
@@ -541,7 +538,7 @@ variants:
          text: "Move by distance"
          layout: {"height":18,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)"},"delta":{"expr":"screen.precise_delta_x"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -562,7 +559,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n24"
        style: {"background":"transparent"}
       -
@@ -596,7 +593,7 @@ variants:
          text: "Move by distance"
          layout: {"height":18,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"},"delta":{"expr":"screen.precise_delta_y"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -617,7 +614,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n28"
        style: {"background":"transparent"}
       -
@@ -651,7 +648,7 @@ variants:
          text: "Move by distance"
          layout: {"height":18,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"},"delta":{"expr":"screen.precise_delta_z"},"feed_rate":{"expr":"min((60), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)).max_feed_rate ?? (60)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -672,7 +669,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n32"
        style: {"background":"transparent"}
       -
@@ -725,7 +722,6 @@ variants:
        text: "Home X"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Home X"}
        events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
        visible_when: "(parameters.axis == \"x\")"
        id: "n39"
@@ -733,13 +729,12 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/home-move.png"
+       asset: "shared/icons/home-move.png"
       -
        kind: "button"
        text: "Home Y"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Home Y"}
        events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
        visible_when: "(parameters.axis == \"y\")"
        id: "n40"
@@ -747,13 +742,12 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/home-move.png"
+       asset: "shared/icons/home-move.png"
       -
        kind: "button"
        text: "Home Z"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Home Z"}
        events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
        visible_when: "(parameters.axis == \"z\")"
        id: "n41"
@@ -761,7 +755,7 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/home-move.png"
+       asset: "shared/icons/home-move.png"
       -
        kind: "container"
        visible_when: >-
@@ -798,7 +792,7 @@ variants:
          text: "Move by distance"
          layout: {"height":18,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -849,7 +843,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n42"
        style: {"background":"transparent"}
       -
@@ -888,7 +882,7 @@ variants:
          text: "Move by distance"
          layout: {"height":18,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -939,7 +933,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n46"
        style: {"background":"transparent"}
       -
@@ -978,7 +972,7 @@ variants:
          text: "Move by distance"
          layout: {"height":18,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -1029,10 +1023,10 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n50"
        style: {"background":"transparent"}
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n4"
     -
@@ -1043,7 +1037,6 @@ variants:
        text: "Back"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n56"
        wrap: "none"
@@ -1078,16 +1071,15 @@ variants:
        text: "Stop"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n59"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":18}
+     layout: {"direction":"row","gap":6,"shrink":0,"height":18}
      style: {"background":"transparent"}
      id: "n55"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -1121,7 +1113,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -1251,7 +1243,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "X"
@@ -1288,7 +1280,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "Y"
@@ -1325,7 +1317,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "Z"
@@ -1357,7 +1349,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "A"
@@ -1389,7 +1381,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "B"
@@ -1421,7 +1413,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "C"
@@ -1550,7 +1542,7 @@ variants:
          text: "Move by distance"
          layout: {"height":28,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)"},"delta":{"expr":"screen.precise_delta_x"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -1571,7 +1563,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n25"
        style: {"background":"transparent"}
       -
@@ -1605,7 +1597,7 @@ variants:
          text: "Move by distance"
          layout: {"height":28,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"},"delta":{"expr":"screen.precise_delta_y"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -1626,7 +1618,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n29"
        style: {"background":"transparent"}
       -
@@ -1660,7 +1652,7 @@ variants:
          text: "Move by distance"
          layout: {"height":28,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"},"delta":{"expr":"screen.precise_delta_z"},"feed_rate":{"expr":"min((60), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)).max_feed_rate ?? (60)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -1681,7 +1673,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n33"
        style: {"background":"transparent"}
       -
@@ -1734,7 +1726,6 @@ variants:
        text: "Home X"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Home X"}
        events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
        visible_when: "(parameters.axis == \"x\")"
        id: "n40"
@@ -1742,13 +1733,12 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/home-move.png"
+       asset: "shared/icons/home-move.png"
       -
        kind: "button"
        text: "Home Y"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Home Y"}
        events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
        visible_when: "(parameters.axis == \"y\")"
        id: "n41"
@@ -1756,13 +1746,12 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/home-move.png"
+       asset: "shared/icons/home-move.png"
       -
        kind: "button"
        text: "Home Z"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Home Z"}
        events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
        visible_when: "(parameters.axis == \"z\")"
        id: "n42"
@@ -1770,7 +1759,7 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/home-move.png"
+       asset: "shared/icons/home-move.png"
       -
        kind: "container"
        visible_when: >-
@@ -1807,7 +1796,7 @@ variants:
          text: "Move by distance"
          layout: {"height":28,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -1858,7 +1847,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n43"
        style: {"background":"transparent"}
       -
@@ -1897,7 +1886,7 @@ variants:
          text: "Move by distance"
          layout: {"height":28,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -1948,7 +1937,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n47"
        style: {"background":"transparent"}
       -
@@ -1987,7 +1976,7 @@ variants:
          text: "Move by distance"
          layout: {"height":28,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -2038,10 +2027,10 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n51"
        style: {"background":"transparent"}
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
     -
@@ -2052,13 +2041,12 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n57"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Exact"
@@ -2072,7 +2060,7 @@ variants:
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/calculator.png"
+       asset: "shared/icons/calculator.png"
       -
        kind: "button"
        text: "Map"
@@ -2084,23 +2072,22 @@ variants:
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/map-pin.png"
+       asset: "shared/icons/map-pin.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n60"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n56"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -2147,7 +2134,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -2274,7 +2261,7 @@ variants:
           machine.configured_axes.X)) ?? null) != null) && !((parameters.axis ==
           "x") ?? false)
          id: "n7"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "X"
@@ -2305,7 +2292,7 @@ variants:
           machine.interface_profile.plotter == true)) && !((parameters.axis ==
           "y") ?? false)
          id: "n9"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "Y"
@@ -2336,7 +2323,7 @@ variants:
           machine.configured_axes.Z)) ?? null) != null) && !((parameters.axis ==
           "z") ?? false)
          id: "n11"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "Z"
@@ -2362,7 +2349,7 @@ variants:
           machine.configured_axes.A)) ?? null) != null) && !((parameters.axis ==
           "a") ?? false)
          id: "n13"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "A"
@@ -2388,7 +2375,7 @@ variants:
           machine.configured_axes.B)) ?? null) != null) && !((parameters.axis ==
           "b") ?? false)
          id: "n15"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "B"
@@ -2414,7 +2401,7 @@ variants:
           machine.configured_axes.C)) ?? null) != null) && !((parameters.axis ==
           "c") ?? false)
          id: "n17"
-         asset: "icons/arrows-move.png"
+         asset: "shared/icons/arrows-move.png"
         -
          kind: "button"
          text: "C"
@@ -2540,7 +2527,7 @@ variants:
          text: "Move by distance"
          layout: {"height":28,"shrink":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)"},"delta":{"expr":"screen.precise_delta_x"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -2558,7 +2545,7 @@ variants:
           0.000001) && (screen.precise_delta_x != null && screen.precise_delta_x
           != 0 && screen.precise_delta_x >= -10 && screen.precise_delta_x <= 10)
          id: "n28"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n25"
        style: {"background":"transparent"}
       -
@@ -2592,7 +2579,7 @@ variants:
          text: "Move by distance"
          layout: {"height":28,"shrink":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"},"delta":{"expr":"screen.precise_delta_y"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -2610,7 +2597,7 @@ variants:
           0.000001) && (screen.precise_delta_y != null && screen.precise_delta_y
           != 0 && screen.precise_delta_y >= -10 && screen.precise_delta_y <= 10)
          id: "n32"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n29"
        style: {"background":"transparent"}
       -
@@ -2644,7 +2631,7 @@ variants:
          text: "Move by distance"
          layout: {"height":28,"shrink":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"},"delta":{"expr":"screen.precise_delta_z"},"feed_rate":{"expr":"min((60), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)).max_feed_rate ?? (60)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -2662,7 +2649,7 @@ variants:
           0.000001) && (screen.precise_delta_z != null && screen.precise_delta_z
           != 0 && screen.precise_delta_z >= -10 && screen.precise_delta_z <= 10)
          id: "n36"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n33"
        style: {"background":"transparent"}
       -
@@ -2715,34 +2702,31 @@ variants:
        text: "Home X"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
        style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Home X"}
        events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
        visible_when: "(parameters.axis == \"x\")"
        id: "n40"
        text_align: "start"
-       asset: "icons/home-move.png"
+       asset: "shared/icons/home-move.png"
       -
        kind: "button"
        text: "Home Y"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
        style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Home Y"}
        events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
        visible_when: "(parameters.axis == \"y\")"
        id: "n41"
        text_align: "start"
-       asset: "icons/home-move.png"
+       asset: "shared/icons/home-move.png"
       -
        kind: "button"
        text: "Home Z"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
        style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Home Z"}
        events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
        visible_when: "(parameters.axis == \"z\")"
        id: "n42"
        text_align: "start"
-       asset: "icons/home-move.png"
+       asset: "shared/icons/home-move.png"
       -
        kind: "container"
        visible_when: >-
@@ -2779,7 +2763,7 @@ variants:
          text: "Move by distance"
          layout: {"height":28,"shrink":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -2827,7 +2811,7 @@ variants:
           screen.precise_delta_a != 0 && screen.precise_delta_a >= -10 &&
           screen.precise_delta_a <= 10)
          id: "n46"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n43"
        style: {"background":"transparent"}
       -
@@ -2866,7 +2850,7 @@ variants:
          text: "Move by distance"
          layout: {"height":28,"shrink":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -2914,7 +2898,7 @@ variants:
           screen.precise_delta_b != 0 && screen.precise_delta_b >= -10 &&
           screen.precise_delta_b <= 10)
          id: "n50"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n47"
        style: {"background":"transparent"}
       -
@@ -2953,7 +2937,7 @@ variants:
          text: "Move by distance"
          layout: {"height":28,"shrink":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-         a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+         a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -3001,7 +2985,7 @@ variants:
           screen.precise_delta_c != 0 && screen.precise_delta_c >= -10 &&
           screen.precise_delta_c <= 10)
          id: "n54"
-       layout: {"direction":"column","gap":6,"shrink":0}
+       layout: {"gap":6,"shrink":0}
        id: "n51"
        style: {"background":"transparent"}
       -
@@ -3018,7 +3002,7 @@ variants:
          id: "jog_distance_mode"
          bindings:
           text: "(screen.precise_jog ?? (parameters.entry == \"exact\")) ? \"Steps\" : \"Exact\""
-         asset: "icons/calculator.png"
+         asset: "shared/icons/calculator.png"
         -
          kind: "button"
          text: "Map"
@@ -3027,10 +3011,10 @@ variants:
          a11y: {"label":"Absolute move"}
          events: {"activate":[{"kind":"navigate","target":"absolute-move.yaml","mode":"push"}]}
          id: "n59"
-         asset: "icons/map-pin.png"
-       layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1,"align":"stretch"}
+         asset: "shared/icons/map-pin.png"
+       layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
        style: {"background":"transparent"}
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
     -
@@ -3041,23 +3025,21 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n57"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"label","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n60"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n56"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":{"top":3,"right":3,"bottom":13,"left":3}}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":{"top":3,"right":3,"bottom":13,"left":3}}
    style: {"background":"background"}
    id: "n1"
  -
@@ -3071,7 +3053,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":20,"height":20,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -3116,15 +3098,14 @@ variants:
        text: "Manual movement"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Manual movement"}
        events: {"activate":[{"kind":"navigate","target":"motion.yaml","mode":"push"}]}
        id: "n7"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/arrows-move.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/arrows-move.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
     -
@@ -3135,29 +3116,27 @@ variants:
        text: "Back"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n9"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
        text: "Stop"
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n10"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       asset: "icons/player-stop.png"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":28}
+       asset: "shared/icons/player-stop.png"
+     layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
      id: "n8"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
    style: {"background":"background"}
    id: "n1"
  -
@@ -3171,7 +3150,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -3211,15 +3190,14 @@ variants:
        text: "Manual movement"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Manual movement"}
        events: {"activate":[{"kind":"navigate","target":"motion.yaml","mode":"push"}]}
        id: "n6"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/arrows-move.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/arrows-move.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n4"
     -
@@ -3230,7 +3208,6 @@ variants:
        text: "Back"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n8"
        wrap: "none"
@@ -3241,16 +3218,15 @@ variants:
        text: "Stop"
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n9"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-     layout: {"direction":"row","wrap":false,"gap":6,"shrink":0,"height":18}
+     layout: {"direction":"row","gap":6,"shrink":0,"height":18}
      style: {"background":"transparent"}
      id: "n7"
-   layout: {"direction":"column","width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
+   layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
    style: {"background":"background"}
    id: "n1"
  -
@@ -3268,7 +3244,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":12,"height":12,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        id: "n2-title-icon"
@@ -3374,7 +3350,7 @@ variants:
          position")))
        id: "n4"
        text_rotation: -90
-     layout: {"direction":"column","align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
+     layout: {"align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
      style: {"background":"surface","radius":8}
      id: "n2"
     -
@@ -3398,7 +3374,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/calculator.png"
+         asset: "shared/icons/calculator.png"
         -
          kind: "button"
          text: "Map"
@@ -3410,7 +3386,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         asset: "icons/map-pin.png"
+         asset: "shared/icons/map-pin.png"
        layout: {"direction":"row","gap":6,"shrink":0}
        style: {"background":"transparent"}
       -
@@ -3435,7 +3411,7 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-           asset: "icons/arrows-move.png"
+           asset: "shared/icons/arrows-move.png"
           -
            kind: "button"
            text: "X"
@@ -3472,7 +3448,7 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-           asset: "icons/arrows-move.png"
+           asset: "shared/icons/arrows-move.png"
           -
            kind: "button"
            text: "Y"
@@ -3509,7 +3485,7 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-           asset: "icons/arrows-move.png"
+           asset: "shared/icons/arrows-move.png"
           -
            kind: "button"
            text: "Z"
@@ -3541,7 +3517,7 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-           asset: "icons/arrows-move.png"
+           asset: "shared/icons/arrows-move.png"
           -
            kind: "button"
            text: "A"
@@ -3573,7 +3549,7 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-           asset: "icons/arrows-move.png"
+           asset: "shared/icons/arrows-move.png"
           -
            kind: "button"
            text: "B"
@@ -3605,7 +3581,7 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-           asset: "icons/arrows-move.png"
+           asset: "shared/icons/arrows-move.png"
           -
            kind: "button"
            text: "C"
@@ -3734,7 +3710,7 @@ variants:
            text: "Move by distance"
            layout: {"height":28,"shrink":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+           a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)"},"delta":{"expr":"screen.precise_delta_x"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
             (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -3757,7 +3733,7 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-         layout: {"direction":"column","gap":6,"shrink":0}
+         layout: {"gap":6,"shrink":0}
          id: "n25"
          style: {"background":"transparent"}
         -
@@ -3791,7 +3767,7 @@ variants:
            text: "Move by distance"
            layout: {"height":28,"shrink":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+           a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"},"delta":{"expr":"screen.precise_delta_y"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
             (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -3814,7 +3790,7 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-         layout: {"direction":"column","gap":6,"shrink":0}
+         layout: {"gap":6,"shrink":0}
          id: "n29"
          style: {"background":"transparent"}
         -
@@ -3848,7 +3824,7 @@ variants:
            text: "Move by distance"
            layout: {"height":28,"shrink":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+           a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"},"delta":{"expr":"screen.precise_delta_z"},"feed_rate":{"expr":"min((60), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)).max_feed_rate ?? (60)) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
             (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -3871,7 +3847,7 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-         layout: {"direction":"column","gap":6,"shrink":0}
+         layout: {"gap":6,"shrink":0}
          id: "n33"
          style: {"background":"transparent"}
         -
@@ -3924,7 +3900,6 @@ variants:
          text: "Home X"
          layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-         a11y: {"label":"Home X"}
          events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
          visible_when: "(parameters.axis == \"x\")"
          id: "n40"
@@ -3932,13 +3907,12 @@ variants:
          max_lines: 1
          overflow: "ellipsis"
          text_align: "start"
-         asset: "icons/home-move.png"
+         asset: "shared/icons/home-move.png"
         -
          kind: "button"
          text: "Home Y"
          layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-         a11y: {"label":"Home Y"}
          events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
          visible_when: "(parameters.axis == \"y\")"
          id: "n41"
@@ -3946,13 +3920,12 @@ variants:
          max_lines: 1
          overflow: "ellipsis"
          text_align: "start"
-         asset: "icons/home-move.png"
+         asset: "shared/icons/home-move.png"
         -
          kind: "button"
          text: "Home Z"
          layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-         a11y: {"label":"Home Z"}
          events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
          visible_when: "(parameters.axis == \"z\")"
          id: "n42"
@@ -3960,7 +3933,7 @@ variants:
          max_lines: 1
          overflow: "ellipsis"
          text_align: "start"
-         asset: "icons/home-move.png"
+         asset: "shared/icons/home-move.png"
         -
          kind: "container"
          visible_when: >-
@@ -3997,7 +3970,7 @@ variants:
            text: "Move by distance"
            layout: {"height":28,"shrink":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+           a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
             (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -4049,7 +4022,7 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-         layout: {"direction":"column","gap":6,"shrink":0}
+         layout: {"gap":6,"shrink":0}
          id: "n43"
          style: {"background":"transparent"}
         -
@@ -4088,7 +4061,7 @@ variants:
            text: "Move by distance"
            layout: {"height":28,"shrink":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+           a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
             (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -4140,7 +4113,7 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-         layout: {"direction":"column","gap":6,"shrink":0}
+         layout: {"gap":6,"shrink":0}
          id: "n47"
          style: {"background":"transparent"}
         -
@@ -4179,7 +4152,7 @@ variants:
            text: "Move by distance"
            layout: {"height":28,"shrink":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-           a11y: {"label":"Move by distance","disabled_reason":"Requires an idle controller and a current position in supported units."}
+           a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
             (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
@@ -4231,13 +4204,13 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-         layout: {"direction":"column","gap":6,"shrink":0}
+         layout: {"gap":6,"shrink":0}
          id: "n51"
          style: {"background":"transparent"}
-       layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
        style: {"background":"transparent"}
        id: "n5"
-     layout: {"direction":"column","grow":1,"basis":0,"min_width":0,"gap":4,"overflow":"scroll"}
+     layout: {"grow":1,"basis":0,"min_width":0,"gap":4,"overflow":"scroll"}
      style: {"background":"transparent"}
     -
      kind: "container"
@@ -4247,10 +4220,9 @@ variants:
        text: "Back"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n57"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
@@ -4259,17 +4231,16 @@ variants:
        text: "Stop"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n60"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
-     layout: {"direction":"column","align":"stretch","shrink":0,"gap":6}
+     layout: {"shrink":0,"gap":6}
      style: {"background":"transparent"}
      id: "n56"
-   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8,"align":"stretch"}
+   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8}
    style: {"background":"background"}
    id: "n1"
   when: >-
@@ -4304,7 +4275,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "icons/arrows-move.png"
+       asset: "shared/icons/arrows-move.png"
        layout: {"width":18,"height":18,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -4328,7 +4299,7 @@ variants:
          ("Jog A") : (parameters.axis == "b") ? ("Jog B") : ("Jog C")
        id: "n4"
        text_rotation: -90
-     layout: {"direction":"column","align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
+     layout: {"align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
      style: {"background":"surface","radius":8}
      id: "n2"
     -
@@ -4350,15 +4321,14 @@ variants:
        text: "Manual movement"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       a11y: {"label":"Manual movement"}
        events: {"activate":[{"kind":"navigate","target":"motion.yaml","mode":"push"}]}
        id: "n7"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        text_align: "start"
-       asset: "icons/arrows-move.png"
-     layout: {"direction":"column","gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+       asset: "shared/icons/arrows-move.png"
+     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
     -
@@ -4369,10 +4339,9 @@ variants:
        text: "Back"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
-       a11y: {"label":"Back"}
        events: {"activate":[{"kind":"back"}]}
        id: "n9"
-       asset: "icons/arrow-left.png"
+       asset: "shared/icons/arrow-left.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
@@ -4381,17 +4350,16 @@ variants:
        text: "Stop"
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
-       a11y: {"label":"Stop"}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
        id: "n10"
-       asset: "icons/player-stop.png"
+       asset: "shared/icons/player-stop.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
-     layout: {"direction":"column","align":"stretch","shrink":0,"gap":6}
+     layout: {"shrink":0,"gap":6}
      style: {"background":"transparent"}
      id: "n8"
-   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8,"align":"stretch"}
+   layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8}
    style: {"background":"background"}
    id: "n1"
 parameters:

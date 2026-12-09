@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "icons/player-play.png"
+          asset: "shared/icons/player-play.png"
           layout:
             width: 20
             height: 20
@@ -131,8 +131,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Choose file"
               events:
                 activate:
                   -
@@ -141,9 +139,8 @@ root:
                     mode: "push"
               id: "n11"
               text_align: "start"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
           layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -228,7 +225,6 @@ root:
                       max_lines: 1
                       overflow: "ellipsis"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -278,7 +274,6 @@ root:
                       max_lines: 1
                       overflow: "ellipsis"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -328,7 +323,6 @@ root:
                       max_lines: 1
                       overflow: "ellipsis"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -350,7 +344,6 @@ root:
               visible_when: "machine.job.state == \"running\""
               id: "n15"
           layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -407,7 +400,6 @@ root:
                           the machine." : "Refresh and check the machine."
                       id: "n29"
                   layout:
-                    direction: "column"
                     grow: 2
                     basis: 280
                     shrink: 1
@@ -429,7 +421,6 @@ root:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Refresh observations"
                     disabled_reason: "Wait for the current refresh."
                   events:
                     activate:
@@ -437,9 +428,9 @@ root:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                  enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                   id: "n30"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
               layout:
                 direction: "row"
                 wrap: true
@@ -460,8 +451,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Recovery guidance"
               events:
                 activate:
                   -
@@ -470,9 +459,8 @@ root:
                     mode: "push"
               id: "n31"
               text_align: "start"
-              asset: "icons/restore.png"
+              asset: "shared/icons/restore.png"
           layout:
-            direction: "column"
             gap: 6
             padding: 4
             shrink: 0
@@ -509,8 +497,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Review before start"
               events:
                 activate:
                   -
@@ -519,9 +505,8 @@ root:
                     mode: "push"
               id: "n35"
               text_align: "start"
-              asset: "icons/file-check.png"
+              asset: "shared/icons/file-check.png"
           layout:
-            direction: "column"
             gap: 6
             padding: 8
             shrink: 0
@@ -552,7 +537,6 @@ root:
                         background: "transparent"
                       id: "n39"
                   layout:
-                    direction: "column"
                     grow: 2
                     basis: 280
                     shrink: 1
@@ -573,8 +557,6 @@ root:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Machine observations"
                   events:
                     activate:
                       -
@@ -583,7 +565,7 @@ root:
                         mode: "push"
                   id: "n41"
                   text_align: "start"
-                  asset: "icons/activity.png"
+                  asset: "shared/icons/activity.png"
               layout:
                 direction: "row"
                 wrap: true
@@ -604,8 +586,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Choose next file"
               events:
                 activate:
                   -
@@ -614,7 +594,7 @@ root:
                     mode: "push"
               id: "n42"
               text_align: "start"
-              asset: "icons/folder.png"
+              asset: "shared/icons/folder.png"
             -
               kind: "text"
               text: "Completed file unavailable"
@@ -632,7 +612,6 @@ root:
                   text(machine.job.path)) : "Completed file unavailable"
               id: "n43"
           layout:
-            direction: "column"
             gap: 6
             padding: 4
             shrink: 0
@@ -686,7 +665,6 @@ root:
                           the machine." : "Refresh before trusting job status."
                       id: "n48"
                   layout:
-                    direction: "column"
                     grow: 2
                     basis: 280
                     shrink: 1
@@ -708,7 +686,6 @@ root:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Refresh observations"
                     disabled_reason: "Wait for the current refresh."
                   events:
                     activate:
@@ -716,9 +693,9 @@ root:
                         kind: "machine_request"
                         intent:
                           kind: "refresh_status"
-                  enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                  enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                   id: "n49"
-                  asset: "icons/refresh.png"
+                  asset: "shared/icons/refresh.png"
               layout:
                 direction: "row"
                 wrap: true
@@ -729,7 +706,6 @@ root:
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 6
             padding: 4
             shrink: 0
@@ -775,7 +751,6 @@ root:
                     text: "text(machine.job.state ?? \"unknown\")"
                   id: "n53"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -803,7 +778,6 @@ root:
                         foreground: "foreground"
                         radius: 8
                       a11y:
-                        label: "Pause"
                         disabled_reason: "Pause requires a running job and controller pause support."
                       events:
                         activate:
@@ -815,7 +789,7 @@ root:
                       enabled_when: >-
                         (true) && at(machine.capabilities, "job.pause") == true
                         && machine.job.state == "running"
-                      asset: "icons/player-pause.png"
+                      asset: "shared/icons/player-pause.png"
                     -
                       kind: "button"
                       text: "Resume"
@@ -830,7 +804,6 @@ root:
                         foreground: "on_accent"
                         radius: 8
                       a11y:
-                        label: "Resume"
                         disabled_reason: "Resume requires a paused job with a reported file and controller resume support."
                       events:
                         activate:
@@ -843,7 +816,7 @@ root:
                         && machine.job.state == "paused" && (machine.job.path ??
                         "") != ""
                       id: "n57"
-                      asset: "icons/player-play.png"
+                      asset: "shared/icons/player-play.png"
                   layout:
                     direction: "row"
                     gap: 6
@@ -862,8 +835,6 @@ root:
                     background: "danger_surface"
                     foreground: "error"
                     radius: 8
-                  a11y:
-                    label: "Cancel job…"
                   events:
                     activate:
                       -
@@ -871,7 +842,7 @@ root:
                         target: "cancel-confirm.yaml"
                         mode: "push"
                   id: "n58"
-                  asset: "icons/circle-x.png"
+                  asset: "shared/icons/circle-x.png"
                 -
                   kind: "button"
                   text: "Tune running job"
@@ -883,8 +854,6 @@ root:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Tune running job"
                   events:
                     activate:
                       -
@@ -893,9 +862,8 @@ root:
                         mode: "push"
                   id: "n59"
                   text_align: "start"
-                  asset: "icons/adjustments-horizontal.png"
+                  asset: "shared/icons/adjustments-horizontal.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -914,8 +882,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Turning monitor"
               events:
                 activate:
                   -
@@ -925,7 +891,7 @@ root:
               visible_when: "machine.interface_profile.lathe == true"
               id: "n61"
               text_align: "start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Drawing monitor"
@@ -937,8 +903,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Drawing monitor"
               events:
                 activate:
                   -
@@ -948,7 +912,7 @@ root:
               visible_when: "machine.interface_profile.plotter == true"
               id: "n62"
               text_align: "start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Laser monitor"
@@ -960,8 +924,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Laser monitor"
               events:
                 activate:
                   -
@@ -971,7 +933,7 @@ root:
               visible_when: "machine.interface_profile.laser == true"
               id: "n63"
               text_align: "start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Machining monitor"
@@ -983,8 +945,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Machining monitor"
               events:
                 activate:
                   -
@@ -994,7 +954,7 @@ root:
               visible_when: "machine.interface_profile.cnc == true"
               id: "n64"
               text_align: "start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "button"
               text: "Print monitor"
@@ -1006,8 +966,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Print monitor"
               events:
                 activate:
                   -
@@ -1017,7 +975,7 @@ root:
               visible_when: "machine.interface_profile.printer == true"
               id: "n65"
               text_align: "start"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
             -
               kind: "container"
               children:
@@ -1059,7 +1017,6 @@ root:
                       max_lines: 1
                       overflow: "ellipsis"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -1109,7 +1066,6 @@ root:
                       max_lines: 1
                       overflow: "ellipsis"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -1159,7 +1115,6 @@ root:
                       max_lines: 1
                       overflow: "ellipsis"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -1190,8 +1145,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Job recovery guide"
               events:
                 activate:
                   -
@@ -1200,7 +1153,7 @@ root:
                     mode: "push"
               id: "n76"
               text_align: "start"
-              asset: "icons/restore.png"
+              asset: "shared/icons/restore.png"
             -
               kind: "button"
               text: "Detailed timing"
@@ -1212,8 +1165,6 @@ root:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Detailed timing"
               events:
                 activate:
                   -
@@ -1222,9 +1173,8 @@ root:
                     mode: "push"
               id: "n77"
               text_align: "start"
-              asset: "icons/clock.png"
+              asset: "shared/icons/clock.png"
           layout:
-            direction: "column"
             gap: 8
             shrink: 0
           visible_when: >-
@@ -1235,7 +1185,6 @@ root:
           style:
             background: "transparent"
       layout:
-        direction: "column"
         gap: 4
         grow: 1
         basis: 0
@@ -1259,14 +1208,12 @@ root:
             background: "raised"
             foreground: "foreground"
             radius: 8
-          a11y:
-            label: "Back"
           events:
             activate:
               -
                 kind: "back"
           id: "n81"
-          asset: "icons/arrow-left.png"
+          asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
           text: "Stop"
@@ -1280,8 +1227,6 @@ root:
             background: "danger_surface"
             foreground: "error"
             radius: 8
-          a11y:
-            label: "Stop"
           events:
             activate:
               -
@@ -1289,10 +1234,9 @@ root:
                 target: "stop.yaml"
                 mode: "push"
           id: "n82"
-          asset: "icons/player-stop.png"
+          asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
-        wrap: false
         gap: 6
         shrink: 0
         height: 28
@@ -1300,7 +1244,6 @@ root:
         background: "transparent"
       id: "n80"
   layout:
-    direction: "column"
     width:
       percent: 100
     height:
@@ -1322,7 +1265,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 20
                 height: 20
@@ -1434,8 +1377,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Choose file"
                   events:
                     activate:
                       -
@@ -1447,9 +1388,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/folder.png"
+                  asset: "shared/icons/folder.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -1534,7 +1474,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -1588,7 +1527,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -1642,7 +1580,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -1668,7 +1605,6 @@ variants:
                   visible_when: "machine.job.state == \"running\""
                   id: "n15"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -1726,7 +1662,6 @@ variants:
                               machine."
                           id: "n29"
                       layout:
-                        direction: "column"
                         grow: 2
                         basis: 280
                         shrink: 1
@@ -1748,7 +1683,6 @@ variants:
                         foreground: "foreground"
                         radius: 8
                       a11y:
-                        label: "Refresh observations"
                         disabled_reason: "Wait for the current refresh."
                       events:
                         activate:
@@ -1756,12 +1690,12 @@ variants:
                             kind: "machine_request"
                             intent:
                               kind: "refresh_status"
-                      enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                      enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                       id: "n30"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      asset: "icons/refresh.png"
+                      asset: "shared/icons/refresh.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -1782,8 +1716,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Recovery guidance"
                   events:
                     activate:
                       -
@@ -1795,9 +1727,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/restore.png"
+                  asset: "shared/icons/restore.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 4
                 shrink: 0
@@ -1835,8 +1766,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Review before start"
                   events:
                     activate:
                       -
@@ -1848,9 +1777,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/file-check.png"
+                  asset: "shared/icons/file-check.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -1881,7 +1809,6 @@ variants:
                             background: "transparent"
                           id: "n39"
                       layout:
-                        direction: "column"
                         grow: 2
                         basis: 280
                         shrink: 1
@@ -1902,8 +1829,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Machine observations"
                       events:
                         activate:
                           -
@@ -1915,7 +1840,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/activity.png"
+                      asset: "shared/icons/activity.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -1936,8 +1861,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Choose next file"
                   events:
                     activate:
                       -
@@ -1949,7 +1872,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/folder.png"
+                  asset: "shared/icons/folder.png"
                 -
                   kind: "text"
                   text: "Completed file unavailable"
@@ -1967,7 +1890,6 @@ variants:
                       ", text(machine.job.path)) : "Completed file unavailable"
                   id: "n43"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 4
                 shrink: 0
@@ -2022,7 +1944,6 @@ variants:
                               status."
                           id: "n48"
                       layout:
-                        direction: "column"
                         grow: 2
                         basis: 280
                         shrink: 1
@@ -2044,7 +1965,6 @@ variants:
                         foreground: "foreground"
                         radius: 8
                       a11y:
-                        label: "Refresh observations"
                         disabled_reason: "Wait for the current refresh."
                       events:
                         activate:
@@ -2052,12 +1972,12 @@ variants:
                             kind: "machine_request"
                             intent:
                               kind: "refresh_status"
-                      enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                      enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                       id: "n49"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      asset: "icons/refresh.png"
+                      asset: "shared/icons/refresh.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -2068,7 +1988,6 @@ variants:
                   style:
                     background: "transparent"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 4
                 shrink: 0
@@ -2114,7 +2033,6 @@ variants:
                         text: "text(machine.job.state ?? \"unknown\")"
                       id: "n53"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -2142,7 +2060,6 @@ variants:
                             foreground: "foreground"
                             radius: 8
                           a11y:
-                            label: "Pause"
                             disabled_reason: "Pause requires a running job and controller pause support."
                           events:
                             activate:
@@ -2157,7 +2074,7 @@ variants:
                           wrap: "none"
                           max_lines: 1
                           overflow: "ellipsis"
-                          asset: "icons/player-pause.png"
+                          asset: "shared/icons/player-pause.png"
                         -
                           kind: "button"
                           text: "Resume"
@@ -2172,7 +2089,6 @@ variants:
                             foreground: "on_accent"
                             radius: 8
                           a11y:
-                            label: "Resume"
                             disabled_reason: "Resume requires a paused job with a reported file and controller resume support."
                           events:
                             activate:
@@ -2188,7 +2104,7 @@ variants:
                           wrap: "none"
                           max_lines: 1
                           overflow: "ellipsis"
-                          asset: "icons/player-play.png"
+                          asset: "shared/icons/player-play.png"
                       layout:
                         direction: "row"
                         gap: 6
@@ -2207,8 +2123,6 @@ variants:
                         background: "danger_surface"
                         foreground: "error"
                         radius: 8
-                      a11y:
-                        label: "Cancel job…"
                       events:
                         activate:
                           -
@@ -2219,7 +2133,7 @@ variants:
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      asset: "icons/circle-x.png"
+                      asset: "shared/icons/circle-x.png"
                     -
                       kind: "button"
                       text: "Tune running job"
@@ -2231,8 +2145,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Tune running job"
                       events:
                         activate:
                           -
@@ -2244,9 +2156,8 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/adjustments-horizontal.png"
+                      asset: "shared/icons/adjustments-horizontal.png"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -2265,8 +2176,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Turning monitor"
                   events:
                     activate:
                       -
@@ -2279,7 +2188,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "button"
                   text: "Drawing monitor"
@@ -2291,8 +2200,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Drawing monitor"
                   events:
                     activate:
                       -
@@ -2305,7 +2212,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "button"
                   text: "Laser monitor"
@@ -2317,8 +2224,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Laser monitor"
                   events:
                     activate:
                       -
@@ -2331,7 +2236,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "button"
                   text: "Machining monitor"
@@ -2343,8 +2248,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Machining monitor"
                   events:
                     activate:
                       -
@@ -2357,7 +2260,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "button"
                   text: "Print monitor"
@@ -2369,8 +2272,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Print monitor"
                   events:
                     activate:
                       -
@@ -2383,7 +2284,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "container"
                   children:
@@ -2425,7 +2326,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -2479,7 +2379,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -2533,7 +2432,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -2568,8 +2466,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Job recovery guide"
                   events:
                     activate:
                       -
@@ -2581,7 +2477,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/restore.png"
+                  asset: "shared/icons/restore.png"
                 -
                   kind: "button"
                   text: "Detailed timing"
@@ -2593,8 +2489,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Detailed timing"
                   events:
                     activate:
                       -
@@ -2606,9 +2500,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/clock.png"
+                  asset: "shared/icons/clock.png"
               layout:
-                direction: "column"
                 gap: 8
                 shrink: 0
               visible_when: >-
@@ -2619,7 +2512,6 @@ variants:
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -2643,8 +2535,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -2653,7 +2543,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -2667,8 +2557,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -2679,10 +2567,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -2690,7 +2577,6 @@ variants:
             background: "transparent"
           id: "n80"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -2711,7 +2597,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 12
                 height: 12
@@ -2820,8 +2706,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Choose file"
                   events:
                     activate:
                       -
@@ -2833,9 +2717,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/folder.png"
+                  asset: "shared/icons/folder.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -2920,7 +2803,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -2974,7 +2856,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -3028,7 +2909,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -3054,7 +2934,6 @@ variants:
                   visible_when: "machine.job.state == \"running\""
                   id: "n14"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -3112,7 +2991,6 @@ variants:
                               machine."
                           id: "n28"
                       layout:
-                        direction: "column"
                         grow: 2
                         basis: 280
                         shrink: 1
@@ -3134,7 +3012,6 @@ variants:
                         foreground: "foreground"
                         radius: 8
                       a11y:
-                        label: "Refresh observations"
                         disabled_reason: "Wait for the current refresh."
                       events:
                         activate:
@@ -3142,7 +3019,7 @@ variants:
                             kind: "machine_request"
                             intent:
                               kind: "refresh_status"
-                      enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                      enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                       id: "n29"
                       wrap: "none"
                       max_lines: 1
@@ -3167,8 +3044,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Recovery guidance"
                   events:
                     activate:
                       -
@@ -3180,9 +3055,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/restore.png"
+                  asset: "shared/icons/restore.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 4
                 shrink: 0
@@ -3220,8 +3094,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Review before start"
                   events:
                     activate:
                       -
@@ -3233,9 +3105,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/file-check.png"
+                  asset: "shared/icons/file-check.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -3266,7 +3137,6 @@ variants:
                             background: "transparent"
                           id: "n38"
                       layout:
-                        direction: "column"
                         grow: 2
                         basis: 280
                         shrink: 1
@@ -3287,8 +3157,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Machine observations"
                       events:
                         activate:
                           -
@@ -3300,7 +3168,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/activity.png"
+                      asset: "shared/icons/activity.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -3321,8 +3189,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Choose next file"
                   events:
                     activate:
                       -
@@ -3334,7 +3200,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/folder.png"
+                  asset: "shared/icons/folder.png"
                 -
                   kind: "text"
                   text: "Completed file unavailable"
@@ -3352,7 +3218,6 @@ variants:
                       ", text(machine.job.path)) : "Completed file unavailable"
                   id: "n42"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 4
                 shrink: 0
@@ -3407,7 +3272,6 @@ variants:
                               status."
                           id: "n47"
                       layout:
-                        direction: "column"
                         grow: 2
                         basis: 280
                         shrink: 1
@@ -3429,7 +3293,6 @@ variants:
                         foreground: "foreground"
                         radius: 8
                       a11y:
-                        label: "Refresh observations"
                         disabled_reason: "Wait for the current refresh."
                       events:
                         activate:
@@ -3437,7 +3300,7 @@ variants:
                             kind: "machine_request"
                             intent:
                               kind: "refresh_status"
-                      enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                      enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                       id: "n48"
                       wrap: "none"
                       max_lines: 1
@@ -3452,7 +3315,6 @@ variants:
                   style:
                     background: "transparent"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 4
                 shrink: 0
@@ -3498,7 +3360,6 @@ variants:
                         text: "text(machine.job.state ?? \"unknown\")"
                       id: "n52"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -3526,7 +3387,6 @@ variants:
                             foreground: "foreground"
                             radius: 8
                           a11y:
-                            label: "Pause"
                             disabled_reason: "Pause requires a running job and controller pause support."
                           events:
                             activate:
@@ -3555,7 +3415,6 @@ variants:
                             foreground: "on_accent"
                             radius: 8
                           a11y:
-                            label: "Resume"
                             disabled_reason: "Resume requires a paused job with a reported file and controller resume support."
                           events:
                             activate:
@@ -3589,8 +3448,6 @@ variants:
                         background: "danger_surface"
                         foreground: "error"
                         radius: 8
-                      a11y:
-                        label: "Cancel job…"
                       events:
                         activate:
                           -
@@ -3601,7 +3458,7 @@ variants:
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      asset: "icons/circle-x.png"
+                      asset: "shared/icons/circle-x.png"
                     -
                       kind: "button"
                       text: "Tune running job"
@@ -3613,8 +3470,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Tune running job"
                       events:
                         activate:
                           -
@@ -3626,9 +3481,8 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/adjustments-horizontal.png"
+                      asset: "shared/icons/adjustments-horizontal.png"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -3647,8 +3501,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Turning monitor"
                   events:
                     activate:
                       -
@@ -3661,7 +3513,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "button"
                   text: "Drawing monitor"
@@ -3673,8 +3525,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Drawing monitor"
                   events:
                     activate:
                       -
@@ -3687,7 +3537,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "button"
                   text: "Laser monitor"
@@ -3699,8 +3549,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Laser monitor"
                   events:
                     activate:
                       -
@@ -3713,7 +3561,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "button"
                   text: "Machining monitor"
@@ -3725,8 +3573,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Machining monitor"
                   events:
                     activate:
                       -
@@ -3739,7 +3585,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "button"
                   text: "Print monitor"
@@ -3751,8 +3597,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Print monitor"
                   events:
                     activate:
                       -
@@ -3765,7 +3609,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "container"
                   children:
@@ -3807,7 +3651,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -3861,7 +3704,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -3915,7 +3757,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -3950,8 +3791,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Job recovery guide"
                   events:
                     activate:
                       -
@@ -3963,7 +3802,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/restore.png"
+                  asset: "shared/icons/restore.png"
                 -
                   kind: "button"
                   text: "Detailed timing"
@@ -3975,8 +3814,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Detailed timing"
                   events:
                     activate:
                       -
@@ -3988,9 +3825,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/clock.png"
+                  asset: "shared/icons/clock.png"
               layout:
-                direction: "column"
                 gap: 8
                 shrink: 0
               visible_when: >-
@@ -4001,7 +3837,6 @@ variants:
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -4025,8 +3860,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -4048,8 +3881,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -4062,7 +3893,6 @@ variants:
               overflow: "ellipsis"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 18
@@ -4070,7 +3900,6 @@ variants:
             background: "transparent"
           id: "n79"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -4094,7 +3923,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 20
                 height: 20
@@ -4206,8 +4035,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Choose file"
                   events:
                     activate:
                       -
@@ -4219,9 +4046,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/folder.png"
+                  asset: "shared/icons/folder.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -4306,7 +4132,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -4360,7 +4185,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -4414,7 +4238,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -4440,7 +4263,6 @@ variants:
                   visible_when: "machine.job.state == \"running\""
                   id: "n15"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -4498,7 +4320,6 @@ variants:
                               machine."
                           id: "n29"
                       layout:
-                        direction: "column"
                         grow: 2
                         basis: 280
                         shrink: 1
@@ -4520,7 +4341,6 @@ variants:
                         foreground: "foreground"
                         radius: 8
                       a11y:
-                        label: "Refresh observations"
                         disabled_reason: "Wait for the current refresh."
                       events:
                         activate:
@@ -4528,12 +4348,12 @@ variants:
                             kind: "machine_request"
                             intent:
                               kind: "refresh_status"
-                      enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                      enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                       id: "n30"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      asset: "icons/refresh.png"
+                      asset: "shared/icons/refresh.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -4554,8 +4374,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Recovery guidance"
                   events:
                     activate:
                       -
@@ -4567,9 +4385,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/restore.png"
+                  asset: "shared/icons/restore.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 4
                 shrink: 0
@@ -4607,8 +4424,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Review before start"
                   events:
                     activate:
                       -
@@ -4620,9 +4435,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/file-check.png"
+                  asset: "shared/icons/file-check.png"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 8
                 shrink: 0
@@ -4653,7 +4467,6 @@ variants:
                             background: "transparent"
                           id: "n39"
                       layout:
-                        direction: "column"
                         grow: 2
                         basis: 280
                         shrink: 1
@@ -4674,8 +4487,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Machine observations"
                       events:
                         activate:
                           -
@@ -4687,7 +4498,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/activity.png"
+                      asset: "shared/icons/activity.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -4708,8 +4519,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Choose next file"
                   events:
                     activate:
                       -
@@ -4721,7 +4530,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/folder.png"
+                  asset: "shared/icons/folder.png"
                 -
                   kind: "text"
                   text: "Completed file unavailable"
@@ -4739,7 +4548,6 @@ variants:
                       ", text(machine.job.path)) : "Completed file unavailable"
                   id: "n43"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 4
                 shrink: 0
@@ -4794,7 +4602,6 @@ variants:
                               status."
                           id: "n48"
                       layout:
-                        direction: "column"
                         grow: 2
                         basis: 280
                         shrink: 1
@@ -4816,7 +4623,6 @@ variants:
                         foreground: "foreground"
                         radius: 8
                       a11y:
-                        label: "Refresh observations"
                         disabled_reason: "Wait for the current refresh."
                       events:
                         activate:
@@ -4824,12 +4630,12 @@ variants:
                             kind: "machine_request"
                             intent:
                               kind: "refresh_status"
-                      enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                      enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                       id: "n49"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      asset: "icons/refresh.png"
+                      asset: "shared/icons/refresh.png"
                   layout:
                     direction: "row"
                     wrap: true
@@ -4840,7 +4646,6 @@ variants:
                   style:
                     background: "transparent"
               layout:
-                direction: "column"
                 gap: 6
                 padding: 4
                 shrink: 0
@@ -4886,7 +4691,6 @@ variants:
                         text: "text(machine.job.state ?? \"unknown\")"
                       id: "n53"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -4914,7 +4718,6 @@ variants:
                             foreground: "foreground"
                             radius: 8
                           a11y:
-                            label: "Pause"
                             disabled_reason: "Pause requires a running job and controller pause support."
                           events:
                             activate:
@@ -4929,7 +4732,7 @@ variants:
                           wrap: "none"
                           max_lines: 1
                           overflow: "ellipsis"
-                          asset: "icons/player-pause.png"
+                          asset: "shared/icons/player-pause.png"
                         -
                           kind: "button"
                           text: "Resume"
@@ -4944,7 +4747,6 @@ variants:
                             foreground: "on_accent"
                             radius: 8
                           a11y:
-                            label: "Resume"
                             disabled_reason: "Resume requires a paused job with a reported file and controller resume support."
                           events:
                             activate:
@@ -4960,7 +4762,7 @@ variants:
                           wrap: "none"
                           max_lines: 1
                           overflow: "ellipsis"
-                          asset: "icons/player-play.png"
+                          asset: "shared/icons/player-play.png"
                       layout:
                         direction: "row"
                         gap: 6
@@ -4979,8 +4781,6 @@ variants:
                         background: "danger_surface"
                         foreground: "error"
                         radius: 8
-                      a11y:
-                        label: "Cancel job…"
                       events:
                         activate:
                           -
@@ -4991,7 +4791,7 @@ variants:
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      asset: "icons/circle-x.png"
+                      asset: "shared/icons/circle-x.png"
                     -
                       kind: "button"
                       text: "Tune running job"
@@ -5003,8 +4803,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Tune running job"
                       events:
                         activate:
                           -
@@ -5016,9 +4814,8 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/adjustments-horizontal.png"
+                      asset: "shared/icons/adjustments-horizontal.png"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -5037,8 +4834,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Turning monitor"
                   events:
                     activate:
                       -
@@ -5051,7 +4846,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "button"
                   text: "Drawing monitor"
@@ -5063,8 +4858,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Drawing monitor"
                   events:
                     activate:
                       -
@@ -5077,7 +4870,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "button"
                   text: "Laser monitor"
@@ -5089,8 +4882,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Laser monitor"
                   events:
                     activate:
                       -
@@ -5103,7 +4894,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "button"
                   text: "Machining monitor"
@@ -5115,8 +4906,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Machining monitor"
                   events:
                     activate:
                       -
@@ -5129,7 +4918,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "button"
                   text: "Print monitor"
@@ -5141,8 +4930,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Print monitor"
                   events:
                     activate:
                       -
@@ -5155,7 +4942,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/player-play.png"
+                  asset: "shared/icons/player-play.png"
                 -
                   kind: "container"
                   children:
@@ -5197,7 +4984,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -5251,7 +5037,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -5305,7 +5090,6 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        direction: "column"
                         gap: 0
                         padding:
                           top: 2
@@ -5340,8 +5124,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Job recovery guide"
                   events:
                     activate:
                       -
@@ -5353,7 +5135,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/restore.png"
+                  asset: "shared/icons/restore.png"
                 -
                   kind: "button"
                   text: "Detailed timing"
@@ -5365,8 +5147,6 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
-                  a11y:
-                    label: "Detailed timing"
                   events:
                     activate:
                       -
@@ -5378,9 +5158,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "icons/clock.png"
+                  asset: "shared/icons/clock.png"
               layout:
-                direction: "column"
                 gap: 8
                 shrink: 0
               visible_when: >-
@@ -5391,7 +5170,6 @@ variants:
               style:
                 background: "transparent"
           layout:
-            direction: "column"
             gap: 4
             grow: 1
             basis: 0
@@ -5415,8 +5193,6 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
@@ -5425,7 +5201,7 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
               text: "Stop"
@@ -5439,8 +5215,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -5451,10 +5225,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
-            wrap: false
             gap: 6
             shrink: 0
             height: 28
@@ -5462,7 +5235,6 @@ variants:
             background: "transparent"
           id: "n80"
       layout:
-        direction: "column"
         width:
           percent: 100
         height:
@@ -5487,7 +5259,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "icons/player-play.png"
+              asset: "shared/icons/player-play.png"
               layout:
                 width: 18
                 height: 18
@@ -5513,7 +5285,6 @@ variants:
               id: "n4"
               text_rotation: -90
           layout:
-            direction: "column"
             align: "center"
             justify: "center"
             gap: 6
@@ -5598,8 +5369,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Choose file"
                       events:
                         activate:
                           -
@@ -5611,9 +5380,8 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/folder.png"
+                      asset: "shared/icons/folder.png"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -5699,7 +5467,6 @@ variants:
                               max_lines: 1
                               overflow: "ellipsis"
                           layout:
-                            direction: "column"
                             gap: 0
                             padding:
                               top: 2
@@ -5753,7 +5520,6 @@ variants:
                               max_lines: 1
                               overflow: "ellipsis"
                           layout:
-                            direction: "column"
                             gap: 0
                             padding:
                               top: 2
@@ -5807,7 +5573,6 @@ variants:
                               max_lines: 1
                               overflow: "ellipsis"
                           layout:
-                            direction: "column"
                             gap: 0
                             padding:
                               top: 2
@@ -5833,7 +5598,6 @@ variants:
                       visible_when: "machine.job.state == \"running\""
                       id: "n15"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -5892,7 +5656,6 @@ variants:
                                   machine."
                               id: "n29"
                           layout:
-                            direction: "column"
                             grow: 2
                             basis: 280
                             shrink: 1
@@ -5914,7 +5677,6 @@ variants:
                             foreground: "foreground"
                             radius: 8
                           a11y:
-                            label: "Refresh observations"
                             disabled_reason: "Wait for the current refresh."
                           events:
                             activate:
@@ -5922,12 +5684,12 @@ variants:
                                 kind: "machine_request"
                                 intent:
                                   kind: "refresh_status"
-                          enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                          enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                           id: "n30"
                           wrap: "none"
                           max_lines: 1
                           overflow: "ellipsis"
-                          asset: "icons/refresh.png"
+                          asset: "shared/icons/refresh.png"
                       layout:
                         direction: "row"
                         wrap: true
@@ -5948,8 +5710,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Recovery guidance"
                       events:
                         activate:
                           -
@@ -5961,9 +5721,8 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/restore.png"
+                      asset: "shared/icons/restore.png"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 4
                     shrink: 0
@@ -6001,8 +5760,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Review before start"
                       events:
                         activate:
                           -
@@ -6014,9 +5771,8 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/file-check.png"
+                      asset: "shared/icons/file-check.png"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 8
                     shrink: 0
@@ -6047,7 +5803,6 @@ variants:
                                 background: "transparent"
                               id: "n39"
                           layout:
-                            direction: "column"
                             grow: 2
                             basis: 280
                             shrink: 1
@@ -6068,8 +5823,6 @@ variants:
                             background: "surface"
                             foreground: "foreground"
                             radius: 8
-                          a11y:
-                            label: "Machine observations"
                           events:
                             activate:
                               -
@@ -6081,7 +5834,7 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                           text_align: "start"
-                          asset: "icons/activity.png"
+                          asset: "shared/icons/activity.png"
                       layout:
                         direction: "row"
                         wrap: true
@@ -6102,8 +5855,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Choose next file"
                       events:
                         activate:
                           -
@@ -6115,7 +5866,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/folder.png"
+                      asset: "shared/icons/folder.png"
                     -
                       kind: "text"
                       text: "Completed file unavailable"
@@ -6134,7 +5885,6 @@ variants:
                           unavailable"
                       id: "n43"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 4
                     shrink: 0
@@ -6190,7 +5940,6 @@ variants:
                                   job status."
                               id: "n48"
                           layout:
-                            direction: "column"
                             grow: 2
                             basis: 280
                             shrink: 1
@@ -6212,7 +5961,6 @@ variants:
                             foreground: "foreground"
                             radius: 8
                           a11y:
-                            label: "Refresh observations"
                             disabled_reason: "Wait for the current refresh."
                           events:
                             activate:
@@ -6220,12 +5968,12 @@ variants:
                                 kind: "machine_request"
                                 intent:
                                   kind: "refresh_status"
-                          enabled_when: "true && (screen.status_refresh_delivery ?? \"\") != \"pending\""
+                          enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
                           id: "n49"
                           wrap: "none"
                           max_lines: 1
                           overflow: "ellipsis"
-                          asset: "icons/refresh.png"
+                          asset: "shared/icons/refresh.png"
                       layout:
                         direction: "row"
                         wrap: true
@@ -6236,7 +5984,6 @@ variants:
                       style:
                         background: "transparent"
                   layout:
-                    direction: "column"
                     gap: 6
                     padding: 4
                     shrink: 0
@@ -6282,7 +6029,6 @@ variants:
                             text: "text(machine.job.state ?? \"unknown\")"
                           id: "n53"
                       layout:
-                        direction: "column"
                         gap: 6
                         padding: 8
                         shrink: 0
@@ -6310,7 +6056,6 @@ variants:
                                 foreground: "foreground"
                                 radius: 8
                               a11y:
-                                label: "Pause"
                                 disabled_reason: "Pause requires a running job and controller pause support."
                               events:
                                 activate:
@@ -6325,7 +6070,7 @@ variants:
                               wrap: "none"
                               max_lines: 1
                               overflow: "ellipsis"
-                              asset: "icons/player-pause.png"
+                              asset: "shared/icons/player-pause.png"
                             -
                               kind: "button"
                               text: "Resume"
@@ -6340,7 +6085,6 @@ variants:
                                 foreground: "on_accent"
                                 radius: 8
                               a11y:
-                                label: "Resume"
                                 disabled_reason: "Resume requires a paused job with a reported file and controller resume support."
                               events:
                                 activate:
@@ -6356,7 +6100,7 @@ variants:
                               wrap: "none"
                               max_lines: 1
                               overflow: "ellipsis"
-                              asset: "icons/player-play.png"
+                              asset: "shared/icons/player-play.png"
                           layout:
                             direction: "row"
                             gap: 6
@@ -6375,8 +6119,6 @@ variants:
                             background: "danger_surface"
                             foreground: "error"
                             radius: 8
-                          a11y:
-                            label: "Cancel job…"
                           events:
                             activate:
                               -
@@ -6387,7 +6129,7 @@ variants:
                           wrap: "none"
                           max_lines: 1
                           overflow: "ellipsis"
-                          asset: "icons/circle-x.png"
+                          asset: "shared/icons/circle-x.png"
                         -
                           kind: "button"
                           text: "Tune running job"
@@ -6399,8 +6141,6 @@ variants:
                             background: "surface"
                             foreground: "foreground"
                             radius: 8
-                          a11y:
-                            label: "Tune running job"
                           events:
                             activate:
                               -
@@ -6412,9 +6152,8 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                           text_align: "start"
-                          asset: "icons/adjustments-horizontal.png"
+                          asset: "shared/icons/adjustments-horizontal.png"
                       layout:
-                        direction: "column"
                         gap: 6
                         padding: 8
                         shrink: 0
@@ -6433,8 +6172,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Turning monitor"
                       events:
                         activate:
                           -
@@ -6447,7 +6184,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/player-play.png"
+                      asset: "shared/icons/player-play.png"
                     -
                       kind: "button"
                       text: "Drawing monitor"
@@ -6459,8 +6196,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Drawing monitor"
                       events:
                         activate:
                           -
@@ -6473,7 +6208,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/player-play.png"
+                      asset: "shared/icons/player-play.png"
                     -
                       kind: "button"
                       text: "Laser monitor"
@@ -6485,8 +6220,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Laser monitor"
                       events:
                         activate:
                           -
@@ -6499,7 +6232,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/player-play.png"
+                      asset: "shared/icons/player-play.png"
                     -
                       kind: "button"
                       text: "Machining monitor"
@@ -6511,8 +6244,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Machining monitor"
                       events:
                         activate:
                           -
@@ -6525,7 +6256,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/player-play.png"
+                      asset: "shared/icons/player-play.png"
                     -
                       kind: "button"
                       text: "Print monitor"
@@ -6537,8 +6268,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Print monitor"
                       events:
                         activate:
                           -
@@ -6551,7 +6280,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/player-play.png"
+                      asset: "shared/icons/player-play.png"
                     -
                       kind: "container"
                       children:
@@ -6593,7 +6322,6 @@ variants:
                               max_lines: 1
                               overflow: "ellipsis"
                           layout:
-                            direction: "column"
                             gap: 0
                             padding:
                               top: 2
@@ -6647,7 +6375,6 @@ variants:
                               max_lines: 1
                               overflow: "ellipsis"
                           layout:
-                            direction: "column"
                             gap: 0
                             padding:
                               top: 2
@@ -6701,7 +6428,6 @@ variants:
                               max_lines: 1
                               overflow: "ellipsis"
                           layout:
-                            direction: "column"
                             gap: 0
                             padding:
                               top: 2
@@ -6736,8 +6462,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Job recovery guide"
                       events:
                         activate:
                           -
@@ -6749,7 +6473,7 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/restore.png"
+                      asset: "shared/icons/restore.png"
                     -
                       kind: "button"
                       text: "Detailed timing"
@@ -6761,8 +6485,6 @@ variants:
                         background: "surface"
                         foreground: "foreground"
                         radius: 8
-                      a11y:
-                        label: "Detailed timing"
                       events:
                         activate:
                           -
@@ -6774,9 +6496,8 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       text_align: "start"
-                      asset: "icons/clock.png"
+                      asset: "shared/icons/clock.png"
                   layout:
-                    direction: "column"
                     gap: 8
                     shrink: 0
                   visible_when: >-
@@ -6787,7 +6508,6 @@ variants:
                   style:
                     background: "transparent"
               layout:
-                direction: "column"
                 gap: 4
                 grow: 1
                 basis: 0
@@ -6796,7 +6516,6 @@ variants:
                 background: "transparent"
               id: "n6"
           layout:
-            direction: "column"
             grow: 1
             basis: 0
             min_width: 0
@@ -6818,14 +6537,12 @@ variants:
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
-              a11y:
-                label: "Back"
               events:
                 activate:
                   -
                     kind: "back"
               id: "n81"
-              asset: "icons/arrow-left.png"
+              asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
@@ -6840,8 +6557,6 @@ variants:
                 background: "danger_surface"
                 foreground: "error"
                 radius: 8
-              a11y:
-                label: "Stop"
               events:
                 activate:
                   -
@@ -6849,13 +6564,11 @@ variants:
                     target: "stop.yaml"
                     mode: "push"
               id: "n82"
-              asset: "icons/player-stop.png"
+              asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
               max_lines: 1
           layout:
-            direction: "column"
-            align: "stretch"
             shrink: 0
             gap: 6
           style:
@@ -6869,7 +6582,6 @@ variants:
           percent: 100
         gap: 8
         padding: 8
-        align: "stretch"
       style:
         background: "background"
       id: "n1"
