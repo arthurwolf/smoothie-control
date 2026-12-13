@@ -328,7 +328,7 @@ children:
       direction: row
       align: center
       gap: 8
-      padding: 10
+      padding: roomy
       min_height: "{{size_px}}"
       shrink: 0
     children:
@@ -424,7 +424,7 @@ children:
           direction: column
           width: {percent: 90}
           max_width: 420
-          padding: 4
+          padding: small
           align: stretch
           shrink: 1
           min_height: 0

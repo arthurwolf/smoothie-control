@@ -10,6 +10,7 @@ export interface MatrixCase {
     readonly source: string;
     readonly title: string;
     readonly parameters: Readonly<Record<string, string>>;
+    readonly also_used_by?: readonly string[];
     readonly viewport: { readonly preset: string; readonly width: number; readonly height: number; readonly shape: "round" | "rect" };
 }
 
@@ -20,14 +21,16 @@ export interface CaseRun {
     readonly simulated?: boolean;
     readonly parallel?: number;
     readonly capture_available?: () => boolean;
+    readonly restart_capture?: () => Promise<void>;
     readonly capture: (item: MatrixCase) => Promise<CapturedReviewCase>;
     readonly review: (model: ReviewModel, item: CapturedReviewCase, activity: (message: string, backoff_ms?: number) => void) => Promise<ReviewOutcome>;
 }
 
 export const DEFAULT_PARALLEL = 12;
+const MAX_CAPTURE_RESTARTS = 20;
 
 const model_labels: Record<ReviewModel, string> = {
-    "particle-ai/particle-1:free": "Particle 1",
+    "meta/muse-ember-1.1:free": "Muse Ember 1.1",
     "nvidia/nemotron-3.5-super-vl:free": "Nemotron 3.5 Super VL",
     "kilo-auto/free": "Kilo Auto",
 };
@@ -46,6 +49,7 @@ export async function run_cases(run: CaseRun): Promise<boolean> {
         Record<ReviewModel, { done: number; failures: number; skipped: number }>;
     const log = (level: TuiLevel, message: string) => tui.log(level, message);
     let complete = 0;
+    let restarts = 0;
     let phase = "";
     let phase_start = performance.now();
     type ActiveReview = { model: ReviewModel; start: number; message: string; retry_at?: number };
@@ -105,8 +109,12 @@ export async function run_cases(run: CaseRun): Promise<boolean> {
                 log("error", `Capture failed · ${subject} · ${String(error)}`);
                 finish_case();
                 if (run.capture_available?.() === false) {
-                    log("error", "Capture browser closed · stopping the sweep after saving outstanding reviews");
-                    break;
+                    if (!run.restart_capture || restarts++ >= MAX_CAPTURE_RESTARTS) {
+                        log("error", "Capture browser closed · stopping the sweep after saving outstanding reviews");
+                        break;
+                    }
+                    log("warning", `Capture browser closed · restarting it (${restarts}/${MAX_CAPTURE_RESTARTS})`);
+                    await run.restart_capture();
                 }
                 continue;
             }

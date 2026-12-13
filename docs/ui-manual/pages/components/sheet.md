@@ -380,7 +380,7 @@ children:
       direction: column
       width: {percent: "{{size_pct}}"}
       max_width: "{{size_px}}"
-      padding: 12
+      padding: wide
       gap: 8
       align: stretch
       shrink: 1

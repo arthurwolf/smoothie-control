@@ -19,6 +19,10 @@ The full sweep is user-launched. Agent execution is limited to a small verified 
 
 ## Run behavior
 
+- 2026-12-10: when the build machine ni-vm is unreachable, the runner builds the renderer locally.
+
+- 2026-12-10: the first scan is archived under `data/kilo-review/archive/`. The matrix is now 15,164 cases: shared screens are reviewed once per theme and display, and `universal-small`/`universal-large` skip displays outside their size range. Reviewers are Muse Ember 1.1 (was Particle 1), Nemotron 3.5 Super VL and Kilo Auto. The checkpoint figures above describe the first scan.
+
 - The full command is `bun docs/research/kilo-screen-review/full-review.ts --full --live` from the project root. It builds the current renderer through `ni-build` and saves results in `data/kilo-review/`. The optional `--output DIRECTORY` overrides that location.
 - The build service returns temporary renderer files to its mounted scratch disk. The runner removes a successful build's scratch directory after closing Chromium and retains failed builds for diagnosis.
 - For a capture-only check, replace `--full --live` with `--limit 1 --interface cnc --route jog-z.yaml --preset panel-landscape`. Add `--live` to a bounded run only to test the gateway. Redirected output uses JSON Lines.

@@ -30,12 +30,15 @@ export async function read_case_source(project: string, item: MatrixCase): Promi
     if (resolve(package_directory, item.route) !== requested_path) {
         throw Error(`Review route does not match its source: ${item.route}`);
     }
+    // Pointer screens name shared screens as "shared/...", which live outside the interface folder.
+    const shared_directory = resolve(project, "examples/shared-screens");
+    const is_shared = (path: string) => !inside(package_directory, path) && inside(shared_directory, path);
     let path = requested_path;
     let parameters = item.parameters;
     let alias_source: string | undefined;
     const visited = new Set<string>();
     for (;;) {
-        if (!inside(package_directory, path) || visited.has(path)) {
+        if (!(inside(package_directory, path) || is_shared(path)) || visited.has(path)) {
             throw Error(`Invalid alias destination in review route: ${item.route}`);
         }
         visited.add(path);
@@ -50,18 +53,19 @@ export async function read_case_source(project: string, item: MatrixCase): Promi
                 for (const variant of document.variants) collect_node_kinds(record(variant)?.root, found);
             }
             return {
-                package_directory, resolved_route: relative(package_directory, path), source,
+                package_directory, resolved_route: is_shared(path) ? "shared/" + relative(shared_directory, path) : relative(package_directory, path), source,
                 alias_source, parameters, component_kinds: [...found].sort(),
             };
         }
         const bindings = record(alias.arguments);
-        if (alias.kind !== "navigate" || typeof alias.target !== "string" || !bindings ||
-            Object.keys(bindings).length === 0 || Object.values(bindings).some(value => typeof value !== "string")) {
+        if (alias.kind !== "navigate" || typeof alias.target !== "string" || !bindings || Object.values(bindings).some(value => typeof value !== "string")) {
             throw Error(`Invalid literal arguments in screen alias: ${path}`);
         }
         alias_source ??= source;
         parameters = bindings as Record<string, string>;
-        path = resolve(package_directory, alias.target);
+        path = alias.target.startsWith("shared/")
+            ? resolve(shared_directory, alias.target.slice("shared/".length))
+            : resolve(package_directory, alias.target);
     }
 }
 

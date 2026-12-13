@@ -2,15 +2,17 @@ import { Effect } from "/home/arthur/dev/ai/model-scanner/node_modules/effect/di
 import { KiloGateway, UnsupportedImageInputError, type GatewayAttempt } from "/home/arthur/dev/ai/model-scanner/src/adapters/kilo";
 import { load_paid_proxies } from "/home/arthur/dev/ai/model-scanner/src/adapters/money";
 
-const PARTICLE = "particle-ai/particle-1:free";
+const MUSE = "meta/muse-ember-1.1:free";
 const FREE_ROUTER = "kilo-auto/free";
 export const REVIEW_MODELS = [
-    PARTICLE,
+    MUSE,
     "nvidia/nemotron-3.5-super-vl:free",
     FREE_ROUTER,
 ] as const;
 
 export type ReviewModel = typeof REVIEW_MODELS[number];
+// Screen reviews on free models often need minutes; the adapter's 90 s default cuts them off.
+const REVIEW_TIMEOUT_MS = 300_000;
 export const REVIEW_REQUEST_SETTINGS = { route: "chat/completions", temperature: 0 } as const;
 
 interface Problem {
@@ -85,7 +87,7 @@ export async function create_review_gateway(log: (event: GatewayAttempt) => void
     const proxies = await load_paid_proxies();
     return review_with_gateway(
         new KiloGateway(proxies, fetch, { record: log }),
-        new KiloGateway(proxies, fetch, { record: event => log({ ...event, model: PARTICLE }) }),
+        new KiloGateway(proxies, fetch, { record: event => log({ ...event, model: MUSE }) }),
     );
 }
 
@@ -102,7 +104,7 @@ export function review_with_gateway(gateway: Pick<KiloGateway, "request">, fallb
                     { type: "image_url", image_url: { url: "data:image/png;base64," + Buffer.from(input.image).toString("base64") } },
                 ] },
             ],
-        });
+        }, REVIEW_TIMEOUT_MS);
         for (let attempt = 1; attempt <= 4; attempt++) {
             try {
                 const outcome = await Effect.runPromise(Effect.match(request, {
@@ -135,7 +137,9 @@ export function review_with_gateway(gateway: Pick<KiloGateway, "request">, fallb
                     return { ...invalid, status: "invalid", previous_invalid_replies: invalid_replies };
                 }
             } catch (error) {
-                if (model === FREE_ROUTER && attempt < 4 && error instanceof UnsupportedImageInputError) continue;
+                // The free router sometimes picks a text-only model, which rejects the image with HTTP 400.
+                if (model === FREE_ROUTER && attempt < 4 &&
+                    (error instanceof UnsupportedImageInputError || /\bKilo HTTP 400\b/.test(String(error)))) continue;
                 return {
                     status: "unavailable", error: String(error),
                     previous_invalid_replies: invalid_replies.length ? invalid_replies : undefined,
@@ -147,9 +151,9 @@ export function review_with_gateway(gateway: Pick<KiloGateway, "request">, fallb
 
     return async (model: ReviewModel, input: ReviewInput, activity?: (message: string) => void): Promise<ReviewOutcome> => {
         const primary = await review(model, input);
-        if (model !== PARTICLE || primary.status !== "unavailable" ||
+        if (model !== MUSE || primary.status !== "unavailable" ||
             !/\bKilo HTTP (?:429|503)\b/i.test(primary.error)) return primary;
-        activity?.("Particle 1 overloaded · awaiting Kilo Auto");
+        activity?.("Muse Ember overloaded · awaiting Kilo Auto");
         const fallback = await review(FREE_ROUTER, input, fallback_gateway);
         return { ...fallback, fallback: { route: FREE_ROUTER, reason: primary.error } };
     };

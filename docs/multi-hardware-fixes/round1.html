@@ -1,0 +1,469 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Multi-hardware screen fixes: before and after</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px system-ui;background:#101216;color:#e6e8ec;margin:0;padding:24px;max-width:1500px;margin:auto}h1{margin-top:0}h2{border-top:1px solid #333;padding-top:20px;margin-top:40px}h3{margin:24px 0 8px}.p{max-width:900px;line-height:1.5}.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}.cell{background:#181b21;border:1px solid #2a2f38;border-radius:8px;padding:10px}.cell h4{margin:0 0 6px;font-size:13px;color:#9ab}.cell.before h4{color:#e0a070}.cell.after h4{color:#70d090}.cell img{display:block;max-width:100%;height:auto;image-rendering:auto;cursor:zoom-in}.cap{font-size:12px;color:#aab;max-width:360px;margin-top:6px}dialog{border:0;background:#000;padding:0;max-width:95vw;max-height:95vh}dialog::backdrop{background:#000c}dialog img{max-width:95vw;max-height:95vh;display:block}.note{background:#1d2230;border-left:3px solid #58f;padding:8px 12px;max-width:900px}</style></head><body>
+<h1>Multi-hardware screen fixes: before and after</h1><p class="p">Three screens assumed a fixed quantity of hardware (three axes, one fan). Each is fixed below with a temporary generator change; the change is not applied to the repository. Every capture comes from the screen review simulator running the shared engine against synthetic machine fixtures (not real hardware). Cells are grouped by the machines that render identically; the captions list the machines. Click an image to enlarge.</p><p class="note">Generator patch: <a style="color:#8af" href="generator-fix.diff">generator-fix.diff</a>. The generator change is the only difference between "before" and "after".</p>
+<h2>1. Reference axes (homing) screen</h2><p class="p">Before: the screen always offered Home X, Y and Z, whatever the machine has. A 4- or 5-axis machine could not home its rotary axes (A, B) from this screen,.<br>After: one row per configured axis. The rows come from the machine axis list, so a lathe with 2 axes keeps its 2 rows, 3 show 3, 4 show 4, 5 show 5.</p>
+<h3>Interface set: printer</h3>
+<h4 style="margin:14px 0 4px">Round 360</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-round-before-1.png" width="360" alt="before homing printer Round 360"><div class="cap">Cartesian printer, 5-axis CNC mill, CNC router, Delta printer, Pick and place, CO₂ laser cutter, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-round-before-2.png" width="360" alt="before homing printer Round 360"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-round-after-1.png" width="360" alt="after homing printer Round 360"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-round-after-2.png" width="360" alt="after homing printer Round 360"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-round-after-3.png" width="360" alt="after homing printer Round 360"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-round-after-4.png" width="360" alt="after homing printer Round 360"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Small round 240</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-small-round-before-1.png" width="360" alt="before homing printer Small round 240"><div class="cap">Cartesian printer, 5-axis CNC mill, CNC router, Delta printer, Pick and place, CO₂ laser cutter, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-small-round-before-2.png" width="360" alt="before homing printer Small round 240"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-small-round-after-1.png" width="360" alt="after homing printer Small round 240"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-small-round-after-2.png" width="360" alt="after homing printer Small round 240"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-small-round-after-3.png" width="360" alt="after homing printer Small round 240"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-small-round-after-4.png" width="360" alt="after homing printer Small round 240"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Micro 256x144</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-micro-before-1.png" width="360" alt="before homing printer Micro 256x144"><div class="cap">Cartesian printer, 5-axis CNC mill, CNC router, Delta printer, Pick and place, CO₂ laser cutter, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-micro-before-2.png" width="360" alt="before homing printer Micro 256x144"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-micro-after-1.png" width="360" alt="after homing printer Micro 256x144"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-micro-after-2.png" width="360" alt="after homing printer Micro 256x144"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-micro-after-3.png" width="360" alt="after homing printer Micro 256x144"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-micro-after-4.png" width="360" alt="after homing printer Micro 256x144"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Long bar 640x172</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-long-bar-before-1.png" width="360" alt="before homing printer Long bar 640x172"><div class="cap">Cartesian printer, 5-axis CNC mill, CNC router, Delta printer, Pick and place, CO₂ laser cutter, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-long-bar-before-2.png" width="360" alt="before homing printer Long bar 640x172"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-long-bar-after-1.png" width="360" alt="after homing printer Long bar 640x172"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-long-bar-after-2.png" width="360" alt="after homing printer Long bar 640x172"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-long-bar-after-3.png" width="360" alt="after homing printer Long bar 640x172"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-long-bar-after-4.png" width="360" alt="after homing printer Long bar 640x172"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Short 480x220</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-short-before-1.png" width="360" alt="before homing printer Short 480x220"><div class="cap">Cartesian printer, 5-axis CNC mill, CNC router, Delta printer, Pick and place, CO₂ laser cutter, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-short-before-2.png" width="360" alt="before homing printer Short 480x220"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-short-after-1.png" width="360" alt="after homing printer Short 480x220"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-short-after-2.png" width="360" alt="after homing printer Short 480x220"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-short-after-3.png" width="360" alt="after homing printer Short 480x220"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-short-after-4.png" width="360" alt="after homing printer Short 480x220"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Narrow 319x320</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-narrow-before-1.png" width="360" alt="before homing printer Narrow 319x320"><div class="cap">Cartesian printer, 5-axis CNC mill, CNC router, Delta printer, Pick and place, CO₂ laser cutter, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-narrow-before-2.png" width="360" alt="before homing printer Narrow 319x320"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-narrow-after-1.png" width="360" alt="after homing printer Narrow 319x320"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-narrow-after-2.png" width="360" alt="after homing printer Narrow 319x320"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-narrow-after-3.png" width="360" alt="after homing printer Narrow 319x320"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-narrow-after-4.png" width="360" alt="after homing printer Narrow 319x320"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Panel 480x480</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-panel-before-1.png" width="360" alt="before homing printer Panel 480x480"><div class="cap">Cartesian printer, 5-axis CNC mill, CNC router, Delta printer, Pick and place, CO₂ laser cutter, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-panel-before-2.png" width="360" alt="before homing printer Panel 480x480"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-panel-after-1.png" width="360" alt="after homing printer Panel 480x480"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-panel-after-2.png" width="360" alt="after homing printer Panel 480x480"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-panel-after-3.png" width="360" alt="after homing printer Panel 480x480"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-panel-after-4.png" width="360" alt="after homing printer Panel 480x480"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Workspace 1024x600</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-workspace-before-1.png" width="360" alt="before homing printer Workspace 1024x600"><div class="cap">Cartesian printer, 5-axis CNC mill, CNC router, Delta printer, Pick and place, CO₂ laser cutter, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-printer-workspace-before-2.png" width="360" alt="before homing printer Workspace 1024x600"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-workspace-after-1.png" width="360" alt="after homing printer Workspace 1024x600"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-workspace-after-2.png" width="360" alt="after homing printer Workspace 1024x600"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-workspace-after-3.png" width="360" alt="after homing printer Workspace 1024x600"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-printer-workspace-after-4.png" width="360" alt="after homing printer Workspace 1024x600"><div class="cap">CNC lathe</div></div>
+</div>
+<h3>Interface set: universal-small</h3>
+<h4 style="margin:14px 0 4px">Micro 256x144</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-universal-small-micro-before-1.png" width="360" alt="before homing universal-small Micro 256x144"><div class="cap">5-axis CNC mill, CNC router, Cartesian printer, Delta printer, Pick and place, CO₂ laser cutter, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-universal-small-micro-before-2.png" width="360" alt="before homing universal-small Micro 256x144"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-small-micro-after-1.png" width="360" alt="after homing universal-small Micro 256x144"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-small-micro-after-2.png" width="360" alt="after homing universal-small Micro 256x144"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-small-micro-after-3.png" width="360" alt="after homing universal-small Micro 256x144"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-small-micro-after-4.png" width="360" alt="after homing universal-small Micro 256x144"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Narrow 319x320</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-universal-small-narrow-before-1.png" width="360" alt="before homing universal-small Narrow 319x320"><div class="cap">5-axis CNC mill, CNC router, Cartesian printer, Delta printer, Pick and place, CO₂ laser cutter, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-universal-small-narrow-before-2.png" width="360" alt="before homing universal-small Narrow 319x320"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-small-narrow-after-1.png" width="360" alt="after homing universal-small Narrow 319x320"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-small-narrow-after-2.png" width="360" alt="after homing universal-small Narrow 319x320"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-small-narrow-after-3.png" width="360" alt="after homing universal-small Narrow 319x320"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-small-narrow-after-4.png" width="360" alt="after homing universal-small Narrow 319x320"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Panel 480x480</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-universal-small-panel-before-1.png" width="360" alt="before homing universal-small Panel 480x480"><div class="cap">5-axis CNC mill, CNC router, Cartesian printer, Delta printer, Pick and place, CO₂ laser cutter, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-universal-small-panel-before-2.png" width="360" alt="before homing universal-small Panel 480x480"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-small-panel-after-1.png" width="360" alt="after homing universal-small Panel 480x480"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-small-panel-after-2.png" width="360" alt="after homing universal-small Panel 480x480"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-small-panel-after-3.png" width="360" alt="after homing universal-small Panel 480x480"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-small-panel-after-4.png" width="360" alt="after homing universal-small Panel 480x480"><div class="cap">CNC lathe</div></div>
+</div>
+<h3>Interface set: universal-large</h3>
+<h4 style="margin:14px 0 4px">Panel 480x480</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-universal-large-panel-before-1.png" width="360" alt="before homing universal-large Panel 480x480"><div class="cap">5-axis CNC mill, CNC router, Cartesian printer, Delta printer, Pick and place, CO₂ laser cutter, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-universal-large-panel-before-2.png" width="360" alt="before homing universal-large Panel 480x480"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-large-panel-after-1.png" width="360" alt="after homing universal-large Panel 480x480"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-large-panel-after-2.png" width="360" alt="after homing universal-large Panel 480x480"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-large-panel-after-3.png" width="360" alt="after homing universal-large Panel 480x480"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-large-panel-after-4.png" width="360" alt="after homing universal-large Panel 480x480"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Workspace 1024x600</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-universal-large-workspace-before-1.png" width="360" alt="before homing universal-large Workspace 1024x600"><div class="cap">5-axis CNC mill, CNC router, Cartesian printer, Delta printer, Pick and place, CO₂ laser cutter, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/homing-universal-large-workspace-before-2.png" width="360" alt="before homing universal-large Workspace 1024x600"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-large-workspace-after-1.png" width="360" alt="after homing universal-large Workspace 1024x600"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-large-workspace-after-2.png" width="360" alt="after homing universal-large Workspace 1024x600"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-large-workspace-after-3.png" width="360" alt="after homing universal-large Workspace 1024x600"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/homing-universal-large-workspace-after-4.png" width="360" alt="after homing universal-large Workspace 1024x600"><div class="cap">CNC lathe</div></div>
+</div>
+<h2>2. Axis positions screen</h2><p class="p">Before: the position tiles showed only X, Y and Z (plus per-axis watch buttons for the same), so rotary axis readings were invisible.<br>After: a second tile row appears with A, B, C readings only when those axes exist; machines without them look the same as before.</p>
+<h3>Interface set: printer</h3>
+<h4 style="margin:14px 0 4px">Round 360</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-round-before-1.png" width="360" alt="before axes printer Round 360"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-round-before-2.png" width="360" alt="before axes printer Round 360"><div class="cap">5-axis CNC mill, CNC router, Pick and place, CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-round-before-3.png" width="360" alt="before axes printer Round 360"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-round-after-1.png" width="360" alt="after axes printer Round 360"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-round-after-2.png" width="360" alt="after axes printer Round 360"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-round-after-3.png" width="360" alt="after axes printer Round 360"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-round-after-4.png" width="360" alt="after axes printer Round 360"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Small round 240</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-small-round-before-1.png" width="360" alt="before axes printer Small round 240"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-small-round-before-2.png" width="360" alt="before axes printer Small round 240"><div class="cap">5-axis CNC mill, CNC router, Pick and place, CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-small-round-before-3.png" width="360" alt="before axes printer Small round 240"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-small-round-after-1.png" width="360" alt="after axes printer Small round 240"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-small-round-after-2.png" width="360" alt="after axes printer Small round 240"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-small-round-after-3.png" width="360" alt="after axes printer Small round 240"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-small-round-after-4.png" width="360" alt="after axes printer Small round 240"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Micro 256x144</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-micro-before-1.png" width="360" alt="before axes printer Micro 256x144"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-micro-before-2.png" width="360" alt="before axes printer Micro 256x144"><div class="cap">5-axis CNC mill, CNC router, Pick and place, CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-micro-before-3.png" width="360" alt="before axes printer Micro 256x144"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-micro-after-1.png" width="360" alt="after axes printer Micro 256x144"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-micro-after-2.png" width="360" alt="after axes printer Micro 256x144"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-micro-after-3.png" width="360" alt="after axes printer Micro 256x144"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-micro-after-4.png" width="360" alt="after axes printer Micro 256x144"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Long bar 640x172</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-long-bar-before-1.png" width="360" alt="before axes printer Long bar 640x172"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-long-bar-before-2.png" width="360" alt="before axes printer Long bar 640x172"><div class="cap">5-axis CNC mill, CNC router, Pick and place, CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-long-bar-before-3.png" width="360" alt="before axes printer Long bar 640x172"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-long-bar-after-1.png" width="360" alt="after axes printer Long bar 640x172"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-long-bar-after-2.png" width="360" alt="after axes printer Long bar 640x172"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-long-bar-after-3.png" width="360" alt="after axes printer Long bar 640x172"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-long-bar-after-4.png" width="360" alt="after axes printer Long bar 640x172"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Short 480x220</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-short-before-1.png" width="360" alt="before axes printer Short 480x220"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-short-before-2.png" width="360" alt="before axes printer Short 480x220"><div class="cap">5-axis CNC mill, CNC router, Pick and place, CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-short-before-3.png" width="360" alt="before axes printer Short 480x220"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-short-after-1.png" width="360" alt="after axes printer Short 480x220"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-short-after-2.png" width="360" alt="after axes printer Short 480x220"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-short-after-3.png" width="360" alt="after axes printer Short 480x220"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-short-after-4.png" width="360" alt="after axes printer Short 480x220"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Narrow 319x320</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-narrow-before-1.png" width="360" alt="before axes printer Narrow 319x320"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-narrow-before-2.png" width="360" alt="before axes printer Narrow 319x320"><div class="cap">5-axis CNC mill, CNC router, Pick and place, CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-narrow-before-3.png" width="360" alt="before axes printer Narrow 319x320"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-narrow-after-1.png" width="360" alt="after axes printer Narrow 319x320"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-narrow-after-2.png" width="360" alt="after axes printer Narrow 319x320"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-narrow-after-3.png" width="360" alt="after axes printer Narrow 319x320"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-narrow-after-4.png" width="360" alt="after axes printer Narrow 319x320"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Panel 480x480</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-panel-before-1.png" width="360" alt="before axes printer Panel 480x480"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-panel-before-2.png" width="360" alt="before axes printer Panel 480x480"><div class="cap">5-axis CNC mill, CNC router, Pick and place, CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-panel-before-3.png" width="360" alt="before axes printer Panel 480x480"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-panel-after-1.png" width="360" alt="after axes printer Panel 480x480"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-panel-after-2.png" width="360" alt="after axes printer Panel 480x480"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-panel-after-3.png" width="360" alt="after axes printer Panel 480x480"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-panel-after-4.png" width="360" alt="after axes printer Panel 480x480"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Workspace 1024x600</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-workspace-before-1.png" width="360" alt="before axes printer Workspace 1024x600"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-workspace-before-2.png" width="360" alt="before axes printer Workspace 1024x600"><div class="cap">5-axis CNC mill, CNC router, Pick and place, CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-printer-workspace-before-3.png" width="360" alt="before axes printer Workspace 1024x600"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-workspace-after-1.png" width="360" alt="after axes printer Workspace 1024x600"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-workspace-after-2.png" width="360" alt="after axes printer Workspace 1024x600"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-workspace-after-3.png" width="360" alt="after axes printer Workspace 1024x600"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-printer-workspace-after-4.png" width="360" alt="after axes printer Workspace 1024x600"><div class="cap">CNC lathe</div></div>
+</div>
+<h3>Interface set: universal-small</h3>
+<h4 style="margin:14px 0 4px">Micro 256x144</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-small-micro-before-1.png" width="360" alt="before axes universal-small Micro 256x144"><div class="cap">5-axis CNC mill, CNC router, Pick and place, CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-small-micro-before-2.png" width="360" alt="before axes universal-small Micro 256x144"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-small-micro-before-3.png" width="360" alt="before axes universal-small Micro 256x144"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-small-micro-after-1.png" width="360" alt="after axes universal-small Micro 256x144"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-small-micro-after-2.png" width="360" alt="after axes universal-small Micro 256x144"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-small-micro-after-3.png" width="360" alt="after axes universal-small Micro 256x144"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-small-micro-after-4.png" width="360" alt="after axes universal-small Micro 256x144"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Narrow 319x320</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-small-narrow-before-1.png" width="360" alt="before axes universal-small Narrow 319x320"><div class="cap">5-axis CNC mill, CNC router, Pick and place, CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-small-narrow-before-2.png" width="360" alt="before axes universal-small Narrow 319x320"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-small-narrow-before-3.png" width="360" alt="before axes universal-small Narrow 319x320"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-small-narrow-after-1.png" width="360" alt="after axes universal-small Narrow 319x320"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-small-narrow-after-2.png" width="360" alt="after axes universal-small Narrow 319x320"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-small-narrow-after-3.png" width="360" alt="after axes universal-small Narrow 319x320"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-small-narrow-after-4.png" width="360" alt="after axes universal-small Narrow 319x320"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Panel 480x480</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-small-panel-before-1.png" width="360" alt="before axes universal-small Panel 480x480"><div class="cap">5-axis CNC mill, CNC router, Pick and place, CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-small-panel-before-2.png" width="360" alt="before axes universal-small Panel 480x480"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-small-panel-before-3.png" width="360" alt="before axes universal-small Panel 480x480"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-small-panel-after-1.png" width="360" alt="after axes universal-small Panel 480x480"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-small-panel-after-2.png" width="360" alt="after axes universal-small Panel 480x480"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-small-panel-after-3.png" width="360" alt="after axes universal-small Panel 480x480"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-small-panel-after-4.png" width="360" alt="after axes universal-small Panel 480x480"><div class="cap">CNC lathe</div></div>
+</div>
+<h3>Interface set: universal-large</h3>
+<h4 style="margin:14px 0 4px">Panel 480x480</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-large-panel-before-1.png" width="360" alt="before axes universal-large Panel 480x480"><div class="cap">5-axis CNC mill, CNC router, Pick and place, CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-large-panel-before-2.png" width="360" alt="before axes universal-large Panel 480x480"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-large-panel-before-3.png" width="360" alt="before axes universal-large Panel 480x480"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-large-panel-after-1.png" width="360" alt="after axes universal-large Panel 480x480"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-large-panel-after-2.png" width="360" alt="after axes universal-large Panel 480x480"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-large-panel-after-3.png" width="360" alt="after axes universal-large Panel 480x480"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-large-panel-after-4.png" width="360" alt="after axes universal-large Panel 480x480"><div class="cap">CNC lathe</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Workspace 1024x600</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-large-workspace-before-1.png" width="360" alt="before axes universal-large Workspace 1024x600"><div class="cap">5-axis CNC mill, CNC router, Pick and place, CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-large-workspace-before-2.png" width="360" alt="before axes universal-large Workspace 1024x600"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/axes-universal-large-workspace-before-3.png" width="360" alt="before axes universal-large Workspace 1024x600"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-large-workspace-after-1.png" width="360" alt="after axes universal-large Workspace 1024x600"><div class="cap">5-axis CNC mill, Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-large-workspace-after-2.png" width="360" alt="after axes universal-large Workspace 1024x600"><div class="cap">CNC router, CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-large-workspace-after-3.png" width="360" alt="after axes universal-large Workspace 1024x600"><div class="cap">Cartesian printer, Delta printer, Vinyl cutter, Pen plotter, CoreXY printer, PCB mill, Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/axes-universal-large-workspace-after-4.png" width="360" alt="after axes universal-large Workspace 1024x600"><div class="cap">CNC lathe</div></div>
+</div>
+<h2>3. Installed peripherals screen (fans)</h2><p class="p">Before: a single &quot;Cooling fan&quot; link, even on machines with two or three fans, so only one fan could be reached.<br>After: with two or more fans a fan list is shown (one entry per fan, each opens that fan screen); with one fan the single link stays. Tapping fan2 opens its own detail screen (see demo).</p>
+<h3>Interface set: printer</h3>
+<h4 style="margin:14px 0 4px">Round 360</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-round-before-1.png" width="360" alt="before periph printer Round 360"><div class="cap">Cartesian printer, Delta printer, CoreXY printer</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-round-before-2.png" width="360" alt="before periph printer Round 360"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-round-before-3.png" width="360" alt="before periph printer Round 360"><div class="cap">Pick and place</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-round-before-4.png" width="360" alt="before periph printer Round 360"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-round-before-5.png" width="360" alt="before periph printer Round 360"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-round-before-6.png" width="360" alt="before periph printer Round 360"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-round-before-7.png" width="360" alt="before periph printer Round 360"><div class="cap">Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-round-after-1.png" width="360" alt="after periph printer Round 360"><div class="cap">Cartesian printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-round-after-2.png" width="360" alt="after periph printer Round 360"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-round-after-3.png" width="360" alt="after periph printer Round 360"><div class="cap">Delta printer, CoreXY printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-round-after-4.png" width="360" alt="after periph printer Round 360"><div class="cap">Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-round-after-5.png" width="360" alt="after periph printer Round 360"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-round-after-6.png" width="360" alt="after periph printer Round 360"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-round-after-7.png" width="360" alt="after periph printer Round 360"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-round-after-8.png" width="360" alt="after periph printer Round 360"><div class="cap">Paste dispenser</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Small round 240</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-small-round-before-1.png" width="360" alt="before periph printer Small round 240"><div class="cap">Cartesian printer, Delta printer, CoreXY printer</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-small-round-before-2.png" width="360" alt="before periph printer Small round 240"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-small-round-before-3.png" width="360" alt="before periph printer Small round 240"><div class="cap">Pick and place</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-small-round-before-4.png" width="360" alt="before periph printer Small round 240"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-small-round-before-5.png" width="360" alt="before periph printer Small round 240"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-small-round-before-6.png" width="360" alt="before periph printer Small round 240"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-small-round-before-7.png" width="360" alt="before periph printer Small round 240"><div class="cap">Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-small-round-after-1.png" width="360" alt="after periph printer Small round 240"><div class="cap">Cartesian printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-small-round-after-2.png" width="360" alt="after periph printer Small round 240"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-small-round-after-3.png" width="360" alt="after periph printer Small round 240"><div class="cap">Delta printer, CoreXY printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-small-round-after-4.png" width="360" alt="after periph printer Small round 240"><div class="cap">Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-small-round-after-5.png" width="360" alt="after periph printer Small round 240"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-small-round-after-6.png" width="360" alt="after periph printer Small round 240"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-small-round-after-7.png" width="360" alt="after periph printer Small round 240"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-small-round-after-8.png" width="360" alt="after periph printer Small round 240"><div class="cap">Paste dispenser</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Micro 256x144</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-micro-before-1.png" width="360" alt="before periph printer Micro 256x144"><div class="cap">Cartesian printer, Delta printer, CoreXY printer</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-micro-before-2.png" width="360" alt="before periph printer Micro 256x144"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-micro-before-3.png" width="360" alt="before periph printer Micro 256x144"><div class="cap">Pick and place</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-micro-before-4.png" width="360" alt="before periph printer Micro 256x144"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-micro-before-5.png" width="360" alt="before periph printer Micro 256x144"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-micro-before-6.png" width="360" alt="before periph printer Micro 256x144"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-micro-before-7.png" width="360" alt="before periph printer Micro 256x144"><div class="cap">Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-micro-after-1.png" width="360" alt="after periph printer Micro 256x144"><div class="cap">Cartesian printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-micro-after-2.png" width="360" alt="after periph printer Micro 256x144"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-micro-after-3.png" width="360" alt="after periph printer Micro 256x144"><div class="cap">Delta printer, CoreXY printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-micro-after-4.png" width="360" alt="after periph printer Micro 256x144"><div class="cap">Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-micro-after-5.png" width="360" alt="after periph printer Micro 256x144"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-micro-after-6.png" width="360" alt="after periph printer Micro 256x144"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-micro-after-7.png" width="360" alt="after periph printer Micro 256x144"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-micro-after-8.png" width="360" alt="after periph printer Micro 256x144"><div class="cap">Paste dispenser</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Long bar 640x172</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-long-bar-before-1.png" width="360" alt="before periph printer Long bar 640x172"><div class="cap">Cartesian printer, Delta printer, CoreXY printer</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-long-bar-before-2.png" width="360" alt="before periph printer Long bar 640x172"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-long-bar-before-3.png" width="360" alt="before periph printer Long bar 640x172"><div class="cap">Pick and place</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-long-bar-before-4.png" width="360" alt="before periph printer Long bar 640x172"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-long-bar-before-5.png" width="360" alt="before periph printer Long bar 640x172"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-long-bar-before-6.png" width="360" alt="before periph printer Long bar 640x172"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-long-bar-before-7.png" width="360" alt="before periph printer Long bar 640x172"><div class="cap">Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-long-bar-after-1.png" width="360" alt="after periph printer Long bar 640x172"><div class="cap">Cartesian printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-long-bar-after-2.png" width="360" alt="after periph printer Long bar 640x172"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-long-bar-after-3.png" width="360" alt="after periph printer Long bar 640x172"><div class="cap">Delta printer, CoreXY printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-long-bar-after-4.png" width="360" alt="after periph printer Long bar 640x172"><div class="cap">Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-long-bar-after-5.png" width="360" alt="after periph printer Long bar 640x172"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-long-bar-after-6.png" width="360" alt="after periph printer Long bar 640x172"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-long-bar-after-7.png" width="360" alt="after periph printer Long bar 640x172"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-long-bar-after-8.png" width="360" alt="after periph printer Long bar 640x172"><div class="cap">Paste dispenser</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Short 480x220</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-short-before-1.png" width="360" alt="before periph printer Short 480x220"><div class="cap">Cartesian printer, Delta printer, CoreXY printer</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-short-before-2.png" width="360" alt="before periph printer Short 480x220"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-short-before-3.png" width="360" alt="before periph printer Short 480x220"><div class="cap">Pick and place</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-short-before-4.png" width="360" alt="before periph printer Short 480x220"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-short-before-5.png" width="360" alt="before periph printer Short 480x220"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-short-before-6.png" width="360" alt="before periph printer Short 480x220"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-short-before-7.png" width="360" alt="before periph printer Short 480x220"><div class="cap">Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-short-after-1.png" width="360" alt="after periph printer Short 480x220"><div class="cap">Cartesian printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-short-after-2.png" width="360" alt="after periph printer Short 480x220"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-short-after-3.png" width="360" alt="after periph printer Short 480x220"><div class="cap">Delta printer, CoreXY printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-short-after-4.png" width="360" alt="after periph printer Short 480x220"><div class="cap">Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-short-after-5.png" width="360" alt="after periph printer Short 480x220"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-short-after-6.png" width="360" alt="after periph printer Short 480x220"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-short-after-7.png" width="360" alt="after periph printer Short 480x220"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-short-after-8.png" width="360" alt="after periph printer Short 480x220"><div class="cap">Paste dispenser</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Narrow 319x320</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-narrow-before-1.png" width="360" alt="before periph printer Narrow 319x320"><div class="cap">Cartesian printer, Delta printer, CoreXY printer</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-narrow-before-2.png" width="360" alt="before periph printer Narrow 319x320"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-narrow-before-3.png" width="360" alt="before periph printer Narrow 319x320"><div class="cap">Pick and place</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-narrow-before-4.png" width="360" alt="before periph printer Narrow 319x320"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-narrow-before-5.png" width="360" alt="before periph printer Narrow 319x320"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-narrow-before-6.png" width="360" alt="before periph printer Narrow 319x320"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-narrow-before-7.png" width="360" alt="before periph printer Narrow 319x320"><div class="cap">Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-narrow-after-1.png" width="360" alt="after periph printer Narrow 319x320"><div class="cap">Cartesian printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-narrow-after-2.png" width="360" alt="after periph printer Narrow 319x320"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-narrow-after-3.png" width="360" alt="after periph printer Narrow 319x320"><div class="cap">Delta printer, CoreXY printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-narrow-after-4.png" width="360" alt="after periph printer Narrow 319x320"><div class="cap">Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-narrow-after-5.png" width="360" alt="after periph printer Narrow 319x320"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-narrow-after-6.png" width="360" alt="after periph printer Narrow 319x320"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-narrow-after-7.png" width="360" alt="after periph printer Narrow 319x320"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-narrow-after-8.png" width="360" alt="after periph printer Narrow 319x320"><div class="cap">Paste dispenser</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Panel 480x480</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-panel-before-1.png" width="360" alt="before periph printer Panel 480x480"><div class="cap">Cartesian printer, Delta printer, CoreXY printer</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-panel-before-2.png" width="360" alt="before periph printer Panel 480x480"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-panel-before-3.png" width="360" alt="before periph printer Panel 480x480"><div class="cap">Pick and place</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-panel-before-4.png" width="360" alt="before periph printer Panel 480x480"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-panel-before-5.png" width="360" alt="before periph printer Panel 480x480"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-panel-before-6.png" width="360" alt="before periph printer Panel 480x480"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-panel-before-7.png" width="360" alt="before periph printer Panel 480x480"><div class="cap">Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-panel-after-1.png" width="360" alt="after periph printer Panel 480x480"><div class="cap">Cartesian printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-panel-after-2.png" width="360" alt="after periph printer Panel 480x480"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-panel-after-3.png" width="360" alt="after periph printer Panel 480x480"><div class="cap">Delta printer, CoreXY printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-panel-after-4.png" width="360" alt="after periph printer Panel 480x480"><div class="cap">Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-panel-after-5.png" width="360" alt="after periph printer Panel 480x480"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-panel-after-6.png" width="360" alt="after periph printer Panel 480x480"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-panel-after-7.png" width="360" alt="after periph printer Panel 480x480"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-panel-after-8.png" width="360" alt="after periph printer Panel 480x480"><div class="cap">Paste dispenser</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Workspace 1024x600</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-workspace-before-1.png" width="360" alt="before periph printer Workspace 1024x600"><div class="cap">Cartesian printer, Delta printer, CoreXY printer</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-workspace-before-2.png" width="360" alt="before periph printer Workspace 1024x600"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-workspace-before-3.png" width="360" alt="before periph printer Workspace 1024x600"><div class="cap">Pick and place</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-workspace-before-4.png" width="360" alt="before periph printer Workspace 1024x600"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-workspace-before-5.png" width="360" alt="before periph printer Workspace 1024x600"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-workspace-before-6.png" width="360" alt="before periph printer Workspace 1024x600"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-printer-workspace-before-7.png" width="360" alt="before periph printer Workspace 1024x600"><div class="cap">Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-workspace-after-1.png" width="360" alt="after periph printer Workspace 1024x600"><div class="cap">Cartesian printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-workspace-after-2.png" width="360" alt="after periph printer Workspace 1024x600"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-workspace-after-3.png" width="360" alt="after periph printer Workspace 1024x600"><div class="cap">Delta printer, CoreXY printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-workspace-after-4.png" width="360" alt="after periph printer Workspace 1024x600"><div class="cap">Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-workspace-after-5.png" width="360" alt="after periph printer Workspace 1024x600"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-workspace-after-6.png" width="360" alt="after periph printer Workspace 1024x600"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-workspace-after-7.png" width="360" alt="after periph printer Workspace 1024x600"><div class="cap">CNC lathe, PCB mill</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-printer-workspace-after-8.png" width="360" alt="after periph printer Workspace 1024x600"><div class="cap">Paste dispenser</div></div>
+</div>
+<h3>Interface set: universal-small</h3>
+<h4 style="margin:14px 0 4px">Micro 256x144</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-micro-before-1.png" width="360" alt="before periph universal-small Micro 256x144"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-micro-before-2.png" width="360" alt="before periph universal-small Micro 256x144"><div class="cap">Cartesian printer, Delta printer, CoreXY printer</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-micro-before-3.png" width="360" alt="before periph universal-small Micro 256x144"><div class="cap">Pick and place</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-micro-before-4.png" width="360" alt="before periph universal-small Micro 256x144"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-micro-before-5.png" width="360" alt="before periph universal-small Micro 256x144"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-micro-before-6.png" width="360" alt="before periph universal-small Micro 256x144"><div class="cap">CNC lathe</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-micro-before-7.png" width="360" alt="before periph universal-small Micro 256x144"><div class="cap">PCB mill</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-micro-before-8.png" width="360" alt="before periph universal-small Micro 256x144"><div class="cap">Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-micro-after-1.png" width="360" alt="after periph universal-small Micro 256x144"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-micro-after-2.png" width="360" alt="after periph universal-small Micro 256x144"><div class="cap">Cartesian printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-micro-after-3.png" width="360" alt="after periph universal-small Micro 256x144"><div class="cap">Delta printer, CoreXY printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-micro-after-4.png" width="360" alt="after periph universal-small Micro 256x144"><div class="cap">Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-micro-after-5.png" width="360" alt="after periph universal-small Micro 256x144"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-micro-after-6.png" width="360" alt="after periph universal-small Micro 256x144"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-micro-after-7.png" width="360" alt="after periph universal-small Micro 256x144"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-micro-after-8.png" width="360" alt="after periph universal-small Micro 256x144"><div class="cap">PCB mill</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-micro-after-9.png" width="360" alt="after periph universal-small Micro 256x144"><div class="cap">Paste dispenser</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Narrow 319x320</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-narrow-before-1.png" width="360" alt="before periph universal-small Narrow 319x320"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-narrow-before-2.png" width="360" alt="before periph universal-small Narrow 319x320"><div class="cap">Cartesian printer, Delta printer, CoreXY printer</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-narrow-before-3.png" width="360" alt="before periph universal-small Narrow 319x320"><div class="cap">Pick and place</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-narrow-before-4.png" width="360" alt="before periph universal-small Narrow 319x320"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-narrow-before-5.png" width="360" alt="before periph universal-small Narrow 319x320"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-narrow-before-6.png" width="360" alt="before periph universal-small Narrow 319x320"><div class="cap">CNC lathe</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-narrow-before-7.png" width="360" alt="before periph universal-small Narrow 319x320"><div class="cap">PCB mill</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-narrow-before-8.png" width="360" alt="before periph universal-small Narrow 319x320"><div class="cap">Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-narrow-after-1.png" width="360" alt="after periph universal-small Narrow 319x320"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-narrow-after-2.png" width="360" alt="after periph universal-small Narrow 319x320"><div class="cap">Cartesian printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-narrow-after-3.png" width="360" alt="after periph universal-small Narrow 319x320"><div class="cap">Delta printer, CoreXY printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-narrow-after-4.png" width="360" alt="after periph universal-small Narrow 319x320"><div class="cap">Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-narrow-after-5.png" width="360" alt="after periph universal-small Narrow 319x320"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-narrow-after-6.png" width="360" alt="after periph universal-small Narrow 319x320"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-narrow-after-7.png" width="360" alt="after periph universal-small Narrow 319x320"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-narrow-after-8.png" width="360" alt="after periph universal-small Narrow 319x320"><div class="cap">PCB mill</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-narrow-after-9.png" width="360" alt="after periph universal-small Narrow 319x320"><div class="cap">Paste dispenser</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Panel 480x480</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-panel-before-1.png" width="360" alt="before periph universal-small Panel 480x480"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-panel-before-2.png" width="360" alt="before periph universal-small Panel 480x480"><div class="cap">Cartesian printer, Delta printer, CoreXY printer</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-panel-before-3.png" width="360" alt="before periph universal-small Panel 480x480"><div class="cap">Pick and place</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-panel-before-4.png" width="360" alt="before periph universal-small Panel 480x480"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-panel-before-5.png" width="360" alt="before periph universal-small Panel 480x480"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-panel-before-6.png" width="360" alt="before periph universal-small Panel 480x480"><div class="cap">CNC lathe</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-panel-before-7.png" width="360" alt="before periph universal-small Panel 480x480"><div class="cap">PCB mill</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-small-panel-before-8.png" width="360" alt="before periph universal-small Panel 480x480"><div class="cap">Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-panel-after-1.png" width="360" alt="after periph universal-small Panel 480x480"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-panel-after-2.png" width="360" alt="after periph universal-small Panel 480x480"><div class="cap">Cartesian printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-panel-after-3.png" width="360" alt="after periph universal-small Panel 480x480"><div class="cap">Delta printer, CoreXY printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-panel-after-4.png" width="360" alt="after periph universal-small Panel 480x480"><div class="cap">Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-panel-after-5.png" width="360" alt="after periph universal-small Panel 480x480"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-panel-after-6.png" width="360" alt="after periph universal-small Panel 480x480"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-panel-after-7.png" width="360" alt="after periph universal-small Panel 480x480"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-panel-after-8.png" width="360" alt="after periph universal-small Panel 480x480"><div class="cap">PCB mill</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-small-panel-after-9.png" width="360" alt="after periph universal-small Panel 480x480"><div class="cap">Paste dispenser</div></div>
+</div>
+<h3>Interface set: universal-large</h3>
+<h4 style="margin:14px 0 4px">Panel 480x480</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-panel-before-1.png" width="360" alt="before periph universal-large Panel 480x480"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-panel-before-2.png" width="360" alt="before periph universal-large Panel 480x480"><div class="cap">Cartesian printer, Delta printer, CoreXY printer</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-panel-before-3.png" width="360" alt="before periph universal-large Panel 480x480"><div class="cap">Pick and place</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-panel-before-4.png" width="360" alt="before periph universal-large Panel 480x480"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-panel-before-5.png" width="360" alt="before periph universal-large Panel 480x480"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-panel-before-6.png" width="360" alt="before periph universal-large Panel 480x480"><div class="cap">CNC lathe</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-panel-before-7.png" width="360" alt="before periph universal-large Panel 480x480"><div class="cap">PCB mill</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-panel-before-8.png" width="360" alt="before periph universal-large Panel 480x480"><div class="cap">Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-panel-after-1.png" width="360" alt="after periph universal-large Panel 480x480"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-panel-after-2.png" width="360" alt="after periph universal-large Panel 480x480"><div class="cap">Cartesian printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-panel-after-3.png" width="360" alt="after periph universal-large Panel 480x480"><div class="cap">Delta printer, CoreXY printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-panel-after-4.png" width="360" alt="after periph universal-large Panel 480x480"><div class="cap">Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-panel-after-5.png" width="360" alt="after periph universal-large Panel 480x480"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-panel-after-6.png" width="360" alt="after periph universal-large Panel 480x480"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-panel-after-7.png" width="360" alt="after periph universal-large Panel 480x480"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-panel-after-8.png" width="360" alt="after periph universal-large Panel 480x480"><div class="cap">PCB mill</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-panel-after-9.png" width="360" alt="after periph universal-large Panel 480x480"><div class="cap">Paste dispenser</div></div>
+</div>
+<h4 style="margin:14px 0 4px">Workspace 1024x600</h4><div class="row">
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-workspace-before-1.png" width="360" alt="before periph universal-large Workspace 1024x600"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-workspace-before-2.png" width="360" alt="before periph universal-large Workspace 1024x600"><div class="cap">Cartesian printer, Delta printer, CoreXY printer</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-workspace-before-3.png" width="360" alt="before periph universal-large Workspace 1024x600"><div class="cap">Pick and place</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-workspace-before-4.png" width="360" alt="before periph universal-large Workspace 1024x600"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-workspace-before-5.png" width="360" alt="before periph universal-large Workspace 1024x600"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-workspace-before-6.png" width="360" alt="before periph universal-large Workspace 1024x600"><div class="cap">CNC lathe</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-workspace-before-7.png" width="360" alt="before periph universal-large Workspace 1024x600"><div class="cap">PCB mill</div></div>
+<div class="cell before"><h4>BEFORE</h4><img src="img/periph-universal-large-workspace-before-8.png" width="360" alt="before periph universal-large Workspace 1024x600"><div class="cap">Paste dispenser</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-workspace-after-1.png" width="360" alt="after periph universal-large Workspace 1024x600"><div class="cap">5-axis CNC mill, CNC router</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-workspace-after-2.png" width="360" alt="after periph universal-large Workspace 1024x600"><div class="cap">Cartesian printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-workspace-after-3.png" width="360" alt="after periph universal-large Workspace 1024x600"><div class="cap">Delta printer, CoreXY printer</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-workspace-after-4.png" width="360" alt="after periph universal-large Workspace 1024x600"><div class="cap">Pick and place</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-workspace-after-5.png" width="360" alt="after periph universal-large Workspace 1024x600"><div class="cap">CO₂ laser cutter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-workspace-after-6.png" width="360" alt="after periph universal-large Workspace 1024x600"><div class="cap">Vinyl cutter, Pen plotter</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-workspace-after-7.png" width="360" alt="after periph universal-large Workspace 1024x600"><div class="cap">CNC lathe</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-workspace-after-8.png" width="360" alt="after periph universal-large Workspace 1024x600"><div class="cap">PCB mill</div></div>
+<div class="cell after"><h4>AFTER</h4><img src="img/periph-universal-large-workspace-after-9.png" width="360" alt="after periph universal-large Workspace 1024x600"><div class="cap">Paste dispenser</div></div>
+</div>
+<div class="cell after" style="display:inline-block;margin:8px"><h4>DEMO</h4><img src="img/demo-i1.png" width="360"><div class="cap">Cartesian printer peripherals (3 fans) after the fix</div></div>
+<div class="cell after" style="display:inline-block;margin:8px"><h4>DEMO</h4><img src="img/demo-i2.png" width="360"><div class="cap">Tapping fan2 opens that fan's own screen</div></div>
+<dialog id="d"><img id="di"></dialog><script>const d=document.getElementById("d"),i=document.getElementById("di");document.querySelectorAll(".cell img").forEach(e=>e.onclick=()=>{i.src=e.src;d.showModal()});d.onclick=()=>d.close();</script></body></html>

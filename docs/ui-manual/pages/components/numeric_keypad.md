@@ -366,7 +366,7 @@ children:
       direction: row
       align: center
       justify: end
-      padding: 8
+      padding: medium
       min_height: "{{size_px}}"
       shrink: 0
     children:

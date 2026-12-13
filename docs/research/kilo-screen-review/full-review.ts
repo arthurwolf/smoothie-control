@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { parseArgs } from "node:util";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { open_capture } from "./capture-case";
 import { create_review_gateway, type ReviewModel, type ReviewOutcome } from "./gateway-review";
@@ -70,16 +70,43 @@ async function build_bundle(): Promise<{ artifact: string; directory: string }> 
         "contracts", "native/core", "native/wasm", "packages", "themes", "package.json", "bun.lock",
         "tsconfig.json", "web/tsconfig.json", "web/package.json",
         "web/scripts/screen-review-capture.ts", "web/scripts/build-screen-review-capture.sh",
-    ].flatMap(path => ["--include", path]);
-    const build = Bun.spawn([
-        "ni-build", "arm", "--root", project, ...include, "--out", out,
-        "--", "bash", "web/scripts/build-screen-review-capture.sh",
-    ], { stdout: "inherit", stderr: "inherit" });
+    ];
+    const script = "web/scripts/build-screen-review-capture.sh";
+    const remote = Bun.spawnSync(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "ni-vm", "true"]).exitCode === 0;
+    let build;
+    let bundle_root = out;
+    if (remote) {
+        build = Bun.spawn([
+            "ni-build", "arm", "--root", project, ...include.flatMap(path => ["--include", path]), "--out", out,
+            "--", "bash", script,
+        ], { stdout: "inherit", stderr: "inherit" });
+    } else {
+        console.log("Build machine ni-vm is unreachable: building the screen renderer on this machine.");
+        bundle_root = join(out, "source");
+        for (const path of include) {
+            await cp(join(project, path), join(bundle_root, path), {
+                recursive: true, filter: from => !from.endsWith("/node_modules"),
+            });
+        }
+        const priority = Bun.which("background-run");
+        build = Bun.spawn([...(priority ? [priority] : []), "bash", script], {
+            cwd: bundle_root, stdout: "inherit", stderr: "inherit",
+            env: {
+                ...process.env, NI_BUILD_REMOTE_JOB: "local", TMPDIR: out,
+                SMOOTHIE_EMSDK: process.env.SMOOTHIE_EMSDK ?? "/media/arthur/build/smoothie-control-review-emsdk",
+            },
+        });
+    }
     if (await build.exited !== 0) throw Error(`Screen review renderer build failed. Build output directory: ${out}`);
-    const artifact = join(out, "screen-review-bundle", "capture.js");
+    if (!remote) await rm(join(out, "screen-review-web-work"), { recursive: true, force: true });
+    const artifact = join(bundle_root, "screen-review-bundle", "capture.js");
     if (!await Bun.file(artifact).exists()) throw Error(`Missing screen review build artifact: ${artifact}`);
     return { artifact, directory: out };
 }
+// One shared screen is reviewed once; record which other sets show it so findings can be traced back.
+await mkdir(output_root, { recursive: true });
+await writeFile(join(output_root, "shared-screen-users.jsonl"), cases.filter(item => item.also_used_by?.length)
+    .map(item => JSON.stringify({ interface: item.interface, route: item.route, preset: item.viewport.preset, also_used_by: item.also_used_by }) + "\n").join(""));
 const built = bundle ? undefined : await build_bundle();
 let capture: Awaited<ReturnType<typeof open_capture>> | undefined;
 try {
@@ -92,7 +119,11 @@ try {
     }) : undefined;
     capture = await open_capture(project, artifact, values.chromium ?? "/snap/bin/chromium");
     const success = await run_cases({
-        cases, total: cases.length, output: output_root, capture: capture.capture, capture_available: capture.available, simulated: !live, parallel,
+        cases, total: cases.length, output: output_root, capture: item => capture!.capture(item), capture_available: () => capture!.available(),
+        async restart_capture() {
+            await capture!.close().catch(() => {});
+            capture = await open_capture(project, artifact, values.chromium ?? "/snap/bin/chromium");
+        }, simulated: !live, parallel,
         async review(model: ReviewModel, item, activity): Promise<ReviewOutcome> {
             if (gateway) {
                 return await model_activity.run(activity, () => gateway(model, {

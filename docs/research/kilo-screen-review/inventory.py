@@ -29,6 +29,36 @@ def packages():
     return result
 
 
+def supported_displays(interface, sizes):
+    """Drop sizes a size-named universal set does not support (ranges owned by the screen generator)."""
+    if interface not in ("universal-small", "universal-large"):
+        return sizes
+    generator = (EXAMPLES / "generate.py").read_text()
+    limits = re.search(r"LARGE_MIN_WIDTH, LARGE_MIN_HEIGHT = (\d+), (\d+)", generator)
+    if not limits:
+        raise ValueError("The universal set size ranges were not found in generate.py")
+    min_width, min_height = map(int, limits.groups())
+    large = interface == "universal-large"
+    return {
+        key: (width, height, shape) for key, (width, height, shape) in sizes.items()
+        if (shape == "rect" and width >= min_width and height >= min_height if large
+            else shape == "round" or width < min_width or height < min_height)
+    }
+
+
+def theme_bytes(directory):
+    metadata = directory / "package.yaml"
+    theme = yaml.safe_load(metadata.read_text()).get("theme") if metadata.is_file() else None
+    return (directory / theme if theme else PROJECT / "themes/material-dark.yaml").read_bytes()
+
+
+def shared_identity(screen, route, interface, arguments):
+    """Return the shared screen a case renders, or None when the screen belongs to its set."""
+    alias = screen.get("extensions", {}).get("smoothie-control:route-alias")
+    target = alias.get("target", "") if alias else ("shared/" + route if interface == "shared" else "")
+    return (target, json.dumps(arguments, sort_keys=True)) if target.startswith("shared/") else None
+
+
 def parameter_cases(screen, path):
     alias = screen.get("extensions", {}).get("smoothie-control:route-alias")
     if alias:
@@ -44,6 +74,8 @@ def cases(interface_filter=None, route_filter=None, preset_filter=None):
     sizes = displays()
     if preset_filter is not None:
         sizes = {preset_filter: sizes[preset_filter]}
+    # A shared screen looks the same in every set with the same theme, so it is reviewed once per display.
+    reviewed = {}
     for interface, directory in packages().items():
         if interface_filter is not None and interface != interface_filter:
             continue
@@ -52,6 +84,8 @@ def cases(interface_filter=None, route_filter=None, preset_filter=None):
         else:
             candidate = directory / route_filter
             paths = [candidate] if candidate.is_file() else []
+        theme = theme_bytes(directory)
+        displays_for_set = supported_displays(interface, sizes)
         for path in paths:
             # Block YAML and compact JSON-form YAML carry the same screen mapping.
             screen = yaml.load(path.read_text(), Loader=yaml.CSafeLoader)
@@ -60,8 +94,9 @@ def cases(interface_filter=None, route_filter=None, preset_filter=None):
                 continue
             route = path.relative_to(directory).as_posix()
             for arguments in parameter_cases(screen, path):
-                for preset, (width, height, shape) in sizes.items():
-                    yield {
+                identity = shared_identity(screen, route, interface, arguments)
+                for preset, (width, height, shape) in displays_for_set.items():
+                    case = {
                         "interface": interface,
                         "route": route,
                         "source": path.relative_to(PROJECT).as_posix(),
@@ -69,6 +104,15 @@ def cases(interface_filter=None, route_filter=None, preset_filter=None):
                         "parameters": arguments,
                         "viewport": {"preset": preset, "width": width, "height": height, "shape": shape},
                     }
+                    if identity is None:
+                        yield case
+                        continue
+                    key = (*identity, theme, preset)
+                    if key in reviewed:
+                        reviewed[key]["also_used_by"].append(f"{interface}/{route}")
+                    else:
+                        reviewed[key] = {**case, "also_used_by": []}
+    yield from reviewed.values()
 
 
 def main():

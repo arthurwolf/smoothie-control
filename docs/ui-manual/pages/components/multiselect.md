@@ -384,7 +384,7 @@ children:
       direction: row
       align: center
       gap: 8
-      padding: 10
+      padding: roomy
       min_height: "{{size_px}}"
       shrink: 0
     children:
@@ -448,7 +448,7 @@ children:
             part: chip
             if: "{{summary}} == 'chips'"
             for: {each: items, as: opt}
-            layout: {direction: row, align: center, padding: 6, shrink: 0}
+            layout: {direction: row, align: center, padding: snug, shrink: 0}
             bindings:
               visible: >-
                 mod(floor((({{value}}) ?? ({{state.picked}}) ?? {{initial}}) /
@@ -513,7 +513,7 @@ children:
           direction: column
           width: {percent: 80}
           max_width: 360
-          padding: 8
+          padding: medium
           gap: 4
           align: stretch
           shrink: 1

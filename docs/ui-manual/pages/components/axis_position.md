@@ -228,7 +228,7 @@ part: root
 layout:
   direction: "{{orientation_direction}}"
   gap: "{{orientation_gap}}"
-  padding: 6
+  padding: snug
   align: stretch
   shrink: 0
 children:

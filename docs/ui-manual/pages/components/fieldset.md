@@ -280,7 +280,11 @@ The registry stores one template that the decoder expands into ordinary primitiv
 kind: container
 part: root
 enabled_when: "!({{disabled}})"
-layout: {direction: column, gap: "{{gap_px}}", padding: 8, align: stretch}
+layout:
+  direction: column
+  gap: "{{gap_px}}"
+  padding: medium
+  align: stretch
 children:
   - {kind: text, part: legend, text: "{{legend}}"}
   - {slot: children}

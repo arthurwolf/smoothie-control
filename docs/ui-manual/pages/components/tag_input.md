@@ -337,7 +337,12 @@ children:
     children:
       - kind: container
         part: chip1
-        layout: {direction: row, align: center, gap: 4, padding: 6, shrink: 0}
+        layout:
+          direction: row
+          align: center
+          gap: 4
+          padding: snug
+          shrink: 0
         bindings: {visible: "len((({{state.s1}}) ?? {{tag1}})) > 0"}
         children:
           - kind: text
@@ -378,7 +383,12 @@ children:
                 - {emit: remove}
       - kind: container
         part: chip2
-        layout: {direction: row, align: center, gap: 4, padding: 6, shrink: 0}
+        layout:
+          direction: row
+          align: center
+          gap: 4
+          padding: snug
+          shrink: 0
         bindings: {visible: "len((({{state.s2}}) ?? {{tag2}})) > 0"}
         children:
           - kind: text
@@ -419,7 +429,12 @@ children:
                 - {emit: remove}
       - kind: container
         part: chip3
-        layout: {direction: row, align: center, gap: 4, padding: 6, shrink: 0}
+        layout:
+          direction: row
+          align: center
+          gap: 4
+          padding: snug
+          shrink: 0
         bindings: {visible: "len((({{state.s3}}) ?? {{tag3}})) > 0"}
         children:
           - kind: text
@@ -460,7 +475,12 @@ children:
                 - {emit: remove}
       - kind: container
         part: chip4
-        layout: {direction: row, align: center, gap: 4, padding: 6, shrink: 0}
+        layout:
+          direction: row
+          align: center
+          gap: 4
+          padding: snug
+          shrink: 0
         bindings: {visible: "len((({{state.s4}}) ?? {{tag4}})) > 0"}
         children:
           - kind: text
@@ -501,7 +521,12 @@ children:
                 - {emit: remove}
       - kind: container
         part: chip5
-        layout: {direction: row, align: center, gap: 4, padding: 6, shrink: 0}
+        layout:
+          direction: row
+          align: center
+          gap: 4
+          padding: snug
+          shrink: 0
         bindings: {visible: "len((({{state.s5}}) ?? {{tag5}})) > 0"}
         children:
           - kind: text
@@ -542,7 +567,12 @@ children:
                 - {emit: remove}
       - kind: container
         part: chip6
-        layout: {direction: row, align: center, gap: 4, padding: 6, shrink: 0}
+        layout:
+          direction: row
+          align: center
+          gap: 4
+          padding: snug
+          shrink: 0
         bindings: {visible: "len((({{state.s6}}) ?? {{tag6}})) > 0"}
         children:
           - kind: text
@@ -587,7 +617,7 @@ children:
     layout:
       direction: row
       align: center
-      padding: 6
+      padding: snug
       min_height: "{{size_px}}"
       shrink: 0
     children:

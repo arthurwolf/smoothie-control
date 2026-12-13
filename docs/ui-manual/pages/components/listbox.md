@@ -355,7 +355,7 @@ children:
       direction: column
       align: stretch
       overflow: scroll
-      padding: 4
+      padding: small
       max_height: "{{list_height_px_max}}"
       shrink: 1
       min_height: 0
@@ -371,7 +371,7 @@ children:
               direction: row
               align: center
               gap: 8
-              padding: 10
+              padding: roomy
               min_height: "{{size_px}}"
               shrink: 0
             children:

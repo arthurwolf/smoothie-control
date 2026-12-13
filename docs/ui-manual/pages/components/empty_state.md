@@ -224,7 +224,7 @@ layout:
   justify: center
   gap: 8
   grow: 1
-  padding: 12
+  padding: wide
 children:
   - kind: icon
     part: icon

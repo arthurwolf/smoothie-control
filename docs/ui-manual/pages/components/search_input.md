@@ -314,7 +314,7 @@ children:
       direction: row
       align: center
       gap: 8
-      padding: 6
+      padding: snug
       min_height: "{{size_px}}"
       shrink: 0
     children:

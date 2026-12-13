@@ -332,7 +332,7 @@ children:
     layout:
       direction: column
       height: {percent: "{{size_px}}"}
-      padding: 10
+      padding: roomy
       gap: 8
       align: stretch
       shrink: 0

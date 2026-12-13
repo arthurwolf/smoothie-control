@@ -978,7 +978,7 @@
                     {
                       "type": "integer",
                       "minimum": 1,
-                      "maximum": 6
+                      "maximum": 9
                     },
                     {
                       "$ref": "#/$defs/event_expression"
@@ -1729,9 +1729,18 @@
           ]
         },
         "gap": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 16777216
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 16777216
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          ]
         },
         "padding": {
           "oneOf": [
@@ -1772,6 +1781,11 @@
               ],
               "additionalProperties": false,
               "maxProperties": 256
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             }
           ]
         },
@@ -1966,6 +1980,11 @@
               ],
               "additionalProperties": false,
               "maxProperties": 256
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             }
           ]
         },

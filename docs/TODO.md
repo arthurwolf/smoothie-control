@@ -290,8 +290,48 @@ The [execution plan](plan/2026-12-02-research-led-screen-improvement.md) and [co
 
 ## Retro and roobot themes, theme corners (2026-12-10)
 
-- [ ] Contracts: edge rings, part `states`, theme `primitives` and `corners`; regenerate types.
-- [ ] Engine: decode/encode/pack/merge the new fields; state and corner resolution in layout and restamp; tests.
-- [ ] Hosts: browser and ESP32 painters draw edge rings; theme pickers list retro and roobot.
-- [ ] Themes `themes/retro.yaml` and `themes/roobot.yaml`; Wasm rebuild; native qualification and parity.
-- [ ] Docs page `docs/theme-styles.html` with rendered screens in both styles; manual and changelog.
+- [x] Contracts: edge rings, part `states`, theme `primitives` and `corners`; regenerate types.
+- [x] Engine: decode/encode/pack/merge the new fields; state and corner resolution in layout and restamp; tests.
+- [x] Hosts: browser and ESP32 painters draw edge rings; theme pickers list retro and roobot. (ESP32-S3 target compiled on ni-vm 2026-12-10, not checked on a panel. Earlier: Browser verified by the 162 rendered screenshots; ESP32 painter edited but not compiled: ni-vm down since 2026-12-10 00:30 and no local ESP-IDF.)
+- [x] Themes `themes/retro.yaml` and `themes/roobot.yaml`; Wasm rebuild; native qualification and parity.
+- [x] Docs page `docs/theme-styles.html` with rendered screens in both styles; manual and changelog.
+
+## Theme shadows, roobot-dark and botify themes (2026-12-10)
+
+Request: "there should be a roobot-dark that is a dark version of roobot, also can you create one that's called "botify" that's based on the exact same look as the default look as "vuetify", with the same "shadow" effect" and "add the two new styles to the same html comparison file".
+
+- [x] Contracts: `BoxShadow` (x, y, blur, spread, color) on theme part styles and node styles; `RenderNode.shadow_clip` (parent clip ∩ shadow reach, since `clip` stops at the node box); regenerate types; theme schema and manual copy.
+- [x] Engine: parse/limit/merge shadows like edges (primitives, parts, states); painted boxes only; `shadow_clip` in place() and the pressed restamp; dirty regions cover the shadow; pack/encode/validation/wire fields; native and TS tests.
+- [x] Hosts: browser draws outer CSS box-shadows clipped by `shadow_clip` (done, unit-tested and rendered); ESP32 draws LVGL box shadows (width = 2 × blur) in `shadow_clip` and grows the node's paint extent. ESP32-S3 target compiled on ni-vm 2026-12-10 (after renaming the generated C++ member `requires` to `requires_`, a C++20 keyword); not checked on a panel.
+- [x] Themes `themes/roobot-dark.yaml` (Material 3 dark roobot) and `themes/botify.yaml` (Vuetify 3 default light: colours, 4 px corners, elevation shadows; text case cannot be themed); pickers, swatches, contrast tests (090 passes for all 8 themes).
+- [x] Wasm rebuild (final engine built through ni-build on ni-vm), bundle, add both themes to `docs/theme-styles.html`, qualification versus baseline, changelog and manual.
+
+## Component-set gaps (2026-12-11)
+
+Goal from the user; no commits, no sub-agents. Builds on the uncommitted `size_classes` work (spacing tokens, per-size overrides).
+
+- [x] 1. Fade disabled controls once (engine bakes `disabled_opacity`; firmware must not multiply again), with a regression test.
+- [x] 2. Theme default padding per kind and size class (button, text/number input, toggle, list); explicit padding including 0 wins; measured and painted by both hosts; library paddings become theme values.
+- [x] 3. One engine-owned button content layout (icon, label, alignment, line breaking, key-hint width) used by both painters.
+- [x] 4. Wire `sizing.minimum_target`, `spacing` (padding, margin, gap), `states.error_label`, `sound.enabled`/`sound.volume`.
+- [x] 5. Physical-size scaling from per-display pixel density; unknown density unchanged.
+- [ ] 6. PARTIAL: minimum touch target (7 mm) applies per whole screen when it fits (scrolls when it does not); round, 5-inch, 2.41-inch and portrait-bar screens mostly keep sub-7 mm controls, Stop included (exceptions listed in docs/component-set-gaps-report.html). Next: per-region growth or redesigned footers.
+- [x] 7. Right-to-left mirroring and SD translation catalogues; glyph coverage report.
+- [x] 8. Gates (hardware unverified, see report): tests, qualification, parity, S3 build, size report, before/after screen renders, `docs/theme-styles.html`, HTML report.
+
+## Screen simplification (docs/plan/2026-12-09-screen-simplification.md), status 2026-12-11
+
+- [x] Tasks 12, 16, 17; engine part of Task 15; Task 21 first part (`machine.axis_slots.<L>.axis`)
+- [ ] Task 21 rest: `known()` helper, dynamic-axis expressions, request status
+- [ ] Tasks 19, 20, 22 (style classes, library components, decode-time pruning): not started
+- [ ] Task 18: fail on documents over 160 KB (blocked: large documents remain)
+- [ ] Task 24: emulator image exceeds its 5 MiB partition; S3 image fits only the 6 MiB OTA slot
+- [ ] Tasks 25, 26: documentation part done; savings report not written
+- [s] (SKIP: approved by the user 2026-12-11) Tasks 6, 7, 8, 9, 11, 13, 14, 23, generator part of 15
+- [ ] Rerun core tests 214/216 once the Wasm module knows theme `insets`
+
+## Theme styles: Material 3 roobot, deeper botify, verre, vector-defense (2026-12-11)
+
+- [x] Engine, contracts, browser painter and themes for the new theme features
+- [ ] Verify: theme tests, ESP32-S3 firmware build, rendered gallery in docs/theme-styles.html, qualification against baseline. Open: native component parity fails 682 of 684 in the tree because the stored fixtures and component_cases.cpp predate the uncommitted insets/label_box/icon_box layout work (684 of 684 pass in a scratch copy with both updated).
+- [x] Centring regression (2026-12-12): icon-over-caption buttons centred as one group, caption box hugs text, tall centred buttons always stack; regression tests in 231-control-insets-unit.test.ts; 2,289 screen renders / 9,358 buttons compared before/after, 10 flagged (one wrapped "Connection" caption); review at docs/component-set-gaps-review.html. Unverified: dark themes, firmware painter output, physical boards; S3 firmware not rebuilt after this engine change.

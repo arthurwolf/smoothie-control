@@ -56,7 +56,10 @@
             "type": "number",
             "minimum": 0.5,
             "maximum": 4
-          }
+          },
+          "letter_spacing": {"type": "number", "minimum": -0.2, "maximum": 1, "description": "Extra space between letters, in em."},
+          "uppercase": {"type": "boolean", "description": "Show this role's text in capitals; content and accessibility labels are unchanged."},
+          "mono": {"type": "boolean", "description": "Fixed-width font where the host has one; the ESP32 keeps its own face."}
         },
         "required": [
           "size",
@@ -160,6 +163,8 @@
       "additionalProperties": false,
       "maxProperties": 256
     },
+    "backdrop": {"type": "object", "additionalProperties": false, "description": "What is behind a screen: gradient, soft discs, grid. Containers and lists filled with the background token then paint nothing.", "properties": {"angle": {"type": "number", "minimum": -360, "maximum": 360}, "stops": {"type": "array", "maxItems": 8, "items": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}, "shapes": {"type": "array", "maxItems": 8, "items": {"type": "object", "additionalProperties": false, "required": ["x", "y", "radius", "color"], "properties": {"x": {"type": "number", "minimum": -0.5, "maximum": 1.5}, "y": {"type": "number", "minimum": -0.5, "maximum": 1.5}, "radius": {"type": "number", "minimum": 0, "maximum": 2}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}, "softness": {"type": "number", "minimum": 0, "maximum": 1}}}}, "grid": {"type": "object", "additionalProperties": false, "required": ["size", "color"], "properties": {"size": {"type": "number", "minimum": 8, "maximum": 512}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}, "width": {"type": "number", "minimum": 0.5, "maximum": 4}}}}},
+    "insets": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0, "maximum": 4096}, "description": "Default padding of controls in px: button_x, button_y, toggle_x, toggle_y, text_input_x, text_input_y, number_input_x, number_input_y, list_x, list_y. Authored padding, even 0, wins."},
     "sizing": {
       "type": "object",
       "maxProperties": 256,
@@ -287,9 +292,545 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1
+                  },
+                  "edges": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "description": "Bevel rings drawn inside the border box from the outside in. Light top-left and dark bottom-right sides look raised; swapped they look sunken. An empty list removes inherited rings.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "top_left",
+                        "bottom_right"
+                      ],
+                      "properties": {
+                        "top_left": {
+                          "type": "string",
+                          "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                        },
+                        "bottom_right": {
+                          "type": "string",
+                          "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 16,
+                          "default": 1
+                        }
+                      }
+                    }
+                  },
+                  "backdrop_blur": {"type": "number", "minimum": 0, "maximum": 64, "description": "Blur in px of what is behind a translucent box; the ESP32 only shows the translucency."},
+                  "text_shadows": {"type": "array", "maxItems": 4, "description": "Shadows or glow under the text; not painted on the ESP32.", "items": {"type": "object", "additionalProperties": false, "required": ["color"], "properties": {"x": {"type": "number", "minimum": -32, "maximum": 32}, "y": {"type": "number", "minimum": -32, "maximum": 32}, "blur": {"type": "number", "minimum": 0, "maximum": 64}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}}},
+                  "brackets": {"type": "object", "additionalProperties": false, "required": ["color"], "description": "Corner marks at the top-left and bottom-right; size 0 removes inherited ones.", "properties": {"size": {"type": "number", "minimum": 0, "maximum": 64}, "width": {"type": "number", "minimum": 0.5, "maximum": 8}, "inset": {"type": "number", "minimum": 0, "maximum": 32}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}},
+                  "shadows": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "description": "Drop shadows painted outside the box, like CSS box-shadow (first on top). Only painted boxes cast them. An empty list removes inherited shadows.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "color"
+                      ],
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": -32,
+                          "maximum": 32,
+                          "description": "Horizontal offset in pixels."
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -32,
+                          "maximum": 32,
+                          "description": "Vertical offset in pixels."
+                        },
+                        "blur": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 64,
+                          "description": "Blur radius in pixels, as in CSS box-shadow."
+                        },
+                        "spread": {
+                          "type": "number",
+                          "minimum": -32,
+                          "maximum": 32,
+                          "description": "Grows (positive) or shrinks (negative) the shadow outline in pixels."
+                        },
+                        "color": {
+                          "type": "string",
+                          "description": "A theme color token or #rrggbb / #rrggbbaa; the alpha sets the shadow's strength."
+                        }
+                      }
+                    }
                   }
                 },
                 "additionalProperties": false
+              }
+            },
+            "edges": {
+              "type": "array",
+              "maxItems": 4,
+              "description": "Bevel rings drawn inside the border box from the outside in. Light top-left and dark bottom-right sides look raised; swapped they look sunken. An empty list removes inherited rings.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "top_left",
+                  "bottom_right"
+                ],
+                "properties": {
+                  "top_left": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "bottom_right": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 16,
+                    "default": 1
+                  }
+                }
+              }
+            },
+            "backdrop_blur": {"type": "number", "minimum": 0, "maximum": 64, "description": "Blur in px of what is behind a translucent box; the ESP32 only shows the translucency."},
+            "text_shadows": {"type": "array", "maxItems": 4, "description": "Shadows or glow under the text; not painted on the ESP32.", "items": {"type": "object", "additionalProperties": false, "required": ["color"], "properties": {"x": {"type": "number", "minimum": -32, "maximum": 32}, "y": {"type": "number", "minimum": -32, "maximum": 32}, "blur": {"type": "number", "minimum": 0, "maximum": 64}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}}},
+            "brackets": {"type": "object", "additionalProperties": false, "required": ["color"], "description": "Corner marks at the top-left and bottom-right; size 0 removes inherited ones.", "properties": {"size": {"type": "number", "minimum": 0, "maximum": 64}, "width": {"type": "number", "minimum": 0.5, "maximum": 8}, "inset": {"type": "number", "minimum": 0, "maximum": 32}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}},
+            "shadows": {
+              "type": "array",
+              "maxItems": 4,
+              "description": "Drop shadows painted outside the box, like CSS box-shadow (first on top). Only painted boxes cast them. An empty list removes inherited shadows.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "color"
+                ],
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": -32,
+                    "maximum": 32,
+                    "description": "Horizontal offset in pixels."
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": -32,
+                    "maximum": 32,
+                    "description": "Vertical offset in pixels."
+                  },
+                  "blur": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 64,
+                    "description": "Blur radius in pixels, as in CSS box-shadow."
+                  },
+                  "spread": {
+                    "type": "number",
+                    "minimum": -32,
+                    "maximum": 32,
+                    "description": "Grows (positive) or shrinks (negative) the shadow outline in pixels."
+                  },
+                  "color": {
+                    "type": "string",
+                    "description": "A theme color token or #rrggbb / #rrggbbaa; the alpha sets the shadow's strength."
+                  }
+                }
+              }
+            },
+            "states": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Overrides applied while the node is pressed, focused or disabled; they beat authored values.",
+              "properties": {
+                "pressed": {
+                  "type": "object",
+                  "properties": {
+                    "background": {
+                      "type": "string",
+                      "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                    },
+                    "foreground": {
+                      "type": "string",
+                      "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                    },
+                    "border_color": {
+                      "type": "string",
+                      "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                    },
+                    "border_width": {
+                      "oneOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 4096
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                        }
+                      ]
+                    },
+                    "radius": {
+                      "oneOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 4096
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                        }
+                      ]
+                    },
+                    "text_role": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "edges": {
+                      "type": "array",
+                      "maxItems": 4,
+                      "description": "Bevel rings drawn inside the border box from the outside in. Light top-left and dark bottom-right sides look raised; swapped they look sunken. An empty list removes inherited rings.",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "top_left",
+                          "bottom_right"
+                        ],
+                        "properties": {
+                          "top_left": {
+                            "type": "string",
+                            "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                          },
+                          "bottom_right": {
+                            "type": "string",
+                            "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                          },
+                          "width": {
+                            "type": "number",
+                            "minimum": 0.5,
+                            "maximum": 16,
+                            "default": 1
+                          }
+                        }
+                      }
+                    },
+                    "backdrop_blur": {"type": "number", "minimum": 0, "maximum": 64, "description": "Blur in px of what is behind a translucent box; the ESP32 only shows the translucency."},
+                    "text_shadows": {"type": "array", "maxItems": 4, "description": "Shadows or glow under the text; not painted on the ESP32.", "items": {"type": "object", "additionalProperties": false, "required": ["color"], "properties": {"x": {"type": "number", "minimum": -32, "maximum": 32}, "y": {"type": "number", "minimum": -32, "maximum": 32}, "blur": {"type": "number", "minimum": 0, "maximum": 64}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}}},
+                    "brackets": {"type": "object", "additionalProperties": false, "required": ["color"], "description": "Corner marks at the top-left and bottom-right; size 0 removes inherited ones.", "properties": {"size": {"type": "number", "minimum": 0, "maximum": 64}, "width": {"type": "number", "minimum": 0.5, "maximum": 8}, "inset": {"type": "number", "minimum": 0, "maximum": 32}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}},
+                    "shadows": {
+                      "type": "array",
+                      "maxItems": 4,
+                      "description": "Drop shadows painted outside the box, like CSS box-shadow (first on top). Only painted boxes cast them. An empty list removes inherited shadows.",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "color"
+                        ],
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": -32,
+                            "maximum": 32,
+                            "description": "Horizontal offset in pixels."
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": -32,
+                            "maximum": 32,
+                            "description": "Vertical offset in pixels."
+                          },
+                          "blur": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 64,
+                            "description": "Blur radius in pixels, as in CSS box-shadow."
+                          },
+                          "spread": {
+                            "type": "number",
+                            "minimum": -32,
+                            "maximum": 32,
+                            "description": "Grows (positive) or shrinks (negative) the shadow outline in pixels."
+                          },
+                          "color": {
+                            "type": "string",
+                            "description": "A theme color token or #rrggbb / #rrggbbaa; the alpha sets the shadow's strength."
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "focused": {
+                  "type": "object",
+                  "properties": {
+                    "background": {
+                      "type": "string",
+                      "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                    },
+                    "foreground": {
+                      "type": "string",
+                      "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                    },
+                    "border_color": {
+                      "type": "string",
+                      "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                    },
+                    "border_width": {
+                      "oneOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 4096
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                        }
+                      ]
+                    },
+                    "radius": {
+                      "oneOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 4096
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                        }
+                      ]
+                    },
+                    "text_role": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "edges": {
+                      "type": "array",
+                      "maxItems": 4,
+                      "description": "Bevel rings drawn inside the border box from the outside in. Light top-left and dark bottom-right sides look raised; swapped they look sunken. An empty list removes inherited rings.",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "top_left",
+                          "bottom_right"
+                        ],
+                        "properties": {
+                          "top_left": {
+                            "type": "string",
+                            "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                          },
+                          "bottom_right": {
+                            "type": "string",
+                            "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                          },
+                          "width": {
+                            "type": "number",
+                            "minimum": 0.5,
+                            "maximum": 16,
+                            "default": 1
+                          }
+                        }
+                      }
+                    },
+                    "backdrop_blur": {"type": "number", "minimum": 0, "maximum": 64, "description": "Blur in px of what is behind a translucent box; the ESP32 only shows the translucency."},
+                    "text_shadows": {"type": "array", "maxItems": 4, "description": "Shadows or glow under the text; not painted on the ESP32.", "items": {"type": "object", "additionalProperties": false, "required": ["color"], "properties": {"x": {"type": "number", "minimum": -32, "maximum": 32}, "y": {"type": "number", "minimum": -32, "maximum": 32}, "blur": {"type": "number", "minimum": 0, "maximum": 64}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}}},
+                    "brackets": {"type": "object", "additionalProperties": false, "required": ["color"], "description": "Corner marks at the top-left and bottom-right; size 0 removes inherited ones.", "properties": {"size": {"type": "number", "minimum": 0, "maximum": 64}, "width": {"type": "number", "minimum": 0.5, "maximum": 8}, "inset": {"type": "number", "minimum": 0, "maximum": 32}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}},
+                    "shadows": {
+                      "type": "array",
+                      "maxItems": 4,
+                      "description": "Drop shadows painted outside the box, like CSS box-shadow (first on top). Only painted boxes cast them. An empty list removes inherited shadows.",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "color"
+                        ],
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": -32,
+                            "maximum": 32,
+                            "description": "Horizontal offset in pixels."
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": -32,
+                            "maximum": 32,
+                            "description": "Vertical offset in pixels."
+                          },
+                          "blur": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 64,
+                            "description": "Blur radius in pixels, as in CSS box-shadow."
+                          },
+                          "spread": {
+                            "type": "number",
+                            "minimum": -32,
+                            "maximum": 32,
+                            "description": "Grows (positive) or shrinks (negative) the shadow outline in pixels."
+                          },
+                          "color": {
+                            "type": "string",
+                            "description": "A theme color token or #rrggbb / #rrggbbaa; the alpha sets the shadow's strength."
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "disabled": {
+                  "type": "object",
+                  "properties": {
+                    "background": {
+                      "type": "string",
+                      "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                    },
+                    "foreground": {
+                      "type": "string",
+                      "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                    },
+                    "border_color": {
+                      "type": "string",
+                      "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                    },
+                    "border_width": {
+                      "oneOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 4096
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                        }
+                      ]
+                    },
+                    "radius": {
+                      "oneOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 4096
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                        }
+                      ]
+                    },
+                    "text_role": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "edges": {
+                      "type": "array",
+                      "maxItems": 4,
+                      "description": "Bevel rings drawn inside the border box from the outside in. Light top-left and dark bottom-right sides look raised; swapped they look sunken. An empty list removes inherited rings.",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "top_left",
+                          "bottom_right"
+                        ],
+                        "properties": {
+                          "top_left": {
+                            "type": "string",
+                            "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                          },
+                          "bottom_right": {
+                            "type": "string",
+                            "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                          },
+                          "width": {
+                            "type": "number",
+                            "minimum": 0.5,
+                            "maximum": 16,
+                            "default": 1
+                          }
+                        }
+                      }
+                    },
+                    "backdrop_blur": {"type": "number", "minimum": 0, "maximum": 64, "description": "Blur in px of what is behind a translucent box; the ESP32 only shows the translucency."},
+                    "text_shadows": {"type": "array", "maxItems": 4, "description": "Shadows or glow under the text; not painted on the ESP32.", "items": {"type": "object", "additionalProperties": false, "required": ["color"], "properties": {"x": {"type": "number", "minimum": -32, "maximum": 32}, "y": {"type": "number", "minimum": -32, "maximum": 32}, "blur": {"type": "number", "minimum": 0, "maximum": 64}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}}},
+                    "brackets": {"type": "object", "additionalProperties": false, "required": ["color"], "description": "Corner marks at the top-left and bottom-right; size 0 removes inherited ones.", "properties": {"size": {"type": "number", "minimum": 0, "maximum": 64}, "width": {"type": "number", "minimum": 0.5, "maximum": 8}, "inset": {"type": "number", "minimum": 0, "maximum": 32}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}},
+                    "shadows": {
+                      "type": "array",
+                      "maxItems": 4,
+                      "description": "Drop shadows painted outside the box, like CSS box-shadow (first on top). Only painted boxes cast them. An empty list removes inherited shadows.",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "color"
+                        ],
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": -32,
+                            "maximum": 32,
+                            "description": "Horizontal offset in pixels."
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": -32,
+                            "maximum": 32,
+                            "description": "Vertical offset in pixels."
+                          },
+                          "blur": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 64,
+                            "description": "Blur radius in pixels, as in CSS box-shadow."
+                          },
+                          "spread": {
+                            "type": "number",
+                            "minimum": -32,
+                            "maximum": 32,
+                            "description": "Grows (positive) or shrinks (negative) the shadow outline in pixels."
+                          },
+                          "color": {
+                            "type": "string",
+                            "description": "A theme color token or #rrggbb / #rrggbbaa; the alpha sets the shadow's strength."
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
               }
             }
           },
@@ -311,6 +852,578 @@
         "items": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?$"
+        }
+      }
+    },
+    "primitives": {
+      "type": "object",
+      "maxProperties": 32,
+      "description": "Theme styles of screen primitives by kind. They fill only the fields a node did not author; library parts without their own edges or states use the entry of their primitive kind.",
+      "propertyNames": {
+        "enum": [
+          "container",
+          "text",
+          "image",
+          "icon",
+          "button",
+          "value",
+          "progress",
+          "toggle",
+          "number_input",
+          "text_input",
+          "list",
+          "canvas",
+          "svg"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "background": {
+            "type": "string",
+            "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+          },
+          "foreground": {
+            "type": "string",
+            "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+          },
+          "border_color": {
+            "type": "string",
+            "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+          },
+          "border_width": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 4096
+              },
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,39}$"
+              }
+            ]
+          },
+          "radius": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 4096
+              },
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,39}$"
+              }
+            ]
+          },
+          "text_role": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "edges": {
+            "type": "array",
+            "maxItems": 4,
+            "description": "Bevel rings drawn inside the border box from the outside in. Light top-left and dark bottom-right sides look raised; swapped they look sunken. An empty list removes inherited rings.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "top_left",
+                "bottom_right"
+              ],
+              "properties": {
+                "top_left": {
+                  "type": "string",
+                  "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                },
+                "bottom_right": {
+                  "type": "string",
+                  "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 16,
+                  "default": 1
+                }
+              }
+            }
+          },
+          "backdrop_blur": {"type": "number", "minimum": 0, "maximum": 64, "description": "Blur in px of what is behind a translucent box; the ESP32 only shows the translucency."},
+          "text_shadows": {"type": "array", "maxItems": 4, "description": "Shadows or glow under the text; not painted on the ESP32.", "items": {"type": "object", "additionalProperties": false, "required": ["color"], "properties": {"x": {"type": "number", "minimum": -32, "maximum": 32}, "y": {"type": "number", "minimum": -32, "maximum": 32}, "blur": {"type": "number", "minimum": 0, "maximum": 64}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}}},
+          "brackets": {"type": "object", "additionalProperties": false, "required": ["color"], "description": "Corner marks at the top-left and bottom-right; size 0 removes inherited ones.", "properties": {"size": {"type": "number", "minimum": 0, "maximum": 64}, "width": {"type": "number", "minimum": 0.5, "maximum": 8}, "inset": {"type": "number", "minimum": 0, "maximum": 32}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}},
+          "shadows": {
+            "type": "array",
+            "maxItems": 4,
+            "description": "Drop shadows painted outside the box, like CSS box-shadow (first on top). Only painted boxes cast them. An empty list removes inherited shadows.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "color"
+              ],
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": -32,
+                  "maximum": 32,
+                  "description": "Horizontal offset in pixels."
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -32,
+                  "maximum": 32,
+                  "description": "Vertical offset in pixels."
+                },
+                "blur": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 64,
+                  "description": "Blur radius in pixels, as in CSS box-shadow."
+                },
+                "spread": {
+                  "type": "number",
+                  "minimum": -32,
+                  "maximum": 32,
+                  "description": "Grows (positive) or shrinks (negative) the shadow outline in pixels."
+                },
+                "color": {
+                  "type": "string",
+                  "description": "A theme color token or #rrggbb / #rrggbbaa; the alpha sets the shadow's strength."
+                }
+              }
+            }
+          },
+          "states": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Overrides applied while the node is pressed, focused or disabled; they beat authored values.",
+            "properties": {
+              "pressed": {
+                "type": "object",
+                "properties": {
+                  "background": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "foreground": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "border_color": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "border_width": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 4096
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                      }
+                    ]
+                  },
+                  "radius": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 4096
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                      }
+                    ]
+                  },
+                  "text_role": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "edges": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "description": "Bevel rings drawn inside the border box from the outside in. Light top-left and dark bottom-right sides look raised; swapped they look sunken. An empty list removes inherited rings.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "top_left",
+                        "bottom_right"
+                      ],
+                      "properties": {
+                        "top_left": {
+                          "type": "string",
+                          "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                        },
+                        "bottom_right": {
+                          "type": "string",
+                          "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 16,
+                          "default": 1
+                        }
+                      }
+                    }
+                  },
+                  "backdrop_blur": {"type": "number", "minimum": 0, "maximum": 64, "description": "Blur in px of what is behind a translucent box; the ESP32 only shows the translucency."},
+                  "text_shadows": {"type": "array", "maxItems": 4, "description": "Shadows or glow under the text; not painted on the ESP32.", "items": {"type": "object", "additionalProperties": false, "required": ["color"], "properties": {"x": {"type": "number", "minimum": -32, "maximum": 32}, "y": {"type": "number", "minimum": -32, "maximum": 32}, "blur": {"type": "number", "minimum": 0, "maximum": 64}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}}},
+                  "brackets": {"type": "object", "additionalProperties": false, "required": ["color"], "description": "Corner marks at the top-left and bottom-right; size 0 removes inherited ones.", "properties": {"size": {"type": "number", "minimum": 0, "maximum": 64}, "width": {"type": "number", "minimum": 0.5, "maximum": 8}, "inset": {"type": "number", "minimum": 0, "maximum": 32}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}},
+                  "shadows": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "description": "Drop shadows painted outside the box, like CSS box-shadow (first on top). Only painted boxes cast them. An empty list removes inherited shadows.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "color"
+                      ],
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": -32,
+                          "maximum": 32,
+                          "description": "Horizontal offset in pixels."
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -32,
+                          "maximum": 32,
+                          "description": "Vertical offset in pixels."
+                        },
+                        "blur": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 64,
+                          "description": "Blur radius in pixels, as in CSS box-shadow."
+                        },
+                        "spread": {
+                          "type": "number",
+                          "minimum": -32,
+                          "maximum": 32,
+                          "description": "Grows (positive) or shrinks (negative) the shadow outline in pixels."
+                        },
+                        "color": {
+                          "type": "string",
+                          "description": "A theme color token or #rrggbb / #rrggbbaa; the alpha sets the shadow's strength."
+                        }
+                      }
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "focused": {
+                "type": "object",
+                "properties": {
+                  "background": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "foreground": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "border_color": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "border_width": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 4096
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                      }
+                    ]
+                  },
+                  "radius": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 4096
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                      }
+                    ]
+                  },
+                  "text_role": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "edges": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "description": "Bevel rings drawn inside the border box from the outside in. Light top-left and dark bottom-right sides look raised; swapped they look sunken. An empty list removes inherited rings.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "top_left",
+                        "bottom_right"
+                      ],
+                      "properties": {
+                        "top_left": {
+                          "type": "string",
+                          "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                        },
+                        "bottom_right": {
+                          "type": "string",
+                          "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 16,
+                          "default": 1
+                        }
+                      }
+                    }
+                  },
+                  "backdrop_blur": {"type": "number", "minimum": 0, "maximum": 64, "description": "Blur in px of what is behind a translucent box; the ESP32 only shows the translucency."},
+                  "text_shadows": {"type": "array", "maxItems": 4, "description": "Shadows or glow under the text; not painted on the ESP32.", "items": {"type": "object", "additionalProperties": false, "required": ["color"], "properties": {"x": {"type": "number", "minimum": -32, "maximum": 32}, "y": {"type": "number", "minimum": -32, "maximum": 32}, "blur": {"type": "number", "minimum": 0, "maximum": 64}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}}},
+                  "brackets": {"type": "object", "additionalProperties": false, "required": ["color"], "description": "Corner marks at the top-left and bottom-right; size 0 removes inherited ones.", "properties": {"size": {"type": "number", "minimum": 0, "maximum": 64}, "width": {"type": "number", "minimum": 0.5, "maximum": 8}, "inset": {"type": "number", "minimum": 0, "maximum": 32}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}},
+                  "shadows": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "description": "Drop shadows painted outside the box, like CSS box-shadow (first on top). Only painted boxes cast them. An empty list removes inherited shadows.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "color"
+                      ],
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": -32,
+                          "maximum": 32,
+                          "description": "Horizontal offset in pixels."
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -32,
+                          "maximum": 32,
+                          "description": "Vertical offset in pixels."
+                        },
+                        "blur": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 64,
+                          "description": "Blur radius in pixels, as in CSS box-shadow."
+                        },
+                        "spread": {
+                          "type": "number",
+                          "minimum": -32,
+                          "maximum": 32,
+                          "description": "Grows (positive) or shrinks (negative) the shadow outline in pixels."
+                        },
+                        "color": {
+                          "type": "string",
+                          "description": "A theme color token or #rrggbb / #rrggbbaa; the alpha sets the shadow's strength."
+                        }
+                      }
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "disabled": {
+                "type": "object",
+                "properties": {
+                  "background": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "foreground": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "border_color": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "border_width": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 4096
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                      }
+                    ]
+                  },
+                  "radius": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 4096
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                      }
+                    ]
+                  },
+                  "text_role": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "edges": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "description": "Bevel rings drawn inside the border box from the outside in. Light top-left and dark bottom-right sides look raised; swapped they look sunken. An empty list removes inherited rings.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "top_left",
+                        "bottom_right"
+                      ],
+                      "properties": {
+                        "top_left": {
+                          "type": "string",
+                          "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                        },
+                        "bottom_right": {
+                          "type": "string",
+                          "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 16,
+                          "default": 1
+                        }
+                      }
+                    }
+                  },
+                  "backdrop_blur": {"type": "number", "minimum": 0, "maximum": 64, "description": "Blur in px of what is behind a translucent box; the ESP32 only shows the translucency."},
+                  "text_shadows": {"type": "array", "maxItems": 4, "description": "Shadows or glow under the text; not painted on the ESP32.", "items": {"type": "object", "additionalProperties": false, "required": ["color"], "properties": {"x": {"type": "number", "minimum": -32, "maximum": 32}, "y": {"type": "number", "minimum": -32, "maximum": 32}, "blur": {"type": "number", "minimum": 0, "maximum": 64}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}}},
+                  "brackets": {"type": "object", "additionalProperties": false, "required": ["color"], "description": "Corner marks at the top-left and bottom-right; size 0 removes inherited ones.", "properties": {"size": {"type": "number", "minimum": 0, "maximum": 64}, "width": {"type": "number", "minimum": 0.5, "maximum": 8}, "inset": {"type": "number", "minimum": 0, "maximum": 32}, "color": {"type": "string", "description": "A theme color token or #rrggbb / #rrggbbaa."}}},
+                  "shadows": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "description": "Drop shadows painted outside the box, like CSS box-shadow (first on top). Only painted boxes cast them. An empty list removes inherited shadows.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "color"
+                      ],
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": -32,
+                          "maximum": 32,
+                          "description": "Horizontal offset in pixels."
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -32,
+                          "maximum": 32,
+                          "description": "Vertical offset in pixels."
+                        },
+                        "blur": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 64,
+                          "description": "Blur radius in pixels, as in CSS box-shadow."
+                        },
+                        "spread": {
+                          "type": "number",
+                          "minimum": -32,
+                          "maximum": 32,
+                          "description": "Grows (positive) or shrinks (negative) the shadow outline in pixels."
+                        },
+                        "color": {
+                          "type": "string",
+                          "description": "A theme color token or #rrggbb / #rrggbbaa; the alpha sets the shadow's strength."
+                        }
+                      }
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "corners": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "description": "Corner policy applied after every other style. authored keeps each node's radius; square removes every radius; rounded raises every painted box to at least radius and gives controls their own radius or a pill shape.",
+      "properties": {
+        "mode": {
+          "enum": [
+            "authored",
+            "square",
+            "rounded"
+          ]
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        "fields": {"type": "number", "minimum": 0, "maximum": 4096, "description": "Radius of text and number inputs when it differs from the other controls."},
+        "controls": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            {
+              "const": "pill"
+            }
+          ]
         }
       }
     }

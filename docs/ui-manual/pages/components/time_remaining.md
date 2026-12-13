@@ -252,7 +252,7 @@ The registry stores one template that the decoder expands into ordinary primitiv
 ```yaml
 kind: container
 part: root
-layout: {direction: column, align: center, gap: 2, padding: 8, shrink: 0}
+layout: {direction: column, align: center, gap: 2, padding: medium, shrink: 0}
 children:
   - {kind: text, part: caption, text: "{{label}}"}
   - kind: text

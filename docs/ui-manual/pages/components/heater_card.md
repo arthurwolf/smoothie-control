@@ -289,7 +289,7 @@ part: root
 layout:
   direction: column
   gap: 4
-  padding: 8
+  padding: medium
   align: stretch
   min_height: "{{size_px}}"
   shrink: 0

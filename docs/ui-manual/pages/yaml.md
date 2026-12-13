@@ -43,6 +43,19 @@ Identifier-like fields (`id`, `kind`, `key`, paths, package and plugin names, un
 
 Multi-line plain, single-quoted and double-quoted scalars (a string continued on the next line without `|` or `>`) are not supported and fail with an error that suggests a block string.
 
+## Repeating a row
+
+A child node may carry `repeat` to appear once per item of a list the machine reports:
+
+```yaml
+repeat: {items: "machine.devices.fan", max: 16}
+id: fan_switch
+kind: switch
+bindings: {value: "($item.value ?? 0) > 0"}
+```
+
+`$item` reads the current item, `$index` is its position, `$number` (as a whole string) becomes that position as a number, and each `id` gets the suffix `_0`, `_1`, and so on. Copies without an item are hidden. Every copy counts toward the screen's element limit.
+
 ## Unsupported constructs
 
 There are no anchors, aliases, merge keys, custom tags, includes, executable templates or multi-document streams. Do not add `---` or `...` YAML document markers to a panel file. Tabs are not indentation. Flow values must stay on one line; trailing commas and empty flow entries are rejected.

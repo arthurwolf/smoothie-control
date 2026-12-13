@@ -32,6 +32,12 @@ Canvases inside components read the same layers through `part:<name>` colors, fo
 | `radius` | Pixels, or a name from the theme's `radii` (`control`, `panel`). |
 | `text_role` | A name from the theme's `text` roles. |
 | `opacity` | 0 to 1. |
+| `edges` | Up to 4 bevel rings, outermost first: `[{top_left: bevel_highlight, bottom_right: bevel_dark, width: 1}, ...]`. Colors are tokens or hex; `width` is 0.5 to 16 (default 1). `[]` removes inherited rings. |
+| `shadows` | Up to 4 drop shadows outside the box, first on top, with the CSS `box-shadow` meaning: `[{x: 0, y: 3, blur: 1, spread: -2, color: "#00000033"}, ...]`. `x`, `y` and `spread` are -32 to 32, `blur` 0 to 64, all default 0; `color` is a token or hex, and its alpha sets the strength. `[]` removes inherited shadows. |
+| `backdrop_blur` | 0 to 32 px blur of whatever is behind the box (frosted glass). Needs a translucent `background`. Browser only. |
+| `text_shadows` | Up to 4 text shadows or glows, `[{x, y, blur, color}]`. Browser only. |
+| `brackets` | Corner marks drawn inside the box: `{size, width, inset, color}`. |
+| `states` | Overrides while the node is `pressed`, `focused` or `disabled`: the same fields, without `variants` or `states`. They beat authored values. |
 | `variants` | A mapping of variant name to the same fields (without a nested `variants`). |
 
 A node `style` takes only literal values for `border_width` and `radius`: writing `radius: control` in a node is not supported, while a **theme part** may use the names. This is the practical difference between the two layers: the theme is where you speak in tokens, and the screen is where you give a one-off exception in pixels.
@@ -65,6 +71,72 @@ components:
 - Nothing in any screen changed.
 
 To make one instance different in every theme, set `style` on that node instead; it wins over the theme.
+
+## Bevels, shadows, primitive styles and corners
+
+Three more theme sections shape every screen, not only library components.
+
+**Edges.** A ring paints its top and left sides in `top_left` and its bottom and right sides in `bottom_right`, inside the border. Light on top and dark below looks raised; the reverse looks sunken. A box that paints nothing (transparent background, no border) never gets rings, so layout rows and labels stay flat.
+
+**Shadows.** A shadow is painted outside the box, under it, and may spill past the box and its parents, like CSS, up to the nearest scrolling container, list or the screen edge. Like rings, it is cast only by a box that paints something. Changing a shadow in a `pressed` state needs no new layout pass; the redraw covers the shadow area too.
+
+```yaml
+primitives:
+  button:
+    background: surface
+    shadows: [{y: 3, blur: 1, spread: -2, color: "#00000033"}, {y: 2, blur: 2, color: "#00000024"}, {y: 1, blur: 5, color: "#0000001f"}]
+    states:
+      pressed: {shadows: [{y: 5, blur: 5, spread: -3, color: "#00000033"}, {y: 8, blur: 10, spread: 1, color: "#00000024"}, {y: 3, blur: 14, spread: 2, color: "#0000001f"}]}
+      disabled: {shadows: []}
+```
+
+**`primitives.<kind>`** styles the plain primitives of a screen (`button`, `container`, `text_input`, `number_input`, `list`, `toggle`, `progress`, ...). It fills only the fields a node did not author, adds `edges`, and can carry `states`. A library part that has no `edges` or `states` of its own under `components` uses the entry of its primitive kind, so one `primitives.button` bevels every button-like part of the library too.
+
+```yaml
+primitives:
+  button:
+    edges: [{top_left: bevel_highlight, bottom_right: bevel_dark}, {top_left: bevel_light, bottom_right: bevel_shadow}]
+    states:
+      pressed: {edges: [{top_left: bevel_dark, bottom_right: bevel_highlight}, {top_left: bevel_shadow, bottom_right: bevel_light}]}
+  text_input:
+    background: field
+    edges: [{top_left: bevel_shadow, bottom_right: bevel_highlight}, {top_left: bevel_dark, bottom_right: bevel_light}]
+```
+
+**`corners`** is applied last, after authored styles:
+
+| `mode` | Effect |
+| --- | --- |
+| `authored` (default) | Every node keeps its own radius. |
+| `square` | Every radius becomes 0. |
+| `rounded` | Every painted box gets at least `radius`; buttons, toggles and fields get `controls` instead, either pixels or `pill` (half the shorter side). Radii never exceed half the shorter side. |
+
+```yaml
+corners: {mode: rounded, radius: 16, controls: pill}
+```
+
+The shipped `retro` theme uses edges, a pressed state and `square` corners; `roobot` uses tonal `primitives` fills, a pressed tone and `rounded` corners with 28 px controls (a full pill on ordinary buttons, a large corner on tall tiles); `roobot-dark` is the same look in a dark tonal scheme; `botify` is the default Vuetify 3 look, with elevation shadows on buttons (deeper while pressed, none when disabled) and filled panels, and 4 px corners. A theme the user picks in the host merges over the interface's own theme, so these looks apply to any interface set.
+
+**Complete looks.** A theme that declares `primitives` brings its own component styling. When it is layered over another theme (for example a user's chosen theme over an interface set's own theme), its `components` replace the lower theme's instead of merging part by part. Themes without `primitives` keep the part-by-part merge.
+
+## Glass, head-up and type effects
+
+**Text roles** (`text.<role>`) take `letter_spacing` (in em), `uppercase` and `mono` (fixed-width font) beside size and weight.
+
+**Corners** take `fields`, a separate radius for text and number inputs.
+
+**Backdrop.** A theme may paint the whole screen behind everything. While it does, containers and lists whose background is the `background` token are transparent, so the backdrop shows through.
+
+```yaml
+backdrop:
+  angle: 135                      # gradient direction in degrees
+  stops: ["#0a5ccf", "#6320c4", "#b81a78"]   # 2 to 8, or none
+  shapes:                         # up to 8 soft discs: x, y and radius as in the shipped themes
+    - {x: 0.15, y: 0.2, radius: 0.35, color: "#37d6ff99", softness: 1}
+  grid: {size: 40, width: 1, color: "#22d3ee14"}
+```
+
+`themes/verre.yaml` uses a gradient with discs, translucent surfaces and `backdrop_blur`; `themes/vector-defense.yaml` uses a grid, uppercase fixed-width labels, glows and corner brackets.
 
 ## Optional color tokens
 
@@ -114,20 +186,20 @@ Pick ramp stops for the theme's background. Blueprint's `heat` begins at a mid b
 
 ## Make a new theme
 
-1. Copy the closest shipped theme from `themes/` (`light.yaml`, `material-dark.yaml`, `cyberpunk-dark.yaml`, `blueprint-dark.yaml`) to your package, for example `themes/workshop.yaml`. Or write `extends: themes/material-dark.yaml` and override only what you change; `components` and `ramps` merge key by key over the parent, so you can override one part and keep the rest.
+1. Copy the closest shipped theme from `themes/` (`light.yaml`, `material-dark.yaml`, `cyberpunk-dark.yaml`, `blueprint-dark.yaml`, `retro.yaml`, `roobot.yaml`) to your package, for example `themes/workshop.yaml`. Or write `extends: themes/material-dark.yaml` and override only what you change; `components` and `ramps` merge key by key over the parent, so you can override one part and keep the rest.
 2. Set the six required colors, the text roles, `spacing`, `radii`, `borders` and the other required dictionaries (see [Themes](../themes/#complete-minimal-theme)).
 3. Add the optional tokens you want to differ from the fallbacks. At minimum choose `outline`, `on_accent`, `success`, `warning`, `info` and the four axis colors.
 4. Add the five ramps.
 5. Add `components` overrides last, starting with the parts people see most: `root` of `card`, `panel`, `button`-like components, and the `track`/`fill` parts of progress and slider controls.
 6. Set `theme:` in the manifest or screen.
-7. Check contrast. Text parts need 4.5:1 and every other part 3:1 against what is behind it. The repository test `packages/core/src/test/090-theme-components.test.ts` computes this for every library component in the four shipped themes; extend its list when you ship a fifth theme.
+7. Check contrast. Text parts need 4.5:1 and every other part 3:1 against what is behind it. The repository test `packages/core/src/test/090-theme-components.test.ts` computes this for every library component in the six shipped themes; extend its list when you ship another theme.
 8. Look at the component laboratory and the gallery in a dark and a light variant, on a round and a rectangular viewport, and in the narrowest layout.
 
 Theme resolution merges in this order: the parent theme (`extends`), then the package theme, then the user override from the host. Each layer can override single parts.
 
 ## What the renderers do with it
 
-Both renderers draw the resolved colors; neither has a glow, blur or shadow, so a theme cannot ask for them. Cyberpunk achieves its neon look with hard-edged outlines in `outline` and `accent`.
+Both renderers draw the resolved colors, translucency, bevel rings, drop shadows, corner brackets, the backdrop, letter spacing and uppercase. The browser also draws `backdrop_blur`, `text_shadows` and `mono`; the ESP32 painter ignores these three, and draws the backdrop gradient in bands and its discs as stacked rings. Fonts are the host's own: a theme sets sizes and weights, not a typeface.
 
 ## Limits
 

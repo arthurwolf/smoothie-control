@@ -1,0 +1,152 @@
+diff --git a/demos/3d-printer/source/author.py b/demos/3d-printer/source/author.py
+index deebb19..0baa01d 100644
+--- a/demos/3d-printer/source/author.py
++++ b/demos/3d-printer/source/author.py
+@@ -201,9 +201,9 @@ def hx_number_input(id,label,key,default,minimum,maximum,step,compact,tiny):
+  z=host_sizes(compact,tiny)
+  return node('number_input',id=id,bindings={'value':'settings.%s ?? %s'%(key,default)},min=minimum,max=maximum,step=step,layout={'height':z['field'],'shrink':0},style={'background':'raised','foreground':'foreground','border_color':'border','border_width':1,'radius':8,'text_role':z['input_role']},a11y={'label':label},events={'change':[{'kind':'set_setting','key':key,'value_expr':'screen.draft_'+id}]})
+ def hx_switch(id,label,key,default,icon_name,compact,tiny):
+- # A button, not a toggle node: a toggle keeps its first draft and cannot be flipped back (reported to the contract owner).
++ # A switch bound to the stored setting: the bound value wins over the component's own draft, so it flips both ways.
+  z=host_sizes(compact,tiny)
+- return node('button',id=id,asset='icons/'+icon_name+'.png',text=label,bindings={'text':'(settings.%s ?? %s) ? "%s: on" : "%s: off"'%(key,default,label,label)},layout={'height':z['button'],'shrink':0,'max_width':640} if not compact else {'height':z['button'],'shrink':0},style={'background':'raised','foreground':'foreground','radius':6 if compact else 10,'text_role':z['button_role']},a11y={'label':label},events={'activate':[{'kind':'set_setting','key':key,'value_expr':'!(settings.%s ?? %s)'%(key,default)}]})
++ return node('switch',id=id,label=label,size='small' if compact or tiny else 'medium',bindings={'value':'settings.%s ?? %s'%(key,default)},layout={'height':z['button'],'shrink':0,**({} if compact else {'max_width':640})},a11y={'label':label},events={'change':[{'kind':'set_setting','key':key,'value_expr':'!(settings.%s ?? %s)'%(key,default)}]})
+ def hx_button(id,label,target,compact,tiny):
+  z=host_sizes(compact,tiny);b=button(label,target,height=z['button'],role=z['button_role']);b['id']=id
+  if not compact:b['layout']['max_width']=640
+@@ -259,8 +259,6 @@ def wifi_body(compact,tiny):
+  forget=command('wifi_forget','Forget','network.forget')
+  forget['events']['activate']=[{'kind':'set_setting','key':'wifi.password','value':''},{'kind':'set_setting','key':'wifi.ssid','value':''}]
+  radio=hx_switch('wifi_enabled','Wi-Fi','wifi.enabled','true','wifi',compact,tiny)
+- radio['text']='Turn Wi-Fi off'
+- radio['bindings']['text']='(settings.wifi.enabled ?? true) ? "Turn Wi-Fi off" : "Turn Wi-Fi on"'
+  radio.pop('a11y')
+  return [state,
+   hx_pair('wifi_action_row',radio,hx_scan_button(compact,tiny),compact,tiny),
+diff --git a/examples/interface-sets/generate.py b/examples/interface-sets/generate.py
+index dfc75bb..167283f 100644
+--- a/examples/interface-sets/generate.py
++++ b/examples/interface-sets/generate.py
+@@ -633,7 +633,7 @@ def author_family(family,title,structure,theme_name):
+       nav('Set a work origin','work-offset'),nav('Live Z adjustment','babystep')],'motion')
+  reference_rows=[]
+  home_ready=IDLE_WITHOUT_JOB+' && machine.capabilities.home == true'
+- for axis in 'xyz':
++ for axis in JOG_AXES:
+   observed=axis_reference(axis)
+   reference=text('Reference unknown',
+                  f'{observed} == "known_homed" ? "{axis.upper()} referenced" : '
+@@ -814,17 +814,44 @@ def author_family(family,title,structure,theme_name):
+       note('Probe updates depend on the controller and host input mapping. Use the machine’s reviewed routine for probing cycles.')],'motion')
+  menu('tune','Tune job',[('Feed presets','feed',None),('Laser presets','speed','laser'),('Flow presets','flow','extruder'),('Temperatures','temperature','extruder'),('Fan','fan','fan'),('Live Z adjustment','babystep','printer')],'job')
+  fan_count='(len(machine.fan_choices) ?? 0)'
++ any_fan=f'{fan_count} > 0 || (machine.interface_profile.fan_output ?? "") != ""'
+  fan_link=next(action for action in pages['tune'] if action['text']=='Fan')
+- fan_link['visible_when']=fan_count+' <= 1'
+- fan_select='screen.draft_tune_fans ?? "0"'
+- fan_choices=node('list',id='tune_fans',layout={'height':0,'shrink':0},window_size=32,
+-    a11y={'label':'Cooling fan outputs'},
+-    bindings={'items':'machine.fan_choices','height':fan_count+' * 40'},
+-    events={'submit':[{'kind':'navigate','target':'fan.yaml','mode':'push',
+-                       'arguments':{'fan':{'expr':fan_select}}}]})
+- pages['tune'].insert(pages['tune'].index(fan_link)+1,node('container',
+-     visible_when=f'{fan_count} > 1',
+-     children=[text('Cooling fans'),fan_choices],layout={'direction':'column','gap':4,'shrink':0}))
++ fan_link['visible_when']='!('+any_fan+')'
++ def fan_list(list_id):
++  """One row per mapped cooling fan: its name opens the fan screen, its switch turns it on or off."""
++  def fan_row(index):
++   slot=json.dumps(str(index))
++   fallback=index==0
++   output=(f'(at(machine.fan_by_slot, {slot}).id ?? machine.interface_profile.fan_output ?? "")' if fallback
++           else f'(at(machine.fan_by_slot, {slot}).id ?? "")')
++   unit=(f'(at(machine.fan_by_slot, {slot}).unit ?? machine.interface_profile.fan_unit ?? "")' if fallback
++         else f'at(machine.fan_by_slot, {slot}).unit')
++   level=f'(at(machine.outputs, {output}).validity == "known" ? at(machine.outputs, {output}).value : 0)'
++   running=f'(({level}) ?? 0) > 0'
++   ready=(f'{output} != "" && machine.capabilities.set_output == true && {unit} == "pwm" && '
++          f'(at(machine.outputs, {output}).validity ?? "") == "known"')
++   name=button(f'Fan {index+1}',[{'kind':'navigate','target':'fan.yaml','mode':'push','arguments':{'fan':str(index)}}])
++   name['id']=f'{list_id}_open_{index}'
++   name['layout']={'height':48,'shrink':1,'grow':1,'basis':0,'min_width':0}
++   name['bindings']={'text':f'{output}'}
++   name['a11y']={'label':f'Fan {index+1} controls'}
++   toggle=node('switch',id=f'{list_id}_switch_{index}',label=' ',
++      size='small',layout={'width':56,'shrink':0},
++      bindings={'value':running,'disabled':f'!(({ready}) ?? false)'},
++      events={'change':[{'kind':'machine_request','intent':{'kind':'set_output','output_id':{'expr':output},
++        'value':{'expr':f'({running}) ? 0 : 255'},'unit':'pwm'}}]},
++      a11y={'label':f'Fan {index+1} on or off'})
++   return node('container',visible_when=any_fan if fallback else f'{fan_count} > {index}',children=[name,toggle],
++      layout={'direction':'row','align':'center','gap':8,'shrink':0})
++  choices=node('list',id=list_id,layout={'height':0,'shrink':0},window_size=32,
++     a11y={'label':'More cooling fan outputs'},visible_when=f'{fan_count} > 6',
++     bindings={'items':'machine.fan_choices','height':fan_count+' * 40'},
++     events={'submit':[{'kind':'navigate','target':'fan.yaml','mode':'push',
++                        'arguments':{'fan':{'expr':f'screen.draft_{list_id} ?? "0"'}}}]})
++  return node('container',visible_when=any_fan,
++     children=[text('Cooling fans'),*[fan_row(i) for i in range(6)],choices],
++     layout={'direction':'column','gap':6,'shrink':0})
++ pages['tune'].insert(pages['tune'].index(fan_link)+1,fan_list('tune_fans'))
+  for target in ['feed','speed','flow']:
+   reading='machine.overrides.'+target
+   known=f'{reading}.validity == "known"'
+@@ -926,6 +953,10 @@ def author_family(family,title,structure,theme_name):
+  else:
+   pages['prepare'].append(prepare_tool_link)
+  menu('peripherals','Installed peripherals',[('Hotend','hotend','extruder'),('Heated bed','bed','heated_bed'),('Cooling fan','fan','fan'),('Spindle','spindle','spindle'),('Probe','probe','probe'),('Laser controls','laser-setup','laser'),('Pen / media','pen','plotter'),('Turning setup','turning','lathe')])
++ # With several mapped fans the single "Cooling fan" link becomes the fan list.
++ peripheral_fan_link=next(action for action in pages['peripherals'] if action['text']=='Cooling fan')
++ peripheral_fan_link['visible_when']=' && '.join(filter(None,[peripheral_fan_link.get('visible_when'),'!('+any_fan+')']))
++ pages['peripherals'].insert(pages['peripherals'].index(peripheral_fan_link)+1,fan_list('peripheral_fans'))
+  tool_known='machine.tool.validity == "known" && (machine.tool.value ?? -1) >= 0'
+  tool_ready=f'({IDLE_WITHOUT_JOB}) && machine.capabilities.tool == true'
+  tool_request_ready=f'({tool_ready}) && (session.{TOOL_DELIVERY_KEY} ?? "") != "pending"'
+@@ -956,7 +987,7 @@ def author_family(family,title,structure,theme_name):
+       node('container',children=diagnostic_actions,layout={'direction':'row','gap':6,'shrink':0}),
+       *diagnostic_readings,nav('Axis observations','axis-info'),nav('Detected peripherals','discovery')],'settings')
+  axis_readings=[]
+- for axis in 'xyz':
++ for axis in JOG_AXES:
+   position=meter(axis.upper()+' machine','machine.machine_axes.'+axis+'.value',numeric=True)
+   position['children'][1]['bindings']['text']=axis_reading(axis,'Unavailable',space='machine_axes')
+   reference=axis_reference(axis)
+@@ -969,10 +1000,14 @@ def author_family(family,title,structure,theme_name):
+   for line in position['children']:line.update(wrap='none',max_lines=1)
+   position['visible_when']=family_page_availability(family,'jog-'+axis) or 'true'
+   axis_readings.append(position)
+- axis_tiles=node('container',children=axis_readings,
+-      layout={'direction':'row','align':'stretch','gap':6,'grow':1,'basis':0,'min_height':44,'shrink':0})
++ def tile_row(tiles,**extra):
++  return node('container',children=tiles,layout={'direction':'row','align':'stretch','gap':6,'grow':1,'basis':0,'min_height':44,'shrink':0},**extra)
++ rotary_tiles=axis_readings[3:]
++ axis_tiles=node('container',children=[tile_row(axis_readings[:3]),
++      tile_row(rotary_tiles,visible_when=' || '.join(f'({tile["visible_when"]})' for tile in rotary_tiles))],
++      layout={'direction':'column','gap':6,'grow':1,'basis':0,'shrink':0})
+  axis_warning=position_freshness_callout(text, (
+-  axis_measurement(axis,'validity','machine_axes') for axis in 'xyz'
++  axis_measurement(axis,'validity','machine_axes') for axis in JOG_AXES
+  ))
+  page('axis-info','Axis positions',[axis_warning,axis_tiles,req('Refresh','refresh_status')],'diagnostics')
+  menu('settings','Settings and information',[('Connection','connection',None),('Detect machine','discovery',None),('Interface preferences','preferences',None),('Machine configuration','machine-settings',None),('Manual console','console',None),('Diagnostics','diagnostics',None),('About this structure','about',None)])
+@@ -1115,7 +1150,10 @@ def author_family(family,title,structure,theme_name):
+     if action.get('kind')=='button':
+      action['layout'].update(grow=1,min_height=action['layout']['height'],max_height=64)
+   if key=='homing' and not micro and version_children is None:
+-   for axis,reference_row in zip('XYZ',children[1:4]):
++   # Rows follow the configured axes; read each row's axis from its Home button.
++   for reference_row in [child for child in children if len(child.get('children',()))==2
++                         and str(child['children'][1].get('text','')).startswith('Home ')]:
++    axis=reference_row['children'][1]['text'][5:]
+     readback=reference_row['children'][0]
+     readback['text']=f'{axis} unknown'
+     readback['bindings']['text']=readback['bindings']['text'].replace(
+@@ -2697,7 +2735,7 @@ def author_family(family,title,structure,theme_name):
+   prune_hidden_controls(screen)
+   interface_text(screen)
+   # Presentation is decided last, once every behaviour pass has finished with the tree.
+-  polish_screen(screen,dashboard=key in ('home','override-adjust'))
++  polish_screen(screen,budget=200000 if key in ('homing','peripherals','tune') else 108000,dashboard=key in ('home','override-adjust'))
+   if SHARED_TASK_PILOT is not None:
+    screen=SHARED_TASK_PILOT.relocate(family,key,screen,route_alias)
+    destination=SHARED_TASK_PILOT.family_routes.get(family,{}).get(key)

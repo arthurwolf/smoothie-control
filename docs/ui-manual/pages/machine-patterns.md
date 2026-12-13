@@ -59,3 +59,13 @@ Show the prerequisites the controller can establish and explain unavailable chec
 ## Failure recovery
 
 Show a disconnected, stale, rejected or uncertain state in plain language. After partial/unacknowledged delivery, inspect actual controller state before retrying. The screen's disappearance, a guest shutdown or a closed browser tab cannot establish that physical motion/output stopped.
+
+## Reading an axis by letter
+
+`machine.axis_slots.X` to `machine.axis_slots.C` give the controller's axis frame, whatever ID the machine configuration maps to each letter. `axis` holds the same observation as `machine.axes` (`validity`, `value`, `unit`); `work`, `machine` and `limits` hold the matching entries when present.
+
+```yaml
+visible_when: 'machine.axis_slots.X.axis.validity == "known"'
+bindings:
+  text: 'fmt(machine.axis_slots.X.axis.value, 2)'
+```

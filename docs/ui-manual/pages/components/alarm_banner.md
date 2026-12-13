@@ -487,7 +487,7 @@ children:
         stroke_width: 3
   - kind: container
     part: content
-    layout: {direction: column, gap: 6, padding: 10, shrink: 0}
+    layout: {direction: column, gap: 6, padding: roomy, shrink: 0}
     bindings:
       visible: >-
         ({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') ||
@@ -645,7 +645,7 @@ children:
       - kind: container
         part: panel
         if: "{{show_details}} == true"
-        layout: {direction: column, gap: 4, padding: 8}
+        layout: {direction: column, gap: 4, padding: medium}
         bindings: {visible: "{{state.expanded}}"}
         children:
           - kind: text
@@ -759,7 +759,7 @@ children:
     part: quiet
     if: "{{always_visible}} == true"
     text: No active alarms
-    layout: {padding: 8}
+    layout: {padding: medium}
     bindings:
       visible: >-
         !(({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') ||

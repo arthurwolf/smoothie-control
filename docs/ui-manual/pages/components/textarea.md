@@ -343,7 +343,7 @@ children:
     part: field
     layout:
       direction: column
-      padding: 6
+      padding: snug
       min_height: "{{rows_px}}"
       shrink: 0
       align: stretch
