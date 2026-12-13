@@ -7,6 +7,11 @@ from copy import deepcopy
 import json
 
 
+def _rotary_configured(axis):
+    """A, B and C appear only when the machine reports them; X, Y and Z keep their own availability rule."""
+    return f'(machine.axis_slots.{axis.upper()}.id ?? "") != ""' if axis in 'abc' else None
+
+
 def override_ready(target):
     ready = f'machine.capabilities.override == true && at(machine.capabilities, "override.{target}") == true'
     if target in ('speed', 'flow'):
@@ -71,9 +76,9 @@ def _dashboard(kind,h,*,milling_home=False):
     hero['style']['background']='transparent'
     hero['layout'].update(padding=0,gap=0)
     values=[]
-    for axis in (['x','z'] if kind=='lathe' else ['x','y','z']):
+    for axis in [*(['x','z'] if kind=='lathe' else ['x','y','z']),'a','b','c']:
         card=panel([label(axis.upper()+' position'),label('—','section','foreground',h['axis_reading'](axis))])
-        card['visible_when']=h['axis_available'](axis) or 'true'
+        card['visible_when']=_rotary_configured(axis) or h['axis_available'](axis) or 'true'
         values.append(card)
     if kind=='printer':
         hot=metric('Hotend','at(machine.temperatures, machine.interface_profile.hotend_output).value',' °C');hot['visible_when']='machine.interface_profile.extruder == true'
@@ -603,14 +608,14 @@ def _functional_pages(family,pages,titles,parents,h):
             layout = card['layout']
             del layout['grow'], layout['basis']
             layout.update(padding=4, gap=2)
-    rotary_a = f'parameters.axis == "a" && ({h["axis_measurement"](None,"unit")} ?? "") == "degree"'
+    rotary_a = f'parameters.axis != "x" && parameters.axis != "y" && parameters.axis != "z" && ({h["axis_measurement"](None,"unit")} ?? "") == "degree"'
     movement_readiness = {**readiness, 'visible_when': f'!({rotary_a}) && ({readiness["visible_when"]})'}
-    rotary_explanation = label('A is rotary. Use Jog A for degree steps.')
-    rotary_jog = link('Jog A', 'jog-axis')
-    rotary_jog['events']['activate'][0]['arguments'] = {'axis': 'a'}
+    rotary_explanation = label('Rotary axis. Jog in degree steps.')
+    rotary_jog = link('Jog rotary axis', 'jog-axis')
+    rotary_jog['events']['activate'][0]['arguments'] = {'axis': {'expr': 'parameters.axis'}}
     for item in (rotary_explanation,rotary_jog):
         item['visible_when'] = rotary_a
-    for axis in ['x','y','z','a']:
+    for axis in ['x','y','z','a','b','c']:
         fine_mode = 'parameters.mode == "fine"'
         fine_feed, coarse_feed = (30, 60) if axis == 'z' else (60, 300)
         controls=[]
@@ -682,6 +687,13 @@ def _functional_pages(family,pages,titles,parents,h):
             command('Apply percentage',{'kind':'set_override','target':target,'percent':{'expr':expr}},override_ready(target)+f' && session.override_{target}_delivery != "pending" && '+expr+' != null && '+expr+' >= 0 && '+expr+' <= 200'),
             label('The machine profile enforces its own allowed range. Laser scale is not spindle RPM.' if target=='speed' else 'The machine profile enforces its own allowed range; a request is not an observed result.'),
             link('Preset percentages',target)],'tune')
+        if target=='flow':
+            # M221 acts on the selected extruder only: say which one, and offer the choice when there are several.
+            several='(len(machine.devices.tool) ?? 0) > 1'
+            applies=label('Tool unknown','caption','foreground','machine.tool.validity == "known" ? concat("Applies to T", text(machine.tool.value)) : "Tool unknown"')
+            choose=link('Select tool','tools');choose['id']='flow_tool_link'
+            applies['visible_when']=several;choose['visible_when']=several
+            pages[key].extend([applies,choose])
         presets='presets-'+target
         values = [25,50,75,100] if target == 'speed' else [50,75,100,110,125]
         choices = h['numeric_presets'](values,state,'%',44)
@@ -743,6 +755,8 @@ def _functional_pages(family,pages,titles,parents,h):
         overview_link=link(title,key,feature=feature if adaptive else None)
         if stem=='spindle':
             matching_spindle=f'machine.interface_profile.spindle == true && ({mapping} ?? "") != "" && {mapped_unit} == "{unit}"'
+            # The numeric editor drives the first spindle only.
+            matching_spindle+=f' && (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ?? {mapping}) == {mapping}'
             editor_link['visible_when']=matching_spindle
             overview_link['visible_when']=matching_spindle
         pages[stem].insert(2 if unit=='celsius' else 0,editor_link)
@@ -756,13 +770,14 @@ def _functional_pages(family,pages,titles,parents,h):
     # G54..G59 selection and focused zero requests use the existing offset contract.
     reported_system = metric('Reported active system','machine.work_offset.value')
     reported_system['children'][1]['bindings']['text'] = (
-        f'({h["offset_known"]}) ? concat("G", text(53 + machine.work_offset.value)) : "Unavailable"'
+        f'({h["offset_known"]}) ? (machine.work_offset.value <= 6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.", text(machine.work_offset.value - 6))) : "Unavailable"'
     )
     offsets=[]
-    for index in range(1,7):
-        key='coordinate-g'+str(53+index);name='G'+str(53+index)
+    for index in range(1,10):
+        code=str(53+index) if index<=6 else f'59.{index-6}';suffix=code.replace('.','-')
+        key='coordinate-g'+suffix;name='G'+code
         # These details share one parameterized root; only the commands need literal indices.
-        active_system = f'({h["offset_known"]}) && concat("G", text(53 + machine.work_offset.value)) == parameters.system'
+        active_system = f'({h["offset_known"]}) && (machine.work_offset.value <= 6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.", text(machine.work_offset.value - 6))) == parameters.system'
         axis_cards=[]
         for axis in 'xyz':
             reading=h['axis_reading'](axis,space='work_axes',required_state=active_system)
@@ -779,18 +794,18 @@ def _functional_pages(family,pages,titles,parents,h):
             command('Select '+name,{'kind':'set_work_offset','index':index},
                     f'({h["offset_ready"]}) && !(({h["offset_known"]}) && machine.work_offset.value == {index})'),
             label('Zeroing changes the program datum at the current position. Inspect setup before confirming.'),
-            link('Review '+name+' zero request','zero-g'+str(53+index))],'work-offset')
-        zero='zero-g'+str(53+index)
+            link('Review '+name+' zero request','zero-g'+suffix)],'work-offset')
+        zero='zero-g'+suffix
         add(zero,'Zero '+name+' origin',[heading('Confirm '+name+' origin','This changes the named axes in '+name+' at the current position. It does not select '+name+'.','focus-2'),
             deepcopy(reported_system),
             *[h['zero_origin']('Zero '+name+' '+label_text,index,axes,h['offset_ready'],family)
               for label_text,axes in [('X / Y',['x','y']),('Z',['z']),('X / Z',['x','z'])]],
             link('Review coordinate observations',key)],key)
         offsets.append(link(name,key))
-    add('coordinate-systems','Work coordinate systems',[heading('Work origins','G54 through G59 · select, observe, deliberately zero','ruler-measure')]+offsets,'work-offset')
+    add('coordinate-systems','Work coordinate systems',[heading('Work origins','G54 through G59.3 · select, observe, deliberately zero','ruler-measure')]+offsets,'work-offset')
     inspect_systems=link('Inspect work systems','coordinate-systems')
     inspect_systems['id']='inspect-work-systems'
-    pages['work-offset'].insert(3,inspect_systems)
+    pages['work-offset'].insert(4,inspect_systems)  # after the three coordinate rows
     # Tools: four explicit selection/review surfaces, no invented geometry table.
     tool_value = label('No data', 'mono', 'foreground',
                        f'(({h["tool_known"]}) ?? false) ? concat("T", text(machine.tool.value)) : "No data"')
@@ -804,7 +819,8 @@ def _functional_pages(family,pages,titles,parents,h):
             command('Request tool '+str(number),{'kind':'set_tool','tool':number},
                     f'({h["tool_ready"]}) && !(({h["tool_known"]}) && machine.tool.value == {number})'),
             link('Inspect tooling','tool-inspection'),link('Work coordinate systems','coordinate-systems'),label('Tool geometry and wear are maintained on the controller.')],'tools')
-        pages['tools'].append(link('Tool '+str(number)+' details',key))
+        detail=link('Tool '+str(number)+' details',key);detail['visible_when']=f'(len(machine.devices.tool) ?? 0) > {number}'
+        pages['tools'].append(detail)
     # Each process has a genuinely different observation surface during operation.
     runs=[('printer','Print monitor',[('Hotend','at(machine.temperatures, machine.interface_profile.hotend_output).value',' °C'),('Build plate','at(machine.temperatures, machine.interface_profile.bed_output).value',' °C'),('Layer','machine.job.layer.value',''),('Layers','machine.job.layer_count.value','')],'flow'),
           ('cnc','Machining monitor',[('Spindle','machine.spindle.speed.value',' rpm')],'feed'),
@@ -820,9 +836,10 @@ def _functional_pages(family,pages,titles,parents,h):
             if name=='Build plate':card['visible_when']='machine.interface_profile.heated_bed == true'
             if name=='Spindle':card['visible_when']='machine.interface_profile.spindle == true'
             cards.append(card)
-        for axis in {'cnc':'xyz','laser':'xy','plotter':'xy','lathe':'xz'}.get(process,''):
+        machine_axes={'cnc':'xyz','laser':'xy','plotter':'xy','lathe':'xz'}.get(process,'')
+        for axis in [*machine_axes,*('abc' if machine_axes else '')]:
             card=panel([label(axis.upper()),label('—','section','foreground',h['axis_reading'](axis))])
-            card['visible_when']=h['axis_available'](axis) or 'true'
+            card['visible_when']=_rotary_configured(axis) or h['axis_available'](axis) or 'true'
             cards.append(card)
         add(key,title,[heading(title,'Fresh controller observations, with separate deliberate running controls.','player-play'),
             label('No selected program','section','foreground','text(machine.job.path ?? "No selected program")'),grid([metric('State','machine.job.state'),metric('Progress','machine.job.percent.value',' %')]),grid(cards),
@@ -1310,19 +1327,19 @@ def _refine_action_hierarchy(pages,titles,h):
         titles[key]=title
         key='presets-'+target
         titles[key]=title+' presets'
-    for axis in ['x','y','z','a']:
+    for axis in ['x','y','z','a','b','c']:
         for mode in ['fine','coarse']:
             key='move-'+axis+'-'+mode
             titles[key]=axis.upper()+' '+mode
-    for index in range(54,60):
-        name='G'+str(index);key='coordinate-g'+str(index)
+    for code in ['54','55','56','57','58','59','59.1','59.2','59.3']:
+        suffix=code.replace('.','-');name='G'+code;key='coordinate-g'+suffix
         _,active,positions,select,caution,review=pages[key]
         active_system=active['children'][1]['bindings']['text']
         reported=label('Active system: Unavailable','caption','foreground',
                        f'concat("Active system: ", ({active_system}) ?? "Unavailable")')
         pages[key]=[reported,select,caution,review,positions]
         titles[key]=name
-        key='zero-g'+str(index)
+        key='zero-g'+suffix
         intro,active,xy,z,xz,review=pages[key]
         pages[key]=[description(intro),xy,z,xz,active,review]
         titles[key]='Zero '+name

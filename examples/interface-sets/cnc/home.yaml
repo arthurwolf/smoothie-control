@@ -354,7 +354,7 @@ root:
           children:
             -
               kind: "text"
-              text: "Spindle"
+              text: "A position"
               wrap: "word"
               layout:
                 height: "auto"
@@ -377,8 +377,11 @@ root:
                 background: "transparent"
               bindings:
                 text: >-
-                  (machine.spindle.speed.value) == null ? "—" :
-                  (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                  machine.axis_slots.A.axis.validity == "known" &&
+                  machine.axis_slots.A.axis.value != null &&
+                  (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
+                  text(machine.axis_slots.A.axis.value), " ",
+                  machine.axis_slots.A.axis.unit) : "\u2014"
               id: "n21"
           layout:
             gap: 1
@@ -391,8 +394,146 @@ root:
           style:
             background: "surface"
             radius: 12
-          visible_when: "machine.interface_profile.spindle == true"
+          visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
           id: "n19"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "B position"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+                background: "transparent"
+              id: "n23"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  machine.axis_slots.B.axis.validity == "known" &&
+                  machine.axis_slots.B.axis.value != null &&
+                  (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
+                  text(machine.axis_slots.B.axis.value), " ",
+                  machine.axis_slots.B.axis.unit) : "\u2014"
+              id: "n24"
+          layout:
+            gap: 1
+            padding:
+              top: 2
+              right: 6
+              bottom: 2
+              left: 6
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 12
+          visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+          id: "n22"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "C position"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+                background: "transparent"
+              id: "n26"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  machine.axis_slots.C.axis.validity == "known" &&
+                  machine.axis_slots.C.axis.value != null &&
+                  (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
+                  text(machine.axis_slots.C.axis.value), " ",
+                  machine.axis_slots.C.axis.unit) : "\u2014"
+              id: "n27"
+          layout:
+            gap: 1
+            padding:
+              top: 2
+              right: 6
+              bottom: 2
+              left: 6
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 12
+          visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+          id: "n25"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Spindle"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+                background: "transparent"
+              id: "n29"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (machine.spindle.speed.value) == null ? "—" :
+                  (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+              id: "n30"
+          layout:
+            gap: 1
+            padding:
+              top: 2
+              right: 6
+              bottom: 2
+              left: 6
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 12
+          visible_when: "machine.interface_profile.spindle == true"
+          id: "n28"
       layout:
         gap: 4
         grow: 1
@@ -425,7 +566,7 @@ root:
                 kind: "navigate"
                 target: "settings.yaml"
                 mode: "push"
-          id: "n23"
+          id: "n32"
           asset: "shared/icons/settings.png"
         -
           kind: "button"
@@ -446,7 +587,7 @@ root:
                 kind: "navigate"
                 target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
-          id: "n24"
+          id: "n33"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -455,7 +596,7 @@ root:
         height: 32
       style:
         background: "transparent"
-      id: "n22"
+      id: "n31"
   layout:
     width:
       percent: 100
@@ -816,7 +957,7 @@ variants:
               children:
                 -
                   kind: "text"
-                  text: "Spindle"
+                  text: "A position"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -839,8 +980,11 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      (machine.spindle.speed.value) == null ? "—" :
-                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                      machine.axis_slots.A.axis.validity == "known" &&
+                      machine.axis_slots.A.axis.value != null &&
+                      (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.A.axis.value), " ",
+                      machine.axis_slots.A.axis.unit) : "\u2014"
                   id: "n21"
               layout:
                 gap: 1
@@ -853,8 +997,146 @@ variants:
               style:
                 background: "surface"
                 radius: 17
-              visible_when: "machine.interface_profile.spindle == true"
+              visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
               id: "n19"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "B position"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "medium_caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n23"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "medium_body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.axis_slots.B.axis.validity == "known" &&
+                      machine.axis_slots.B.axis.value != null &&
+                      (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.B.axis.value), " ",
+                      machine.axis_slots.B.axis.unit) : "\u2014"
+                  id: "n24"
+              layout:
+                gap: 1
+                padding:
+                  top: 3
+                  right: 8
+                  bottom: 3
+                  left: 8
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 17
+              visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+              id: "n22"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "C position"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "medium_caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n26"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "medium_body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.axis_slots.C.axis.validity == "known" &&
+                      machine.axis_slots.C.axis.value != null &&
+                      (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.C.axis.value), " ",
+                      machine.axis_slots.C.axis.unit) : "\u2014"
+                  id: "n27"
+              layout:
+                gap: 1
+                padding:
+                  top: 3
+                  right: 8
+                  bottom: 3
+                  left: 8
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 17
+              visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+              id: "n25"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Spindle"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "medium_caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n29"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "medium_body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (machine.spindle.speed.value) == null ? "—" :
+                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                  id: "n30"
+              layout:
+                gap: 1
+                padding:
+                  top: 3
+                  right: 8
+                  bottom: 3
+                  left: 8
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 17
+              visible_when: "machine.interface_profile.spindle == true"
+              id: "n28"
           layout:
             gap: 6
             grow: 1
@@ -887,7 +1169,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n23"
+              id: "n32"
               asset: "shared/icons/settings.png"
             -
               kind: "button"
@@ -908,7 +1190,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n33"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -917,7 +1199,7 @@ variants:
             height: 45
           style:
             background: "transparent"
-          id: "n22"
+          id: "n31"
       layout:
         width:
           percent: 100
@@ -1165,7 +1447,7 @@ variants:
               children:
                 -
                   kind: "text"
-                  text: "Spindle"
+                  text: "A position"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -1188,8 +1470,11 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      (machine.spindle.speed.value) == null ? "—" :
-                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                      machine.axis_slots.A.axis.validity == "known" &&
+                      machine.axis_slots.A.axis.value != null &&
+                      (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.A.axis.value), " ",
+                      machine.axis_slots.A.axis.unit) : "\u2014"
                   id: "n15"
               layout:
                 gap: 1
@@ -1202,8 +1487,146 @@ variants:
               style:
                 background: "surface"
                 radius: 12
-              visible_when: "machine.interface_profile.spindle == true"
+              visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
               id: "n13"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "B position"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n17"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.axis_slots.B.axis.validity == "known" &&
+                      machine.axis_slots.B.axis.value != null &&
+                      (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.B.axis.value), " ",
+                      machine.axis_slots.B.axis.unit) : "\u2014"
+                  id: "n18"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+              id: "n16"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "C position"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n20"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.axis_slots.C.axis.validity == "known" &&
+                      machine.axis_slots.C.axis.value != null &&
+                      (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.C.axis.value), " ",
+                      machine.axis_slots.C.axis.unit) : "\u2014"
+                  id: "n21"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+              id: "n19"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Spindle"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n23"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (machine.spindle.speed.value) == null ? "—" :
+                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                  id: "n24"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "machine.interface_profile.spindle == true"
+              id: "n22"
           layout:
             gap: 4
             grow: 1
@@ -1236,7 +1659,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n26"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1260,7 +1683,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n18"
+              id: "n27"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1272,7 +1695,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n16"
+          id: "n25"
       layout:
         width:
           percent: 100
@@ -1520,7 +1943,7 @@ variants:
               children:
                 -
                   kind: "text"
-                  text: "Spindle"
+                  text: "A position"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -1543,8 +1966,11 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      (machine.spindle.speed.value) == null ? "—" :
-                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                      machine.axis_slots.A.axis.validity == "known" &&
+                      machine.axis_slots.A.axis.value != null &&
+                      (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.A.axis.value), " ",
+                      machine.axis_slots.A.axis.unit) : "\u2014"
                   id: "n15"
               layout:
                 gap: 1
@@ -1557,8 +1983,146 @@ variants:
               style:
                 background: "surface"
                 radius: 12
-              visible_when: "machine.interface_profile.spindle == true"
+              visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
               id: "n13"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "B position"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n17"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.axis_slots.B.axis.validity == "known" &&
+                      machine.axis_slots.B.axis.value != null &&
+                      (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.B.axis.value), " ",
+                      machine.axis_slots.B.axis.unit) : "\u2014"
+                  id: "n18"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+              id: "n16"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "C position"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n20"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.axis_slots.C.axis.validity == "known" &&
+                      machine.axis_slots.C.axis.value != null &&
+                      (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.C.axis.value), " ",
+                      machine.axis_slots.C.axis.unit) : "\u2014"
+                  id: "n21"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+              id: "n19"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Spindle"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n23"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (machine.spindle.speed.value) == null ? "—" :
+                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                  id: "n24"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "machine.interface_profile.spindle == true"
+              id: "n22"
           layout:
             gap: 4
             grow: 1
@@ -1591,7 +2155,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n26"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1614,7 +2178,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n18"
+              id: "n27"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1626,7 +2190,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n16"
+          id: "n25"
       layout:
         width:
           percent: 100
@@ -1866,7 +2430,7 @@ variants:
               children:
                 -
                   kind: "text"
-                  text: "Spindle"
+                  text: "A position"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -1889,8 +2453,11 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      (machine.spindle.speed.value) == null ? "—" :
-                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                      machine.axis_slots.A.axis.validity == "known" &&
+                      machine.axis_slots.A.axis.value != null &&
+                      (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.A.axis.value), " ",
+                      machine.axis_slots.A.axis.unit) : "\u2014"
                   id: "n14"
               layout:
                 gap: 1
@@ -1903,8 +2470,146 @@ variants:
               style:
                 background: "surface"
                 radius: 12
-              visible_when: "machine.interface_profile.spindle == true"
+              visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
               id: "n12"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "B position"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n16"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.axis_slots.B.axis.validity == "known" &&
+                      machine.axis_slots.B.axis.value != null &&
+                      (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.B.axis.value), " ",
+                      machine.axis_slots.B.axis.unit) : "\u2014"
+                  id: "n17"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+              id: "n15"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "C position"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n19"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.axis_slots.C.axis.validity == "known" &&
+                      machine.axis_slots.C.axis.value != null &&
+                      (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.C.axis.value), " ",
+                      machine.axis_slots.C.axis.unit) : "\u2014"
+                  id: "n20"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+              id: "n18"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Spindle"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n22"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (machine.spindle.speed.value) == null ? "—" :
+                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                  id: "n23"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "machine.interface_profile.spindle == true"
+              id: "n21"
           layout:
             gap: 4
             grow: 1
@@ -1937,7 +2642,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n16"
+              id: "n25"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1960,7 +2665,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n26"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1971,7 +2676,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n15"
+          id: "n24"
       layout:
         width:
           percent: 100
@@ -2221,7 +2926,7 @@ variants:
               children:
                 -
                   kind: "text"
-                  text: "Spindle"
+                  text: "A position"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -2244,8 +2949,11 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      (machine.spindle.speed.value) == null ? "—" :
-                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                      machine.axis_slots.A.axis.validity == "known" &&
+                      machine.axis_slots.A.axis.value != null &&
+                      (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.A.axis.value), " ",
+                      machine.axis_slots.A.axis.unit) : "\u2014"
                   id: "n15"
               layout:
                 gap: 1
@@ -2258,8 +2966,146 @@ variants:
               style:
                 background: "surface"
                 radius: 12
-              visible_when: "machine.interface_profile.spindle == true"
+              visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
               id: "n13"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "B position"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n17"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.axis_slots.B.axis.validity == "known" &&
+                      machine.axis_slots.B.axis.value != null &&
+                      (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.B.axis.value), " ",
+                      machine.axis_slots.B.axis.unit) : "\u2014"
+                  id: "n18"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+              id: "n16"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "C position"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n20"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.axis_slots.C.axis.validity == "known" &&
+                      machine.axis_slots.C.axis.value != null &&
+                      (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.C.axis.value), " ",
+                      machine.axis_slots.C.axis.unit) : "\u2014"
+                  id: "n21"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+              id: "n19"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Spindle"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n23"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (machine.spindle.speed.value) == null ? "—" :
+                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                  id: "n24"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "machine.interface_profile.spindle == true"
+              id: "n22"
           layout:
             gap: 4
             grow: 1
@@ -2292,7 +3138,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n26"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2316,7 +3162,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n18"
+              id: "n27"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2328,7 +3174,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n16"
+          id: "n25"
       layout:
         width:
           percent: 100
@@ -2573,7 +3419,7 @@ variants:
               children:
                 -
                   kind: "text"
-                  text: "Spindle"
+                  text: "A position"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -2596,8 +3442,11 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      (machine.spindle.speed.value) == null ? "—" :
-                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                      machine.axis_slots.A.axis.validity == "known" &&
+                      machine.axis_slots.A.axis.value != null &&
+                      (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.A.axis.value), " ",
+                      machine.axis_slots.A.axis.unit) : "\u2014"
                   id: "n15"
               layout:
                 gap: 1
@@ -2610,8 +3459,146 @@ variants:
               style:
                 background: "surface"
                 radius: 12
-              visible_when: "machine.interface_profile.spindle == true"
+              visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
               id: "n13"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "B position"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n17"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.axis_slots.B.axis.validity == "known" &&
+                      machine.axis_slots.B.axis.value != null &&
+                      (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.B.axis.value), " ",
+                      machine.axis_slots.B.axis.unit) : "\u2014"
+                  id: "n18"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+              id: "n16"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "C position"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n20"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.axis_slots.C.axis.validity == "known" &&
+                      machine.axis_slots.C.axis.value != null &&
+                      (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
+                      text(machine.axis_slots.C.axis.value), " ",
+                      machine.axis_slots.C.axis.unit) : "\u2014"
+                  id: "n21"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+              id: "n19"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Spindle"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n23"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (machine.spindle.speed.value) == null ? "—" :
+                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                  id: "n24"
+              layout:
+                gap: 1
+                padding:
+                  top: 2
+                  right: 6
+                  bottom: 2
+                  left: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              visible_when: "machine.interface_profile.spindle == true"
+              id: "n22"
           layout:
             gap: 4
             grow: 1
@@ -2642,7 +3629,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n26"
               asset: "shared/icons/settings.png"
               icon_stack: true
               wrap: "none"
@@ -2664,7 +3651,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n18"
+              id: "n27"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -2674,7 +3661,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n16"
+          id: "n25"
       layout:
         direction: "row"
         width:

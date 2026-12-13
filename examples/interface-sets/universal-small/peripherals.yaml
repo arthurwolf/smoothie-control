@@ -220,10 +220,55 @@ root:
                     kind: "navigate"
                     target: "spindle.yaml"
                     mode: "push"
-              visible_when: "machine.interface_profile.spindle == true"
+              visible_when: >-
+                ((machine.interface_profile.spindle == true) &&
+                !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                (machine.interface_profile.spindle == true)
               id: "n10"
               text_align: "start"
               asset: "shared/icons/rotate-clockwise.png"
+            -
+              kind: "button"
+              text: "Spindles"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: "label"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "spindles.yaml"
+                    mode: "push"
+              id: "spindles_link"
+              visible_when: "(len(machine.devices.spindle) ?? 0) > 1"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
+          style:
+            background: "transparent"
+          layout:
+            direction: "row"
+            gap: 4
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          visible_when: >-
+            (((machine.interface_profile.spindle == true) &&
+            !((len(machine.devices.spindle) ?? 0) > 1)) &&
+            (machine.interface_profile.spindle == true)) ||
+            ((len(machine.devices.spindle) ?? 0) > 1)
+        -
+          kind: "container"
+          id: "prow4"
+          children:
             -
               kind: "button"
               text: "Probe"
@@ -246,26 +291,9 @@ root:
                     target: "probe.yaml"
                     mode: "push"
               visible_when: "machine.interface_profile.probe == true"
-              id: "n11"
+              id: "n12"
               text_align: "start"
               asset: "shared/icons/arrow-bar-to-down.png"
-          style:
-            background: "transparent"
-          layout:
-            direction: "row"
-            gap: 4
-            shrink: 0
-            basis: 46
-            min_height: 46
-            max_height: 96
-            grow: 1
-          visible_when: >-
-            (machine.interface_profile.spindle == true) ||
-            (machine.interface_profile.probe == true)
-        -
-          kind: "container"
-          id: "prow4"
-          children:
             -
               kind: "button"
               text: "Laser controls"
@@ -288,9 +316,26 @@ root:
                     target: "laser-setup.yaml"
                     mode: "push"
               visible_when: "machine.interface_profile.laser == true"
-              id: "n12"
+              id: "n13"
               text_align: "start"
               asset: "shared/icons/bolt.png"
+          style:
+            background: "transparent"
+          layout:
+            direction: "row"
+            gap: 4
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          visible_when: >-
+            (machine.interface_profile.probe == true) ||
+            (machine.interface_profile.laser == true)
+        -
+          kind: "container"
+          id: "prow5"
+          children:
             -
               kind: "button"
               text: "Pen / media"
@@ -313,26 +358,9 @@ root:
                     target: "pen.yaml"
                     mode: "push"
               visible_when: "machine.interface_profile.plotter == true"
-              id: "n13"
+              id: "n14"
               text_align: "start"
               asset: "shared/icons/ballpen.png"
-          style:
-            background: "transparent"
-          layout:
-            direction: "row"
-            gap: 4
-            shrink: 0
-            basis: 46
-            min_height: 46
-            max_height: 96
-            grow: 1
-          visible_when: >-
-            (machine.interface_profile.laser == true) ||
-            (machine.interface_profile.plotter == true)
-        -
-          kind: "container"
-          id: "prow5"
-          children:
             -
               kind: "button"
               text: "Turning setup"
@@ -355,7 +383,7 @@ root:
                     target: "turning.yaml"
                     mode: "push"
               visible_when: "machine.interface_profile.lathe == true"
-              id: "n14"
+              id: "n15"
               text_align: "start"
               asset: "shared/icons/cylinder.png"
           style:
@@ -368,7 +396,9 @@ root:
             min_height: 46
             max_height: 96
             grow: 1
-          visible_when: "(machine.interface_profile.lathe == true)"
+          visible_when: >-
+            (machine.interface_profile.plotter == true) ||
+            (machine.interface_profile.lathe == true)
       layout:
         gap: 4
         grow: 1
@@ -397,7 +427,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n16"
+          id: "n17"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -418,7 +448,7 @@ root:
                 kind: "navigate"
                 target: "stop.yaml"
                 mode: "push"
-          id: "n17"
+          id: "n18"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -427,7 +457,7 @@ root:
         height: 28
       style:
         background: "transparent"
-      id: "n15"
+      id: "n16"
   layout:
     width:
       percent: 100
@@ -667,13 +697,61 @@ variants:
                         kind: "navigate"
                         target: "spindle.yaml"
                         mode: "push"
-                  visible_when: "machine.interface_profile.spindle == true"
+                  visible_when: >-
+                    ((machine.interface_profile.spindle == true) &&
+                    !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                    (machine.interface_profile.spindle == true)
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/rotate-clockwise.png"
+                -
+                  kind: "button"
+                  text: "Spindles"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "spindles.yaml"
+                        mode: "push"
+                  id: "spindles_link"
+                  visible_when: "(len(machine.devices.spindle) ?? 0) > 1"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/chevron-right.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 34
+                min_height: 34
+                max_height: 52
+                grow: 1
+              visible_when: >-
+                (((machine.interface_profile.spindle == true) &&
+                !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                (machine.interface_profile.spindle == true)) ||
+                ((len(machine.devices.spindle) ?? 0) > 1)
+            -
+              kind: "container"
+              id: "prow4"
+              children:
                 -
                   kind: "button"
                   text: "Probe"
@@ -696,29 +774,12 @@ variants:
                         target: "probe.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.probe == true"
-                  id: "n11"
+                  id: "n12"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrow-bar-to-down.png"
-              style:
-                background: "transparent"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 34
-                min_height: 34
-                max_height: 52
-                grow: 1
-              visible_when: >-
-                (machine.interface_profile.spindle == true) ||
-                (machine.interface_profile.probe == true)
-            -
-              kind: "container"
-              id: "prow4"
-              children:
                 -
                   kind: "button"
                   text: "Laser controls"
@@ -741,12 +802,29 @@ variants:
                         target: "laser-setup.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.laser == true"
-                  id: "n12"
+                  id: "n13"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/bolt.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 34
+                min_height: 34
+                max_height: 52
+                grow: 1
+              visible_when: >-
+                (machine.interface_profile.probe == true) ||
+                (machine.interface_profile.laser == true)
+            -
+              kind: "container"
+              id: "prow5"
+              children:
                 -
                   kind: "button"
                   text: "Pen / media"
@@ -769,29 +847,12 @@ variants:
                         target: "pen.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.plotter == true"
-                  id: "n13"
+                  id: "n14"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/ballpen.png"
-              style:
-                background: "transparent"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 34
-                min_height: 34
-                max_height: 52
-                grow: 1
-              visible_when: >-
-                (machine.interface_profile.laser == true) ||
-                (machine.interface_profile.plotter == true)
-            -
-              kind: "container"
-              id: "prow5"
-              children:
                 -
                   kind: "button"
                   text: "Turning setup"
@@ -814,7 +875,7 @@ variants:
                         target: "turning.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.lathe == true"
-                  id: "n14"
+                  id: "n15"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -830,7 +891,9 @@ variants:
                 min_height: 34
                 max_height: 52
                 grow: 1
-              visible_when: "(machine.interface_profile.lathe == true)"
+              visible_when: >-
+                (machine.interface_profile.plotter == true) ||
+                (machine.interface_profile.lathe == true)
           layout:
             gap: 4
             grow: 1
@@ -859,7 +922,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -883,7 +946,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n18"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -895,7 +958,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n15"
+          id: "n16"
       layout:
         width:
           percent: 100
@@ -1089,13 +1152,43 @@ variants:
                     kind: "navigate"
                     target: "spindle.yaml"
                     mode: "push"
-              visible_when: "machine.interface_profile.spindle == true"
+              visible_when: >-
+                ((machine.interface_profile.spindle == true) &&
+                !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                (machine.interface_profile.spindle == true)
               id: "n10"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
               asset: "shared/icons/rotate-clockwise.png"
+            -
+              kind: "button"
+              text: "Spindles"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "spindles.yaml"
+                    mode: "push"
+              id: "spindles_link"
+              visible_when: "(len(machine.devices.spindle) ?? 0) > 1"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
             -
               kind: "button"
               text: "Probe"
@@ -1117,7 +1210,7 @@ variants:
                     target: "probe.yaml"
                     mode: "push"
               visible_when: "machine.interface_profile.probe == true"
-              id: "n11"
+              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1144,7 +1237,7 @@ variants:
                     target: "laser-setup.yaml"
                     mode: "push"
               visible_when: "machine.interface_profile.laser == true"
-              id: "n12"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1171,7 +1264,7 @@ variants:
                     target: "pen.yaml"
                     mode: "push"
               visible_when: "machine.interface_profile.plotter == true"
-              id: "n13"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1198,7 +1291,7 @@ variants:
                     target: "turning.yaml"
                     mode: "push"
               visible_when: "machine.interface_profile.lathe == true"
-              id: "n14"
+              id: "n15"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1232,7 +1325,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1256,7 +1349,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n18"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1268,7 +1361,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n15"
+          id: "n16"
       layout:
         width:
           percent: 100
@@ -1491,13 +1584,61 @@ variants:
                         kind: "navigate"
                         target: "spindle.yaml"
                         mode: "push"
-                  visible_when: "machine.interface_profile.spindle == true"
+                  visible_when: >-
+                    ((machine.interface_profile.spindle == true) &&
+                    !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                    (machine.interface_profile.spindle == true)
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/rotate-clockwise.png"
+                -
+                  kind: "button"
+                  text: "Spindles"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "spindles.yaml"
+                        mode: "push"
+                  id: "spindles_link"
+                  visible_when: "(len(machine.devices.spindle) ?? 0) > 1"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/chevron-right.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 30
+                min_height: 30
+                max_height: 60
+                grow: 1
+              visible_when: >-
+                (((machine.interface_profile.spindle == true) &&
+                !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                (machine.interface_profile.spindle == true)) ||
+                ((len(machine.devices.spindle) ?? 0) > 1)
+            -
+              kind: "container"
+              id: "prow4"
+              children:
                 -
                   kind: "button"
                   text: "Probe"
@@ -1520,29 +1661,12 @@ variants:
                         target: "probe.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.probe == true"
-                  id: "n11"
+                  id: "n12"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrow-bar-to-down.png"
-              style:
-                background: "transparent"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 30
-                min_height: 30
-                max_height: 60
-                grow: 1
-              visible_when: >-
-                (machine.interface_profile.spindle == true) ||
-                (machine.interface_profile.probe == true)
-            -
-              kind: "container"
-              id: "prow4"
-              children:
                 -
                   kind: "button"
                   text: "Laser controls"
@@ -1565,12 +1689,29 @@ variants:
                         target: "laser-setup.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.laser == true"
-                  id: "n12"
+                  id: "n13"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/bolt.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 30
+                min_height: 30
+                max_height: 60
+                grow: 1
+              visible_when: >-
+                (machine.interface_profile.probe == true) ||
+                (machine.interface_profile.laser == true)
+            -
+              kind: "container"
+              id: "prow5"
+              children:
                 -
                   kind: "button"
                   text: "Pen / media"
@@ -1593,29 +1734,12 @@ variants:
                         target: "pen.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.plotter == true"
-                  id: "n13"
+                  id: "n14"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/ballpen.png"
-              style:
-                background: "transparent"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 30
-                min_height: 30
-                max_height: 60
-                grow: 1
-              visible_when: >-
-                (machine.interface_profile.laser == true) ||
-                (machine.interface_profile.plotter == true)
-            -
-              kind: "container"
-              id: "prow5"
-              children:
                 -
                   kind: "button"
                   text: "Turning setup"
@@ -1638,7 +1762,7 @@ variants:
                         target: "turning.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.lathe == true"
-                  id: "n14"
+                  id: "n15"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -1654,7 +1778,9 @@ variants:
                 min_height: 30
                 max_height: 60
                 grow: 1
-              visible_when: "(machine.interface_profile.lathe == true)"
+              visible_when: >-
+                (machine.interface_profile.plotter == true) ||
+                (machine.interface_profile.lathe == true)
           layout:
             gap: 4
             grow: 1
@@ -1683,7 +1809,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1707,7 +1833,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n18"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1719,7 +1845,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n15"
+          id: "n16"
       layout:
         width:
           percent: 100
@@ -1944,13 +2070,61 @@ variants:
                         kind: "navigate"
                         target: "spindle.yaml"
                         mode: "push"
-                  visible_when: "machine.interface_profile.spindle == true"
+                  visible_when: >-
+                    ((machine.interface_profile.spindle == true) &&
+                    !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                    (machine.interface_profile.spindle == true)
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/rotate-clockwise.png"
+                -
+                  kind: "button"
+                  text: "Spindles"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "spindles.yaml"
+                        mode: "push"
+                  id: "spindles_link"
+                  visible_when: "(len(machine.devices.spindle) ?? 0) > 1"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/chevron-right.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 22
+                min_height: 22
+                max_height: 30
+                grow: 1
+              visible_when: >-
+                (((machine.interface_profile.spindle == true) &&
+                !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                (machine.interface_profile.spindle == true)) ||
+                ((len(machine.devices.spindle) ?? 0) > 1)
+            -
+              kind: "container"
+              id: "prow4"
+              children:
                 -
                   kind: "button"
                   text: "Probe"
@@ -1971,29 +2145,12 @@ variants:
                         target: "probe.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.probe == true"
-                  id: "n10"
+                  id: "n11"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrow-bar-to-down.png"
-              style:
-                background: "transparent"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 22
-                min_height: 22
-                max_height: 30
-                grow: 1
-              visible_when: >-
-                (machine.interface_profile.spindle == true) ||
-                (machine.interface_profile.probe == true)
-            -
-              kind: "container"
-              id: "prow4"
-              children:
                 -
                   kind: "button"
                   text: "Laser controls"
@@ -2014,12 +2171,29 @@ variants:
                         target: "laser-setup.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.laser == true"
-                  id: "n11"
+                  id: "n12"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/bolt.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 22
+                min_height: 22
+                max_height: 30
+                grow: 1
+              visible_when: >-
+                (machine.interface_profile.probe == true) ||
+                (machine.interface_profile.laser == true)
+            -
+              kind: "container"
+              id: "prow5"
+              children:
                 -
                   kind: "button"
                   text: "Pen / media"
@@ -2040,29 +2214,12 @@ variants:
                         target: "pen.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.plotter == true"
-                  id: "n12"
+                  id: "n13"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/ballpen.png"
-              style:
-                background: "transparent"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 22
-                min_height: 22
-                max_height: 30
-                grow: 1
-              visible_when: >-
-                (machine.interface_profile.laser == true) ||
-                (machine.interface_profile.plotter == true)
-            -
-              kind: "container"
-              id: "prow5"
-              children:
                 -
                   kind: "button"
                   text: "Turning setup"
@@ -2083,7 +2240,7 @@ variants:
                         target: "turning.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.lathe == true"
-                  id: "n13"
+                  id: "n14"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -2099,7 +2256,9 @@ variants:
                 min_height: 22
                 max_height: 30
                 grow: 1
-              visible_when: "(machine.interface_profile.lathe == true)"
+              visible_when: >-
+                (machine.interface_profile.plotter == true) ||
+                (machine.interface_profile.lathe == true)
           layout:
             gap: 4
             grow: 1
@@ -2128,7 +2287,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n15"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2151,7 +2310,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n16"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2162,7 +2321,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n14"
+          id: "n15"
       layout:
         width:
           percent: 100
@@ -2378,13 +2537,62 @@ variants:
                         kind: "navigate"
                         target: "spindle.yaml"
                         mode: "push"
-                  visible_when: "machine.interface_profile.spindle == true"
+                  visible_when: >-
+                    ((machine.interface_profile.spindle == true) &&
+                    !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                    (machine.interface_profile.spindle == true)
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/rotate-clockwise.png"
+                -
+                  kind: "button"
+                  text: "Spindles"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "spindles.yaml"
+                        mode: "push"
+                  id: "spindles_link"
+                  visible_when: "(len(machine.devices.spindle) ?? 0) > 1"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/chevron-right.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 30
+                min_height: 30
+                max_height: 2000
+                grow: 1
+              visible_when: >-
+                (machine.interface_profile.fan == true) ||
+                (((machine.interface_profile.spindle == true) &&
+                !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                (machine.interface_profile.spindle == true)) ||
+                ((len(machine.devices.spindle) ?? 0) > 1)
+            -
+              kind: "container"
+              id: "prow3"
+              children:
                 -
                   kind: "button"
                   text: "Probe"
@@ -2407,30 +2615,12 @@ variants:
                         target: "probe.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.probe == true"
-                  id: "n11"
+                  id: "n12"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrow-bar-to-down.png"
-              style:
-                background: "transparent"
-              layout:
-                direction: "row"
-                gap: 4
-                shrink: 0
-                basis: 30
-                min_height: 30
-                max_height: 2000
-                grow: 1
-              visible_when: >-
-                (machine.interface_profile.fan == true) ||
-                (machine.interface_profile.spindle == true) ||
-                (machine.interface_profile.probe == true)
-            -
-              kind: "container"
-              id: "prow3"
-              children:
                 -
                   kind: "button"
                   text: "Laser controls"
@@ -2453,7 +2643,7 @@ variants:
                         target: "laser-setup.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.laser == true"
-                  id: "n12"
+                  id: "n13"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -2481,12 +2671,30 @@ variants:
                         target: "pen.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.plotter == true"
-                  id: "n13"
+                  id: "n14"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/ballpen.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 30
+                min_height: 30
+                max_height: 2000
+                grow: 1
+              visible_when: >-
+                (machine.interface_profile.probe == true) ||
+                (machine.interface_profile.laser == true) ||
+                (machine.interface_profile.plotter == true)
+            -
+              kind: "container"
+              id: "prow4"
+              children:
                 -
                   kind: "button"
                   text: "Turning setup"
@@ -2509,7 +2717,7 @@ variants:
                         target: "turning.yaml"
                         mode: "push"
                   visible_when: "machine.interface_profile.lathe == true"
-                  id: "n14"
+                  id: "n15"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -2525,10 +2733,7 @@ variants:
                 min_height: 30
                 max_height: 2000
                 grow: 1
-              visible_when: >-
-                (machine.interface_profile.laser == true) ||
-                (machine.interface_profile.plotter == true) ||
-                (machine.interface_profile.lathe == true)
+              visible_when: "(machine.interface_profile.lathe == true)"
           layout:
             gap: 4
             grow: 1
@@ -2555,7 +2760,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n17"
               asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
@@ -2577,7 +2782,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n18"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -2587,7 +2792,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n15"
+          id: "n16"
       layout:
         direction: "row"
         width:

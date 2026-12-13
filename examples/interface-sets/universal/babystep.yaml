@@ -99,13 +99,9 @@ root:
             background: "transparent"
           bindings:
             text: >-
-              at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-              at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "z" : machine.configured_axes.Z)), "validity") == "known" ?
-              concat("Reported Z: ", text(at(at(machine.axes,
-              ((machine.configured_axes ?? null) == null ? "z" :
-              machine.configured_axes.Z)), "value")), " mm") : "Reported Z
+              machine.axis_slots.Z.axis.unit == "mm" &&
+              machine.axis_slots.Z.axis.validity == "known" ? concat("Reported
+              Z: ", text(machine.axis_slots.Z.axis.value), " mm") : "Reported Z
               unavailable"
           id: "n7"
         -
@@ -138,10 +134,8 @@ root:
                       delta: -0.01
               enabled_when: >-
                 (machine.timestamp ?? 0) > 0 && machine.capabilities.babystep ==
-                true && at(at(machine.axes, ((machine.configured_axes ?? null)
-                == null ? "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-                at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "z" : machine.configured_axes.Z)), "validity") == "known" &&
+                true && machine.axis_slots.Z.axis.unit == "mm" &&
+                machine.axis_slots.Z.axis.validity == "known" &&
                 ((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
                 0 && (machine.job.state ?? "") != "running" &&
                 (machine.job.state ?? "") != "starting" && (machine.job.state ??
@@ -185,10 +179,8 @@ root:
                       delta: 0.01
               enabled_when: >-
                 (machine.timestamp ?? 0) > 0 && machine.capabilities.babystep ==
-                true && at(at(machine.axes, ((machine.configured_axes ?? null)
-                == null ? "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-                at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "z" : machine.configured_axes.Z)), "validity") == "known" &&
+                true && machine.axis_slots.Z.axis.unit == "mm" &&
+                machine.axis_slots.Z.axis.validity == "known" &&
                 ((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
                 0 && (machine.job.state ?? "") != "running" &&
                 (machine.job.state ?? "") != "starting" && (machine.job.state ??
@@ -389,14 +381,10 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "validity") == "known" ?
-                  concat("Reported Z: ", text(at(at(machine.axes,
-                  ((machine.configured_axes ?? null) == null ? "z" :
-                  machine.configured_axes.Z)), "value")), " mm") : "Reported Z
-                  unavailable"
+                  machine.axis_slots.Z.axis.unit == "mm" &&
+                  machine.axis_slots.Z.axis.validity == "known" ?
+                  concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
+                  " mm") : "Reported Z unavailable"
               id: "n7"
             -
               kind: "container"
@@ -428,14 +416,12 @@ variants:
                           delta: -0.01
                   enabled_when: >-
                     (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true && at(at(machine.axes,
-                    ((machine.configured_axes ?? null) == null ? "z" :
-                    machine.configured_axes.Z)), "unit") == "mm" &&
-                    at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "z" : machine.configured_axes.Z)), "validity") ==
-                    "known" && ((machine.machine_state == "Idle" &&
-                    (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") !=
-                    "running" && (machine.job.state ?? "") != "starting" &&
+                    machine.capabilities.babystep == true &&
+                    machine.axis_slots.Z.axis.unit == "mm" &&
+                    machine.axis_slots.Z.axis.validity == "known" &&
+                    ((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
                     (machine.job.state ?? "") != "resume_requested" &&
                     (machine.job.state ?? "") != "cancelling" &&
@@ -478,14 +464,12 @@ variants:
                           delta: 0.01
                   enabled_when: >-
                     (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true && at(at(machine.axes,
-                    ((machine.configured_axes ?? null) == null ? "z" :
-                    machine.configured_axes.Z)), "unit") == "mm" &&
-                    at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "z" : machine.configured_axes.Z)), "validity") ==
-                    "known" && ((machine.machine_state == "Idle" &&
-                    (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") !=
-                    "running" && (machine.job.state ?? "") != "starting" &&
+                    machine.capabilities.babystep == true &&
+                    machine.axis_slots.Z.axis.unit == "mm" &&
+                    machine.axis_slots.Z.axis.validity == "known" &&
+                    ((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
                     (machine.job.state ?? "") != "resume_requested" &&
                     (machine.job.state ?? "") != "cancelling" &&
@@ -678,14 +662,10 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "validity") == "known" ?
-                  concat("Reported Z: ", text(at(at(machine.axes,
-                  ((machine.configured_axes ?? null) == null ? "z" :
-                  machine.configured_axes.Z)), "value")), " mm") : "Reported Z
-                  unavailable"
+                  machine.axis_slots.Z.axis.unit == "mm" &&
+                  machine.axis_slots.Z.axis.validity == "known" ?
+                  concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
+                  " mm") : "Reported Z unavailable"
               id: "n7"
             -
               kind: "container"
@@ -717,14 +697,12 @@ variants:
                           delta: -0.01
                   enabled_when: >-
                     (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true && at(at(machine.axes,
-                    ((machine.configured_axes ?? null) == null ? "z" :
-                    machine.configured_axes.Z)), "unit") == "mm" &&
-                    at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "z" : machine.configured_axes.Z)), "validity") ==
-                    "known" && ((machine.machine_state == "Idle" &&
-                    (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") !=
-                    "running" && (machine.job.state ?? "") != "starting" &&
+                    machine.capabilities.babystep == true &&
+                    machine.axis_slots.Z.axis.unit == "mm" &&
+                    machine.axis_slots.Z.axis.validity == "known" &&
+                    ((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
                     (machine.job.state ?? "") != "resume_requested" &&
                     (machine.job.state ?? "") != "cancelling" &&
@@ -770,14 +748,12 @@ variants:
                           delta: 0.01
                   enabled_when: >-
                     (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true && at(at(machine.axes,
-                    ((machine.configured_axes ?? null) == null ? "z" :
-                    machine.configured_axes.Z)), "unit") == "mm" &&
-                    at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "z" : machine.configured_axes.Z)), "validity") ==
-                    "known" && ((machine.machine_state == "Idle" &&
-                    (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") !=
-                    "running" && (machine.job.state ?? "") != "starting" &&
+                    machine.capabilities.babystep == true &&
+                    machine.axis_slots.Z.axis.unit == "mm" &&
+                    machine.axis_slots.Z.axis.validity == "known" &&
+                    ((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
                     (machine.job.state ?? "") != "resume_requested" &&
                     (machine.job.state ?? "") != "cancelling" &&
@@ -970,14 +946,10 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "validity") == "known" ?
-                  concat("Reported Z: ", text(at(at(machine.axes,
-                  ((machine.configured_axes ?? null) == null ? "z" :
-                  machine.configured_axes.Z)), "value")), " mm") : "Reported Z
-                  unavailable"
+                  machine.axis_slots.Z.axis.unit == "mm" &&
+                  machine.axis_slots.Z.axis.validity == "known" ?
+                  concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
+                  " mm") : "Reported Z unavailable"
               id: "n7"
             -
               kind: "container"
@@ -1009,14 +981,12 @@ variants:
                           delta: -0.01
                   enabled_when: >-
                     (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true && at(at(machine.axes,
-                    ((machine.configured_axes ?? null) == null ? "z" :
-                    machine.configured_axes.Z)), "unit") == "mm" &&
-                    at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "z" : machine.configured_axes.Z)), "validity") ==
-                    "known" && ((machine.machine_state == "Idle" &&
-                    (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") !=
-                    "running" && (machine.job.state ?? "") != "starting" &&
+                    machine.capabilities.babystep == true &&
+                    machine.axis_slots.Z.axis.unit == "mm" &&
+                    machine.axis_slots.Z.axis.validity == "known" &&
+                    ((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
                     (machine.job.state ?? "") != "resume_requested" &&
                     (machine.job.state ?? "") != "cancelling" &&
@@ -1062,14 +1032,12 @@ variants:
                           delta: 0.01
                   enabled_when: >-
                     (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true && at(at(machine.axes,
-                    ((machine.configured_axes ?? null) == null ? "z" :
-                    machine.configured_axes.Z)), "unit") == "mm" &&
-                    at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "z" : machine.configured_axes.Z)), "validity") ==
-                    "known" && ((machine.machine_state == "Idle" &&
-                    (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") !=
-                    "running" && (machine.job.state ?? "") != "starting" &&
+                    machine.capabilities.babystep == true &&
+                    machine.axis_slots.Z.axis.unit == "mm" &&
+                    machine.axis_slots.Z.axis.validity == "known" &&
+                    ((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
                     (machine.job.state ?? "") != "resume_requested" &&
                     (machine.job.state ?? "") != "cancelling" &&
@@ -1272,14 +1240,10 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "validity") == "known" ?
-                  concat("Reported Z: ", text(at(at(machine.axes,
-                  ((machine.configured_axes ?? null) == null ? "z" :
-                  machine.configured_axes.Z)), "value")), " mm") : "Reported Z
-                  unavailable"
+                  machine.axis_slots.Z.axis.unit == "mm" &&
+                  machine.axis_slots.Z.axis.validity == "known" ?
+                  concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
+                  " mm") : "Reported Z unavailable"
               id: "n6"
             -
               kind: "container"
@@ -1311,14 +1275,12 @@ variants:
                           delta: -0.01
                   enabled_when: >-
                     (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true && at(at(machine.axes,
-                    ((machine.configured_axes ?? null) == null ? "z" :
-                    machine.configured_axes.Z)), "unit") == "mm" &&
-                    at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "z" : machine.configured_axes.Z)), "validity") ==
-                    "known" && ((machine.machine_state == "Idle" &&
-                    (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") !=
-                    "running" && (machine.job.state ?? "") != "starting" &&
+                    machine.capabilities.babystep == true &&
+                    machine.axis_slots.Z.axis.unit == "mm" &&
+                    machine.axis_slots.Z.axis.validity == "known" &&
+                    ((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
                     (machine.job.state ?? "") != "resume_requested" &&
                     (machine.job.state ?? "") != "cancelling" &&
@@ -1364,14 +1326,12 @@ variants:
                           delta: 0.01
                   enabled_when: >-
                     (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true && at(at(machine.axes,
-                    ((machine.configured_axes ?? null) == null ? "z" :
-                    machine.configured_axes.Z)), "unit") == "mm" &&
-                    at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "z" : machine.configured_axes.Z)), "validity") ==
-                    "known" && ((machine.machine_state == "Idle" &&
-                    (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") !=
-                    "running" && (machine.job.state ?? "") != "starting" &&
+                    machine.capabilities.babystep == true &&
+                    machine.axis_slots.Z.axis.unit == "mm" &&
+                    machine.axis_slots.Z.axis.validity == "known" &&
+                    ((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
                     (machine.job.state ?? "") != "resume_requested" &&
                     (machine.job.state ?? "") != "cancelling" &&
@@ -1576,14 +1536,10 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "validity") == "known" ?
-                  concat("Reported Z: ", text(at(at(machine.axes,
-                  ((machine.configured_axes ?? null) == null ? "z" :
-                  machine.configured_axes.Z)), "value")), " mm") : "Reported Z
-                  unavailable"
+                  machine.axis_slots.Z.axis.unit == "mm" &&
+                  machine.axis_slots.Z.axis.validity == "known" ?
+                  concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
+                  " mm") : "Reported Z unavailable"
               id: "n7"
             -
               kind: "container"
@@ -1615,14 +1571,12 @@ variants:
                           delta: -0.01
                   enabled_when: >-
                     (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true && at(at(machine.axes,
-                    ((machine.configured_axes ?? null) == null ? "z" :
-                    machine.configured_axes.Z)), "unit") == "mm" &&
-                    at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "z" : machine.configured_axes.Z)), "validity") ==
-                    "known" && ((machine.machine_state == "Idle" &&
-                    (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") !=
-                    "running" && (machine.job.state ?? "") != "starting" &&
+                    machine.capabilities.babystep == true &&
+                    machine.axis_slots.Z.axis.unit == "mm" &&
+                    machine.axis_slots.Z.axis.validity == "known" &&
+                    ((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
                     (machine.job.state ?? "") != "resume_requested" &&
                     (machine.job.state ?? "") != "cancelling" &&
@@ -1668,14 +1622,12 @@ variants:
                           delta: 0.01
                   enabled_when: >-
                     (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true && at(at(machine.axes,
-                    ((machine.configured_axes ?? null) == null ? "z" :
-                    machine.configured_axes.Z)), "unit") == "mm" &&
-                    at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "z" : machine.configured_axes.Z)), "validity") ==
-                    "known" && ((machine.machine_state == "Idle" &&
-                    (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") !=
-                    "running" && (machine.job.state ?? "") != "starting" &&
+                    machine.capabilities.babystep == true &&
+                    machine.axis_slots.Z.axis.unit == "mm" &&
+                    machine.axis_slots.Z.axis.validity == "known" &&
+                    ((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
                     (machine.job.state ?? "") != "resume_requested" &&
                     (machine.job.state ?? "") != "cancelling" &&
@@ -1882,14 +1834,11 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                      null ? "z" : machine.configured_axes.Z)), "unit") == "mm"
-                      && at(at(machine.axes, ((machine.configured_axes ?? null)
-                      == null ? "z" : machine.configured_axes.Z)), "validity")
-                      == "known" ? concat("Reported Z: ",
-                      text(at(at(machine.axes, ((machine.configured_axes ??
-                      null) == null ? "z" : machine.configured_axes.Z)),
-                      "value")), " mm") : "Reported Z unavailable"
+                      machine.axis_slots.Z.axis.unit == "mm" &&
+                      machine.axis_slots.Z.axis.validity == "known" ?
+                      concat("Reported Z: ",
+                      text(machine.axis_slots.Z.axis.value), " mm") : "Reported
+                      Z unavailable"
                   id: "n7"
                 -
                   kind: "container"
@@ -1922,13 +1871,10 @@ variants:
                       enabled_when: >-
                         (machine.timestamp ?? 0) > 0 &&
                         machine.capabilities.babystep == true &&
-                        at(at(machine.axes, ((machine.configured_axes ?? null)
-                        == null ? "z" : machine.configured_axes.Z)), "unit") ==
-                        "mm" && at(at(machine.axes, ((machine.configured_axes ??
-                        null) == null ? "z" : machine.configured_axes.Z)),
-                        "validity") == "known" && ((machine.machine_state ==
-                        "Idle" && (machine.timestamp ?? 0) > 0 &&
-                        (machine.job.state ?? "") != "running" &&
+                        machine.axis_slots.Z.axis.unit == "mm" &&
+                        machine.axis_slots.Z.axis.validity == "known" &&
+                        ((machine.machine_state == "Idle" && (machine.timestamp
+                        ?? 0) > 0 && (machine.job.state ?? "") != "running" &&
                         (machine.job.state ?? "") != "starting" &&
                         (machine.job.state ?? "") != "pause_requested" &&
                         (machine.job.state ?? "") != "resume_requested" &&
@@ -1976,13 +1922,10 @@ variants:
                       enabled_when: >-
                         (machine.timestamp ?? 0) > 0 &&
                         machine.capabilities.babystep == true &&
-                        at(at(machine.axes, ((machine.configured_axes ?? null)
-                        == null ? "z" : machine.configured_axes.Z)), "unit") ==
-                        "mm" && at(at(machine.axes, ((machine.configured_axes ??
-                        null) == null ? "z" : machine.configured_axes.Z)),
-                        "validity") == "known" && ((machine.machine_state ==
-                        "Idle" && (machine.timestamp ?? 0) > 0 &&
-                        (machine.job.state ?? "") != "running" &&
+                        machine.axis_slots.Z.axis.unit == "mm" &&
+                        machine.axis_slots.Z.axis.validity == "known" &&
+                        ((machine.machine_state == "Idle" && (machine.timestamp
+                        ?? 0) > 0 && (machine.job.state ?? "") != "running" &&
                         (machine.job.state ?? "") != "starting" &&
                         (machine.job.state ?? "") != "pause_requested" &&
                         (machine.job.state ?? "") != "resume_requested" &&

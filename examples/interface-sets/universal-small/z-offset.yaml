@@ -107,13 +107,10 @@ root:
               (machine.job.state ?? "") != "resume_requested" &&
               (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
               "") != "suspended" && (machine.job.state ?? "") != "paused") &&
-              machine.capabilities.z_offset == true && (at(at(machine.axes,
-              ((machine.configured_axes ?? null) == null ? "z" :
-              machine.configured_axes.Z)), "unit") == "mm" &&
-              at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "z" : machine.configured_axes.Z)), "validity") == "known")) ?
-              "Commit offset in mm, then apply" : "Wait for Idle and a reported
-              Z axis"
+              machine.capabilities.z_offset == true &&
+              (machine.axis_slots.Z.axis.unit == "mm" &&
+              machine.axis_slots.Z.axis.validity == "known")) ? "Commit offset
+              in mm, then apply" : "Wait for Idle and a reported Z axis"
           id: "n7"
         -
           kind: "number_input"
@@ -172,12 +169,10 @@ root:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused") &&
-            machine.capabilities.z_offset == true && (at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "z" :
-            machine.configured_axes.Z)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "z" :
-            machine.configured_axes.Z)), "validity") == "known")) &&
-            screen.z_offset != null && session.home_z_delivery != "pending"
+            machine.capabilities.z_offset == true &&
+            (machine.axis_slots.Z.axis.unit == "mm" &&
+            machine.axis_slots.Z.axis.validity == "known")) && screen.z_offset
+            != null && session.home_z_delivery != "pending"
           id: "n9"
           asset: "shared/icons/home-move.png"
         -
@@ -394,13 +389,11 @@ variants:
                   "resume_requested" && (machine.job.state ?? "") !=
                   "cancelling" && (machine.job.state ?? "") != "suspended" &&
                   (machine.job.state ?? "") != "paused") &&
-                  machine.capabilities.z_offset == true && (at(at(machine.axes,
-                  ((machine.configured_axes ?? null) == null ? "z" :
-                  machine.configured_axes.Z)), "unit") == "mm" &&
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "validity") == "known"))
-                  ? "Commit offset in mm, then apply" : "Wait for Idle and a
-                  reported Z axis"
+                  machine.capabilities.z_offset == true &&
+                  (machine.axis_slots.Z.axis.unit == "mm" &&
+                  machine.axis_slots.Z.axis.validity == "known")) ? "Commit
+                  offset in mm, then apply" : "Wait for Idle and a reported Z
+                  axis"
               id: "n7"
             -
               kind: "number_input"
@@ -460,11 +453,9 @@ variants:
                 "resume_requested" && (machine.job.state ?? "") != "cancelling"
                 && (machine.job.state ?? "") != "suspended" &&
                 (machine.job.state ?? "") != "paused") &&
-                machine.capabilities.z_offset == true && (at(at(machine.axes,
-                ((machine.configured_axes ?? null) == null ? "z" :
-                machine.configured_axes.Z)), "unit") == "mm" &&
-                at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "z" : machine.configured_axes.Z)), "validity") == "known")) &&
+                machine.capabilities.z_offset == true &&
+                (machine.axis_slots.Z.axis.unit == "mm" &&
+                machine.axis_slots.Z.axis.validity == "known")) &&
                 screen.z_offset != null && session.home_z_delivery != "pending"
               id: "n9"
               wrap: "none"
@@ -706,13 +697,11 @@ variants:
                   "resume_requested" && (machine.job.state ?? "") !=
                   "cancelling" && (machine.job.state ?? "") != "suspended" &&
                   (machine.job.state ?? "") != "paused") &&
-                  machine.capabilities.z_offset == true && (at(at(machine.axes,
-                  ((machine.configured_axes ?? null) == null ? "z" :
-                  machine.configured_axes.Z)), "unit") == "mm" &&
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "validity") == "known"))
-                  ? "Commit offset in mm, then apply" : "Wait for Idle and a
-                  reported Z axis"
+                  machine.capabilities.z_offset == true &&
+                  (machine.axis_slots.Z.axis.unit == "mm" &&
+                  machine.axis_slots.Z.axis.validity == "known")) ? "Commit
+                  offset in mm, then apply" : "Wait for Idle and a reported Z
+                  axis"
               id: "n6"
             -
               kind: "number_input"
@@ -772,11 +761,9 @@ variants:
                 "resume_requested" && (machine.job.state ?? "") != "cancelling"
                 && (machine.job.state ?? "") != "suspended" &&
                 (machine.job.state ?? "") != "paused") &&
-                machine.capabilities.z_offset == true && (at(at(machine.axes,
-                ((machine.configured_axes ?? null) == null ? "z" :
-                machine.configured_axes.Z)), "unit") == "mm" &&
-                at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "z" : machine.configured_axes.Z)), "validity") == "known")) &&
+                machine.capabilities.z_offset == true &&
+                (machine.axis_slots.Z.axis.unit == "mm" &&
+                machine.axis_slots.Z.axis.validity == "known")) &&
                 screen.z_offset != null && session.home_z_delivery != "pending"
               id: "n8"
               wrap: "none"
@@ -1084,13 +1071,10 @@ variants:
                             "cancelling" && (machine.job.state ?? "") !=
                             "suspended" && (machine.job.state ?? "") !=
                             "paused") && machine.capabilities.z_offset == true
-                            && (at(at(machine.axes, ((machine.configured_axes ??
-                            null) == null ? "z" : machine.configured_axes.Z)),
-                            "unit") == "mm" && at(at(machine.axes,
-                            ((machine.configured_axes ?? null) == null ? "z" :
-                            machine.configured_axes.Z)), "validity") ==
-                            "known")) && screen.z_offset != null &&
-                            session.home_z_delivery != "pending"
+                            && (machine.axis_slots.Z.axis.unit == "mm" &&
+                            machine.axis_slots.Z.axis.validity == "known")) &&
+                            screen.z_offset != null && session.home_z_delivery
+                            != "pending"
                           id: "n12"
                           wrap: "none"
                           max_lines: 1
@@ -1138,13 +1122,10 @@ variants:
                           "cancelling" && (machine.job.state ?? "") !=
                           "suspended" && (machine.job.state ?? "") != "paused")
                           && machine.capabilities.z_offset == true &&
-                          (at(at(machine.axes, ((machine.configured_axes ??
-                          null) == null ? "z" : machine.configured_axes.Z)),
-                          "unit") == "mm" && at(at(machine.axes,
-                          ((machine.configured_axes ?? null) == null ? "z" :
-                          machine.configured_axes.Z)), "validity") == "known"))
-                          ? "Commit offset in mm, then apply" : "Wait for Idle
-                          and a reported Z axis"
+                          (machine.axis_slots.Z.axis.unit == "mm" &&
+                          machine.axis_slots.Z.axis.validity == "known")) ?
+                          "Commit offset in mm, then apply" : "Wait for Idle and
+                          a reported Z axis"
                       id: "n14"
                     -
                       kind: "text"
@@ -1387,13 +1368,11 @@ variants:
                   "resume_requested" && (machine.job.state ?? "") !=
                   "cancelling" && (machine.job.state ?? "") != "suspended" &&
                   (machine.job.state ?? "") != "paused") &&
-                  machine.capabilities.z_offset == true && (at(at(machine.axes,
-                  ((machine.configured_axes ?? null) == null ? "z" :
-                  machine.configured_axes.Z)), "unit") == "mm" &&
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "validity") == "known"))
-                  ? "Commit offset in mm, then apply" : "Wait for Idle and a
-                  reported Z axis"
+                  machine.capabilities.z_offset == true &&
+                  (machine.axis_slots.Z.axis.unit == "mm" &&
+                  machine.axis_slots.Z.axis.validity == "known")) ? "Commit
+                  offset in mm, then apply" : "Wait for Idle and a reported Z
+                  axis"
               id: "n7"
             -
               kind: "number_input"
@@ -1453,11 +1432,9 @@ variants:
                 "resume_requested" && (machine.job.state ?? "") != "cancelling"
                 && (machine.job.state ?? "") != "suspended" &&
                 (machine.job.state ?? "") != "paused") &&
-                machine.capabilities.z_offset == true && (at(at(machine.axes,
-                ((machine.configured_axes ?? null) == null ? "z" :
-                machine.configured_axes.Z)), "unit") == "mm" &&
-                at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "z" : machine.configured_axes.Z)), "validity") == "known")) &&
+                machine.capabilities.z_offset == true &&
+                (machine.axis_slots.Z.axis.unit == "mm" &&
+                machine.axis_slots.Z.axis.validity == "known")) &&
                 screen.z_offset != null && session.home_z_delivery != "pending"
               id: "n9"
               wrap: "none"
@@ -1702,13 +1679,11 @@ variants:
                   "resume_requested" && (machine.job.state ?? "") !=
                   "cancelling" && (machine.job.state ?? "") != "suspended" &&
                   (machine.job.state ?? "") != "paused") &&
-                  machine.capabilities.z_offset == true && (at(at(machine.axes,
-                  ((machine.configured_axes ?? null) == null ? "z" :
-                  machine.configured_axes.Z)), "unit") == "mm" &&
-                  at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                  ? "z" : machine.configured_axes.Z)), "validity") == "known"))
-                  ? "Commit offset in mm, then apply" : "Wait for Idle and a
-                  reported Z axis"
+                  machine.capabilities.z_offset == true &&
+                  (machine.axis_slots.Z.axis.unit == "mm" &&
+                  machine.axis_slots.Z.axis.validity == "known")) ? "Commit
+                  offset in mm, then apply" : "Wait for Idle and a reported Z
+                  axis"
               id: "n7"
             -
               kind: "number_input"
@@ -1768,11 +1743,9 @@ variants:
                 "resume_requested" && (machine.job.state ?? "") != "cancelling"
                 && (machine.job.state ?? "") != "suspended" &&
                 (machine.job.state ?? "") != "paused") &&
-                machine.capabilities.z_offset == true && (at(at(machine.axes,
-                ((machine.configured_axes ?? null) == null ? "z" :
-                machine.configured_axes.Z)), "unit") == "mm" &&
-                at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "z" : machine.configured_axes.Z)), "validity") == "known")) &&
+                machine.capabilities.z_offset == true &&
+                (machine.axis_slots.Z.axis.unit == "mm" &&
+                machine.axis_slots.Z.axis.validity == "known")) &&
                 screen.z_offset != null && session.home_z_delivery != "pending"
               id: "n9"
               wrap: "none"
@@ -2082,12 +2055,8 @@ variants:
                                 != "cancelling" && (machine.job.state ?? "") !=
                                 "suspended" && (machine.job.state ?? "") !=
                                 "paused") && machine.capabilities.z_offset ==
-                                true && (at(at(machine.axes,
-                                ((machine.configured_axes ?? null) == null ? "z"
-                                : machine.configured_axes.Z)), "unit") == "mm"
-                                && at(at(machine.axes, ((machine.configured_axes
-                                ?? null) == null ? "z" :
-                                machine.configured_axes.Z)), "validity") ==
+                                true && (machine.axis_slots.Z.axis.unit == "mm"
+                                && machine.axis_slots.Z.axis.validity ==
                                 "known")) && screen.z_offset != null &&
                                 session.home_z_delivery != "pending"
                               id: "n12"
@@ -2137,14 +2106,10 @@ variants:
                               "cancelling" && (machine.job.state ?? "") !=
                               "suspended" && (machine.job.state ?? "") !=
                               "paused") && machine.capabilities.z_offset == true
-                              && (at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "z" :
-                              machine.configured_axes.Z)), "unit") == "mm" &&
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "validity") == "known")) ? "Commit offset in mm,
-                              then apply" : "Wait for Idle and a reported Z
-                              axis"
+                              && (machine.axis_slots.Z.axis.unit == "mm" &&
+                              machine.axis_slots.Z.axis.validity == "known")) ?
+                              "Commit offset in mm, then apply" : "Wait for Idle
+                              and a reported Z axis"
                           id: "n14"
                         -
                           kind: "text"

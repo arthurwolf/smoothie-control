@@ -705,8 +705,9 @@ root:
          bindings:
           text: >-
            (machine.work_offset.validity == "known" && machine.work_offset.value
-           >= 1 && machine.work_offset.value <= 6) ? concat("G", text(53 +
-           machine.work_offset.value)) : "Unavailable"
+           >= 1 && machine.work_offset.value <= 9) ? (machine.work_offset.value
+           <= 6 ? concat("G", text(53 + machine.work_offset.value)) :
+           concat("G59.", text(machine.work_offset.value - 6))) : "Unavailable"
          id: "n44"
        layout: {"gap":6,"padding":8,"shrink":0}
        style: {"background":"surface","radius":12}
@@ -1336,8 +1337,9 @@ variants:
          bindings:
           text: >-
            (machine.work_offset.validity == "known" && machine.work_offset.value
-           >= 1 && machine.work_offset.value <= 6) ? concat("G", text(53 +
-           machine.work_offset.value)) : "Unavailable"
+           >= 1 && machine.work_offset.value <= 9) ? (machine.work_offset.value
+           <= 6 ? concat("G", text(53 + machine.work_offset.value)) :
+           concat("G59.", text(machine.work_offset.value - 6))) : "Unavailable"
          id: "n28"
        layout: {"gap":6,"padding":8,"shrink":0}
        style: {"background":"surface","radius":12}

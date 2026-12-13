@@ -119,9 +119,11 @@ root:
           bindings:
             text: >-
               ((machine.work_offset.validity == "known" &&
-              machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-              ?? false) ? concat("Active system: G", text(53 +
-              machine.work_offset.value)) : "Active system: Unavailable"
+              machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+              ?? false) ? concat("Active system: ", (machine.work_offset.value
+              <= 6 ? concat("G", text(53 + machine.work_offset.value)) :
+              concat("G59.", text(machine.work_offset.value - 6)))) : "Active
+              system: Unavailable"
           id: "n7"
         -
           kind: "container"
@@ -161,11 +163,11 @@ root:
                 (session.work_coordinate_delivery ?? "") != "pending") &&
                 !((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 1)
+                9) && machine.work_offset.value == 1)
               visible_when: >-
                 !(((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 1) ?? false)
+                9) && machine.work_offset.value == 1) ?? false)
               id: "n9"
             -
               kind: "button"
@@ -186,7 +188,7 @@ root:
               visible_when: >-
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 1) ?? false
+                9) && machine.work_offset.value == 1) ?? false
               id: "n10"
             -
               kind: "button"
@@ -223,11 +225,11 @@ root:
                 (session.work_coordinate_delivery ?? "") != "pending") &&
                 !((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 2)
+                9) && machine.work_offset.value == 2)
               visible_when: >-
                 !(((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 2) ?? false)
+                9) && machine.work_offset.value == 2) ?? false)
               id: "n11"
             -
               kind: "button"
@@ -248,7 +250,7 @@ root:
               visible_when: >-
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 2) ?? false
+                9) && machine.work_offset.value == 2) ?? false
               id: "n12"
             -
               kind: "button"
@@ -285,11 +287,11 @@ root:
                 (session.work_coordinate_delivery ?? "") != "pending") &&
                 !((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 3)
+                9) && machine.work_offset.value == 3)
               visible_when: >-
                 !(((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 3) ?? false)
+                9) && machine.work_offset.value == 3) ?? false)
               id: "n13"
             -
               kind: "button"
@@ -310,7 +312,7 @@ root:
               visible_when: >-
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 3) ?? false
+                9) && machine.work_offset.value == 3) ?? false
               id: "n14"
           layout:
             direction: "row"
@@ -361,11 +363,11 @@ root:
                 (session.work_coordinate_delivery ?? "") != "pending") &&
                 !((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 4)
+                9) && machine.work_offset.value == 4)
               visible_when: >-
                 !(((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 4) ?? false)
+                9) && machine.work_offset.value == 4) ?? false)
               id: "n16"
             -
               kind: "button"
@@ -386,7 +388,7 @@ root:
               visible_when: >-
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 4) ?? false
+                9) && machine.work_offset.value == 4) ?? false
               id: "n17"
             -
               kind: "button"
@@ -423,11 +425,11 @@ root:
                 (session.work_coordinate_delivery ?? "") != "pending") &&
                 !((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 5)
+                9) && machine.work_offset.value == 5)
               visible_when: >-
                 !(((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 5) ?? false)
+                9) && machine.work_offset.value == 5) ?? false)
               id: "n18"
             -
               kind: "button"
@@ -448,7 +450,7 @@ root:
               visible_when: >-
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 5) ?? false
+                9) && machine.work_offset.value == 5) ?? false
               id: "n19"
             -
               kind: "button"
@@ -485,11 +487,11 @@ root:
                 (session.work_coordinate_delivery ?? "") != "pending") &&
                 !((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 6)
+                9) && machine.work_offset.value == 6)
               visible_when: >-
                 !(((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 6) ?? false)
+                9) && machine.work_offset.value == 6) ?? false)
               id: "n20"
             -
               kind: "button"
@@ -510,7 +512,7 @@ root:
               visible_when: >-
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && machine.work_offset.value == 6) ?? false
+                9) && machine.work_offset.value == 6) ?? false
               id: "n21"
           layout:
             direction: "row"
@@ -521,6 +523,206 @@ root:
             max_height: 96
             grow: 1
           id: "n15"
+          style:
+            background: "transparent"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "G59.1"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "label"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_work_offset"
+                      index: 7
+              enabled_when: >-
+                (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+                && (machine.job.state ?? "") != "running" && (machine.job.state
+                ?? "") != "starting" && (machine.job.state ?? "") !=
+                "pause_requested" && (machine.job.state ?? "") !=
+                "resume_requested" && (machine.job.state ?? "") != "cancelling"
+                && (machine.job.state ?? "") != "suspended" &&
+                (machine.job.state ?? "") != "paused" &&
+                machine.capabilities.work_offset == true &&
+                (session.work_coordinate_delivery ?? "") != "pending") &&
+                !((machine.work_offset.validity == "known" &&
+                machine.work_offset.value >= 1 && machine.work_offset.value <=
+                9) && machine.work_offset.value == 7)
+              visible_when: >-
+                !(((machine.work_offset.validity == "known" &&
+                machine.work_offset.value >= 1 && machine.work_offset.value <=
+                9) && machine.work_offset.value == 7) ?? false)
+              id: "n23"
+            -
+              kind: "button"
+              text: "G59.1"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "label"
+                background: "accent"
+                foreground: "on_accent"
+                radius: 8
+              a11y:
+                label: "G59.1, current"
+              events:
+                activate: []
+              visible_when: >-
+                ((machine.work_offset.validity == "known" &&
+                machine.work_offset.value >= 1 && machine.work_offset.value <=
+                9) && machine.work_offset.value == 7) ?? false
+              id: "n24"
+            -
+              kind: "button"
+              text: "G59.2"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "label"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_work_offset"
+                      index: 8
+              enabled_when: >-
+                (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+                && (machine.job.state ?? "") != "running" && (machine.job.state
+                ?? "") != "starting" && (machine.job.state ?? "") !=
+                "pause_requested" && (machine.job.state ?? "") !=
+                "resume_requested" && (machine.job.state ?? "") != "cancelling"
+                && (machine.job.state ?? "") != "suspended" &&
+                (machine.job.state ?? "") != "paused" &&
+                machine.capabilities.work_offset == true &&
+                (session.work_coordinate_delivery ?? "") != "pending") &&
+                !((machine.work_offset.validity == "known" &&
+                machine.work_offset.value >= 1 && machine.work_offset.value <=
+                9) && machine.work_offset.value == 8)
+              visible_when: >-
+                !(((machine.work_offset.validity == "known" &&
+                machine.work_offset.value >= 1 && machine.work_offset.value <=
+                9) && machine.work_offset.value == 8) ?? false)
+              id: "n25"
+            -
+              kind: "button"
+              text: "G59.2"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "label"
+                background: "accent"
+                foreground: "on_accent"
+                radius: 8
+              a11y:
+                label: "G59.2, current"
+              events:
+                activate: []
+              visible_when: >-
+                ((machine.work_offset.validity == "known" &&
+                machine.work_offset.value >= 1 && machine.work_offset.value <=
+                9) && machine.work_offset.value == 8) ?? false
+              id: "n26"
+            -
+              kind: "button"
+              text: "G59.3"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "label"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_work_offset"
+                      index: 9
+              enabled_when: >-
+                (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+                && (machine.job.state ?? "") != "running" && (machine.job.state
+                ?? "") != "starting" && (machine.job.state ?? "") !=
+                "pause_requested" && (machine.job.state ?? "") !=
+                "resume_requested" && (machine.job.state ?? "") != "cancelling"
+                && (machine.job.state ?? "") != "suspended" &&
+                (machine.job.state ?? "") != "paused" &&
+                machine.capabilities.work_offset == true &&
+                (session.work_coordinate_delivery ?? "") != "pending") &&
+                !((machine.work_offset.validity == "known" &&
+                machine.work_offset.value >= 1 && machine.work_offset.value <=
+                9) && machine.work_offset.value == 9)
+              visible_when: >-
+                !(((machine.work_offset.validity == "known" &&
+                machine.work_offset.value >= 1 && machine.work_offset.value <=
+                9) && machine.work_offset.value == 9) ?? false)
+              id: "n27"
+            -
+              kind: "button"
+              text: "G59.3"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "label"
+                background: "accent"
+                foreground: "on_accent"
+                radius: 8
+              a11y:
+                label: "G59.3, current"
+              events:
+                activate: []
+              visible_when: >-
+                ((machine.work_offset.validity == "known" &&
+                machine.work_offset.value >= 1 && machine.work_offset.value <=
+                9) && machine.work_offset.value == 9) ?? false
+              id: "n28"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          id: "n22"
           style:
             background: "transparent"
         -
@@ -566,7 +768,7 @@ root:
                 kind: "navigate"
                 target: "zero-confirm.yaml"
                 mode: "push"
-          id: "n24"
+          id: "n31"
           text_align: "start"
           asset: "shared/icons/focus-centered.png"
       layout:
@@ -597,7 +799,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n28"
+          id: "n35"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -618,7 +820,7 @@ root:
                 kind: "navigate"
                 target: "stop.yaml"
                 mode: "push"
-          id: "n29"
+          id: "n36"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -627,7 +829,7 @@ root:
         height: 28
       style:
         background: "transparent"
-      id: "n27"
+      id: "n34"
   layout:
     width:
       percent: 100
@@ -737,8 +939,11 @@ variants:
                 text: >-
                   ((machine.work_offset.validity == "known" &&
                   machine.work_offset.value >= 1 && machine.work_offset.value <=
-                  6) ?? false) ? concat("Active system: G", text(53 +
-                  machine.work_offset.value)) : "Active system: Unavailable"
+                  9) ?? false) ? concat("Active system: ",
+                  (machine.work_offset.value <= 6 ? concat("G", text(53 +
+                  machine.work_offset.value)) : concat("G59.",
+                  text(machine.work_offset.value - 6)))) : "Active system:
+                  Unavailable"
               id: "n7"
             -
               kind: "container"
@@ -779,11 +984,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1)
+                    <= 9) && machine.work_offset.value == 1)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1) ?? false)
+                    <= 9) && machine.work_offset.value == 1) ?? false)
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
@@ -807,7 +1012,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1) ?? false
+                    <= 9) && machine.work_offset.value == 1) ?? false
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
@@ -848,11 +1053,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2)
+                    <= 9) && machine.work_offset.value == 2)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2) ?? false)
+                    <= 9) && machine.work_offset.value == 2) ?? false)
                   id: "n11"
                   wrap: "none"
                   max_lines: 1
@@ -876,7 +1081,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2) ?? false
+                    <= 9) && machine.work_offset.value == 2) ?? false
                   id: "n12"
                   wrap: "none"
                   max_lines: 1
@@ -917,11 +1122,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3)
+                    <= 9) && machine.work_offset.value == 3)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3) ?? false)
+                    <= 9) && machine.work_offset.value == 3) ?? false)
                   id: "n13"
                   wrap: "none"
                   max_lines: 1
@@ -945,7 +1150,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3) ?? false
+                    <= 9) && machine.work_offset.value == 3) ?? false
                   id: "n14"
                   wrap: "none"
                   max_lines: 1
@@ -1000,11 +1205,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4)
+                    <= 9) && machine.work_offset.value == 4)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4) ?? false)
+                    <= 9) && machine.work_offset.value == 4) ?? false)
                   id: "n16"
                   wrap: "none"
                   max_lines: 1
@@ -1028,7 +1233,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4) ?? false
+                    <= 9) && machine.work_offset.value == 4) ?? false
                   id: "n17"
                   wrap: "none"
                   max_lines: 1
@@ -1069,11 +1274,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5)
+                    <= 9) && machine.work_offset.value == 5)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5) ?? false)
+                    <= 9) && machine.work_offset.value == 5) ?? false)
                   id: "n18"
                   wrap: "none"
                   max_lines: 1
@@ -1097,7 +1302,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5) ?? false
+                    <= 9) && machine.work_offset.value == 5) ?? false
                   id: "n19"
                   wrap: "none"
                   max_lines: 1
@@ -1138,11 +1343,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6)
+                    <= 9) && machine.work_offset.value == 6)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6) ?? false)
+                    <= 9) && machine.work_offset.value == 6) ?? false)
                   id: "n20"
                   wrap: "none"
                   max_lines: 1
@@ -1166,7 +1371,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6) ?? false
+                    <= 9) && machine.work_offset.value == 6) ?? false
                   id: "n21"
                   wrap: "none"
                   max_lines: 1
@@ -1180,6 +1385,227 @@ variants:
                 max_height: 60
                 grow: 1
               id: "n15"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "G59.1"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 7
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7) ?? false)
+                  id: "n23"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.1"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.1, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7) ?? false
+                  id: "n24"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.2"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 8
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8) ?? false)
+                  id: "n25"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.2"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.2, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8) ?? false
+                  id: "n26"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.3"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 9
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9) ?? false)
+                  id: "n27"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.3"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.3, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9) ?? false
+                  id: "n28"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              id: "n22"
               style:
                 background: "transparent"
             -
@@ -1228,7 +1654,7 @@ variants:
                     kind: "navigate"
                     target: "zero-confirm.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n31"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1262,7 +1688,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n28"
+              id: "n35"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1286,7 +1712,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n29"
+              id: "n36"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1298,7 +1724,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n27"
+          id: "n34"
       layout:
         width:
           percent: 100
@@ -1417,8 +1843,11 @@ variants:
                 text: >-
                   ((machine.work_offset.validity == "known" &&
                   machine.work_offset.value >= 1 && machine.work_offset.value <=
-                  6) ?? false) ? concat("Active system: G", text(53 +
-                  machine.work_offset.value)) : "Active system: Unavailable"
+                  9) ?? false) ? concat("Active system: ",
+                  (machine.work_offset.value <= 6 ? concat("G", text(53 +
+                  machine.work_offset.value)) : concat("G59.",
+                  text(machine.work_offset.value - 6)))) : "Active system:
+                  Unavailable"
               id: "n6"
             -
               kind: "container"
@@ -1459,11 +1888,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1)
+                    <= 9) && machine.work_offset.value == 1)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1) ?? false)
+                    <= 9) && machine.work_offset.value == 1) ?? false)
                   id: "n8"
                   wrap: "none"
                   max_lines: 1
@@ -1487,7 +1916,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1) ?? false
+                    <= 9) && machine.work_offset.value == 1) ?? false
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
@@ -1528,11 +1957,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2)
+                    <= 9) && machine.work_offset.value == 2)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2) ?? false)
+                    <= 9) && machine.work_offset.value == 2) ?? false)
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
@@ -1556,7 +1985,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2) ?? false
+                    <= 9) && machine.work_offset.value == 2) ?? false
                   id: "n11"
                   wrap: "none"
                   max_lines: 1
@@ -1597,11 +2026,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3)
+                    <= 9) && machine.work_offset.value == 3)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3) ?? false)
+                    <= 9) && machine.work_offset.value == 3) ?? false)
                   id: "n12"
                   wrap: "none"
                   max_lines: 1
@@ -1625,7 +2054,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3) ?? false
+                    <= 9) && machine.work_offset.value == 3) ?? false
                   id: "n13"
                   wrap: "none"
                   max_lines: 1
@@ -1680,11 +2109,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4)
+                    <= 9) && machine.work_offset.value == 4)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4) ?? false)
+                    <= 9) && machine.work_offset.value == 4) ?? false)
                   id: "n15"
                   wrap: "none"
                   max_lines: 1
@@ -1708,7 +2137,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4) ?? false
+                    <= 9) && machine.work_offset.value == 4) ?? false
                   id: "n16"
                   wrap: "none"
                   max_lines: 1
@@ -1749,11 +2178,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5)
+                    <= 9) && machine.work_offset.value == 5)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5) ?? false)
+                    <= 9) && machine.work_offset.value == 5) ?? false)
                   id: "n17"
                   wrap: "none"
                   max_lines: 1
@@ -1777,7 +2206,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5) ?? false
+                    <= 9) && machine.work_offset.value == 5) ?? false
                   id: "n18"
                   wrap: "none"
                   max_lines: 1
@@ -1818,11 +2247,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6)
+                    <= 9) && machine.work_offset.value == 6)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6) ?? false)
+                    <= 9) && machine.work_offset.value == 6) ?? false)
                   id: "n19"
                   wrap: "none"
                   max_lines: 1
@@ -1846,7 +2275,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6) ?? false
+                    <= 9) && machine.work_offset.value == 6) ?? false
                   id: "n20"
                   wrap: "none"
                   max_lines: 1
@@ -1860,6 +2289,227 @@ variants:
                 max_height: 30
                 grow: 1
               id: "n14"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "G59.1"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 7
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7) ?? false)
+                  id: "n22"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.1"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.1, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7) ?? false
+                  id: "n23"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.2"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 8
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8) ?? false)
+                  id: "n24"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.2"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.2, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8) ?? false
+                  id: "n25"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.3"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 9
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9) ?? false)
+                  id: "n26"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.3"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.3, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9) ?? false
+                  id: "n27"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              id: "n21"
               style:
                 background: "transparent"
             -
@@ -1908,7 +2558,7 @@ variants:
                     kind: "navigate"
                     target: "zero-confirm.yaml"
                     mode: "push"
-              id: "n23"
+              id: "n30"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1942,7 +2592,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n27"
+              id: "n34"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1965,7 +2615,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n28"
+              id: "n35"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1976,7 +2626,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n26"
+          id: "n33"
       layout:
         width:
           percent: 100
@@ -2097,8 +2747,10 @@ variants:
                 text: >-
                   ((machine.work_offset.validity == "known" &&
                   machine.work_offset.value >= 1 && machine.work_offset.value <=
-                  6) ?? false) ? concat("Active: G", text(53 +
-                  machine.work_offset.value)) : "Active: unknown"
+                  9) ?? false) ? concat("Active: ", (machine.work_offset.value
+                  <= 6 ? concat("G", text(53 + machine.work_offset.value)) :
+                  concat("G59.", text(machine.work_offset.value - 6)))) :
+                  "Active: unknown"
               id: "n7"
             -
               kind: "container"
@@ -2139,11 +2791,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1)
+                    <= 9) && machine.work_offset.value == 1)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1) ?? false)
+                    <= 9) && machine.work_offset.value == 1) ?? false)
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
@@ -2167,7 +2819,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1) ?? false
+                    <= 9) && machine.work_offset.value == 1) ?? false
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
@@ -2208,11 +2860,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2)
+                    <= 9) && machine.work_offset.value == 2)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2) ?? false)
+                    <= 9) && machine.work_offset.value == 2) ?? false)
                   id: "n11"
                   wrap: "none"
                   max_lines: 1
@@ -2236,7 +2888,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2) ?? false
+                    <= 9) && machine.work_offset.value == 2) ?? false
                   id: "n12"
                   wrap: "none"
                   max_lines: 1
@@ -2277,11 +2929,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3)
+                    <= 9) && machine.work_offset.value == 3)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3) ?? false)
+                    <= 9) && machine.work_offset.value == 3) ?? false)
                   id: "n13"
                   wrap: "none"
                   max_lines: 1
@@ -2305,7 +2957,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3) ?? false
+                    <= 9) && machine.work_offset.value == 3) ?? false
                   id: "n14"
                   wrap: "none"
                   max_lines: 1
@@ -2360,11 +3012,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4)
+                    <= 9) && machine.work_offset.value == 4)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4) ?? false)
+                    <= 9) && machine.work_offset.value == 4) ?? false)
                   id: "n16"
                   wrap: "none"
                   max_lines: 1
@@ -2388,7 +3040,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4) ?? false
+                    <= 9) && machine.work_offset.value == 4) ?? false
                   id: "n17"
                   wrap: "none"
                   max_lines: 1
@@ -2429,11 +3081,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5)
+                    <= 9) && machine.work_offset.value == 5)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5) ?? false)
+                    <= 9) && machine.work_offset.value == 5) ?? false)
                   id: "n18"
                   wrap: "none"
                   max_lines: 1
@@ -2457,7 +3109,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5) ?? false
+                    <= 9) && machine.work_offset.value == 5) ?? false
                   id: "n19"
                   wrap: "none"
                   max_lines: 1
@@ -2498,11 +3150,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6)
+                    <= 9) && machine.work_offset.value == 6)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6) ?? false)
+                    <= 9) && machine.work_offset.value == 6) ?? false)
                   id: "n20"
                   wrap: "none"
                   max_lines: 1
@@ -2526,7 +3178,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6) ?? false
+                    <= 9) && machine.work_offset.value == 6) ?? false
                   id: "n21"
                   wrap: "none"
                   max_lines: 1
@@ -2540,6 +3192,227 @@ variants:
                 max_height: 52
                 grow: 1
               id: "n15"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "G59.1"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 7
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7) ?? false)
+                  id: "n23"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.1"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.1, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7) ?? false
+                  id: "n24"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.2"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 8
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8) ?? false)
+                  id: "n25"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.2"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.2, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8) ?? false
+                  id: "n26"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.3"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 9
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9) ?? false)
+                  id: "n27"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.3"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.3, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9) ?? false
+                  id: "n28"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              id: "n22"
               style:
                 background: "transparent"
             -
@@ -2590,7 +3463,7 @@ variants:
                     kind: "navigate"
                     target: "zero-confirm.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n31"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2624,7 +3497,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n28"
+              id: "n35"
               wrap: "none"
               text_align: "center"
               asset: "shared/icons/arrow-left.png"
@@ -2647,7 +3520,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n29"
+              id: "n36"
               wrap: "none"
               text_align: "center"
               asset: "shared/icons/player-stop.png"
@@ -2658,7 +3531,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n27"
+          id: "n34"
       layout:
         width:
           percent: 100
@@ -2786,8 +3659,11 @@ variants:
                 text: >-
                   ((machine.work_offset.validity == "known" &&
                   machine.work_offset.value >= 1 && machine.work_offset.value <=
-                  6) ?? false) ? concat("Active system: G", text(53 +
-                  machine.work_offset.value)) : "Active system: Unavailable"
+                  9) ?? false) ? concat("Active system: ",
+                  (machine.work_offset.value <= 6 ? concat("G", text(53 +
+                  machine.work_offset.value)) : concat("G59.",
+                  text(machine.work_offset.value - 6)))) : "Active system:
+                  Unavailable"
               id: "n7"
             -
               kind: "container"
@@ -2828,11 +3704,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1)
+                    <= 9) && machine.work_offset.value == 1)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1) ?? false)
+                    <= 9) && machine.work_offset.value == 1) ?? false)
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
@@ -2856,7 +3732,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1) ?? false
+                    <= 9) && machine.work_offset.value == 1) ?? false
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
@@ -2897,11 +3773,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2)
+                    <= 9) && machine.work_offset.value == 2)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2) ?? false)
+                    <= 9) && machine.work_offset.value == 2) ?? false)
                   id: "n11"
                   wrap: "none"
                   max_lines: 1
@@ -2925,7 +3801,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2) ?? false
+                    <= 9) && machine.work_offset.value == 2) ?? false
                   id: "n12"
                   wrap: "none"
                   max_lines: 1
@@ -2966,11 +3842,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3)
+                    <= 9) && machine.work_offset.value == 3)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3) ?? false)
+                    <= 9) && machine.work_offset.value == 3) ?? false)
                   id: "n13"
                   wrap: "none"
                   max_lines: 1
@@ -2994,7 +3870,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3) ?? false
+                    <= 9) && machine.work_offset.value == 3) ?? false
                   id: "n14"
                   wrap: "none"
                   max_lines: 1
@@ -3035,11 +3911,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4)
+                    <= 9) && machine.work_offset.value == 4)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4) ?? false)
+                    <= 9) && machine.work_offset.value == 4) ?? false)
                   id: "n15"
                   wrap: "none"
                   max_lines: 1
@@ -3063,7 +3939,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4) ?? false
+                    <= 9) && machine.work_offset.value == 4) ?? false
                   id: "n16"
                   wrap: "none"
                   max_lines: 1
@@ -3104,11 +3980,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5)
+                    <= 9) && machine.work_offset.value == 5)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5) ?? false)
+                    <= 9) && machine.work_offset.value == 5) ?? false)
                   id: "n17"
                   wrap: "none"
                   max_lines: 1
@@ -3132,11 +4008,25 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5) ?? false
+                    <= 9) && machine.work_offset.value == 5) ?? false
                   id: "n18"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              id: "n8"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
                 -
                   kind: "button"
                   text: "G59"
@@ -3173,12 +4063,12 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6)
+                    <= 9) && machine.work_offset.value == 6)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6) ?? false)
-                  id: "n19"
+                    <= 9) && machine.work_offset.value == 6) ?? false)
+                  id: "n20"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -3201,8 +4091,215 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6) ?? false
-                  id: "n20"
+                    <= 9) && machine.work_offset.value == 6) ?? false
+                  id: "n21"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.1"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 7
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7) ?? false)
+                  id: "n22"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.1"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.1, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7) ?? false
+                  id: "n23"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.2"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 8
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8) ?? false)
+                  id: "n24"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.2"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.2, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8) ?? false
+                  id: "n25"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.3"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 9
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9) ?? false)
+                  id: "n26"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.3"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.3, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9) ?? false
+                  id: "n27"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -3214,7 +4311,7 @@ variants:
                 min_height: 28
                 max_height: 52
                 grow: 1
-              id: "n8"
+              id: "n19"
               style:
                 background: "transparent"
             -
@@ -3263,7 +4360,7 @@ variants:
                     kind: "navigate"
                     target: "zero-confirm.yaml"
                     mode: "push"
-              id: "n23"
+              id: "n30"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -3297,7 +4394,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n27"
+              id: "n34"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -3321,7 +4418,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n28"
+              id: "n35"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -3333,7 +4430,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n26"
+          id: "n33"
       layout:
         width:
           percent: 100
@@ -3453,8 +4550,10 @@ variants:
                 text: >-
                   ((machine.work_offset.validity == "known" &&
                   machine.work_offset.value >= 1 && machine.work_offset.value <=
-                  6) ?? false) ? concat("Active: G", text(53 +
-                  machine.work_offset.value)) : "Active: unknown"
+                  9) ?? false) ? concat("Active: ", (machine.work_offset.value
+                  <= 6 ? concat("G", text(53 + machine.work_offset.value)) :
+                  concat("G59.", text(machine.work_offset.value - 6)))) :
+                  "Active: unknown"
               id: "n7"
             -
               kind: "container"
@@ -3495,11 +4594,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1)
+                    <= 9) && machine.work_offset.value == 1)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1) ?? false)
+                    <= 9) && machine.work_offset.value == 1) ?? false)
                   id: "n9"
                   wrap: "none"
                   max_lines: 1
@@ -3523,7 +4622,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 1) ?? false
+                    <= 9) && machine.work_offset.value == 1) ?? false
                   id: "n10"
                   wrap: "none"
                   max_lines: 1
@@ -3564,11 +4663,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2)
+                    <= 9) && machine.work_offset.value == 2)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2) ?? false)
+                    <= 9) && machine.work_offset.value == 2) ?? false)
                   id: "n11"
                   wrap: "none"
                   max_lines: 1
@@ -3592,7 +4691,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 2) ?? false
+                    <= 9) && machine.work_offset.value == 2) ?? false
                   id: "n12"
                   wrap: "none"
                   max_lines: 1
@@ -3633,11 +4732,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3)
+                    <= 9) && machine.work_offset.value == 3)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3) ?? false)
+                    <= 9) && machine.work_offset.value == 3) ?? false)
                   id: "n13"
                   wrap: "none"
                   max_lines: 1
@@ -3661,7 +4760,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 3) ?? false
+                    <= 9) && machine.work_offset.value == 3) ?? false
                   id: "n14"
                   wrap: "none"
                   max_lines: 1
@@ -3716,11 +4815,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4)
+                    <= 9) && machine.work_offset.value == 4)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4) ?? false)
+                    <= 9) && machine.work_offset.value == 4) ?? false)
                   id: "n16"
                   wrap: "none"
                   max_lines: 1
@@ -3744,7 +4843,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 4) ?? false
+                    <= 9) && machine.work_offset.value == 4) ?? false
                   id: "n17"
                   wrap: "none"
                   max_lines: 1
@@ -3785,11 +4884,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5)
+                    <= 9) && machine.work_offset.value == 5)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5) ?? false)
+                    <= 9) && machine.work_offset.value == 5) ?? false)
                   id: "n18"
                   wrap: "none"
                   max_lines: 1
@@ -3813,7 +4912,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 5) ?? false
+                    <= 9) && machine.work_offset.value == 5) ?? false
                   id: "n19"
                   wrap: "none"
                   max_lines: 1
@@ -3854,11 +4953,11 @@ variants:
                     (session.work_coordinate_delivery ?? "") != "pending") &&
                     !((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6)
+                    <= 9) && machine.work_offset.value == 6)
                   visible_when: >-
                     !(((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6) ?? false)
+                    <= 9) && machine.work_offset.value == 6) ?? false)
                   id: "n20"
                   wrap: "none"
                   max_lines: 1
@@ -3882,7 +4981,7 @@ variants:
                   visible_when: >-
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && machine.work_offset.value == 6) ?? false
+                    <= 9) && machine.work_offset.value == 6) ?? false
                   id: "n21"
                   wrap: "none"
                   max_lines: 1
@@ -3896,6 +4995,227 @@ variants:
                 max_height: 40
                 grow: 1
               id: "n15"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "G59.1"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 7
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7) ?? false)
+                  id: "n23"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.1"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.1, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 7) ?? false
+                  id: "n24"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.2"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 8
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8) ?? false)
+                  id: "n25"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.2"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.2, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 8) ?? false
+                  id: "n26"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.3"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_work_offset"
+                          index: 9
+                  enabled_when: >-
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.work_offset == true &&
+                    (session.work_coordinate_delivery ?? "") != "pending") &&
+                    !((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9)
+                  visible_when: >-
+                    !(((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9) ?? false)
+                  id: "n27"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "G59.3"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "G59.3, current"
+                  events:
+                    activate: []
+                  visible_when: >-
+                    ((machine.work_offset.validity == "known" &&
+                    machine.work_offset.value >= 1 && machine.work_offset.value
+                    <= 9) && machine.work_offset.value == 9) ?? false
+                  id: "n28"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              id: "n22"
               style:
                 background: "transparent"
             -
@@ -3946,7 +5266,7 @@ variants:
                     kind: "navigate"
                     target: "zero-confirm.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n31"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -3980,7 +5300,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n28"
+              id: "n35"
               wrap: "none"
               text_align: "center"
             -
@@ -4002,7 +5322,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n29"
+              id: "n36"
               wrap: "none"
               text_align: "center"
           layout:
@@ -4012,7 +5332,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n27"
+          id: "n34"
       layout:
         width:
           percent: 100
@@ -4141,9 +5461,11 @@ variants:
                     text: >-
                       ((machine.work_offset.validity == "known" &&
                       machine.work_offset.value >= 1 &&
-                      machine.work_offset.value <= 6) ?? false) ? concat("Active
-                      system: G", text(53 + machine.work_offset.value)) :
-                      "Active system: Unavailable"
+                      machine.work_offset.value <= 9) ?? false) ? concat("Active
+                      system: ", (machine.work_offset.value <= 6 ? concat("G",
+                      text(53 + machine.work_offset.value)) : concat("G59.",
+                      text(machine.work_offset.value - 6)))) : "Active system:
+                      Unavailable"
                   id: "n7"
                 -
                   kind: "container"
@@ -4184,12 +5506,12 @@ variants:
                         (session.work_coordinate_delivery ?? "") != "pending")
                         && !((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 1)
                       visible_when: >-
                         !(((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 1) ?? false)
                       id: "n9"
                       wrap: "none"
@@ -4214,7 +5536,7 @@ variants:
                       visible_when: >-
                         ((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 1) ?? false
                       id: "n10"
                       wrap: "none"
@@ -4256,12 +5578,12 @@ variants:
                         (session.work_coordinate_delivery ?? "") != "pending")
                         && !((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 2)
                       visible_when: >-
                         !(((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 2) ?? false)
                       id: "n11"
                       wrap: "none"
@@ -4286,7 +5608,7 @@ variants:
                       visible_when: >-
                         ((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 2) ?? false
                       id: "n12"
                       wrap: "none"
@@ -4328,12 +5650,12 @@ variants:
                         (session.work_coordinate_delivery ?? "") != "pending")
                         && !((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 3)
                       visible_when: >-
                         !(((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 3) ?? false)
                       id: "n13"
                       wrap: "none"
@@ -4358,7 +5680,7 @@ variants:
                       visible_when: >-
                         ((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 3) ?? false
                       id: "n14"
                       wrap: "none"
@@ -4400,12 +5722,12 @@ variants:
                         (session.work_coordinate_delivery ?? "") != "pending")
                         && !((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 4)
                       visible_when: >-
                         !(((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 4) ?? false)
                       id: "n15"
                       wrap: "none"
@@ -4430,7 +5752,7 @@ variants:
                       visible_when: >-
                         ((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 4) ?? false
                       id: "n16"
                       wrap: "none"
@@ -4472,12 +5794,12 @@ variants:
                         (session.work_coordinate_delivery ?? "") != "pending")
                         && !((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 5)
                       visible_when: >-
                         !(((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 5) ?? false)
                       id: "n17"
                       wrap: "none"
@@ -4502,12 +5824,26 @@ variants:
                       visible_when: >-
                         ((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 5) ?? false
                       id: "n18"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
+                  layout:
+                    direction: "row"
+                    gap: 6
+                    shrink: 0
+                    basis: 28
+                    min_height: 28
+                    max_height: 44
+                    grow: 1
+                  id: "n8"
+                  style:
+                    background: "transparent"
+                -
+                  kind: "container"
+                  children:
                     -
                       kind: "button"
                       text: "G59"
@@ -4544,14 +5880,14 @@ variants:
                         (session.work_coordinate_delivery ?? "") != "pending")
                         && !((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 6)
                       visible_when: >-
                         !(((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 6) ?? false)
-                      id: "n19"
+                      id: "n20"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
@@ -4574,9 +5910,225 @@ variants:
                       visible_when: >-
                         ((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         machine.work_offset.value == 6) ?? false
-                      id: "n20"
+                      id: "n21"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                    -
+                      kind: "button"
+                      text: "G59.1"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "raised"
+                        foreground: "foreground"
+                        radius: 8
+                      a11y:
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
+                      events:
+                        activate:
+                          -
+                            kind: "machine_request"
+                            intent:
+                              kind: "set_work_offset"
+                              index: 7
+                      enabled_when: >-
+                        (machine.machine_state == "Idle" && (machine.timestamp
+                        ?? 0) > 0 && (machine.job.state ?? "") != "running" &&
+                        (machine.job.state ?? "") != "starting" &&
+                        (machine.job.state ?? "") != "pause_requested" &&
+                        (machine.job.state ?? "") != "resume_requested" &&
+                        (machine.job.state ?? "") != "cancelling" &&
+                        (machine.job.state ?? "") != "suspended" &&
+                        (machine.job.state ?? "") != "paused" &&
+                        machine.capabilities.work_offset == true &&
+                        (session.work_coordinate_delivery ?? "") != "pending")
+                        && !((machine.work_offset.validity == "known" &&
+                        machine.work_offset.value >= 1 &&
+                        machine.work_offset.value <= 9) &&
+                        machine.work_offset.value == 7)
+                      visible_when: >-
+                        !(((machine.work_offset.validity == "known" &&
+                        machine.work_offset.value >= 1 &&
+                        machine.work_offset.value <= 9) &&
+                        machine.work_offset.value == 7) ?? false)
+                      id: "n22"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                    -
+                      kind: "button"
+                      text: "G59.1"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      a11y:
+                        label: "G59.1, current"
+                      events:
+                        activate: []
+                      visible_when: >-
+                        ((machine.work_offset.validity == "known" &&
+                        machine.work_offset.value >= 1 &&
+                        machine.work_offset.value <= 9) &&
+                        machine.work_offset.value == 7) ?? false
+                      id: "n23"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                    -
+                      kind: "button"
+                      text: "G59.2"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "raised"
+                        foreground: "foreground"
+                        radius: 8
+                      a11y:
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
+                      events:
+                        activate:
+                          -
+                            kind: "machine_request"
+                            intent:
+                              kind: "set_work_offset"
+                              index: 8
+                      enabled_when: >-
+                        (machine.machine_state == "Idle" && (machine.timestamp
+                        ?? 0) > 0 && (machine.job.state ?? "") != "running" &&
+                        (machine.job.state ?? "") != "starting" &&
+                        (machine.job.state ?? "") != "pause_requested" &&
+                        (machine.job.state ?? "") != "resume_requested" &&
+                        (machine.job.state ?? "") != "cancelling" &&
+                        (machine.job.state ?? "") != "suspended" &&
+                        (machine.job.state ?? "") != "paused" &&
+                        machine.capabilities.work_offset == true &&
+                        (session.work_coordinate_delivery ?? "") != "pending")
+                        && !((machine.work_offset.validity == "known" &&
+                        machine.work_offset.value >= 1 &&
+                        machine.work_offset.value <= 9) &&
+                        machine.work_offset.value == 8)
+                      visible_when: >-
+                        !(((machine.work_offset.validity == "known" &&
+                        machine.work_offset.value >= 1 &&
+                        machine.work_offset.value <= 9) &&
+                        machine.work_offset.value == 8) ?? false)
+                      id: "n24"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                    -
+                      kind: "button"
+                      text: "G59.2"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      a11y:
+                        label: "G59.2, current"
+                      events:
+                        activate: []
+                      visible_when: >-
+                        ((machine.work_offset.validity == "known" &&
+                        machine.work_offset.value >= 1 &&
+                        machine.work_offset.value <= 9) &&
+                        machine.work_offset.value == 8) ?? false
+                      id: "n25"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                    -
+                      kind: "button"
+                      text: "G59.3"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "raised"
+                        foreground: "foreground"
+                        radius: 8
+                      a11y:
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
+                      events:
+                        activate:
+                          -
+                            kind: "machine_request"
+                            intent:
+                              kind: "set_work_offset"
+                              index: 9
+                      enabled_when: >-
+                        (machine.machine_state == "Idle" && (machine.timestamp
+                        ?? 0) > 0 && (machine.job.state ?? "") != "running" &&
+                        (machine.job.state ?? "") != "starting" &&
+                        (machine.job.state ?? "") != "pause_requested" &&
+                        (machine.job.state ?? "") != "resume_requested" &&
+                        (machine.job.state ?? "") != "cancelling" &&
+                        (machine.job.state ?? "") != "suspended" &&
+                        (machine.job.state ?? "") != "paused" &&
+                        machine.capabilities.work_offset == true &&
+                        (session.work_coordinate_delivery ?? "") != "pending")
+                        && !((machine.work_offset.validity == "known" &&
+                        machine.work_offset.value >= 1 &&
+                        machine.work_offset.value <= 9) &&
+                        machine.work_offset.value == 9)
+                      visible_when: >-
+                        !(((machine.work_offset.validity == "known" &&
+                        machine.work_offset.value >= 1 &&
+                        machine.work_offset.value <= 9) &&
+                        machine.work_offset.value == 9) ?? false)
+                      id: "n26"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                    -
+                      kind: "button"
+                      text: "G59.3"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      a11y:
+                        label: "G59.3, current"
+                      events:
+                        activate: []
+                      visible_when: >-
+                        ((machine.work_offset.validity == "known" &&
+                        machine.work_offset.value >= 1 &&
+                        machine.work_offset.value <= 9) &&
+                        machine.work_offset.value == 9) ?? false
+                      id: "n27"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
@@ -4588,7 +6140,7 @@ variants:
                     min_height: 28
                     max_height: 44
                     grow: 1
-                  id: "n8"
+                  id: "n19"
                   style:
                     background: "transparent"
                 -
@@ -4637,7 +6189,7 @@ variants:
                         kind: "navigate"
                         target: "zero-confirm.yaml"
                         mode: "push"
-                  id: "n23"
+                  id: "n30"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -4677,7 +6229,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n27"
+              id: "n34"
               asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
@@ -4699,7 +6251,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n28"
+              id: "n35"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -4709,7 +6261,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n26"
+          id: "n33"
       layout:
         direction: "row"
         width:

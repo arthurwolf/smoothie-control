@@ -368,19 +368,11 @@ root:
                         background: "transparent"
                       bindings:
                         text: >-
-                          at(at(machine.axes, ((machine.configured_axes ?? null)
-                          == null ? "x" : machine.configured_axes.X)),
-                          "validity") == "known" && at(at(machine.axes,
-                          ((machine.configured_axes ?? null) == null ? "x" :
-                          machine.configured_axes.X)), "value") != null &&
-                          (at(at(machine.axes, ((machine.configured_axes ??
-                          null) == null ? "x" : machine.configured_axes.X)),
-                          "unit") ?? "") != "" ? concat("",
-                          text(at(at(machine.axes, ((machine.configured_axes ??
-                          null) == null ? "x" : machine.configured_axes.X)),
-                          "value")), " ", at(at(machine.axes,
-                          ((machine.configured_axes ?? null) == null ? "x" :
-                          machine.configured_axes.X)), "unit")) : "\u2014"
+                          machine.axis_slots.X.axis.validity == "known" &&
+                          machine.axis_slots.X.axis.value != null &&
+                          (machine.axis_slots.X.axis.unit ?? "") != "" ?
+                          concat("", text(machine.axis_slots.X.axis.value), " ",
+                          machine.axis_slots.X.axis.unit) : "\u2014"
                       id: "n21"
                       max_lines: 1
                       overflow: "ellipsis"
@@ -433,19 +425,11 @@ root:
                         background: "transparent"
                       bindings:
                         text: >-
-                          at(at(machine.axes, ((machine.configured_axes ?? null)
-                          == null ? "y" : machine.configured_axes.Y)),
-                          "validity") == "known" && at(at(machine.axes,
-                          ((machine.configured_axes ?? null) == null ? "y" :
-                          machine.configured_axes.Y)), "value") != null &&
-                          (at(at(machine.axes, ((machine.configured_axes ??
-                          null) == null ? "y" : machine.configured_axes.Y)),
-                          "unit") ?? "") != "" ? concat("",
-                          text(at(at(machine.axes, ((machine.configured_axes ??
-                          null) == null ? "y" : machine.configured_axes.Y)),
-                          "value")), " ", at(at(machine.axes,
-                          ((machine.configured_axes ?? null) == null ? "y" :
-                          machine.configured_axes.Y)), "unit")) : "\u2014"
+                          machine.axis_slots.Y.axis.validity == "known" &&
+                          machine.axis_slots.Y.axis.value != null &&
+                          (machine.axis_slots.Y.axis.unit ?? "") != "" ?
+                          concat("", text(machine.axis_slots.Y.axis.value), " ",
+                          machine.axis_slots.Y.axis.unit) : "\u2014"
                       id: "n24"
                       max_lines: 1
                       overflow: "ellipsis"
@@ -503,19 +487,11 @@ root:
                         background: "transparent"
                       bindings:
                         text: >-
-                          at(at(machine.axes, ((machine.configured_axes ?? null)
-                          == null ? "z" : machine.configured_axes.Z)),
-                          "validity") == "known" && at(at(machine.axes,
-                          ((machine.configured_axes ?? null) == null ? "z" :
-                          machine.configured_axes.Z)), "value") != null &&
-                          (at(at(machine.axes, ((machine.configured_axes ??
-                          null) == null ? "z" : machine.configured_axes.Z)),
-                          "unit") ?? "") != "" ? concat("",
-                          text(at(at(machine.axes, ((machine.configured_axes ??
-                          null) == null ? "z" : machine.configured_axes.Z)),
-                          "value")), " ", at(at(machine.axes,
-                          ((machine.configured_axes ?? null) == null ? "z" :
-                          machine.configured_axes.Z)), "unit")) : "\u2014"
+                          machine.axis_slots.Z.axis.validity == "known" &&
+                          machine.axis_slots.Z.axis.value != null &&
+                          (machine.axis_slots.Z.axis.unit ?? "") != "" ?
+                          concat("", text(machine.axis_slots.Z.axis.value), " ",
+                          machine.axis_slots.Z.axis.unit) : "\u2014"
                       id: "n27"
                       max_lines: 1
                       overflow: "ellipsis"
@@ -560,13 +536,196 @@ root:
                 machine.interface_profile.plotter == true)) ||
                 ((at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "z" : machine.configured_axes.Z)) ?? null) != null)
+            -
+              kind: "container"
+              id: "prow4"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "A position"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      id: "n29"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "body"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          machine.axis_slots.A.axis.validity == "known" &&
+                          machine.axis_slots.A.axis.value != null &&
+                          (machine.axis_slots.A.axis.unit ?? "") != "" ?
+                          concat("", text(machine.axis_slots.A.axis.value), " ",
+                          machine.axis_slots.A.axis.unit) : "\u2014"
+                      id: "n30"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                  layout:
+                    gap: 1
+                    padding:
+                      top: 2
+                      right: 6
+                      bottom: 2
+                      left: 6
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 12
+                  visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
+                  id: "n28"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "B position"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      id: "n32"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "body"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          machine.axis_slots.B.axis.validity == "known" &&
+                          machine.axis_slots.B.axis.value != null &&
+                          (machine.axis_slots.B.axis.unit ?? "") != "" ?
+                          concat("", text(machine.axis_slots.B.axis.value), " ",
+                          machine.axis_slots.B.axis.unit) : "\u2014"
+                      id: "n33"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                  layout:
+                    gap: 1
+                    padding:
+                      top: 2
+                      right: 6
+                      bottom: 2
+                      left: 6
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 12
+                  visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+                  id: "n31"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "C position"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      id: "n35"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "body"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          machine.axis_slots.C.axis.validity == "known" &&
+                          machine.axis_slots.C.axis.value != null &&
+                          (machine.axis_slots.C.axis.unit ?? "") != "" ?
+                          concat("", text(machine.axis_slots.C.axis.value), " ",
+                          machine.axis_slots.C.axis.unit) : "\u2014"
+                      id: "n36"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                  layout:
+                    gap: 1
+                    padding:
+                      top: 2
+                      right: 6
+                      bottom: 2
+                      left: 6
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 12
+                  visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+                  id: "n34"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 8
+                basis: 60
+                min_height: 60
+                max_height: 68
+                grow: 1
+                shrink: 0
+              visible_when: >-
+                ((machine.axis_slots.A.id ?? "") != "") ||
+                ((machine.axis_slots.B.id ?? "") != "") ||
+                ((machine.axis_slots.C.id ?? "") != "")
           layout:
             gap: 8
             shrink: 0
-            grow: 1
-            basis: 60
-            min_height: 60
-            max_height: 68
+            grow: 2
+            basis: 128
+            min_height: 128
+            max_height: 144
           style:
             background: "transparent"
           id: "n18"
@@ -602,7 +761,7 @@ root:
                 kind: "navigate"
                 target: "settings.yaml"
                 mode: "push"
-          id: "n29"
+          id: "n38"
           asset: "shared/icons/settings.png"
         -
           kind: "button"
@@ -623,7 +782,7 @@ root:
                 kind: "navigate"
                 target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
-          id: "n30"
+          id: "n39"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -632,7 +791,7 @@ root:
         height: 32
       style:
         background: "transparent"
-      id: "n28"
+      id: "n37"
   layout:
     width:
       percent: 100
@@ -1007,20 +1166,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "x" :
-                              machine.configured_axes.X)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "x" :
-                              machine.configured_axes.X)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.X.axis.validity == "known" &&
+                              machine.axis_slots.X.axis.value != null &&
+                              (machine.axis_slots.X.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.X.axis.value),
+                              " ", machine.axis_slots.X.axis.unit) : "\u2014"
                           id: "n21"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -1074,20 +1224,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "y" :
-                              machine.configured_axes.Y)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "y" :
-                              machine.configured_axes.Y)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.Y.axis.validity == "known" &&
+                              machine.axis_slots.Y.axis.value != null &&
+                              (machine.axis_slots.Y.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.Y.axis.value),
+                              " ", machine.axis_slots.Y.axis.unit) : "\u2014"
                           id: "n24"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -1145,20 +1286,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "z" :
-                              machine.configured_axes.Z)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "z" :
-                              machine.configured_axes.Z)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.Z.axis.validity == "known" &&
+                              machine.axis_slots.Z.axis.value != null &&
+                              (machine.axis_slots.Z.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.Z.axis.value),
+                              " ", machine.axis_slots.Z.axis.unit) : "\u2014"
                           id: "n27"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -1182,6 +1314,61 @@ variants:
                         null ? "z" : machine.configured_axes.Z)) ?? null) !=
                         null
                       id: "n25"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "A position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "medium_caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n29"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "medium_body"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.A.axis.validity == "known" &&
+                              machine.axis_slots.A.axis.value != null &&
+                              (machine.axis_slots.A.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.A.axis.value),
+                              " ", machine.axis_slots.A.axis.unit) : "\u2014"
+                          id: "n30"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 1
+                        padding:
+                          top: 3
+                          right: 8
+                          bottom: 3
+                          left: 8
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 17
+                      visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
+                      id: "n28"
                   style:
                     background: "transparent"
                   layout:
@@ -1204,13 +1391,141 @@ variants:
                     machine.interface_profile.plotter == true)) ||
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "z" : machine.configured_axes.Z)) ?? null) != null)
+                    || ((machine.axis_slots.A.id ?? "") != "")
+                -
+                  kind: "container"
+                  id: "prow4"
+                  children:
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "B position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "medium_caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n32"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "medium_body"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.B.axis.validity == "known" &&
+                              machine.axis_slots.B.axis.value != null &&
+                              (machine.axis_slots.B.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.B.axis.value),
+                              " ", machine.axis_slots.B.axis.unit) : "\u2014"
+                          id: "n33"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 1
+                        padding:
+                          top: 3
+                          right: 8
+                          bottom: 3
+                          left: 8
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 17
+                      visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+                      id: "n31"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "C position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "medium_caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n35"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "medium_body"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.C.axis.validity == "known" &&
+                              machine.axis_slots.C.axis.value != null &&
+                              (machine.axis_slots.C.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.C.axis.value),
+                              " ", machine.axis_slots.C.axis.unit) : "\u2014"
+                          id: "n36"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 1
+                        padding:
+                          top: 3
+                          right: 8
+                          bottom: 3
+                          left: 8
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 17
+                      visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+                      id: "n34"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 11
+                    basis: 86
+                    min_height: 86
+                    max_height: 94
+                    grow: 1
+                    shrink: 0
+                  visible_when: >-
+                    ((machine.axis_slots.B.id ?? "") != "") ||
+                    ((machine.axis_slots.C.id ?? "") != "")
               layout:
                 gap: 11
                 shrink: 0
-                grow: 1
-                basis: 86
-                min_height: 86
-                max_height: 94
+                grow: 2
+                basis: 183
+                min_height: 183
+                max_height: 199
               style:
                 background: "transparent"
               id: "n18"
@@ -1246,7 +1561,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n29"
+              id: "n38"
               asset: "shared/icons/settings.png"
             -
               kind: "button"
@@ -1267,7 +1582,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n30"
+              id: "n39"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -1276,7 +1591,7 @@ variants:
             height: 45
           style:
             background: "transparent"
-          id: "n28"
+          id: "n37"
       layout:
         width:
           percent: 100
@@ -1546,20 +1861,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "x" :
-                              machine.configured_axes.X)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "x" :
-                              machine.configured_axes.X)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.X.axis.validity == "known" &&
+                              machine.axis_slots.X.axis.value != null &&
+                              (machine.axis_slots.X.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.X.axis.value),
+                              " ", machine.axis_slots.X.axis.unit) : "\u2014"
                           id: "n15"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -1613,20 +1919,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "y" :
-                              machine.configured_axes.Y)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "y" :
-                              machine.configured_axes.Y)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.Y.axis.validity == "known" &&
+                              machine.axis_slots.Y.axis.value != null &&
+                              (machine.axis_slots.Y.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.Y.axis.value),
+                              " ", machine.axis_slots.Y.axis.unit) : "\u2014"
                           id: "n18"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -1708,20 +2005,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "z" :
-                              machine.configured_axes.Z)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "z" :
-                              machine.configured_axes.Z)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.Z.axis.validity == "known" &&
+                              machine.axis_slots.Z.axis.value != null &&
+                              (machine.axis_slots.Z.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.Z.axis.value),
+                              " ", machine.axis_slots.Z.axis.unit) : "\u2014"
                           id: "n21"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -1745,6 +2033,61 @@ variants:
                         null ? "z" : machine.configured_axes.Z)) ?? null) !=
                         null
                       id: "n19"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "A position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n23"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.A.axis.validity == "known" &&
+                              machine.axis_slots.A.axis.value != null &&
+                              (machine.axis_slots.A.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.A.axis.value),
+                              " ", machine.axis_slots.A.axis.unit) : "\u2014"
+                          id: "n24"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
+                      id: "n22"
                   style:
                     background: "transparent"
                   layout:
@@ -1758,13 +2101,141 @@ variants:
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "z" : machine.configured_axes.Z)) ?? null) != null)
+                    || ((machine.axis_slots.A.id ?? "") != "")
+                -
+                  kind: "container"
+                  id: "prow5"
+                  children:
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "B position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n26"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.B.axis.validity == "known" &&
+                              machine.axis_slots.B.axis.value != null &&
+                              (machine.axis_slots.B.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.B.axis.value),
+                              " ", machine.axis_slots.B.axis.unit) : "\u2014"
+                          id: "n27"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+                      id: "n25"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "C position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n29"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.C.axis.validity == "known" &&
+                              machine.axis_slots.C.axis.value != null &&
+                              (machine.axis_slots.C.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.C.axis.value),
+                              " ", machine.axis_slots.C.axis.unit) : "\u2014"
+                          id: "n30"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+                      id: "n28"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 4
+                    basis: 34
+                    min_height: 34
+                    max_height: 42
+                    grow: 1
+                    shrink: 0
+                  visible_when: >-
+                    ((machine.axis_slots.B.id ?? "") != "") ||
+                    ((machine.axis_slots.C.id ?? "") != "")
               layout:
                 gap: 4
                 shrink: 0
-                grow: 2
-                basis: 72
-                min_height: 72
-                max_height: 88
+                grow: 3
+                basis: 110
+                min_height: 110
+                max_height: 134
               style:
                 background: "transparent"
               id: "n12"
@@ -1800,7 +2271,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n23"
+              id: "n32"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1824,7 +2295,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n33"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1836,7 +2307,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n22"
+          id: "n31"
       layout:
         width:
           percent: 100
@@ -2106,20 +2577,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "x" :
-                              machine.configured_axes.X)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "x" :
-                              machine.configured_axes.X)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.X.axis.validity == "known" &&
+                              machine.axis_slots.X.axis.value != null &&
+                              (machine.axis_slots.X.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.X.axis.value),
+                              " ", machine.axis_slots.X.axis.unit) : "\u2014"
                           id: "n15"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2173,20 +2635,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "y" :
-                              machine.configured_axes.Y)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "y" :
-                              machine.configured_axes.Y)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.Y.axis.validity == "known" &&
+                              machine.axis_slots.Y.axis.value != null &&
+                              (machine.axis_slots.Y.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.Y.axis.value),
+                              " ", machine.axis_slots.Y.axis.unit) : "\u2014"
                           id: "n18"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2268,20 +2721,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "z" :
-                              machine.configured_axes.Z)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "z" :
-                              machine.configured_axes.Z)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.Z.axis.validity == "known" &&
+                              machine.axis_slots.Z.axis.value != null &&
+                              (machine.axis_slots.Z.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.Z.axis.value),
+                              " ", machine.axis_slots.Z.axis.unit) : "\u2014"
                           id: "n21"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2305,6 +2749,61 @@ variants:
                         null ? "z" : machine.configured_axes.Z)) ?? null) !=
                         null
                       id: "n19"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "A position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n23"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.A.axis.validity == "known" &&
+                              machine.axis_slots.A.axis.value != null &&
+                              (machine.axis_slots.A.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.A.axis.value),
+                              " ", machine.axis_slots.A.axis.unit) : "\u2014"
+                          id: "n24"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
+                      id: "n22"
                   style:
                     background: "transparent"
                   layout:
@@ -2318,13 +2817,141 @@ variants:
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "z" : machine.configured_axes.Z)) ?? null) != null)
+                    || ((machine.axis_slots.A.id ?? "") != "")
+                -
+                  kind: "container"
+                  id: "prow5"
+                  children:
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "B position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n26"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.B.axis.validity == "known" &&
+                              machine.axis_slots.B.axis.value != null &&
+                              (machine.axis_slots.B.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.B.axis.value),
+                              " ", machine.axis_slots.B.axis.unit) : "\u2014"
+                          id: "n27"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+                      id: "n25"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "C position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n29"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.C.axis.validity == "known" &&
+                              machine.axis_slots.C.axis.value != null &&
+                              (machine.axis_slots.C.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.C.axis.value),
+                              " ", machine.axis_slots.C.axis.unit) : "\u2014"
+                          id: "n30"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+                      id: "n28"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 4
+                    basis: 34
+                    min_height: 34
+                    max_height: 42
+                    grow: 1
+                    shrink: 0
+                  visible_when: >-
+                    ((machine.axis_slots.B.id ?? "") != "") ||
+                    ((machine.axis_slots.C.id ?? "") != "")
               layout:
                 gap: 4
                 shrink: 0
-                grow: 2
-                basis: 72
-                min_height: 72
-                max_height: 88
+                grow: 3
+                basis: 110
+                min_height: 110
+                max_height: 134
               style:
                 background: "transparent"
               id: "n12"
@@ -2360,7 +2987,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n23"
+              id: "n32"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2384,7 +3011,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n33"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2396,7 +3023,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n22"
+          id: "n31"
       layout:
         width:
           percent: 100
@@ -2658,20 +3285,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "x" :
-                              machine.configured_axes.X)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "x" :
-                              machine.configured_axes.X)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.X.axis.validity == "known" &&
+                              machine.axis_slots.X.axis.value != null &&
+                              (machine.axis_slots.X.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.X.axis.value),
+                              " ", machine.axis_slots.X.axis.unit) : "\u2014"
                           id: "n14"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2725,20 +3343,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "y" :
-                              machine.configured_axes.Y)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "y" :
-                              machine.configured_axes.Y)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.Y.axis.validity == "known" &&
+                              machine.axis_slots.Y.axis.value != null &&
+                              (machine.axis_slots.Y.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.Y.axis.value),
+                              " ", machine.axis_slots.Y.axis.unit) : "\u2014"
                           id: "n17"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2820,20 +3429,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "z" :
-                              machine.configured_axes.Z)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "z" :
-                              machine.configured_axes.Z)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.Z.axis.validity == "known" &&
+                              machine.axis_slots.Z.axis.value != null &&
+                              (machine.axis_slots.Z.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.Z.axis.value),
+                              " ", machine.axis_slots.Z.axis.unit) : "\u2014"
                           id: "n20"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2857,6 +3457,61 @@ variants:
                         null ? "z" : machine.configured_axes.Z)) ?? null) !=
                         null
                       id: "n18"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "A position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "tiny_button"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n22"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "tiny_button"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.A.axis.validity == "known" &&
+                              machine.axis_slots.A.axis.value != null &&
+                              (machine.axis_slots.A.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.A.axis.value),
+                              " ", machine.axis_slots.A.axis.unit) : "\u2014"
+                          id: "n23"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
+                      id: "n21"
                   style:
                     background: "transparent"
                   layout:
@@ -2870,13 +3525,141 @@ variants:
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "z" : machine.configured_axes.Z)) ?? null) != null)
+                    || ((machine.axis_slots.A.id ?? "") != "")
+                -
+                  kind: "container"
+                  id: "prow5"
+                  children:
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "B position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "tiny_button"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n25"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "tiny_button"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.B.axis.validity == "known" &&
+                              machine.axis_slots.B.axis.value != null &&
+                              (machine.axis_slots.B.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.B.axis.value),
+                              " ", machine.axis_slots.B.axis.unit) : "\u2014"
+                          id: "n26"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+                      id: "n24"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "C position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "tiny_button"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n28"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "tiny_button"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.C.axis.validity == "known" &&
+                              machine.axis_slots.C.axis.value != null &&
+                              (machine.axis_slots.C.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.C.axis.value),
+                              " ", machine.axis_slots.C.axis.unit) : "\u2014"
+                          id: "n29"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+                      id: "n27"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 4
+                    basis: 26
+                    min_height: 26
+                    max_height: 34
+                    grow: 1
+                    shrink: 0
+                  visible_when: >-
+                    ((machine.axis_slots.B.id ?? "") != "") ||
+                    ((machine.axis_slots.C.id ?? "") != "")
               layout:
                 gap: 4
                 shrink: 0
-                grow: 2
-                basis: 56
-                min_height: 56
-                max_height: 72
+                grow: 3
+                basis: 86
+                min_height: 86
+                max_height: 110
               style:
                 background: "transparent"
               id: "n11"
@@ -2912,7 +3695,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n22"
+              id: "n31"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2935,7 +3718,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n23"
+              id: "n32"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2946,7 +3729,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n21"
+          id: "n30"
       layout:
         width:
           percent: 100
@@ -3218,20 +4001,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "x" :
-                              machine.configured_axes.X)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "x" :
-                              machine.configured_axes.X)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.X.axis.validity == "known" &&
+                              machine.axis_slots.X.axis.value != null &&
+                              (machine.axis_slots.X.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.X.axis.value),
+                              " ", machine.axis_slots.X.axis.unit) : "\u2014"
                           id: "n15"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -3285,20 +4059,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "y" :
-                              machine.configured_axes.Y)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "y" :
-                              machine.configured_axes.Y)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.Y.axis.validity == "known" &&
+                              machine.axis_slots.Y.axis.value != null &&
+                              (machine.axis_slots.Y.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.Y.axis.value),
+                              " ", machine.axis_slots.Y.axis.unit) : "\u2014"
                           id: "n18"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -3356,20 +4121,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "z" :
-                              machine.configured_axes.Z)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "z" :
-                              machine.configured_axes.Z)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.Z.axis.validity == "known" &&
+                              machine.axis_slots.Z.axis.value != null &&
+                              (machine.axis_slots.Z.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.Z.axis.value),
+                              " ", machine.axis_slots.Z.axis.unit) : "\u2014"
                           id: "n21"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -3393,6 +4149,61 @@ variants:
                         null ? "z" : machine.configured_axes.Z)) ?? null) !=
                         null
                       id: "n19"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "A position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n23"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.A.axis.validity == "known" &&
+                              machine.axis_slots.A.axis.value != null &&
+                              (machine.axis_slots.A.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.A.axis.value),
+                              " ", machine.axis_slots.A.axis.unit) : "\u2014"
+                          id: "n24"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
+                      id: "n22"
                   style:
                     background: "transparent"
                   layout:
@@ -3415,13 +4226,141 @@ variants:
                     machine.interface_profile.plotter == true)) ||
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "z" : machine.configured_axes.Z)) ?? null) != null)
+                    || ((machine.axis_slots.A.id ?? "") != "")
+                -
+                  kind: "container"
+                  id: "prow4"
+                  children:
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "B position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n26"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.B.axis.validity == "known" &&
+                              machine.axis_slots.B.axis.value != null &&
+                              (machine.axis_slots.B.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.B.axis.value),
+                              " ", machine.axis_slots.B.axis.unit) : "\u2014"
+                          id: "n27"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+                      id: "n25"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "C position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n29"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.C.axis.validity == "known" &&
+                              machine.axis_slots.C.axis.value != null &&
+                              (machine.axis_slots.C.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.C.axis.value),
+                              " ", machine.axis_slots.C.axis.unit) : "\u2014"
+                          id: "n30"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+                      id: "n28"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 4
+                    basis: 40
+                    min_height: 40
+                    max_height: 48
+                    grow: 1
+                    shrink: 0
+                  visible_when: >-
+                    ((machine.axis_slots.B.id ?? "") != "") ||
+                    ((machine.axis_slots.C.id ?? "") != "")
               layout:
                 gap: 4
                 shrink: 0
-                grow: 1
-                basis: 40
-                min_height: 40
-                max_height: 48
+                grow: 2
+                basis: 84
+                min_height: 84
+                max_height: 100
               style:
                 background: "transparent"
               id: "n12"
@@ -3457,7 +4396,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n23"
+              id: "n32"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -3481,7 +4420,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n33"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -3493,7 +4432,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n22"
+          id: "n31"
       layout:
         width:
           percent: 100
@@ -3760,20 +4699,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "x" :
-                              machine.configured_axes.X)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "x" :
-                              machine.configured_axes.X)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "x" : machine.configured_axes.X)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.X.axis.validity == "known" &&
+                              machine.axis_slots.X.axis.value != null &&
+                              (machine.axis_slots.X.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.X.axis.value),
+                              " ", machine.axis_slots.X.axis.unit) : "\u2014"
                           id: "n15"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -3827,20 +4757,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "y" :
-                              machine.configured_axes.Y)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "y" :
-                              machine.configured_axes.Y)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "y" : machine.configured_axes.Y)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.Y.axis.validity == "known" &&
+                              machine.axis_slots.Y.axis.value != null &&
+                              (machine.axis_slots.Y.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.Y.axis.value),
+                              " ", machine.axis_slots.Y.axis.unit) : "\u2014"
                           id: "n18"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -3898,20 +4819,11 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "validity") == "known" && at(at(machine.axes,
-                              ((machine.configured_axes ?? null) == null ? "z" :
-                              machine.configured_axes.Z)), "value") != null &&
-                              (at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "unit") ?? "") != "" ? concat("",
-                              text(at(at(machine.axes, ((machine.configured_axes
-                              ?? null) == null ? "z" :
-                              machine.configured_axes.Z)), "value")), " ",
-                              at(at(machine.axes, ((machine.configured_axes ??
-                              null) == null ? "z" : machine.configured_axes.Z)),
-                              "unit")) : "\u2014"
+                              machine.axis_slots.Z.axis.validity == "known" &&
+                              machine.axis_slots.Z.axis.value != null &&
+                              (machine.axis_slots.Z.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.Z.axis.value),
+                              " ", machine.axis_slots.Z.axis.unit) : "\u2014"
                           id: "n21"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -3935,6 +4847,61 @@ variants:
                         null ? "z" : machine.configured_axes.Z)) ?? null) !=
                         null
                       id: "n19"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "A position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n23"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.A.axis.validity == "known" &&
+                              machine.axis_slots.A.axis.value != null &&
+                              (machine.axis_slots.A.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.A.axis.value),
+                              " ", machine.axis_slots.A.axis.unit) : "\u2014"
+                          id: "n24"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
+                      id: "n22"
                   style:
                     background: "transparent"
                   layout:
@@ -3957,13 +4924,141 @@ variants:
                     machine.interface_profile.plotter == true)) ||
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "z" : machine.configured_axes.Z)) ?? null) != null)
+                    || ((machine.axis_slots.A.id ?? "") != "")
+                -
+                  kind: "container"
+                  id: "prow4"
+                  children:
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "B position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n26"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.B.axis.validity == "known" &&
+                              machine.axis_slots.B.axis.value != null &&
+                              (machine.axis_slots.B.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.B.axis.value),
+                              " ", machine.axis_slots.B.axis.unit) : "\u2014"
+                          id: "n27"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+                      id: "n25"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "C position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n29"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              machine.axis_slots.C.axis.validity == "known" &&
+                              machine.axis_slots.C.axis.value != null &&
+                              (machine.axis_slots.C.axis.unit ?? "") != "" ?
+                              concat("", text(machine.axis_slots.C.axis.value),
+                              " ", machine.axis_slots.C.axis.unit) : "\u2014"
+                          id: "n30"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 0
+                        padding:
+                          top: 2
+                          right: 6
+                          bottom: 2
+                          left: 6
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+                      id: "n28"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 4
+                    basis: 40
+                    min_height: 40
+                    max_height: 48
+                    grow: 1
+                    shrink: 0
+                  visible_when: >-
+                    ((machine.axis_slots.B.id ?? "") != "") ||
+                    ((machine.axis_slots.C.id ?? "") != "")
               layout:
                 gap: 4
                 shrink: 0
-                grow: 1
-                basis: 40
-                min_height: 40
-                max_height: 48
+                grow: 2
+                basis: 84
+                min_height: 84
+                max_height: 100
               style:
                 background: "transparent"
               id: "n12"
@@ -3997,7 +5092,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n23"
+              id: "n32"
               asset: "shared/icons/settings.png"
               icon_stack: true
               wrap: "none"
@@ -4019,7 +5114,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n33"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -4029,7 +5124,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n22"
+          id: "n31"
       layout:
         direction: "row"
         width:

@@ -69,15 +69,7 @@ root:
         -
           kind: "container"
           children:
-            -
-              kind: "button"
-              id: "wifi_enabled"
-              asset: "icons/wifi.png"
-              text: "Turn Wi-Fi off"
-              bindings: {text: "(settings.wifi.enabled ?? true) ? \"Turn Wi-Fi off\" : \"Turn Wi-Fi on\""}
-              layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
-              events: {activate: [{kind: "set_setting", key: "wifi.enabled", value_expr: "!(settings.wifi.enabled ?? true)"}]}
+            - {kind: "switch", id: "wifi_enabled", label: "Wi-Fi", bindings: {value: "settings.wifi.enabled ?? true"}, layout: {min_height: 52, shrink: 0, grow: 1, basis: 0}, events: {change: [{kind: "set_setting", key: "wifi.enabled", value: {expr: "!(settings.wifi.enabled ?? true)"}}]}}
             - {kind: "button", asset: "icons/scan.png", text: "Scan", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Scan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}, id: "wifi_scan"}
           layout: {direction: "row", align: "start", gap: 12, shrink: 0}
           style: {background: "transparent"}
@@ -324,15 +316,7 @@ variants:
                 -
                   kind: "container"
                   children:
-                    -
-                      kind: "button"
-                      id: "wifi_enabled"
-                      asset: "icons/wifi.png"
-                      text: "Turn Wi-Fi off"
-                      bindings: {text: "(settings.wifi.enabled ?? true) ? \"Turn Wi-Fi off\" : \"Turn Wi-Fi on\""}
-                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
-                      events: {activate: [{kind: "set_setting", key: "wifi.enabled", value_expr: "!(settings.wifi.enabled ?? true)"}]}
+                    - {kind: "switch", id: "wifi_enabled", label: "Wi-Fi", bindings: {value: "settings.wifi.enabled ?? true"}, layout: {min_height: 52, shrink: 0, grow: 1, basis: 0}, events: {change: [{kind: "set_setting", key: "wifi.enabled", value: {expr: "!(settings.wifi.enabled ?? true)"}}]}}
                     - {kind: "button", asset: "icons/scan.png", text: "Scan", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Scan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}, id: "wifi_scan"}
                   layout: {direction: "row", align: "start", gap: 12, shrink: 0}
                   style: {background: "transparent"}
@@ -562,15 +546,7 @@ variants:
             -
               kind: "container"
               children:
-                -
-                  kind: "button"
-                  id: "wifi_enabled"
-                  asset: "icons/wifi.png"
-                  text: "Turn Wi-Fi off"
-                  bindings: {text: "(settings.wifi.enabled ?? true) ? \"Turn Wi-Fi off\" : \"Turn Wi-Fi on\""}
-                  layout: {height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}
-                  style: {background: "raised", foreground: "foreground", radius: 6, text_role: "label"}
-                  events: {activate: [{kind: "set_setting", key: "wifi.enabled", value_expr: "!(settings.wifi.enabled ?? true)"}]}
+                - {kind: "switch", id: "wifi_enabled", label: "Wi-Fi", bindings: {value: "settings.wifi.enabled ?? true"}, layout: {min_height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}, events: {change: [{kind: "set_setting", key: "wifi.enabled", value: {expr: "!(settings.wifi.enabled ?? true)"}}]}}
                 - {kind: "button", asset: "icons/scan.png", text: "Scan", layout: {height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Scan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}, id: "wifi_scan"}
               layout: {direction: "row", align: "start", gap: 6, shrink: 0, wrap: true}
               style: {background: "transparent"}
@@ -796,15 +772,7 @@ variants:
             -
               kind: "container"
               children:
-                -
-                  kind: "button"
-                  id: "wifi_enabled"
-                  asset: "icons/wifi.png"
-                  text: "Turn Wi-Fi off"
-                  bindings: {text: "(settings.wifi.enabled ?? true) ? \"Turn Wi-Fi off\" : \"Turn Wi-Fi on\""}
-                  layout: {height: 40, shrink: 0, grow: 1, basis: 0}
-                  style: {background: "raised", foreground: "foreground", radius: 6, text_role: "label"}
-                  events: {activate: [{kind: "set_setting", key: "wifi.enabled", value_expr: "!(settings.wifi.enabled ?? true)"}]}
+                - {kind: "switch", id: "wifi_enabled", label: "Wi-Fi", bindings: {value: "settings.wifi.enabled ?? true"}, layout: {min_height: 40, shrink: 0, grow: 1, basis: 0}, events: {change: [{kind: "set_setting", key: "wifi.enabled", value: {expr: "!(settings.wifi.enabled ?? true)"}}]}}
                 - {kind: "button", asset: "icons/scan.png", text: "Scan", layout: {height: 40, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Scan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}, id: "wifi_scan"}
               layout: {direction: "row", align: "start", gap: 6, shrink: 0}
               style: {background: "transparent"}
@@ -1030,15 +998,7 @@ variants:
             -
               kind: "container"
               children:
-                -
-                  kind: "button"
-                  id: "wifi_enabled"
-                  asset: "icons/wifi.png"
-                  text: "Turn Wi-Fi off"
-                  bindings: {text: "(settings.wifi.enabled ?? true) ? \"Turn Wi-Fi off\" : \"Turn Wi-Fi on\""}
-                  layout: {height: 28, shrink: 0, grow: 1, basis: 0}
-                  style: {background: "raised", foreground: "foreground", radius: 6, text_role: "tiny_button"}
-                  events: {activate: [{kind: "set_setting", key: "wifi.enabled", value_expr: "!(settings.wifi.enabled ?? true)"}]}
+                - {kind: "switch", id: "wifi_enabled", label: "Wi-Fi", bindings: {value: "settings.wifi.enabled ?? true"}, layout: {min_height: 28, shrink: 0, grow: 1, basis: 0}, events: {change: [{kind: "set_setting", key: "wifi.enabled", value: {expr: "!(settings.wifi.enabled ?? true)"}}]}}
                 - {kind: "button", asset: "icons/scan.png", text: "Scan", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Scan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}, id: "wifi_scan"}
               layout: {direction: "row", align: "start", gap: 4, shrink: 0}
               style: {background: "transparent"}
@@ -1262,14 +1222,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_state_row"
-            -
-              kind: "button"
-              id: "wifi_enabled"
-              text: "Turn Wi-Fi off"
-              bindings: {text: "(settings.wifi.enabled ?? true) ? \"Turn Wi-Fi off\" : \"Turn Wi-Fi on\""}
-              layout: {height: 28, shrink: 0, width: {percent: 100}}
-              style: {background: "raised", foreground: "foreground", radius: 6, text_role: "tiny_button"}
-              events: {activate: [{kind: "set_setting", key: "wifi.enabled", value_expr: "!(settings.wifi.enabled ?? true)"}]}
+            - {kind: "switch", id: "wifi_enabled", label: "Wi-Fi", bindings: {value: "settings.wifi.enabled ?? true"}, layout: {min_height: 28, shrink: 0, width: {percent: 100}}, events: {change: [{kind: "set_setting", key: "wifi.enabled", value: {expr: "!(settings.wifi.enabled ?? true)"}}]}}
             - {kind: "button", text: "Scan", layout: {height: 28, shrink: 0, width: {percent: 100}}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Scan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}, id: "wifi_scan"}
             - {kind: "text", id: "wifi_error_text", text: "", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "network.error ?? \"\""}, visible_when: "(network.error ?? \"\") != \"\""}
             - {kind: "text", id: "wifi_persistence_error", text: "", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "settings.wifi_persistence_error ?? \"\""}, visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""}

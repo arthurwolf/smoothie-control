@@ -35,7 +35,11 @@ root:
        (parameters.axis == "y" && parameters.mode == "coarse") ? ("Y coarse") :
        (parameters.axis == "z" && parameters.mode == "fine") ? ("Z fine") :
        (parameters.axis == "z" && parameters.mode == "coarse") ? ("Z coarse") :
-       (parameters.axis == "a" && parameters.mode == "fine") ? ("A fine") : ("A
+       (parameters.axis == "a" && parameters.mode == "fine") ? ("A fine") :
+       (parameters.axis == "a" && parameters.mode == "coarse") ? ("A coarse") :
+       (parameters.axis == "b" && parameters.mode == "fine") ? ("B fine") :
+       (parameters.axis == "b" && parameters.mode == "coarse") ? ("B coarse") :
+       (parameters.axis == "c" && parameters.mode == "fine") ? ("C fine") : ("C
        coarse")
      id: "n3"
     -
@@ -60,7 +64,11 @@ root:
        (parameters.axis == "y" && parameters.mode == "coarse") ? ("Y coarse") :
        (parameters.axis == "z" && parameters.mode == "fine") ? ("Z fine") :
        (parameters.axis == "z" && parameters.mode == "coarse") ? ("Z coarse") :
-       (parameters.axis == "a" && parameters.mode == "fine") ? ("A fine") : ("A
+       (parameters.axis == "a" && parameters.mode == "fine") ? ("A fine") :
+       (parameters.axis == "a" && parameters.mode == "coarse") ? ("A coarse") :
+       (parameters.axis == "b" && parameters.mode == "fine") ? ("B fine") :
+       (parameters.axis == "b" && parameters.mode == "coarse") ? ("B coarse") :
+       (parameters.axis == "c" && parameters.mode == "fine") ? ("C fine") : ("C
        coarse")
      id: "n4"
    layout:
@@ -220,7 +228,11 @@ variants:
          : (parameters.axis == "z" && parameters.mode == "fine") ? ("Z fine") :
          (parameters.axis == "z" && parameters.mode == "coarse") ? ("Z coarse")
          : (parameters.axis == "a" && parameters.mode == "fine") ? ("A fine") :
-         ("A coarse")
+         (parameters.axis == "a" && parameters.mode == "coarse") ? ("A coarse")
+         : (parameters.axis == "b" && parameters.mode == "fine") ? ("B fine") :
+         (parameters.axis == "b" && parameters.mode == "coarse") ? ("B coarse")
+         : (parameters.axis == "c" && parameters.mode == "fine") ? ("C fine") :
+         ("C coarse")
        id: "n3"
       -
        kind: "text"
@@ -245,7 +257,11 @@ variants:
          : (parameters.axis == "z" && parameters.mode == "fine") ? ("Z fine") :
          (parameters.axis == "z" && parameters.mode == "coarse") ? ("Z coarse")
          : (parameters.axis == "a" && parameters.mode == "fine") ? ("A fine") :
-         ("A coarse")
+         (parameters.axis == "a" && parameters.mode == "coarse") ? ("A coarse")
+         : (parameters.axis == "b" && parameters.mode == "fine") ? ("B fine") :
+         (parameters.axis == "b" && parameters.mode == "coarse") ? ("B coarse")
+         : (parameters.axis == "c" && parameters.mode == "fine") ? ("C fine") :
+         ("C coarse")
        id: "n4"
      layout:
       direction: "row"
@@ -282,26 +298,31 @@ variants:
          at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
          parameters.axis : at(machine.configured_axes, (parameters.axis == "x" ?
          "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-         "A")))), "validity") == "known" && at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? parameters.axis :
-         at(machine.configured_axes, (parameters.axis == "x" ? "X" :
-         parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" : "A")))),
-         "value") != null && (at(at(machine.axes, ((machine.configured_axes ??
-         null) == null ? parameters.axis : at(machine.configured_axes,
-         (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
-         parameters.axis == "z" ? "Z" : "A")))), "unit") ?? "") != "" ?
-         concat("Position ", text(at(at(machine.axes, ((machine.configured_axes
+         parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" : "C")))),
+         "validity") == "known" && at(at(machine.axes, ((machine.configured_axes
          ?? null) == null ? parameters.axis : at(machine.configured_axes,
          (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
-         parameters.axis == "z" ? "Z" : "A")))), "value")), " ",
-         at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
+         parameters.axis == "z" ? "Z" : parameters.axis == "a" ? "A" :
+         parameters.axis == "b" ? "B" : "C")))), "value") != null &&
+         (at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
          parameters.axis : at(machine.configured_axes, (parameters.axis == "x" ?
          "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-         "A")))), "unit")) : "Position unavailable"
+         parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" : "C")))),
+         "unit") ?? "") != "" ? concat("Position ", text(at(at(machine.axes,
+         ((machine.configured_axes ?? null) == null ? parameters.axis :
+         at(machine.configured_axes, (parameters.axis == "x" ? "X" :
+         parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+         parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" : "C")))),
+         "value")), " ", at(at(machine.axes, ((machine.configured_axes ?? null)
+         == null ? parameters.axis : at(machine.configured_axes,
+         (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
+         parameters.axis == "z" ? "Z" : parameters.axis == "a" ? "A" :
+         parameters.axis == "b" ? "B" : "C")))), "unit")) : "Position
+         unavailable"
        id: "n6"
       -
        kind: "button"
-       text: "Jog A"
+       text: "Jog rotary axis"
        layout:
         shrink: 0
         basis: 46
@@ -320,12 +341,15 @@ variants:
           target: "shared/machine-v1/motion/jog-axis.yaml"
           mode: "push"
           arguments:
-           axis: "a"
+           axis:
+            expr: "parameters.axis"
        visible_when: >-
-        parameters.axis == "a" && (at(at(machine.axes, ((machine.configured_axes
-        ?? null) == null ? parameters.axis : at(machine.configured_axes,
-        (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
-        parameters.axis == "z" ? "Z" : "A")))), "unit") ?? "") == "degree"
+        parameters.axis != "x" && parameters.axis != "y" && parameters.axis !=
+        "z" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
+        parameters.axis : at(machine.configured_axes, (parameters.axis == "x" ?
+        "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+        parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" : "C")))),
+        "unit") ?? "") == "degree"
        id: "n7"
        text_align: "start"
        asset: "shared/icons/arrows-move.png"
@@ -375,11 +399,9 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && ((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "x" :
-            machine.configured_axes.X)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "x" :
-            machine.configured_axes.X)), "validity") == "known") &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.X.axis.unit == "mm" &&
+            machine.axis_slots.X.axis.validity == "known") &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "x" : machine.configured_axes.X)).max_feed_rate ??
             (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
@@ -428,11 +450,9 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && ((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "y" :
-            machine.configured_axes.Y)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "y" :
-            machine.configured_axes.Y)), "validity") == "known") &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.Y.axis.unit == "mm" &&
+            machine.axis_slots.Y.axis.validity == "known") &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "y" : machine.configured_axes.Y)).max_feed_rate ??
             (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
@@ -500,11 +520,9 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && ((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "z" :
-            machine.configured_axes.Z)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "z" :
-            machine.configured_axes.Z)), "validity") == "known") &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.Z.axis.unit == "mm" &&
+            machine.axis_slots.Z.axis.validity == "known") &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "z" : machine.configured_axes.Z)).max_feed_rate ??
             (parameters.mode == "fine" ? 30 : 60)) >= 0.000001) && (true)
@@ -553,11 +571,9 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && ((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "a" :
-            machine.configured_axes.A)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "a" :
-            machine.configured_axes.A)), "validity") == "known") &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.A.axis.unit == "mm" &&
+            machine.axis_slots.A.axis.validity == "known") &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "a" : machine.configured_axes.A)).max_feed_rate ??
             (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
@@ -585,6 +601,127 @@ variants:
         -
          kind: "container"
          id: "prow3"
+         children:
+          -
+           kind: "button"
+           text: "B − 0.01 mm"
+           layout:
+            shrink: 0
+            grow: 1
+            basis: 0
+            min_width: 0
+           style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+           a11y:
+            disabled_reason: "Requires an idle controller and a current position in supported units."
+           events:
+            activate:
+             -
+              kind: "machine_request"
+              intent:
+               kind: "jog"
+               axis:
+                expr: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
+               delta:
+                expr: "parameters.mode == \"fine\" ? -0.01 : -1"
+               feed_rate:
+                expr: >-
+                 min((parameters.mode == "fine" ? 60 : 300),
+                 floor((at(machine.configured_axis_limits,
+                 ((machine.configured_axes ?? null) == null ? "b" :
+                 machine.configured_axes.B)).max_feed_rate ?? (parameters.mode
+                 == "fine" ? 60 : 300)) * 1000000) / 1000000)
+           enabled_when: >-
+            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
+            != "starting" && (machine.job.state ?? "") != "pause_requested" &&
+            (machine.job.state ?? "") != "resume_requested" &&
+            (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
+            "") != "suspended" && (machine.job.state ?? "") != "paused" &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.B.axis.unit == "mm" &&
+            machine.axis_slots.B.axis.validity == "known") &&
+            (at(machine.configured_axis_limits, ((machine.configured_axes ??
+            null) == null ? "b" : machine.configured_axes.B)).max_feed_rate ??
+            (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
+           bindings:
+            text: "parameters.mode == \"fine\" ? \"B − 0.01 mm\" : \"B − 1 mm\""
+           visible_when: >-
+            (parameters.axis == "b" && parameters.mode == "fine") ||
+            (parameters.axis == "b" && parameters.mode == "coarse")
+           id: "n13"
+          -
+           kind: "button"
+           text: "C − 0.01 mm"
+           layout:
+            shrink: 0
+            grow: 1
+            basis: 0
+            min_width: 0
+           style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+           a11y:
+            disabled_reason: "Requires an idle controller and a current position in supported units."
+           events:
+            activate:
+             -
+              kind: "machine_request"
+              intent:
+               kind: "jog"
+               axis:
+                expr: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
+               delta:
+                expr: "parameters.mode == \"fine\" ? -0.01 : -1"
+               feed_rate:
+                expr: >-
+                 min((parameters.mode == "fine" ? 60 : 300),
+                 floor((at(machine.configured_axis_limits,
+                 ((machine.configured_axes ?? null) == null ? "c" :
+                 machine.configured_axes.C)).max_feed_rate ?? (parameters.mode
+                 == "fine" ? 60 : 300)) * 1000000) / 1000000)
+           enabled_when: >-
+            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
+            != "starting" && (machine.job.state ?? "") != "pause_requested" &&
+            (machine.job.state ?? "") != "resume_requested" &&
+            (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
+            "") != "suspended" && (machine.job.state ?? "") != "paused" &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.C.axis.unit == "mm" &&
+            machine.axis_slots.C.axis.validity == "known") &&
+            (at(machine.configured_axis_limits, ((machine.configured_axes ??
+            null) == null ? "c" : machine.configured_axes.C)).max_feed_rate ??
+            (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
+           bindings:
+            text: "parameters.mode == \"fine\" ? \"C − 0.01 mm\" : \"C − 1 mm\""
+           visible_when: >-
+            (parameters.axis == "c" && parameters.mode == "fine") ||
+            (parameters.axis == "c" && parameters.mode == "coarse")
+           id: "n14"
+         style:
+          background: "transparent"
+         layout:
+          direction: "row"
+          gap: 8
+          shrink: 0
+          basis: 46
+          min_height: 46
+          max_height: 96
+          grow: 1
+         visible_when: >-
+          ((parameters.axis == "b" && parameters.mode == "fine") ||
+          (parameters.axis == "b" && parameters.mode == "coarse")) ||
+          ((parameters.axis == "c" && parameters.mode == "fine") ||
+          (parameters.axis == "c" && parameters.mode == "coarse"))
+        -
+         kind: "container"
+         id: "prow4"
          children:
           -
            kind: "button"
@@ -625,11 +762,9 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && ((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "x" :
-            machine.configured_axes.X)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "x" :
-            machine.configured_axes.X)), "validity") == "known") &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.X.axis.unit == "mm" &&
+            machine.axis_slots.X.axis.validity == "known") &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "x" : machine.configured_axes.X)).max_feed_rate ??
             (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
@@ -638,7 +773,7 @@ variants:
            visible_when: >-
             (parameters.axis == "x" && parameters.mode == "fine") ||
             (parameters.axis == "x" && parameters.mode == "coarse")
-           id: "n13"
+           id: "n15"
           -
            kind: "button"
            text: "Y + 0.01 mm"
@@ -678,11 +813,9 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && ((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "y" :
-            machine.configured_axes.Y)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "y" :
-            machine.configured_axes.Y)), "validity") == "known") &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.Y.axis.unit == "mm" &&
+            machine.axis_slots.Y.axis.validity == "known") &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "y" : machine.configured_axes.Y)).max_feed_rate ??
             (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
@@ -691,7 +824,7 @@ variants:
            visible_when: >-
             (parameters.axis == "y" && parameters.mode == "fine") ||
             (parameters.axis == "y" && parameters.mode == "coarse")
-           id: "n14"
+           id: "n16"
          style:
           background: "transparent"
          layout:
@@ -709,7 +842,7 @@ variants:
           (parameters.axis == "y" && parameters.mode == "coarse"))
         -
          kind: "container"
-         id: "prow4"
+         id: "prow5"
          children:
           -
            kind: "button"
@@ -750,11 +883,9 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && ((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "z" :
-            machine.configured_axes.Z)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "z" :
-            machine.configured_axes.Z)), "validity") == "known") &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.Z.axis.unit == "mm" &&
+            machine.axis_slots.Z.axis.validity == "known") &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "z" : machine.configured_axes.Z)).max_feed_rate ??
             (parameters.mode == "fine" ? 30 : 60)) >= 0.000001) && (true)
@@ -763,7 +894,7 @@ variants:
            visible_when: >-
             (parameters.axis == "z" && parameters.mode == "fine") ||
             (parameters.axis == "z" && parameters.mode == "coarse")
-           id: "n15"
+           id: "n17"
           -
            kind: "button"
            text: "A + 0.01 mm"
@@ -803,11 +934,9 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && ((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "a" :
-            machine.configured_axes.A)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "a" :
-            machine.configured_axes.A)), "validity") == "known") &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.A.axis.unit == "mm" &&
+            machine.axis_slots.A.axis.validity == "known") &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "a" : machine.configured_axes.A)).max_feed_rate ??
             (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
@@ -816,7 +945,7 @@ variants:
            visible_when: >-
             (parameters.axis == "a" && parameters.mode == "fine") ||
             (parameters.axis == "a" && parameters.mode == "coarse")
-           id: "n16"
+           id: "n18"
          style:
           background: "transparent"
          layout:
@@ -832,20 +961,142 @@ variants:
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
           ((parameters.axis == "a" && parameters.mode == "fine") ||
           (parameters.axis == "a" && parameters.mode == "coarse"))
+        -
+         kind: "container"
+         id: "prow6"
+         children:
+          -
+           kind: "button"
+           text: "B + 0.01 mm"
+           layout:
+            shrink: 0
+            grow: 1
+            basis: 0
+            min_width: 0
+           style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+           a11y:
+            disabled_reason: "Requires an idle controller and a current position in supported units."
+           events:
+            activate:
+             -
+              kind: "machine_request"
+              intent:
+               kind: "jog"
+               axis:
+                expr: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
+               delta:
+                expr: "parameters.mode == \"fine\" ? 0.01 : 1"
+               feed_rate:
+                expr: >-
+                 min((parameters.mode == "fine" ? 60 : 300),
+                 floor((at(machine.configured_axis_limits,
+                 ((machine.configured_axes ?? null) == null ? "b" :
+                 machine.configured_axes.B)).max_feed_rate ?? (parameters.mode
+                 == "fine" ? 60 : 300)) * 1000000) / 1000000)
+           enabled_when: >-
+            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
+            != "starting" && (machine.job.state ?? "") != "pause_requested" &&
+            (machine.job.state ?? "") != "resume_requested" &&
+            (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
+            "") != "suspended" && (machine.job.state ?? "") != "paused" &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.B.axis.unit == "mm" &&
+            machine.axis_slots.B.axis.validity == "known") &&
+            (at(machine.configured_axis_limits, ((machine.configured_axes ??
+            null) == null ? "b" : machine.configured_axes.B)).max_feed_rate ??
+            (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
+           bindings:
+            text: "parameters.mode == \"fine\" ? \"B + 0.01 mm\" : \"B + 1 mm\""
+           visible_when: >-
+            (parameters.axis == "b" && parameters.mode == "fine") ||
+            (parameters.axis == "b" && parameters.mode == "coarse")
+           id: "n19"
+          -
+           kind: "button"
+           text: "C + 0.01 mm"
+           layout:
+            shrink: 0
+            grow: 1
+            basis: 0
+            min_width: 0
+           style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+           a11y:
+            disabled_reason: "Requires an idle controller and a current position in supported units."
+           events:
+            activate:
+             -
+              kind: "machine_request"
+              intent:
+               kind: "jog"
+               axis:
+                expr: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
+               delta:
+                expr: "parameters.mode == \"fine\" ? 0.01 : 1"
+               feed_rate:
+                expr: >-
+                 min((parameters.mode == "fine" ? 60 : 300),
+                 floor((at(machine.configured_axis_limits,
+                 ((machine.configured_axes ?? null) == null ? "c" :
+                 machine.configured_axes.C)).max_feed_rate ?? (parameters.mode
+                 == "fine" ? 60 : 300)) * 1000000) / 1000000)
+           enabled_when: >-
+            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
+            != "starting" && (machine.job.state ?? "") != "pause_requested" &&
+            (machine.job.state ?? "") != "resume_requested" &&
+            (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
+            "") != "suspended" && (machine.job.state ?? "") != "paused" &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.C.axis.unit == "mm" &&
+            machine.axis_slots.C.axis.validity == "known") &&
+            (at(machine.configured_axis_limits, ((machine.configured_axes ??
+            null) == null ? "c" : machine.configured_axes.C)).max_feed_rate ??
+            (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
+           bindings:
+            text: "parameters.mode == \"fine\" ? \"C + 0.01 mm\" : \"C + 1 mm\""
+           visible_when: >-
+            (parameters.axis == "c" && parameters.mode == "fine") ||
+            (parameters.axis == "c" && parameters.mode == "coarse")
+           id: "n20"
+         style:
+          background: "transparent"
+         layout:
+          direction: "row"
+          gap: 8
+          shrink: 0
+          basis: 46
+          min_height: 46
+          max_height: 96
+          grow: 1
+         visible_when: >-
+          ((parameters.axis == "b" && parameters.mode == "fine") ||
+          (parameters.axis == "b" && parameters.mode == "coarse")) ||
+          ((parameters.axis == "c" && parameters.mode == "fine") ||
+          (parameters.axis == "c" && parameters.mode == "coarse"))
        layout:
         gap: 8
         shrink: 0
-        grow: 4
-        basis: 208
-        min_height: 208
-        max_height: 408
+        grow: 6
+        basis: 316
+        min_height: 316
+        max_height: 616
        style:
         background: "transparent"
        visible_when: >-
-        !(parameters.axis == "a" && (at(at(machine.axes,
-        ((machine.configured_axes ?? null) == null ? parameters.axis :
-        at(machine.configured_axes, (parameters.axis == "x" ? "X" :
-        parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" : "A")))),
+        !(parameters.axis != "x" && parameters.axis != "y" && parameters.axis !=
+        "z" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
+        parameters.axis : at(machine.configured_axes, (parameters.axis == "x" ?
+        "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+        parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" : "C")))),
         "unit") ?? "") == "degree")
        id: "n8"
       -
@@ -872,14 +1123,16 @@ variants:
          unavailable." : at(at(machine.axes, ((machine.configured_axes ?? null)
          == null ? parameters.axis : at(machine.configured_axes,
          (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
-         parameters.axis == "z" ? "Z" : "A")))), "validity") == "stale" ?
+         parameters.axis == "z" ? "Z" : parameters.axis == "a" ? "A" :
+         parameters.axis == "b" ? "B" : "C")))), "validity") == "stale" ?
          "Refresh the axis position." : "A current millimetre reading is
          required."
        visible_when: >-
-        !(parameters.axis == "a" && (at(at(machine.axes,
-        ((machine.configured_axes ?? null) == null ? parameters.axis :
-        at(machine.configured_axes, (parameters.axis == "x" ? "X" :
-        parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" : "A")))),
+        !(parameters.axis != "x" && parameters.axis != "y" && parameters.axis !=
+        "z" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
+        parameters.axis : at(machine.configured_axes, (parameters.axis == "x" ?
+        "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+        parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" : "C")))),
         "unit") ?? "") == "degree") && (!(((machine.machine_state == "Idle" &&
         (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") != "running"
         && (machine.job.state ?? "") != "starting" && (machine.job.state ?? "")
@@ -889,16 +1142,18 @@ variants:
         machine.capabilities.jog == true) && (at(at(machine.axes,
         ((machine.configured_axes ?? null) == null ? parameters.axis :
         at(machine.configured_axes, (parameters.axis == "x" ? "X" :
-        parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" : "A")))),
+        parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+        parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" : "C")))),
         "unit") == "mm" && at(at(machine.axes, ((machine.configured_axes ??
         null) == null ? parameters.axis : at(machine.configured_axes,
         (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
-        parameters.axis == "z" ? "Z" : "A")))), "validity") == "known")) ??
+        parameters.axis == "z" ? "Z" : parameters.axis == "a" ? "A" :
+        parameters.axis == "b" ? "B" : "C")))), "validity") == "known")) ??
         false))
-       id: "n17"
+       id: "n21"
       -
        kind: "text"
-       text: "A is rotary. Use Jog A for degree steps."
+       text: "Rotary axis. Jog in degree steps."
        wrap: "word"
        layout:
         height: "auto"
@@ -908,17 +1163,19 @@ variants:
         foreground: "muted"
         background: "transparent"
        visible_when: >-
-        parameters.axis == "a" && (at(at(machine.axes, ((machine.configured_axes
-        ?? null) == null ? parameters.axis : at(machine.configured_axes,
-        (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
-        parameters.axis == "z" ? "Z" : "A")))), "unit") ?? "") == "degree"
-       id: "n18"
+        parameters.axis != "x" && parameters.axis != "y" && parameters.axis !=
+        "z" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
+        parameters.axis : at(machine.configured_axes, (parameters.axis == "x" ?
+        "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+        parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" : "C")))),
+        "unit") ?? "") == "degree"
+       id: "n22"
       -
        kind: "container"
        children:
         -
          kind: "container"
-         id: "prow5"
+         id: "prow7"
          children:
           -
            kind: "container"
@@ -934,7 +1191,7 @@ variants:
               text_role: "caption"
               foreground: "muted"
               background: "transparent"
-             id: "n21"
+             id: "n25"
              max_lines: 1
              overflow: "ellipsis"
             -
@@ -953,25 +1210,30 @@ variants:
                at(at(machine.machine_axes, ((machine.configured_axes ?? null) ==
                null ? parameters.axis : at(machine.configured_axes,
                (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
-               parameters.axis == "z" ? "Z" : "A")))), "validity") == "known" &&
+               parameters.axis == "z" ? "Z" : parameters.axis == "a" ? "A" :
+               parameters.axis == "b" ? "B" : "C")))), "validity") == "known" &&
                at(at(machine.machine_axes, ((machine.configured_axes ?? null) ==
                null ? parameters.axis : at(machine.configured_axes,
                (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
-               parameters.axis == "z" ? "Z" : "A")))), "value") != null &&
+               parameters.axis == "z" ? "Z" : parameters.axis == "a" ? "A" :
+               parameters.axis == "b" ? "B" : "C")))), "value") != null &&
                (at(at(machine.machine_axes, ((machine.configured_axes ?? null)
                == null ? parameters.axis : at(machine.configured_axes,
                (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
-               parameters.axis == "z" ? "Z" : "A")))), "unit") ?? "") != "" ?
+               parameters.axis == "z" ? "Z" : parameters.axis == "a" ? "A" :
+               parameters.axis == "b" ? "B" : "C")))), "unit") ?? "") != "" ?
                concat("", text(at(at(machine.machine_axes,
                ((machine.configured_axes ?? null) == null ? parameters.axis :
                at(machine.configured_axes, (parameters.axis == "x" ? "X" :
                parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-               "A")))), "value")), " ", at(at(machine.machine_axes,
+               parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+               "C")))), "value")), " ", at(at(machine.machine_axes,
                ((machine.configured_axes ?? null) == null ? parameters.axis :
                at(machine.configured_axes, (parameters.axis == "x" ? "X" :
                parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-               "A")))), "unit")) : "Unavailable"
-             id: "n22"
+               parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+               "C")))), "unit")) : "Unavailable"
+             id: "n26"
              max_lines: 1
              overflow: "ellipsis"
            layout:
@@ -985,7 +1247,7 @@ variants:
            style:
             background: "surface"
             radius: 12
-           id: "n20"
+           id: "n24"
           -
            kind: "container"
            children:
@@ -1000,7 +1262,7 @@ variants:
               text_role: "caption"
               foreground: "muted"
               background: "transparent"
-             id: "n24"
+             id: "n28"
              max_lines: 1
              overflow: "ellipsis"
             -
@@ -1019,13 +1281,15 @@ variants:
                (at(machine.homed, ((machine.configured_axes ?? null) == null ?
                parameters.axis : at(machine.configured_axes, (parameters.axis ==
                "x" ? "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z"
-               ? "Z" : "A")))) ?? "") == "known_homed" ? "Referenced" :
+               ? "Z" : parameters.axis == "a" ? "A" : parameters.axis == "b" ?
+               "B" : "C")))) ?? "") == "known_homed" ? "Referenced" :
                (at(machine.homed, ((machine.configured_axes ?? null) == null ?
                parameters.axis : at(machine.configured_axes, (parameters.axis ==
                "x" ? "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z"
-               ? "Z" : "A")))) ?? "") == "known_unhomed" ? "Not referenced" :
+               ? "Z" : parameters.axis == "a" ? "A" : parameters.axis == "b" ?
+               "B" : "C")))) ?? "") == "known_unhomed" ? "Not referenced" :
                "Unknown"
-             id: "n25"
+             id: "n29"
              max_lines: 1
              overflow: "ellipsis"
            layout:
@@ -1039,7 +1303,7 @@ variants:
            style:
             background: "surface"
             radius: 12
-           id: "n23"
+           id: "n27"
          style:
           background: "transparent"
          layout:
@@ -1059,7 +1323,7 @@ variants:
         max_height: 130
        style:
         background: "transparent"
-       id: "n19"
+       id: "n23"
       -
        kind: "button"
        text: "Switch to coarse"
@@ -1087,7 +1351,7 @@ variants:
             expr: "parameters.mode == \"fine\" ? \"coarse\" : \"fine\""
        bindings:
         text: "parameters.mode == \"fine\" ? \"Switch to coarse\" : \"Switch to fine\""
-       id: "n26"
+       id: "n30"
        text_align: "start"
        asset: "shared/icons/arrows-diagonal.png"
       -
@@ -1113,7 +1377,7 @@ variants:
           arguments:
            axis:
             expr: "parameters.axis"
-       id: "n27"
+       id: "n31"
        text_align: "start"
        asset: "shared/icons/eye.png"
      layout:
@@ -1144,7 +1408,7 @@ variants:
         activate:
          -
           kind: "back"
-       id: "n30"
+       id: "n34"
        asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
@@ -1165,7 +1429,7 @@ variants:
           kind: "navigate"
           target: "stop.yaml"
           mode: "push"
-       id: "n31"
+       id: "n35"
        asset: "shared/icons/player-stop.png"
      layout:
       direction: "row"
@@ -1174,7 +1438,7 @@ variants:
       height: 40
      style:
       background: "transparent"
-     id: "n29"
+     id: "n33"
    layout:
     width:
      percent: 100
@@ -1197,7 +1461,11 @@ variants:
    ((machine.configured_axes ?? null) == null ? "z" :
    machine.configured_axes.Z)) ?? null) != null) : parameters.axis == "a" ?
    ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" :
-   machine.configured_axes.A)) ?? null) != null) : false
+   machine.configured_axes.A)) ?? null) != null) : parameters.axis == "b" ?
+   ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" :
+   machine.configured_axes.B)) ?? null) != null) : parameters.axis == "c" ?
+   ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" :
+   machine.configured_axes.C)) ?? null) != null) : false
  -
   when: >-
    parameters.axis == "x" ? ((at(machine.axes, ((machine.configured_axes ??
@@ -1211,7 +1479,11 @@ variants:
    ((machine.configured_axes ?? null) == null ? "z" :
    machine.configured_axes.Z)) ?? null) != null) : parameters.axis == "a" ?
    ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" :
-   machine.configured_axes.A)) ?? null) != null) : false
+   machine.configured_axes.A)) ?? null) != null) : parameters.axis == "b" ?
+   ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" :
+   machine.configured_axes.B)) ?? null) != null) : parameters.axis == "c" ?
+   ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" :
+   machine.configured_axes.C)) ?? null) != null) : false
   priority: 1
   root:
    kind: "container"
@@ -1238,7 +1510,11 @@ variants:
          : (parameters.axis == "z" && parameters.mode == "fine") ? ("Z fine") :
          (parameters.axis == "z" && parameters.mode == "coarse") ? ("Z coarse")
          : (parameters.axis == "a" && parameters.mode == "fine") ? ("A fine") :
-         ("A coarse")
+         (parameters.axis == "a" && parameters.mode == "coarse") ? ("A coarse")
+         : (parameters.axis == "b" && parameters.mode == "fine") ? ("B fine") :
+         (parameters.axis == "b" && parameters.mode == "coarse") ? ("B coarse")
+         : (parameters.axis == "c" && parameters.mode == "fine") ? ("C fine") :
+         ("C coarse")
        id: "n3"
       -
        kind: "text"
@@ -1263,7 +1539,11 @@ variants:
          : (parameters.axis == "z" && parameters.mode == "fine") ? ("Z fine") :
          (parameters.axis == "z" && parameters.mode == "coarse") ? ("Z coarse")
          : (parameters.axis == "a" && parameters.mode == "fine") ? ("A fine") :
-         ("A coarse")
+         (parameters.axis == "a" && parameters.mode == "coarse") ? ("A coarse")
+         : (parameters.axis == "b" && parameters.mode == "fine") ? ("B fine") :
+         (parameters.axis == "b" && parameters.mode == "coarse") ? ("B coarse")
+         : (parameters.axis == "c" && parameters.mode == "fine") ? ("C fine") :
+         ("C coarse")
        id: "n4"
      layout:
       direction: "row"
@@ -1487,27 +1767,32 @@ variants:
            at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
            parameters.axis : at(machine.configured_axes, (parameters.axis == "x"
            ? "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-           "A")))), "validity") == "known" && at(at(machine.axes,
+           parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+           "C")))), "validity") == "known" && at(at(machine.axes,
            ((machine.configured_axes ?? null) == null ? parameters.axis :
            at(machine.configured_axes, (parameters.axis == "x" ? "X" :
            parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-           "A")))), "value") != null && (at(at(machine.axes,
+           parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+           "C")))), "value") != null && (at(at(machine.axes,
            ((machine.configured_axes ?? null) == null ? parameters.axis :
            at(machine.configured_axes, (parameters.axis == "x" ? "X" :
            parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-           "A")))), "unit") ?? "") != "" ? concat("Position ",
+           parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+           "C")))), "unit") ?? "") != "" ? concat("Position ",
            text(at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
            parameters.axis : at(machine.configured_axes, (parameters.axis == "x"
            ? "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-           "A")))), "value")), " ", at(at(machine.axes,
+           parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+           "C")))), "value")), " ", at(at(machine.axes,
            ((machine.configured_axes ?? null) == null ? parameters.axis :
            at(machine.configured_axes, (parameters.axis == "x" ? "X" :
            parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-           "A")))), "unit")) : "Position unavailable"
+           parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+           "C")))), "unit")) : "Position unavailable"
          id: "n22"
         -
          kind: "button"
-         text: "Jog A"
+         text: "Jog rotary axis"
          layout:
           shrink: 0
           basis: 46
@@ -1526,13 +1811,15 @@ variants:
             target: "shared/machine-v1/motion/jog-axis.yaml"
             mode: "push"
             arguments:
-             axis: "a"
+             axis:
+              expr: "parameters.axis"
          visible_when: >-
-          parameters.axis == "a" && (at(at(machine.axes,
-          ((machine.configured_axes ?? null) == null ? parameters.axis :
-          at(machine.configured_axes, (parameters.axis == "x" ? "X" :
-          parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" : "A")))),
-          "unit") ?? "") == "degree"
+          parameters.axis != "x" && parameters.axis != "y" && parameters.axis !=
+          "z" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null
+          ? parameters.axis : at(machine.configured_axes, (parameters.axis ==
+          "x" ? "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ?
+          "Z" : parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+          "C")))), "unit") ?? "") == "degree"
          id: "n23"
          text_align: "start"
          asset: "shared/icons/arrows-move.png"
@@ -1583,10 +1870,8 @@ variants:
               "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
               (machine.job.state ?? "") != "suspended" && (machine.job.state ??
               "") != "paused" && machine.capabilities.jog == true) &&
-              ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "x" : machine.configured_axes.X)), "unit") == "mm" &&
-              at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "x" : machine.configured_axes.X)), "validity") == "known") &&
+              ((machine.axis_slots.X.axis.unit == "mm" &&
+              machine.axis_slots.X.axis.validity == "known") &&
               (at(machine.configured_axis_limits, ((machine.configured_axes ??
               null) == null ? "x" : machine.configured_axes.X)).max_feed_rate ??
               (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
@@ -1636,10 +1921,8 @@ variants:
               "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
               (machine.job.state ?? "") != "suspended" && (machine.job.state ??
               "") != "paused" && machine.capabilities.jog == true) &&
-              ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "y" : machine.configured_axes.Y)), "unit") == "mm" &&
-              at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "y" : machine.configured_axes.Y)), "validity") == "known") &&
+              ((machine.axis_slots.Y.axis.unit == "mm" &&
+              machine.axis_slots.Y.axis.validity == "known") &&
               (at(machine.configured_axis_limits, ((machine.configured_axes ??
               null) == null ? "y" : machine.configured_axes.Y)).max_feed_rate ??
               (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
@@ -1708,10 +1991,8 @@ variants:
               "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
               (machine.job.state ?? "") != "suspended" && (machine.job.state ??
               "") != "paused" && machine.capabilities.jog == true) &&
-              ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-              at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "z" : machine.configured_axes.Z)), "validity") == "known") &&
+              ((machine.axis_slots.Z.axis.unit == "mm" &&
+              machine.axis_slots.Z.axis.validity == "known") &&
               (at(machine.configured_axis_limits, ((machine.configured_axes ??
               null) == null ? "z" : machine.configured_axes.Z)).max_feed_rate ??
               (parameters.mode == "fine" ? 30 : 60)) >= 0.000001) && (true)
@@ -1761,10 +2042,8 @@ variants:
               "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
               (machine.job.state ?? "") != "suspended" && (machine.job.state ??
               "") != "paused" && machine.capabilities.jog == true) &&
-              ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "a" : machine.configured_axes.A)), "unit") == "mm" &&
-              at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "a" : machine.configured_axes.A)), "validity") == "known") &&
+              ((machine.axis_slots.A.axis.unit == "mm" &&
+              machine.axis_slots.A.axis.validity == "known") &&
               (at(machine.configured_axis_limits, ((machine.configured_axes ??
               null) == null ? "a" : machine.configured_axes.A)).max_feed_rate ??
               (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
@@ -1792,6 +2071,127 @@ variants:
           -
            kind: "container"
            id: "prow4"
+           children:
+            -
+             kind: "button"
+             text: "B − 0.01 mm"
+             layout:
+              shrink: 0
+              grow: 1
+              basis: 0
+              min_width: 0
+             style:
+              text_role: "button"
+              background: "raised"
+              foreground: "foreground"
+              radius: 8
+             a11y:
+              disabled_reason: "Requires an idle controller and a current position in supported units."
+             events:
+              activate:
+               -
+                kind: "machine_request"
+                intent:
+                 kind: "jog"
+                 axis:
+                  expr: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
+                 delta:
+                  expr: "parameters.mode == \"fine\" ? -0.01 : -1"
+                 feed_rate:
+                  expr: >-
+                   min((parameters.mode == "fine" ? 60 : 300),
+                   floor((at(machine.configured_axis_limits,
+                   ((machine.configured_axes ?? null) == null ? "b" :
+                   machine.configured_axes.B)).max_feed_rate ?? (parameters.mode
+                   == "fine" ? 60 : 300)) * 1000000) / 1000000)
+             enabled_when: >-
+              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              && (machine.job.state ?? "") != "running" && (machine.job.state ??
+              "") != "starting" && (machine.job.state ?? "") !=
+              "pause_requested" && (machine.job.state ?? "") !=
+              "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
+              (machine.job.state ?? "") != "suspended" && (machine.job.state ??
+              "") != "paused" && machine.capabilities.jog == true) &&
+              ((machine.axis_slots.B.axis.unit == "mm" &&
+              machine.axis_slots.B.axis.validity == "known") &&
+              (at(machine.configured_axis_limits, ((machine.configured_axes ??
+              null) == null ? "b" : machine.configured_axes.B)).max_feed_rate ??
+              (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
+             bindings:
+              text: "parameters.mode == \"fine\" ? \"B − 0.01 mm\" : \"B − 1 mm\""
+             visible_when: >-
+              (parameters.axis == "b" && parameters.mode == "fine") ||
+              (parameters.axis == "b" && parameters.mode == "coarse")
+             id: "n29"
+            -
+             kind: "button"
+             text: "C − 0.01 mm"
+             layout:
+              shrink: 0
+              grow: 1
+              basis: 0
+              min_width: 0
+             style:
+              text_role: "button"
+              background: "raised"
+              foreground: "foreground"
+              radius: 8
+             a11y:
+              disabled_reason: "Requires an idle controller and a current position in supported units."
+             events:
+              activate:
+               -
+                kind: "machine_request"
+                intent:
+                 kind: "jog"
+                 axis:
+                  expr: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
+                 delta:
+                  expr: "parameters.mode == \"fine\" ? -0.01 : -1"
+                 feed_rate:
+                  expr: >-
+                   min((parameters.mode == "fine" ? 60 : 300),
+                   floor((at(machine.configured_axis_limits,
+                   ((machine.configured_axes ?? null) == null ? "c" :
+                   machine.configured_axes.C)).max_feed_rate ?? (parameters.mode
+                   == "fine" ? 60 : 300)) * 1000000) / 1000000)
+             enabled_when: >-
+              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              && (machine.job.state ?? "") != "running" && (machine.job.state ??
+              "") != "starting" && (machine.job.state ?? "") !=
+              "pause_requested" && (machine.job.state ?? "") !=
+              "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
+              (machine.job.state ?? "") != "suspended" && (machine.job.state ??
+              "") != "paused" && machine.capabilities.jog == true) &&
+              ((machine.axis_slots.C.axis.unit == "mm" &&
+              machine.axis_slots.C.axis.validity == "known") &&
+              (at(machine.configured_axis_limits, ((machine.configured_axes ??
+              null) == null ? "c" : machine.configured_axes.C)).max_feed_rate ??
+              (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
+             bindings:
+              text: "parameters.mode == \"fine\" ? \"C − 0.01 mm\" : \"C − 1 mm\""
+             visible_when: >-
+              (parameters.axis == "c" && parameters.mode == "fine") ||
+              (parameters.axis == "c" && parameters.mode == "coarse")
+             id: "n30"
+           style:
+            background: "transparent"
+           layout:
+            direction: "row"
+            gap: 8
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+           visible_when: >-
+            ((parameters.axis == "b" && parameters.mode == "fine") ||
+            (parameters.axis == "b" && parameters.mode == "coarse")) ||
+            ((parameters.axis == "c" && parameters.mode == "fine") ||
+            (parameters.axis == "c" && parameters.mode == "coarse"))
+          -
+           kind: "container"
+           id: "prow5"
            children:
             -
              kind: "button"
@@ -1833,10 +2233,8 @@ variants:
               "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
               (machine.job.state ?? "") != "suspended" && (machine.job.state ??
               "") != "paused" && machine.capabilities.jog == true) &&
-              ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "x" : machine.configured_axes.X)), "unit") == "mm" &&
-              at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "x" : machine.configured_axes.X)), "validity") == "known") &&
+              ((machine.axis_slots.X.axis.unit == "mm" &&
+              machine.axis_slots.X.axis.validity == "known") &&
               (at(machine.configured_axis_limits, ((machine.configured_axes ??
               null) == null ? "x" : machine.configured_axes.X)).max_feed_rate ??
               (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
@@ -1845,7 +2243,7 @@ variants:
              visible_when: >-
               (parameters.axis == "x" && parameters.mode == "fine") ||
               (parameters.axis == "x" && parameters.mode == "coarse")
-             id: "n29"
+             id: "n31"
             -
              kind: "button"
              text: "Y + 0.01 mm"
@@ -1886,10 +2284,8 @@ variants:
               "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
               (machine.job.state ?? "") != "suspended" && (machine.job.state ??
               "") != "paused" && machine.capabilities.jog == true) &&
-              ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "y" : machine.configured_axes.Y)), "unit") == "mm" &&
-              at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "y" : machine.configured_axes.Y)), "validity") == "known") &&
+              ((machine.axis_slots.Y.axis.unit == "mm" &&
+              machine.axis_slots.Y.axis.validity == "known") &&
               (at(machine.configured_axis_limits, ((machine.configured_axes ??
               null) == null ? "y" : machine.configured_axes.Y)).max_feed_rate ??
               (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
@@ -1898,7 +2294,7 @@ variants:
              visible_when: >-
               (parameters.axis == "y" && parameters.mode == "fine") ||
               (parameters.axis == "y" && parameters.mode == "coarse")
-             id: "n30"
+             id: "n32"
            style:
             background: "transparent"
            layout:
@@ -1916,7 +2312,7 @@ variants:
             (parameters.axis == "y" && parameters.mode == "coarse"))
           -
            kind: "container"
-           id: "prow5"
+           id: "prow6"
            children:
             -
              kind: "button"
@@ -1958,10 +2354,8 @@ variants:
               "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
               (machine.job.state ?? "") != "suspended" && (machine.job.state ??
               "") != "paused" && machine.capabilities.jog == true) &&
-              ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-              at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "z" : machine.configured_axes.Z)), "validity") == "known") &&
+              ((machine.axis_slots.Z.axis.unit == "mm" &&
+              machine.axis_slots.Z.axis.validity == "known") &&
               (at(machine.configured_axis_limits, ((machine.configured_axes ??
               null) == null ? "z" : machine.configured_axes.Z)).max_feed_rate ??
               (parameters.mode == "fine" ? 30 : 60)) >= 0.000001) && (true)
@@ -1970,7 +2364,7 @@ variants:
              visible_when: >-
               (parameters.axis == "z" && parameters.mode == "fine") ||
               (parameters.axis == "z" && parameters.mode == "coarse")
-             id: "n31"
+             id: "n33"
             -
              kind: "button"
              text: "A + 0.01 mm"
@@ -2011,10 +2405,8 @@ variants:
               "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
               (machine.job.state ?? "") != "suspended" && (machine.job.state ??
               "") != "paused" && machine.capabilities.jog == true) &&
-              ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "a" : machine.configured_axes.A)), "unit") == "mm" &&
-              at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-              "a" : machine.configured_axes.A)), "validity") == "known") &&
+              ((machine.axis_slots.A.axis.unit == "mm" &&
+              machine.axis_slots.A.axis.validity == "known") &&
               (at(machine.configured_axis_limits, ((machine.configured_axes ??
               null) == null ? "a" : machine.configured_axes.A)).max_feed_rate ??
               (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
@@ -2023,7 +2415,7 @@ variants:
              visible_when: >-
               (parameters.axis == "a" && parameters.mode == "fine") ||
               (parameters.axis == "a" && parameters.mode == "coarse")
-             id: "n32"
+             id: "n34"
            style:
             background: "transparent"
            layout:
@@ -2039,21 +2431,143 @@ variants:
             (parameters.axis == "z" && parameters.mode == "coarse")) ||
             ((parameters.axis == "a" && parameters.mode == "fine") ||
             (parameters.axis == "a" && parameters.mode == "coarse"))
+          -
+           kind: "container"
+           id: "prow7"
+           children:
+            -
+             kind: "button"
+             text: "B + 0.01 mm"
+             layout:
+              shrink: 0
+              grow: 1
+              basis: 0
+              min_width: 0
+             style:
+              text_role: "button"
+              background: "raised"
+              foreground: "foreground"
+              radius: 8
+             a11y:
+              disabled_reason: "Requires an idle controller and a current position in supported units."
+             events:
+              activate:
+               -
+                kind: "machine_request"
+                intent:
+                 kind: "jog"
+                 axis:
+                  expr: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
+                 delta:
+                  expr: "parameters.mode == \"fine\" ? 0.01 : 1"
+                 feed_rate:
+                  expr: >-
+                   min((parameters.mode == "fine" ? 60 : 300),
+                   floor((at(machine.configured_axis_limits,
+                   ((machine.configured_axes ?? null) == null ? "b" :
+                   machine.configured_axes.B)).max_feed_rate ?? (parameters.mode
+                   == "fine" ? 60 : 300)) * 1000000) / 1000000)
+             enabled_when: >-
+              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              && (machine.job.state ?? "") != "running" && (machine.job.state ??
+              "") != "starting" && (machine.job.state ?? "") !=
+              "pause_requested" && (machine.job.state ?? "") !=
+              "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
+              (machine.job.state ?? "") != "suspended" && (machine.job.state ??
+              "") != "paused" && machine.capabilities.jog == true) &&
+              ((machine.axis_slots.B.axis.unit == "mm" &&
+              machine.axis_slots.B.axis.validity == "known") &&
+              (at(machine.configured_axis_limits, ((machine.configured_axes ??
+              null) == null ? "b" : machine.configured_axes.B)).max_feed_rate ??
+              (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
+             bindings:
+              text: "parameters.mode == \"fine\" ? \"B + 0.01 mm\" : \"B + 1 mm\""
+             visible_when: >-
+              (parameters.axis == "b" && parameters.mode == "fine") ||
+              (parameters.axis == "b" && parameters.mode == "coarse")
+             id: "n35"
+            -
+             kind: "button"
+             text: "C + 0.01 mm"
+             layout:
+              shrink: 0
+              grow: 1
+              basis: 0
+              min_width: 0
+             style:
+              text_role: "button"
+              background: "raised"
+              foreground: "foreground"
+              radius: 8
+             a11y:
+              disabled_reason: "Requires an idle controller and a current position in supported units."
+             events:
+              activate:
+               -
+                kind: "machine_request"
+                intent:
+                 kind: "jog"
+                 axis:
+                  expr: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
+                 delta:
+                  expr: "parameters.mode == \"fine\" ? 0.01 : 1"
+                 feed_rate:
+                  expr: >-
+                   min((parameters.mode == "fine" ? 60 : 300),
+                   floor((at(machine.configured_axis_limits,
+                   ((machine.configured_axes ?? null) == null ? "c" :
+                   machine.configured_axes.C)).max_feed_rate ?? (parameters.mode
+                   == "fine" ? 60 : 300)) * 1000000) / 1000000)
+             enabled_when: >-
+              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              && (machine.job.state ?? "") != "running" && (machine.job.state ??
+              "") != "starting" && (machine.job.state ?? "") !=
+              "pause_requested" && (machine.job.state ?? "") !=
+              "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
+              (machine.job.state ?? "") != "suspended" && (machine.job.state ??
+              "") != "paused" && machine.capabilities.jog == true) &&
+              ((machine.axis_slots.C.axis.unit == "mm" &&
+              machine.axis_slots.C.axis.validity == "known") &&
+              (at(machine.configured_axis_limits, ((machine.configured_axes ??
+              null) == null ? "c" : machine.configured_axes.C)).max_feed_rate ??
+              (parameters.mode == "fine" ? 60 : 300)) >= 0.000001) && (true)
+             bindings:
+              text: "parameters.mode == \"fine\" ? \"C + 0.01 mm\" : \"C + 1 mm\""
+             visible_when: >-
+              (parameters.axis == "c" && parameters.mode == "fine") ||
+              (parameters.axis == "c" && parameters.mode == "coarse")
+             id: "n36"
+           style:
+            background: "transparent"
+           layout:
+            direction: "row"
+            gap: 8
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+           visible_when: >-
+            ((parameters.axis == "b" && parameters.mode == "fine") ||
+            (parameters.axis == "b" && parameters.mode == "coarse")) ||
+            ((parameters.axis == "c" && parameters.mode == "fine") ||
+            (parameters.axis == "c" && parameters.mode == "coarse"))
          layout:
           gap: 8
           shrink: 0
-          grow: 4
-          basis: 208
-          min_height: 208
-          max_height: 408
+          grow: 6
+          basis: 316
+          min_height: 316
+          max_height: 616
          style:
           background: "transparent"
          visible_when: >-
-          !(parameters.axis == "a" && (at(at(machine.axes,
-          ((machine.configured_axes ?? null) == null ? parameters.axis :
-          at(machine.configured_axes, (parameters.axis == "x" ? "X" :
-          parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" : "A")))),
-          "unit") ?? "") == "degree")
+          !(parameters.axis != "x" && parameters.axis != "y" && parameters.axis
+          != "z" && (at(at(machine.axes, ((machine.configured_axes ?? null) ==
+          null ? parameters.axis : at(machine.configured_axes, (parameters.axis
+          == "x" ? "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ?
+          "Z" : parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+          "C")))), "unit") ?? "") == "degree")
          id: "n24"
         -
          kind: "text"
@@ -2079,33 +2593,37 @@ variants:
            unavailable." : at(at(machine.axes, ((machine.configured_axes ??
            null) == null ? parameters.axis : at(machine.configured_axes,
            (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
-           parameters.axis == "z" ? "Z" : "A")))), "validity") == "stale" ?
+           parameters.axis == "z" ? "Z" : parameters.axis == "a" ? "A" :
+           parameters.axis == "b" ? "B" : "C")))), "validity") == "stale" ?
            "Refresh the axis position." : "A current millimetre reading is
            required."
          visible_when: >-
-          !(parameters.axis == "a" && (at(at(machine.axes,
+          !(parameters.axis != "x" && parameters.axis != "y" && parameters.axis
+          != "z" && (at(at(machine.axes, ((machine.configured_axes ?? null) ==
+          null ? parameters.axis : at(machine.configured_axes, (parameters.axis
+          == "x" ? "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ?
+          "Z" : parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+          "C")))), "unit") ?? "") == "degree") && (!(((machine.machine_state ==
+          "Idle" && (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") !=
+          "running" && (machine.job.state ?? "") != "starting" &&
+          (machine.job.state ?? "") != "pause_requested" && (machine.job.state
+          ?? "") != "resume_requested" && (machine.job.state ?? "") !=
+          "cancelling" && (machine.job.state ?? "") != "suspended" &&
+          (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
+          true) && (at(at(machine.axes, ((machine.configured_axes ?? null) ==
+          null ? parameters.axis : at(machine.configured_axes, (parameters.axis
+          == "x" ? "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ?
+          "Z" : parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+          "C")))), "unit") == "mm" && at(at(machine.axes,
           ((machine.configured_axes ?? null) == null ? parameters.axis :
           at(machine.configured_axes, (parameters.axis == "x" ? "X" :
-          parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" : "A")))),
-          "unit") ?? "") == "degree") && (!(((machine.machine_state == "Idle" &&
-          (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") != "running"
-          && (machine.job.state ?? "") != "starting" && (machine.job.state ??
-          "") != "pause_requested" && (machine.job.state ?? "") !=
-          "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
-          (machine.job.state ?? "") != "suspended" && (machine.job.state ?? "")
-          != "paused" && machine.capabilities.jog == true) &&
-          (at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-          parameters.axis : at(machine.configured_axes, (parameters.axis == "x"
-          ? "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-          "A")))), "unit") == "mm" && at(at(machine.axes,
-          ((machine.configured_axes ?? null) == null ? parameters.axis :
-          at(machine.configured_axes, (parameters.axis == "x" ? "X" :
-          parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" : "A")))),
+          parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+          parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" : "C")))),
           "validity") == "known")) ?? false))
-         id: "n33"
+         id: "n37"
         -
          kind: "text"
-         text: "A is rotary. Use Jog A for degree steps."
+         text: "Rotary axis. Jog in degree steps."
          wrap: "word"
          layout:
           height: "auto"
@@ -2115,12 +2633,13 @@ variants:
           foreground: "muted"
           background: "transparent"
          visible_when: >-
-          parameters.axis == "a" && (at(at(machine.axes,
-          ((machine.configured_axes ?? null) == null ? parameters.axis :
-          at(machine.configured_axes, (parameters.axis == "x" ? "X" :
-          parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" : "A")))),
-          "unit") ?? "") == "degree"
-         id: "n34"
+          parameters.axis != "x" && parameters.axis != "y" && parameters.axis !=
+          "z" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null
+          ? parameters.axis : at(machine.configured_axes, (parameters.axis ==
+          "x" ? "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ?
+          "Z" : parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+          "C")))), "unit") ?? "") == "degree"
+         id: "n38"
         -
          kind: "container"
          children:
@@ -2142,7 +2661,7 @@ variants:
                 text_role: "caption"
                 foreground: "muted"
                 background: "transparent"
-               id: "n37"
+               id: "n41"
                max_lines: 1
                overflow: "ellipsis"
               -
@@ -2161,25 +2680,30 @@ variants:
                  at(at(machine.machine_axes, ((machine.configured_axes ?? null)
                  == null ? parameters.axis : at(machine.configured_axes,
                  (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
-                 parameters.axis == "z" ? "Z" : "A")))), "validity") == "known"
+                 parameters.axis == "z" ? "Z" : parameters.axis == "a" ? "A" :
+                 parameters.axis == "b" ? "B" : "C")))), "validity") == "known"
                  && at(at(machine.machine_axes, ((machine.configured_axes ??
                  null) == null ? parameters.axis : at(machine.configured_axes,
                  (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
-                 parameters.axis == "z" ? "Z" : "A")))), "value") != null &&
+                 parameters.axis == "z" ? "Z" : parameters.axis == "a" ? "A" :
+                 parameters.axis == "b" ? "B" : "C")))), "value") != null &&
                  (at(at(machine.machine_axes, ((machine.configured_axes ?? null)
                  == null ? parameters.axis : at(machine.configured_axes,
                  (parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" :
-                 parameters.axis == "z" ? "Z" : "A")))), "unit") ?? "") != "" ?
+                 parameters.axis == "z" ? "Z" : parameters.axis == "a" ? "A" :
+                 parameters.axis == "b" ? "B" : "C")))), "unit") ?? "") != "" ?
                  concat("", text(at(at(machine.machine_axes,
                  ((machine.configured_axes ?? null) == null ? parameters.axis :
                  at(machine.configured_axes, (parameters.axis == "x" ? "X" :
                  parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-                 "A")))), "value")), " ", at(at(machine.machine_axes,
+                 parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+                 "C")))), "value")), " ", at(at(machine.machine_axes,
                  ((machine.configured_axes ?? null) == null ? parameters.axis :
                  at(machine.configured_axes, (parameters.axis == "x" ? "X" :
                  parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-                 "A")))), "unit")) : "Unavailable"
-               id: "n38"
+                 parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
+                 "C")))), "unit")) : "Unavailable"
+               id: "n42"
                max_lines: 1
                overflow: "ellipsis"
              layout:
@@ -2193,7 +2717,7 @@ variants:
              style:
               background: "surface"
               radius: 12
-             id: "n36"
+             id: "n40"
             -
              kind: "container"
              children:
@@ -2208,7 +2732,7 @@ variants:
                 text_role: "caption"
                 foreground: "muted"
                 background: "transparent"
-               id: "n40"
+               id: "n44"
                max_lines: 1
                overflow: "ellipsis"
               -
@@ -2227,13 +2751,15 @@ variants:
                  (at(machine.homed, ((machine.configured_axes ?? null) == null ?
                  parameters.axis : at(machine.configured_axes, (parameters.axis
                  == "x" ? "X" : parameters.axis == "y" ? "Y" : parameters.axis
-                 == "z" ? "Z" : "A")))) ?? "") == "known_homed" ? "Referenced" :
+                 == "z" ? "Z" : parameters.axis == "a" ? "A" : parameters.axis
+                 == "b" ? "B" : "C")))) ?? "") == "known_homed" ? "Referenced" :
                  (at(machine.homed, ((machine.configured_axes ?? null) == null ?
                  parameters.axis : at(machine.configured_axes, (parameters.axis
                  == "x" ? "X" : parameters.axis == "y" ? "Y" : parameters.axis
-                 == "z" ? "Z" : "A")))) ?? "") == "known_unhomed" ? "Not
+                 == "z" ? "Z" : parameters.axis == "a" ? "A" : parameters.axis
+                 == "b" ? "B" : "C")))) ?? "") == "known_unhomed" ? "Not
                  referenced" : "Unknown"
-               id: "n41"
+               id: "n45"
                max_lines: 1
                overflow: "ellipsis"
              layout:
@@ -2247,7 +2773,7 @@ variants:
              style:
               background: "surface"
               radius: 12
-             id: "n39"
+             id: "n43"
            style:
             background: "transparent"
            layout:
@@ -2267,7 +2793,7 @@ variants:
           max_height: 130
          style:
           background: "transparent"
-         id: "n35"
+         id: "n39"
         -
          kind: "button"
          text: "Switch to coarse"
@@ -2295,7 +2821,7 @@ variants:
               expr: "parameters.mode == \"fine\" ? \"coarse\" : \"fine\""
          bindings:
           text: "parameters.mode == \"fine\" ? \"Switch to coarse\" : \"Switch to fine\""
-         id: "n42"
+         id: "n46"
          text_align: "start"
          asset: "shared/icons/arrows-diagonal.png"
         -
@@ -2321,7 +2847,7 @@ variants:
             arguments:
              axis:
               expr: "parameters.axis"
-         id: "n43"
+         id: "n47"
          text_align: "start"
          asset: "shared/icons/eye.png"
        layout:
@@ -2361,7 +2887,7 @@ variants:
         activate:
          -
           kind: "back"
-       id: "n46"
+       id: "n50"
        asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
@@ -2382,7 +2908,7 @@ variants:
           kind: "navigate"
           target: "stop.yaml"
           mode: "push"
-       id: "n47"
+       id: "n51"
        asset: "shared/icons/player-stop.png"
      layout:
       direction: "row"
@@ -2391,7 +2917,7 @@ variants:
       height: 40
      style:
       background: "transparent"
-     id: "n45"
+     id: "n49"
    layout:
     width:
      percent: 100
@@ -2409,6 +2935,8 @@ parameters:
    - "y"
    - "z"
    - "a"
+   - "b"
+   - "c"
   default: "x"
  mode:
   values:

@@ -580,55 +580,59 @@ root:
                     target: "fan.yaml"
                     mode: "push"
               visible_when: >-
-                ((len(machine.fan_choices) ?? 0) <= 1) &&
+                ((len(machine.devices.fan) ?? 0) <= 1) &&
                 (machine.interface_profile.fan == true)
               id: "n38"
               text_align: "start"
               asset: "shared/icons/windmill.png"
             -
-              kind: "container"
-              visible_when: "(len(machine.fan_choices) ?? 0) > 1"
-              children:
-                -
-                  kind: "text"
-                  text: "Cooling fans"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "body"
-                    foreground: "foreground"
-                    background: "transparent"
-                  id: "n40"
-                -
-                  kind: "list"
-                  id: "tune_fans"
-                  layout:
-                    height: 0
-                    shrink: 0
-                  window_size: 32
-                  a11y:
-                    label: "Cooling fan outputs"
-                  bindings:
-                    items: "machine.fan_choices"
-                    height: "(len(machine.fan_choices) ?? 0) * 40"
-                  events:
-                    submit:
-                      -
-                        kind: "navigate"
-                        target: "fan.yaml"
-                        mode: "push"
-                        arguments:
-                          fan:
-                            expr: "screen.draft_tune_fans ?? \"0\""
-                  visible_when: "machine.interface_profile.fan == true"
+              kind: "button"
+              text: "Fans"
               layout:
-                gap: 4
                 shrink: 0
-              id: "n39"
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
               style:
-                background: "transparent"
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "fans.yaml"
+                    mode: "push"
+              id: "tune_fans_link"
+              visible_when: "(len(machine.devices.fan) ?? 0) > 1"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
+            -
+              kind: "button"
+              text: "Switches"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "switches.yaml"
+                    mode: "push"
+              id: "tune_switches_link"
+              visible_when: "(len(machine.devices.switch) ?? 0) > 0"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
             -
               kind: "button"
               text: "Live Z adjustment"
@@ -650,7 +654,7 @@ root:
                     target: "babystep.yaml"
                     mode: "push"
               visible_when: "machine.interface_profile.printer == true"
-              id: "n42"
+              id: "n41"
               text_align: "start"
               asset: "shared/icons/arrows-vertical.png"
           layout:
@@ -690,7 +694,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n44"
+          id: "n43"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -711,7 +715,7 @@ root:
                 kind: "navigate"
                 target: "stop.yaml"
                 mode: "push"
-          id: "n45"
+          id: "n44"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -720,7 +724,7 @@ root:
         height: 40
       style:
         background: "transparent"
-      id: "n43"
+      id: "n42"
   layout:
     width:
       percent: 100
@@ -1118,55 +1122,59 @@ variants:
                     target: "fan.yaml"
                     mode: "push"
               visible_when: >-
-                ((len(machine.fan_choices) ?? 0) <= 1) &&
+                ((len(machine.devices.fan) ?? 0) <= 1) &&
                 (machine.interface_profile.fan == true)
               id: "n22"
               text_align: "start"
               asset: "shared/icons/windmill.png"
             -
-              kind: "container"
-              visible_when: "(len(machine.fan_choices) ?? 0) > 1"
-              children:
-                -
-                  kind: "text"
-                  text: "Cooling fans"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "body"
-                    foreground: "foreground"
-                    background: "transparent"
-                  id: "n24"
-                -
-                  kind: "list"
-                  id: "tune_fans"
-                  layout:
-                    height: 0
-                    shrink: 0
-                  window_size: 32
-                  a11y:
-                    label: "Cooling fan outputs"
-                  bindings:
-                    items: "machine.fan_choices"
-                    height: "(len(machine.fan_choices) ?? 0) * 40"
-                  events:
-                    submit:
-                      -
-                        kind: "navigate"
-                        target: "fan.yaml"
-                        mode: "push"
-                        arguments:
-                          fan:
-                            expr: "screen.draft_tune_fans ?? \"0\""
-                  visible_when: "machine.interface_profile.fan == true"
+              kind: "button"
+              text: "Fans"
               layout:
-                gap: 4
                 shrink: 0
-              id: "n23"
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
               style:
-                background: "transparent"
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "fans.yaml"
+                    mode: "push"
+              id: "tune_fans_link"
+              visible_when: "(len(machine.devices.fan) ?? 0) > 1"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
+            -
+              kind: "button"
+              text: "Switches"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "switches.yaml"
+                    mode: "push"
+              id: "tune_switches_link"
+              visible_when: "(len(machine.devices.switch) ?? 0) > 0"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
             -
               kind: "button"
               text: "Live Z adjustment"
@@ -1188,7 +1196,7 @@ variants:
                     target: "babystep.yaml"
                     mode: "push"
               visible_when: "machine.interface_profile.printer == true"
-              id: "n26"
+              id: "n25"
               text_align: "start"
               asset: "shared/icons/arrows-vertical.png"
           layout:
@@ -1219,7 +1227,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n28"
+              id: "n27"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -1240,7 +1248,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n29"
+              id: "n28"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -1249,7 +1257,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n27"
+          id: "n26"
       layout:
         width:
           percent: 100

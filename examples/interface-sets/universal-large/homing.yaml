@@ -512,6 +512,234 @@ root:
               id: "n29"
               style:
                 background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Reference unknown"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (at(machine.homed, ((machine.configured_axes ?? null) ==
+                      null ? "a" : machine.configured_axes.A)) ?? "") ==
+                      "known_homed" ? "A referenced" : (at(machine.homed,
+                      ((machine.configured_axes ?? null) == null ? "a" :
+                      machine.configured_axes.A)) ?? "") == "known_unhomed" ? "A
+                      not referenced" : "A reference unknown"
+                  id: "n33"
+                -
+                  kind: "button"
+                  text: "Home A"
+                  layout:
+                    height: 48
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "home"
+                          axes:
+                            expr: >-
+                              split(((machine.configured_axes ?? null) == null ?
+                              "a" : machine.configured_axes.A), " ")
+                  enabled_when: >-
+                    machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.home == true &&
+                    (((machine.configured_axes ?? null) == null ? "a" :
+                    machine.configured_axes.A) ?? "") != "" &&
+                    (session.homing_delivery ?? "") != "pending"
+                  id: "n34"
+                  asset: "shared/icons/home-move.png"
+              layout:
+                direction: "row"
+                align: "center"
+                gap: 6
+                shrink: 0
+              visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
+              id: "n32"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Reference unknown"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (at(machine.homed, ((machine.configured_axes ?? null) ==
+                      null ? "b" : machine.configured_axes.B)) ?? "") ==
+                      "known_homed" ? "B referenced" : (at(machine.homed,
+                      ((machine.configured_axes ?? null) == null ? "b" :
+                      machine.configured_axes.B)) ?? "") == "known_unhomed" ? "B
+                      not referenced" : "B reference unknown"
+                  id: "n36"
+                -
+                  kind: "button"
+                  text: "Home B"
+                  layout:
+                    height: 48
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "home"
+                          axes:
+                            expr: >-
+                              split(((machine.configured_axes ?? null) == null ?
+                              "b" : machine.configured_axes.B), " ")
+                  enabled_when: >-
+                    machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.home == true &&
+                    (((machine.configured_axes ?? null) == null ? "b" :
+                    machine.configured_axes.B) ?? "") != "" &&
+                    (session.homing_delivery ?? "") != "pending"
+                  id: "n37"
+                  asset: "shared/icons/home-move.png"
+              layout:
+                direction: "row"
+                align: "center"
+                gap: 6
+                shrink: 0
+              visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+              id: "n35"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Reference unknown"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (at(machine.homed, ((machine.configured_axes ?? null) ==
+                      null ? "c" : machine.configured_axes.C)) ?? "") ==
+                      "known_homed" ? "C referenced" : (at(machine.homed,
+                      ((machine.configured_axes ?? null) == null ? "c" :
+                      machine.configured_axes.C)) ?? "") == "known_unhomed" ? "C
+                      not referenced" : "C reference unknown"
+                  id: "n39"
+                -
+                  kind: "button"
+                  text: "Home C"
+                  layout:
+                    height: 48
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "home"
+                          axes:
+                            expr: >-
+                              split(((machine.configured_axes ?? null) == null ?
+                              "c" : machine.configured_axes.C), " ")
+                  enabled_when: >-
+                    machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.home == true &&
+                    (((machine.configured_axes ?? null) == null ? "c" :
+                    machine.configured_axes.C) ?? "") != "" &&
+                    (session.homing_delivery ?? "") != "pending"
+                  id: "n40"
+                  asset: "shared/icons/home-move.png"
+              layout:
+                direction: "row"
+                align: "center"
+                gap: 6
+                shrink: 0
+              visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+              id: "n38"
+              style:
+                background: "transparent"
           layout:
             gap: 8
             grow: 1
@@ -552,7 +780,7 @@ root:
           wrap: "none"
           max_lines: 1
           text_align: "center"
-          id: "n35"
+          id: "n44"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -583,7 +811,7 @@ root:
           wrap: "none"
           max_lines: 1
           text_align: "center"
-          id: "n36"
+          id: "n45"
           asset: "shared/icons/refresh.png"
         -
           kind: "button"
@@ -607,7 +835,7 @@ root:
           wrap: "none"
           max_lines: 1
           text_align: "center"
-          id: "n37"
+          id: "n46"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -616,7 +844,7 @@ root:
         height: 40
       style:
         background: "transparent"
-      id: "n34"
+      id: "n43"
   layout:
     width:
       percent: 100
@@ -628,625 +856,6 @@ root:
     background: "background"
   id: "n1"
 variants:
-  -
-    shape: "rect"
-    min_width: 700
-    min_height: 400
-    priority: 4
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "shared/icons/arrows-move.png"
-              layout:
-                width: 34
-                height: 34
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Reference axes"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Reference axes"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "medium_compact_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 8
-            height: "auto"
-            shrink: 0
-            min_height: 48
-            padding:
-              top: 0
-              right: 8
-              bottom: 0
-              left: 8
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "text"
-          text: ""
-          wrap: "word"
-          layout:
-            height: "auto"
-            shrink: 0
-          style:
-            text_role: "medium_caption"
-            foreground: "foreground"
-            background: "transparent"
-          bindings:
-            text: >-
-              session.homing_delivery == "pending" ? "Request pending." :
-              session.homing_delivery == "acknowledged" ? "Request accepted.
-              Check readings." : session.homing_delivery == "not_sent" ?
-              "Request not sent." : session.homing_delivery == "uncertain" ?
-              "Delivery unknown. Check controller before retrying." : ""
-          visible_when: "(session.homing_delivery ?? \"\") != \"\""
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "State"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "medium_caption"
-                        foreground: "muted"
-                        background: "transparent"
-                      id: "n9"
-                    -
-                      kind: "text"
-                      text: "—"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "medium_section"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: "text(machine.machine_state ?? \"—\")"
-                      id: "n10"
-                  layout:
-                    gap: 4
-                    padding: 14
-                    shrink: 0
-                  style:
-                    background: "surface"
-                    radius: 14
-                  id: "n8"
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "Job"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "medium_caption"
-                        foreground: "muted"
-                        background: "transparent"
-                      id: "n12"
-                    -
-                      kind: "text"
-                      text: "—"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "medium_section"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: "text(machine.job.path ?? \"—\")"
-                      id: "n13"
-                  layout:
-                    gap: 4
-                    padding: 14
-                    shrink: 0
-                  style:
-                    background: "surface"
-                    radius: 14
-                  id: "n11"
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "Progress"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "medium_caption"
-                        foreground: "muted"
-                        background: "transparent"
-                      id: "n15"
-                    -
-                      kind: "text"
-                      text: "—"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "medium_mono"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: >-
-                          (machine.job.percent.validity ?? "unknown") == "known"
-                          ? text(machine.job.percent.value ?? "—") : "—"
-                      id: "n16"
-                  layout:
-                    gap: 4
-                    padding: 14
-                    shrink: 0
-                  style:
-                    background: "surface"
-                    radius: 14
-                  id: "n14"
-                -
-                  kind: "menu_link"
-                  text: "Job"
-                  icon: "icons/player-play.png"
-                  variant: "normal"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "job.yaml"
-                        mode: "push"
-                  id: "n17"
-                  layout: {}
-                -
-                  kind: "menu_link"
-                  text: "Coordinates"
-                  icon: "icons/focus-2.png"
-                  variant: "normal"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "axis-info.yaml"
-                        mode: "push"
-                  id: "n18"
-                  layout: {}
-                -
-                  kind: "menu_link"
-                  text: "Motion"
-                  icon: "icons/arrows-move.png"
-                  variant: "current"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "motion.yaml"
-                        mode: "push"
-                  id: "n19"
-                  layout: {}
-                -
-                  kind: "menu_link"
-                  text: "Settings"
-                  icon: "icons/settings.png"
-                  variant: "normal"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "settings.yaml"
-                        mode: "push"
-                  id: "n20"
-                  layout: {}
-              layout:
-                width: 364
-                shrink: 0
-                gap: 8
-                overflow: "scroll"
-              style:
-                background: "surface"
-                radius: 11
-              id: "n7"
-            -
-              kind: "divider"
-              orientation: "vertical"
-              size: "medium"
-              layout:
-                shrink: 0
-              id: "n21"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "X unknown"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "medium_caption"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: >-
-                          (at(machine.homed, ((machine.configured_axes ?? null)
-                          == null ? "x" : machine.configured_axes.X)) ?? "") ==
-                          "known_homed" ? "X referenced" : (at(machine.homed,
-                          ((machine.configured_axes ?? null) == null ? "x" :
-                          machine.configured_axes.X)) ?? "") == "known_unhomed"
-                          ? "X unreferenced" : "X unknown"
-                      id: "n24"
-                    -
-                      kind: "button"
-                      text: "Home X"
-                      layout:
-                        height: 67
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "medium_button"
-                        background: "raised"
-                        foreground: "foreground"
-                        radius: 11
-                      a11y:
-                        disabled_reason: >-
-                          Requires the appropriate observed state, connection,
-                          capability and host authorization.
-                      events:
-                        activate:
-                          -
-                            kind: "machine_request"
-                            intent:
-                              kind: "home"
-                              axes:
-                                expr: >-
-                                  split(((machine.configured_axes ?? null) ==
-                                  null ? "x" : machine.configured_axes.X), " ")
-                      enabled_when: >-
-                        machine.machine_state == "Idle" && (machine.timestamp ??
-                        0) > 0 && (machine.job.state ?? "") != "running" &&
-                        (machine.job.state ?? "") != "starting" &&
-                        (machine.job.state ?? "") != "pause_requested" &&
-                        (machine.job.state ?? "") != "resume_requested" &&
-                        (machine.job.state ?? "") != "cancelling" &&
-                        (machine.job.state ?? "") != "suspended" &&
-                        (machine.job.state ?? "") != "paused" &&
-                        machine.capabilities.home == true &&
-                        (((machine.configured_axes ?? null) == null ? "x" :
-                        machine.configured_axes.X) ?? "") != "" &&
-                        (session.homing_delivery ?? "") != "pending"
-                      id: "n25"
-                      asset: "shared/icons/home-move.png"
-                  layout:
-                    direction: "row"
-                    align: "center"
-                    gap: 8
-                    shrink: 0
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "x" : machine.configured_axes.X)) ?? null) != null
-                  id: "n23"
-                  style:
-                    background: "transparent"
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "Y unknown"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "medium_caption"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: >-
-                          (at(machine.homed, ((machine.configured_axes ?? null)
-                          == null ? "y" : machine.configured_axes.Y)) ?? "") ==
-                          "known_homed" ? "Y referenced" : (at(machine.homed,
-                          ((machine.configured_axes ?? null) == null ? "y" :
-                          machine.configured_axes.Y)) ?? "") == "known_unhomed"
-                          ? "Y unreferenced" : "Y unknown"
-                      id: "n27"
-                    -
-                      kind: "button"
-                      text: "Home Y"
-                      layout:
-                        height: 67
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "medium_button"
-                        background: "raised"
-                        foreground: "foreground"
-                        radius: 11
-                      a11y:
-                        disabled_reason: >-
-                          Requires the appropriate observed state, connection,
-                          capability and host authorization.
-                      events:
-                        activate:
-                          -
-                            kind: "machine_request"
-                            intent:
-                              kind: "home"
-                              axes:
-                                expr: >-
-                                  split(((machine.configured_axes ?? null) ==
-                                  null ? "y" : machine.configured_axes.Y), " ")
-                      enabled_when: >-
-                        machine.machine_state == "Idle" && (machine.timestamp ??
-                        0) > 0 && (machine.job.state ?? "") != "running" &&
-                        (machine.job.state ?? "") != "starting" &&
-                        (machine.job.state ?? "") != "pause_requested" &&
-                        (machine.job.state ?? "") != "resume_requested" &&
-                        (machine.job.state ?? "") != "cancelling" &&
-                        (machine.job.state ?? "") != "suspended" &&
-                        (machine.job.state ?? "") != "paused" &&
-                        machine.capabilities.home == true &&
-                        (((machine.configured_axes ?? null) == null ? "y" :
-                        machine.configured_axes.Y) ?? "") != "" &&
-                        (session.homing_delivery ?? "") != "pending"
-                      id: "n28"
-                      asset: "shared/icons/home-move.png"
-                  layout:
-                    direction: "row"
-                    align: "center"
-                    gap: 8
-                    shrink: 0
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "y" : machine.configured_axes.Y)) ?? null) != null &&
-                    (machine.interface_profile.lathe != true ||
-                    machine.interface_profile.printer == true ||
-                    machine.interface_profile.cnc == true ||
-                    machine.interface_profile.laser == true ||
-                    machine.interface_profile.plotter == true)
-                  id: "n26"
-                  style:
-                    background: "transparent"
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "Z unknown"
-                      wrap: "word"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "medium_caption"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: >-
-                          (at(machine.homed, ((machine.configured_axes ?? null)
-                          == null ? "z" : machine.configured_axes.Z)) ?? "") ==
-                          "known_homed" ? "Z referenced" : (at(machine.homed,
-                          ((machine.configured_axes ?? null) == null ? "z" :
-                          machine.configured_axes.Z)) ?? "") == "known_unhomed"
-                          ? "Z unreferenced" : "Z unknown"
-                      id: "n30"
-                    -
-                      kind: "button"
-                      text: "Home Z"
-                      layout:
-                        height: 67
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "medium_button"
-                        background: "raised"
-                        foreground: "foreground"
-                        radius: 11
-                      a11y:
-                        disabled_reason: >-
-                          Requires the appropriate observed state, connection,
-                          capability and host authorization.
-                      events:
-                        activate:
-                          -
-                            kind: "machine_request"
-                            intent:
-                              kind: "home"
-                              axes:
-                                expr: >-
-                                  split(((machine.configured_axes ?? null) ==
-                                  null ? "z" : machine.configured_axes.Z), " ")
-                      enabled_when: >-
-                        machine.machine_state == "Idle" && (machine.timestamp ??
-                        0) > 0 && (machine.job.state ?? "") != "running" &&
-                        (machine.job.state ?? "") != "starting" &&
-                        (machine.job.state ?? "") != "pause_requested" &&
-                        (machine.job.state ?? "") != "resume_requested" &&
-                        (machine.job.state ?? "") != "cancelling" &&
-                        (machine.job.state ?? "") != "suspended" &&
-                        (machine.job.state ?? "") != "paused" &&
-                        machine.capabilities.home == true &&
-                        (((machine.configured_axes ?? null) == null ? "z" :
-                        machine.configured_axes.Z) ?? "") != "" &&
-                        (session.homing_delivery ?? "") != "pending"
-                      id: "n31"
-                      asset: "shared/icons/home-move.png"
-                  layout:
-                    direction: "row"
-                    align: "center"
-                    gap: 8
-                    shrink: 0
-                  visible_when: >-
-                    (at(machine.axes, ((machine.configured_axes ?? null) == null
-                    ? "z" : machine.configured_axes.Z)) ?? null) != null
-                  id: "n29"
-                  style:
-                    background: "transparent"
-              layout:
-                gap: 11
-                grow: 1
-                basis: 0
-                overflow: "scroll"
-              id: "n22"
-              style:
-                background: "transparent"
-          layout:
-            direction: "row"
-            gap: 20
-            grow: 1
-            basis: 0
-            overflow: "clip"
-          id: "n6"
-          style:
-            background: "transparent"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 56
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_caption"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              events:
-                activate:
-                  -
-                    kind: "back"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n35"
-              asset: "shared/icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Refresh"
-              layout:
-                height: 56
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_caption"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Refresh reference status"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "query"
-                      query_kind: "homing"
-              enabled_when: "at(machine.capabilities, \"query.homing\") == true"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n36"
-              asset: "shared/icons/refresh.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 56
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_caption"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 11
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              wrap: "none"
-              max_lines: 1
-              text_align: "center"
-              id: "n37"
-              asset: "shared/icons/player-stop.png"
-          layout:
-            direction: "row"
-            gap: 8
-            shrink: 0
-            height: 56
-          style:
-            background: "transparent"
-          id: "n34"
-      layout:
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 4
-        padding: 11
-      style:
-        background: "background"
-      id: "n1"
   -
     max_width: 699
     min_width: 320
@@ -1563,6 +1172,234 @@ variants:
               id: "n13"
               style:
                 background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Reference unknown"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (at(machine.homed, ((machine.configured_axes ?? null) ==
+                      null ? "a" : machine.configured_axes.A)) ?? "") ==
+                      "known_homed" ? "A referenced" : (at(machine.homed,
+                      ((machine.configured_axes ?? null) == null ? "a" :
+                      machine.configured_axes.A)) ?? "") == "known_unhomed" ? "A
+                      not referenced" : "A reference unknown"
+                  id: "n17"
+                -
+                  kind: "button"
+                  text: "Home A"
+                  layout:
+                    height: 48
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "home"
+                          axes:
+                            expr: >-
+                              split(((machine.configured_axes ?? null) == null ?
+                              "a" : machine.configured_axes.A), " ")
+                  enabled_when: >-
+                    machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.home == true &&
+                    (((machine.configured_axes ?? null) == null ? "a" :
+                    machine.configured_axes.A) ?? "") != "" &&
+                    (session.homing_delivery ?? "") != "pending"
+                  id: "n18"
+                  asset: "shared/icons/home-move.png"
+              layout:
+                direction: "row"
+                align: "center"
+                gap: 6
+                shrink: 0
+              visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
+              id: "n16"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Reference unknown"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (at(machine.homed, ((machine.configured_axes ?? null) ==
+                      null ? "b" : machine.configured_axes.B)) ?? "") ==
+                      "known_homed" ? "B referenced" : (at(machine.homed,
+                      ((machine.configured_axes ?? null) == null ? "b" :
+                      machine.configured_axes.B)) ?? "") == "known_unhomed" ? "B
+                      not referenced" : "B reference unknown"
+                  id: "n20"
+                -
+                  kind: "button"
+                  text: "Home B"
+                  layout:
+                    height: 48
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "home"
+                          axes:
+                            expr: >-
+                              split(((machine.configured_axes ?? null) == null ?
+                              "b" : machine.configured_axes.B), " ")
+                  enabled_when: >-
+                    machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.home == true &&
+                    (((machine.configured_axes ?? null) == null ? "b" :
+                    machine.configured_axes.B) ?? "") != "" &&
+                    (session.homing_delivery ?? "") != "pending"
+                  id: "n21"
+                  asset: "shared/icons/home-move.png"
+              layout:
+                direction: "row"
+                align: "center"
+                gap: 6
+                shrink: 0
+              visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+              id: "n19"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Reference unknown"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (at(machine.homed, ((machine.configured_axes ?? null) ==
+                      null ? "c" : machine.configured_axes.C)) ?? "") ==
+                      "known_homed" ? "C referenced" : (at(machine.homed,
+                      ((machine.configured_axes ?? null) == null ? "c" :
+                      machine.configured_axes.C)) ?? "") == "known_unhomed" ? "C
+                      not referenced" : "C reference unknown"
+                  id: "n23"
+                -
+                  kind: "button"
+                  text: "Home C"
+                  layout:
+                    height: 48
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "home"
+                          axes:
+                            expr: >-
+                              split(((machine.configured_axes ?? null) == null ?
+                              "c" : machine.configured_axes.C), " ")
+                  enabled_when: >-
+                    machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused" &&
+                    machine.capabilities.home == true &&
+                    (((machine.configured_axes ?? null) == null ? "c" :
+                    machine.configured_axes.C) ?? "") != "" &&
+                    (session.homing_delivery ?? "") != "pending"
+                  id: "n24"
+                  asset: "shared/icons/home-move.png"
+              layout:
+                direction: "row"
+                align: "center"
+                gap: 6
+                shrink: 0
+              visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+              id: "n22"
+              style:
+                background: "transparent"
           layout:
             gap: 12
             grow: 1
@@ -1594,7 +1431,7 @@ variants:
               wrap: "none"
               max_lines: 1
               text_align: "center"
-              id: "n19"
+              id: "n28"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -1625,7 +1462,7 @@ variants:
               wrap: "none"
               max_lines: 1
               text_align: "center"
-              id: "n20"
+              id: "n29"
               asset: "shared/icons/refresh.png"
             -
               kind: "button"
@@ -1649,7 +1486,7 @@ variants:
               wrap: "none"
               max_lines: 1
               text_align: "center"
-              id: "n21"
+              id: "n30"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -1658,7 +1495,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n18"
+          id: "n27"
       layout:
         width:
           percent: 100

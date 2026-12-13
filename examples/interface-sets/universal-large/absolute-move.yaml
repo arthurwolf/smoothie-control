@@ -89,7 +89,7 @@ root:
                       (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                       ((machine.work_offset.validity == "known" &&
                       machine.work_offset.value >= 1 &&
-                      machine.work_offset.value <= 6) &&
+                      machine.work_offset.value <= 9) &&
                       (machine.axis_slots.X.work.validity == "known" &&
                       machine.axis_slots.X.work.unit == "mm" &&
                       machine.axis_slots.X.work.value >=
@@ -105,8 +105,10 @@ root:
                       machine.axis_slots.X.work.observed_at ==
                       machine.axis_slots.Y.work.observed_at) ?? false : false) ?
                       concat((machine.axis_slots.X.work.observed_at ==
-                      machine.timestamp) ? "G" : "Last G", text(53 +
-                      machine.work_offset.value), " · X",
+                      machine.timestamp) ? "" : "Last ",
+                      (machine.work_offset.value <= 6 ? concat("G", text(53 +
+                      machine.work_offset.value)) : concat("G59.",
+                      text(machine.work_offset.value - 6))), " · X",
                       text(machine.axis_slots.X.work.value), " Y",
                       text(machine.axis_slots.Y.work.value), " mm") : "XY
                       unavailable"
@@ -119,7 +121,7 @@ root:
                     (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && (machine.axis_slots.X.work.validity == "known" &&
+                    <= 9) && (machine.axis_slots.X.work.validity == "known" &&
                     machine.axis_slots.X.work.unit == "mm" &&
                     machine.axis_slots.X.work.value >=
                     machine.axis_slots.X.limits.min &&
@@ -152,7 +154,7 @@ root:
                     (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && (machine.axis_slots.X.work.validity == "known" &&
+                    <= 9) && (machine.axis_slots.X.work.validity == "known" &&
                     machine.axis_slots.X.work.unit == "mm" &&
                     machine.axis_slots.X.work.value >=
                     machine.axis_slots.X.limits.min &&
@@ -186,7 +188,7 @@ root:
                       (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                       ((machine.work_offset.validity == "known" &&
                       machine.work_offset.value >= 1 &&
-                      machine.work_offset.value <= 6) &&
+                      machine.work_offset.value <= 9) &&
                       (machine.axis_slots.X.work.validity == "known" &&
                       machine.axis_slots.X.work.unit == "mm" &&
                       machine.axis_slots.X.work.value >=
@@ -219,7 +221,7 @@ root:
                     (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && (machine.axis_slots.X.work.validity == "known" &&
+                    <= 9) && (machine.axis_slots.X.work.validity == "known" &&
                     machine.axis_slots.X.work.unit == "mm" &&
                     machine.axis_slots.X.work.value >=
                     machine.axis_slots.X.limits.min &&
@@ -266,7 +268,7 @@ root:
                       (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                       ((machine.work_offset.validity == "known" &&
                       machine.work_offset.value >= 1 &&
-                      machine.work_offset.value <= 6) &&
+                      machine.work_offset.value <= 9) &&
                       (machine.axis_slots.X.work.validity == "known" &&
                       machine.axis_slots.X.work.unit == "mm" &&
                       machine.axis_slots.X.work.value >=
@@ -306,7 +308,7 @@ root:
                       (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                       ((machine.work_offset.validity == "known" &&
                       machine.work_offset.value >= 1 &&
-                      machine.work_offset.value <= 6) &&
+                      machine.work_offset.value <= 9) &&
                       (machine.axis_slots.X.work.validity == "known" &&
                       machine.axis_slots.X.work.unit == "mm" &&
                       machine.axis_slots.X.work.value >=
@@ -344,7 +346,7 @@ root:
                       (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                       ((machine.work_offset.validity == "known" &&
                       machine.work_offset.value >= 1 &&
-                      machine.work_offset.value <= 6) &&
+                      machine.work_offset.value <= 9) &&
                       (machine.axis_slots.X.work.validity == "known" &&
                       machine.axis_slots.X.work.unit == "mm" &&
                       machine.axis_slots.X.work.value >=
@@ -369,7 +371,7 @@ root:
                     (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && (machine.axis_slots.X.work.validity == "known" &&
+                    <= 9) && (machine.axis_slots.X.work.validity == "known" &&
                     machine.axis_slots.X.work.unit == "mm" &&
                     machine.axis_slots.X.work.value >=
                     machine.axis_slots.X.limits.min &&
@@ -425,7 +427,7 @@ root:
                 (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && (machine.axis_slots.X.work.validity == "known" &&
+                9) && (machine.axis_slots.X.work.validity == "known" &&
                 machine.axis_slots.X.work.unit == "mm" &&
                 machine.axis_slots.X.work.value >=
                 machine.axis_slots.X.limits.min &&
@@ -493,7 +495,7 @@ root:
             (machine.axis_slots.Y.limits.max ?? -1000000000) >
             (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
             ((machine.work_offset.validity == "known" &&
-            machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
+            machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
             (machine.axis_slots.X.work.validity == "known" &&
             machine.axis_slots.X.work.unit == "mm" &&
             machine.axis_slots.X.work.value >= machine.axis_slots.X.limits.min
@@ -533,7 +535,7 @@ root:
                     (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                     ((machine.work_offset.validity == "known" &&
                     machine.work_offset.value >= 1 && machine.work_offset.value
-                    <= 6) && (machine.axis_slots.X.work.validity == "known" &&
+                    <= 9) && (machine.axis_slots.X.work.validity == "known" &&
                     machine.axis_slots.X.work.unit == "mm" &&
                     machine.axis_slots.X.work.value >=
                     machine.axis_slots.X.limits.min &&
@@ -775,7 +777,7 @@ root:
                 (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && (machine.axis_slots.X.work.validity == "known" &&
+                9) && (machine.axis_slots.X.work.validity == "known" &&
                 machine.axis_slots.X.work.unit == "mm" &&
                 machine.axis_slots.X.work.value >=
                 machine.axis_slots.X.limits.min &&
@@ -837,7 +839,7 @@ root:
                 (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && (machine.axis_slots.X.work.validity == "known" &&
+                9) && (machine.axis_slots.X.work.validity == "known" &&
                 machine.axis_slots.X.work.unit == "mm" &&
                 machine.axis_slots.X.work.value >=
                 machine.axis_slots.X.limits.min &&
@@ -885,7 +887,7 @@ root:
                 (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && (machine.axis_slots.X.work.validity == "known" &&
+                9) && (machine.axis_slots.X.work.validity == "known" &&
                 machine.axis_slots.X.work.unit == "mm" &&
                 machine.axis_slots.X.work.value >=
                 machine.axis_slots.X.limits.min &&
@@ -933,7 +935,7 @@ root:
                 (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && (machine.axis_slots.X.work.validity == "known" &&
+                9) && (machine.axis_slots.X.work.validity == "known" &&
                 machine.axis_slots.X.work.unit == "mm" &&
                 machine.axis_slots.X.work.value >=
                 machine.axis_slots.X.limits.min &&
@@ -989,7 +991,7 @@ root:
                 (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && (machine.axis_slots.X.work.validity == "known" &&
+                9) && (machine.axis_slots.X.work.validity == "known" &&
                 machine.axis_slots.X.work.unit == "mm" &&
                 machine.axis_slots.X.work.value >=
                 machine.axis_slots.X.limits.min &&
@@ -1037,7 +1039,7 @@ root:
                   (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                   ((machine.work_offset.validity == "known" &&
                   machine.work_offset.value >= 1 && machine.work_offset.value <=
-                  6) && (machine.axis_slots.X.work.validity == "known" &&
+                  9) && (machine.axis_slots.X.work.validity == "known" &&
                   machine.axis_slots.X.work.unit == "mm" &&
                   machine.axis_slots.X.work.value >=
                   machine.axis_slots.X.limits.min &&
@@ -1067,7 +1069,7 @@ root:
                 (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && (machine.axis_slots.X.work.validity == "known" &&
+                9) && (machine.axis_slots.X.work.validity == "known" &&
                 machine.axis_slots.X.work.unit == "mm" &&
                 machine.axis_slots.X.work.value >=
                 machine.axis_slots.X.limits.min &&
@@ -1096,7 +1098,7 @@ root:
                         (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                         ((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         (machine.axis_slots.X.work.validity == "known" &&
                         machine.axis_slots.X.work.unit == "mm" &&
                         machine.axis_slots.X.work.value >=
@@ -1169,7 +1171,7 @@ root:
                   (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                   ((machine.work_offset.validity == "known" &&
                   machine.work_offset.value >= 1 && machine.work_offset.value <=
-                  6) && (machine.axis_slots.X.work.validity == "known" &&
+                  9) && (machine.axis_slots.X.work.validity == "known" &&
                   machine.axis_slots.X.work.unit == "mm" &&
                   machine.axis_slots.X.work.value >=
                   machine.axis_slots.X.limits.min &&
@@ -1199,7 +1201,7 @@ root:
                 (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                 ((machine.work_offset.validity == "known" &&
                 machine.work_offset.value >= 1 && machine.work_offset.value <=
-                6) && (machine.axis_slots.X.work.validity == "known" &&
+                9) && (machine.axis_slots.X.work.validity == "known" &&
                 machine.axis_slots.X.work.unit == "mm" &&
                 machine.axis_slots.X.work.value >=
                 machine.axis_slots.X.limits.min &&
@@ -1228,7 +1230,7 @@ root:
                         (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                         ((machine.work_offset.validity == "known" &&
                         machine.work_offset.value >= 1 &&
-                        machine.work_offset.value <= 6) &&
+                        machine.work_offset.value <= 9) &&
                         (machine.axis_slots.X.work.validity == "known" &&
                         machine.axis_slots.X.work.unit == "mm" &&
                         machine.axis_slots.X.work.value >=
@@ -1290,7 +1292,7 @@ root:
             (machine.axis_slots.Y.limits.max ?? -1000000000) >
             (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
             ((machine.work_offset.validity == "known" &&
-            machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
+            machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
             (machine.axis_slots.X.work.validity == "known" &&
             machine.axis_slots.X.work.unit == "mm" &&
             machine.axis_slots.X.work.value >= machine.axis_slots.X.limits.min
@@ -1368,7 +1370,7 @@ root:
             (machine.axis_slots.Y.limits.max ?? -1000000000) >
             (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
             ((machine.work_offset.validity == "known" &&
-            machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
+            machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
             (machine.axis_slots.X.work.validity == "known" &&
             machine.axis_slots.X.work.unit == "mm" &&
             machine.axis_slots.X.work.value >= machine.axis_slots.X.limits.min
@@ -1431,7 +1433,7 @@ root:
                   (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                   ((machine.work_offset.validity == "known" &&
                   machine.work_offset.value >= 1 && machine.work_offset.value <=
-                  6) && (machine.axis_slots.X.work.validity == "known" &&
+                  9) && (machine.axis_slots.X.work.validity == "known" &&
                   machine.axis_slots.X.work.unit == "mm" &&
                   machine.axis_slots.X.work.value >=
                   machine.axis_slots.X.limits.min &&
@@ -1459,7 +1461,7 @@ root:
                   (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
                   ((machine.work_offset.validity == "known" &&
                   machine.work_offset.value >= 1 && machine.work_offset.value <=
-                  6) && (machine.axis_slots.X.work.validity == "known" &&
+                  9) && (machine.axis_slots.X.work.validity == "known" &&
                   machine.axis_slots.X.work.unit == "mm" &&
                   machine.axis_slots.X.work.value >=
                   machine.axis_slots.X.limits.min &&
@@ -1515,7 +1517,7 @@ root:
             (machine.axis_slots.Y.limits.max ?? -1000000000) >
             (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
             ((machine.work_offset.validity == "known" &&
-            machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
+            machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
             (machine.axis_slots.X.work.validity == "known" &&
             machine.axis_slots.X.work.unit == "mm" &&
             machine.axis_slots.X.work.value >= machine.axis_slots.X.limits.min
@@ -1541,7 +1543,7 @@ root:
             (machine.axis_slots.Y.limits.max ?? -1000000000) >
             (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
             ((machine.work_offset.validity == "known" &&
-            machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
+            machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
             (machine.axis_slots.X.work.validity == "known" &&
             machine.axis_slots.X.work.unit == "mm" &&
             machine.axis_slots.X.work.value >= machine.axis_slots.X.limits.min
@@ -1630,7 +1632,7 @@ on_change:
       concat(concat(text(machine.connection_epoch ?? 0), ":",
       text(machine.session_id ?? -1), ":", text((machine.work_offset.validity ==
       "known" && machine.work_offset.value >= 1 && machine.work_offset.value <=
-      6) ? machine.work_offset.value : -1), ":",
+      9) ? machine.work_offset.value : -1), ":",
       text(machine.axis_slots.X.limits.min ?? "—"), ":",
       text(machine.axis_slots.X.limits.max ?? "—"), ":",
       text(machine.axis_slots.Y.limits.min ?? "—"), ":",
@@ -1679,7 +1681,7 @@ on_change:
       (machine.axis_slots.Y.limits.max ?? -1000000000) >
       (machine.axis_slots.Y.limits.min ?? 1000000000)) ?
       ((machine.work_offset.validity == "known" && machine.work_offset.value >=
-      1 && machine.work_offset.value <= 6) &&
+      1 && machine.work_offset.value <= 9) &&
       (machine.axis_slots.X.work.validity == "known" &&
       machine.axis_slots.X.work.unit == "mm" && machine.axis_slots.X.work.value
       >= machine.axis_slots.X.limits.min && machine.axis_slots.X.work.value <=

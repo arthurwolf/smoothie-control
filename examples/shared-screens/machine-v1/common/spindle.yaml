@@ -153,7 +153,10 @@ root:
           visible_when: >-
             (machine.interface_profile.spindle == true &&
             (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.interface_profile.spindle_unit == "normalized") &&
+            machine.interface_profile.spindle_unit == "normalized" &&
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ==
+            machine.interface_profile.spindle_output) &&
             (machine.interface_profile.spindle == true)
           id: "n9"
           text_align: "start"
@@ -183,7 +186,10 @@ root:
           visible_when: >-
             (machine.interface_profile.spindle == true &&
             (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.interface_profile.spindle_unit == "rpm") &&
+            machine.interface_profile.spindle_unit == "rpm" &&
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ==
+            machine.interface_profile.spindle_output) &&
             (machine.interface_profile.spindle == true)
           id: "n10"
           text_align: "start"
@@ -215,7 +221,9 @@ root:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.interface_profile.spindle_output ?? \"—\")"
+                text: >-
+                  text((at(machine.devices.spindle_slot, parameters.device ??
+                  "-1").id ?? machine.interface_profile.spindle_output) ?? "—")
               id: "n14"
           layout:
             gap: 3
@@ -250,13 +258,18 @@ root:
                 intent:
                   kind: "set_output"
                   output_id:
-                    expr: "machine.interface_profile.spindle_output"
+                    expr: >-
+                      (at(machine.devices.spindle_slot, parameters.device ??
+                      "-1").id ?? machine.interface_profile.spindle_output)
                   value: 0
                   unit: "rpm"
           enabled_when: >-
-            (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.capabilities.set_output == true &&
-            machine.interface_profile.spindle_unit == "rpm" &&
+            ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "") != "" &&
+            machine.capabilities.set_output == true && (at(machine.device,
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "").unit ??
+            machine.interface_profile.spindle_unit) == "rpm" &&
             (screen.output_zero_delivery ?? "") != "pending"
           id: "n15"
           asset: "shared/icons/snowflake.png"
@@ -285,13 +298,18 @@ root:
                 intent:
                   kind: "set_output"
                   output_id:
-                    expr: "machine.interface_profile.spindle_output"
+                    expr: >-
+                      (at(machine.devices.spindle_slot, parameters.device ??
+                      "-1").id ?? machine.interface_profile.spindle_output)
                   value: 500
                   unit: "rpm"
           enabled_when: >-
-            (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.capabilities.set_output == true &&
-            machine.interface_profile.spindle_unit == "rpm" &&
+            ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "") != "" &&
+            machine.capabilities.set_output == true && (at(machine.device,
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "").unit ??
+            machine.interface_profile.spindle_unit) == "rpm" &&
             (screen.output_setpoint_delivery ?? "") != "pending"
           id: "n16"
         -
@@ -319,13 +337,18 @@ root:
                 intent:
                   kind: "set_output"
                   output_id:
-                    expr: "machine.interface_profile.spindle_output"
+                    expr: >-
+                      (at(machine.devices.spindle_slot, parameters.device ??
+                      "-1").id ?? machine.interface_profile.spindle_output)
                   value: 1000
                   unit: "rpm"
           enabled_when: >-
-            (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.capabilities.set_output == true &&
-            machine.interface_profile.spindle_unit == "rpm" &&
+            ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "") != "" &&
+            machine.capabilities.set_output == true && (at(machine.device,
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "").unit ??
+            machine.interface_profile.spindle_unit) == "rpm" &&
             (screen.output_setpoint_delivery ?? "") != "pending"
           id: "n17"
         -
@@ -353,13 +376,18 @@ root:
                 intent:
                   kind: "set_output"
                   output_id:
-                    expr: "machine.interface_profile.spindle_output"
+                    expr: >-
+                      (at(machine.devices.spindle_slot, parameters.device ??
+                      "-1").id ?? machine.interface_profile.spindle_output)
                   value: 3000
                   unit: "rpm"
           enabled_when: >-
-            (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.capabilities.set_output == true &&
-            machine.interface_profile.spindle_unit == "rpm" &&
+            ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "") != "" &&
+            machine.capabilities.set_output == true && (at(machine.device,
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "").unit ??
+            machine.interface_profile.spindle_unit) == "rpm" &&
             (screen.output_setpoint_delivery ?? "") != "pending"
           id: "n18"
         -
@@ -387,13 +415,18 @@ root:
                 intent:
                   kind: "set_output"
                   output_id:
-                    expr: "machine.interface_profile.spindle_output"
+                    expr: >-
+                      (at(machine.devices.spindle_slot, parameters.device ??
+                      "-1").id ?? machine.interface_profile.spindle_output)
                   value: 6000
                   unit: "rpm"
           enabled_when: >-
-            (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.capabilities.set_output == true &&
-            machine.interface_profile.spindle_unit == "rpm" &&
+            ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "") != "" &&
+            machine.capabilities.set_output == true && (at(machine.device,
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "").unit ??
+            machine.interface_profile.spindle_unit) == "rpm" &&
             (screen.output_setpoint_delivery ?? "") != "pending"
           id: "n19"
         -
@@ -421,13 +454,18 @@ root:
                 intent:
                   kind: "set_output"
                   output_id:
-                    expr: "machine.interface_profile.spindle_output"
+                    expr: >-
+                      (at(machine.devices.spindle_slot, parameters.device ??
+                      "-1").id ?? machine.interface_profile.spindle_output)
                   value: 0
                   unit: "normalized"
           enabled_when: >-
-            (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.capabilities.set_output == true &&
-            machine.interface_profile.spindle_unit == "normalized" &&
+            ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "") != "" &&
+            machine.capabilities.set_output == true && (at(machine.device,
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "").unit ??
+            machine.interface_profile.spindle_unit) == "normalized" &&
             (screen.output_zero_delivery ?? "") != "pending"
           id: "n21"
         -
@@ -455,13 +493,18 @@ root:
                 intent:
                   kind: "set_output"
                   output_id:
-                    expr: "machine.interface_profile.spindle_output"
+                    expr: >-
+                      (at(machine.devices.spindle_slot, parameters.device ??
+                      "-1").id ?? machine.interface_profile.spindle_output)
                   value: 0.1
                   unit: "normalized"
           enabled_when: >-
-            (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.capabilities.set_output == true &&
-            machine.interface_profile.spindle_unit == "normalized" &&
+            ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "") != "" &&
+            machine.capabilities.set_output == true && (at(machine.device,
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "").unit ??
+            machine.interface_profile.spindle_unit) == "normalized" &&
             (screen.output_setpoint_delivery ?? "") != "pending"
           id: "n22"
         -
@@ -489,13 +532,18 @@ root:
                 intent:
                   kind: "set_output"
                   output_id:
-                    expr: "machine.interface_profile.spindle_output"
+                    expr: >-
+                      (at(machine.devices.spindle_slot, parameters.device ??
+                      "-1").id ?? machine.interface_profile.spindle_output)
                   value: 0.25
                   unit: "normalized"
           enabled_when: >-
-            (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.capabilities.set_output == true &&
-            machine.interface_profile.spindle_unit == "normalized" &&
+            ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "") != "" &&
+            machine.capabilities.set_output == true && (at(machine.device,
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "").unit ??
+            machine.interface_profile.spindle_unit) == "normalized" &&
             (screen.output_setpoint_delivery ?? "") != "pending"
           id: "n23"
         -
@@ -523,13 +571,18 @@ root:
                 intent:
                   kind: "set_output"
                   output_id:
-                    expr: "machine.interface_profile.spindle_output"
+                    expr: >-
+                      (at(machine.devices.spindle_slot, parameters.device ??
+                      "-1").id ?? machine.interface_profile.spindle_output)
                   value: 0.5
                   unit: "normalized"
           enabled_when: >-
-            (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.capabilities.set_output == true &&
-            machine.interface_profile.spindle_unit == "normalized" &&
+            ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "") != "" &&
+            machine.capabilities.set_output == true && (at(machine.device,
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "").unit ??
+            machine.interface_profile.spindle_unit) == "normalized" &&
             (screen.output_setpoint_delivery ?? "") != "pending"
           id: "n24"
         -
@@ -557,13 +610,18 @@ root:
                 intent:
                   kind: "set_output"
                   output_id:
-                    expr: "machine.interface_profile.spindle_output"
+                    expr: >-
+                      (at(machine.devices.spindle_slot, parameters.device ??
+                      "-1").id ?? machine.interface_profile.spindle_output)
                   value: 0.75
                   unit: "normalized"
           enabled_when: >-
-            (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.capabilities.set_output == true &&
-            machine.interface_profile.spindle_unit == "normalized" &&
+            ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "") != "" &&
+            machine.capabilities.set_output == true && (at(machine.device,
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "").unit ??
+            machine.interface_profile.spindle_unit) == "normalized" &&
             (screen.output_setpoint_delivery ?? "") != "pending"
           id: "n25"
         -
@@ -591,13 +649,18 @@ root:
                 intent:
                   kind: "set_output"
                   output_id:
-                    expr: "machine.interface_profile.spindle_output"
+                    expr: >-
+                      (at(machine.devices.spindle_slot, parameters.device ??
+                      "-1").id ?? machine.interface_profile.spindle_output)
                   value: 1
                   unit: "normalized"
           enabled_when: >-
-            (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.capabilities.set_output == true &&
-            machine.interface_profile.spindle_unit == "normalized" &&
+            ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "") != "" &&
+            machine.capabilities.set_output == true && (at(machine.device,
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ?? "").unit ??
+            machine.interface_profile.spindle_unit) == "normalized" &&
             (screen.output_setpoint_delivery ?? "") != "pending"
           id: "n26"
       layout:
@@ -819,7 +882,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized") &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n9"
               wrap: "none"
@@ -852,7 +918,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm") &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n10"
               wrap: "none"
@@ -887,7 +956,10 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.interface_profile.spindle_output ?? \"—\")"
+                    text: >-
+                      text((at(machine.devices.spindle_slot, parameters.device
+                      ?? "-1").id ?? machine.interface_profile.spindle_output)
+                      ?? "—")
                   id: "n14"
               layout:
                 gap: 3
@@ -922,13 +994,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_zero_delivery ?? "") != "pending"
               id: "n15"
               wrap: "none"
@@ -960,13 +1037,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 500
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n16"
               wrap: "none"
@@ -997,13 +1079,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 1000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n17"
               wrap: "none"
@@ -1034,13 +1121,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 3000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n18"
               wrap: "none"
@@ -1071,13 +1163,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 6000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n19"
               wrap: "none"
@@ -1108,13 +1205,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_zero_delivery ?? "") != "pending"
               id: "n21"
               wrap: "none"
@@ -1145,13 +1247,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.1
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n22"
               wrap: "none"
@@ -1182,13 +1289,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.25
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n23"
               wrap: "none"
@@ -1219,13 +1331,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.5
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n24"
               wrap: "none"
@@ -1256,13 +1373,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.75
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n25"
               wrap: "none"
@@ -1293,13 +1415,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 1
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n26"
               wrap: "none"
@@ -1528,7 +1655,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized") &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n9"
               text_align: "start"
@@ -1558,7 +1688,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm") &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n10"
               text_align: "start"
@@ -1590,7 +1723,10 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.interface_profile.spindle_output ?? \"—\")"
+                    text: >-
+                      text((at(machine.devices.spindle_slot, parameters.device
+                      ?? "-1").id ?? machine.interface_profile.spindle_output)
+                      ?? "—")
                   id: "n14"
               layout:
                 gap: 4
@@ -1625,13 +1761,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_zero_delivery ?? "") != "pending"
               id: "n15"
               asset: "shared/icons/snowflake.png"
@@ -1660,13 +1801,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 500
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n16"
             -
@@ -1694,13 +1840,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 1000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n17"
             -
@@ -1728,13 +1879,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 3000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n18"
             -
@@ -1762,13 +1918,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 6000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n19"
             -
@@ -1796,13 +1957,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_zero_delivery ?? "") != "pending"
               id: "n21"
             -
@@ -1830,13 +1996,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.1
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n22"
             -
@@ -1864,13 +2035,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.25
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n23"
             -
@@ -1898,13 +2074,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.5
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n24"
             -
@@ -1932,13 +2113,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.75
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n25"
             -
@@ -1966,13 +2152,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 1
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n26"
           layout:
@@ -2041,709 +2232,6 @@ variants:
           percent: 100
         gap: 4
         padding: 11
-      style:
-        background: "background"
-      id: "n1"
-  -
-    priority: 10
-    shape: "round"
-    min_width: 320
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "shared/icons/tools.png"
-              layout:
-                width: 20
-                height: 20
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Spindle"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Spindle"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 2
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: "auto"
-            shrink: 0
-            min_height: 20
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 1
-                basis: 0
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.output_setpoint_delivery ?? "") == "pending" ?
-                  "Setpoint request pending." : (screen.output_setpoint_delivery
-                  ?? "") == "acknowledged" ? "Setpoint request accepted. Check
-                  readings." : (screen.output_setpoint_delivery ?? "") ==
-                  "not_sent" ? "Setpoint request not sent." :
-                  (screen.output_setpoint_delivery ?? "") == "uncertain" ?
-                  "Setpoint delivery unknown. Check the controller before
-                  retrying." : ""
-              visible_when: "(screen.output_setpoint_delivery ?? \"\") != \"\""
-              id: "n6"
-            -
-              kind: "text"
-              text: ""
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-                grow: 1
-                basis: 0
-                min_width: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (screen.output_zero_delivery ?? "") == "pending" ? "Zero
-                  output request pending." : (screen.output_zero_delivery ?? "")
-                  == "acknowledged" ? "Zero output request accepted. Check
-                  readings." : (screen.output_zero_delivery ?? "") == "not_sent"
-                  ? "Zero output request not sent." :
-                  (screen.output_zero_delivery ?? "") == "uncertain" ? "Zero
-                  output delivery unknown. Check the controller before
-                  retrying." : ""
-              visible_when: "(screen.output_zero_delivery ?? \"\") != \"\""
-              id: "n7"
-          visible_when: >-
-            (screen.output_setpoint_delivery ?? "") != "" ||
-            (screen.output_zero_delivery ?? "") != ""
-          layout:
-            direction: "row"
-            gap: 4
-            shrink: 0
-          id: "n5"
-          style:
-            background: "transparent"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Spindle 0–1"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "shared/machine-v1/outputs/without-extruder/output-setpoint.yaml"
-                    mode: "push"
-                    arguments:
-                      output: "spindle-normalized"
-              visible_when: >-
-                (machine.interface_profile.spindle == true &&
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized") &&
-                (machine.interface_profile.spindle == true)
-              id: "n9"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "shared/icons/adjustments.png"
-            -
-              kind: "button"
-              text: "Spindle RPM"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "shared/machine-v1/outputs/without-extruder/output-setpoint.yaml"
-                    mode: "push"
-                    arguments:
-                      output: "spindle"
-              visible_when: >-
-                (machine.interface_profile.spindle == true &&
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm") &&
-                (machine.interface_profile.spindle == true)
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "shared/icons/adjustments.png"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Output mapping"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                    background: "transparent"
-                  id: "n13"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "text(machine.interface_profile.spindle_output ?? \"—\")"
-                  id: "n14"
-              layout:
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n12"
-            -
-              kind: "button"
-              text: "Off"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 0
-                      unit: "rpm"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
-                (screen.output_zero_delivery ?? "") != "pending"
-              id: "n15"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "shared/icons/snowflake.png"
-            -
-              kind: "button"
-              text: "500 rpm"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 500
-                      unit: "rpm"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n16"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "1000 rpm"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 1000
-                      unit: "rpm"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n17"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "3000 rpm"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 3000
-                      unit: "rpm"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n18"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "6000 rpm"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 6000
-                      unit: "rpm"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n19"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "0 % spindle output"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 0
-                      unit: "normalized"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
-                (screen.output_zero_delivery ?? "") != "pending"
-              id: "n21"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "10 % spindle output"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 0.1
-                      unit: "normalized"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n22"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "25 % spindle output"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 0.25
-                      unit: "normalized"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n23"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "50 % spindle output"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 0.5
-                      unit: "normalized"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n24"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "75 % spindle output"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 0.75
-                      unit: "normalized"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n25"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              text: "100 % spindle output"
-              layout:
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_output"
-                      output_id:
-                        expr: "machine.interface_profile.spindle_output"
-                      value: 1
-                      unit: "normalized"
-              enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
-                (screen.output_setpoint_delivery ?? "") != "pending"
-              id: "n26"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-          layout:
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n8"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n29"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "shared/icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "shared/machine-v1/common/stop.yaml"
-                    mode: "push"
-              id: "n30"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "shared/icons/player-stop.png"
-          layout:
-            direction: "row"
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n28"
-      layout:
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
       style:
         background: "background"
       id: "n1"
@@ -2893,7 +2381,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized") &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n9"
               wrap: "none"
@@ -2926,7 +2417,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm") &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n10"
               wrap: "none"
@@ -2961,7 +2455,10 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.interface_profile.spindle_output ?? \"—\")"
+                    text: >-
+                      text((at(machine.devices.spindle_slot, parameters.device
+                      ?? "-1").id ?? machine.interface_profile.spindle_output)
+                      ?? "—")
                   id: "n14"
               layout:
                 gap: 3
@@ -2996,13 +2493,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_zero_delivery ?? "") != "pending"
               id: "n15"
               wrap: "none"
@@ -3034,13 +2536,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 500
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n16"
               wrap: "none"
@@ -3071,13 +2578,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 1000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n17"
               wrap: "none"
@@ -3108,13 +2620,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 3000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n18"
               wrap: "none"
@@ -3145,13 +2662,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 6000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n19"
               wrap: "none"
@@ -3182,13 +2704,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_zero_delivery ?? "") != "pending"
               id: "n21"
               wrap: "none"
@@ -3219,13 +2746,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.1
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n22"
               wrap: "none"
@@ -3256,13 +2788,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.25
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n23"
               wrap: "none"
@@ -3293,13 +2830,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.5
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n24"
               wrap: "none"
@@ -3330,13 +2872,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.75
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n25"
               wrap: "none"
@@ -3367,13 +2914,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 1
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n26"
               wrap: "none"
@@ -3597,7 +3149,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized") &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n8"
               wrap: "none"
@@ -3630,7 +3185,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm") &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n9"
               wrap: "none"
@@ -3665,7 +3223,10 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.interface_profile.spindle_output ?? \"—\")"
+                    text: >-
+                      text((at(machine.devices.spindle_slot, parameters.device
+                      ?? "-1").id ?? machine.interface_profile.spindle_output)
+                      ?? "—")
                   id: "n13"
               layout:
                 gap: 3
@@ -3700,13 +3261,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_zero_delivery ?? "") != "pending"
               id: "n14"
               wrap: "none"
@@ -3737,13 +3303,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 500
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n15"
               wrap: "none"
@@ -3774,13 +3345,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 1000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n16"
               wrap: "none"
@@ -3811,13 +3387,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 3000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n17"
               wrap: "none"
@@ -3848,13 +3429,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 6000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n18"
               wrap: "none"
@@ -3885,13 +3471,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_zero_delivery ?? "") != "pending"
               id: "n20"
               wrap: "none"
@@ -3922,13 +3513,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.1
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n21"
               wrap: "none"
@@ -3959,13 +3555,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.25
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n22"
               wrap: "none"
@@ -3996,13 +3597,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.5
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n23"
               wrap: "none"
@@ -4033,13 +3639,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.75
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n24"
               wrap: "none"
@@ -4070,13 +3681,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 1
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n25"
               wrap: "none"
@@ -4396,7 +4012,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized") &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n9"
               wrap: "none"
@@ -4429,7 +4048,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm") &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n10"
               wrap: "none"
@@ -4464,7 +4086,10 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.interface_profile.spindle_output ?? \"—\")"
+                    text: >-
+                      text((at(machine.devices.spindle_slot, parameters.device
+                      ?? "-1").id ?? machine.interface_profile.spindle_output)
+                      ?? "—")
                   id: "n14"
               layout:
                 gap: 3
@@ -4499,13 +4124,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_zero_delivery ?? "") != "pending"
               id: "n15"
               wrap: "none"
@@ -4537,13 +4167,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 500
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n16"
               wrap: "none"
@@ -4574,13 +4209,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 1000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n17"
               wrap: "none"
@@ -4611,13 +4251,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 3000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n18"
               wrap: "none"
@@ -4648,13 +4293,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 6000
                       unit: "rpm"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "rpm" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "rpm" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n19"
               wrap: "none"
@@ -4685,13 +4335,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_zero_delivery ?? "") != "pending"
               id: "n21"
               wrap: "none"
@@ -4722,13 +4377,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.1
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n22"
               wrap: "none"
@@ -4759,13 +4419,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.25
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n23"
               wrap: "none"
@@ -4796,13 +4461,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.5
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n24"
               wrap: "none"
@@ -4833,13 +4503,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 0.75
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n25"
               wrap: "none"
@@ -4870,13 +4545,18 @@ variants:
                     intent:
                       kind: "set_output"
                       output_id:
-                        expr: "machine.interface_profile.spindle_output"
+                        expr: >-
+                          (at(machine.devices.spindle_slot, parameters.device ??
+                          "-1").id ?? machine.interface_profile.spindle_output)
                       value: 1
                       unit: "normalized"
               enabled_when: >-
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.capabilities.set_output == true &&
-                machine.interface_profile.spindle_unit == "normalized" &&
+                ((at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "") != "" &&
+                machine.capabilities.set_output == true && (at(machine.device,
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ?? "").unit ??
+                machine.interface_profile.spindle_unit) == "normalized" &&
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n26"
               wrap: "none"
@@ -5110,7 +4790,10 @@ variants:
                   visible_when: >-
                     (machine.interface_profile.spindle == true &&
                     (machine.interface_profile.spindle_output ?? "") != "" &&
-                    machine.interface_profile.spindle_unit == "normalized") &&
+                    machine.interface_profile.spindle_unit == "normalized" &&
+                    (at(machine.devices.spindle_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.spindle_output) ==
+                    machine.interface_profile.spindle_output) &&
                     (machine.interface_profile.spindle == true)
                   id: "n9"
                   wrap: "none"
@@ -5143,7 +4826,10 @@ variants:
                   visible_when: >-
                     (machine.interface_profile.spindle == true &&
                     (machine.interface_profile.spindle_output ?? "") != "" &&
-                    machine.interface_profile.spindle_unit == "rpm") &&
+                    machine.interface_profile.spindle_unit == "rpm" &&
+                    (at(machine.devices.spindle_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.spindle_output) ==
+                    machine.interface_profile.spindle_output) &&
                     (machine.interface_profile.spindle == true)
                   id: "n10"
                   wrap: "none"
@@ -5178,7 +4864,10 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.interface_profile.spindle_output ?? \"—\")"
+                        text: >-
+                          text((at(machine.devices.spindle_slot,
+                          parameters.device ?? "-1").id ??
+                          machine.interface_profile.spindle_output) ?? "—")
                       id: "n14"
                   layout:
                     gap: 3
@@ -5213,13 +4902,20 @@ variants:
                         intent:
                           kind: "set_output"
                           output_id:
-                            expr: "machine.interface_profile.spindle_output"
+                            expr: >-
+                              (at(machine.devices.spindle_slot,
+                              parameters.device ?? "-1").id ??
+                              machine.interface_profile.spindle_output)
                           value: 0
                           unit: "rpm"
                   enabled_when: >-
-                    (machine.interface_profile.spindle_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.spindle_unit == "rpm" &&
+                    ((at(machine.devices.spindle_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.spindle_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.spindle_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.spindle_output) ?? "").unit ??
+                    machine.interface_profile.spindle_unit) == "rpm" &&
                     (screen.output_zero_delivery ?? "") != "pending"
                   id: "n15"
                   wrap: "none"
@@ -5251,13 +4947,20 @@ variants:
                         intent:
                           kind: "set_output"
                           output_id:
-                            expr: "machine.interface_profile.spindle_output"
+                            expr: >-
+                              (at(machine.devices.spindle_slot,
+                              parameters.device ?? "-1").id ??
+                              machine.interface_profile.spindle_output)
                           value: 500
                           unit: "rpm"
                   enabled_when: >-
-                    (machine.interface_profile.spindle_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.spindle_unit == "rpm" &&
+                    ((at(machine.devices.spindle_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.spindle_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.spindle_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.spindle_output) ?? "").unit ??
+                    machine.interface_profile.spindle_unit) == "rpm" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   id: "n16"
                   wrap: "none"
@@ -5288,13 +4991,20 @@ variants:
                         intent:
                           kind: "set_output"
                           output_id:
-                            expr: "machine.interface_profile.spindle_output"
+                            expr: >-
+                              (at(machine.devices.spindle_slot,
+                              parameters.device ?? "-1").id ??
+                              machine.interface_profile.spindle_output)
                           value: 1000
                           unit: "rpm"
                   enabled_when: >-
-                    (machine.interface_profile.spindle_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.spindle_unit == "rpm" &&
+                    ((at(machine.devices.spindle_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.spindle_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.spindle_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.spindle_output) ?? "").unit ??
+                    machine.interface_profile.spindle_unit) == "rpm" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   id: "n17"
                   wrap: "none"
@@ -5325,13 +5035,20 @@ variants:
                         intent:
                           kind: "set_output"
                           output_id:
-                            expr: "machine.interface_profile.spindle_output"
+                            expr: >-
+                              (at(machine.devices.spindle_slot,
+                              parameters.device ?? "-1").id ??
+                              machine.interface_profile.spindle_output)
                           value: 3000
                           unit: "rpm"
                   enabled_when: >-
-                    (machine.interface_profile.spindle_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.spindle_unit == "rpm" &&
+                    ((at(machine.devices.spindle_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.spindle_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.spindle_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.spindle_output) ?? "").unit ??
+                    machine.interface_profile.spindle_unit) == "rpm" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   id: "n18"
                   wrap: "none"
@@ -5362,13 +5079,20 @@ variants:
                         intent:
                           kind: "set_output"
                           output_id:
-                            expr: "machine.interface_profile.spindle_output"
+                            expr: >-
+                              (at(machine.devices.spindle_slot,
+                              parameters.device ?? "-1").id ??
+                              machine.interface_profile.spindle_output)
                           value: 6000
                           unit: "rpm"
                   enabled_when: >-
-                    (machine.interface_profile.spindle_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.spindle_unit == "rpm" &&
+                    ((at(machine.devices.spindle_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.spindle_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.spindle_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.spindle_output) ?? "").unit ??
+                    machine.interface_profile.spindle_unit) == "rpm" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   id: "n19"
                   wrap: "none"
@@ -5399,13 +5123,20 @@ variants:
                         intent:
                           kind: "set_output"
                           output_id:
-                            expr: "machine.interface_profile.spindle_output"
+                            expr: >-
+                              (at(machine.devices.spindle_slot,
+                              parameters.device ?? "-1").id ??
+                              machine.interface_profile.spindle_output)
                           value: 0
                           unit: "normalized"
                   enabled_when: >-
-                    (machine.interface_profile.spindle_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.spindle_unit == "normalized" &&
+                    ((at(machine.devices.spindle_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.spindle_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.spindle_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.spindle_output) ?? "").unit ??
+                    machine.interface_profile.spindle_unit) == "normalized" &&
                     (screen.output_zero_delivery ?? "") != "pending"
                   id: "n21"
                   wrap: "none"
@@ -5436,13 +5167,20 @@ variants:
                         intent:
                           kind: "set_output"
                           output_id:
-                            expr: "machine.interface_profile.spindle_output"
+                            expr: >-
+                              (at(machine.devices.spindle_slot,
+                              parameters.device ?? "-1").id ??
+                              machine.interface_profile.spindle_output)
                           value: 0.1
                           unit: "normalized"
                   enabled_when: >-
-                    (machine.interface_profile.spindle_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.spindle_unit == "normalized" &&
+                    ((at(machine.devices.spindle_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.spindle_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.spindle_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.spindle_output) ?? "").unit ??
+                    machine.interface_profile.spindle_unit) == "normalized" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   id: "n22"
                   wrap: "none"
@@ -5473,13 +5211,20 @@ variants:
                         intent:
                           kind: "set_output"
                           output_id:
-                            expr: "machine.interface_profile.spindle_output"
+                            expr: >-
+                              (at(machine.devices.spindle_slot,
+                              parameters.device ?? "-1").id ??
+                              machine.interface_profile.spindle_output)
                           value: 0.25
                           unit: "normalized"
                   enabled_when: >-
-                    (machine.interface_profile.spindle_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.spindle_unit == "normalized" &&
+                    ((at(machine.devices.spindle_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.spindle_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.spindle_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.spindle_output) ?? "").unit ??
+                    machine.interface_profile.spindle_unit) == "normalized" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   id: "n23"
                   wrap: "none"
@@ -5510,13 +5255,20 @@ variants:
                         intent:
                           kind: "set_output"
                           output_id:
-                            expr: "machine.interface_profile.spindle_output"
+                            expr: >-
+                              (at(machine.devices.spindle_slot,
+                              parameters.device ?? "-1").id ??
+                              machine.interface_profile.spindle_output)
                           value: 0.5
                           unit: "normalized"
                   enabled_when: >-
-                    (machine.interface_profile.spindle_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.spindle_unit == "normalized" &&
+                    ((at(machine.devices.spindle_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.spindle_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.spindle_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.spindle_output) ?? "").unit ??
+                    machine.interface_profile.spindle_unit) == "normalized" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   id: "n24"
                   wrap: "none"
@@ -5547,13 +5299,20 @@ variants:
                         intent:
                           kind: "set_output"
                           output_id:
-                            expr: "machine.interface_profile.spindle_output"
+                            expr: >-
+                              (at(machine.devices.spindle_slot,
+                              parameters.device ?? "-1").id ??
+                              machine.interface_profile.spindle_output)
                           value: 0.75
                           unit: "normalized"
                   enabled_when: >-
-                    (machine.interface_profile.spindle_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.spindle_unit == "normalized" &&
+                    ((at(machine.devices.spindle_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.spindle_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.spindle_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.spindle_output) ?? "").unit ??
+                    machine.interface_profile.spindle_unit) == "normalized" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   id: "n25"
                   wrap: "none"
@@ -5584,13 +5343,20 @@ variants:
                         intent:
                           kind: "set_output"
                           output_id:
-                            expr: "machine.interface_profile.spindle_output"
+                            expr: >-
+                              (at(machine.devices.spindle_slot,
+                              parameters.device ?? "-1").id ??
+                              machine.interface_profile.spindle_output)
                           value: 1
                           unit: "normalized"
                   enabled_when: >-
-                    (machine.interface_profile.spindle_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.spindle_unit == "normalized" &&
+                    ((at(machine.devices.spindle_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.spindle_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.spindle_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.spindle_output) ?? "").unit ??
+                    machine.interface_profile.spindle_unit) == "normalized" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   id: "n26"
                   wrap: "none"
@@ -5677,6 +5443,27 @@ variants:
 state_defaults:
   output_setpoint_delivery: ""
   output_zero_delivery: ""
+parameters:
+  device:
+    values:
+      - "-1"
+      - "0"
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+      - "5"
+      - "6"
+      - "7"
+      - "8"
+      - "9"
+      - "10"
+      - "11"
+      - "12"
+      - "13"
+      - "14"
+      - "15"
+    default: "-1"
 requires: "machine.interface_profile.spindle == true"
 extensions:
   smoothie-control:short-display-rail:

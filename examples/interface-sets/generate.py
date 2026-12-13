@@ -74,6 +74,41 @@ SOURCE_BUDGET = 262144 - 2048
 shared_layouts = {}  # destination -> (screen key, long-bar variant count), for serialising the shared body
 
 
+# Smoothieware has nine work coordinate systems: G54 to G59, then G59.1 to G59.3.
+WCS_NAME='(machine.work_offset.value <= 6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.", text(machine.work_offset.value - 6)))'
+
+# The device list each setpoint screen chooses from.
+DEVICE_LIST={'hotend':'hotend','bed':'heater','spindle':'spindle'}
+
+def device_links(kind,target):
+  """One button per heater: its name, opening the temperature screen for that output."""
+  link=button(kind.title(),[{'kind':'navigate','target':target,'mode':'push','arguments':{'device':'$index'}}])
+  link.update(id=f'{kind}_open',bindings={'text':'$item.label'})
+  link['repeat']={'items':f'machine.devices.{kind}','max':16}
+  return node('container',id=f'{kind}_links',children=[link],layout={'direction':'column','gap':6,'shrink':0})
+
+def device_rows(kind,on,unit,detail=None):
+  """One row per mapped device of a kind: its name (a button when it has its own screen) and an on/off switch."""
+  running='($item.value ?? 0) > 0'
+  # A state Smoothie Control has not yet commanded is unknown: the switch is disabled and an Off button establishes it.
+  known='(($item.value ?? -1) >= 0)'
+  ready=f'$item.controllable == true && $item.unit == "{unit}" && machine.capabilities.set_output == true && machine.connection_state == "connected"'
+  if detail:
+   name=button(kind.title(),[{'kind':'navigate','target':detail['target'],'mode':'push','arguments':{detail['argument']:'$index'}}])
+  else:
+   name=text(kind.title())
+  name.update(id=f'{kind}_name',bindings={'text':'$item.label'},layout={'height':48,'shrink':1,'grow':1,'basis':0,'min_width':0})
+  toggle=node('switch',id=f'{kind}_switch',label=' ',size='small',layout={'width':56,'shrink':0},
+     bindings={'value':running,'disabled':f'!((({ready}) ?? false) && {known})'},
+     events={'change':[{'kind':'machine_request','intent':{'kind':'set_output','output_id':{'expr':'$item.id'},
+        'value':{'expr':f'(({running}) ?? false) ? 0 : {on}'},'unit':unit}}]},
+     a11y={'label':kind.title()+' on or off'})
+  off=button('Off',[{'kind':'machine_request','intent':{'kind':'set_output','output_id':{'expr':'$item.id'},'value':0,'unit':unit}}])
+  off.update(id=f'{kind}_off',visible_when=f'!{known}',enabled_when=f'({ready}) ?? false',layout={'width':56,'height':48,'shrink':0})
+  row=node('container',id=f'{kind}_row',children=[name,off,toggle],layout={'direction':'row','gap':8,'align':'center','shrink':0})
+  row['repeat']={'items':f'machine.devices.{kind}','max':16}
+  return node('container',id=f'{kind}_rows',children=[row],layout={'direction':'column','gap':6,'shrink':0})
+
 def _drop_dead_buttons(children):
  """Remove buttons that can never act (disabled for good, no action) and containers they leave empty."""
  kept = []
@@ -306,11 +341,14 @@ JOG_READY=IDLE_WITHOUT_JOB+' && machine.capabilities.jog == true'
 def configured_axis(axis):
  if axis is None:
   # The shared Move axis page binds its readouts to its four-value axis argument.
-  label='parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" : "A"'
+  label='parameters.axis == "x" ? "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" : parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" : "C"'
   return f'((machine.configured_axes ?? null) == null ? parameters.axis : at(machine.configured_axes, ({label})))'
  return f'((machine.configured_axes ?? null) == null ? "{axis}" : machine.configured_axes.{axis.upper()})'
 
 def axis_measurement(axis,field,space='axes'):
+ if axis is not None and space=='axes':
+  # The engine's axis slot already resolves the configured ID.
+  return f'machine.axis_slots.{axis.upper()}.axis.{field}'
  return f'at(at(machine.{space}, {configured_axis(axis)}), "{field}")'
 
 def axis_reading(axis,unknown='—',prefix='',*,space='axes',required_state=None):
@@ -685,7 +723,7 @@ def author_family(family,title,structure,theme_name):
                  bindings={'axis':configured_axis(axis)},visible_when=f'(screen.precise_jog ?? (parameters.entry == "exact")) == false && ({rotary})',
                  a11y={'label':f'{axis.upper()} rotary jog steps'}))
   children.append(precise_jog_controls(axis))
-  if axis in 'xyz':children.append(nav('Home '+axis.upper(),'homing'))
+  children.append(nav('Home '+axis.upper(),'homing'))
   page('jog-'+axis,'Jog '+axis.upper(),children,'motion')
  console_context='concat(text(machine.connection_epoch ?? 0), ":", text(machine.session_id ?? 0), ":", text(machine.capabilities.console ?? false))'
  console_editor=input_field('console_text','Controller command')
@@ -717,7 +755,7 @@ def author_family(family,title,structure,theme_name):
       nav('Set a work origin','work-offset'),nav('Live Z adjustment','babystep')],'motion')
  reference_rows=[]
  home_ready=IDLE_WITHOUT_JOB+' && machine.capabilities.home == true'
- for axis in 'xyz':
+ for axis in JOG_AXES:
   observed=axis_reference(axis)
   reference=text('Reference unknown',
                  f'{observed} == "known_homed" ? "{axis.upper()} referenced" : '
@@ -729,7 +767,8 @@ def author_family(family,title,structure,theme_name):
       f' && ({target} ?? "") != "" && (session.{REFERENCE_DELIVERY_KEY} ?? "") != "pending"')
   action['layout'].update(grow=1,basis=0)
   reference_rows.append(node('container',children=[reference,action],layout={'direction':'row','align':'center','gap':6,'shrink':0},
-                             visible_when=family_page_availability(family,'jog-'+axis) or 'true'))
+                             visible_when=(family_page_availability(family,'jog-'+axis) or 'true') if axis in 'xyz'
+                             else f'(machine.axis_slots.{axis.upper()}.id ?? "") != ""'))
  refresh_reference=button('Refresh',[{'kind':'machine_request','intent':{'kind':'query','query_kind':'homing'}}],
                           'at(machine.capabilities, "query.homing") == true')
  refresh_reference['a11y']['label']='Refresh reference status'
@@ -738,20 +777,20 @@ def author_family(family,title,structure,theme_name):
  page('homing','Reference axes',[clearance,*reference_rows,
       note('The controller reports reference status separately.')],'motion')
  offset_known=('machine.work_offset.validity == "known" && '
-               'machine.work_offset.value >= 1 && machine.work_offset.value <= 6')
+               'machine.work_offset.value >= 1 && machine.work_offset.value <= 9')
  offset_status=text('Active system: Unavailable',
-                    f'(({offset_known}) ?? false) ? concat("Active system: G", text(53 + machine.work_offset.value)) : "Active system: Unavailable"')
+                    f'(({offset_known}) ?? false) ? concat("Active system: ", {WCS_NAME}) : "Active system: Unavailable"')
  offset_ready=home_ready.replace('machine.capabilities.home', 'machine.capabilities.work_offset')
  offset_ready+=f' && (session.{COORDINATE_DELIVERY_KEY} ?? "") != "pending"'
  offset_choices=[]
- for index in range(1,7):
-  code=f'G{53+index}'
+ for index in range(1,10):
+  code=f'G{53+index}' if index<=6 else f'G59.{index-6}'
   choice=button(code,[{'kind':'machine_request','intent':{'kind':'set_work_offset','index':index}}],
                 f'({offset_ready}) && !(({offset_known}) && machine.work_offset.value == {index})')
   choice['layout'].update(grow=1,basis=0)
   offset_choices.extend(marked_choice(choice,f'({offset_known}) && machine.work_offset.value == {index}'))
  offset_rows=[node('container',children=offset_choices[start:start+6],layout={'direction':'row','gap':6,'shrink':0})
-              for start in (0,6)]
+              for start in range(0,len(offset_choices),len(offset_choices)//3)]
  page('work-offset','Work coordinate system',[offset_status,*offset_rows,
       nav('Set G54 origin…','zero-confirm')],'motion')
  map_slots={a:'machine.axis_slots.'+a.upper() for a in 'xy'}
@@ -897,18 +936,18 @@ def author_family(family,title,structure,theme_name):
  page('probe','Probe and reference',[probe_state,probe_z,req('Refresh controller status','refresh_status'),
       note('Probe updates depend on the controller and host input mapping. Use the machine’s reviewed routine for probing cycles.')],'motion')
  menu('tune','Tune job',[('Feed presets','feed',None),('Laser presets','speed','laser'),('Flow presets','flow','extruder'),('Temperatures','temperature','extruder'),('Fan','fan','fan'),('Live Z adjustment','babystep','printer')],'job')
- fan_count='(len(machine.fan_choices) ?? 0)'
+ fan_count='(len(machine.devices.fan) ?? 0)'
  fan_link=next(action for action in pages['tune'] if action['text']=='Fan')
  fan_link['visible_when']=fan_count+' <= 1'
- fan_select='screen.draft_tune_fans ?? "0"'
- fan_choices=node('list',id='tune_fans',layout={'height':0,'shrink':0},window_size=32,
-    a11y={'label':'Cooling fan outputs'},
-    bindings={'items':'machine.fan_choices','height':fan_count+' * 40'},
-    events={'submit':[{'kind':'navigate','target':'fan.yaml','mode':'push',
-                       'arguments':{'fan':{'expr':fan_select}}}]})
- pages['tune'].insert(pages['tune'].index(fan_link)+1,node('container',
-     visible_when=f'{fan_count} > 1',
-     children=[text('Cooling fans'),fan_choices],layout={'direction':'column','gap':4,'shrink':0}))
+ fans_link=nav('Fans','fans');fans_link['id']='tune_fans_link';fans_link['visible_when']=fan_count+' > 1'
+ switches_link=nav('Switches','switches');switches_link['id']='tune_switches_link';switches_link['visible_when']='(len(machine.devices.switch) ?? 0) > 0'
+ at_fan=pages['tune'].index(fan_link)+1;pages['tune'][at_fan:at_fan]=[fans_link,switches_link]
+ def unmapped():
+  line=text('Some outputs are not mapped','concat(text(machine.devices.unmapped_count), " not mapped")')
+  line['id']='unmapped_outputs';line['visible_when']='(machine.devices.unmapped_count ?? 0) > 0'
+  return line
+ page('fans','Fans',[unmapped(),device_rows('fan',255,'pwm',detail={'target':'fan.yaml','argument':'fan'})],'tune')
+ page('switches','Switches',[unmapped(),device_rows('switch',1,'switch')],'peripherals')
  for target in ['feed','speed','flow']:
   reading='machine.overrides.'+target
   known=f'{reading}.validity == "known"'
@@ -944,6 +983,13 @@ def author_family(family,title,structure,theme_name):
        node('container',children=live_z_controls,layout={'direction':'row','gap':6,'shrink':0}),
        note('Reported Z may not include the live adjustment.')],'tune')
  menu('temperature','Temperature controls',[('Hotend','hotend','extruder'),('Heated bed','bed','heated_bed')],'prepare')
+ many_heaters='(len(machine.devices.hotend) ?? 0) > 1 || (len(machine.devices.heater) ?? 0) > 1'
+ for action in pages['temperature']:
+  if action.get('text') in ('Hotend','Heated bed'):
+   action['visible_when']=f'!({many_heaters})'
+ heaters_link=nav('Heaters','heaters');heaters_link['id']='heaters_link';heaters_link['visible_when']=many_heaters
+ pages['temperature'].append(heaters_link)
+ page('heaters','Heaters',[device_links('hotend','hotend.yaml'),device_links('heater','bed.yaml')],'temperature')
  fan_mapping='at(machine.fan_by_slot, parameters.fan)'
  fan_output=f'({fan_mapping}.id ?? (parameters.fan == "0" ? machine.interface_profile.fan_output : ""))'
  fan_unit=f'({fan_mapping}.unit ?? (parameters.fan == "0" ? machine.interface_profile.fan_unit : ""))'
@@ -953,6 +999,12 @@ def author_family(family,title,structure,theme_name):
   unitpath='machine.interface_profile.'+key+'_unit' if key!='hotend' else 'machine.interface_profile.hotend_unit'
   if key=='bed':unitpath='machine.interface_profile.bed_unit'
   if key=='fan':outpath,unitpath=fan_output,fan_unit
+  # A heater or spindle opened from its list names its own output; opened directly it is the profile's first.
+  if key in ('hotend','bed','spindle'):
+   # Screen parameters take listed values only, so the list passes the row number.
+   chosen=f'at(machine.devices.{DEVICE_LIST[key]}_slot, parameters.device ?? "-1")'
+   outpath=f'({chosen}.id ?? {outpath})'
+   unitpath=f'(at(machine.device, {outpath} ?? "").unit ?? {unitpath})'
   guidance=[note('Only an explicitly configured host output mapping enables these controls. Check the material and rated limits.'),meter('Output mapping',outpath)]
   heater=key in ('hotend','bed')
   children=[] if heater else guidance
@@ -963,6 +1015,7 @@ def author_family(family,title,structure,theme_name):
    display_unit='%' if key=='fan' else '°C' if key in ['hotend','bed'] else unit
    b=req(('Off' if value==0 else str(value)+' '+display_unit),'set_output',output_id={'expr':outpath},value=wire_value,unit=wire_unit)
    b['enabled_when']='('+outpath+' ?? "") != "" && machine.capabilities.set_output == true && '+unitpath+' == '+json.dumps(wire_unit)
+   if key=='hotend':b['enabled_when']+=f' && (({chosen}.active ?? true) == true)'
    delivery='output_zero_delivery' if wire_value==0 else 'output_setpoint_delivery'
    b['enabled_when']+=f' && (screen.{delivery} ?? "") != "pending"'
    if key=='fan':
@@ -1010,6 +1063,14 @@ def author_family(family,title,structure,theme_name):
  else:
   pages['prepare'].append(prepare_tool_link)
  menu('peripherals','Installed peripherals',[('Hotend','hotend','extruder'),('Heated bed','bed','heated_bed'),('Cooling fan','fan','fan'),('Spindle','spindle','spindle'),('Probe','probe','probe'),('Laser controls','laser-setup','laser'),('Pen / media','pen','plotter'),('Turning setup','turning','lathe')])
+ many_spindles='(len(machine.devices.spindle) ?? 0) > 1'
+ for at_spindle,action in enumerate(pages['peripherals']):
+  if action.get('text')=='Spindle':
+   action['visible_when']=f'({action.get("visible_when","true")}) && !({many_spindles})'
+   spindles_link=nav('Spindles','spindles');spindles_link['id']='spindles_link';spindles_link['visible_when']=many_spindles
+   pages['peripherals'].insert(at_spindle+1,spindles_link)
+   page('spindles','Spindles',[device_links('spindle','spindle.yaml')],'peripherals')
+   break
  tool_known='machine.tool.validity == "known" && (machine.tool.value ?? -1) >= 0'
  tool_ready=f'({IDLE_WITHOUT_JOB}) && machine.capabilities.tool == true'
  tool_request_ready=f'({tool_ready}) && (session.{TOOL_DELIVERY_KEY} ?? "") != "pending"'
@@ -1018,15 +1079,12 @@ def author_family(family,title,structure,theme_name):
  tool_status=text('Tool selection unavailable',
                   '(machine.capabilities.tool ?? false) == false ? "Tool selection unavailable on this controller" : '
                   f'({tool_ready}) ? "Check the tool-change area before selecting" : "Wait for the controller to report Idle"')
- tool_choices=[]
- for i in range(4):
-  choice=button(f'T{i}',[{'kind':'machine_request','intent':{'kind':'set_tool','tool':i}}],
-                f'({tool_request_ready}) && !(({tool_known}) && machine.tool.value == {i})')
-  choice['a11y']['label']=f'Select tool {i}'
-  choice['layout'].update(grow=1,basis=0)
-  tool_choices.append(choice)
- tool_rows=[node('container',children=tool_choices[start:start+2],layout={'direction':'row','gap':6,'shrink':0})
-            for start in range(0,4,2)]
+ # One button per selectable tool; the machine reports how many there are.
+ choice=button('Tool',[{'kind':'machine_request','intent':{'kind':'set_tool','tool':'$number'}}],
+               f'({tool_request_ready}) && !(({tool_known}) && machine.tool.value == $item.value)')
+ choice['id']='select_tool';choice['bindings']={'text':'$item.label'};choice['a11y']['label']='Select tool $index'
+ choice['layout'].update(grow=1,basis=72,min_width=56);choice['repeat']={'items':'machine.devices.tool','max':16}
+ tool_rows=[node('container',id='tool_buttons',children=[choice],layout={'direction':'row','wrap':True,'gap':6,'shrink':0})]
  page('tools','Tool selection',[tool_observation,tool_status,*tool_rows]+
       unavailable('Edit tool geometry / wear','Tool tables are maintained on the controller.'),'prepare')
  diagnostic_actions=[req('Refresh status','refresh_status'),nav('Connection','connection'),nav('Alarms','alarms')]
@@ -1040,7 +1098,7 @@ def author_family(family,title,structure,theme_name):
       node('container',children=diagnostic_actions,layout={'direction':'row','gap':6,'shrink':0}),
       *diagnostic_readings,nav('Axis observations','axis-info'),nav('Detected peripherals','discovery')],'settings')
  axis_readings=[]
- for axis in 'xyz':
+ for axis in JOG_AXES:
   position=meter(axis.upper()+' machine','machine.machine_axes.'+axis+'.value',numeric=True)
   position['children'][1]['bindings']['text']=axis_reading(axis,'Unavailable',space='machine_axes')
   reference=axis_reference(axis)
@@ -1051,10 +1109,10 @@ def author_family(family,title,structure,theme_name):
   position['children'].append(homed)
   position['layout'].update(grow=1,basis=0,min_width=0,justify='center',padding={'top':8,'right':5,'bottom':8,'left':6})
   for line in position['children']:line.update(wrap='none',max_lines=1)
-  position['visible_when']=family_page_availability(family,'jog-'+axis) or 'true'
+  position['visible_when']=(family_page_availability(family,'jog-'+axis) or 'true') if axis in 'xyz' else f'(machine.axis_slots.{axis.upper()}.id ?? "") != ""'
   axis_readings.append(position)
  axis_tiles=node('container',children=axis_readings,
-      layout={'direction':'row','align':'stretch','gap':6,'grow':1,'basis':0,'min_height':44,'shrink':0})
+      layout={'direction':'row','wrap':True,'align':'stretch','gap':6,'grow':1,'basis':0,'min_height':44,'shrink':0})
  axis_warning=position_freshness_callout(text, (
   axis_measurement(axis,'validity','machine_axes') for axis in 'xyz'
  ))
@@ -1219,7 +1277,7 @@ def author_family(family,title,structure,theme_name):
   if key in ('absolute-move','health-center','job-recovery','cancel-confirm','stop'):wide=False
   if key=='absolute-move':
    _, _, target, delivery, arm_control, map_canvas, exact_editor=children
-   position=text('XY unavailable',f'({crosshair_ready}) ? concat(({map_current}) ? "G" : "Last G", text(53 + machine.work_offset.value), '
+   position=text('XY unavailable',f'({crosshair_ready}) ? concat(({map_current}) ? "" : "Last ", {WCS_NAME}, '
                  f'" · X", text({map_position["x"]}.value), " Y", text({map_position["y"]}.value), " mm") : "XY unavailable"')
    position.update(max_lines=1,overflow='ellipsis')
    position['visible_when']=crosshair_ready
@@ -1539,7 +1597,7 @@ def author_family(family,title,structure,theme_name):
     choice['text']='Inspect systems'
     readback=next(child for child in content['children'] if child.get('text')==offset_status['text'])
     readback['text']='Active: unknown'
-    readback['bindings']['text']=f'(({offset_known}) ?? false) ? concat("Active: G", text(53 + machine.work_offset.value)) : "Active: unknown"'
+    readback['bindings']['text']=f'(({offset_known}) ?? false) ? concat("Active: ", {WCS_NAME}) : "Active: unknown"'
   if adaptive and key=='home' and compact and not micro and not short_home and version_children is None:
    for action in content['children'][1]['children']:
     action['layout']['height']=44
@@ -1944,8 +2002,7 @@ def author_family(family,title,structure,theme_name):
    screen['variants'].append({'min_width':420,'min_height':160,'max_height':240,'priority':25,
                               'root':make_root(key,compact=True,version_children=[observations,short_presets,*remaining])})
   if key=='tools':
-   observation,readiness,first_row,second_row,*remaining=pages[key]
-   choices={**first_row,'children':first_row['children']+second_row['children']}
+   observation,readiness,choices,*remaining=pages[key]
    screen['variants'].append({**short_rectangle,'min_width':420,'priority':25,
                               'root':make_root(key,compact=True,version_children=[observation,readiness,choices,*remaining])})
   if key=='tool-detail':
@@ -1976,9 +2033,11 @@ def author_family(family,title,structure,theme_name):
   ):
    screen['variants'].append({**short_rectangle,'priority':26,'root':make_root(key,compact=True)})
   if key=='work-offset':
-   short_choices={**offset_rows[0],'children':offset_choices}
+   # Nine systems do not fit one short row: five then four, each choice being a button and its current twin.
+   short_rows=[{**offset_rows[0],'children':offset_choices[:10]},{**offset_rows[1],'children':offset_choices[10:]}]
+   after_rows=[child for child in pages[key][1:] if child not in offset_rows]
    screen['variants'].append({'shape':'rect','min_height':160,'max_height':240,'priority':26,
-                              'root':make_root(key,compact=True,version_children=[offset_status,short_choices,*pages[key][3:]])})
+                              'root':make_root(key,compact=True,version_children=[offset_status,*short_rows,*after_rows])})
    round_root=make_root(key,compact=True,short_round=True)
    round_root['layout']['padding']['top']=8
    heading=round_root['children'][0]['children'][0]
@@ -2029,6 +2088,8 @@ def author_family(family,title,structure,theme_name):
   condition=family_page_availability(family,key)
   if key in parameters:
    screen['parameters'], _, condition=parameters[key]
+  if key in DEVICE_LIST:
+   screen['parameters']={'device':{'values':[str(index) for index in range(-1,16)],'default':'-1'}}
   if condition and condition!='false' and key not in REQUIRES_EXCLUDED and key not in parameters:  # parametric screens read parameters, which `requires` cannot see
    # Task 16 pilot: the engine swaps in its shared placeholder while the requirement is not met.
    screen['requires']=condition
@@ -2797,6 +2858,10 @@ def author_family(family,title,structure,theme_name):
    generated=screen_source(screen,'# Generated by ../generate.py; edit the authoring source to preserve changes.\n',family,key,len(added_long_bar))
    family_files.stub(key+".yaml",generated,keep=True)
    continue
+  if key in ('fans','switches'):
+   # Component expansion is counted over every layout in the file (512 per screen), and 16 switch rows take 144 of
+   # it per layout. The list scrolls at every size, so only the layouts that really differ are kept.
+   screen['variants']=[v for v in screen.get('variants',[]) if v.get('shape')=='round']
   family_files.screen(key+'.yaml',screen)
   built_screens[key]=(screen,len(added_long_bar))
  frame,frame_opt_outs=frame_pass.apply(family,{key:built[0] for key,built in built_screens.items()}) if FRAMES_ENABLED else (None,{key:'frames disabled' for key in built_screens})

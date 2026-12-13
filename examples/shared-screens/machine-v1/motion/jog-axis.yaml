@@ -134,34 +134,21 @@ variants:
          : (machine.timestamp ?? 0) == 0 ? "No status yet" :
          (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
          (machine.capabilities.jog ?? false) == false ? "Jog unsupported" :
-         (parameters.axis == "x" ? ((at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "x" :
-         machine.configured_axes.X)), "validity") ?? "") != "known" ? "No
-         position" : (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-         null ? "x" : machine.configured_axes.X)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "x" :
-         machine.configured_axes.X)), "value") ?? "—"), " mm")) :
-         parameters.axis == "y" ? ((at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "y" :
-         machine.configured_axes.Y)), "validity") ?? "") != "known" ? "No
-         position" : (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-         null ? "y" : machine.configured_axes.Y)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "y" :
-         machine.configured_axes.Y)), "value") ?? "—"), " mm")) :
-         parameters.axis == "z" ? ((at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "z" :
-         machine.configured_axes.Z)), "validity") ?? "") != "known" ? "No
-         position" : (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-         null ? "z" : machine.configured_axes.Z)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "z" :
-         machine.configured_axes.Z)), "value") ?? "—"), " mm")) :
-         parameters.axis == "a" ? (at(at(machine.axes, ((machine.configured_axes
-         ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ==
-         "degree" ? (at(machine.capabilities, "jog.rotary") != true ? "Rotary
-         jog unavailable" : at(machine.status_machine_axes,
+         (parameters.axis == "x" ? ((machine.axis_slots.X.axis.validity ?? "")
+         != "known" ? "No position" : (machine.axis_slots.X.axis.unit ?? "") !=
+         "mm" ? "Unsupported axis units" :
+         concat(text(machine.axis_slots.X.axis.value ?? "—"), " mm")) :
+         parameters.axis == "y" ? ((machine.axis_slots.Y.axis.validity ?? "") !=
+         "known" ? "No position" : (machine.axis_slots.Y.axis.unit ?? "") !=
+         "mm" ? "Unsupported axis units" :
+         concat(text(machine.axis_slots.Y.axis.value ?? "—"), " mm")) :
+         parameters.axis == "z" ? ((machine.axis_slots.Z.axis.validity ?? "") !=
+         "known" ? "No position" : (machine.axis_slots.Z.axis.unit ?? "") !=
+         "mm" ? "Unsupported axis units" :
+         concat(text(machine.axis_slots.Z.axis.value ?? "—"), " mm")) :
+         parameters.axis == "a" ? (machine.axis_slots.A.axis.unit == "degree" ?
+         (at(machine.capabilities, "jog.rotary") != true ? "Rotary jog
+         unavailable" : at(machine.status_machine_axes,
          ((machine.configured_axes ?? null) == null ? "a" :
          machine.configured_axes.A)).validity != "known" ||
          at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
@@ -169,50 +156,36 @@ variants:
          machine.timestamp ? "No current angle" :
          concat(text(at(machine.status_machine_axes, ((machine.configured_axes
          ?? null) == null ? "a" : machine.configured_axes.A)).value ?? "—"), "
-         °")) : (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-         ? "a" : machine.configured_axes.A)), "validity") ?? "") != "known" ?
-         "No position" : (at(at(machine.axes, ((machine.configured_axes ?? null)
-         == null ? "a" : machine.configured_axes.A)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "a" :
-         machine.configured_axes.A)), "value") ?? "—"), " mm")) :
-         parameters.axis == "b" ? (at(at(machine.axes, ((machine.configured_axes
-         ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ==
-         "degree" ? (at(machine.capabilities, "jog.rotary") != true ? "Rotary
-         jog unavailable" : at(machine.status_machine_axes,
-         ((machine.configured_axes ?? null) == null ? "b" :
-         machine.configured_axes.B)).validity != "known" ||
+         °")) : (machine.axis_slots.A.axis.validity ?? "") != "known" ? "No
+         position" : (machine.axis_slots.A.axis.unit ?? "") != "mm" ?
+         "Unsupported axis units" : concat(text(machine.axis_slots.A.axis.value
+         ?? "—"), " mm")) : parameters.axis == "b" ?
+         (machine.axis_slots.B.axis.unit == "degree" ? (at(machine.capabilities,
+         "jog.rotary") != true ? "Rotary jog unavailable" :
+         at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
+         null ? "b" : machine.configured_axes.B)).validity != "known" ||
          at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
          null ? "b" : machine.configured_axes.B)).observed_at !=
          machine.timestamp ? "No current angle" :
          concat(text(at(machine.status_machine_axes, ((machine.configured_axes
          ?? null) == null ? "b" : machine.configured_axes.B)).value ?? "—"), "
-         °")) : (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-         ? "b" : machine.configured_axes.B)), "validity") ?? "") != "known" ?
-         "No position" : (at(at(machine.axes, ((machine.configured_axes ?? null)
-         == null ? "b" : machine.configured_axes.B)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "b" :
-         machine.configured_axes.B)), "value") ?? "—"), " mm")) :
-         parameters.axis == "c" ? (at(at(machine.axes, ((machine.configured_axes
-         ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ==
-         "degree" ? (at(machine.capabilities, "jog.rotary") != true ? "Rotary
-         jog unavailable" : at(machine.status_machine_axes,
-         ((machine.configured_axes ?? null) == null ? "c" :
-         machine.configured_axes.C)).validity != "known" ||
+         °")) : (machine.axis_slots.B.axis.validity ?? "") != "known" ? "No
+         position" : (machine.axis_slots.B.axis.unit ?? "") != "mm" ?
+         "Unsupported axis units" : concat(text(machine.axis_slots.B.axis.value
+         ?? "—"), " mm")) : parameters.axis == "c" ?
+         (machine.axis_slots.C.axis.unit == "degree" ? (at(machine.capabilities,
+         "jog.rotary") != true ? "Rotary jog unavailable" :
+         at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
+         null ? "c" : machine.configured_axes.C)).validity != "known" ||
          at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
          null ? "c" : machine.configured_axes.C)).observed_at !=
          machine.timestamp ? "No current angle" :
          concat(text(at(machine.status_machine_axes, ((machine.configured_axes
          ?? null) == null ? "c" : machine.configured_axes.C)).value ?? "—"), "
-         °")) : (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-         ? "c" : machine.configured_axes.C)), "validity") ?? "") != "known" ?
-         "No position" : (at(at(machine.axes, ((machine.configured_axes ?? null)
-         == null ? "c" : machine.configured_axes.C)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "c" :
-         machine.configured_axes.C)), "value") ?? "—"), " mm")) : "No
-         position")))
+         °")) : (machine.axis_slots.C.axis.validity ?? "") != "known" ? "No
+         position" : (machine.axis_slots.C.axis.unit ?? "") != "mm" ?
+         "Unsupported axis units" : concat(text(machine.axis_slots.C.axis.value
+         ?? "—"), " mm")) : "No position")))
        id: "n3"
      layout: {"direction":"row","align":"center","justify":"center","gap":6,"height":12,"shrink":0,"padding":{"top":0,"right":3,"bottom":0,"left":3}}
      style: {"background":"transparent"}
@@ -437,81 +410,15 @@ variants:
         axis: "((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
-        ((parameters.axis == "x"))
+        (parameters.axis == "x")
        a11y: {"label":"X jog steps"}
        id: "n18"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "Y"
-       feed_rate: 300
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
-        ((parameters.axis == "y"))
-       a11y: {"label":"Y jog steps"}
-       id: "n19"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "Z"
-       feed_rate: 60
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
-        ((parameters.axis == "z"))
-       a11y: {"label":"Z jog steps"}
-       id: "n20"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "A"
-       feed_rate: 300
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        !(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" :
-        machine.configured_axes.A)), "unit") == "degree")) && ((parameters.axis
-        == "a"))
-       a11y: {"label":"A jog steps"}
-       id: "n21"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "B"
-       feed_rate: 300
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        !(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" :
-        machine.configured_axes.B)), "unit") == "degree")) && ((parameters.axis
-        == "b"))
-       a11y: {"label":"B jog steps"}
-       id: "n22"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "C"
-       feed_rate: 300
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        !(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" :
-        machine.configured_axes.C)), "unit") == "degree")) && ((parameters.axis
-        == "c"))
-       a11y: {"label":"C jog steps"}
-       id: "n23"
        layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "x"))
+        (parameters.axis == "x")
        children:
         -
          kind: "text"
@@ -519,7 +426,7 @@ variants:
          wrap: "word"
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"tiny_button","foreground":"foreground","background":"transparent"}
-         id: "n25"
+         id: "n20"
         -
          kind: "number_input"
          id: "precise_delta_x"
@@ -547,26 +454,49 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && ((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "x" : machine.configured_axes.X)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" :
-          machine.configured_axes.X)), "validity") == "known") &&
+          true) && ((machine.axis_slots.X.axis.unit == "mm" &&
+          machine.axis_slots.X.axis.validity == "known") &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "x" : machine.configured_axes.X)).max_feed_rate ?? (300)) >=
           0.000001) && (screen.precise_delta_x != null && screen.precise_delta_x
           != 0 && screen.precise_delta_x >= -10 && screen.precise_delta_x <= 10)
-         id: "n27"
+         id: "n22"
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
        layout: {"gap":6,"shrink":0}
-       id: "n24"
+       id: "n19"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home X"
+       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"x\""
+       id: "n23"
+       wrap: "none"
+       max_lines: 1
+       overflow: "ellipsis"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "Y"
+       feed_rate: 300
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
+        (parameters.axis == "y")
+       a11y: {"label":"Y jog steps"}
+       id: "n25"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "y"))
+        (parameters.axis == "y")
        children:
         -
          kind: "text"
@@ -574,7 +504,7 @@ variants:
          wrap: "word"
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"tiny_button","foreground":"foreground","background":"transparent"}
-         id: "n29"
+         id: "n27"
         -
          kind: "number_input"
          id: "precise_delta_y"
@@ -602,26 +532,49 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && ((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "y" : machine.configured_axes.Y)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" :
-          machine.configured_axes.Y)), "validity") == "known") &&
+          true) && ((machine.axis_slots.Y.axis.unit == "mm" &&
+          machine.axis_slots.Y.axis.validity == "known") &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "y" : machine.configured_axes.Y)).max_feed_rate ?? (300)) >=
           0.000001) && (screen.precise_delta_y != null && screen.precise_delta_y
           != 0 && screen.precise_delta_y >= -10 && screen.precise_delta_y <= 10)
-         id: "n31"
+         id: "n29"
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
        layout: {"gap":6,"shrink":0}
-       id: "n28"
+       id: "n26"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home Y"
+       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"y\""
+       id: "n30"
+       wrap: "none"
+       max_lines: 1
+       overflow: "ellipsis"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "Z"
+       feed_rate: 60
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
+        (parameters.axis == "z")
+       a11y: {"label":"Z jog steps"}
+       id: "n32"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "z"))
+        (parameters.axis == "z")
        children:
         -
          kind: "text"
@@ -629,7 +582,7 @@ variants:
          wrap: "word"
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"tiny_button","foreground":"foreground","background":"transparent"}
-         id: "n33"
+         id: "n34"
         -
          kind: "number_input"
          id: "precise_delta_z"
@@ -657,21 +610,45 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && ((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
-          machine.configured_axes.Z)), "validity") == "known") &&
+          true) && ((machine.axis_slots.Z.axis.unit == "mm" &&
+          machine.axis_slots.Z.axis.validity == "known") &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "z" : machine.configured_axes.Z)).max_feed_rate ?? (60)) >=
           0.000001) && (screen.precise_delta_z != null && screen.precise_delta_z
           != 0 && screen.precise_delta_z >= -10 && screen.precise_delta_z <= 10)
-         id: "n35"
+         id: "n36"
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
        layout: {"gap":6,"shrink":0}
-       id: "n32"
+       id: "n33"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home Z"
+       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"z\""
+       id: "n37"
+       wrap: "none"
+       max_lines: 1
+       overflow: "ellipsis"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "A"
+       feed_rate: 300
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        !(machine.axis_slots.A.axis.unit == "degree")) && (parameters.axis ==
+        "a")
+       a11y: {"label":"A jog steps"}
+       id: "n39"
+       layout: {}
       -
        kind: "axis_jog_steps"
        label: "A"
@@ -681,86 +658,16 @@ variants:
         axis: "((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" :
-        machine.configured_axes.A)), "unit") == "degree")) && ((parameters.axis
-        == "a"))
+        (machine.axis_slots.A.axis.unit == "degree")) && (parameters.axis ==
+        "a")
        a11y: {"label":"A rotary jog steps"}
-       id: "n36"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "B"
-       unit: "degree"
-       feed_rate: 60
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" :
-        machine.configured_axes.B)), "unit") == "degree")) && ((parameters.axis
-        == "b"))
-       a11y: {"label":"B rotary jog steps"}
-       id: "n37"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "C"
-       unit: "degree"
-       feed_rate: 60
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" :
-        machine.configured_axes.C)), "unit") == "degree")) && ((parameters.axis
-        == "c"))
-       a11y: {"label":"C rotary jog steps"}
-       id: "n38"
-       layout: {}
-      -
-       kind: "button"
-       text: "Home X"
-       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
-       visible_when: "(parameters.axis == \"x\")"
-       id: "n39"
-       wrap: "none"
-       max_lines: 1
-       overflow: "ellipsis"
-       text_align: "start"
-       asset: "shared/icons/home-move.png"
-      -
-       kind: "button"
-       text: "Home Y"
-       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
-       visible_when: "(parameters.axis == \"y\")"
        id: "n40"
-       wrap: "none"
-       max_lines: 1
-       overflow: "ellipsis"
-       text_align: "start"
-       asset: "shared/icons/home-move.png"
-      -
-       kind: "button"
-       text: "Home Z"
-       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
-       visible_when: "(parameters.axis == \"z\")"
-       id: "n41"
-       wrap: "none"
-       max_lines: 1
-       overflow: "ellipsis"
-       text_align: "start"
-       asset: "shared/icons/home-move.png"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "a"))
+        (parameters.axis == "a")
        children:
         -
          kind: "text"
@@ -769,11 +676,8 @@ variants:
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"tiny_button","foreground":"foreground","background":"transparent"}
          bindings:
-          text: >-
-           at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a"
-           : machine.configured_axes.A)), "unit") == "degree" ? "Move A by (°)"
-           : "Move A by (mm)"
-         id: "n43"
+          text: "machine.axis_slots.A.axis.unit == \"degree\" ? \"Move A by (°)\" : \"Move A by (mm)\""
+         id: "n42"
         -
          kind: "number_input"
          id: "precise_delta_a"
@@ -793,7 +697,7 @@ variants:
          layout: {"height":18,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
-         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
+         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
@@ -801,12 +705,9 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && (((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "a" : machine.configured_axes.A)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" :
-          machine.configured_axes.A)), "validity") == "known") ||
-          ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a"
-          : machine.configured_axes.A)), "unit") == "degree") &&
+          true) && (((machine.axis_slots.A.axis.unit == "mm" &&
+          machine.axis_slots.A.axis.validity == "known") ||
+          ((machine.axis_slots.A.axis.unit == "degree") &&
           at(machine.capabilities, "jog.rotary") == true &&
           at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
           null ? "a" : machine.configured_axes.A)).unit == "degree" &&
@@ -834,23 +735,61 @@ variants:
           == null ? "a" : machine.configured_axes.A)).max)) &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "a" : machine.configured_axes.A)).max_feed_rate ??
-          (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-          "a" : machine.configured_axes.A)), "unit") == "degree") ? 60 :
-          (300)))) >= 0.000001) && (screen.precise_delta_a != null &&
-          screen.precise_delta_a != 0 && screen.precise_delta_a >= -10 &&
-          screen.precise_delta_a <= 10)
-         id: "n45"
+          (((machine.axis_slots.A.axis.unit == "degree") ? 60 : (300)))) >=
+          0.000001) && (screen.precise_delta_a != null && screen.precise_delta_a
+          != 0 && screen.precise_delta_a >= -10 && screen.precise_delta_a <= 10)
+         id: "n44"
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
        layout: {"gap":6,"shrink":0}
-       id: "n42"
+       id: "n41"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home A"
+       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"a\""
+       id: "n45"
+       wrap: "none"
+       max_lines: 1
+       overflow: "ellipsis"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "B"
+       feed_rate: 300
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        !(machine.axis_slots.B.axis.unit == "degree")) && (parameters.axis ==
+        "b")
+       a11y: {"label":"B jog steps"}
+       id: "n47"
+       layout: {}
+      -
+       kind: "axis_jog_steps"
+       label: "B"
+       unit: "degree"
+       feed_rate: 60
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        (machine.axis_slots.B.axis.unit == "degree")) && (parameters.axis ==
+        "b")
+       a11y: {"label":"B rotary jog steps"}
+       id: "n48"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "b"))
+        (parameters.axis == "b")
        children:
         -
          kind: "text"
@@ -859,11 +798,8 @@ variants:
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"tiny_button","foreground":"foreground","background":"transparent"}
          bindings:
-          text: >-
-           at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b"
-           : machine.configured_axes.B)), "unit") == "degree" ? "Move B by (°)"
-           : "Move B by (mm)"
-         id: "n47"
+          text: "machine.axis_slots.B.axis.unit == \"degree\" ? \"Move B by (°)\" : \"Move B by (mm)\""
+         id: "n50"
         -
          kind: "number_input"
          id: "precise_delta_b"
@@ -883,7 +819,7 @@ variants:
          layout: {"height":18,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
-         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
+         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
@@ -891,12 +827,9 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && (((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "b" : machine.configured_axes.B)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" :
-          machine.configured_axes.B)), "validity") == "known") ||
-          ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b"
-          : machine.configured_axes.B)), "unit") == "degree") &&
+          true) && (((machine.axis_slots.B.axis.unit == "mm" &&
+          machine.axis_slots.B.axis.validity == "known") ||
+          ((machine.axis_slots.B.axis.unit == "degree") &&
           at(machine.capabilities, "jog.rotary") == true &&
           at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
           null ? "b" : machine.configured_axes.B)).unit == "degree" &&
@@ -924,23 +857,61 @@ variants:
           == null ? "b" : machine.configured_axes.B)).max)) &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "b" : machine.configured_axes.B)).max_feed_rate ??
-          (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-          "b" : machine.configured_axes.B)), "unit") == "degree") ? 60 :
-          (300)))) >= 0.000001) && (screen.precise_delta_b != null &&
-          screen.precise_delta_b != 0 && screen.precise_delta_b >= -10 &&
-          screen.precise_delta_b <= 10)
-         id: "n49"
+          (((machine.axis_slots.B.axis.unit == "degree") ? 60 : (300)))) >=
+          0.000001) && (screen.precise_delta_b != null && screen.precise_delta_b
+          != 0 && screen.precise_delta_b >= -10 && screen.precise_delta_b <= 10)
+         id: "n52"
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
        layout: {"gap":6,"shrink":0}
-       id: "n46"
+       id: "n49"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home B"
+       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"b\""
+       id: "n53"
+       wrap: "none"
+       max_lines: 1
+       overflow: "ellipsis"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "C"
+       feed_rate: 300
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        !(machine.axis_slots.C.axis.unit == "degree")) && (parameters.axis ==
+        "c")
+       a11y: {"label":"C jog steps"}
+       id: "n55"
+       layout: {}
+      -
+       kind: "axis_jog_steps"
+       label: "C"
+       unit: "degree"
+       feed_rate: 60
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        (machine.axis_slots.C.axis.unit == "degree")) && (parameters.axis ==
+        "c")
+       a11y: {"label":"C rotary jog steps"}
+       id: "n56"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "c"))
+        (parameters.axis == "c")
        children:
         -
          kind: "text"
@@ -949,11 +920,8 @@ variants:
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"tiny_button","foreground":"foreground","background":"transparent"}
          bindings:
-          text: >-
-           at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c"
-           : machine.configured_axes.C)), "unit") == "degree" ? "Move C by (°)"
-           : "Move C by (mm)"
-         id: "n51"
+          text: "machine.axis_slots.C.axis.unit == \"degree\" ? \"Move C by (°)\" : \"Move C by (mm)\""
+         id: "n58"
         -
          kind: "number_input"
          id: "precise_delta_c"
@@ -973,7 +941,7 @@ variants:
          layout: {"height":18,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
-         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
+         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
@@ -981,12 +949,9 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && (((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "c" : machine.configured_axes.C)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" :
-          machine.configured_axes.C)), "validity") == "known") ||
-          ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c"
-          : machine.configured_axes.C)), "unit") == "degree") &&
+          true) && (((machine.axis_slots.C.axis.unit == "mm" &&
+          machine.axis_slots.C.axis.validity == "known") ||
+          ((machine.axis_slots.C.axis.unit == "degree") &&
           at(machine.capabilities, "jog.rotary") == true &&
           at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
           null ? "c" : machine.configured_axes.C)).unit == "degree" &&
@@ -1014,18 +979,29 @@ variants:
           == null ? "c" : machine.configured_axes.C)).max)) &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "c" : machine.configured_axes.C)).max_feed_rate ??
-          (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-          "c" : machine.configured_axes.C)), "unit") == "degree") ? 60 :
-          (300)))) >= 0.000001) && (screen.precise_delta_c != null &&
-          screen.precise_delta_c != 0 && screen.precise_delta_c >= -10 &&
-          screen.precise_delta_c <= 10)
-         id: "n53"
+          (((machine.axis_slots.C.axis.unit == "degree") ? 60 : (300)))) >=
+          0.000001) && (screen.precise_delta_c != null && screen.precise_delta_c
+          != 0 && screen.precise_delta_c >= -10 && screen.precise_delta_c <= 10)
+         id: "n60"
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
        layout: {"gap":6,"shrink":0}
-       id: "n50"
+       id: "n57"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home C"
+       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"c\""
+       id: "n61"
+       wrap: "none"
+       max_lines: 1
+       overflow: "ellipsis"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
      layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n4"
@@ -1038,7 +1014,7 @@ variants:
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"back"}]}
-       id: "n56"
+       id: "n64"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
@@ -1062,7 +1038,7 @@ variants:
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        a11y: {"label":"Absolute move"}
        events: {"activate":[{"kind":"navigate","target":"absolute-move.yaml","mode":"push"}]}
-       id: "n58"
+       id: "n66"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
@@ -1072,13 +1048,13 @@ variants:
        layout: {"height":18,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
-       id: "n59"
+       id: "n67"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
      layout: {"direction":"row","gap":6,"shrink":0,"height":18}
      style: {"background":"transparent"}
-     id: "n55"
+     id: "n63"
    layout: {"width":{"percent":100},"height":{"percent":100},"gap":1,"padding":1}
    style: {"background":"background"}
    id: "n1"
@@ -1138,34 +1114,21 @@ variants:
          : (machine.timestamp ?? 0) == 0 ? "No status yet" :
          (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
          (machine.capabilities.jog ?? false) == false ? "Jog unsupported" :
-         (parameters.axis == "x" ? ((at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "x" :
-         machine.configured_axes.X)), "validity") ?? "") != "known" ? "No
-         position" : (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-         null ? "x" : machine.configured_axes.X)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "x" :
-         machine.configured_axes.X)), "value") ?? "—"), " mm")) :
-         parameters.axis == "y" ? ((at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "y" :
-         machine.configured_axes.Y)), "validity") ?? "") != "known" ? "No
-         position" : (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-         null ? "y" : machine.configured_axes.Y)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "y" :
-         machine.configured_axes.Y)), "value") ?? "—"), " mm")) :
-         parameters.axis == "z" ? ((at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "z" :
-         machine.configured_axes.Z)), "validity") ?? "") != "known" ? "No
-         position" : (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-         null ? "z" : machine.configured_axes.Z)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "z" :
-         machine.configured_axes.Z)), "value") ?? "—"), " mm")) :
-         parameters.axis == "a" ? (at(at(machine.axes, ((machine.configured_axes
-         ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ==
-         "degree" ? (at(machine.capabilities, "jog.rotary") != true ? "Rotary
-         jog unavailable" : at(machine.status_machine_axes,
+         (parameters.axis == "x" ? ((machine.axis_slots.X.axis.validity ?? "")
+         != "known" ? "No position" : (machine.axis_slots.X.axis.unit ?? "") !=
+         "mm" ? "Unsupported axis units" :
+         concat(text(machine.axis_slots.X.axis.value ?? "—"), " mm")) :
+         parameters.axis == "y" ? ((machine.axis_slots.Y.axis.validity ?? "") !=
+         "known" ? "No position" : (machine.axis_slots.Y.axis.unit ?? "") !=
+         "mm" ? "Unsupported axis units" :
+         concat(text(machine.axis_slots.Y.axis.value ?? "—"), " mm")) :
+         parameters.axis == "z" ? ((machine.axis_slots.Z.axis.validity ?? "") !=
+         "known" ? "No position" : (machine.axis_slots.Z.axis.unit ?? "") !=
+         "mm" ? "Unsupported axis units" :
+         concat(text(machine.axis_slots.Z.axis.value ?? "—"), " mm")) :
+         parameters.axis == "a" ? (machine.axis_slots.A.axis.unit == "degree" ?
+         (at(machine.capabilities, "jog.rotary") != true ? "Rotary jog
+         unavailable" : at(machine.status_machine_axes,
          ((machine.configured_axes ?? null) == null ? "a" :
          machine.configured_axes.A)).validity != "known" ||
          at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
@@ -1173,50 +1136,36 @@ variants:
          machine.timestamp ? "No current angle" :
          concat(text(at(machine.status_machine_axes, ((machine.configured_axes
          ?? null) == null ? "a" : machine.configured_axes.A)).value ?? "—"), "
-         °")) : (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-         ? "a" : machine.configured_axes.A)), "validity") ?? "") != "known" ?
-         "No position" : (at(at(machine.axes, ((machine.configured_axes ?? null)
-         == null ? "a" : machine.configured_axes.A)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "a" :
-         machine.configured_axes.A)), "value") ?? "—"), " mm")) :
-         parameters.axis == "b" ? (at(at(machine.axes, ((machine.configured_axes
-         ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ==
-         "degree" ? (at(machine.capabilities, "jog.rotary") != true ? "Rotary
-         jog unavailable" : at(machine.status_machine_axes,
-         ((machine.configured_axes ?? null) == null ? "b" :
-         machine.configured_axes.B)).validity != "known" ||
+         °")) : (machine.axis_slots.A.axis.validity ?? "") != "known" ? "No
+         position" : (machine.axis_slots.A.axis.unit ?? "") != "mm" ?
+         "Unsupported axis units" : concat(text(machine.axis_slots.A.axis.value
+         ?? "—"), " mm")) : parameters.axis == "b" ?
+         (machine.axis_slots.B.axis.unit == "degree" ? (at(machine.capabilities,
+         "jog.rotary") != true ? "Rotary jog unavailable" :
+         at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
+         null ? "b" : machine.configured_axes.B)).validity != "known" ||
          at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
          null ? "b" : machine.configured_axes.B)).observed_at !=
          machine.timestamp ? "No current angle" :
          concat(text(at(machine.status_machine_axes, ((machine.configured_axes
          ?? null) == null ? "b" : machine.configured_axes.B)).value ?? "—"), "
-         °")) : (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-         ? "b" : machine.configured_axes.B)), "validity") ?? "") != "known" ?
-         "No position" : (at(at(machine.axes, ((machine.configured_axes ?? null)
-         == null ? "b" : machine.configured_axes.B)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "b" :
-         machine.configured_axes.B)), "value") ?? "—"), " mm")) :
-         parameters.axis == "c" ? (at(at(machine.axes, ((machine.configured_axes
-         ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ==
-         "degree" ? (at(machine.capabilities, "jog.rotary") != true ? "Rotary
-         jog unavailable" : at(machine.status_machine_axes,
-         ((machine.configured_axes ?? null) == null ? "c" :
-         machine.configured_axes.C)).validity != "known" ||
+         °")) : (machine.axis_slots.B.axis.validity ?? "") != "known" ? "No
+         position" : (machine.axis_slots.B.axis.unit ?? "") != "mm" ?
+         "Unsupported axis units" : concat(text(machine.axis_slots.B.axis.value
+         ?? "—"), " mm")) : parameters.axis == "c" ?
+         (machine.axis_slots.C.axis.unit == "degree" ? (at(machine.capabilities,
+         "jog.rotary") != true ? "Rotary jog unavailable" :
+         at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
+         null ? "c" : machine.configured_axes.C)).validity != "known" ||
          at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
          null ? "c" : machine.configured_axes.C)).observed_at !=
          machine.timestamp ? "No current angle" :
          concat(text(at(machine.status_machine_axes, ((machine.configured_axes
          ?? null) == null ? "c" : machine.configured_axes.C)).value ?? "—"), "
-         °")) : (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-         ? "c" : machine.configured_axes.C)), "validity") ?? "") != "known" ?
-         "No position" : (at(at(machine.axes, ((machine.configured_axes ?? null)
-         == null ? "c" : machine.configured_axes.C)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "c" :
-         machine.configured_axes.C)), "value") ?? "—"), " mm")) : "No
-         position")))
+         °")) : (machine.axis_slots.C.axis.validity ?? "") != "known" ? "No
+         position" : (machine.axis_slots.C.axis.unit ?? "") != "mm" ?
+         "Unsupported axis units" : concat(text(machine.axis_slots.C.axis.value
+         ?? "—"), " mm")) : "No position")))
        id: "n4"
      layout: {"direction":"row","align":"center","justify":"center","gap":6,"height":20,"shrink":0,"min_height":20,"padding":{"top":0,"right":8,"bottom":0,"left":8}}
      style: {"background":"transparent"}
@@ -1441,81 +1390,15 @@ variants:
         axis: "((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
-        ((parameters.axis == "x"))
+        (parameters.axis == "x")
        a11y: {"label":"X jog steps"}
        id: "n19"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "Y"
-       feed_rate: 300
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
-        ((parameters.axis == "y"))
-       a11y: {"label":"Y jog steps"}
-       id: "n20"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "Z"
-       feed_rate: 60
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
-        ((parameters.axis == "z"))
-       a11y: {"label":"Z jog steps"}
-       id: "n21"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "A"
-       feed_rate: 300
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        !(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" :
-        machine.configured_axes.A)), "unit") == "degree")) && ((parameters.axis
-        == "a"))
-       a11y: {"label":"A jog steps"}
-       id: "n22"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "B"
-       feed_rate: 300
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        !(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" :
-        machine.configured_axes.B)), "unit") == "degree")) && ((parameters.axis
-        == "b"))
-       a11y: {"label":"B jog steps"}
-       id: "n23"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "C"
-       feed_rate: 300
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        !(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" :
-        machine.configured_axes.C)), "unit") == "degree")) && ((parameters.axis
-        == "c"))
-       a11y: {"label":"C jog steps"}
-       id: "n24"
        layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "x"))
+        (parameters.axis == "x")
        children:
         -
          kind: "text"
@@ -1523,7 +1406,7 @@ variants:
          wrap: "word"
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
-         id: "n26"
+         id: "n21"
         -
          kind: "number_input"
          id: "precise_delta_x"
@@ -1551,26 +1434,49 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && ((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "x" : machine.configured_axes.X)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" :
-          machine.configured_axes.X)), "validity") == "known") &&
+          true) && ((machine.axis_slots.X.axis.unit == "mm" &&
+          machine.axis_slots.X.axis.validity == "known") &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "x" : machine.configured_axes.X)).max_feed_rate ?? (300)) >=
           0.000001) && (screen.precise_delta_x != null && screen.precise_delta_x
           != 0 && screen.precise_delta_x >= -10 && screen.precise_delta_x <= 10)
-         id: "n28"
+         id: "n23"
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
        layout: {"gap":6,"shrink":0}
-       id: "n25"
+       id: "n20"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home X"
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
+       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"x\""
+       id: "n24"
+       wrap: "none"
+       max_lines: 1
+       overflow: "ellipsis"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "Y"
+       feed_rate: 300
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
+        (parameters.axis == "y")
+       a11y: {"label":"Y jog steps"}
+       id: "n26"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "y"))
+        (parameters.axis == "y")
        children:
         -
          kind: "text"
@@ -1578,7 +1484,7 @@ variants:
          wrap: "word"
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
-         id: "n30"
+         id: "n28"
         -
          kind: "number_input"
          id: "precise_delta_y"
@@ -1606,26 +1512,49 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && ((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "y" : machine.configured_axes.Y)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" :
-          machine.configured_axes.Y)), "validity") == "known") &&
+          true) && ((machine.axis_slots.Y.axis.unit == "mm" &&
+          machine.axis_slots.Y.axis.validity == "known") &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "y" : machine.configured_axes.Y)).max_feed_rate ?? (300)) >=
           0.000001) && (screen.precise_delta_y != null && screen.precise_delta_y
           != 0 && screen.precise_delta_y >= -10 && screen.precise_delta_y <= 10)
-         id: "n32"
+         id: "n30"
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
        layout: {"gap":6,"shrink":0}
-       id: "n29"
+       id: "n27"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home Y"
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
+       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"y\""
+       id: "n31"
+       wrap: "none"
+       max_lines: 1
+       overflow: "ellipsis"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "Z"
+       feed_rate: 60
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
+        (parameters.axis == "z")
+       a11y: {"label":"Z jog steps"}
+       id: "n33"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "z"))
+        (parameters.axis == "z")
        children:
         -
          kind: "text"
@@ -1633,7 +1562,7 @@ variants:
          wrap: "word"
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
-         id: "n34"
+         id: "n35"
         -
          kind: "number_input"
          id: "precise_delta_z"
@@ -1661,21 +1590,45 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && ((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
-          machine.configured_axes.Z)), "validity") == "known") &&
+          true) && ((machine.axis_slots.Z.axis.unit == "mm" &&
+          machine.axis_slots.Z.axis.validity == "known") &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "z" : machine.configured_axes.Z)).max_feed_rate ?? (60)) >=
           0.000001) && (screen.precise_delta_z != null && screen.precise_delta_z
           != 0 && screen.precise_delta_z >= -10 && screen.precise_delta_z <= 10)
-         id: "n36"
+         id: "n37"
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
        layout: {"gap":6,"shrink":0}
-       id: "n33"
+       id: "n34"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home Z"
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
+       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"z\""
+       id: "n38"
+       wrap: "none"
+       max_lines: 1
+       overflow: "ellipsis"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "A"
+       feed_rate: 300
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        !(machine.axis_slots.A.axis.unit == "degree")) && (parameters.axis ==
+        "a")
+       a11y: {"label":"A jog steps"}
+       id: "n40"
+       layout: {}
       -
        kind: "axis_jog_steps"
        label: "A"
@@ -1685,86 +1638,16 @@ variants:
         axis: "((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" :
-        machine.configured_axes.A)), "unit") == "degree")) && ((parameters.axis
-        == "a"))
+        (machine.axis_slots.A.axis.unit == "degree")) && (parameters.axis ==
+        "a")
        a11y: {"label":"A rotary jog steps"}
-       id: "n37"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "B"
-       unit: "degree"
-       feed_rate: 60
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" :
-        machine.configured_axes.B)), "unit") == "degree")) && ((parameters.axis
-        == "b"))
-       a11y: {"label":"B rotary jog steps"}
-       id: "n38"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "C"
-       unit: "degree"
-       feed_rate: 60
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" :
-        machine.configured_axes.C)), "unit") == "degree")) && ((parameters.axis
-        == "c"))
-       a11y: {"label":"C rotary jog steps"}
-       id: "n39"
-       layout: {}
-      -
-       kind: "button"
-       text: "Home X"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
-       visible_when: "(parameters.axis == \"x\")"
-       id: "n40"
-       wrap: "none"
-       max_lines: 1
-       overflow: "ellipsis"
-       text_align: "start"
-       asset: "shared/icons/home-move.png"
-      -
-       kind: "button"
-       text: "Home Y"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
-       visible_when: "(parameters.axis == \"y\")"
        id: "n41"
-       wrap: "none"
-       max_lines: 1
-       overflow: "ellipsis"
-       text_align: "start"
-       asset: "shared/icons/home-move.png"
-      -
-       kind: "button"
-       text: "Home Z"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
-       visible_when: "(parameters.axis == \"z\")"
-       id: "n42"
-       wrap: "none"
-       max_lines: 1
-       overflow: "ellipsis"
-       text_align: "start"
-       asset: "shared/icons/home-move.png"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "a"))
+        (parameters.axis == "a")
        children:
         -
          kind: "text"
@@ -1773,11 +1656,8 @@ variants:
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
          bindings:
-          text: >-
-           at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a"
-           : machine.configured_axes.A)), "unit") == "degree" ? "Move A by (°)"
-           : "Move A by (mm)"
-         id: "n44"
+          text: "machine.axis_slots.A.axis.unit == \"degree\" ? \"Move A by (°)\" : \"Move A by (mm)\""
+         id: "n43"
         -
          kind: "number_input"
          id: "precise_delta_a"
@@ -1797,7 +1677,7 @@ variants:
          layout: {"height":28,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
-         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
+         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
@@ -1805,12 +1685,9 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && (((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "a" : machine.configured_axes.A)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" :
-          machine.configured_axes.A)), "validity") == "known") ||
-          ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a"
-          : machine.configured_axes.A)), "unit") == "degree") &&
+          true) && (((machine.axis_slots.A.axis.unit == "mm" &&
+          machine.axis_slots.A.axis.validity == "known") ||
+          ((machine.axis_slots.A.axis.unit == "degree") &&
           at(machine.capabilities, "jog.rotary") == true &&
           at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
           null ? "a" : machine.configured_axes.A)).unit == "degree" &&
@@ -1838,23 +1715,61 @@ variants:
           == null ? "a" : machine.configured_axes.A)).max)) &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "a" : machine.configured_axes.A)).max_feed_rate ??
-          (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-          "a" : machine.configured_axes.A)), "unit") == "degree") ? 60 :
-          (300)))) >= 0.000001) && (screen.precise_delta_a != null &&
-          screen.precise_delta_a != 0 && screen.precise_delta_a >= -10 &&
-          screen.precise_delta_a <= 10)
-         id: "n46"
+          (((machine.axis_slots.A.axis.unit == "degree") ? 60 : (300)))) >=
+          0.000001) && (screen.precise_delta_a != null && screen.precise_delta_a
+          != 0 && screen.precise_delta_a >= -10 && screen.precise_delta_a <= 10)
+         id: "n45"
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
        layout: {"gap":6,"shrink":0}
-       id: "n43"
+       id: "n42"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home A"
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
+       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"a\""
+       id: "n46"
+       wrap: "none"
+       max_lines: 1
+       overflow: "ellipsis"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "B"
+       feed_rate: 300
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        !(machine.axis_slots.B.axis.unit == "degree")) && (parameters.axis ==
+        "b")
+       a11y: {"label":"B jog steps"}
+       id: "n48"
+       layout: {}
+      -
+       kind: "axis_jog_steps"
+       label: "B"
+       unit: "degree"
+       feed_rate: 60
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        (machine.axis_slots.B.axis.unit == "degree")) && (parameters.axis ==
+        "b")
+       a11y: {"label":"B rotary jog steps"}
+       id: "n49"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "b"))
+        (parameters.axis == "b")
        children:
         -
          kind: "text"
@@ -1863,11 +1778,8 @@ variants:
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
          bindings:
-          text: >-
-           at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b"
-           : machine.configured_axes.B)), "unit") == "degree" ? "Move B by (°)"
-           : "Move B by (mm)"
-         id: "n48"
+          text: "machine.axis_slots.B.axis.unit == \"degree\" ? \"Move B by (°)\" : \"Move B by (mm)\""
+         id: "n51"
         -
          kind: "number_input"
          id: "precise_delta_b"
@@ -1887,7 +1799,7 @@ variants:
          layout: {"height":28,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
-         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
+         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
@@ -1895,12 +1807,9 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && (((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "b" : machine.configured_axes.B)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" :
-          machine.configured_axes.B)), "validity") == "known") ||
-          ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b"
-          : machine.configured_axes.B)), "unit") == "degree") &&
+          true) && (((machine.axis_slots.B.axis.unit == "mm" &&
+          machine.axis_slots.B.axis.validity == "known") ||
+          ((machine.axis_slots.B.axis.unit == "degree") &&
           at(machine.capabilities, "jog.rotary") == true &&
           at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
           null ? "b" : machine.configured_axes.B)).unit == "degree" &&
@@ -1928,23 +1837,61 @@ variants:
           == null ? "b" : machine.configured_axes.B)).max)) &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "b" : machine.configured_axes.B)).max_feed_rate ??
-          (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-          "b" : machine.configured_axes.B)), "unit") == "degree") ? 60 :
-          (300)))) >= 0.000001) && (screen.precise_delta_b != null &&
-          screen.precise_delta_b != 0 && screen.precise_delta_b >= -10 &&
-          screen.precise_delta_b <= 10)
-         id: "n50"
+          (((machine.axis_slots.B.axis.unit == "degree") ? 60 : (300)))) >=
+          0.000001) && (screen.precise_delta_b != null && screen.precise_delta_b
+          != 0 && screen.precise_delta_b >= -10 && screen.precise_delta_b <= 10)
+         id: "n53"
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
        layout: {"gap":6,"shrink":0}
-       id: "n47"
+       id: "n50"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home B"
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
+       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"b\""
+       id: "n54"
+       wrap: "none"
+       max_lines: 1
+       overflow: "ellipsis"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "C"
+       feed_rate: 300
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        !(machine.axis_slots.C.axis.unit == "degree")) && (parameters.axis ==
+        "c")
+       a11y: {"label":"C jog steps"}
+       id: "n56"
+       layout: {}
+      -
+       kind: "axis_jog_steps"
+       label: "C"
+       unit: "degree"
+       feed_rate: 60
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        (machine.axis_slots.C.axis.unit == "degree")) && (parameters.axis ==
+        "c")
+       a11y: {"label":"C rotary jog steps"}
+       id: "n57"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "c"))
+        (parameters.axis == "c")
        children:
         -
          kind: "text"
@@ -1953,11 +1900,8 @@ variants:
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
          bindings:
-          text: >-
-           at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c"
-           : machine.configured_axes.C)), "unit") == "degree" ? "Move C by (°)"
-           : "Move C by (mm)"
-         id: "n52"
+          text: "machine.axis_slots.C.axis.unit == \"degree\" ? \"Move C by (°)\" : \"Move C by (mm)\""
+         id: "n59"
         -
          kind: "number_input"
          id: "precise_delta_c"
@@ -1977,7 +1921,7 @@ variants:
          layout: {"height":28,"shrink":0}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
-         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
+         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
@@ -1985,12 +1929,9 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && (((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "c" : machine.configured_axes.C)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" :
-          machine.configured_axes.C)), "validity") == "known") ||
-          ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c"
-          : machine.configured_axes.C)), "unit") == "degree") &&
+          true) && (((machine.axis_slots.C.axis.unit == "mm" &&
+          machine.axis_slots.C.axis.validity == "known") ||
+          ((machine.axis_slots.C.axis.unit == "degree") &&
           at(machine.capabilities, "jog.rotary") == true &&
           at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
           null ? "c" : machine.configured_axes.C)).unit == "degree" &&
@@ -2018,18 +1959,29 @@ variants:
           == null ? "c" : machine.configured_axes.C)).max)) &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "c" : machine.configured_axes.C)).max_feed_rate ??
-          (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-          "c" : machine.configured_axes.C)), "unit") == "degree") ? 60 :
-          (300)))) >= 0.000001) && (screen.precise_delta_c != null &&
-          screen.precise_delta_c != 0 && screen.precise_delta_c >= -10 &&
-          screen.precise_delta_c <= 10)
-         id: "n54"
+          (((machine.axis_slots.C.axis.unit == "degree") ? 60 : (300)))) >=
+          0.000001) && (screen.precise_delta_c != null && screen.precise_delta_c
+          != 0 && screen.precise_delta_c >= -10 && screen.precise_delta_c <= 10)
+         id: "n61"
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
        layout: {"gap":6,"shrink":0}
-       id: "n51"
+       id: "n58"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home C"
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
+       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"c\""
+       id: "n62"
+       wrap: "none"
+       max_lines: 1
+       overflow: "ellipsis"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
      layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
@@ -2042,7 +1994,7 @@ variants:
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"back"}]}
-       id: "n57"
+       id: "n65"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
@@ -2068,7 +2020,7 @@ variants:
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        a11y: {"label":"Absolute move"}
        events: {"activate":[{"kind":"navigate","target":"absolute-move.yaml","mode":"push"}]}
-       id: "n59"
+       id: "n67"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
@@ -2079,14 +2031,14 @@ variants:
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
-       id: "n60"
+       id: "n68"
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
        asset: "shared/icons/player-stop.png"
      layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
-     id: "n56"
+     id: "n64"
    layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":3}
    style: {"background":"background"}
    id: "n1"
@@ -2159,34 +2111,21 @@ variants:
          : (machine.timestamp ?? 0) == 0 ? "No status yet" :
          (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
          (machine.capabilities.jog ?? false) == false ? "Jog unsupported" :
-         (parameters.axis == "x" ? ((at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "x" :
-         machine.configured_axes.X)), "validity") ?? "") != "known" ? "No
-         position" : (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-         null ? "x" : machine.configured_axes.X)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "x" :
-         machine.configured_axes.X)), "value") ?? "—"), " mm")) :
-         parameters.axis == "y" ? ((at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "y" :
-         machine.configured_axes.Y)), "validity") ?? "") != "known" ? "No
-         position" : (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-         null ? "y" : machine.configured_axes.Y)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "y" :
-         machine.configured_axes.Y)), "value") ?? "—"), " mm")) :
-         parameters.axis == "z" ? ((at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "z" :
-         machine.configured_axes.Z)), "validity") ?? "") != "known" ? "No
-         position" : (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-         null ? "z" : machine.configured_axes.Z)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "z" :
-         machine.configured_axes.Z)), "value") ?? "—"), " mm")) :
-         parameters.axis == "a" ? (at(at(machine.axes, ((machine.configured_axes
-         ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ==
-         "degree" ? (at(machine.capabilities, "jog.rotary") != true ? "Rotary
-         jog unavailable" : at(machine.status_machine_axes,
+         (parameters.axis == "x" ? ((machine.axis_slots.X.axis.validity ?? "")
+         != "known" ? "No position" : (machine.axis_slots.X.axis.unit ?? "") !=
+         "mm" ? "Unsupported axis units" :
+         concat(text(machine.axis_slots.X.axis.value ?? "—"), " mm")) :
+         parameters.axis == "y" ? ((machine.axis_slots.Y.axis.validity ?? "") !=
+         "known" ? "No position" : (machine.axis_slots.Y.axis.unit ?? "") !=
+         "mm" ? "Unsupported axis units" :
+         concat(text(machine.axis_slots.Y.axis.value ?? "—"), " mm")) :
+         parameters.axis == "z" ? ((machine.axis_slots.Z.axis.validity ?? "") !=
+         "known" ? "No position" : (machine.axis_slots.Z.axis.unit ?? "") !=
+         "mm" ? "Unsupported axis units" :
+         concat(text(machine.axis_slots.Z.axis.value ?? "—"), " mm")) :
+         parameters.axis == "a" ? (machine.axis_slots.A.axis.unit == "degree" ?
+         (at(machine.capabilities, "jog.rotary") != true ? "Rotary jog
+         unavailable" : at(machine.status_machine_axes,
          ((machine.configured_axes ?? null) == null ? "a" :
          machine.configured_axes.A)).validity != "known" ||
          at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
@@ -2194,50 +2133,36 @@ variants:
          machine.timestamp ? "No current angle" :
          concat(text(at(machine.status_machine_axes, ((machine.configured_axes
          ?? null) == null ? "a" : machine.configured_axes.A)).value ?? "—"), "
-         °")) : (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-         ? "a" : machine.configured_axes.A)), "validity") ?? "") != "known" ?
-         "No position" : (at(at(machine.axes, ((machine.configured_axes ?? null)
-         == null ? "a" : machine.configured_axes.A)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "a" :
-         machine.configured_axes.A)), "value") ?? "—"), " mm")) :
-         parameters.axis == "b" ? (at(at(machine.axes, ((machine.configured_axes
-         ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ==
-         "degree" ? (at(machine.capabilities, "jog.rotary") != true ? "Rotary
-         jog unavailable" : at(machine.status_machine_axes,
-         ((machine.configured_axes ?? null) == null ? "b" :
-         machine.configured_axes.B)).validity != "known" ||
+         °")) : (machine.axis_slots.A.axis.validity ?? "") != "known" ? "No
+         position" : (machine.axis_slots.A.axis.unit ?? "") != "mm" ?
+         "Unsupported axis units" : concat(text(machine.axis_slots.A.axis.value
+         ?? "—"), " mm")) : parameters.axis == "b" ?
+         (machine.axis_slots.B.axis.unit == "degree" ? (at(machine.capabilities,
+         "jog.rotary") != true ? "Rotary jog unavailable" :
+         at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
+         null ? "b" : machine.configured_axes.B)).validity != "known" ||
          at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
          null ? "b" : machine.configured_axes.B)).observed_at !=
          machine.timestamp ? "No current angle" :
          concat(text(at(machine.status_machine_axes, ((machine.configured_axes
          ?? null) == null ? "b" : machine.configured_axes.B)).value ?? "—"), "
-         °")) : (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-         ? "b" : machine.configured_axes.B)), "validity") ?? "") != "known" ?
-         "No position" : (at(at(machine.axes, ((machine.configured_axes ?? null)
-         == null ? "b" : machine.configured_axes.B)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "b" :
-         machine.configured_axes.B)), "value") ?? "—"), " mm")) :
-         parameters.axis == "c" ? (at(at(machine.axes, ((machine.configured_axes
-         ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ==
-         "degree" ? (at(machine.capabilities, "jog.rotary") != true ? "Rotary
-         jog unavailable" : at(machine.status_machine_axes,
-         ((machine.configured_axes ?? null) == null ? "c" :
-         machine.configured_axes.C)).validity != "known" ||
+         °")) : (machine.axis_slots.B.axis.validity ?? "") != "known" ? "No
+         position" : (machine.axis_slots.B.axis.unit ?? "") != "mm" ?
+         "Unsupported axis units" : concat(text(machine.axis_slots.B.axis.value
+         ?? "—"), " mm")) : parameters.axis == "c" ?
+         (machine.axis_slots.C.axis.unit == "degree" ? (at(machine.capabilities,
+         "jog.rotary") != true ? "Rotary jog unavailable" :
+         at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
+         null ? "c" : machine.configured_axes.C)).validity != "known" ||
          at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
          null ? "c" : machine.configured_axes.C)).observed_at !=
          machine.timestamp ? "No current angle" :
          concat(text(at(machine.status_machine_axes, ((machine.configured_axes
          ?? null) == null ? "c" : machine.configured_axes.C)).value ?? "—"), "
-         °")) : (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-         ? "c" : machine.configured_axes.C)), "validity") ?? "") != "known" ?
-         "No position" : (at(at(machine.axes, ((machine.configured_axes ?? null)
-         == null ? "c" : machine.configured_axes.C)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "c" :
-         machine.configured_axes.C)), "value") ?? "—"), " mm")) : "No
-         position")))
+         °")) : (machine.axis_slots.C.axis.validity ?? "") != "known" ? "No
+         position" : (machine.axis_slots.C.axis.unit ?? "") != "mm" ?
+         "Unsupported axis units" : concat(text(machine.axis_slots.C.axis.value
+         ?? "—"), " mm")) : "No position")))
        id: "n4"
      layout: {"direction":"row","align":"center","justify":"center","gap":6,"height":"auto","shrink":0,"min_height":20,"padding":{"top":0,"right":8,"bottom":0,"left":8}}
      style: {"background":"transparent"}
@@ -2426,81 +2351,15 @@ variants:
         axis: "((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
-        ((parameters.axis == "x"))
+        (parameters.axis == "x")
        a11y: {"label":"X jog steps"}
        id: "n19"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "Y"
-       feed_rate: 300
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
-        ((parameters.axis == "y"))
-       a11y: {"label":"Y jog steps"}
-       id: "n20"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "Z"
-       feed_rate: 60
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
-        ((parameters.axis == "z"))
-       a11y: {"label":"Z jog steps"}
-       id: "n21"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "A"
-       feed_rate: 300
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        !(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" :
-        machine.configured_axes.A)), "unit") == "degree")) && ((parameters.axis
-        == "a"))
-       a11y: {"label":"A jog steps"}
-       id: "n22"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "B"
-       feed_rate: 300
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        !(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" :
-        machine.configured_axes.B)), "unit") == "degree")) && ((parameters.axis
-        == "b"))
-       a11y: {"label":"B jog steps"}
-       id: "n23"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "C"
-       feed_rate: 300
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        !(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" :
-        machine.configured_axes.C)), "unit") == "degree")) && ((parameters.axis
-        == "c"))
-       a11y: {"label":"C jog steps"}
-       id: "n24"
        layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "x"))
+        (parameters.axis == "x")
        children:
         -
          kind: "text"
@@ -2508,7 +2367,7 @@ variants:
          wrap: "word"
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
-         id: "n26"
+         id: "n21"
         -
          kind: "number_input"
          id: "precise_delta_x"
@@ -2536,23 +2395,43 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && ((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "x" : machine.configured_axes.X)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" :
-          machine.configured_axes.X)), "validity") == "known") &&
+          true) && ((machine.axis_slots.X.axis.unit == "mm" &&
+          machine.axis_slots.X.axis.validity == "known") &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "x" : machine.configured_axes.X)).max_feed_rate ?? (300)) >=
           0.000001) && (screen.precise_delta_x != null && screen.precise_delta_x
           != 0 && screen.precise_delta_x >= -10 && screen.precise_delta_x <= 10)
-         id: "n28"
+         id: "n23"
        layout: {"gap":6,"shrink":0}
-       id: "n25"
+       id: "n20"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home X"
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
+       style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"x\""
+       id: "n24"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "Y"
+       feed_rate: 300
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
+        (parameters.axis == "y")
+       a11y: {"label":"Y jog steps"}
+       id: "n26"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "y"))
+        (parameters.axis == "y")
        children:
         -
          kind: "text"
@@ -2560,7 +2439,7 @@ variants:
          wrap: "word"
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
-         id: "n30"
+         id: "n28"
         -
          kind: "number_input"
          id: "precise_delta_y"
@@ -2588,23 +2467,43 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && ((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "y" : machine.configured_axes.Y)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" :
-          machine.configured_axes.Y)), "validity") == "known") &&
+          true) && ((machine.axis_slots.Y.axis.unit == "mm" &&
+          machine.axis_slots.Y.axis.validity == "known") &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "y" : machine.configured_axes.Y)).max_feed_rate ?? (300)) >=
           0.000001) && (screen.precise_delta_y != null && screen.precise_delta_y
           != 0 && screen.precise_delta_y >= -10 && screen.precise_delta_y <= 10)
-         id: "n32"
+         id: "n30"
        layout: {"gap":6,"shrink":0}
-       id: "n29"
+       id: "n27"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home Y"
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
+       style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"y\""
+       id: "n31"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "Z"
+       feed_rate: 60
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
+        (parameters.axis == "z")
+       a11y: {"label":"Z jog steps"}
+       id: "n33"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "z"))
+        (parameters.axis == "z")
        children:
         -
          kind: "text"
@@ -2612,7 +2511,7 @@ variants:
          wrap: "word"
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
-         id: "n34"
+         id: "n35"
         -
          kind: "number_input"
          id: "precise_delta_z"
@@ -2640,18 +2539,39 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && ((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
-          machine.configured_axes.Z)), "validity") == "known") &&
+          true) && ((machine.axis_slots.Z.axis.unit == "mm" &&
+          machine.axis_slots.Z.axis.validity == "known") &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "z" : machine.configured_axes.Z)).max_feed_rate ?? (60)) >=
           0.000001) && (screen.precise_delta_z != null && screen.precise_delta_z
           != 0 && screen.precise_delta_z >= -10 && screen.precise_delta_z <= 10)
-         id: "n36"
+         id: "n37"
        layout: {"gap":6,"shrink":0}
-       id: "n33"
+       id: "n34"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home Z"
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
+       style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"z\""
+       id: "n38"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "A"
+       feed_rate: 300
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        !(machine.axis_slots.A.axis.unit == "degree")) && (parameters.axis ==
+        "a")
+       a11y: {"label":"A jog steps"}
+       id: "n40"
+       layout: {}
       -
        kind: "axis_jog_steps"
        label: "A"
@@ -2661,77 +2581,16 @@ variants:
         axis: "((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" :
-        machine.configured_axes.A)), "unit") == "degree")) && ((parameters.axis
-        == "a"))
+        (machine.axis_slots.A.axis.unit == "degree")) && (parameters.axis ==
+        "a")
        a11y: {"label":"A rotary jog steps"}
-       id: "n37"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "B"
-       unit: "degree"
-       feed_rate: 60
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" :
-        machine.configured_axes.B)), "unit") == "degree")) && ((parameters.axis
-        == "b"))
-       a11y: {"label":"B rotary jog steps"}
-       id: "n38"
-       layout: {}
-      -
-       kind: "axis_jog_steps"
-       label: "C"
-       unit: "degree"
-       feed_rate: 60
-       bindings:
-        axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
-       visible_when: >-
-        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-        (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" :
-        machine.configured_axes.C)), "unit") == "degree")) && ((parameters.axis
-        == "c"))
-       a11y: {"label":"C rotary jog steps"}
-       id: "n39"
-       layout: {}
-      -
-       kind: "button"
-       text: "Home X"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
-       style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
-       visible_when: "(parameters.axis == \"x\")"
-       id: "n40"
-       text_align: "start"
-       asset: "shared/icons/home-move.png"
-      -
-       kind: "button"
-       text: "Home Y"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
-       style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
-       visible_when: "(parameters.axis == \"y\")"
        id: "n41"
-       text_align: "start"
-       asset: "shared/icons/home-move.png"
-      -
-       kind: "button"
-       text: "Home Z"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
-       style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
-       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
-       visible_when: "(parameters.axis == \"z\")"
-       id: "n42"
-       text_align: "start"
-       asset: "shared/icons/home-move.png"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "a"))
+        (parameters.axis == "a")
        children:
         -
          kind: "text"
@@ -2740,11 +2599,8 @@ variants:
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
          bindings:
-          text: >-
-           at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a"
-           : machine.configured_axes.A)), "unit") == "degree" ? "Move A by (°)"
-           : "Move A by (mm)"
-         id: "n44"
+          text: "machine.axis_slots.A.axis.unit == \"degree\" ? \"Move A by (°)\" : \"Move A by (mm)\""
+         id: "n43"
         -
          kind: "number_input"
          id: "precise_delta_a"
@@ -2764,7 +2620,7 @@ variants:
          layout: {"height":28,"shrink":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
-         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
+         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
@@ -2772,12 +2628,9 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && (((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "a" : machine.configured_axes.A)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" :
-          machine.configured_axes.A)), "validity") == "known") ||
-          ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a"
-          : machine.configured_axes.A)), "unit") == "degree") &&
+          true) && (((machine.axis_slots.A.axis.unit == "mm" &&
+          machine.axis_slots.A.axis.validity == "known") ||
+          ((machine.axis_slots.A.axis.unit == "degree") &&
           at(machine.capabilities, "jog.rotary") == true &&
           at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
           null ? "a" : machine.configured_axes.A)).unit == "degree" &&
@@ -2805,20 +2658,55 @@ variants:
           == null ? "a" : machine.configured_axes.A)).max)) &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "a" : machine.configured_axes.A)).max_feed_rate ??
-          (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-          "a" : machine.configured_axes.A)), "unit") == "degree") ? 60 :
-          (300)))) >= 0.000001) && (screen.precise_delta_a != null &&
-          screen.precise_delta_a != 0 && screen.precise_delta_a >= -10 &&
-          screen.precise_delta_a <= 10)
-         id: "n46"
+          (((machine.axis_slots.A.axis.unit == "degree") ? 60 : (300)))) >=
+          0.000001) && (screen.precise_delta_a != null && screen.precise_delta_a
+          != 0 && screen.precise_delta_a >= -10 && screen.precise_delta_a <= 10)
+         id: "n45"
        layout: {"gap":6,"shrink":0}
-       id: "n43"
+       id: "n42"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home A"
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
+       style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"a\""
+       id: "n46"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "B"
+       feed_rate: 300
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        !(machine.axis_slots.B.axis.unit == "degree")) && (parameters.axis ==
+        "b")
+       a11y: {"label":"B jog steps"}
+       id: "n48"
+       layout: {}
+      -
+       kind: "axis_jog_steps"
+       label: "B"
+       unit: "degree"
+       feed_rate: 60
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        (machine.axis_slots.B.axis.unit == "degree")) && (parameters.axis ==
+        "b")
+       a11y: {"label":"B rotary jog steps"}
+       id: "n49"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "b"))
+        (parameters.axis == "b")
        children:
         -
          kind: "text"
@@ -2827,11 +2715,8 @@ variants:
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
          bindings:
-          text: >-
-           at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b"
-           : machine.configured_axes.B)), "unit") == "degree" ? "Move B by (°)"
-           : "Move B by (mm)"
-         id: "n48"
+          text: "machine.axis_slots.B.axis.unit == \"degree\" ? \"Move B by (°)\" : \"Move B by (mm)\""
+         id: "n51"
         -
          kind: "number_input"
          id: "precise_delta_b"
@@ -2851,7 +2736,7 @@ variants:
          layout: {"height":28,"shrink":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
-         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
+         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
@@ -2859,12 +2744,9 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && (((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "b" : machine.configured_axes.B)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" :
-          machine.configured_axes.B)), "validity") == "known") ||
-          ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b"
-          : machine.configured_axes.B)), "unit") == "degree") &&
+          true) && (((machine.axis_slots.B.axis.unit == "mm" &&
+          machine.axis_slots.B.axis.validity == "known") ||
+          ((machine.axis_slots.B.axis.unit == "degree") &&
           at(machine.capabilities, "jog.rotary") == true &&
           at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
           null ? "b" : machine.configured_axes.B)).unit == "degree" &&
@@ -2892,20 +2774,55 @@ variants:
           == null ? "b" : machine.configured_axes.B)).max)) &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "b" : machine.configured_axes.B)).max_feed_rate ??
-          (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-          "b" : machine.configured_axes.B)), "unit") == "degree") ? 60 :
-          (300)))) >= 0.000001) && (screen.precise_delta_b != null &&
-          screen.precise_delta_b != 0 && screen.precise_delta_b >= -10 &&
-          screen.precise_delta_b <= 10)
-         id: "n50"
+          (((machine.axis_slots.B.axis.unit == "degree") ? 60 : (300)))) >=
+          0.000001) && (screen.precise_delta_b != null && screen.precise_delta_b
+          != 0 && screen.precise_delta_b >= -10 && screen.precise_delta_b <= 10)
+         id: "n53"
        layout: {"gap":6,"shrink":0}
-       id: "n47"
+       id: "n50"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home B"
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
+       style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"b\""
+       id: "n54"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
+      -
+       kind: "axis_jog_steps"
+       label: "C"
+       feed_rate: 300
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        !(machine.axis_slots.C.axis.unit == "degree")) && (parameters.axis ==
+        "c")
+       a11y: {"label":"C jog steps"}
+       id: "n56"
+       layout: {}
+      -
+       kind: "axis_jog_steps"
+       label: "C"
+       unit: "degree"
+       feed_rate: 60
+       bindings:
+        axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
+       visible_when: >-
+        ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+        (machine.axis_slots.C.axis.unit == "degree")) && (parameters.axis ==
+        "c")
+       a11y: {"label":"C rotary jog steps"}
+       id: "n57"
+       layout: {}
       -
        kind: "container"
        visible_when: >-
         ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-        ((parameters.axis == "c"))
+        (parameters.axis == "c")
        children:
         -
          kind: "text"
@@ -2914,11 +2831,8 @@ variants:
          layout: {"height":"auto","shrink":0}
          style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
          bindings:
-          text: >-
-           at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c"
-           : machine.configured_axes.C)), "unit") == "degree" ? "Move C by (°)"
-           : "Move C by (mm)"
-         id: "n52"
+          text: "machine.axis_slots.C.axis.unit == \"degree\" ? \"Move C by (°)\" : \"Move C by (mm)\""
+         id: "n59"
         -
          kind: "number_input"
          id: "precise_delta_c"
@@ -2938,7 +2852,7 @@ variants:
          layout: {"height":28,"shrink":0}
          style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
-         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
+         events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
           (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
@@ -2946,12 +2860,9 @@ variants:
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
           ?? "") != "cancelling" && (machine.job.state ?? "") != "suspended" &&
           (machine.job.state ?? "") != "paused" && machine.capabilities.jog ==
-          true) && (((at(at(machine.axes, ((machine.configured_axes ?? null) ==
-          null ? "c" : machine.configured_axes.C)), "unit") == "mm" &&
-          at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" :
-          machine.configured_axes.C)), "validity") == "known") ||
-          ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c"
-          : machine.configured_axes.C)), "unit") == "degree") &&
+          true) && (((machine.axis_slots.C.axis.unit == "mm" &&
+          machine.axis_slots.C.axis.validity == "known") ||
+          ((machine.axis_slots.C.axis.unit == "degree") &&
           at(machine.capabilities, "jog.rotary") == true &&
           at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
           null ? "c" : machine.configured_axes.C)).unit == "degree" &&
@@ -2979,15 +2890,23 @@ variants:
           == null ? "c" : machine.configured_axes.C)).max)) &&
           (at(machine.configured_axis_limits, ((machine.configured_axes ?? null)
           == null ? "c" : machine.configured_axes.C)).max_feed_rate ??
-          (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-          "c" : machine.configured_axes.C)), "unit") == "degree") ? 60 :
-          (300)))) >= 0.000001) && (screen.precise_delta_c != null &&
-          screen.precise_delta_c != 0 && screen.precise_delta_c >= -10 &&
-          screen.precise_delta_c <= 10)
-         id: "n54"
+          (((machine.axis_slots.C.axis.unit == "degree") ? 60 : (300)))) >=
+          0.000001) && (screen.precise_delta_c != null && screen.precise_delta_c
+          != 0 && screen.precise_delta_c >= -10 && screen.precise_delta_c <= 10)
+         id: "n61"
        layout: {"gap":6,"shrink":0}
-       id: "n51"
+       id: "n58"
        style: {"background":"transparent"}
+      -
+       kind: "button"
+       text: "Home C"
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
+       style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
+       events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+       visible_when: "parameters.axis == \"c\""
+       id: "n62"
+       text_align: "start"
+       asset: "shared/icons/home-move.png"
       -
        kind: "container"
        id: "jog-shortcuts"
@@ -3010,7 +2929,7 @@ variants:
          style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
          a11y: {"label":"Absolute move"}
          events: {"activate":[{"kind":"navigate","target":"absolute-move.yaml","mode":"push"}]}
-         id: "n59"
+         id: "n67"
          asset: "shared/icons/map-pin.png"
        layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
        style: {"background":"transparent"}
@@ -3026,7 +2945,7 @@ variants:
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"back"}]}
-       id: "n57"
+       id: "n65"
        asset: "shared/icons/arrow-left.png"
       -
        kind: "button"
@@ -3034,11 +2953,11 @@ variants:
        layout: {"height":28,"shrink":0,"grow":1,"basis":0}
        style: {"text_role":"label","background":"danger_surface","foreground":"error","radius":8}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
-       id: "n60"
+       id: "n68"
        asset: "shared/icons/player-stop.png"
      layout: {"direction":"row","gap":6,"shrink":0,"height":28}
      style: {"background":"transparent"}
-     id: "n56"
+     id: "n64"
    layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":{"top":3,"right":3,"bottom":13,"left":3}}
    style: {"background":"background"}
    id: "n1"
@@ -3269,34 +3188,21 @@ variants:
          : (machine.timestamp ?? 0) == 0 ? "No status yet" :
          (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
          (machine.capabilities.jog ?? false) == false ? "Jog unsupported" :
-         (parameters.axis == "x" ? ((at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "x" :
-         machine.configured_axes.X)), "validity") ?? "") != "known" ? "No
-         position" : (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-         null ? "x" : machine.configured_axes.X)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "x" :
-         machine.configured_axes.X)), "value") ?? "—"), " mm")) :
-         parameters.axis == "y" ? ((at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "y" :
-         machine.configured_axes.Y)), "validity") ?? "") != "known" ? "No
-         position" : (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-         null ? "y" : machine.configured_axes.Y)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "y" :
-         machine.configured_axes.Y)), "value") ?? "—"), " mm")) :
-         parameters.axis == "z" ? ((at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "z" :
-         machine.configured_axes.Z)), "validity") ?? "") != "known" ? "No
-         position" : (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-         null ? "z" : machine.configured_axes.Z)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "z" :
-         machine.configured_axes.Z)), "value") ?? "—"), " mm")) :
-         parameters.axis == "a" ? (at(at(machine.axes, ((machine.configured_axes
-         ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ==
-         "degree" ? (at(machine.capabilities, "jog.rotary") != true ? "Rotary
-         jog unavailable" : at(machine.status_machine_axes,
+         (parameters.axis == "x" ? ((machine.axis_slots.X.axis.validity ?? "")
+         != "known" ? "No position" : (machine.axis_slots.X.axis.unit ?? "") !=
+         "mm" ? "Unsupported axis units" :
+         concat(text(machine.axis_slots.X.axis.value ?? "—"), " mm")) :
+         parameters.axis == "y" ? ((machine.axis_slots.Y.axis.validity ?? "") !=
+         "known" ? "No position" : (machine.axis_slots.Y.axis.unit ?? "") !=
+         "mm" ? "Unsupported axis units" :
+         concat(text(machine.axis_slots.Y.axis.value ?? "—"), " mm")) :
+         parameters.axis == "z" ? ((machine.axis_slots.Z.axis.validity ?? "") !=
+         "known" ? "No position" : (machine.axis_slots.Z.axis.unit ?? "") !=
+         "mm" ? "Unsupported axis units" :
+         concat(text(machine.axis_slots.Z.axis.value ?? "—"), " mm")) :
+         parameters.axis == "a" ? (machine.axis_slots.A.axis.unit == "degree" ?
+         (at(machine.capabilities, "jog.rotary") != true ? "Rotary jog
+         unavailable" : at(machine.status_machine_axes,
          ((machine.configured_axes ?? null) == null ? "a" :
          machine.configured_axes.A)).validity != "known" ||
          at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
@@ -3304,50 +3210,36 @@ variants:
          machine.timestamp ? "No current angle" :
          concat(text(at(machine.status_machine_axes, ((machine.configured_axes
          ?? null) == null ? "a" : machine.configured_axes.A)).value ?? "—"), "
-         °")) : (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-         ? "a" : machine.configured_axes.A)), "validity") ?? "") != "known" ?
-         "No position" : (at(at(machine.axes, ((machine.configured_axes ?? null)
-         == null ? "a" : machine.configured_axes.A)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "a" :
-         machine.configured_axes.A)), "value") ?? "—"), " mm")) :
-         parameters.axis == "b" ? (at(at(machine.axes, ((machine.configured_axes
-         ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ==
-         "degree" ? (at(machine.capabilities, "jog.rotary") != true ? "Rotary
-         jog unavailable" : at(machine.status_machine_axes,
-         ((machine.configured_axes ?? null) == null ? "b" :
-         machine.configured_axes.B)).validity != "known" ||
+         °")) : (machine.axis_slots.A.axis.validity ?? "") != "known" ? "No
+         position" : (machine.axis_slots.A.axis.unit ?? "") != "mm" ?
+         "Unsupported axis units" : concat(text(machine.axis_slots.A.axis.value
+         ?? "—"), " mm")) : parameters.axis == "b" ?
+         (machine.axis_slots.B.axis.unit == "degree" ? (at(machine.capabilities,
+         "jog.rotary") != true ? "Rotary jog unavailable" :
+         at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
+         null ? "b" : machine.configured_axes.B)).validity != "known" ||
          at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
          null ? "b" : machine.configured_axes.B)).observed_at !=
          machine.timestamp ? "No current angle" :
          concat(text(at(machine.status_machine_axes, ((machine.configured_axes
          ?? null) == null ? "b" : machine.configured_axes.B)).value ?? "—"), "
-         °")) : (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-         ? "b" : machine.configured_axes.B)), "validity") ?? "") != "known" ?
-         "No position" : (at(at(machine.axes, ((machine.configured_axes ?? null)
-         == null ? "b" : machine.configured_axes.B)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "b" :
-         machine.configured_axes.B)), "value") ?? "—"), " mm")) :
-         parameters.axis == "c" ? (at(at(machine.axes, ((machine.configured_axes
-         ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ==
-         "degree" ? (at(machine.capabilities, "jog.rotary") != true ? "Rotary
-         jog unavailable" : at(machine.status_machine_axes,
-         ((machine.configured_axes ?? null) == null ? "c" :
-         machine.configured_axes.C)).validity != "known" ||
+         °")) : (machine.axis_slots.B.axis.validity ?? "") != "known" ? "No
+         position" : (machine.axis_slots.B.axis.unit ?? "") != "mm" ?
+         "Unsupported axis units" : concat(text(machine.axis_slots.B.axis.value
+         ?? "—"), " mm")) : parameters.axis == "c" ?
+         (machine.axis_slots.C.axis.unit == "degree" ? (at(machine.capabilities,
+         "jog.rotary") != true ? "Rotary jog unavailable" :
+         at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
+         null ? "c" : machine.configured_axes.C)).validity != "known" ||
          at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
          null ? "c" : machine.configured_axes.C)).observed_at !=
          machine.timestamp ? "No current angle" :
          concat(text(at(machine.status_machine_axes, ((machine.configured_axes
          ?? null) == null ? "c" : machine.configured_axes.C)).value ?? "—"), "
-         °")) : (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-         ? "c" : machine.configured_axes.C)), "validity") ?? "") != "known" ?
-         "No position" : (at(at(machine.axes, ((machine.configured_axes ?? null)
-         == null ? "c" : machine.configured_axes.C)), "unit") ?? "") != "mm" ?
-         "Unsupported axis units" : concat(text(at(at(machine.axes,
-         ((machine.configured_axes ?? null) == null ? "c" :
-         machine.configured_axes.C)), "value") ?? "—"), " mm")) : "No
-         position")))
+         °")) : (machine.axis_slots.C.axis.validity ?? "") != "known" ? "No
+         position" : (machine.axis_slots.C.axis.unit ?? "") != "mm" ?
+         "Unsupported axis units" : concat(text(machine.axis_slots.C.axis.value
+         ?? "—"), " mm")) : "No position")))
        id: "n4"
        text_rotation: -90
      layout: {"align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
@@ -3382,7 +3274,7 @@ variants:
          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
          a11y: {"label":"Absolute move"}
          events: {"activate":[{"kind":"navigate","target":"absolute-move.yaml","mode":"push"}]}
-         id: "n59"
+         id: "n67"
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
@@ -3609,81 +3501,15 @@ variants:
           axis: "((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)"
          visible_when: >-
           ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
-          ((parameters.axis == "x"))
+          (parameters.axis == "x")
          a11y: {"label":"X jog steps"}
          id: "n19"
-         layout: {}
-        -
-         kind: "axis_jog_steps"
-         label: "Y"
-         feed_rate: 300
-         bindings:
-          axis: "((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"
-         visible_when: >-
-          ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
-          ((parameters.axis == "y"))
-         a11y: {"label":"Y jog steps"}
-         id: "n20"
-         layout: {}
-        -
-         kind: "axis_jog_steps"
-         label: "Z"
-         feed_rate: 60
-         bindings:
-          axis: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
-         visible_when: >-
-          ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
-          ((parameters.axis == "z"))
-         a11y: {"label":"Z jog steps"}
-         id: "n21"
-         layout: {}
-        -
-         kind: "axis_jog_steps"
-         label: "A"
-         feed_rate: 300
-         bindings:
-          axis: "((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"
-         visible_when: >-
-          ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-          !(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a"
-          : machine.configured_axes.A)), "unit") == "degree")) &&
-          ((parameters.axis == "a"))
-         a11y: {"label":"A jog steps"}
-         id: "n22"
-         layout: {}
-        -
-         kind: "axis_jog_steps"
-         label: "B"
-         feed_rate: 300
-         bindings:
-          axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
-         visible_when: >-
-          ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-          !(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b"
-          : machine.configured_axes.B)), "unit") == "degree")) &&
-          ((parameters.axis == "b"))
-         a11y: {"label":"B jog steps"}
-         id: "n23"
-         layout: {}
-        -
-         kind: "axis_jog_steps"
-         label: "C"
-         feed_rate: 300
-         bindings:
-          axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
-         visible_when: >-
-          ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-          !(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c"
-          : machine.configured_axes.C)), "unit") == "degree")) &&
-          ((parameters.axis == "c"))
-         a11y: {"label":"C jog steps"}
-         id: "n24"
          layout: {}
         -
          kind: "container"
          visible_when: >-
           ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-          ((parameters.axis == "x"))
+          (parameters.axis == "x")
          children:
           -
            kind: "text"
@@ -3691,7 +3517,7 @@ variants:
            wrap: "word"
            layout: {"height":"auto","shrink":0}
            style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
-           id: "n26"
+           id: "n21"
           -
            kind: "number_input"
            id: "precise_delta_x"
@@ -3719,28 +3545,51 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && ((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "x" :
-            machine.configured_axes.X)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "x" :
-            machine.configured_axes.X)), "validity") == "known") &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.X.axis.unit == "mm" &&
+            machine.axis_slots.X.axis.validity == "known") &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "x" : machine.configured_axes.X)).max_feed_rate ??
             (300)) >= 0.000001) && (screen.precise_delta_x != null &&
             screen.precise_delta_x != 0 && screen.precise_delta_x >= -10 &&
             screen.precise_delta_x <= 10)
-           id: "n28"
+           id: "n23"
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
          layout: {"gap":6,"shrink":0}
-         id: "n25"
+         id: "n20"
          style: {"background":"transparent"}
+        -
+         kind: "button"
+         text: "Home X"
+         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+         events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+         visible_when: "parameters.axis == \"x\""
+         id: "n24"
+         wrap: "none"
+         max_lines: 1
+         overflow: "ellipsis"
+         text_align: "start"
+         asset: "shared/icons/home-move.png"
+        -
+         kind: "axis_jog_steps"
+         label: "Y"
+         feed_rate: 300
+         bindings:
+          axis: "((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"
+         visible_when: >-
+          ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
+          (parameters.axis == "y")
+         a11y: {"label":"Y jog steps"}
+         id: "n26"
+         layout: {}
         -
          kind: "container"
          visible_when: >-
           ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-          ((parameters.axis == "y"))
+          (parameters.axis == "y")
          children:
           -
            kind: "text"
@@ -3748,7 +3597,7 @@ variants:
            wrap: "word"
            layout: {"height":"auto","shrink":0}
            style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
-           id: "n30"
+           id: "n28"
           -
            kind: "number_input"
            id: "precise_delta_y"
@@ -3776,28 +3625,51 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && ((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "y" :
-            machine.configured_axes.Y)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "y" :
-            machine.configured_axes.Y)), "validity") == "known") &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.Y.axis.unit == "mm" &&
+            machine.axis_slots.Y.axis.validity == "known") &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "y" : machine.configured_axes.Y)).max_feed_rate ??
             (300)) >= 0.000001) && (screen.precise_delta_y != null &&
             screen.precise_delta_y != 0 && screen.precise_delta_y >= -10 &&
             screen.precise_delta_y <= 10)
-           id: "n32"
+           id: "n30"
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
          layout: {"gap":6,"shrink":0}
-         id: "n29"
+         id: "n27"
          style: {"background":"transparent"}
+        -
+         kind: "button"
+         text: "Home Y"
+         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+         events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+         visible_when: "parameters.axis == \"y\""
+         id: "n31"
+         wrap: "none"
+         max_lines: 1
+         overflow: "ellipsis"
+         text_align: "start"
+         asset: "shared/icons/home-move.png"
+        -
+         kind: "axis_jog_steps"
+         label: "Z"
+         feed_rate: 60
+         bindings:
+          axis: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
+         visible_when: >-
+          ((screen.precise_jog ?? (parameters.entry == "exact")) == false) &&
+          (parameters.axis == "z")
+         a11y: {"label":"Z jog steps"}
+         id: "n33"
+         layout: {}
         -
          kind: "container"
          visible_when: >-
           ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-          ((parameters.axis == "z"))
+          (parameters.axis == "z")
          children:
           -
            kind: "text"
@@ -3805,7 +3677,7 @@ variants:
            wrap: "word"
            layout: {"height":"auto","shrink":0}
            style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
-           id: "n34"
+           id: "n35"
           -
            kind: "number_input"
            id: "precise_delta_z"
@@ -3833,23 +3705,47 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && ((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "z" :
-            machine.configured_axes.Z)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "z" :
-            machine.configured_axes.Z)), "validity") == "known") &&
+            machine.capabilities.jog == true) &&
+            ((machine.axis_slots.Z.axis.unit == "mm" &&
+            machine.axis_slots.Z.axis.validity == "known") &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "z" : machine.configured_axes.Z)).max_feed_rate ??
             (60)) >= 0.000001) && (screen.precise_delta_z != null &&
             screen.precise_delta_z != 0 && screen.precise_delta_z >= -10 &&
             screen.precise_delta_z <= 10)
-           id: "n36"
+           id: "n37"
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
          layout: {"gap":6,"shrink":0}
-         id: "n33"
+         id: "n34"
          style: {"background":"transparent"}
+        -
+         kind: "button"
+         text: "Home Z"
+         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+         events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+         visible_when: "parameters.axis == \"z\""
+         id: "n38"
+         wrap: "none"
+         max_lines: 1
+         overflow: "ellipsis"
+         text_align: "start"
+         asset: "shared/icons/home-move.png"
+        -
+         kind: "axis_jog_steps"
+         label: "A"
+         feed_rate: 300
+         bindings:
+          axis: "((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"
+         visible_when: >-
+          ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+          !(machine.axis_slots.A.axis.unit == "degree")) && (parameters.axis ==
+          "a")
+         a11y: {"label":"A jog steps"}
+         id: "n40"
+         layout: {}
         -
          kind: "axis_jog_steps"
          label: "A"
@@ -3859,86 +3755,16 @@ variants:
           axis: "((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"
          visible_when: >-
           ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-          (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a"
-          : machine.configured_axes.A)), "unit") == "degree")) &&
-          ((parameters.axis == "a"))
+          (machine.axis_slots.A.axis.unit == "degree")) && (parameters.axis ==
+          "a")
          a11y: {"label":"A rotary jog steps"}
-         id: "n37"
-         layout: {}
-        -
-         kind: "axis_jog_steps"
-         label: "B"
-         unit: "degree"
-         feed_rate: 60
-         bindings:
-          axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
-         visible_when: >-
-          ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-          (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b"
-          : machine.configured_axes.B)), "unit") == "degree")) &&
-          ((parameters.axis == "b"))
-         a11y: {"label":"B rotary jog steps"}
-         id: "n38"
-         layout: {}
-        -
-         kind: "axis_jog_steps"
-         label: "C"
-         unit: "degree"
-         feed_rate: 60
-         bindings:
-          axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
-         visible_when: >-
-          ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
-          (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c"
-          : machine.configured_axes.C)), "unit") == "degree")) &&
-          ((parameters.axis == "c"))
-         a11y: {"label":"C rotary jog steps"}
-         id: "n39"
-         layout: {}
-        -
-         kind: "button"
-         text: "Home X"
-         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
-         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-         events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
-         visible_when: "(parameters.axis == \"x\")"
-         id: "n40"
-         wrap: "none"
-         max_lines: 1
-         overflow: "ellipsis"
-         text_align: "start"
-         asset: "shared/icons/home-move.png"
-        -
-         kind: "button"
-         text: "Home Y"
-         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
-         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-         events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
-         visible_when: "(parameters.axis == \"y\")"
          id: "n41"
-         wrap: "none"
-         max_lines: 1
-         overflow: "ellipsis"
-         text_align: "start"
-         asset: "shared/icons/home-move.png"
-        -
-         kind: "button"
-         text: "Home Z"
-         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
-         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
-         events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
-         visible_when: "(parameters.axis == \"z\")"
-         id: "n42"
-         wrap: "none"
-         max_lines: 1
-         overflow: "ellipsis"
-         text_align: "start"
-         asset: "shared/icons/home-move.png"
+         layout: {}
         -
          kind: "container"
          visible_when: >-
           ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-          ((parameters.axis == "a"))
+          (parameters.axis == "a")
          children:
           -
            kind: "text"
@@ -3947,11 +3773,8 @@ variants:
            layout: {"height":"auto","shrink":0}
            style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
            bindings:
-            text: >-
-             at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-             "a" : machine.configured_axes.A)), "unit") == "degree" ? "Move A by
-             (°)" : "Move A by (mm)"
-           id: "n44"
+            text: "machine.axis_slots.A.axis.unit == \"degree\" ? \"Move A by (°)\" : \"Move A by (mm)\""
+           id: "n43"
           -
            kind: "number_input"
            id: "precise_delta_a"
@@ -3971,7 +3794,7 @@ variants:
            layout: {"height":28,"shrink":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
            a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
-           events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
+           events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
             (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
@@ -3979,13 +3802,10 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && (((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "a" :
-            machine.configured_axes.A)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "a" :
-            machine.configured_axes.A)), "validity") == "known") ||
-            ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-            "a" : machine.configured_axes.A)), "unit") == "degree") &&
+            machine.capabilities.jog == true) &&
+            (((machine.axis_slots.A.axis.unit == "mm" &&
+            machine.axis_slots.A.axis.validity == "known") ||
+            ((machine.axis_slots.A.axis.unit == "degree") &&
             at(machine.capabilities, "jog.rotary") == true &&
             at(machine.status_machine_axes, ((machine.configured_axes ?? null)
             == null ? "a" : machine.configured_axes.A)).unit == "degree" &&
@@ -4013,23 +3833,62 @@ variants:
             null) == null ? "a" : machine.configured_axes.A)).max)) &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "a" : machine.configured_axes.A)).max_feed_rate ??
-            (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-            "a" : machine.configured_axes.A)), "unit") == "degree") ? 60 :
-            (300)))) >= 0.000001) && (screen.precise_delta_a != null &&
+            (((machine.axis_slots.A.axis.unit == "degree") ? 60 : (300)))) >=
+            0.000001) && (screen.precise_delta_a != null &&
             screen.precise_delta_a != 0 && screen.precise_delta_a >= -10 &&
             screen.precise_delta_a <= 10)
-           id: "n46"
+           id: "n45"
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
          layout: {"gap":6,"shrink":0}
-         id: "n43"
+         id: "n42"
          style: {"background":"transparent"}
+        -
+         kind: "button"
+         text: "Home A"
+         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+         events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+         visible_when: "parameters.axis == \"a\""
+         id: "n46"
+         wrap: "none"
+         max_lines: 1
+         overflow: "ellipsis"
+         text_align: "start"
+         asset: "shared/icons/home-move.png"
+        -
+         kind: "axis_jog_steps"
+         label: "B"
+         feed_rate: 300
+         bindings:
+          axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
+         visible_when: >-
+          ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+          !(machine.axis_slots.B.axis.unit == "degree")) && (parameters.axis ==
+          "b")
+         a11y: {"label":"B jog steps"}
+         id: "n48"
+         layout: {}
+        -
+         kind: "axis_jog_steps"
+         label: "B"
+         unit: "degree"
+         feed_rate: 60
+         bindings:
+          axis: "((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"
+         visible_when: >-
+          ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+          (machine.axis_slots.B.axis.unit == "degree")) && (parameters.axis ==
+          "b")
+         a11y: {"label":"B rotary jog steps"}
+         id: "n49"
+         layout: {}
         -
          kind: "container"
          visible_when: >-
           ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-          ((parameters.axis == "b"))
+          (parameters.axis == "b")
          children:
           -
            kind: "text"
@@ -4038,11 +3897,8 @@ variants:
            layout: {"height":"auto","shrink":0}
            style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
            bindings:
-            text: >-
-             at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-             "b" : machine.configured_axes.B)), "unit") == "degree" ? "Move B by
-             (°)" : "Move B by (mm)"
-           id: "n48"
+            text: "machine.axis_slots.B.axis.unit == \"degree\" ? \"Move B by (°)\" : \"Move B by (mm)\""
+           id: "n51"
           -
            kind: "number_input"
            id: "precise_delta_b"
@@ -4062,7 +3918,7 @@ variants:
            layout: {"height":28,"shrink":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
            a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
-           events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
+           events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
             (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
@@ -4070,13 +3926,10 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && (((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "b" :
-            machine.configured_axes.B)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "b" :
-            machine.configured_axes.B)), "validity") == "known") ||
-            ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-            "b" : machine.configured_axes.B)), "unit") == "degree") &&
+            machine.capabilities.jog == true) &&
+            (((machine.axis_slots.B.axis.unit == "mm" &&
+            machine.axis_slots.B.axis.validity == "known") ||
+            ((machine.axis_slots.B.axis.unit == "degree") &&
             at(machine.capabilities, "jog.rotary") == true &&
             at(machine.status_machine_axes, ((machine.configured_axes ?? null)
             == null ? "b" : machine.configured_axes.B)).unit == "degree" &&
@@ -4104,23 +3957,62 @@ variants:
             null) == null ? "b" : machine.configured_axes.B)).max)) &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "b" : machine.configured_axes.B)).max_feed_rate ??
-            (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-            "b" : machine.configured_axes.B)), "unit") == "degree") ? 60 :
-            (300)))) >= 0.000001) && (screen.precise_delta_b != null &&
+            (((machine.axis_slots.B.axis.unit == "degree") ? 60 : (300)))) >=
+            0.000001) && (screen.precise_delta_b != null &&
             screen.precise_delta_b != 0 && screen.precise_delta_b >= -10 &&
             screen.precise_delta_b <= 10)
-           id: "n50"
+           id: "n53"
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
          layout: {"gap":6,"shrink":0}
-         id: "n47"
+         id: "n50"
          style: {"background":"transparent"}
+        -
+         kind: "button"
+         text: "Home B"
+         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+         events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+         visible_when: "parameters.axis == \"b\""
+         id: "n54"
+         wrap: "none"
+         max_lines: 1
+         overflow: "ellipsis"
+         text_align: "start"
+         asset: "shared/icons/home-move.png"
+        -
+         kind: "axis_jog_steps"
+         label: "C"
+         feed_rate: 300
+         bindings:
+          axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
+         visible_when: >-
+          ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+          !(machine.axis_slots.C.axis.unit == "degree")) && (parameters.axis ==
+          "c")
+         a11y: {"label":"C jog steps"}
+         id: "n56"
+         layout: {}
+        -
+         kind: "axis_jog_steps"
+         label: "C"
+         unit: "degree"
+         feed_rate: 60
+         bindings:
+          axis: "((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"
+         visible_when: >-
+          ((screen.precise_jog ?? (parameters.entry == "exact")) == false &&
+          (machine.axis_slots.C.axis.unit == "degree")) && (parameters.axis ==
+          "c")
+         a11y: {"label":"C rotary jog steps"}
+         id: "n57"
+         layout: {}
         -
          kind: "container"
          visible_when: >-
           ((screen.precise_jog ?? (parameters.entry == "exact")) == true) &&
-          ((parameters.axis == "c"))
+          (parameters.axis == "c")
          children:
           -
            kind: "text"
@@ -4129,11 +4021,8 @@ variants:
            layout: {"height":"auto","shrink":0}
            style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
            bindings:
-            text: >-
-             at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-             "c" : machine.configured_axes.C)), "unit") == "degree" ? "Move C by
-             (°)" : "Move C by (mm)"
-           id: "n52"
+            text: "machine.axis_slots.C.axis.unit == \"degree\" ? \"Move C by (°)\" : \"Move C by (mm)\""
+           id: "n59"
           -
            kind: "number_input"
            id: "precise_delta_c"
@@ -4153,7 +4042,7 @@ variants:
            layout: {"height":28,"shrink":0}
            style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
            a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
-           events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)), \"unit\") == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
+           events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
             (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
@@ -4161,13 +4050,10 @@ variants:
             (machine.job.state ?? "") != "resume_requested" &&
             (machine.job.state ?? "") != "cancelling" && (machine.job.state ??
             "") != "suspended" && (machine.job.state ?? "") != "paused" &&
-            machine.capabilities.jog == true) && (((at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "c" :
-            machine.configured_axes.C)), "unit") == "mm" && at(at(machine.axes,
-            ((machine.configured_axes ?? null) == null ? "c" :
-            machine.configured_axes.C)), "validity") == "known") ||
-            ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-            "c" : machine.configured_axes.C)), "unit") == "degree") &&
+            machine.capabilities.jog == true) &&
+            (((machine.axis_slots.C.axis.unit == "mm" &&
+            machine.axis_slots.C.axis.validity == "known") ||
+            ((machine.axis_slots.C.axis.unit == "degree") &&
             at(machine.capabilities, "jog.rotary") == true &&
             at(machine.status_machine_axes, ((machine.configured_axes ?? null)
             == null ? "c" : machine.configured_axes.C)).unit == "degree" &&
@@ -4195,18 +4081,30 @@ variants:
             null) == null ? "c" : machine.configured_axes.C)).max)) &&
             (at(machine.configured_axis_limits, ((machine.configured_axes ??
             null) == null ? "c" : machine.configured_axes.C)).max_feed_rate ??
-            (((at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-            "c" : machine.configured_axes.C)), "unit") == "degree") ? 60 :
-            (300)))) >= 0.000001) && (screen.precise_delta_c != null &&
+            (((machine.axis_slots.C.axis.unit == "degree") ? 60 : (300)))) >=
+            0.000001) && (screen.precise_delta_c != null &&
             screen.precise_delta_c != 0 && screen.precise_delta_c >= -10 &&
             screen.precise_delta_c <= 10)
-           id: "n54"
+           id: "n61"
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
          layout: {"gap":6,"shrink":0}
-         id: "n51"
+         id: "n58"
          style: {"background":"transparent"}
+        -
+         kind: "button"
+         text: "Home C"
+         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+         events: {"activate":[{"kind":"navigate","target":"homing.yaml","mode":"push"}]}
+         visible_when: "parameters.axis == \"c\""
+         id: "n62"
+         wrap: "none"
+         max_lines: 1
+         overflow: "ellipsis"
+         text_align: "start"
+         asset: "shared/icons/home-move.png"
        layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
        style: {"background":"transparent"}
        id: "n5"
@@ -4221,7 +4119,7 @@ variants:
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"back"}]}
-       id: "n57"
+       id: "n65"
        asset: "shared/icons/arrow-left.png"
        icon_stack: true
        wrap: "none"
@@ -4232,14 +4130,14 @@ variants:
        layout: {"basis":0,"grow":1}
        style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
        events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
-       id: "n60"
+       id: "n68"
        asset: "shared/icons/player-stop.png"
        icon_stack: true
        wrap: "none"
        max_lines: 1
      layout: {"shrink":0,"gap":6}
      style: {"background":"transparent"}
-     id: "n56"
+     id: "n64"
    layout: {"direction":"row","width":{"percent":100},"height":{"percent":100},"gap":8,"padding":8}
    style: {"background":"background"}
    id: "n1"

@@ -129,21 +129,24 @@ root:
           id: "n8"
         -
           kind: "container"
+          id: "tool_buttons"
           children:
             -
               kind: "button"
-              text: "T0"
+              text: "Tool"
               layout:
+                height: 28
                 shrink: 0
                 grow: 1
-                basis: 0
+                basis: 72
+                min_width: 56
               style:
                 text_role: "label"
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
               a11y:
-                label: "Select tool 0"
+                label: "Select tool $index"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -153,7 +156,7 @@ root:
                     kind: "machine_request"
                     intent:
                       kind: "set_tool"
-                      tool: 0
+                      tool: "$number"
               enabled_when: >-
                 (((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
                 0 && (machine.job.state ?? "") != "running" &&
@@ -165,142 +168,18 @@ root:
                 machine.capabilities.tool == true) &&
                 (session.tool_selection_delivery ?? "") != "pending") &&
                 !((machine.tool.validity == "known" && (machine.tool.value ??
-                -1) >= 0) && machine.tool.value == 0)
-              id: "n10"
-            -
-              kind: "button"
-              text: "T1"
-              layout:
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Select tool 1"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_tool"
-                      tool: 1
-              enabled_when: >-
-                (((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
-                0 && (machine.job.state ?? "") != "running" &&
-                (machine.job.state ?? "") != "starting" && (machine.job.state ??
-                "") != "pause_requested" && (machine.job.state ?? "") !=
-                "resume_requested" && (machine.job.state ?? "") != "cancelling"
-                && (machine.job.state ?? "") != "suspended" &&
-                (machine.job.state ?? "") != "paused") &&
-                machine.capabilities.tool == true) &&
-                (session.tool_selection_delivery ?? "") != "pending") &&
-                !((machine.tool.validity == "known" && (machine.tool.value ??
-                -1) >= 0) && machine.tool.value == 1)
-              id: "n11"
+                -1) >= 0) && machine.tool.value == $item.value)
+              id: "select_tool"
+              bindings:
+                text: "$item.label"
+              repeat:
+                items: "machine.devices.tool"
+                max: 16
           layout:
             direction: "row"
+            wrap: true
             gap: 6
             shrink: 0
-            basis: 28
-            min_height: 28
-            max_height: 96
-            grow: 1
-          id: "n9"
-          style:
-            background: "transparent"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "T2"
-              layout:
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Select tool 2"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_tool"
-                      tool: 2
-              enabled_when: >-
-                (((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
-                0 && (machine.job.state ?? "") != "running" &&
-                (machine.job.state ?? "") != "starting" && (machine.job.state ??
-                "") != "pause_requested" && (machine.job.state ?? "") !=
-                "resume_requested" && (machine.job.state ?? "") != "cancelling"
-                && (machine.job.state ?? "") != "suspended" &&
-                (machine.job.state ?? "") != "paused") &&
-                machine.capabilities.tool == true) &&
-                (session.tool_selection_delivery ?? "") != "pending") &&
-                !((machine.tool.validity == "known" && (machine.tool.value ??
-                -1) >= 0) && machine.tool.value == 2)
-              id: "n13"
-            -
-              kind: "button"
-              text: "T3"
-              layout:
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "label"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Select tool 3"
-                disabled_reason: >-
-                  Requires the appropriate observed state, connection,
-                  capability and host authorization.
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "set_tool"
-                      tool: 3
-              enabled_when: >-
-                (((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
-                0 && (machine.job.state ?? "") != "running" &&
-                (machine.job.state ?? "") != "starting" && (machine.job.state ??
-                "") != "pause_requested" && (machine.job.state ?? "") !=
-                "resume_requested" && (machine.job.state ?? "") != "cancelling"
-                && (machine.job.state ?? "") != "suspended" &&
-                (machine.job.state ?? "") != "paused") &&
-                machine.capabilities.tool == true) &&
-                (session.tool_selection_delivery ?? "") != "pending") &&
-                !((machine.tool.validity == "known" && (machine.tool.value ??
-                -1) >= 0) && machine.tool.value == 3)
-              id: "n14"
-          layout:
-            direction: "row"
-            gap: 6
-            shrink: 0
-            basis: 28
-            min_height: 28
-            max_height: 96
-            grow: 1
-          id: "n12"
           style:
             background: "transparent"
         -
@@ -325,7 +204,8 @@ root:
                 mode: "push"
                 arguments:
                   tool: "0"
-          id: "n17"
+          visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+          id: "n13"
           text_align: "start"
           asset: "shared/icons/tool.png"
         -
@@ -350,7 +230,8 @@ root:
                 mode: "push"
                 arguments:
                   tool: "1"
-          id: "n18"
+          visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+          id: "n14"
           text_align: "start"
           asset: "shared/icons/tool.png"
         -
@@ -375,7 +256,8 @@ root:
                 mode: "push"
                 arguments:
                   tool: "2"
-          id: "n19"
+          visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+          id: "n15"
           text_align: "start"
           asset: "shared/icons/tool.png"
         -
@@ -400,7 +282,8 @@ root:
                 mode: "push"
                 arguments:
                   tool: "3"
-          id: "n20"
+          visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+          id: "n16"
           text_align: "start"
           asset: "shared/icons/tool.png"
       layout:
@@ -431,7 +314,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n24"
+          id: "n20"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -452,7 +335,7 @@ root:
                 kind: "navigate"
                 target: "stop.yaml"
                 mode: "push"
-          id: "n25"
+          id: "n21"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -461,7 +344,7 @@ root:
         height: 28
       style:
         background: "transparent"
-      id: "n23"
+      id: "n19"
   layout:
     width:
       percent: 100
@@ -582,21 +465,24 @@ variants:
               id: "n8"
             -
               kind: "container"
+              id: "tool_buttons"
               children:
                 -
                   kind: "button"
-                  text: "T0"
+                  text: "Tool"
                   layout:
+                    height: 28
                     shrink: 0
                     grow: 1
-                    basis: 0
+                    basis: 72
+                    min_width: 56
                   style:
                     text_role: "tiny_button"
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Select tool 0"
+                    label: "Select tool $index"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -606,7 +492,7 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "set_tool"
-                          tool: 0
+                          tool: "$number"
                   enabled_when: >-
                     (((machine.machine_state == "Idle" && (machine.timestamp ??
                     0) > 0 && (machine.job.state ?? "") != "running" &&
@@ -619,157 +505,21 @@ variants:
                     machine.capabilities.tool == true) &&
                     (session.tool_selection_delivery ?? "") != "pending") &&
                     !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 0)
-                  id: "n10"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                -
-                  kind: "button"
-                  text: "T1"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 1"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 1
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 1)
-                  id: "n11"
+                    ?? -1) >= 0) && machine.tool.value == $item.value)
+                  id: "select_tool"
+                  bindings:
+                    text: "$item.label"
+                  repeat:
+                    items: "machine.devices.tool"
+                    max: 16
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
               layout:
                 direction: "row"
+                wrap: true
                 gap: 6
                 shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              id: "n9"
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "T2"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 2"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 2
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 2)
-                  id: "n13"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                -
-                  kind: "button"
-                  text: "T3"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 3"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 3
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 3)
-                  id: "n14"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-              layout:
-                direction: "row"
-                gap: 6
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
-              id: "n12"
               style:
                 background: "transparent"
             -
@@ -794,7 +544,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "0"
-              id: "n17"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -822,7 +573,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "1"
-              id: "n18"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -850,7 +602,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "2"
-              id: "n19"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+              id: "n15"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -878,7 +631,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "3"
-              id: "n20"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -912,7 +666,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n24"
+              id: "n20"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -936,7 +690,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n25"
+              id: "n21"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -948,7 +702,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n23"
+          id: "n19"
       layout:
         width:
           percent: 100
@@ -1078,21 +832,24 @@ variants:
               id: "n7"
             -
               kind: "container"
+              id: "tool_buttons"
               children:
                 -
                   kind: "button"
-                  text: "T0"
+                  text: "Tool"
                   layout:
+                    height: 18
                     shrink: 0
                     grow: 1
-                    basis: 0
+                    basis: 72
+                    min_width: 56
                   style:
                     text_role: "tiny_button"
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Select tool 0"
+                    label: "Select tool $index"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -1102,7 +859,7 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "set_tool"
-                          tool: 0
+                          tool: "$number"
                   enabled_when: >-
                     (((machine.machine_state == "Idle" && (machine.timestamp ??
                     0) > 0 && (machine.job.state ?? "") != "running" &&
@@ -1115,157 +872,21 @@ variants:
                     machine.capabilities.tool == true) &&
                     (session.tool_selection_delivery ?? "") != "pending") &&
                     !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 0)
-                  id: "n9"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                -
-                  kind: "button"
-                  text: "T1"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 1"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 1
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 1)
-                  id: "n10"
+                    ?? -1) >= 0) && machine.tool.value == $item.value)
+                  id: "select_tool"
+                  bindings:
+                    text: "$item.label"
+                  repeat:
+                    items: "machine.devices.tool"
+                    max: 16
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
               layout:
                 direction: "row"
+                wrap: true
                 gap: 6
                 shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              id: "n8"
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "T2"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 2"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 2
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 2)
-                  id: "n12"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                -
-                  kind: "button"
-                  text: "T3"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 3"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 3
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 3)
-                  id: "n13"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-              layout:
-                direction: "row"
-                gap: 6
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              id: "n11"
               style:
                 background: "transparent"
             -
@@ -1290,7 +911,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "0"
-              id: "n16"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1318,7 +940,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "1"
-              id: "n17"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1346,7 +969,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "2"
-              id: "n18"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1374,7 +998,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "3"
-              id: "n19"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+              id: "n15"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1408,7 +1033,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n23"
+              id: "n19"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1431,7 +1056,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n20"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1442,7 +1067,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n22"
+          id: "n18"
       layout:
         width:
           percent: 100
@@ -1578,21 +1203,24 @@ variants:
               id: "n8"
             -
               kind: "container"
+              id: "tool_buttons"
               children:
                 -
                   kind: "button"
-                  text: "T0"
+                  text: "Tool"
                   layout:
+                    height: 28
                     shrink: 0
                     grow: 1
-                    basis: 0
+                    basis: 72
+                    min_width: 56
                   style:
                     text_role: "tiny_button"
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Select tool 0"
+                    label: "Select tool $index"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -1602,7 +1230,7 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "set_tool"
-                          tool: 0
+                          tool: "$number"
                   enabled_when: >-
                     (((machine.machine_state == "Idle" && (machine.timestamp ??
                     0) > 0 && (machine.job.state ?? "") != "running" &&
@@ -1615,143 +1243,21 @@ variants:
                     machine.capabilities.tool == true) &&
                     (session.tool_selection_delivery ?? "") != "pending") &&
                     !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 0)
-                  id: "n10"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                -
-                  kind: "button"
-                  text: "T1"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 1"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 1
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 1)
-                  id: "n11"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                -
-                  kind: "button"
-                  text: "T2"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 2"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 2
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 2)
-                  id: "n12"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                -
-                  kind: "button"
-                  text: "T3"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 3"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 3
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 3)
-                  id: "n13"
+                    ?? -1) >= 0) && machine.tool.value == $item.value)
+                  id: "select_tool"
+                  bindings:
+                    text: "$item.label"
+                  repeat:
+                    items: "machine.devices.tool"
+                    max: 16
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
               layout:
                 direction: "row"
+                wrap: true
                 gap: 6
                 shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 52
-                grow: 1
-              id: "n9"
               style:
                 background: "transparent"
             -
@@ -1776,7 +1282,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "0"
-              id: "n16"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1804,7 +1311,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "1"
-              id: "n17"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1832,7 +1340,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "2"
-              id: "n18"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+              id: "n15"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1860,7 +1369,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "3"
-              id: "n19"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1894,7 +1404,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n23"
+              id: "n20"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1918,7 +1428,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n21"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1930,7 +1440,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n22"
+          id: "n19"
       layout:
         width:
           percent: 100
@@ -2076,21 +1586,24 @@ variants:
               id: "n8"
             -
               kind: "container"
+              id: "tool_buttons"
               children:
                 -
                   kind: "button"
-                  text: "T0"
+                  text: "Tool"
                   layout:
+                    height: 28
                     shrink: 0
                     grow: 1
-                    basis: 0
+                    basis: 72
+                    min_width: 56
                   style:
                     text_role: "tiny_button"
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Select tool 0"
+                    label: "Select tool $index"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -2100,7 +1613,7 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "set_tool"
-                          tool: 0
+                          tool: "$number"
                   enabled_when: >-
                     (((machine.machine_state == "Idle" && (machine.timestamp ??
                     0) > 0 && (machine.job.state ?? "") != "running" &&
@@ -2113,157 +1626,21 @@ variants:
                     machine.capabilities.tool == true) &&
                     (session.tool_selection_delivery ?? "") != "pending") &&
                     !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 0)
-                  id: "n10"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                -
-                  kind: "button"
-                  text: "T1"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 1"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 1
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 1)
-                  id: "n11"
+                    ?? -1) >= 0) && machine.tool.value == $item.value)
+                  id: "select_tool"
+                  bindings:
+                    text: "$item.label"
+                  repeat:
+                    items: "machine.devices.tool"
+                    max: 16
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
               layout:
                 direction: "row"
+                wrap: true
                 gap: 6
                 shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              id: "n9"
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "T2"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 2"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 2
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 2)
-                  id: "n13"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                -
-                  kind: "button"
-                  text: "T3"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 3"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 3
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 3)
-                  id: "n14"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-              layout:
-                direction: "row"
-                gap: 6
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 40
-                grow: 1
-              id: "n12"
               style:
                 background: "transparent"
             -
@@ -2288,7 +1665,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "0"
-              id: "n17"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2316,7 +1694,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "1"
-              id: "n18"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2344,7 +1723,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "2"
-              id: "n19"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+              id: "n15"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2372,7 +1752,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "3"
-              id: "n20"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2406,7 +1787,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n24"
+              id: "n20"
               wrap: "none"
               max_lines: 1
               text_align: "center"
@@ -2429,7 +1810,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n25"
+              id: "n21"
               wrap: "none"
               max_lines: 1
               text_align: "center"
@@ -2440,7 +1821,7 @@ variants:
             height: 22
           style:
             background: "transparent"
-          id: "n23"
+          id: "n19"
       layout:
         width:
           percent: 100
@@ -2577,21 +1958,24 @@ variants:
               id: "n8"
             -
               kind: "container"
+              id: "tool_buttons"
               children:
                 -
                   kind: "button"
-                  text: "T0"
+                  text: "Tool"
                   layout:
+                    height: 28
                     shrink: 0
                     grow: 1
-                    basis: 0
+                    basis: 72
+                    min_width: 56
                   style:
                     text_role: "tiny_button"
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Select tool 0"
+                    label: "Select tool $index"
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
@@ -2601,7 +1985,7 @@ variants:
                         kind: "machine_request"
                         intent:
                           kind: "set_tool"
-                          tool: 0
+                          tool: "$number"
                   enabled_when: >-
                     (((machine.machine_state == "Idle" && (machine.timestamp ??
                     0) > 0 && (machine.job.state ?? "") != "running" &&
@@ -2614,157 +1998,21 @@ variants:
                     machine.capabilities.tool == true) &&
                     (session.tool_selection_delivery ?? "") != "pending") &&
                     !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 0)
-                  id: "n10"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                -
-                  kind: "button"
-                  text: "T1"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 1"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 1
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 1)
-                  id: "n11"
+                    ?? -1) >= 0) && machine.tool.value == $item.value)
+                  id: "select_tool"
+                  bindings:
+                    text: "$item.label"
+                  repeat:
+                    items: "machine.devices.tool"
+                    max: 16
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
               layout:
                 direction: "row"
+                wrap: true
                 gap: 6
                 shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              id: "n9"
-              style:
-                background: "transparent"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "T2"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 2"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 2
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 2)
-                  id: "n13"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                -
-                  kind: "button"
-                  text: "T3"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Select tool 3"
-                    disabled_reason: >-
-                      Requires the appropriate observed state, connection,
-                      capability and host authorization.
-                  events:
-                    activate:
-                      -
-                        kind: "machine_request"
-                        intent:
-                          kind: "set_tool"
-                          tool: 3
-                  enabled_when: >-
-                    (((machine.machine_state == "Idle" && (machine.timestamp ??
-                    0) > 0 && (machine.job.state ?? "") != "running" &&
-                    (machine.job.state ?? "") != "starting" &&
-                    (machine.job.state ?? "") != "pause_requested" &&
-                    (machine.job.state ?? "") != "resume_requested" &&
-                    (machine.job.state ?? "") != "cancelling" &&
-                    (machine.job.state ?? "") != "suspended" &&
-                    (machine.job.state ?? "") != "paused") &&
-                    machine.capabilities.tool == true) &&
-                    (session.tool_selection_delivery ?? "") != "pending") &&
-                    !((machine.tool.validity == "known" && (machine.tool.value
-                    ?? -1) >= 0) && machine.tool.value == 3)
-                  id: "n14"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-              layout:
-                direction: "row"
-                gap: 6
-                shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 46
-                grow: 1
-              id: "n12"
               style:
                 background: "transparent"
             -
@@ -2789,7 +2037,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "0"
-              id: "n17"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2817,7 +2066,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "1"
-              id: "n18"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2845,7 +2095,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "2"
-              id: "n19"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+              id: "n15"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2873,7 +2124,8 @@ variants:
                     mode: "push"
                     arguments:
                       tool: "3"
-              id: "n20"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2907,7 +2159,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n24"
+              id: "n20"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2931,7 +2183,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n25"
+              id: "n21"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2943,7 +2195,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n23"
+          id: "n19"
       layout:
         width:
           percent: 100
@@ -3078,21 +2330,24 @@ variants:
                   id: "n8"
                 -
                   kind: "container"
+                  id: "tool_buttons"
                   children:
                     -
                       kind: "button"
-                      text: "T0"
+                      text: "Tool"
                       layout:
+                        height: 28
                         shrink: 0
                         grow: 1
-                        basis: 0
+                        basis: 72
+                        min_width: 56
                       style:
                         text_role: "tiny_button"
                         background: "raised"
                         foreground: "foreground"
                         radius: 8
                       a11y:
-                        label: "Select tool 0"
+                        label: "Select tool $index"
                         disabled_reason: >-
                           Requires the appropriate observed state, connection,
                           capability and host authorization.
@@ -3102,7 +2357,7 @@ variants:
                             kind: "machine_request"
                             intent:
                               kind: "set_tool"
-                              tool: 0
+                              tool: "$number"
                       enabled_when: >-
                         (((machine.machine_state == "Idle" && (machine.timestamp
                         ?? 0) > 0 && (machine.job.state ?? "") != "running" &&
@@ -3116,146 +2371,21 @@ variants:
                         (session.tool_selection_delivery ?? "") != "pending") &&
                         !((machine.tool.validity == "known" &&
                         (machine.tool.value ?? -1) >= 0) && machine.tool.value
-                        == 0)
-                      id: "n10"
-                      wrap: "none"
-                      max_lines: 1
-                      overflow: "ellipsis"
-                    -
-                      kind: "button"
-                      text: "T1"
-                      layout:
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "tiny_button"
-                        background: "raised"
-                        foreground: "foreground"
-                        radius: 8
-                      a11y:
-                        label: "Select tool 1"
-                        disabled_reason: >-
-                          Requires the appropriate observed state, connection,
-                          capability and host authorization.
-                      events:
-                        activate:
-                          -
-                            kind: "machine_request"
-                            intent:
-                              kind: "set_tool"
-                              tool: 1
-                      enabled_when: >-
-                        (((machine.machine_state == "Idle" && (machine.timestamp
-                        ?? 0) > 0 && (machine.job.state ?? "") != "running" &&
-                        (machine.job.state ?? "") != "starting" &&
-                        (machine.job.state ?? "") != "pause_requested" &&
-                        (machine.job.state ?? "") != "resume_requested" &&
-                        (machine.job.state ?? "") != "cancelling" &&
-                        (machine.job.state ?? "") != "suspended" &&
-                        (machine.job.state ?? "") != "paused") &&
-                        machine.capabilities.tool == true) &&
-                        (session.tool_selection_delivery ?? "") != "pending") &&
-                        !((machine.tool.validity == "known" &&
-                        (machine.tool.value ?? -1) >= 0) && machine.tool.value
-                        == 1)
-                      id: "n11"
-                      wrap: "none"
-                      max_lines: 1
-                      overflow: "ellipsis"
-                    -
-                      kind: "button"
-                      text: "T2"
-                      layout:
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "tiny_button"
-                        background: "raised"
-                        foreground: "foreground"
-                        radius: 8
-                      a11y:
-                        label: "Select tool 2"
-                        disabled_reason: >-
-                          Requires the appropriate observed state, connection,
-                          capability and host authorization.
-                      events:
-                        activate:
-                          -
-                            kind: "machine_request"
-                            intent:
-                              kind: "set_tool"
-                              tool: 2
-                      enabled_when: >-
-                        (((machine.machine_state == "Idle" && (machine.timestamp
-                        ?? 0) > 0 && (machine.job.state ?? "") != "running" &&
-                        (machine.job.state ?? "") != "starting" &&
-                        (machine.job.state ?? "") != "pause_requested" &&
-                        (machine.job.state ?? "") != "resume_requested" &&
-                        (machine.job.state ?? "") != "cancelling" &&
-                        (machine.job.state ?? "") != "suspended" &&
-                        (machine.job.state ?? "") != "paused") &&
-                        machine.capabilities.tool == true) &&
-                        (session.tool_selection_delivery ?? "") != "pending") &&
-                        !((machine.tool.validity == "known" &&
-                        (machine.tool.value ?? -1) >= 0) && machine.tool.value
-                        == 2)
-                      id: "n12"
-                      wrap: "none"
-                      max_lines: 1
-                      overflow: "ellipsis"
-                    -
-                      kind: "button"
-                      text: "T3"
-                      layout:
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                      style:
-                        text_role: "tiny_button"
-                        background: "raised"
-                        foreground: "foreground"
-                        radius: 8
-                      a11y:
-                        label: "Select tool 3"
-                        disabled_reason: >-
-                          Requires the appropriate observed state, connection,
-                          capability and host authorization.
-                      events:
-                        activate:
-                          -
-                            kind: "machine_request"
-                            intent:
-                              kind: "set_tool"
-                              tool: 3
-                      enabled_when: >-
-                        (((machine.machine_state == "Idle" && (machine.timestamp
-                        ?? 0) > 0 && (machine.job.state ?? "") != "running" &&
-                        (machine.job.state ?? "") != "starting" &&
-                        (machine.job.state ?? "") != "pause_requested" &&
-                        (machine.job.state ?? "") != "resume_requested" &&
-                        (machine.job.state ?? "") != "cancelling" &&
-                        (machine.job.state ?? "") != "suspended" &&
-                        (machine.job.state ?? "") != "paused") &&
-                        machine.capabilities.tool == true) &&
-                        (session.tool_selection_delivery ?? "") != "pending") &&
-                        !((machine.tool.validity == "known" &&
-                        (machine.tool.value ?? -1) >= 0) && machine.tool.value
-                        == 3)
-                      id: "n13"
+                        == $item.value)
+                      id: "select_tool"
+                      bindings:
+                        text: "$item.label"
+                      repeat:
+                        items: "machine.devices.tool"
+                        max: 16
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
                   layout:
                     direction: "row"
+                    wrap: true
                     gap: 6
                     shrink: 0
-                    basis: 28
-                    min_height: 28
-                    max_height: 44
-                    grow: 1
-                  id: "n9"
                   style:
                     background: "transparent"
                 -
@@ -3280,7 +2410,8 @@ variants:
                         mode: "push"
                         arguments:
                           tool: "0"
-                  id: "n16"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+                  id: "n13"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -3308,7 +2439,8 @@ variants:
                         mode: "push"
                         arguments:
                           tool: "1"
-                  id: "n17"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+                  id: "n14"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -3336,7 +2468,8 @@ variants:
                         mode: "push"
                         arguments:
                           tool: "2"
-                  id: "n18"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+                  id: "n15"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -3364,7 +2497,8 @@ variants:
                         mode: "push"
                         arguments:
                           tool: "3"
-                  id: "n19"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+                  id: "n16"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -3404,7 +2538,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n23"
+              id: "n20"
               asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
@@ -3426,7 +2560,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n21"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -3436,7 +2570,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n22"
+          id: "n19"
       layout:
         direction: "row"
         width:

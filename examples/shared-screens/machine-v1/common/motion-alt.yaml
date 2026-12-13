@@ -2384,7 +2384,7 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "concat(\"X \", text(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") ?? \"—\"), \"   Y \", text(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") ?? \"—\"), \" mm\")"
+                        text: "concat(\"X \", text(machine.axis_slots.X.axis.value ?? \"—\"), \"   Y \", text(machine.axis_slots.Y.axis.value ?? \"—\"), \" mm\")"
                       id: "n8"
                     -
                       kind: "axis_pad"
@@ -2408,15 +2408,10 @@ variants:
                     machine.interface_profile.cnc == true ||
                     machine.interface_profile.laser == true ||
                     machine.interface_profile.plotter == true)) &&
-                    (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "x" : machine.configured_axes.X)), "unit") == "mm" &&
-                    at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "x" : machine.configured_axes.X)), "validity") ==
-                    "known") && (at(at(machine.axes, ((machine.configured_axes
-                    ?? null) == null ? "y" : machine.configured_axes.Y)),
-                    "unit") == "mm" && at(at(machine.axes,
-                    ((machine.configured_axes ?? null) == null ? "y" :
-                    machine.configured_axes.Y)), "validity") == "known")) &&
+                    (machine.axis_slots.X.axis.unit == "mm" &&
+                    machine.axis_slots.X.axis.validity == "known") &&
+                    (machine.axis_slots.Y.axis.unit == "mm" &&
+                    machine.axis_slots.Y.axis.validity == "known")) &&
                     (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
                     > 0 && (machine.job.state ?? "") != "running" &&
                     (machine.job.state ?? "") != "starting" &&
@@ -2447,13 +2442,11 @@ variants:
                   visible_when: >-
                     (((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "z" : machine.configured_axes.Z)) ?? null) != null)
-                    && (at(at(machine.axes, ((machine.configured_axes ?? null)
-                    == null ? "z" : machine.configured_axes.Z)), "unit") == "mm"
-                    && at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "z" : machine.configured_axes.Z)), "validity") ==
-                    "known")) && (machine.machine_state == "Idle" &&
-                    (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") !=
-                    "running" && (machine.job.state ?? "") != "starting" &&
+                    && (machine.axis_slots.Z.axis.unit == "mm" &&
+                    machine.axis_slots.Z.axis.validity == "known")) &&
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
                     (machine.job.state ?? "") != "resume_requested" &&
                     (machine.job.state ?? "") != "cancelling" &&
@@ -2472,20 +2465,14 @@ variants:
                 machine.interface_profile.cnc == true ||
                 machine.interface_profile.laser == true ||
                 machine.interface_profile.plotter == true)) &&
-                (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                ? "x" : machine.configured_axes.X)), "unit") == "mm" &&
-                at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "x" : machine.configured_axes.X)), "validity") == "known") &&
-                (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                ? "y" : machine.configured_axes.Y)), "unit") == "mm" &&
-                at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "y" : machine.configured_axes.Y)), "validity") == "known")) ||
+                (machine.axis_slots.X.axis.unit == "mm" &&
+                machine.axis_slots.X.axis.validity == "known") &&
+                (machine.axis_slots.Y.axis.unit == "mm" &&
+                machine.axis_slots.Y.axis.validity == "known")) ||
                 (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "z" : machine.configured_axes.Z)) ?? null) != null) &&
-                (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                ? "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-                at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "z" : machine.configured_axes.Z)), "validity") == "known"))) &&
+                (machine.axis_slots.Z.axis.unit == "mm" &&
+                machine.axis_slots.Z.axis.validity == "known"))) &&
                 (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
                 && (machine.job.state ?? "") != "running" && (machine.job.state
                 ?? "") != "starting" && (machine.job.state ?? "") !=
@@ -3097,7 +3084,7 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "concat(\"X \", text(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") ?? \"—\"), \"   Y \", text(at(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") ?? \"—\"), \" mm\")"
+                        text: "concat(\"X \", text(machine.axis_slots.X.axis.value ?? \"—\"), \"   Y \", text(machine.axis_slots.Y.axis.value ?? \"—\"), \" mm\")"
                       id: "n8"
                     -
                       kind: "axis_pad"
@@ -3121,15 +3108,10 @@ variants:
                     machine.interface_profile.cnc == true ||
                     machine.interface_profile.laser == true ||
                     machine.interface_profile.plotter == true)) &&
-                    (at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "x" : machine.configured_axes.X)), "unit") == "mm" &&
-                    at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "x" : machine.configured_axes.X)), "validity") ==
-                    "known") && (at(at(machine.axes, ((machine.configured_axes
-                    ?? null) == null ? "y" : machine.configured_axes.Y)),
-                    "unit") == "mm" && at(at(machine.axes,
-                    ((machine.configured_axes ?? null) == null ? "y" :
-                    machine.configured_axes.Y)), "validity") == "known")) &&
+                    (machine.axis_slots.X.axis.unit == "mm" &&
+                    machine.axis_slots.X.axis.validity == "known") &&
+                    (machine.axis_slots.Y.axis.unit == "mm" &&
+                    machine.axis_slots.Y.axis.validity == "known")) &&
                     (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
                     > 0 && (machine.job.state ?? "") != "running" &&
                     (machine.job.state ?? "") != "starting" &&
@@ -3160,13 +3142,11 @@ variants:
                   visible_when: >-
                     (((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "z" : machine.configured_axes.Z)) ?? null) != null)
-                    && (at(at(machine.axes, ((machine.configured_axes ?? null)
-                    == null ? "z" : machine.configured_axes.Z)), "unit") == "mm"
-                    && at(at(machine.axes, ((machine.configured_axes ?? null) ==
-                    null ? "z" : machine.configured_axes.Z)), "validity") ==
-                    "known")) && (machine.machine_state == "Idle" &&
-                    (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") !=
-                    "running" && (machine.job.state ?? "") != "starting" &&
+                    && (machine.axis_slots.Z.axis.unit == "mm" &&
+                    machine.axis_slots.Z.axis.validity == "known")) &&
+                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
                     (machine.job.state ?? "") != "resume_requested" &&
                     (machine.job.state ?? "") != "cancelling" &&
@@ -3185,20 +3165,14 @@ variants:
                 machine.interface_profile.cnc == true ||
                 machine.interface_profile.laser == true ||
                 machine.interface_profile.plotter == true)) &&
-                (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                ? "x" : machine.configured_axes.X)), "unit") == "mm" &&
-                at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "x" : machine.configured_axes.X)), "validity") == "known") &&
-                (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                ? "y" : machine.configured_axes.Y)), "unit") == "mm" &&
-                at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "y" : machine.configured_axes.Y)), "validity") == "known")) ||
+                (machine.axis_slots.X.axis.unit == "mm" &&
+                machine.axis_slots.X.axis.validity == "known") &&
+                (machine.axis_slots.Y.axis.unit == "mm" &&
+                machine.axis_slots.Y.axis.validity == "known")) ||
                 (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "z" : machine.configured_axes.Z)) ?? null) != null) &&
-                (at(at(machine.axes, ((machine.configured_axes ?? null) == null
-                ? "z" : machine.configured_axes.Z)), "unit") == "mm" &&
-                at(at(machine.axes, ((machine.configured_axes ?? null) == null ?
-                "z" : machine.configured_axes.Z)), "validity") == "known"))) &&
+                (machine.axis_slots.Z.axis.unit == "mm" &&
+                machine.axis_slots.Z.axis.validity == "known"))) &&
                 (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
                 && (machine.job.state ?? "") != "running" && (machine.job.state
                 ?? "") != "starting" && (machine.job.state ?? "") !=

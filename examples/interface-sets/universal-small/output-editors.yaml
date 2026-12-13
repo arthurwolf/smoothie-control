@@ -202,7 +202,10 @@ root:
           visible_when: >-
             (machine.interface_profile.spindle == true &&
             (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.interface_profile.spindle_unit == "rpm") &&
+            machine.interface_profile.spindle_unit == "rpm" &&
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ==
+            machine.interface_profile.spindle_output) &&
             (machine.interface_profile.spindle == true)
           id: "n13"
           text_align: "start"
@@ -232,7 +235,10 @@ root:
           visible_when: >-
             (machine.interface_profile.spindle == true &&
             (machine.interface_profile.spindle_output ?? "") != "" &&
-            machine.interface_profile.spindle_unit == "normalized") &&
+            machine.interface_profile.spindle_unit == "normalized" &&
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ==
+            machine.interface_profile.spindle_output) &&
             (machine.interface_profile.spindle == true)
           id: "n14"
           text_align: "start"
@@ -514,7 +520,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm") &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n13"
               wrap: "none"
@@ -547,7 +556,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized") &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n14"
               wrap: "none"
@@ -823,7 +835,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm") &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n13"
               wrap: "none"
@@ -856,7 +871,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized") &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n14"
               wrap: "none"
@@ -1140,7 +1158,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm") &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n12"
               wrap: "none"
@@ -1173,7 +1194,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized") &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n13"
               wrap: "none"
@@ -1315,11 +1339,17 @@ variants:
                 ((machine.interface_profile.fan == true) ?? false) ||
                 (((machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm") &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)) ?? false) ||
                 (((machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized") &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)) ?? false))
             -
               kind: "button"
@@ -1433,7 +1463,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm") &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n13"
               wrap: "none"
@@ -1466,7 +1499,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized") &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n14"
               wrap: "none"
@@ -1750,7 +1786,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm") &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n13"
               wrap: "none"
@@ -1783,7 +1822,10 @@ variants:
               visible_when: >-
                 (machine.interface_profile.spindle == true &&
                 (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized") &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
               id: "n14"
               wrap: "none"

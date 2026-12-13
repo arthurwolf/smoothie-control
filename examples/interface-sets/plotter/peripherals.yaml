@@ -176,8 +176,10 @@ root:
                     kind: "navigate"
                     target: "shared/machine-v1/common/spindle.yaml"
                     mode: "push"
+              visible_when: >-
+                ((true) && !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                (machine.interface_profile.spindle == true)
               id: "n10"
-              visible_when: "machine.interface_profile.spindle == true"
               text_align: "start"
               asset: "shared/icons/rotate-clockwise.png"
           style:
@@ -191,12 +193,36 @@ root:
             max_height: 2000
             grow: 1
           visible_when: >-
-            (machine.interface_profile.fan == true) ||
-            (machine.interface_profile.spindle == true)
+            (machine.interface_profile.fan == true) || (((true) &&
+            !((len(machine.devices.spindle) ?? 0) > 1)) &&
+            (machine.interface_profile.spindle == true))
         -
           kind: "container"
           id: "prow3"
           children:
+            -
+              kind: "button"
+              text: "Spindles"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "spindles.yaml"
+                    mode: "push"
+              id: "spindles_link"
+              visible_when: "(len(machine.devices.spindle) ?? 0) > 1"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
             -
               kind: "button"
               text: "Probe"
@@ -218,10 +244,27 @@ root:
                     kind: "navigate"
                     target: "shared/machine-v1/common/probe.yaml"
                     mode: "push"
-              id: "n11"
+              id: "n12"
               visible_when: "machine.interface_profile.probe == true"
               text_align: "start"
               asset: "shared/icons/arrow-bar-to-down.png"
+          style:
+            background: "transparent"
+          layout:
+            direction: "row"
+            gap: 12
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 2000
+            grow: 1
+          visible_when: >-
+            ((len(machine.devices.spindle) ?? 0) > 1) ||
+            (machine.interface_profile.probe == true)
+        -
+          kind: "container"
+          id: "prow4"
+          children:
             -
               kind: "button"
               text: "Pen / media"
@@ -243,7 +286,7 @@ root:
                     kind: "navigate"
                     target: "pen.yaml"
                     mode: "push"
-              id: "n13"
+              id: "n14"
               text_align: "start"
               asset: "shared/icons/ballpen.png"
           style:
@@ -284,7 +327,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n16"
+          id: "n17"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -305,7 +348,7 @@ root:
                 kind: "navigate"
                 target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
-          id: "n17"
+          id: "n18"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -314,7 +357,7 @@ root:
         height: 40
       style:
         background: "transparent"
-      id: "n15"
+      id: "n16"
   layout:
     width:
       percent: 100
@@ -507,8 +550,10 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/common/spindle.yaml"
                         mode: "push"
+                  visible_when: >-
+                    ((true) && !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                    (machine.interface_profile.spindle == true)
                   id: "n10"
-                  visible_when: "machine.interface_profile.spindle == true"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -525,12 +570,39 @@ variants:
                 max_height: 2000
                 grow: 1
               visible_when: >-
-                (machine.interface_profile.fan == true) ||
-                (machine.interface_profile.spindle == true)
+                (machine.interface_profile.fan == true) || (((true) &&
+                !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                (machine.interface_profile.spindle == true))
             -
               kind: "container"
               id: "prow3"
               children:
+                -
+                  kind: "button"
+                  text: "Spindles"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "spindles.yaml"
+                        mode: "push"
+                  id: "spindles_link"
+                  visible_when: "(len(machine.devices.spindle) ?? 0) > 1"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/chevron-right.png"
                 -
                   kind: "button"
                   text: "Probe"
@@ -552,13 +624,30 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/common/probe.yaml"
                         mode: "push"
-                  id: "n11"
+                  id: "n12"
                   visible_when: "machine.interface_profile.probe == true"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrow-bar-to-down.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 34
+                min_height: 34
+                max_height: 2000
+                grow: 1
+              visible_when: >-
+                ((len(machine.devices.spindle) ?? 0) > 1) ||
+                (machine.interface_profile.probe == true)
+            -
+              kind: "container"
+              id: "prow4"
+              children:
                 -
                   kind: "button"
                   text: "Pen / media"
@@ -580,7 +669,7 @@ variants:
                         kind: "navigate"
                         target: "pen.yaml"
                         mode: "push"
-                  id: "n13"
+                  id: "n14"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -624,7 +713,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -648,7 +737,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n18"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -660,7 +749,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n15"
+          id: "n16"
       layout:
         width:
           percent: 100
@@ -842,8 +931,10 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/common/spindle.yaml"
                         mode: "push"
+                  visible_when: >-
+                    ((true) && !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                    (machine.interface_profile.spindle == true)
                   id: "n10"
-                  visible_when: "machine.interface_profile.spindle == true"
                   text_align: "start"
                   asset: "shared/icons/rotate-clockwise.png"
               style:
@@ -857,12 +948,36 @@ variants:
                 max_height: 2000
                 grow: 1
               visible_when: >-
-                (machine.interface_profile.fan == true) ||
-                (machine.interface_profile.spindle == true)
+                (machine.interface_profile.fan == true) || (((true) &&
+                !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                (machine.interface_profile.spindle == true))
             -
               kind: "container"
               id: "prow3"
               children:
+                -
+                  kind: "button"
+                  text: "Spindles"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "spindles.yaml"
+                        mode: "push"
+                  id: "spindles_link"
+                  visible_when: "(len(machine.devices.spindle) ?? 0) > 1"
+                  text_align: "start"
+                  asset: "shared/icons/chevron-right.png"
                 -
                   kind: "button"
                   text: "Probe"
@@ -884,10 +999,27 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/common/probe.yaml"
                         mode: "push"
-                  id: "n11"
+                  id: "n12"
                   visible_when: "machine.interface_profile.probe == true"
                   text_align: "start"
                   asset: "shared/icons/arrow-bar-to-down.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 17
+                shrink: 0
+                basis: 64
+                min_height: 64
+                max_height: 2000
+                grow: 1
+              visible_when: >-
+                ((len(machine.devices.spindle) ?? 0) > 1) ||
+                (machine.interface_profile.probe == true)
+            -
+              kind: "container"
+              id: "prow4"
+              children:
                 -
                   kind: "button"
                   text: "Pen / media"
@@ -909,7 +1041,7 @@ variants:
                         kind: "navigate"
                         target: "pen.yaml"
                         mode: "push"
-                  id: "n13"
+                  id: "n14"
                   text_align: "start"
                   asset: "shared/icons/ballpen.png"
               style:
@@ -950,7 +1082,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n17"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -971,7 +1103,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n18"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -980,7 +1112,7 @@ variants:
             height: 56
           style:
             background: "transparent"
-          id: "n15"
+          id: "n16"
       layout:
         width:
           percent: 100
@@ -1145,13 +1277,42 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/spindle.yaml"
                     mode: "push"
+              visible_when: >-
+                ((true) && !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                (machine.interface_profile.spindle == true)
               id: "n10"
-              visible_when: "machine.interface_profile.spindle == true"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
               asset: "shared/icons/rotate-clockwise.png"
+            -
+              kind: "button"
+              text: "Spindles"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "spindles.yaml"
+                    mode: "push"
+              id: "spindles_link"
+              visible_when: "(len(machine.devices.spindle) ?? 0) > 1"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
             -
               kind: "button"
               text: "Probe"
@@ -1172,7 +1333,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/probe.yaml"
                     mode: "push"
-              id: "n11"
+              id: "n12"
               visible_when: "machine.interface_profile.probe == true"
               wrap: "none"
               max_lines: 1
@@ -1199,7 +1360,7 @@ variants:
                     kind: "navigate"
                     target: "pen.yaml"
                     mode: "push"
-              id: "n13"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1233,7 +1394,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1257,7 +1418,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n18"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1269,7 +1430,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n15"
+          id: "n16"
       layout:
         width:
           percent: 100
@@ -1445,8 +1606,10 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/common/spindle.yaml"
                         mode: "push"
+                  visible_when: >-
+                    ((true) && !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                    (machine.interface_profile.spindle == true)
                   id: "n10"
-                  visible_when: "machine.interface_profile.spindle == true"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -1463,12 +1626,39 @@ variants:
                 max_height: 2000
                 grow: 1
               visible_when: >-
-                (machine.interface_profile.fan == true) ||
-                (machine.interface_profile.spindle == true)
+                (machine.interface_profile.fan == true) || (((true) &&
+                !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                (machine.interface_profile.spindle == true))
             -
               kind: "container"
               id: "prow3"
               children:
+                -
+                  kind: "button"
+                  text: "Spindles"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "spindles.yaml"
+                        mode: "push"
+                  id: "spindles_link"
+                  visible_when: "(len(machine.devices.spindle) ?? 0) > 1"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/chevron-right.png"
                 -
                   kind: "button"
                   text: "Probe"
@@ -1490,13 +1680,30 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/common/probe.yaml"
                         mode: "push"
-                  id: "n11"
+                  id: "n12"
                   visible_when: "machine.interface_profile.probe == true"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrow-bar-to-down.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 30
+                min_height: 30
+                max_height: 2000
+                grow: 1
+              visible_when: >-
+                ((len(machine.devices.spindle) ?? 0) > 1) ||
+                (machine.interface_profile.probe == true)
+            -
+              kind: "container"
+              id: "prow4"
+              children:
                 -
                   kind: "button"
                   text: "Pen / media"
@@ -1518,7 +1725,7 @@ variants:
                         kind: "navigate"
                         target: "pen.yaml"
                         mode: "push"
-                  id: "n13"
+                  id: "n14"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -1562,7 +1769,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1586,7 +1793,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n18"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1598,7 +1805,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n15"
+          id: "n16"
       layout:
         width:
           percent: 100
@@ -1778,8 +1985,10 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/common/spindle.yaml"
                         mode: "push"
+                  visible_when: >-
+                    ((true) && !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                    (machine.interface_profile.spindle == true)
                   id: "n9"
-                  visible_when: "machine.interface_profile.spindle == true"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -1796,12 +2005,39 @@ variants:
                 max_height: 2000
                 grow: 1
               visible_when: >-
-                (machine.interface_profile.fan == true) ||
-                (machine.interface_profile.spindle == true)
+                (machine.interface_profile.fan == true) || (((true) &&
+                !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                (machine.interface_profile.spindle == true))
             -
               kind: "container"
               id: "prow3"
               children:
+                -
+                  kind: "button"
+                  text: "Spindles"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "spindles.yaml"
+                        mode: "push"
+                  id: "spindles_link"
+                  visible_when: "(len(machine.devices.spindle) ?? 0) > 1"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/chevron-right.png"
                 -
                   kind: "button"
                   text: "Probe"
@@ -1821,13 +2057,30 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/common/probe.yaml"
                         mode: "push"
-                  id: "n10"
+                  id: "n11"
                   visible_when: "machine.interface_profile.probe == true"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrow-bar-to-down.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 22
+                min_height: 22
+                max_height: 2000
+                grow: 1
+              visible_when: >-
+                ((len(machine.devices.spindle) ?? 0) > 1) ||
+                (machine.interface_profile.probe == true)
+            -
+              kind: "container"
+              id: "prow4"
+              children:
                 -
                   kind: "button"
                   text: "Pen / media"
@@ -1847,7 +2100,7 @@ variants:
                         kind: "navigate"
                         target: "pen.yaml"
                         mode: "push"
-                  id: "n12"
+                  id: "n13"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -1891,7 +2144,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n15"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1914,7 +2167,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n16"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1925,7 +2178,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n14"
+          id: "n15"
       layout:
         width:
           percent: 100
@@ -2111,13 +2364,41 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/common/spindle.yaml"
                         mode: "push"
+                  visible_when: >-
+                    ((true) && !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                    (machine.interface_profile.spindle == true)
                   id: "n10"
-                  visible_when: "machine.interface_profile.spindle == true"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/rotate-clockwise.png"
+                -
+                  kind: "button"
+                  text: "Spindles"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "spindles.yaml"
+                        mode: "push"
+                  id: "spindles_link"
+                  visible_when: "(len(machine.devices.spindle) ?? 0) > 1"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/chevron-right.png"
                 -
                   kind: "button"
                   text: "Probe"
@@ -2139,13 +2420,32 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/common/probe.yaml"
                         mode: "push"
-                  id: "n11"
+                  id: "n12"
                   visible_when: "machine.interface_profile.probe == true"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrow-bar-to-down.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 12
+                shrink: 0
+                basis: 30
+                min_height: 30
+                max_height: 2000
+                grow: 1
+              visible_when: >-
+                (((true) && !((len(machine.devices.spindle) ?? 0) > 1)) &&
+                (machine.interface_profile.spindle == true)) ||
+                ((len(machine.devices.spindle) ?? 0) > 1) ||
+                (machine.interface_profile.probe == true)
+            -
+              kind: "container"
+              id: "prow3"
+              children:
                 -
                   kind: "button"
                   text: "Pen / media"
@@ -2167,7 +2467,7 @@ variants:
                         kind: "navigate"
                         target: "pen.yaml"
                         mode: "push"
-                  id: "n13"
+                  id: "n14"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -2209,7 +2509,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n17"
               asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
@@ -2231,7 +2531,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n18"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -2241,7 +2541,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n15"
+          id: "n16"
       layout:
         direction: "row"
         width:

@@ -200,10 +200,11 @@ def hx_text_input(id,label,key,compact,tiny,max_length,charset,secret=False,plac
 def hx_number_input(id,label,key,default,minimum,maximum,step,compact,tiny):
  z=host_sizes(compact,tiny)
  return node('number_input',id=id,bindings={'value':'settings.%s ?? %s'%(key,default)},min=minimum,max=maximum,step=step,layout={'height':z['field'],'shrink':0},style={'background':'raised','foreground':'foreground','border_color':'border','border_width':1,'radius':8,'text_role':z['input_role']},a11y={'label':label},events={'change':[{'kind':'set_setting','key':key,'value_expr':'screen.draft_'+id}]})
-def hx_switch(id,label,key,default,icon_name,compact,tiny):
- # A button, not a toggle node: a toggle keeps its first draft and cannot be flipped back (reported to the contract owner).
+def hx_switch(id,label,key,default,compact,tiny):
  z=host_sizes(compact,tiny)
- return node('button',id=id,asset='icons/'+icon_name+'.png',text=label,bindings={'text':'(settings.%s ?? %s) ? "%s: on" : "%s: off"'%(key,default,label,label)},layout={'height':z['button'],'shrink':0,'max_width':640} if not compact else {'height':z['button'],'shrink':0},style={'background':'raised','foreground':'foreground','radius':6 if compact else 10,'text_role':z['button_role']},a11y={'label':label},events={'activate':[{'kind':'set_setting','key':key,'value_expr':'!(settings.%s ?? %s)'%(key,default)}]})
+ current='settings.%s ?? %s'%(key,default)
+ return node('switch',id=id,label=label,bindings={'value':current},layout={'min_height':z['button'],'shrink':0},
+             events={'change':[{'kind':'set_setting','key':key,'value':{'expr':'!(%s)'%current}}]})
 def hx_button(id,label,target,compact,tiny):
  z=host_sizes(compact,tiny);b=button(label,target,height=z['button'],role=z['button_role']);b['id']=id
  if not compact:b['layout']['max_width']=640
@@ -258,10 +259,7 @@ def wifi_body(compact,tiny):
   b=hx_button(id,label,'wifi',compact,tiny);b['events']={'activate':[{'kind':'set_setting','key':key,'value':True}]};return b
  forget=command('wifi_forget','Forget','network.forget')
  forget['events']['activate']=[{'kind':'set_setting','key':'wifi.password','value':''},{'kind':'set_setting','key':'wifi.ssid','value':''}]
- radio=hx_switch('wifi_enabled','Wi-Fi','wifi.enabled','true','wifi',compact,tiny)
- radio['text']='Turn Wi-Fi off'
- radio['bindings']['text']='(settings.wifi.enabled ?? true) ? "Turn Wi-Fi off" : "Turn Wi-Fi on"'
- radio.pop('a11y')
+ radio=hx_switch('wifi_enabled','Wi-Fi','wifi.enabled','true',compact,tiny)
  return [state,
   hx_pair('wifi_action_row',radio,hx_scan_button(compact,tiny),compact,tiny),
   connection_error,save_error,hx_pair('wifi_entry_row',ssid,password,compact,tiny),
@@ -304,7 +302,7 @@ def display_body(compact,tiny):
  if tiny:pair['children'][1]['children'][0]['text']='Timeout s · 0=never'
  return [hx_text('display_card_note','Settings storage unavailable. Changes last until restart.',compact,tiny,
                  visible='(settings.available ?? true) == false'),
-         pair,hx_switch('sound_enabled','Sound','sound.enabled','true','volume',compact,tiny)]
+         pair,hx_switch('sound_enabled','Sound','sound.enabled','true',compact,tiny)]
 
 def world_map(compact,tiny):
  def lon(degrees):return '((%s + 180) / 360 * w)'%degrees
@@ -337,7 +335,7 @@ def live_body(compact,tiny):
  caption='(live.source ?? "") == "preview-mock" ? "PREVIEW MOCK data. Simplified map, not to scale." : "Simplified map, not to scale. Data: open-notify.org"'
  check_wifi=hx_button('iss_error_wifi','Check Wi-Fi','wifi',compact,tiny)
  check_wifi['visible_when']=f'{ISS_ENABLED} && {ISS_ONLINE} && (live.status ?? "idle") == "error"'
- return [hx_switch('live_enabled','Live data','live.enabled','true','satellite',compact,tiny),empty,online,check_wifi,world_map(compact,tiny),hx_text('iss_map_caption','Simplified map, not to scale. Data: open-notify.org',compact,tiny,caption,visible=ISS_HAS_POSITION)]
+ return [hx_switch('live_enabled','Live data','live.enabled','true',compact,tiny),empty,online,check_wifi,world_map(compact,tiny),hx_text('iss_map_caption','Simplified map, not to scale. Data: open-notify.org',compact,tiny,caption,visible=ISS_HAS_POSITION)]
 
 def host_body(name,compact,tiny):
  return {'wifi':wifi_body,'wifi-networks':networks_body,'display-settings':display_body,'live-iss':live_body}[name](compact,tiny)

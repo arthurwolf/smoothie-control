@@ -32,6 +32,8 @@ The browser family selector loads the matching directory plus the shared library
 
 Adaptive links use `machine.interface_profile.printer`, `cnc`, `laser`, `plotter`, `lathe`, `extruder`, `heated_bed`, `spindle`, `probe` and `fan`. The discovery page requests `{kind: query, query_kind: machine_config}`. Unknown observations are shown as unknown; unknown machine roles do not reveal their specialized shortcuts. The same profile can enable several roles concurrently.
 
+Screens adapt to how many of each thing the host maps (`machine.devices.fan`, `switch`, `hotend`, `heater`, `spindle`, `tool`): none shows nothing, one a single row, several one row each, up to 16. Fans, lights, coolant, vacuum and air assist are rows of a name button and an on/off switch. A switch shows the last command the host sent (no firmware query reports output state). Firmware has one spindle and one laser command set, so a second spindle or laser mapping is rejected. Homing and positions cover configured axes up to X, Y, Z, A, B, C, and work systems run G54 to G59.3.
+
 Detected modules are descriptions, not permission grants. Heater/fan/spindle actions additionally require an explicitly mapped host output ID, a connected machine, a supported unit and the host machine-service authorization. Discovery cannot safely invent pin mappings or output command formats. Motion uses the established lower-case logical axis IDs (`x`, `y`, `z`, `a`); a host with different logical names must adapt the content or its profile.
 
 ## Implemented operating controls

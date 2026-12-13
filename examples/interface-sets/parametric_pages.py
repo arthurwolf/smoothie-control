@@ -7,8 +7,8 @@ import json
 from parametric_nodes import and_condition, any_condition, arguments_condition, merge_body, select_value
 
 
-AXES = ('x', 'y', 'z', 'a')
-JOG_AXES = (*AXES, 'b', 'c')
+AXES = ('x', 'y', 'z', 'a', 'b', 'c')
+JOG_AXES = AXES
 MODES = ('fine', 'coarse')
 SYSTEMS = tuple(f'G{index}' for index in range(54, 60))
 OVERRIDES = ('feed', 'flow', 'speed')

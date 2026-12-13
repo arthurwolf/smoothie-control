@@ -89,9 +89,10 @@ root:
      bindings:
       text: >-
        concat("Active system: ", ((machine.work_offset.validity == "known" &&
-       machine.work_offset.value >= 1 && machine.work_offset.value <= 6) ?
-       concat("G", text(53 + machine.work_offset.value)) : "Unavailable") ??
-       "Unavailable")
+       machine.work_offset.value >= 1 && machine.work_offset.value <= 9) ?
+       (machine.work_offset.value <= 6 ? concat("G", text(53 +
+       machine.work_offset.value)) : concat("G59.",
+       text(machine.work_offset.value - 6))) : "Unavailable") ?? "Unavailable")
      id: "n7"
     -
      kind: "button"
@@ -109,7 +110,7 @@ root:
       (machine.job.state ?? "") != "paused" && machine.capabilities.work_offset
       == true && (session.work_coordinate_delivery ?? "") != "pending") &&
       !((machine.work_offset.validity == "known" && machine.work_offset.value >=
-      1 && machine.work_offset.value <= 6) && machine.work_offset.value == 1)
+      1 && machine.work_offset.value <= 9) && machine.work_offset.value == 1)
      visible_when: "(parameters.system == \"G54\")"
      id: "n8"
     -
@@ -128,7 +129,7 @@ root:
       (machine.job.state ?? "") != "paused" && machine.capabilities.work_offset
       == true && (session.work_coordinate_delivery ?? "") != "pending") &&
       !((machine.work_offset.validity == "known" && machine.work_offset.value >=
-      1 && machine.work_offset.value <= 6) && machine.work_offset.value == 2)
+      1 && machine.work_offset.value <= 9) && machine.work_offset.value == 2)
      visible_when: "(parameters.system == \"G55\")"
      id: "n9"
     -
@@ -147,7 +148,7 @@ root:
       (machine.job.state ?? "") != "paused" && machine.capabilities.work_offset
       == true && (session.work_coordinate_delivery ?? "") != "pending") &&
       !((machine.work_offset.validity == "known" && machine.work_offset.value >=
-      1 && machine.work_offset.value <= 6) && machine.work_offset.value == 3)
+      1 && machine.work_offset.value <= 9) && machine.work_offset.value == 3)
      visible_when: "(parameters.system == \"G56\")"
      id: "n10"
     -
@@ -166,7 +167,7 @@ root:
       (machine.job.state ?? "") != "paused" && machine.capabilities.work_offset
       == true && (session.work_coordinate_delivery ?? "") != "pending") &&
       !((machine.work_offset.validity == "known" && machine.work_offset.value >=
-      1 && machine.work_offset.value <= 6) && machine.work_offset.value == 4)
+      1 && machine.work_offset.value <= 9) && machine.work_offset.value == 4)
      visible_when: "(parameters.system == \"G57\")"
      id: "n11"
     -
@@ -185,7 +186,7 @@ root:
       (machine.job.state ?? "") != "paused" && machine.capabilities.work_offset
       == true && (session.work_coordinate_delivery ?? "") != "pending") &&
       !((machine.work_offset.validity == "known" && machine.work_offset.value >=
-      1 && machine.work_offset.value <= 6) && machine.work_offset.value == 5)
+      1 && machine.work_offset.value <= 9) && machine.work_offset.value == 5)
      visible_when: "(parameters.system == \"G58\")"
      id: "n12"
     -
@@ -204,7 +205,7 @@ root:
       (machine.job.state ?? "") != "paused" && machine.capabilities.work_offset
       == true && (session.work_coordinate_delivery ?? "") != "pending") &&
       !((machine.work_offset.validity == "known" && machine.work_offset.value >=
-      1 && machine.work_offset.value <= 6) && machine.work_offset.value == 6)
+      1 && machine.work_offset.value <= 9) && machine.work_offset.value == 6)
      visible_when: "(parameters.system == \"G59\")"
      id: "n13"
     -
@@ -278,8 +279,9 @@ root:
        style: {"text_role":"caption","foreground":"muted","background":"transparent"}
        visible_when: >-
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && concat("G", text(53 +
-        machine.work_offset.value)) == parameters.system)
+        >= 1 && machine.work_offset.value <= 9) && (machine.work_offset.value <=
+        6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.",
+        text(machine.work_offset.value - 6))) == parameters.system)
        id: "n22"
       -
        kind: "container"
@@ -305,11 +307,12 @@ root:
            bindings:
             text: >-
              (machine.work_offset.validity == "known" &&
-             machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-             && concat("G", text(53 + machine.work_offset.value)) ==
-             parameters.system && at(at(machine.work_axes,
-             ((machine.configured_axes ?? null) == null ? "x" :
-             machine.configured_axes.X)), "validity") == "known" &&
+             machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+             && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+             machine.work_offset.value)) : concat("G59.",
+             text(machine.work_offset.value - 6))) == parameters.system &&
+             at(at(machine.work_axes, ((machine.configured_axes ?? null) == null
+             ? "x" : machine.configured_axes.X)), "validity") == "known" &&
              at(at(machine.work_axes, ((machine.configured_axes ?? null) == null
              ? "x" : machine.configured_axes.X)), "value") != null &&
              (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
@@ -348,11 +351,12 @@ root:
            bindings:
             text: >-
              (machine.work_offset.validity == "known" &&
-             machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-             && concat("G", text(53 + machine.work_offset.value)) ==
-             parameters.system && at(at(machine.work_axes,
-             ((machine.configured_axes ?? null) == null ? "y" :
-             machine.configured_axes.Y)), "validity") == "known" &&
+             machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+             && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+             machine.work_offset.value)) : concat("G59.",
+             text(machine.work_offset.value - 6))) == parameters.system &&
+             at(at(machine.work_axes, ((machine.configured_axes ?? null) == null
+             ? "y" : machine.configured_axes.Y)), "validity") == "known" &&
              at(at(machine.work_axes, ((machine.configured_axes ?? null) == null
              ? "y" : machine.configured_axes.Y)), "value") != null &&
              (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
@@ -395,11 +399,12 @@ root:
            bindings:
             text: >-
              (machine.work_offset.validity == "known" &&
-             machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-             && concat("G", text(53 + machine.work_offset.value)) ==
-             parameters.system && at(at(machine.work_axes,
-             ((machine.configured_axes ?? null) == null ? "z" :
-             machine.configured_axes.Z)), "validity") == "known" &&
+             machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+             && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+             machine.work_offset.value)) : concat("G59.",
+             text(machine.work_offset.value - 6))) == parameters.system &&
+             at(at(machine.work_axes, ((machine.configured_axes ?? null) == null
+             ? "z" : machine.configured_axes.Z)), "validity") == "known" &&
              at(at(machine.work_axes, ((machine.configured_axes ?? null) == null
              ? "z" : machine.configured_axes.Z)), "value") != null &&
              (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
@@ -537,8 +542,10 @@ variants:
        bindings:
         text: >-
          concat("Active system: ", ((machine.work_offset.validity == "known" &&
-         machine.work_offset.value >= 1 && machine.work_offset.value <= 6) ?
-         concat("G", text(53 + machine.work_offset.value)) : "Unavailable") ??
+         machine.work_offset.value >= 1 && machine.work_offset.value <= 9) ?
+         (machine.work_offset.value <= 6 ? concat("G", text(53 +
+         machine.work_offset.value)) : concat("G59.",
+         text(machine.work_offset.value - 6))) : "Unavailable") ??
          "Unavailable")
        id: "n7"
       -
@@ -558,7 +565,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         1)
        visible_when: "(parameters.system == \"G54\")"
        id: "n8"
@@ -582,7 +589,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         2)
        visible_when: "(parameters.system == \"G55\")"
        id: "n9"
@@ -606,7 +613,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         3)
        visible_when: "(parameters.system == \"G56\")"
        id: "n10"
@@ -630,7 +637,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         4)
        visible_when: "(parameters.system == \"G57\")"
        id: "n11"
@@ -654,7 +661,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         5)
        visible_when: "(parameters.system == \"G58\")"
        id: "n12"
@@ -678,7 +685,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         6)
        visible_when: "(parameters.system == \"G59\")"
        id: "n13"
@@ -774,9 +781,10 @@ variants:
          style: {"text_role":"caption","foreground":"muted","background":"transparent"}
          visible_when: >-
           !((machine.work_offset.validity == "known" &&
-          machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
-          concat("G", text(53 + machine.work_offset.value)) ==
-          parameters.system)
+          machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
+          (machine.work_offset.value <= 6 ? concat("G", text(53 +
+          machine.work_offset.value)) : concat("G59.",
+          text(machine.work_offset.value - 6))) == parameters.system)
          id: "n22"
         -
          kind: "container"
@@ -802,12 +810,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "x" :
-               machine.configured_axes.X)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "x" : machine.configured_axes.X)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "x" : machine.configured_axes.X)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "x" : machine.configured_axes.X)), "unit") ?? "") != "" ?
@@ -846,12 +855,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "y" :
-               machine.configured_axes.Y)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "y" : machine.configured_axes.Y)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "y" : machine.configured_axes.Y)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "y" : machine.configured_axes.Y)), "unit") ?? "") != "" ?
@@ -894,12 +904,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "z" :
-               machine.configured_axes.Z)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "z" : machine.configured_axes.Z)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "z" : machine.configured_axes.Z)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "z" : machine.configured_axes.Z)), "unit") ?? "") != "" ?
@@ -1039,8 +1050,10 @@ variants:
        bindings:
         text: >-
          concat("Active system: ", ((machine.work_offset.validity == "known" &&
-         machine.work_offset.value >= 1 && machine.work_offset.value <= 6) ?
-         concat("G", text(53 + machine.work_offset.value)) : "Unavailable") ??
+         machine.work_offset.value >= 1 && machine.work_offset.value <= 9) ?
+         (machine.work_offset.value <= 6 ? concat("G", text(53 +
+         machine.work_offset.value)) : concat("G59.",
+         text(machine.work_offset.value - 6))) : "Unavailable") ??
          "Unavailable")
        id: "n7"
       -
@@ -1060,7 +1073,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         1)
        visible_when: "(parameters.system == \"G54\")"
        id: "n8"
@@ -1084,7 +1097,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         2)
        visible_when: "(parameters.system == \"G55\")"
        id: "n9"
@@ -1108,7 +1121,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         3)
        visible_when: "(parameters.system == \"G56\")"
        id: "n10"
@@ -1132,7 +1145,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         4)
        visible_when: "(parameters.system == \"G57\")"
        id: "n11"
@@ -1156,7 +1169,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         5)
        visible_when: "(parameters.system == \"G58\")"
        id: "n12"
@@ -1180,7 +1193,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         6)
        visible_when: "(parameters.system == \"G59\")"
        id: "n13"
@@ -1276,9 +1289,10 @@ variants:
          style: {"text_role":"caption","foreground":"muted","background":"transparent"}
          visible_when: >-
           !((machine.work_offset.validity == "known" &&
-          machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
-          concat("G", text(53 + machine.work_offset.value)) ==
-          parameters.system)
+          machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
+          (machine.work_offset.value <= 6 ? concat("G", text(53 +
+          machine.work_offset.value)) : concat("G59.",
+          text(machine.work_offset.value - 6))) == parameters.system)
          id: "n22"
         -
          kind: "container"
@@ -1304,12 +1318,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "x" :
-               machine.configured_axes.X)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "x" : machine.configured_axes.X)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "x" : machine.configured_axes.X)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "x" : machine.configured_axes.X)), "unit") ?? "") != "" ?
@@ -1348,12 +1363,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "y" :
-               machine.configured_axes.Y)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "y" : machine.configured_axes.Y)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "y" : machine.configured_axes.Y)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "y" : machine.configured_axes.Y)), "unit") ?? "") != "" ?
@@ -1396,12 +1412,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "z" :
-               machine.configured_axes.Z)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "z" : machine.configured_axes.Z)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "z" : machine.configured_axes.Z)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "z" : machine.configured_axes.Z)), "unit") ?? "") != "" ?
@@ -1536,8 +1553,10 @@ variants:
        bindings:
         text: >-
          concat("Active system: ", ((machine.work_offset.validity == "known" &&
-         machine.work_offset.value >= 1 && machine.work_offset.value <= 6) ?
-         concat("G", text(53 + machine.work_offset.value)) : "Unavailable") ??
+         machine.work_offset.value >= 1 && machine.work_offset.value <= 9) ?
+         (machine.work_offset.value <= 6 ? concat("G", text(53 +
+         machine.work_offset.value)) : concat("G59.",
+         text(machine.work_offset.value - 6))) : "Unavailable") ??
          "Unavailable")
        id: "n6"
       -
@@ -1557,7 +1576,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         1)
        visible_when: "(parameters.system == \"G54\")"
        id: "n7"
@@ -1581,7 +1600,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         2)
        visible_when: "(parameters.system == \"G55\")"
        id: "n8"
@@ -1605,7 +1624,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         3)
        visible_when: "(parameters.system == \"G56\")"
        id: "n9"
@@ -1629,7 +1648,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         4)
        visible_when: "(parameters.system == \"G57\")"
        id: "n10"
@@ -1653,7 +1672,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         5)
        visible_when: "(parameters.system == \"G58\")"
        id: "n11"
@@ -1677,7 +1696,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         6)
        visible_when: "(parameters.system == \"G59\")"
        id: "n12"
@@ -1773,9 +1792,10 @@ variants:
          style: {"text_role":"tiny_button","foreground":"muted","background":"transparent"}
          visible_when: >-
           !((machine.work_offset.validity == "known" &&
-          machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
-          concat("G", text(53 + machine.work_offset.value)) ==
-          parameters.system)
+          machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
+          (machine.work_offset.value <= 6 ? concat("G", text(53 +
+          machine.work_offset.value)) : concat("G59.",
+          text(machine.work_offset.value - 6))) == parameters.system)
          id: "n21"
         -
          kind: "container"
@@ -1801,12 +1821,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "x" :
-               machine.configured_axes.X)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "x" : machine.configured_axes.X)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "x" : machine.configured_axes.X)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "x" : machine.configured_axes.X)), "unit") ?? "") != "" ?
@@ -1845,12 +1866,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "y" :
-               machine.configured_axes.Y)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "y" : machine.configured_axes.Y)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "y" : machine.configured_axes.Y)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "y" : machine.configured_axes.Y)), "unit") ?? "") != "" ?
@@ -1893,12 +1915,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "z" :
-               machine.configured_axes.Z)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "z" : machine.configured_axes.Z)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "z" : machine.configured_axes.Z)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "z" : machine.configured_axes.Z)), "unit") ?? "") != "" ?
@@ -2031,8 +2054,10 @@ variants:
        bindings:
         text: >-
          concat("Active system: ", ((machine.work_offset.validity == "known" &&
-         machine.work_offset.value >= 1 && machine.work_offset.value <= 6) ?
-         concat("G", text(53 + machine.work_offset.value)) : "Unavailable") ??
+         machine.work_offset.value >= 1 && machine.work_offset.value <= 9) ?
+         (machine.work_offset.value <= 6 ? concat("G", text(53 +
+         machine.work_offset.value)) : concat("G59.",
+         text(machine.work_offset.value - 6))) : "Unavailable") ??
          "Unavailable")
        id: "n7"
       -
@@ -2052,7 +2077,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         1)
        visible_when: "(parameters.system == \"G54\")"
        id: "n8"
@@ -2076,7 +2101,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         2)
        visible_when: "(parameters.system == \"G55\")"
        id: "n9"
@@ -2100,7 +2125,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         3)
        visible_when: "(parameters.system == \"G56\")"
        id: "n10"
@@ -2124,7 +2149,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         4)
        visible_when: "(parameters.system == \"G57\")"
        id: "n11"
@@ -2148,7 +2173,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         5)
        visible_when: "(parameters.system == \"G58\")"
        id: "n12"
@@ -2172,7 +2197,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         6)
        visible_when: "(parameters.system == \"G59\")"
        id: "n13"
@@ -2268,9 +2293,10 @@ variants:
          style: {"text_role":"caption","foreground":"muted","background":"transparent"}
          visible_when: >-
           !((machine.work_offset.validity == "known" &&
-          machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
-          concat("G", text(53 + machine.work_offset.value)) ==
-          parameters.system)
+          machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
+          (machine.work_offset.value <= 6 ? concat("G", text(53 +
+          machine.work_offset.value)) : concat("G59.",
+          text(machine.work_offset.value - 6))) == parameters.system)
          id: "n22"
         -
          kind: "container"
@@ -2296,12 +2322,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "x" :
-               machine.configured_axes.X)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "x" : machine.configured_axes.X)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "x" : machine.configured_axes.X)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "x" : machine.configured_axes.X)), "unit") ?? "") != "" ?
@@ -2340,12 +2367,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "y" :
-               machine.configured_axes.Y)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "y" : machine.configured_axes.Y)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "y" : machine.configured_axes.Y)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "y" : machine.configured_axes.Y)), "unit") ?? "") != "" ?
@@ -2388,12 +2416,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "z" :
-               machine.configured_axes.Z)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "z" : machine.configured_axes.Z)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "z" : machine.configured_axes.Z)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "z" : machine.configured_axes.Z)), "unit") ?? "") != "" ?
@@ -2531,8 +2560,10 @@ variants:
        bindings:
         text: >-
          concat("Active system: ", ((machine.work_offset.validity == "known" &&
-         machine.work_offset.value >= 1 && machine.work_offset.value <= 6) ?
-         concat("G", text(53 + machine.work_offset.value)) : "Unavailable") ??
+         machine.work_offset.value >= 1 && machine.work_offset.value <= 9) ?
+         (machine.work_offset.value <= 6 ? concat("G", text(53 +
+         machine.work_offset.value)) : concat("G59.",
+         text(machine.work_offset.value - 6))) : "Unavailable") ??
          "Unavailable")
        id: "n7"
       -
@@ -2552,7 +2583,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         1)
        visible_when: "(parameters.system == \"G54\")"
        id: "n8"
@@ -2576,7 +2607,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         2)
        visible_when: "(parameters.system == \"G55\")"
        id: "n9"
@@ -2600,7 +2631,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         3)
        visible_when: "(parameters.system == \"G56\")"
        id: "n10"
@@ -2624,7 +2655,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         4)
        visible_when: "(parameters.system == \"G57\")"
        id: "n11"
@@ -2648,7 +2679,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         5)
        visible_when: "(parameters.system == \"G58\")"
        id: "n12"
@@ -2672,7 +2703,7 @@ variants:
         machine.capabilities.work_offset == true &&
         (session.work_coordinate_delivery ?? "") != "pending") &&
         !((machine.work_offset.validity == "known" && machine.work_offset.value
-        >= 1 && machine.work_offset.value <= 6) && machine.work_offset.value ==
+        >= 1 && machine.work_offset.value <= 9) && machine.work_offset.value ==
         6)
        visible_when: "(parameters.system == \"G59\")"
        id: "n13"
@@ -2768,9 +2799,10 @@ variants:
          style: {"text_role":"caption","foreground":"muted","background":"transparent"}
          visible_when: >-
           !((machine.work_offset.validity == "known" &&
-          machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
-          concat("G", text(53 + machine.work_offset.value)) ==
-          parameters.system)
+          machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
+          (machine.work_offset.value <= 6 ? concat("G", text(53 +
+          machine.work_offset.value)) : concat("G59.",
+          text(machine.work_offset.value - 6))) == parameters.system)
          id: "n22"
         -
          kind: "container"
@@ -2796,12 +2828,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "x" :
-               machine.configured_axes.X)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "x" : machine.configured_axes.X)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "x" : machine.configured_axes.X)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "x" : machine.configured_axes.X)), "unit") ?? "") != "" ?
@@ -2840,12 +2873,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "y" :
-               machine.configured_axes.Y)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "y" : machine.configured_axes.Y)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "y" : machine.configured_axes.Y)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "y" : machine.configured_axes.Y)), "unit") ?? "") != "" ?
@@ -2888,12 +2922,13 @@ variants:
              bindings:
               text: >-
                (machine.work_offset.validity == "known" &&
-               machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-               && concat("G", text(53 + machine.work_offset.value)) ==
-               parameters.system && at(at(machine.work_axes,
-               ((machine.configured_axes ?? null) == null ? "z" :
-               machine.configured_axes.Z)), "validity") == "known" &&
+               machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+               && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+               machine.work_offset.value)) : concat("G59.",
+               text(machine.work_offset.value - 6))) == parameters.system &&
                at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
+               null ? "z" : machine.configured_axes.Z)), "validity") == "known"
+               && at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "z" : machine.configured_axes.Z)), "value") != null &&
                (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
                null ? "z" : machine.configured_axes.Z)), "unit") ?? "") != "" ?
@@ -3043,9 +3078,11 @@ variants:
          bindings:
           text: >-
            concat("Active system: ", ((machine.work_offset.validity == "known"
-           && machine.work_offset.value >= 1 && machine.work_offset.value <= 6)
-           ? concat("G", text(53 + machine.work_offset.value)) : "Unavailable")
-           ?? "Unavailable")
+           && machine.work_offset.value >= 1 && machine.work_offset.value <= 9)
+           ? (machine.work_offset.value <= 6 ? concat("G", text(53 +
+           machine.work_offset.value)) : concat("G59.",
+           text(machine.work_offset.value - 6))) : "Unavailable") ??
+           "Unavailable")
          id: "n7"
         -
          kind: "button"
@@ -3064,7 +3101,7 @@ variants:
           machine.capabilities.work_offset == true &&
           (session.work_coordinate_delivery ?? "") != "pending") &&
           !((machine.work_offset.validity == "known" &&
-          machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
+          machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
           machine.work_offset.value == 1)
          visible_when: "(parameters.system == \"G54\")"
          id: "n8"
@@ -3088,7 +3125,7 @@ variants:
           machine.capabilities.work_offset == true &&
           (session.work_coordinate_delivery ?? "") != "pending") &&
           !((machine.work_offset.validity == "known" &&
-          machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
+          machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
           machine.work_offset.value == 2)
          visible_when: "(parameters.system == \"G55\")"
          id: "n9"
@@ -3112,7 +3149,7 @@ variants:
           machine.capabilities.work_offset == true &&
           (session.work_coordinate_delivery ?? "") != "pending") &&
           !((machine.work_offset.validity == "known" &&
-          machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
+          machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
           machine.work_offset.value == 3)
          visible_when: "(parameters.system == \"G56\")"
          id: "n10"
@@ -3136,7 +3173,7 @@ variants:
           machine.capabilities.work_offset == true &&
           (session.work_coordinate_delivery ?? "") != "pending") &&
           !((machine.work_offset.validity == "known" &&
-          machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
+          machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
           machine.work_offset.value == 4)
          visible_when: "(parameters.system == \"G57\")"
          id: "n11"
@@ -3160,7 +3197,7 @@ variants:
           machine.capabilities.work_offset == true &&
           (session.work_coordinate_delivery ?? "") != "pending") &&
           !((machine.work_offset.validity == "known" &&
-          machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
+          machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
           machine.work_offset.value == 5)
          visible_when: "(parameters.system == \"G58\")"
          id: "n12"
@@ -3184,7 +3221,7 @@ variants:
           machine.capabilities.work_offset == true &&
           (session.work_coordinate_delivery ?? "") != "pending") &&
           !((machine.work_offset.validity == "known" &&
-          machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
+          machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
           machine.work_offset.value == 6)
          visible_when: "(parameters.system == \"G59\")"
          id: "n13"
@@ -3280,9 +3317,10 @@ variants:
            style: {"text_role":"caption","foreground":"muted","background":"transparent"}
            visible_when: >-
             !((machine.work_offset.validity == "known" &&
-            machine.work_offset.value >= 1 && machine.work_offset.value <= 6) &&
-            concat("G", text(53 + machine.work_offset.value)) ==
-            parameters.system)
+            machine.work_offset.value >= 1 && machine.work_offset.value <= 9) &&
+            (machine.work_offset.value <= 6 ? concat("G", text(53 +
+            machine.work_offset.value)) : concat("G59.",
+            text(machine.work_offset.value - 6))) == parameters.system)
            id: "n22"
           -
            kind: "container"
@@ -3309,15 +3347,16 @@ variants:
                 text: >-
                  (machine.work_offset.validity == "known" &&
                  machine.work_offset.value >= 1 && machine.work_offset.value <=
-                 6) && concat("G", text(53 + machine.work_offset.value)) ==
-                 parameters.system && at(at(machine.work_axes,
-                 ((machine.configured_axes ?? null) == null ? "x" :
-                 machine.configured_axes.X)), "validity") == "known" &&
+                 9) && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+                 machine.work_offset.value)) : concat("G59.",
+                 text(machine.work_offset.value - 6))) == parameters.system &&
                  at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
-                 null ? "x" : machine.configured_axes.X)), "value") != null &&
-                 (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
-                 null ? "x" : machine.configured_axes.X)), "unit") ?? "") != ""
-                 ? concat("", text(at(at(machine.work_axes,
+                 null ? "x" : machine.configured_axes.X)), "validity") ==
+                 "known" && at(at(machine.work_axes, ((machine.configured_axes
+                 ?? null) == null ? "x" : machine.configured_axes.X)), "value")
+                 != null && (at(at(machine.work_axes, ((machine.configured_axes
+                 ?? null) == null ? "x" : machine.configured_axes.X)), "unit")
+                 ?? "") != "" ? concat("", text(at(at(machine.work_axes,
                  ((machine.configured_axes ?? null) == null ? "x" :
                  machine.configured_axes.X)), "value")), " ",
                  at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
@@ -3353,15 +3392,16 @@ variants:
                 text: >-
                  (machine.work_offset.validity == "known" &&
                  machine.work_offset.value >= 1 && machine.work_offset.value <=
-                 6) && concat("G", text(53 + machine.work_offset.value)) ==
-                 parameters.system && at(at(machine.work_axes,
-                 ((machine.configured_axes ?? null) == null ? "y" :
-                 machine.configured_axes.Y)), "validity") == "known" &&
+                 9) && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+                 machine.work_offset.value)) : concat("G59.",
+                 text(machine.work_offset.value - 6))) == parameters.system &&
                  at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
-                 null ? "y" : machine.configured_axes.Y)), "value") != null &&
-                 (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
-                 null ? "y" : machine.configured_axes.Y)), "unit") ?? "") != ""
-                 ? concat("", text(at(at(machine.work_axes,
+                 null ? "y" : machine.configured_axes.Y)), "validity") ==
+                 "known" && at(at(machine.work_axes, ((machine.configured_axes
+                 ?? null) == null ? "y" : machine.configured_axes.Y)), "value")
+                 != null && (at(at(machine.work_axes, ((machine.configured_axes
+                 ?? null) == null ? "y" : machine.configured_axes.Y)), "unit")
+                 ?? "") != "" ? concat("", text(at(at(machine.work_axes,
                  ((machine.configured_axes ?? null) == null ? "y" :
                  machine.configured_axes.Y)), "value")), " ",
                  at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
@@ -3401,15 +3441,16 @@ variants:
                 text: >-
                  (machine.work_offset.validity == "known" &&
                  machine.work_offset.value >= 1 && machine.work_offset.value <=
-                 6) && concat("G", text(53 + machine.work_offset.value)) ==
-                 parameters.system && at(at(machine.work_axes,
-                 ((machine.configured_axes ?? null) == null ? "z" :
-                 machine.configured_axes.Z)), "validity") == "known" &&
+                 9) && (machine.work_offset.value <= 6 ? concat("G", text(53 +
+                 machine.work_offset.value)) : concat("G59.",
+                 text(machine.work_offset.value - 6))) == parameters.system &&
                  at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
-                 null ? "z" : machine.configured_axes.Z)), "value") != null &&
-                 (at(at(machine.work_axes, ((machine.configured_axes ?? null) ==
-                 null ? "z" : machine.configured_axes.Z)), "unit") ?? "") != ""
-                 ? concat("", text(at(at(machine.work_axes,
+                 null ? "z" : machine.configured_axes.Z)), "validity") ==
+                 "known" && at(at(machine.work_axes, ((machine.configured_axes
+                 ?? null) == null ? "z" : machine.configured_axes.Z)), "value")
+                 != null && (at(at(machine.work_axes, ((machine.configured_axes
+                 ?? null) == null ? "z" : machine.configured_axes.Z)), "unit")
+                 ?? "") != "" ? concat("", text(at(at(machine.work_axes,
                  ((machine.configured_axes ?? null) == null ? "z" :
                  machine.configured_axes.Z)), "value")), " ",
                  at(at(machine.work_axes, ((machine.configured_axes ?? null) ==

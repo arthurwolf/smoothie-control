@@ -87,7 +87,10 @@ root:
                 mode: "push"
                 arguments:
                   heater: "hotend"
-          visible_when: "machine.interface_profile.extruder == true"
+          visible_when: >-
+            (!((len(machine.devices.hotend) ?? 0) > 1 ||
+            (len(machine.devices.heater) ?? 0) > 1)) &&
+            (machine.interface_profile.extruder == true)
           id: "n6"
           text_align: "start"
           asset: "shared/icons/temperature-plus.png"
@@ -113,10 +116,37 @@ root:
                 mode: "push"
                 arguments:
                   heater: "bed"
-          visible_when: "machine.interface_profile.heated_bed == true"
+          visible_when: >-
+            (!((len(machine.devices.hotend) ?? 0) > 1 ||
+            (len(machine.devices.heater) ?? 0) > 1)) &&
+            (machine.interface_profile.heated_bed == true)
           id: "n7"
           text_align: "start"
           asset: "shared/icons/temperature-plus.png"
+        -
+          kind: "button"
+          text: "Heaters"
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 2000
+            grow: 1
+          style:
+            text_role: "label"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "heaters.yaml"
+                mode: "push"
+          id: "heaters_link"
+          visible_when: "(len(machine.devices.hotend) ?? 0) > 1 || (len(machine.devices.heater) ?? 0) > 1"
+          text_align: "start"
+          asset: "shared/icons/chevron-right.png"
       layout:
         gap: 4
         grow: 1
@@ -145,7 +175,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n10"
+          id: "n11"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -166,7 +196,7 @@ root:
                 kind: "navigate"
                 target: "stop.yaml"
                 mode: "push"
-          id: "n11"
+          id: "n12"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -175,7 +205,7 @@ root:
         height: 28
       style:
         background: "transparent"
-      id: "n9"
+      id: "n10"
   layout:
     width:
       percent: 100
@@ -247,63 +277,135 @@ variants:
           kind: "container"
           children:
             -
-              kind: "button"
-              text: "Hotend"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                min_height: 28
-                max_height: 60
+              kind: "container"
+              id: "prow1"
+              children:
+                -
+                  kind: "button"
+                  text: "Hotend"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    min_height: 28
+                    max_height: 60
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "heater-presets.yaml"
+                        mode: "push"
+                        arguments:
+                          heater: "hotend"
+                  visible_when: >-
+                    (!((len(machine.devices.hotend) ?? 0) > 1 ||
+                    (len(machine.devices.heater) ?? 0) > 1)) &&
+                    (machine.interface_profile.extruder == true)
+                  id: "n6"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/temperature-plus.png"
+                -
+                  kind: "button"
+                  text: "Heated bed"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    min_height: 28
+                    max_height: 60
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "heater-presets.yaml"
+                        mode: "push"
+                        arguments:
+                          heater: "bed"
+                  visible_when: >-
+                    (!((len(machine.devices.hotend) ?? 0) > 1 ||
+                    (len(machine.devices.heater) ?? 0) > 1)) &&
+                    (machine.interface_profile.heated_bed == true)
+                  id: "n7"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/temperature-plus.png"
               style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "heater-presets.yaml"
-                    mode: "push"
-                    arguments:
-                      heater: "hotend"
-              visible_when: "machine.interface_profile.extruder == true"
-              id: "n6"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "shared/icons/temperature-plus.png"
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 34
+                min_height: 34
+                max_height: 2000
+                grow: 1
+              visible_when: >-
+                ((!((len(machine.devices.hotend) ?? 0) > 1 ||
+                (len(machine.devices.heater) ?? 0) > 1)) &&
+                (machine.interface_profile.extruder == true)) ||
+                ((!((len(machine.devices.hotend) ?? 0) > 1 ||
+                (len(machine.devices.heater) ?? 0) > 1)) &&
+                (machine.interface_profile.heated_bed == true))
             -
-              kind: "button"
-              text: "Heated bed"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                min_height: 28
-                max_height: 60
+              kind: "container"
+              id: "prow2"
+              children:
+                -
+                  kind: "button"
+                  text: "Heaters"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                  id: "heaters_link"
+                  visible_when: "(len(machine.devices.hotend) ?? 0) > 1 || (len(machine.devices.heater) ?? 0) > 1"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/chevron-right.png"
               style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "heater-presets.yaml"
-                    mode: "push"
-                    arguments:
-                      heater: "bed"
-              visible_when: "machine.interface_profile.heated_bed == true"
-              id: "n7"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "shared/icons/temperature-plus.png"
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 34
+                min_height: 34
+                max_height: 2000
+                grow: 1
+              visible_when: >-
+                ((len(machine.devices.hotend) ?? 0) > 1 ||
+                (len(machine.devices.heater) ?? 0) > 1)
           layout:
             gap: 4
             grow: 1
@@ -332,7 +434,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n10"
+              id: "n11"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -356,7 +458,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n11"
+              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -368,7 +470,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n9"
+          id: "n10"
       layout:
         width:
           percent: 100
@@ -453,7 +555,10 @@ variants:
                     mode: "push"
                     arguments:
                       heater: "hotend"
-              visible_when: "machine.interface_profile.extruder == true"
+              visible_when: >-
+                (!((len(machine.devices.hotend) ?? 0) > 1 ||
+                (len(machine.devices.heater) ?? 0) > 1)) &&
+                (machine.interface_profile.extruder == true)
               id: "n6"
               wrap: "none"
               max_lines: 1
@@ -482,13 +587,43 @@ variants:
                     mode: "push"
                     arguments:
                       heater: "bed"
-              visible_when: "machine.interface_profile.heated_bed == true"
+              visible_when: >-
+                (!((len(machine.devices.hotend) ?? 0) > 1 ||
+                (len(machine.devices.heater) ?? 0) > 1)) &&
+                (machine.interface_profile.heated_bed == true)
               id: "n7"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
               asset: "shared/icons/temperature-plus.png"
+            -
+              kind: "button"
+              text: "Heaters"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "heaters.yaml"
+                    mode: "push"
+              id: "heaters_link"
+              visible_when: "(len(machine.devices.hotend) ?? 0) > 1 || (len(machine.devices.heater) ?? 0) > 1"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
           layout:
             gap: 4
             grow: 1
@@ -517,7 +652,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n10"
+              id: "n11"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -541,7 +676,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n11"
+              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -553,7 +688,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n9"
+          id: "n10"
       layout:
         width:
           percent: 100
@@ -629,7 +764,10 @@ variants:
                     mode: "push"
                     arguments:
                       heater: "hotend"
-              visible_when: "machine.interface_profile.extruder == true"
+              visible_when: >-
+                (!((len(machine.devices.hotend) ?? 0) > 1 ||
+                (len(machine.devices.heater) ?? 0) > 1)) &&
+                (machine.interface_profile.extruder == true)
               id: "n6"
               wrap: "none"
               max_lines: 1
@@ -658,13 +796,43 @@ variants:
                     mode: "push"
                     arguments:
                       heater: "bed"
-              visible_when: "machine.interface_profile.heated_bed == true"
+              visible_when: >-
+                (!((len(machine.devices.hotend) ?? 0) > 1 ||
+                (len(machine.devices.heater) ?? 0) > 1)) &&
+                (machine.interface_profile.heated_bed == true)
               id: "n7"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
               asset: "shared/icons/temperature-plus.png"
+            -
+              kind: "button"
+              text: "Heaters"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "heaters.yaml"
+                    mode: "push"
+              id: "heaters_link"
+              visible_when: "(len(machine.devices.hotend) ?? 0) > 1 || (len(machine.devices.heater) ?? 0) > 1"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
           layout:
             gap: 4
             grow: 1
@@ -693,7 +861,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n10"
+              id: "n11"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -717,7 +885,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n11"
+              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -729,7 +897,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n9"
+          id: "n10"
       layout:
         width:
           percent: 100
@@ -815,7 +983,10 @@ variants:
                     mode: "push"
                     arguments:
                       heater: "hotend"
-              visible_when: "machine.interface_profile.extruder == true"
+              visible_when: >-
+                (!((len(machine.devices.hotend) ?? 0) > 1 ||
+                (len(machine.devices.heater) ?? 0) > 1)) &&
+                (machine.interface_profile.extruder == true)
               id: "n5"
               wrap: "none"
               max_lines: 1
@@ -844,13 +1015,43 @@ variants:
                     mode: "push"
                     arguments:
                       heater: "bed"
-              visible_when: "machine.interface_profile.heated_bed == true"
+              visible_when: >-
+                (!((len(machine.devices.hotend) ?? 0) > 1 ||
+                (len(machine.devices.heater) ?? 0) > 1)) &&
+                (machine.interface_profile.heated_bed == true)
               id: "n6"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
               asset: "shared/icons/temperature-plus.png"
+            -
+              kind: "button"
+              text: "Heaters"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "heaters.yaml"
+                    mode: "push"
+              id: "heaters_link"
+              visible_when: "(len(machine.devices.hotend) ?? 0) > 1 || (len(machine.devices.heater) ?? 0) > 1"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
           layout:
             gap: 4
             grow: 1
@@ -879,7 +1080,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n9"
+              id: "n10"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -902,7 +1103,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n10"
+              id: "n11"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -913,7 +1114,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n8"
+          id: "n9"
       layout:
         width:
           percent: 100
@@ -978,63 +1179,135 @@ variants:
           kind: "container"
           children:
             -
-              kind: "button"
-              text: "Hotend"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                min_height: 28
-                max_height: 60
+              kind: "container"
+              id: "prow1"
+              children:
+                -
+                  kind: "button"
+                  text: "Hotend"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    min_height: 28
+                    max_height: 60
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "heater-presets.yaml"
+                        mode: "push"
+                        arguments:
+                          heater: "hotend"
+                  visible_when: >-
+                    (!((len(machine.devices.hotend) ?? 0) > 1 ||
+                    (len(machine.devices.heater) ?? 0) > 1)) &&
+                    (machine.interface_profile.extruder == true)
+                  id: "n6"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/temperature-plus.png"
+                -
+                  kind: "button"
+                  text: "Heated bed"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    min_height: 28
+                    max_height: 60
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "heater-presets.yaml"
+                        mode: "push"
+                        arguments:
+                          heater: "bed"
+                  visible_when: >-
+                    (!((len(machine.devices.hotend) ?? 0) > 1 ||
+                    (len(machine.devices.heater) ?? 0) > 1)) &&
+                    (machine.interface_profile.heated_bed == true)
+                  id: "n7"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/temperature-plus.png"
               style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "heater-presets.yaml"
-                    mode: "push"
-                    arguments:
-                      heater: "hotend"
-              visible_when: "machine.interface_profile.extruder == true"
-              id: "n6"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "shared/icons/temperature-plus.png"
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 30
+                min_height: 30
+                max_height: 2000
+                grow: 1
+              visible_when: >-
+                ((!((len(machine.devices.hotend) ?? 0) > 1 ||
+                (len(machine.devices.heater) ?? 0) > 1)) &&
+                (machine.interface_profile.extruder == true)) ||
+                ((!((len(machine.devices.hotend) ?? 0) > 1 ||
+                (len(machine.devices.heater) ?? 0) > 1)) &&
+                (machine.interface_profile.heated_bed == true))
             -
-              kind: "button"
-              text: "Heated bed"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                min_height: 28
-                max_height: 60
+              kind: "container"
+              id: "prow2"
+              children:
+                -
+                  kind: "button"
+                  text: "Heaters"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                  id: "heaters_link"
+                  visible_when: "(len(machine.devices.hotend) ?? 0) > 1 || (len(machine.devices.heater) ?? 0) > 1"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/chevron-right.png"
               style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "heater-presets.yaml"
-                    mode: "push"
-                    arguments:
-                      heater: "bed"
-              visible_when: "machine.interface_profile.heated_bed == true"
-              id: "n7"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "shared/icons/temperature-plus.png"
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 30
+                min_height: 30
+                max_height: 2000
+                grow: 1
+              visible_when: >-
+                ((len(machine.devices.hotend) ?? 0) > 1 ||
+                (len(machine.devices.heater) ?? 0) > 1)
           layout:
             gap: 4
             grow: 1
@@ -1061,7 +1334,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n10"
+              id: "n11"
               asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
@@ -1083,7 +1356,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n11"
+              id: "n12"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -1093,7 +1366,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n9"
+          id: "n10"
       layout:
         direction: "row"
         width:

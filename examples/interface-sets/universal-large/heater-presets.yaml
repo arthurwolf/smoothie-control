@@ -354,11 +354,17 @@ variants:
                   layout: {"shrink":0,"grow":1,"basis":0}
                   style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                   a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":0,"unit":"celsius"}}]}
+                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.hotend_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.hotend_output)"},"value":0,"unit":"celsius"}}]}
                   enabled_when: >-
-                    (machine.interface_profile.hotend_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.hotend_unit == "celsius" &&
+                    ((at(machine.devices.hotend_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.hotend_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.hotend_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.hotend_output) ?? "").unit ??
+                    machine.interface_profile.hotend_unit) == "celsius" &&
+                    ((at(machine.devices.hotend_slot, parameters.device ??
+                    "-1").active ?? true) == true) &&
                     (screen.output_zero_delivery ?? "") != "pending"
                   visible_when: "(parameters.heater == \"hotend\")"
                   id: "n17"
@@ -369,11 +375,15 @@ variants:
                   layout: {"shrink":0,"grow":1,"basis":0}
                   style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                   a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":0,"unit":"celsius"}}]}
+                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.heater_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.bed_output)"},"value":0,"unit":"celsius"}}]}
                   enabled_when: >-
-                    (machine.interface_profile.bed_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.bed_unit == "celsius" &&
+                    ((at(machine.devices.heater_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.bed_output) ?? "") !=
+                    "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.heater_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.bed_output) ?? "").unit ??
+                    machine.interface_profile.bed_unit) == "celsius" &&
                     (screen.output_zero_delivery ?? "") != "pending"
                   visible_when: "(parameters.heater == \"bed\")"
                   id: "n18"
@@ -384,11 +394,17 @@ variants:
                   layout: {"shrink":0,"grow":1,"basis":0}
                   style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                   a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":170,"unit":"celsius"}}]}
+                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.hotend_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.hotend_output)"},"value":170,"unit":"celsius"}}]}
                   enabled_when: >-
-                    (machine.interface_profile.hotend_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.hotend_unit == "celsius" &&
+                    ((at(machine.devices.hotend_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.hotend_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.hotend_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.hotend_output) ?? "").unit ??
+                    machine.interface_profile.hotend_unit) == "celsius" &&
+                    ((at(machine.devices.hotend_slot, parameters.device ??
+                    "-1").active ?? true) == true) &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   visible_when: "(parameters.heater == \"hotend\")"
                   id: "n19"
@@ -398,11 +414,15 @@ variants:
                   layout: {"shrink":0,"grow":1,"basis":0}
                   style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                   a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":40,"unit":"celsius"}}]}
+                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.heater_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.bed_output)"},"value":40,"unit":"celsius"}}]}
                   enabled_when: >-
-                    (machine.interface_profile.bed_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.bed_unit == "celsius" &&
+                    ((at(machine.devices.heater_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.bed_output) ?? "") !=
+                    "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.heater_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.bed_output) ?? "").unit ??
+                    machine.interface_profile.bed_unit) == "celsius" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   visible_when: "(parameters.heater == \"bed\")"
                   id: "n20"
@@ -412,11 +432,17 @@ variants:
                   layout: {"shrink":0,"grow":1,"basis":0}
                   style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                   a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":190,"unit":"celsius"}}]}
+                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.hotend_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.hotend_output)"},"value":190,"unit":"celsius"}}]}
                   enabled_when: >-
-                    (machine.interface_profile.hotend_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.hotend_unit == "celsius" &&
+                    ((at(machine.devices.hotend_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.hotend_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.hotend_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.hotend_output) ?? "").unit ??
+                    machine.interface_profile.hotend_unit) == "celsius" &&
+                    ((at(machine.devices.hotend_slot, parameters.device ??
+                    "-1").active ?? true) == true) &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   visible_when: "(parameters.heater == \"hotend\")"
                   id: "n21"
@@ -426,11 +452,15 @@ variants:
                   layout: {"shrink":0,"grow":1,"basis":0}
                   style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                   a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":50,"unit":"celsius"}}]}
+                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.heater_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.bed_output)"},"value":50,"unit":"celsius"}}]}
                   enabled_when: >-
-                    (machine.interface_profile.bed_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.bed_unit == "celsius" &&
+                    ((at(machine.devices.heater_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.bed_output) ?? "") !=
+                    "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.heater_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.bed_output) ?? "").unit ??
+                    machine.interface_profile.bed_unit) == "celsius" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   visible_when: "(parameters.heater == \"bed\")"
                   id: "n22"
@@ -446,11 +476,17 @@ variants:
                   layout: {"shrink":0,"grow":1,"basis":0}
                   style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                   a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":200,"unit":"celsius"}}]}
+                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.hotend_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.hotend_output)"},"value":200,"unit":"celsius"}}]}
                   enabled_when: >-
-                    (machine.interface_profile.hotend_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.hotend_unit == "celsius" &&
+                    ((at(machine.devices.hotend_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.hotend_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.hotend_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.hotend_output) ?? "").unit ??
+                    machine.interface_profile.hotend_unit) == "celsius" &&
+                    ((at(machine.devices.hotend_slot, parameters.device ??
+                    "-1").active ?? true) == true) &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   visible_when: "(parameters.heater == \"hotend\")"
                   id: "n24"
@@ -460,11 +496,15 @@ variants:
                   layout: {"shrink":0,"grow":1,"basis":0}
                   style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                   a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":60,"unit":"celsius"}}]}
+                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.heater_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.bed_output)"},"value":60,"unit":"celsius"}}]}
                   enabled_when: >-
-                    (machine.interface_profile.bed_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.bed_unit == "celsius" &&
+                    ((at(machine.devices.heater_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.bed_output) ?? "") !=
+                    "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.heater_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.bed_output) ?? "").unit ??
+                    machine.interface_profile.bed_unit) == "celsius" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   visible_when: "(parameters.heater == \"bed\")"
                   id: "n25"
@@ -474,11 +514,17 @@ variants:
                   layout: {"shrink":0,"grow":1,"basis":0}
                   style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                   a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":210,"unit":"celsius"}}]}
+                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.hotend_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.hotend_output)"},"value":210,"unit":"celsius"}}]}
                   enabled_when: >-
-                    (machine.interface_profile.hotend_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.hotend_unit == "celsius" &&
+                    ((at(machine.devices.hotend_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.hotend_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.hotend_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.hotend_output) ?? "").unit ??
+                    machine.interface_profile.hotend_unit) == "celsius" &&
+                    ((at(machine.devices.hotend_slot, parameters.device ??
+                    "-1").active ?? true) == true) &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   visible_when: "(parameters.heater == \"hotend\")"
                   id: "n26"
@@ -488,11 +534,15 @@ variants:
                   layout: {"shrink":0,"grow":1,"basis":0}
                   style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                   a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":80,"unit":"celsius"}}]}
+                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.heater_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.bed_output)"},"value":80,"unit":"celsius"}}]}
                   enabled_when: >-
-                    (machine.interface_profile.bed_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.bed_unit == "celsius" &&
+                    ((at(machine.devices.heater_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.bed_output) ?? "") !=
+                    "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.heater_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.bed_output) ?? "").unit ??
+                    machine.interface_profile.bed_unit) == "celsius" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   visible_when: "(parameters.heater == \"bed\")"
                   id: "n27"
@@ -502,11 +552,17 @@ variants:
                   layout: {"shrink":0,"grow":1,"basis":0}
                   style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                   a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":220,"unit":"celsius"}}]}
+                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.hotend_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.hotend_output)"},"value":220,"unit":"celsius"}}]}
                   enabled_when: >-
-                    (machine.interface_profile.hotend_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.hotend_unit == "celsius" &&
+                    ((at(machine.devices.hotend_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.hotend_output) ?? "")
+                    != "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.hotend_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.hotend_output) ?? "").unit ??
+                    machine.interface_profile.hotend_unit) == "celsius" &&
+                    ((at(machine.devices.hotend_slot, parameters.device ??
+                    "-1").active ?? true) == true) &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   visible_when: "(parameters.heater == \"hotend\")"
                   id: "n28"
@@ -516,11 +572,15 @@ variants:
                   layout: {"shrink":0,"grow":1,"basis":0}
                   style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                   a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":100,"unit":"celsius"}}]}
+                  events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.heater_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.bed_output)"},"value":100,"unit":"celsius"}}]}
                   enabled_when: >-
-                    (machine.interface_profile.bed_output ?? "") != "" &&
-                    machine.capabilities.set_output == true &&
-                    machine.interface_profile.bed_unit == "celsius" &&
+                    ((at(machine.devices.heater_slot, parameters.device ??
+                    "-1").id ?? machine.interface_profile.bed_output) ?? "") !=
+                    "" && machine.capabilities.set_output == true &&
+                    (at(machine.device, (at(machine.devices.heater_slot,
+                    parameters.device ?? "-1").id ??
+                    machine.interface_profile.bed_output) ?? "").unit ??
+                    machine.interface_profile.bed_unit) == "celsius" &&
                     (screen.output_setpoint_delivery ?? "") != "pending"
                   visible_when: "(parameters.heater == \"bed\")"
                   id: "n29"
@@ -568,8 +628,11 @@ variants:
                   bindings:
                     text: >-
                       (parameters.heater == "hotend") ?
-                      (text(machine.interface_profile.hotend_output ?? "—")) :
-                      (text(machine.interface_profile.bed_output ?? "—"))
+                      (text((at(machine.devices.hotend_slot, parameters.device
+                      ?? "-1").id ?? machine.interface_profile.hotend_output) ??
+                      "—")) : (text((at(machine.devices.heater_slot,
+                      parameters.device ?? "-1").id ??
+                      machine.interface_profile.bed_output) ?? "—"))
                   id: "n35"
               layout: {"gap":3,"padding":10,"shrink":0}
               style: {"background":"surface","radius":10}
@@ -931,11 +994,17 @@ variants:
                       layout: {"shrink":0,"grow":1,"basis":0}
                       style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                       a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":0,"unit":"celsius"}}]}
+                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.hotend_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.hotend_output)"},"value":0,"unit":"celsius"}}]}
                       enabled_when: >-
-                        (machine.interface_profile.hotend_output ?? "") != "" &&
-                        machine.capabilities.set_output == true &&
-                        machine.interface_profile.hotend_unit == "celsius" &&
+                        ((at(machine.devices.hotend_slot, parameters.device ??
+                        "-1").id ?? machine.interface_profile.hotend_output) ??
+                        "") != "" && machine.capabilities.set_output == true &&
+                        (at(machine.device, (at(machine.devices.hotend_slot,
+                        parameters.device ?? "-1").id ??
+                        machine.interface_profile.hotend_output) ?? "").unit ??
+                        machine.interface_profile.hotend_unit) == "celsius" &&
+                        ((at(machine.devices.hotend_slot, parameters.device ??
+                        "-1").active ?? true) == true) &&
                         (screen.output_zero_delivery ?? "") != "pending"
                       visible_when: "(parameters.heater == \"hotend\")"
                       id: "n33"
@@ -946,11 +1015,15 @@ variants:
                       layout: {"shrink":0,"grow":1,"basis":0}
                       style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                       a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":0,"unit":"celsius"}}]}
+                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.heater_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.bed_output)"},"value":0,"unit":"celsius"}}]}
                       enabled_when: >-
-                        (machine.interface_profile.bed_output ?? "") != "" &&
-                        machine.capabilities.set_output == true &&
-                        machine.interface_profile.bed_unit == "celsius" &&
+                        ((at(machine.devices.heater_slot, parameters.device ??
+                        "-1").id ?? machine.interface_profile.bed_output) ?? "")
+                        != "" && machine.capabilities.set_output == true &&
+                        (at(machine.device, (at(machine.devices.heater_slot,
+                        parameters.device ?? "-1").id ??
+                        machine.interface_profile.bed_output) ?? "").unit ??
+                        machine.interface_profile.bed_unit) == "celsius" &&
                         (screen.output_zero_delivery ?? "") != "pending"
                       visible_when: "(parameters.heater == \"bed\")"
                       id: "n34"
@@ -961,11 +1034,17 @@ variants:
                       layout: {"shrink":0,"grow":1,"basis":0}
                       style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                       a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":170,"unit":"celsius"}}]}
+                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.hotend_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.hotend_output)"},"value":170,"unit":"celsius"}}]}
                       enabled_when: >-
-                        (machine.interface_profile.hotend_output ?? "") != "" &&
-                        machine.capabilities.set_output == true &&
-                        machine.interface_profile.hotend_unit == "celsius" &&
+                        ((at(machine.devices.hotend_slot, parameters.device ??
+                        "-1").id ?? machine.interface_profile.hotend_output) ??
+                        "") != "" && machine.capabilities.set_output == true &&
+                        (at(machine.device, (at(machine.devices.hotend_slot,
+                        parameters.device ?? "-1").id ??
+                        machine.interface_profile.hotend_output) ?? "").unit ??
+                        machine.interface_profile.hotend_unit) == "celsius" &&
+                        ((at(machine.devices.hotend_slot, parameters.device ??
+                        "-1").active ?? true) == true) &&
                         (screen.output_setpoint_delivery ?? "") != "pending"
                       visible_when: "(parameters.heater == \"hotend\")"
                       id: "n35"
@@ -975,11 +1054,15 @@ variants:
                       layout: {"shrink":0,"grow":1,"basis":0}
                       style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                       a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":40,"unit":"celsius"}}]}
+                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.heater_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.bed_output)"},"value":40,"unit":"celsius"}}]}
                       enabled_when: >-
-                        (machine.interface_profile.bed_output ?? "") != "" &&
-                        machine.capabilities.set_output == true &&
-                        machine.interface_profile.bed_unit == "celsius" &&
+                        ((at(machine.devices.heater_slot, parameters.device ??
+                        "-1").id ?? machine.interface_profile.bed_output) ?? "")
+                        != "" && machine.capabilities.set_output == true &&
+                        (at(machine.device, (at(machine.devices.heater_slot,
+                        parameters.device ?? "-1").id ??
+                        machine.interface_profile.bed_output) ?? "").unit ??
+                        machine.interface_profile.bed_unit) == "celsius" &&
                         (screen.output_setpoint_delivery ?? "") != "pending"
                       visible_when: "(parameters.heater == \"bed\")"
                       id: "n36"
@@ -989,11 +1072,17 @@ variants:
                       layout: {"shrink":0,"grow":1,"basis":0}
                       style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                       a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":190,"unit":"celsius"}}]}
+                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.hotend_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.hotend_output)"},"value":190,"unit":"celsius"}}]}
                       enabled_when: >-
-                        (machine.interface_profile.hotend_output ?? "") != "" &&
-                        machine.capabilities.set_output == true &&
-                        machine.interface_profile.hotend_unit == "celsius" &&
+                        ((at(machine.devices.hotend_slot, parameters.device ??
+                        "-1").id ?? machine.interface_profile.hotend_output) ??
+                        "") != "" && machine.capabilities.set_output == true &&
+                        (at(machine.device, (at(machine.devices.hotend_slot,
+                        parameters.device ?? "-1").id ??
+                        machine.interface_profile.hotend_output) ?? "").unit ??
+                        machine.interface_profile.hotend_unit) == "celsius" &&
+                        ((at(machine.devices.hotend_slot, parameters.device ??
+                        "-1").active ?? true) == true) &&
                         (screen.output_setpoint_delivery ?? "") != "pending"
                       visible_when: "(parameters.heater == \"hotend\")"
                       id: "n37"
@@ -1003,11 +1092,15 @@ variants:
                       layout: {"shrink":0,"grow":1,"basis":0}
                       style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                       a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":50,"unit":"celsius"}}]}
+                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.heater_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.bed_output)"},"value":50,"unit":"celsius"}}]}
                       enabled_when: >-
-                        (machine.interface_profile.bed_output ?? "") != "" &&
-                        machine.capabilities.set_output == true &&
-                        machine.interface_profile.bed_unit == "celsius" &&
+                        ((at(machine.devices.heater_slot, parameters.device ??
+                        "-1").id ?? machine.interface_profile.bed_output) ?? "")
+                        != "" && machine.capabilities.set_output == true &&
+                        (at(machine.device, (at(machine.devices.heater_slot,
+                        parameters.device ?? "-1").id ??
+                        machine.interface_profile.bed_output) ?? "").unit ??
+                        machine.interface_profile.bed_unit) == "celsius" &&
                         (screen.output_setpoint_delivery ?? "") != "pending"
                       visible_when: "(parameters.heater == \"bed\")"
                       id: "n38"
@@ -1023,11 +1116,17 @@ variants:
                       layout: {"shrink":0,"grow":1,"basis":0}
                       style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                       a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":200,"unit":"celsius"}}]}
+                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.hotend_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.hotend_output)"},"value":200,"unit":"celsius"}}]}
                       enabled_when: >-
-                        (machine.interface_profile.hotend_output ?? "") != "" &&
-                        machine.capabilities.set_output == true &&
-                        machine.interface_profile.hotend_unit == "celsius" &&
+                        ((at(machine.devices.hotend_slot, parameters.device ??
+                        "-1").id ?? machine.interface_profile.hotend_output) ??
+                        "") != "" && machine.capabilities.set_output == true &&
+                        (at(machine.device, (at(machine.devices.hotend_slot,
+                        parameters.device ?? "-1").id ??
+                        machine.interface_profile.hotend_output) ?? "").unit ??
+                        machine.interface_profile.hotend_unit) == "celsius" &&
+                        ((at(machine.devices.hotend_slot, parameters.device ??
+                        "-1").active ?? true) == true) &&
                         (screen.output_setpoint_delivery ?? "") != "pending"
                       visible_when: "(parameters.heater == \"hotend\")"
                       id: "n40"
@@ -1037,11 +1136,15 @@ variants:
                       layout: {"shrink":0,"grow":1,"basis":0}
                       style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                       a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":60,"unit":"celsius"}}]}
+                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.heater_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.bed_output)"},"value":60,"unit":"celsius"}}]}
                       enabled_when: >-
-                        (machine.interface_profile.bed_output ?? "") != "" &&
-                        machine.capabilities.set_output == true &&
-                        machine.interface_profile.bed_unit == "celsius" &&
+                        ((at(machine.devices.heater_slot, parameters.device ??
+                        "-1").id ?? machine.interface_profile.bed_output) ?? "")
+                        != "" && machine.capabilities.set_output == true &&
+                        (at(machine.device, (at(machine.devices.heater_slot,
+                        parameters.device ?? "-1").id ??
+                        machine.interface_profile.bed_output) ?? "").unit ??
+                        machine.interface_profile.bed_unit) == "celsius" &&
                         (screen.output_setpoint_delivery ?? "") != "pending"
                       visible_when: "(parameters.heater == \"bed\")"
                       id: "n41"
@@ -1051,11 +1154,17 @@ variants:
                       layout: {"shrink":0,"grow":1,"basis":0}
                       style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                       a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":210,"unit":"celsius"}}]}
+                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.hotend_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.hotend_output)"},"value":210,"unit":"celsius"}}]}
                       enabled_when: >-
-                        (machine.interface_profile.hotend_output ?? "") != "" &&
-                        machine.capabilities.set_output == true &&
-                        machine.interface_profile.hotend_unit == "celsius" &&
+                        ((at(machine.devices.hotend_slot, parameters.device ??
+                        "-1").id ?? machine.interface_profile.hotend_output) ??
+                        "") != "" && machine.capabilities.set_output == true &&
+                        (at(machine.device, (at(machine.devices.hotend_slot,
+                        parameters.device ?? "-1").id ??
+                        machine.interface_profile.hotend_output) ?? "").unit ??
+                        machine.interface_profile.hotend_unit) == "celsius" &&
+                        ((at(machine.devices.hotend_slot, parameters.device ??
+                        "-1").active ?? true) == true) &&
                         (screen.output_setpoint_delivery ?? "") != "pending"
                       visible_when: "(parameters.heater == \"hotend\")"
                       id: "n42"
@@ -1065,11 +1174,15 @@ variants:
                       layout: {"shrink":0,"grow":1,"basis":0}
                       style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                       a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":80,"unit":"celsius"}}]}
+                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.heater_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.bed_output)"},"value":80,"unit":"celsius"}}]}
                       enabled_when: >-
-                        (machine.interface_profile.bed_output ?? "") != "" &&
-                        machine.capabilities.set_output == true &&
-                        machine.interface_profile.bed_unit == "celsius" &&
+                        ((at(machine.devices.heater_slot, parameters.device ??
+                        "-1").id ?? machine.interface_profile.bed_output) ?? "")
+                        != "" && machine.capabilities.set_output == true &&
+                        (at(machine.device, (at(machine.devices.heater_slot,
+                        parameters.device ?? "-1").id ??
+                        machine.interface_profile.bed_output) ?? "").unit ??
+                        machine.interface_profile.bed_unit) == "celsius" &&
                         (screen.output_setpoint_delivery ?? "") != "pending"
                       visible_when: "(parameters.heater == \"bed\")"
                       id: "n43"
@@ -1079,11 +1192,17 @@ variants:
                       layout: {"shrink":0,"grow":1,"basis":0}
                       style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                       a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":220,"unit":"celsius"}}]}
+                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.hotend_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.hotend_output)"},"value":220,"unit":"celsius"}}]}
                       enabled_when: >-
-                        (machine.interface_profile.hotend_output ?? "") != "" &&
-                        machine.capabilities.set_output == true &&
-                        machine.interface_profile.hotend_unit == "celsius" &&
+                        ((at(machine.devices.hotend_slot, parameters.device ??
+                        "-1").id ?? machine.interface_profile.hotend_output) ??
+                        "") != "" && machine.capabilities.set_output == true &&
+                        (at(machine.device, (at(machine.devices.hotend_slot,
+                        parameters.device ?? "-1").id ??
+                        machine.interface_profile.hotend_output) ?? "").unit ??
+                        machine.interface_profile.hotend_unit) == "celsius" &&
+                        ((at(machine.devices.hotend_slot, parameters.device ??
+                        "-1").active ?? true) == true) &&
                         (screen.output_setpoint_delivery ?? "") != "pending"
                       visible_when: "(parameters.heater == \"hotend\")"
                       id: "n44"
@@ -1093,11 +1212,15 @@ variants:
                       layout: {"shrink":0,"grow":1,"basis":0}
                       style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
                       a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
-                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.bed_output"},"value":100,"unit":"celsius"}}]}
+                      events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"(at(machine.devices.heater_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.bed_output)"},"value":100,"unit":"celsius"}}]}
                       enabled_when: >-
-                        (machine.interface_profile.bed_output ?? "") != "" &&
-                        machine.capabilities.set_output == true &&
-                        machine.interface_profile.bed_unit == "celsius" &&
+                        ((at(machine.devices.heater_slot, parameters.device ??
+                        "-1").id ?? machine.interface_profile.bed_output) ?? "")
+                        != "" && machine.capabilities.set_output == true &&
+                        (at(machine.device, (at(machine.devices.heater_slot,
+                        parameters.device ?? "-1").id ??
+                        machine.interface_profile.bed_output) ?? "").unit ??
+                        machine.interface_profile.bed_unit) == "celsius" &&
                         (screen.output_setpoint_delivery ?? "") != "pending"
                       visible_when: "(parameters.heater == \"bed\")"
                       id: "n45"
@@ -1145,8 +1268,12 @@ variants:
                       bindings:
                         text: >-
                           (parameters.heater == "hotend") ?
-                          (text(machine.interface_profile.hotend_output ?? "—"))
-                          : (text(machine.interface_profile.bed_output ?? "—"))
+                          (text((at(machine.devices.hotend_slot,
+                          parameters.device ?? "-1").id ??
+                          machine.interface_profile.hotend_output) ?? "—")) :
+                          (text((at(machine.devices.heater_slot,
+                          parameters.device ?? "-1").id ??
+                          machine.interface_profile.bed_output) ?? "—"))
                       id: "n51"
                   layout: {"gap":3,"padding":10,"shrink":0}
                   style: {"background":"surface","radius":10}

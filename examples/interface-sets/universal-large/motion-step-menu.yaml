@@ -499,13 +499,92 @@ root:
                     machine.interface_profile.plotter == true)) &&
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "a" : machine.configured_axes.A)) ?? null) != null))
+                -
+                  kind: "container"
+                  id: "prow3"
+                  children:
+                    -
+                      kind: "button"
+                      text: "B"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "button"
+                        background: "surface"
+                        foreground: "foreground"
+                        radius: 8
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "move-axis.yaml"
+                            mode: "push"
+                            arguments:
+                              axis: "b"
+                              mode:
+                                expr: "parameters.mode"
+                      visible_when: >-
+                        (at(machine.axes, ((machine.configured_axes ?? null) ==
+                        null ? "b" : machine.configured_axes.B)) ?? null) !=
+                        null
+                      id: "n32"
+                      text_align: "start"
+                      asset: "shared/icons/arrows-diagonal.png"
+                    -
+                      kind: "button"
+                      text: "C"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "button"
+                        background: "surface"
+                        foreground: "foreground"
+                        radius: 8
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "move-axis.yaml"
+                            mode: "push"
+                            arguments:
+                              axis: "c"
+                              mode:
+                                expr: "parameters.mode"
+                      visible_when: >-
+                        (at(machine.axes, ((machine.configured_axes ?? null) ==
+                        null ? "c" : machine.configured_axes.C)) ?? null) !=
+                        null
+                      id: "n33"
+                      text_align: "start"
+                      asset: "shared/icons/arrows-diagonal.png"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 8
+                    shrink: 0
+                    basis: 46
+                    min_height: 46
+                    max_height: 96
+                    grow: 1
+                  visible_when: >-
+                    ((at(machine.axes, ((machine.configured_axes ?? null) ==
+                    null ? "b" : machine.configured_axes.B)) ?? null) != null)
+                    || ((at(machine.axes, ((machine.configured_axes ?? null) ==
+                    null ? "c" : machine.configured_axes.C)) ?? null) != null)
               layout:
                 gap: 8
                 shrink: 0
-                grow: 2
-                basis: 100
-                min_height: 100
-                max_height: 200
+                grow: 3
+                basis: 154
+                min_height: 154
+                max_height: 304
               style:
                 background: "transparent"
               id: "n27"
@@ -538,8 +617,12 @@ root:
                 machine.interface_profile.printer == true ||
                 machine.interface_profile.cnc == true ||
                 machine.interface_profile.laser == true ||
-                machine.interface_profile.plotter == true))) ?? false))
-              id: "n32"
+                machine.interface_profile.plotter == true))) ?? false) ||
+                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
+                "b" : machine.configured_axes.B)) ?? null) != null) ?? false) ||
+                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
+                "c" : machine.configured_axes.C)) ?? null) != null) ?? false))
+              id: "n34"
           layout:
             gap: 8
             grow: 1
@@ -577,7 +660,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n34"
+          id: "n36"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -598,7 +681,7 @@ root:
                 kind: "navigate"
                 target: "stop.yaml"
                 mode: "push"
-          id: "n35"
+          id: "n37"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -607,7 +690,7 @@ root:
         height: 40
       style:
         background: "transparent"
-      id: "n33"
+      id: "n35"
   layout:
     width:
       percent: 100
@@ -925,13 +1008,92 @@ variants:
                     machine.interface_profile.plotter == true)) &&
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "a" : machine.configured_axes.A)) ?? null) != null))
+                -
+                  kind: "container"
+                  id: "prow3"
+                  children:
+                    -
+                      kind: "button"
+                      text: "B"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "button"
+                        background: "surface"
+                        foreground: "foreground"
+                        radius: 8
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "move-axis.yaml"
+                            mode: "push"
+                            arguments:
+                              axis: "b"
+                              mode:
+                                expr: "parameters.mode"
+                      visible_when: >-
+                        (at(machine.axes, ((machine.configured_axes ?? null) ==
+                        null ? "b" : machine.configured_axes.B)) ?? null) !=
+                        null
+                      id: "n16"
+                      text_align: "start"
+                      asset: "shared/icons/arrows-diagonal.png"
+                    -
+                      kind: "button"
+                      text: "C"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "button"
+                        background: "surface"
+                        foreground: "foreground"
+                        radius: 8
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "move-axis.yaml"
+                            mode: "push"
+                            arguments:
+                              axis: "c"
+                              mode:
+                                expr: "parameters.mode"
+                      visible_when: >-
+                        (at(machine.axes, ((machine.configured_axes ?? null) ==
+                        null ? "c" : machine.configured_axes.C)) ?? null) !=
+                        null
+                      id: "n17"
+                      text_align: "start"
+                      asset: "shared/icons/arrows-diagonal.png"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 8
+                    shrink: 0
+                    basis: 46
+                    min_height: 46
+                    max_height: 96
+                    grow: 1
+                  visible_when: >-
+                    ((at(machine.axes, ((machine.configured_axes ?? null) ==
+                    null ? "b" : machine.configured_axes.B)) ?? null) != null)
+                    || ((at(machine.axes, ((machine.configured_axes ?? null) ==
+                    null ? "c" : machine.configured_axes.C)) ?? null) != null)
               layout:
                 gap: 8
                 shrink: 0
-                grow: 2
-                basis: 100
-                min_height: 100
-                max_height: 200
+                grow: 3
+                basis: 154
+                min_height: 154
+                max_height: 304
               style:
                 background: "transparent"
               id: "n11"
@@ -964,8 +1126,12 @@ variants:
                 machine.interface_profile.printer == true ||
                 machine.interface_profile.cnc == true ||
                 machine.interface_profile.laser == true ||
-                machine.interface_profile.plotter == true))) ?? false))
-              id: "n16"
+                machine.interface_profile.plotter == true))) ?? false) ||
+                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
+                "b" : machine.configured_axes.B)) ?? null) != null) ?? false) ||
+                (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
+                "c" : machine.configured_axes.C)) ?? null) != null) ?? false))
+              id: "n18"
           layout:
             gap: 12
             grow: 1
@@ -994,7 +1160,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n18"
+              id: "n20"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -1015,7 +1181,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n19"
+              id: "n21"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -1024,7 +1190,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n17"
+          id: "n19"
       layout:
         width:
           percent: 100

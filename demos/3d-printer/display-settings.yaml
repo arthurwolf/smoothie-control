@@ -68,16 +68,7 @@ root:
           layout: {direction: "row", align: "start", gap: 12, shrink: 0}
           style: {background: "transparent"}
           id: "display_row"
-        -
-          kind: "button"
-          id: "sound_enabled"
-          asset: "icons/volume.png"
-          text: "Sound"
-          bindings: {text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""}
-          layout: {height: 52, shrink: 0, max_width: 640}
-          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
-          a11y: {label: "Sound"}
-          events: {activate: [{kind: "set_setting", key: "sound.enabled", value_expr: "!(settings.sound.enabled ?? true)"}]}
+        - {kind: "switch", id: "sound_enabled", label: "Sound", bindings: {value: "settings.sound.enabled ?? true"}, layout: {min_height: 52, shrink: 0}, events: {change: [{kind: "set_setting", key: "sound.enabled", value: {expr: "!(settings.sound.enabled ?? true)"}}]}}
       layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
       style: {background: "surface", radius: 14}
       id: "n4"
@@ -186,16 +177,7 @@ variants:
                   layout: {direction: "row", align: "start", gap: 12, shrink: 0}
                   style: {background: "transparent"}
                   id: "display_row"
-                -
-                  kind: "button"
-                  id: "sound_enabled"
-                  asset: "icons/volume.png"
-                  text: "Sound"
-                  bindings: {text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""}
-                  layout: {height: 52, shrink: 0, max_width: 640}
-                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
-                  a11y: {label: "Sound"}
-                  events: {activate: [{kind: "set_setting", key: "sound.enabled", value_expr: "!(settings.sound.enabled ?? true)"}]}
+                - {kind: "switch", id: "sound_enabled", label: "Sound", bindings: {value: "settings.sound.enabled ?? true"}, layout: {min_height: 52, shrink: 0}, events: {change: [{kind: "set_setting", key: "sound.enabled", value: {expr: "!(settings.sound.enabled ?? true)"}}]}}
               layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
               style: {background: "surface", radius: 14}
               id: "n4"
@@ -287,16 +269,7 @@ variants:
               layout: {direction: "row", align: "start", gap: 6, shrink: 0, wrap: true}
               style: {background: "transparent"}
               id: "display_row"
-            -
-              kind: "button"
-              id: "sound_enabled"
-              asset: "icons/volume.png"
-              text: "Sound"
-              bindings: {text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""}
-              layout: {height: 40, shrink: 0}
-              style: {background: "raised", foreground: "foreground", radius: 6, text_role: "label"}
-              a11y: {label: "Sound"}
-              events: {activate: [{kind: "set_setting", key: "sound.enabled", value_expr: "!(settings.sound.enabled ?? true)"}]}
+            - {kind: "switch", id: "sound_enabled", label: "Sound", bindings: {value: "settings.sound.enabled ?? true"}, layout: {min_height: 40, shrink: 0}, events: {change: [{kind: "set_setting", key: "sound.enabled", value: {expr: "!(settings.sound.enabled ?? true)"}}]}}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -384,16 +357,7 @@ variants:
               layout: {direction: "row", align: "start", gap: 6, shrink: 0}
               style: {background: "transparent"}
               id: "display_row"
-            -
-              kind: "button"
-              id: "sound_enabled"
-              asset: "icons/volume.png"
-              text: "Sound"
-              bindings: {text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""}
-              layout: {height: 40, shrink: 0}
-              style: {background: "raised", foreground: "foreground", radius: 6, text_role: "label"}
-              a11y: {label: "Sound"}
-              events: {activate: [{kind: "set_setting", key: "sound.enabled", value_expr: "!(settings.sound.enabled ?? true)"}]}
+            - {kind: "switch", id: "sound_enabled", label: "Sound", bindings: {value: "settings.sound.enabled ?? true"}, layout: {min_height: 40, shrink: 0}, events: {change: [{kind: "set_setting", key: "sound.enabled", value: {expr: "!(settings.sound.enabled ?? true)"}}]}}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -481,16 +445,7 @@ variants:
               layout: {direction: "row", align: "start", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "display_row"
-            -
-              kind: "button"
-              id: "sound_enabled"
-              asset: "icons/volume.png"
-              text: "Sound"
-              bindings: {text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""}
-              layout: {height: 28, shrink: 0}
-              style: {background: "raised", foreground: "foreground", radius: 6, text_role: "tiny_button"}
-              a11y: {label: "Sound"}
-              events: {activate: [{kind: "set_setting", key: "sound.enabled", value_expr: "!(settings.sound.enabled ?? true)"}]}
+            - {kind: "switch", id: "sound_enabled", label: "Sound", bindings: {value: "settings.sound.enabled ?? true"}, layout: {min_height: 28, shrink: 0}, events: {change: [{kind: "set_setting", key: "sound.enabled", value: {expr: "!(settings.sound.enabled ?? true)"}}]}}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -573,7 +528,7 @@ variants:
               layout: {direction: "row", gap: 4, shrink: 0, align: "center", height: 32}
               style: {background: "transparent"}
               id: "timeout_field"
-            - {kind: "button", id: "sound_enabled", text: "Sound", bindings: {text: "(settings.sound.enabled ?? true) ? \"Sound: on\" : \"Sound: off\""}, layout: {height: 28, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 6, text_role: "tiny_button"}, a11y: {label: "Sound"}, events: {activate: [{kind: "set_setting", key: "sound.enabled", value_expr: "!(settings.sound.enabled ?? true)"}]}}
+            - {kind: "switch", id: "sound_enabled", label: "Sound", bindings: {value: "settings.sound.enabled ?? true"}, layout: {min_height: 28, shrink: 0}, events: {change: [{kind: "set_setting", key: "sound.enabled", value: {expr: "!(settings.sound.enabled ?? true)"}}]}}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
