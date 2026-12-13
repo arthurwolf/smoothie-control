@@ -49,6 +49,8 @@ bool TelemetryStore::observe(const std::string& line,const std::string& kind,std
    if(token=="G20"||token=="G21"){++modes;mode=token=="G20"?"in":"mm";}
    if(token.size()==3&&token[0]=='G'&&token[1]=='5'&&token[2]>='4'&&token[2]<='9'){
     ++offsets;offset=token[2]-'3';
+   }else if(token.size()==5&&starts(token,"G59.")&&token[4]>='1'&&token[4]<='3'){
+    ++offsets;offset=6+(token[4]-'0');
    }
   }
   if(modes!=1)return false;

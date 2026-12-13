@@ -152,13 +152,18 @@ function cpp_default(field: Field): string {
  if (type.k === "enum") return `=${type.name}::${type.values[0]}`;
  return "";
 }
+/** C++ keywords (C++20 included: the ESP-IDF firmware builds as C++20 or later) that a contract field may be named after.
+ *  Their C++ member gets a trailing underscore; the JSON key and the TypeScript name keep the contract name. */
+const CPP_KEYWORDS = new Set(["requires", "concept", "co_await", "co_yield", "co_return", "char8_t", "consteval", "constinit", "export", "module", "import",
+ "class", "default", "delete", "new", "operator", "private", "protected", "public", "template", "this", "throw", "typename", "union", "virtual", "register", "auto", "case", "switch", "struct", "namespace", "mutable", "explicit", "friend", "inline", "static", "extern", "volatile", "goto", "do", "for", "while", "if", "else", "return", "break", "continue", "try", "catch", "sizeof", "typedef", "enum", "const", "bool", "int", "char", "float", "double", "long", "short", "signed", "unsigned", "void", "true", "false", "nullptr", "and", "or", "not", "xor"]);
+const cpp_member = (name: string): string => name.split(",").map(part => CPP_KEYWORDS.has(part) ? `${part}_` : part).join(",");
 function cpp_field(field: Field): string {
- const enum_decl = field.type.k === "enum" ? `enum class ${field.type.name}{${field.type.values.join(",")}};` : "";
+ const enum_decl = field.type.k === "enum" ? `enum class ${field.type.name}{${field.type.values.map(cpp_member).join(",")}};` : "";
  let type = field.cpp_override ?? cpp_type(field.type);
  const plain = field.cpp_override !== undefined || field.type.k === "list" || field.type.k === "map" || field.default_value !== undefined;
  if (field.optional && !plain) type = `std::optional<${type}>`;
  const doc = field.doc ? `/** ${field.doc} */` : "";
- return `${enum_decl}${doc}${type} ${field.name}${cpp_default(field)};`;
+ return `${enum_decl}${doc}${type} ${cpp_member(field.name)}${cpp_default(field)};`;
 }
 const cpp_fields = (fields: string[] = []): string => fields.map(parse_field).filter(f => f.lang !== "ts").map(cpp_field).join("");
 const cpp_doc = (doc?: string): string => doc ? `/** ${doc} */\n` : "";

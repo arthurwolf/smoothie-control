@@ -50,9 +50,13 @@ std::string_view generated_component_registry_sha256();
 /** SHA-256 of the compiled SCRG bytes (contracts/components/out/component-registry.screg); the registry digest compiled packs record (plan section 3.4). */
 std::string_view generated_component_registry_binary_sha256();
 Result<ThemeTokens> decode_theme(const Bytes& bytes,const Limits& limits,const ContentPath& path="");
+/** A catalogue file: {language, direction: ltr|rtl, strings: {English: translation}}; extra keys such as test_data are allowed. */
+Result<Locale> decode_locale(const Bytes& bytes,const Limits& limits,const ContentPath& path="");
 struct ThemeResolutionConfig {ThemeTokens base;std::optional<ThemeTokens> package_theme;std::optional<JsonValue::Object> user_override;std::map<ContentPath,ThemeTokens> parents;Limits limits;};
 struct ThemeResolution {ThemeTokens tokens;std::vector<ScError> diagnostics;};
 ThemeResolution resolve_theme(const ThemeResolutionConfig& config);
+/** First matching `size_classes` entry overrides spacing/radii tokens and remaps text roles; the result has no size_classes. */
+ThemeTokens apply_size_class(ThemeTokens tokens,const Viewport& viewport);
 /** data = bindings and state conditions; draw adds identifiers, theme/pointer/component roots and color functions; event adds pointer plus w/h/delta (components-v0.1 section 2). */
 enum class BindingScope {data,draw,event};
 Result<BindingExpression> parse_binding(const std::string& text,const Limits& limits,BindingScope scope=BindingScope::data);

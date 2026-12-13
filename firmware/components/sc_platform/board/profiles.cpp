@@ -6,6 +6,7 @@ BoardProfile selected_profile() {
     p.id = "unconfigured";
 #if CONFIG_SC_BOARD_WS_ORIGINAL_TOUCH
     p.id = "waveshare-original-touch-185";
+    p.pixels_per_mm = 7.66;
     p.revision = "original touch design; purchased revision unverified";
     p.evidence = "https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.85#internal-hardware-connections";
     p.flash_bytes = 16 * 1024 * 1024; p.psram_bytes = 8 * 1024 * 1024;
@@ -93,6 +94,7 @@ BoardProfile selected_profile() {
     p.complete = true;
 #elif CONFIG_SC_BOARD_CROWPANEL_ADVANCE_50
     p.id = "elecrow-crowpanel-advance-50";
+    p.pixels_per_mm = 7.35;
     p.revision = "purchased unit, CH340 serial MAC 90:da:72:50:8e:a0; hardware version (1.0..1.3) unverified";
     p.evidence = "https://github.com/Elecrow-RD/CrowPanel-Advance-5.0-HMI-ESP32-AI-Display-800x480 (Version 1.3 hardware guide, LovyanGFX driver)";
     p.flash_bytes = 16 * 1024 * 1024; p.psram_bytes = 8 * 1024 * 1024;
@@ -140,6 +142,7 @@ BoardProfile selected_profile() {
     // Pins from the vendor Arduino example 07_BATT_PWR_Test/user_config.h (waveshareteam/ESP32-S3-Touch-LCD-3.49).
     // Native panel orientation is 172 wide by 640 tall; the vendor's Rotated flag is off.
     p.id = "waveshare-349-bar";
+    p.pixels_per_mm = 7.48;
     p.revision = "Waveshare ESP32-S3-Touch-LCD-3.49 bring-up; purchased revision (V1 or V2 backlight/EXIO wiring) unverified";
     p.evidence = "https://github.com/waveshareteam/ESP32-S3-Touch-LCD-3.49 (Examples/Arduino/07_BATT_PWR_Test/user_config.h); https://docs.waveshare.com/ESP32-S3-Touch-LCD-3.49";
     p.flash_bytes = 16 * 1024 * 1024; p.psram_bytes = 8 * 1024 * 1024;
@@ -182,6 +185,7 @@ BoardProfile selected_profile() {
     // and the schematic: QSPI panel on GPIO9..14, panel RST GPIO21, touch RST GPIO3 (INT is on TCA9554 EXIO2, not read),
     // touch and system devices share I2C GPIO47/48, SD over SPI on GPIO2/4/5/6. Landscape 600x450 (MADCTL 0x30).
     p.id = "waveshare-241-amoled";
+    p.pixels_per_mm = 12.25;
     p.revision = "Waveshare ESP32-S3-Touch-AMOLED-2.41 bring-up; RM690B0 panel, FT6336 touch";
     p.evidence = "https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-2.41 (demo 09_LVGL_Test, 10_FactoryProgram, schematic)";
     p.flash_bytes = 16 * 1024 * 1024; p.psram_bytes = 8 * 1024 * 1024;
@@ -237,6 +241,7 @@ BoardProfile selected_profile() {
     p.complete = true;
 #elif CONFIG_SC_BOARD_WS_185B
     p.id = "waveshare-touch-185b";
+    p.pixels_per_mm = 7.66;
     p.evidence = "https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.85B";
     p.revision = "B design; not interchangeable with original";
     // Deliberately no cloned wiring. SDMMC GPIO12..17 alone is insufficient.

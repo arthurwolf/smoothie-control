@@ -32,6 +32,7 @@ Removed: classification of inventoried package YAML and byte/hash inspection bel
 | Node id, kind | Required. Kinds are container/text/image/icon/button/value/progress/toggle/number_input/text_input/list/canvas. |
 | layout, style, a11y, bindings, events | Defaults empty dictionaries with the specific defaults below. Unknown properties or event names fail. |
 | visible_when, enabled_when | Optional nonempty binding expressions; default true. Unknown visibility hides, unknown enablement disables with a reason. Parent disabled state propagates. |
+| repeat | Optional, on a child node: `{items: "<path>", max: 1..32}`. At decode time the node is expanded into `max` copies. In copy `i`, `$item` reads as `<items>.<i>`, `$index` as `i`, a string that is exactly `$number` becomes the number `i`, and every `id` gains `_i`. A copy is visible only while `(<items>.<i>.id ?? "") != ""`. All copies count toward node budgets, so keep `max` small (shipped screens use 16). |
 | children | Only container/list; defaults empty. Hidden children consume no layout/focus position. |
 | text | Text/button/value/toggle only; optional scalar string, including empty text. A value node without explicit text formats its resolved scalar value; missing/null/structured values display Unknown. |
 | asset | Image/icon/button only; optional pinned logical path. Missing image/icon reference or unavailable metrics uses a 32x32 fallback and diagnostic. Explicit axes can override intrinsic dimensions independently. |

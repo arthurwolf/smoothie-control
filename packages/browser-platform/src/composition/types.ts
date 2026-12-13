@@ -1,7 +1,7 @@
 import type { MachinePreview, MachinePreviewFlags } from './machine_preview';
 import type { InterfaceGraph } from './interface_graph';
 import type { HostPreviewState, NetworkOverride } from './host_preview';
-import type { FavoriteConfiguration,GestureAction,GestureConfiguration } from '@smoothie-control/contracts';
+import type {RuntimeConfig, FavoriteConfiguration,GestureAction,GestureConfiguration } from '@smoothie-control/contracts';
 import type { ComponentRegistry, InterfaceMetadata, ControlScheme, CoreEffect, CoreEvent, InputEvent, JsonValue, Limits, MachineIntent, MachineProfile, MachineSnapshot, PluginConfig, RequestKey, Result, RuntimeSnapshot, ScError, ThemeTokens, TransportLimits, Viewport } from '@smoothie-control/contracts';
 import type { BrowserEngineOptions } from '@smoothie-control/plugins';
 import type { PackageSource, PackageReadLimits } from '../content/source';
@@ -41,7 +41,7 @@ export interface BrowserApplicationConfig {
  readonly window:Window;readonly document:Document;readonly now_ms:()=>number;readonly crypto:Crypto;readonly environment:BrowserTransportEnvironment;
  readonly database:BrowserDatabase;readonly content_files:ContentFiles;readonly limits:Limits;readonly package_limits:PackageReadLimits;readonly transport_limits:TransportLimits;
  readonly plugin_config:PluginConfig;readonly plugin_worker_url:URL;readonly worker_factory?:BrowserEngineOptions['worker_factory'];
- readonly themes?:Readonly<Record<string,ThemeTokens>>;readonly create_resize_observer:(callback:()=>void)=>Pick<ResizeObserver,'observe'|'disconnect'>;readonly initial_theme:ThemeTokens;readonly viewport:Viewport;readonly capabilities:CapabilityInventory;readonly create_audio_context:()=>AudioContext;
+ readonly themes?:Readonly<Record<string,ThemeTokens>>;readonly create_resize_observer:(callback:()=>void)=>Pick<ResizeObserver,'observe'|'disconnect'>;readonly initial_theme:ThemeTokens;readonly locale?:RuntimeConfig["locale"];readonly viewport:Viewport;readonly capabilities:CapabilityInventory;readonly create_audio_context:()=>AudioContext;
  readonly decode_image:(blob:Blob)=>Promise<ImageBitmap>;readonly object_urls:Pick<typeof URL,'createObjectURL'|'revokeObjectURL'>;
 }
 /** Import an interface from a source (optionally under an explicit id such as `sd:cnc`), or reopen one already stored. */

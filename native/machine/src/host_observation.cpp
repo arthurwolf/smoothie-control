@@ -22,7 +22,7 @@ Result<void> TelemetryStore::host_observation(const JsonValue& input,std::uint64
   }else if(key=="spindle_rpm"||key=="laser_power"||key=="tool"||key=="work_offset"||key=="layer"||key=="layer_count"||key=="elapsed_s"||key=="remaining_s"){
    const std::string store=key=="spindle_rpm"?"spindle.speed":key=="laser_power"?"laser.power":key=="tool"||key=="work_offset"?key:"job."+key;
    const std::string unit=key=="spindle_rpm"?"rpm":key=="laser_power"?"percent":key=="tool"?"tool":key=="work_offset"?"wcs":key=="layer"||key=="layer_count"?"layer":"second";
-   const double max=key=="laser_power"?100:key=="tool"?255:key=="work_offset"?6:key=="elapsed_s"||key=="remaining_s"?8640000:1000000;
+   const double max=key=="laser_power"?100:key=="tool"?255:key=="work_offset"?9:key=="elapsed_s"||key=="remaining_s"?8640000:1000000;
    if(!number(store,value,unit,key=="work_offset"?1:0,max,key=="tool"||key=="work_offset"||key=="layer"||key=="layer_count"))return bad(key);
   }else if(key=="overrides"){
    const auto group=object(value);if(!group||!only(*group,{"feed","speed","flow"}))return bad(key);

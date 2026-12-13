@@ -119,6 +119,12 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
   auto dialect=output_dialect(config.profile,*mapping);
   if(!dialect)return reject("unsupported_operation","Output encoding not evidenced for generation/module");
   if(intent.unit!=mapping->unit)return reject("invalid_unit","Output unit differs from host mapping");
+  if(mapping->kind==OutputMapping::Kind::heater&&mapping->tool&&!(snapshot.tool&&snapshot.tool->validity==Measurement::Validity::known&&snapshot.tool->value==double(*mapping->tool)))
+   return reject("busy","This hotend can be set only while its tool is selected");
+  if(mapping->kind==OutputMapping::Kind::switch_){
+   if(intent.value!=0&&intent.value!=1)return reject("out_of_range","A switch takes 0 or 1");
+   text=intent.value!=0?mapping->write.on_code:*mapping->write.off_code;break;
+  }
   if(!std::isfinite(intent.value)||intent.value<mapping->min||intent.value>mapping->max)return reject("out_of_range","Output outside configured range");
   auto number=format_decimal(intent.value*dialect->scale);if(!number.ok)return Result<std::vector<WireCommand>>::failure(number.error);text=intent.value==0&&mapping->write.off_code?*mapping->write.off_code:mapping->write.on_code+" S"+number.value;break;
  }
@@ -162,9 +168,9 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
   text="T"+std::to_string(static_cast<int>(intent.tool));break;
  }
  case K::set_work_offset:{
-  if(!std::isfinite(intent.index)||std::floor(intent.index)!=intent.index||intent.index<1||intent.index>6)return reject("out_of_range","Work offset must be integer 1..6");
+  if(!std::isfinite(intent.index)||std::floor(intent.index)!=intent.index||intent.index<1||intent.index>9)return reject("out_of_range","Work offset must be integer 1..9");
   if(!idle_without_file(snapshot))return reject("busy","Work offset requires observed Idle without active file");
-  if(!intent.zero_axes_present&&intent.zero_axes.empty()){text="G"+std::to_string(53+static_cast<int>(intent.index));break;}
+  if(!intent.zero_axes_present&&intent.zero_axes.empty()){const int system=static_cast<int>(intent.index);text=system<=6?"G"+std::to_string(53+system):"G59."+std::to_string(system-6);break;}
   if(intent.zero_axes.empty()||intent.zero_axes.size()>3)return reject("invalid_axis","Zeroing requires one to three unique axes");
   std::set<std::string> unique;std::string letters;for(const auto& id:intent.zero_axes){auto axis=config.profile.axis_map.find(id);if(axis==config.profile.axis_map.end()||axis->second.size()!=1||std::string("XYZ").find(axis->second)==std::string::npos||!unique.insert(id).second)return reject("invalid_axis","Zeroing requires unique configured X, Y or Z axes");letters+=" "+axis->second+"0";}
   text="G10 L20 P"+std::to_string(static_cast<int>(intent.index))+letters;break;

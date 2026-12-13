@@ -26,7 +26,14 @@ bool in_pointer_region(const Viewport& viewport,double x,double y){
  const double dx=x-circle.cx,dy=y-circle.cy;
  return dx*dx+dy*dy<=circle.radius*circle.radius;
 }
-const RenderNode* hit(const RenderFrame& frame,double x,double y){if(!in_pointer_region(frame.viewport,x,y))return nullptr;for(auto i=frame.nodes.rbegin();i!=frame.nodes.rend();i++)if(i->interaction.enabled&&i->kind!=PrimitiveKind::container&&interactive(*i)&&contains(i->bounds,x,y)&&contains(i->clip,x,y))return &*i;return nullptr;}
+const RenderNode* hit(const RenderFrame& frame,double x,double y){if(!in_pointer_region(frame.viewport,x,y))return nullptr;for(auto i=frame.nodes.rbegin();i!=frame.nodes.rend();i++)if(i->interaction.enabled&&i->kind!=PrimitiveKind::container&&interactive(*i)&&contains(i->bounds,x,y)&&contains(i->clip,x,y))return &*i;
+ // A touch in a gap goes to the nearest control whose 7 mm target covers it; a touch on a control is never taken from it.
+ const double target=7*frame.viewport.pixels_per_mm;const RenderNode* nearest=nullptr;double best=0;
+ for(auto i=frame.nodes.rbegin();target>0&&i!=frame.nodes.rend();i++){if(!i->interaction.enabled||i->kind==PrimitiveKind::container||!interactive(*i)||i->clip.width<=0||i->clip.height<=0)continue;
+  const double dx=std::max({i->clip.x-x,0.0,x-i->clip.x-i->clip.width}),dy=std::max({i->clip.y-y,0.0,y-i->clip.y-i->clip.height});
+  if(dx>std::max(0.0,target-i->clip.width)/2||dy>std::max(0.0,target-i->clip.height)/2)continue;
+  if(!nearest||dx*dx+dy*dy<best){nearest=&*i;best=dx*dx+dy*dy;}}
+ return nearest;}
 std::optional<std::string> move(const std::vector<std::string>& order,const std::optional<std::string>& focus,int delta){return move_focus(order,focus,delta);}
 constexpr double drag_threshold=8;
 bool is_surface(const RenderNode* n){return n&&(n->kind==PrimitiveKind::canvas||n->kind==PrimitiveKind::svg);}

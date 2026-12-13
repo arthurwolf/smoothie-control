@@ -24,7 +24,7 @@ export function validate_config(config: MachineConfig): Result<void> {
     const dialect = output_dialect(profile,output);
     if (!/^[A-Za-z][A-Za-z0-9_.-]{0,63}$/.test(output.id) || profile.units[output.id] !== output.unit || !dialect || !Number.isFinite(output.min) || !Number.isFinite(output.max) || output.min < 0 || output.min > output.max || output.max > dialect.ceiling) return failure('invalid_profile','Output needs an evidenced module mapping, compatible unit and bounded explicit range');
   }
-  if (profile.output_map && new Set(profile.output_map.map(output=>output.write.on_code)).size !== profile.output_map.length) return failure('invalid_profile','Output commands overlap without an evidenced selector');
+  if (profile.output_map && new Set(profile.output_map.map(output=>`${output.write.on_code} ${output.tool ?? ''}`)).size !== profile.output_map.length) return failure('invalid_profile','Output commands overlap without an evidenced selector');
   for (const [target,range] of Object.entries(profile.override_limits ?? {})) {
     if (!['feed','speed','flow'].includes(target) || !range || typeof range !== 'object' || Array.isArray(range)) return failure('invalid_profile','Override limits name feed, speed or flow only');
     const {min,max} = range as {min?:number;max?:number};

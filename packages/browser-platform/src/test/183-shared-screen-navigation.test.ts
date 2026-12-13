@@ -1,3 +1,4 @@
+import { COMPONENT_REGISTRY } from '@smoothie-control/contracts';
 import { expect, it } from 'bun:test';
 import { decode_theme } from '@smoothie-control/core';
 import { folder_inventory } from './support/folder_inventory';
@@ -16,7 +17,7 @@ async function inventory(family:string):Promise<Map<string,Uint8Array>>{
 for(const family of ['printer','cnc'])it(`should return from shared Wi-Fi scanning to the ${family} caller with inherited theme and no machine requests`,async()=>{
  const files=await inventory(family);
  const theme=required(decode_theme(files.get('theme.yaml')!,DEFAULT_LIMITS));
- const driver=new Driver({theme});
+ const driver=new Driver({registry:COMPONENT_REGISTRY,theme});
  let last_frame:RenderFrame|undefined;
  const host_events:CoreEvent[]=[];
  const timers=new Map<number,()=>void>();let next_timer=0;

@@ -131,7 +131,7 @@ struct RomEntry {
 };
 // Fixed by partitions/qemu-16mb.csv. The partition API is unusable here: in QEMU the PSRAM mapping leaves no virtual
 // address range for its table mmap, so the flash is read directly.
-constexpr uint32_t rom_partition_offset = 0x520000;
+constexpr uint32_t rom_partition_offset = 0x620000;
 uint32_t rom_flash_offset = rom_partition_offset;  // adjusted by rom_load if QEMU's flash view is shifted
 bool rom_ready = false;
 esp_err_t rom_read_direct(uint32_t offset, void *dst, size_t size) {

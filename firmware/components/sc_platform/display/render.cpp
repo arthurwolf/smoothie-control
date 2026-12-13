@@ -48,7 +48,7 @@ void rectangle(lv_layer_t *layer, lv_area_t bounds, lv_color_t fill, lv_opa_t op
 // `wrap` or `max_lines` (section 10.2 "legacy"), and for single-line chrome such as input fields.
 void label(lv_layer_t *layer, lv_area_t bounds, const std::string &text, lv_color_t c, lv_opa_t opacity = LV_OPA_COVER,
            const lv_font_t *font = sd_fonts::face(14), int32_t line_space = 0, bool centered = false,
-           lv_text_align_t align = LV_TEXT_ALIGN_AUTO) {
+           lv_text_align_t align = LV_TEXT_ALIGN_AUTO, int32_t letter_space = 0) {
     lv_draw_label_dsc_t d;
     lv_draw_label_dsc_init(&d);
     d.text = text.c_str();
@@ -56,10 +56,11 @@ void label(lv_layer_t *layer, lv_area_t bounds, const std::string &text, lv_colo
     d.color = c;
     d.opa = opacity;
     d.line_space = line_space;
+    d.letter_space = letter_space;
     d.align = align;
     if (centered) {
         lv_point_t measured{};
-        lv_text_get_size(&measured, text.c_str(), font, 0, line_space, std::max<int32_t>(1, bounds.x2 - bounds.x1 + 1),
+        lv_text_get_size(&measured, text.c_str(), font, letter_space, line_space, std::max<int32_t>(1, bounds.x2 - bounds.x1 + 1),
                          LV_TEXT_FLAG_NONE);
         const int32_t height = bounds.y2 - bounds.y1 + 1;
         bounds.y1 += std::max<int32_t>(0, (height - measured.y) / 2);
@@ -111,8 +112,23 @@ struct TextSpec {
     shared::Options options;
     std::optional<Align> authored;
     Align fallback = Align::start; // buttons centre their caption unless `text_align` says otherwise
+    int32_t tracking = 0; // theme letter spacing in px
     Align effective() const { return authored.value_or(fallback); }
 };
+// Capitals for ASCII and the Latin-1 letters of UTF-8 text (theme `uppercase`); other scripts are left as they are.
+std::string upper(std::string text) {
+    for (size_t i = 0; i < text.size(); ++i) {
+        const auto byte = static_cast<unsigned char>(text[i]);
+        if (byte >= 'a' && byte <= 'z') {
+            text[i] = char(byte - 32);
+        } else if (byte == 0xc3 && i + 1 < text.size()) {
+            const auto next = static_cast<unsigned char>(text[++i]);
+            if (next >= 0xa0 && next <= 0xbe && next != 0xb7)
+                text[i] = char(next - 0x20);
+        }
+    }
+    return text;
+}
 shared::Wrap wrap_of(const std::optional<std::string> &value) {
     if (value && *value == "none")
         return shared::Wrap::none;
@@ -137,8 +153,9 @@ TextSpec spec_of(const RenderNode &n, Align fallback) {
 // Glyph advances of one face, including the kerning pair with the next scalar: exactly what lv_draw_label steps by.
 struct Advance {
     const lv_font_t *face;
+    int32_t tracking = 0;
     double operator()(uint32_t scalar, uint32_t next) const {
-        return double(lv_font_get_glyph_width(face, scalar, next));
+        return double(lv_font_get_glyph_width(face, scalar, next)) + tracking;
     }
 };
 struct BlockMetrics {
@@ -150,7 +167,7 @@ BlockMetrics measure_block(const std::string &text, const TextSpec &spec, const 
     m.pitch = double(face->line_height) + spacing;
     if (!spec.shared) {
         lv_point_t size{};
-        lv_text_get_size(&size, text.c_str(), face, 0, spacing, max_width ? std::min<double>(max_width, 32767) : 32767,
+        lv_text_get_size(&size, text.c_str(), face, spec.tracking, spacing, max_width ? std::min<double>(max_width, 32767) : 32767,
                          LV_TEXT_FLAG_NONE);
         m.width = size.x;
         m.height = size.y;
@@ -158,7 +175,7 @@ BlockMetrics measure_block(const std::string &text, const TextSpec &spec, const 
     }
     auto options = spec.options;
     options.max_width = max_width;
-    const auto result = shared::layout(text, options, Advance{face}, [](const shared::Line &) {});
+    const auto result = shared::layout(text, options, Advance{face, spec.tracking}, [](const shared::Line &) {});
     // A single scalar wider than the box still takes a line of its own; the box width is the cap otherwise.
     m.width = max_width > 0 && options.wrap != shared::Wrap::none ? std::min(result.width, max_width) : result.width;
     m.height = double(result.kept) * m.pitch;
@@ -172,10 +189,10 @@ struct FittedFace {
 // Round-screen chord widths can be narrower than a theme's title role. Keep
 // authored titles on one line by choosing the largest available face that fits.
 FittedFace fit_title_face(const std::string &text, const lv_font_t *face, int32_t spacing, int32_t width,
-                          int32_t height) {
+                          int32_t height, int32_t tracking) {
     const auto fits = [&](const lv_font_t *candidate, int32_t candidate_spacing) {
         lv_point_t measured{};
-        lv_text_get_size(&measured, text.c_str(), candidate, 0, candidate_spacing, 32767, LV_TEXT_FLAG_NONE);
+        lv_text_get_size(&measured, text.c_str(), candidate, tracking, candidate_spacing, 32767, LV_TEXT_FLAG_NONE);
         return measured.x <= width && measured.y <= height;
     };
     if (fits(face, spacing))
@@ -201,7 +218,7 @@ lv_area_t run_area(const TextPlan &plan, const TextLine &line, int32_t y, const 
     return {x, y, x + line.width + 2, y + face->line_height - 1};
 }
 void draw_single_line(lv_layer_t *layer, lv_area_t line, const std::string &text, lv_color_t c, lv_opa_t opacity,
-                      const lv_font_t *face) {
+                      const lv_font_t *face, int32_t letter_space) {
     lv_draw_label_dsc_t d;
     lv_draw_label_dsc_init(&d);
     d.text = text.c_str();
@@ -209,6 +226,7 @@ void draw_single_line(lv_layer_t *layer, lv_area_t line, const std::string &text
     d.color = c;
     d.opa = opacity;
     d.align = LV_TEXT_ALIGN_LEFT;
+    d.letter_space = letter_space;
     d.flag = LV_TEXT_FLAG_EXPAND; // the breaker already fitted this line; LVGL must not wrap it again
     d.text_local = 1;
     lv_draw_label(layer, &d, &line);
@@ -223,13 +241,14 @@ TextPlan plan_text(TextLayoutCache &cache, lv_area_t box, const std::string &tex
         return plan;
     plan.align = spec.effective();
     plan.box = box;
-    TextLayoutKey key{text, face, spacing, box_width, 0, 0, 0, false};
+    plan.tracking = spec.tracking;
+    TextLayoutKey key{text, face, spacing, box_width, 0, 0, 0, false, spec.tracking};
     if (!spec.shared || text.size() > 16384) {
         plan.mode = TextPlan::Mode::legacy;
         plan.authored = spec.authored.has_value();
         plan.layout = cache.get(std::move(key), [&] {
             lv_point_t measured{};
-            lv_text_get_size(&measured, text.c_str(), face, 0, spacing, box_width, LV_TEXT_FLAG_NONE);
+            lv_text_get_size(&measured, text.c_str(), face, spec.tracking, spacing, box_width, LV_TEXT_FLAG_NONE);
             TextLayout layout;
             layout.width = measured.x;
             layout.height = measured.y;
@@ -253,7 +272,7 @@ TextPlan plan_text(TextLayoutCache &cache, lv_area_t box, const std::string &tex
         TextLayout layout;
         size_t index = 0;
         std::string piece;
-        const auto counted = shared::layout(text, options, Advance{face}, [&](const shared::Line &line) {
+        const auto counted = shared::layout(text, options, Advance{face, spec.tracking}, [&](const shared::Line &line) {
             if (index++ >= visible)
                 return;
             piece.clear();
@@ -273,14 +292,15 @@ void paint_text(lv_layer_t *layer, const TextPlan &plan, const std::string &text
         label(layer, plan.box, text, c, opacity, face, spacing, false,
               plan.align == Align::center ? LV_TEXT_ALIGN_CENTER
               : plan.align == Align::end  ? LV_TEXT_ALIGN_RIGHT
-                                          : LV_TEXT_ALIGN_LEFT);
+                                          : LV_TEXT_ALIGN_LEFT,
+              plan.tracking);
         return;
     }
     if (plan.mode != TextPlan::Mode::runs)
         return;
     int32_t y = plan.first_y;
     for (const auto &line : plan.layout->lines) {
-        draw_single_line(layer, run_area(plan, line, y, face), line.text, c, opacity, face);
+        draw_single_line(layer, run_area(plan, line, y, face), line.text, c, opacity, face, plan.tracking);
         y += face->line_height + spacing;
     }
 }
@@ -331,7 +351,7 @@ const std::string &toggle_caption(const std::string &text, bool checked) {
     return text.empty() ? (checked ? on : off) : text;
 }
 // Resolved against the theme once per presented frame (plan_node); the painter reads them for every repaint strip.
-NodeColors resolve_colors(const RenderNode &n, const palette::Palette &pal, const ThemeTokens *tokens) {
+NodeColors resolve_colors(const RenderNode &n, const palette::Palette &pal) {
     NodeColors c;
     c.background = pal.resolve(n.style.background);
     c.border = pal.resolve(n.style.border_color);
@@ -339,12 +359,7 @@ NodeColors resolve_colors(const RenderNode &n, const palette::Palette &pal, cons
     // fallback chains); emergency colours exist only for a theme that never arrived (palette.hpp).
     c.foreground = pal.resolve(n.style.foreground).value_or(pal.token_or("foreground", palette::Emergency::foreground));
     c.edge = c.border.value_or(pal.token_or("border", c.foreground));
-    c.opacity = static_cast<lv_opa_t>(
-        255 * std::clamp(n.style.opacity.value_or(1.0) *
-                             // Engine decorations (key hints, scroll-more pills) are disabled canvases by construction, but
-                             // their own 8-digit alpha is the whole look: never dim them like a disabled control.
-                             (n.interaction.enabled || n.decoration ? 1.0 : (tokens ? tokens->states.disabled_opacity : 0.5)),
-                         0.0, 1.0));
+    c.opacity = palette::node_opacity(n);
     const bool has_fill = c.background && opa(c.background, c.opacity) > LV_OPA_TRANSP;
     // Fill of a control's own part (progress track, toggle box, list row) when the node has no visible surface.
     c.part = has_fill ? *c.background : pal.token_or("raised", palette::Emergency::raised);
@@ -392,6 +407,7 @@ void Renderer::paint(lv_layer_t *layer) {
     if (!plan_current())
         plan_frame();
     auto render = [&] {
+        paint_backdrop(layer);
         for (size_t i = 0; i < frame_.nodes.size(); ++i)
             if (!plan_[i].paint_with_owner)
                 paint_node(layer, frame_.nodes[i], plan_[i]);
@@ -542,11 +558,111 @@ void Renderer::paint_recovery_list(lv_layer_t *layer) {
     }
     layer->_clip_area = original_clip;
 }
+// Theme drop shadows (CSS box-shadow meaning) under a node box, last first so the first lies on top. The engine keeps them
+// only on painted boxes and gives them their own clip, since the node clip stops at the box; they are drawn even when
+// the repaint strip misses the box itself. LVGL blurs `shadow_width` across the outline (half outside) where CSS blurs
+// `blur` outside it, so the width is twice the blur.
+// Theme `backdrop` (gradient, discs, grid), painted under every repaint strip. The gradient is drawn as bands along
+// its main axis (diagonals are approximated) and a soft disc as stacked rings: no blur on this hardware.
+void Renderer::paint_backdrop(lv_layer_t *layer) {
+    if (!frame_.theme_tokens || !frame_.theme_tokens->backdrop)
+        return;
+    const auto &backdrop = *frame_.theme_tokens->backdrop;
+    const auto pal = theme_palette();
+    const int32_t width = pixels(frame_.viewport.width, 1, 4096), height = pixels(frame_.viewport.height, 1, 4096);
+    const lv_area_t screen{0, 0, width - 1, height - 1};
+    if (const auto base = pal.token("background"))
+        rectangle(layer, screen, lv(*base), LV_OPA_COVER);
+    std::vector<Rgba> stops;
+    for (const auto &stop : backdrop.stops)
+        if (const auto color = pal.resolve(std::optional<std::string>(stop)))
+            stops.push_back(*color);
+    if (stops.size() > 1) {
+        const double radians = backdrop.angle * 3.14159265358979323846 / 180.0;
+        const double dx = std::sin(radians), dy = -std::cos(radians);
+        const bool vertical = std::abs(dy) >= std::abs(dx);
+        const bool reversed = vertical ? dy < 0 : dx < 0;
+        const int32_t length = vertical ? height : width;
+        constexpr int32_t band = 6;
+        for (int32_t at = 0; at < length; at += band) {
+            const lv_area_t bar = vertical ? lv_area_t{0, at, width - 1, std::min(at + band, height) - 1}
+                                           : lv_area_t{at, 0, std::min(at + band, width) - 1, height - 1};
+            if (!dirty_bands::overlaps(box_of(bar), box_of(layer->_clip_area)))
+                continue;
+            double t = std::clamp((at + band / 2.0) / length, 0.0, 1.0);
+            if (reversed)
+                t = 1 - t;
+            const double position = t * double(stops.size() - 1);
+            const size_t index = std::min(size_t(position), stops.size() - 2);
+            const auto fraction = uint8_t(std::lround(std::clamp(position - double(index), 0.0, 1.0) * 255));
+            rectangle(layer, bar, lv_color_mix(lv(stops[index + 1]), lv(stops[index]), fraction), LV_OPA_COVER);
+        }
+    }
+    for (const auto &disc : backdrop.shapes) {
+        const auto color = pal.resolve(std::optional<std::string>(disc.color));
+        if (!color)
+            continue;
+        const double radius = disc.radius * std::max(width, height);
+        const int32_t cx = int32_t(std::lround(disc.x * width)), cy = int32_t(std::lround(disc.y * height));
+        const int rings = disc.softness > 0 ? 5 : 1;
+        const lv_opa_t full = opa(color, LV_OPA_COVER);
+        for (int ring = 0; ring < rings; ++ring) {
+            const auto r = int32_t(std::lround(radius * (1 - disc.softness * ring / double(rings))));
+            if (r <= 0)
+                continue;
+            rectangle(layer, {cx - r, cy - r, cx + r - 1, cy + r - 1}, lv(*color),
+                      lv_opa_t(unsigned(full) / unsigned(rings)), LV_RADIUS_CIRCLE);
+        }
+    }
+    if (backdrop.grid) {
+        const auto &grid = *backdrop.grid;
+        if (const auto color = pal.resolve(std::optional<std::string>(grid.color))) {
+            const int32_t step = pixels(grid.size, 8, 512), line = std::max<int32_t>(1, pixels(grid.width, 0, 4));
+            const auto line_opacity = opa(color, LV_OPA_COVER);
+            for (int32_t x = 0; x < width; x += step)
+                rectangle(layer, {x, 0, x + line - 1, height - 1}, lv(*color), line_opacity);
+            for (int32_t y = 0; y < height; y += step)
+                rectangle(layer, {0, y, width - 1, y + line - 1}, lv(*color), line_opacity);
+        }
+    }
+}
+
+void Renderer::paint_shadows(lv_layer_t *layer, const RenderNode &n, const NodePlan &plan, const lv_area_t &strip) {
+    if (n.decoration || !n.shadow_clip || n.style.shadows.empty())
+        return;
+    const lv_area_t shadow_clip = area(*n.shadow_clip);
+    lv_area_t shadow_area;
+    if (!lv_area_intersect(&shadow_area, &strip, &shadow_clip))
+        return;
+    const auto bounds = area(n.bounds);
+    const int radius = pixels(n.style.radius.value_or(0), 0, 4096);
+    layer->_clip_area = shadow_area;
+    for (auto shadow = n.style.shadows.rbegin(); shadow != n.style.shadows.rend(); ++shadow) {
+        const auto color = palette::parse(shadow->color);
+        if (!color)
+            continue;
+        lv_draw_rect_dsc_t d;
+        lv_draw_rect_dsc_init(&d);
+        d.bg_opa = LV_OPA_TRANSP;
+        d.border_width = 0;
+        d.radius = radius;
+        d.shadow_color = lv(*color);
+        d.shadow_opa = opa(color, plan.colors.opacity);
+        d.shadow_width = pixels(2 * shadow->blur, 0, 128);
+        d.shadow_spread = pixels(shadow->spread, -32, 32);
+        d.shadow_offset_x = pixels(shadow->x, -32, 32);
+        d.shadow_offset_y = pixels(shadow->y, -32, 32);
+        lv_draw_rect(layer, &d, &bounds);
+    }
+    layer->_clip_area = strip;
+}
+
 void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan &plan) {
     // Most nodes of a repaint strip lie outside it: leave before any descriptor is set up.
     const auto saved = layer->_clip_area;
     if (!dirty_bands::overlaps(plan.extent, box_of(saved)))
         return;
+    paint_shadows(layer, n, plan, saved);
     auto clip = area(n.clip);
     lv_area_t clipped;
     if (!lv_area_intersect(&clipped, &saved, &clip))
@@ -590,6 +706,50 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
     if (!n.decoration && (has_fill || border_width > 0))
         rectangle(layer, bounds, lv(background.value_or(Rgba{})), has_fill ? background_opacity : lv_opa_t(LV_OPA_TRANSP), radius,
                   lv(edge_color), border_width, edge_opacity);
+    // Theme bevel rings (retro-style raised/sunken edges), outermost first, inside the border. The engine already
+    // dropped them on boxes that paint nothing and resolved their colours to hex.
+    if (!n.decoration && !n.style.edges.empty()) {
+        int32_t depth = border_width;
+        for (const auto &ring : n.style.edges) {
+            const int32_t width = std::max<int32_t>(1, pixels(ring.width, 0, 16));
+            const lv_area_t inner{bounds.x1 + depth, bounds.y1 + depth, bounds.x2 - depth, bounds.y2 - depth};
+            if (inner.x2 - inner.x1 < 2 * width || inner.y2 - inner.y1 < 2 * width)
+                break;
+            const struct { const std::string *color; lv_border_side_t sides; } halves[] = {
+                {&ring.bottom_right, lv_border_side_t(LV_BORDER_SIDE_BOTTOM | LV_BORDER_SIDE_RIGHT)},
+                {&ring.top_left, lv_border_side_t(LV_BORDER_SIDE_TOP | LV_BORDER_SIDE_LEFT)}};
+            for (const auto &half : halves) {
+                const auto color = palette::parse(*half.color);
+                if (!color)
+                    continue;
+                lv_draw_rect_dsc_t d;
+                lv_draw_rect_dsc_init(&d);
+                d.bg_opa = LV_OPA_TRANSP;
+                d.radius = std::max(0, radius - int(depth));
+                d.border_color = lv(*color);
+                d.border_width = width;
+                d.border_side = half.sides;
+                d.border_opa = opa(color, opacity);
+                lv_draw_rect(layer, &d, &inner);
+            }
+            depth += width;
+        }
+    }
+    // HUD corner marks: an L at the top-left and the bottom-right, inside the border.
+    if (!n.decoration && n.style.brackets) {
+        const auto &marks = *n.style.brackets;
+        if (const auto color = palette::parse(marks.color)) {
+            const int32_t inset = border_width + pixels(marks.inset, 0, 32), size = pixels(marks.size, 0, 64),
+                          thick = std::max<int32_t>(1, pixels(marks.width, 0, 8));
+            const lv_area_t in{bounds.x1 + inset, bounds.y1 + inset, bounds.x2 - inset, bounds.y2 - inset};
+            const auto mark_opacity = opa(color, opacity);
+            for (const lv_area_t &bar : {lv_area_t{in.x1, in.y1, in.x1 + size - 1, in.y1 + thick - 1},
+                                         lv_area_t{in.x1, in.y1, in.x1 + thick - 1, in.y1 + size - 1},
+                                         lv_area_t{in.x2 - size + 1, in.y2 - thick + 1, in.x2, in.y2},
+                                         lv_area_t{in.x2 - thick + 1, in.y2 - size + 1, in.x2, in.y2}})
+                rectangle(layer, bar, lv(*color), mark_opacity);
+        }
+    }
     if (plan.key_hint) {
         const auto index = *plan.key_hint;
         paint_node(layer, frame_.nodes[index], plan_[index]);
@@ -635,11 +795,13 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
             for (unsigned char byte : text)
                 if ((byte & 0xc0u) != 0x80u) masked.push_back('*');
         }
-        auto caption = bounds;
-        const int32_t inset = std::clamp<int32_t>((caption.x2 - caption.x1) / 4, 0, 8);
-        caption.x1 += inset;
+        auto caption = n.label_box ? area(*n.label_box) : bounds;
         const auto right_inset = int32_t(std::floor(n.content_inset_right));
-        caption.x2 = std::max(caption.x1, caption.x2 - std::max(inset, right_inset));
+        if (!n.label_box) {
+            const int32_t inset = std::clamp<int32_t>((caption.x2 - caption.x1) / 4, 0, 8);
+            caption.x1 += inset;
+            caption.x2 = std::max(caption.x1, caption.x2 - std::max(inset, right_inset));
+        }
         const std::string value = placeholder ? n.placeholder.value_or("") : n.secret ? masked : text;
         const auto ink = lv(placeholder ? muted.value_or(fg_color) : fg_color);
         if (n.interaction.error_reason) {
@@ -650,7 +812,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
                 const auto width = [&](const std::string &message) {
                     return int32_t(std::ceil(measure_block(message, TextSpec{}, error_face, 0, 0).width));
                 };
-                const std::string short_error = "Check value";
+                const std::string short_error = frame_.theme_tokens ? frame_.theme_tokens->states.error_label : "Error";
                 const std::string &reason = *n.interaction.error_reason;
                 const std::string message = width(reason) <= available ? reason :
                                             width(short_error) <= available ? short_error : "!";
@@ -908,7 +1070,11 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
     plan.text = value_text(n);
     if (n.kind == PrimitiveKind::button && n.interaction.busy)
         plan.text = frame_.theme_tokens ? frame_.theme_tokens->states.busy_label : "Busy";
-    plan.colors = resolve_colors(n, theme_palette(), frame_.theme_tokens ? &*frame_.theme_tokens : nullptr);
+    plan.colors = resolve_colors(n, theme_palette());
+    const int32_t letter_space = tracking(role, theme_id);
+    if (uppercase(role, theme_id) && (n.kind == PrimitiveKind::text || n.kind == PrimitiveKind::value ||
+                                      n.kind == PrimitiveKind::button || n.kind == PrimitiveKind::toggle))
+        plan.text = upper(std::move(plan.text));
     const auto bounds = area(n.bounds);
     const Box clip = box_of(area(n.clip));
     // Everything the node can paint, so a repaint strip that misses it skips the node.
@@ -924,10 +1090,11 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
         content.x2 = std::max(content.x1, content.x2 - int32_t(std::floor(n.content_inset_right)));
         auto text_bounds = content;
         const bool button = n.kind == PrimitiveKind::button;
-        const auto spec = spec_of(n, button ? Align::center : Align::start);
+        auto spec = spec_of(n, button ? Align::center : Align::start);
+        spec.tracking = letter_space;
         if (n.kind == PrimitiveKind::text && role.find("title") != std::string::npos && !spec.shared) {
             const auto fitted = fit_title_face(plan.text, face, spacing, text_bounds.x2 - text_bounds.x1 + 1,
-                                               text_bounds.y2 - text_bounds.y1 + 1);
+                                               text_bounds.y2 - text_bounds.y1 + 1, letter_space);
             face = fitted.face;
             spacing = fitted.spacing;
             plan.face = face;
@@ -956,46 +1123,15 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
             extent = clip;
             break;
         }
-        if (button && n.asset) {
+        // The engine places a control's caption and icon (padding, alignment, stacking); painters only follow it.
+        if (n.label_box)
+            text_bounds = area(*n.label_box);
+        if (button && n.icon_box) {
             if (auto asset = assets_.find(*n.asset)) {
-                const int32_t width = content.x2 - content.x1 + 1;
-                const int32_t height = bounds.y2 - bounds.y1 + 1;
-                int32_t side = std::max<int32_t>(1, std::min<int32_t>(24, std::min(height, width)));
-                int32_t gap = 7;
-                bool stacked = n.icon_stack;
-                if (stacked) gap = 4;
-                // A key-hint gutter can leave only 55 px in a small button.
-                // Keep the authored font: compact the icon first, then stack
-                // it above a caption that already fits on one line. Explicit
-                // wrap/max-lines retain their authored text-layout semantics.
-                const auto full = measure_block(plan.text, spec, face, spacing, width);
-                if (!stacked && !spec.shared && full.height <= face->line_height && full.width <= width) {
-                    const int32_t caption_width = int32_t(std::ceil(full.width));
-                    if (width - caption_width - gap < 12) gap = 4;
-                    const int32_t available = width - caption_width - gap;
-                    if (available >= 12) side = std::min(side, available);
-                    else if (height - int32_t(full.height) - 4 >= 12) {
-                        stacked = true;
-                        gap = 4;
-                        side = std::min(side, height - int32_t(full.height) - gap);
-                    }
-                }
-                const auto measured = measure_block(plan.text, spec, face, spacing,
-                                                   stacked ? width : std::max<int32_t>(1, width - side - gap));
-                const int32_t text_width = int32_t(std::ceil(measured.width));
-                const int32_t group = std::min<int32_t>(width, side + gap + text_width);
-                const int32_t left = content.x1 + (width - (stacked ? side : group)) / 2;
-                const int32_t top = bounds.y1 + (height - (stacked ? side + gap + int32_t(measured.height) : side)) / 2;
+                const auto icon = area(*n.icon_box);
                 plan.asset = asset;
-                plan.icon = {left, top, left + asset->image.header.w - 1, top + asset->image.header.h - 1};
-                plan.icon_side = side;
-                if (stacked) {
-                    text_bounds.y1 = top + side + gap;
-                    text_bounds.y2 = text_bounds.y1 + int32_t(measured.height) - 1;
-                } else {
-                    text_bounds.x1 = left + side + gap;
-                    text_bounds.x2 = text_bounds.x1 + std::min<int32_t>(text_width, width - side - gap) - 1;
-                }
+                plan.icon = {icon.x1, icon.y1, icon.x1 + asset->image.header.w - 1, icon.y1 + asset->image.header.h - 1};
+                plan.icon_side = std::max<int32_t>(1, icon.x2 - icon.x1 + 1);
             }
         }
         plan.caption = plan_text(text_layouts_, text_bounds, plan.text, spec, face, spacing, button);
@@ -1012,11 +1148,13 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
         extent = clip;
         break;
     case PrimitiveKind::toggle: {
-        auto caption = bounds;
+        auto caption = n.label_box ? area(*n.label_box) : bounds;
         caption.x1 += 26;
-        caption.x2 = std::max(caption.x1, caption.x2 - int32_t(std::floor(n.content_inset_right)));
-        plan.caption = plan_text(text_layouts_, caption, toggle_caption(plan.text, checked_of(n)),
-                                 spec_of(n, Align::start), face, spacing, false);
+        caption.x2 = std::max(caption.x1, caption.x2 - (n.label_box ? 0 : int32_t(std::floor(n.content_inset_right))));
+        auto spec = spec_of(n, Align::start);
+        spec.tracking = letter_space;
+        plan.caption = plan_text(text_layouts_, caption, toggle_caption(plan.text, checked_of(n)), spec, face, spacing,
+                                 false);
         plan.ink = text_ink(plan.caption, face, spacing);
         extent = dirty_bands::merged(extent, plan.ink);
         break;
@@ -1042,6 +1180,9 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
         extent = clip;
     plan.extent = dirty_bands::intersection(extent, clip);
     plan.ink = dirty_bands::intersection(plan.ink, clip);
+    // Theme drop shadows paint outside the node box, inside the area the engine allows them.
+    if (n.shadow_clip && !n.decoration)
+        plan.extent = dirty_bands::merged(plan.extent, box_of(area(*n.shadow_clip)));
     return plan;
 }
 const lv_font_t *Renderer::font(const std::string &role, const std::string &theme) const {
@@ -1057,6 +1198,24 @@ const lv_font_t *Renderer::font(const std::string &role, const std::string &them
     // Faces are LVGL binary fonts loaded from the SD card (sd_fonts); they keep the generated
     // Montserrat 4-bit coverage and kerning. Select the nearest size; measurement uses the same face.
     return sd_fonts::face(size);
+}
+const TextToken *Renderer::text_token(const std::string &role, const std::string &theme) const {
+    auto tokens = font_themes_.find(theme);
+    if (tokens == font_themes_.end())
+        return nullptr;
+    auto style = tokens->second.find(role);
+    if (style == tokens->second.end())
+        style = tokens->second.find("body");
+    return style == tokens->second.end() ? nullptr : &style->second;
+}
+// Letter spacing is authored in em of the role's size; the face is the nearest one, so use its px size.
+int32_t Renderer::tracking(const std::string &role, const std::string &theme) const {
+    const auto *token = text_token(role, theme);
+    return token ? int32_t(std::lround(std::clamp(token->letter_spacing * token->size, -8.0, 32.0))) : 0;
+}
+bool Renderer::uppercase(const std::string &role, const std::string &theme) const {
+    const auto *token = text_token(role, theme);
+    return token && token->uppercase;
 }
 int32_t Renderer::line_spacing(const std::string &role, const std::string &theme) const {
     double ratio = 1;
@@ -1082,7 +1241,9 @@ Result<TextMetrics> Renderer::measure_text(const TextMeasureRequest &request) {
     spec.shared = request.wrap || request.max_lines;
     spec.options.wrap = wrap_of(request.wrap);
     spec.options.max_lines = lines_of(request.max_lines);
-    const auto metrics = measure_block(request.text, spec, face, line_spacing(request.text_role, request.theme_id),
+    spec.tracking = tracking(request.text_role, request.theme_id);
+    const auto text = uppercase(request.text_role, request.theme_id) ? upper(request.text) : request.text;
+    const auto metrics = measure_block(text, spec, face, line_spacing(request.text_role, request.theme_id),
                                        request.max_width);
     return Result<TextMetrics>::success({metrics.width, metrics.height, double(face->line_height - face->base_line),
                                          spec.shared ? std::optional<double>(metrics.lines) : std::nullopt,

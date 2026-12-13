@@ -6,6 +6,40 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 
 ### Added
 
+- Layout `margin` can name a theme spacing size, like `padding` and `gap`; the screen schema accepts the names. New standard sizes `snug`, `roomy` and `wide`; library components use size names instead of fixed pixel paddings.
+- The browser follows the theme's sound setting and volume as the firmware does; shipped themes now allow sound, so the device's sound switch decides. Input error messages appear in the browser, and the theme's `error_label` is the ESP32's short form.
+- Displays with a known pixel density get a 7 mm minimum touch size (applied per screen only where nothing becomes hidden, pushed off or overlapping) and a touch in a gap goes to the nearest control; much denser panels (2.41-inch) also get larger text and padding. Browsers and unknown displays are unchanged.
+- Translations: a catalogue (`strings`, `direction: ltr|rtl`) replaces on-screen text with English fallback, and right-to-left mirrors the layout. The ESP32 loads the language named in `i18n/selected` on the SD card, and the web app has a Language setting in Appearance (a long translated button label wraps inside its authored width instead of squeezing its neighbours); two catalogues of test data are in `examples/i18n/`.
+- Screens adapt to the machine: one row per mapped fan or switched output (name button and on/off switch, up to 16), a Heaters list when there are several hotends or heaters, a Spindles list when there are several spindles, one tool button per extruder, homing and positions for A, B and C axes, and work systems G59.1 to G59.3.
+- Screen format: a `repeat` field on child nodes; host mapping kinds `switch` and `laser` with optional `label`, `role` and `tool`; `machine.devices` lists.
+- Wi-Fi, Sound and Live data in the 3D-printer demo and the device screens are on/off switches.
+
+### Fixed
+
+- Buttons with an icon above their caption are centred again: the icon and caption form one group centred in the button, a caption that fits is placed exactly under the icon, and centred buttons tall enough for icon-over-caption always stack, so neighbours in a row look alike (engine, shared by browser and firmware). Before/after review: `docs/component-set-gaps-review.html`.
+
+- The ESP32 emulator build has a 6 MiB application slot again; the application had outgrown the 5 MiB one.
+- The ESP32-S3 firmware compiles again (a label inset was used outside the block that declared it).
+- Deeply nested screens now fit the ESP32 storage task stack when loaded (22932 of a 30720 byte budget at 15 levels).
+- Disabled controls on the ESP32 were faded twice (about 30% opacity with the light theme instead of 55%); they now use the theme's disabled opacity once, like the browser.
+- The ESP32 firmware compiles again: the screen-level `requires` field is a C++20 keyword, so the generated C++ contract member is now `requires_` (YAML and TypeScript keep `requires`); the contract generator now escapes any C++ keyword this way.
+- The screen review runner builds its renderer on the local machine when the build machine is unreachable.
+- Screen review model calls may take up to 5 minutes, and Kilo Auto is retried when it picks a text-only model.
+- Kilo screen review runner: pointer screens that open shared screens now render, a closed capture browser is restarted, each shared screen is reviewed once (its other users are listed in `shared-screen-users.jsonl`), size-limited sets skip unsupported displays, and the rate-limited Particle 1 reviewer is replaced by Muse Ember 1.1.
+
+### Added
+
+- Two themes: `verre` (frosted glass over a colourful gradient) and `vector-defense` (a cyan head-up display with grid, corner brackets and uppercase fixed-width labels), selectable in the browser and desktop theme pickers.
+- Themes can set `letter_spacing`, `uppercase` and `mono` on text roles, `backdrop_blur`, `text_shadows` and `brackets` on parts and primitives, a `fields` corner radius, and a screen-wide `backdrop` (gradient, soft discs, grid). The ESP32 painter does not draw blur, text shadows or the fixed-width font.
+- `roobot` and `roobot-dark` follow Material 3 more closely (baseline palette, type scale, text fields, pressed layer, switch and slider colours); `botify` has shadows a third deeper than Vuetify's own and uppercase button labels.
+- Themes set a default padding for buttons, toggles, inputs and list rows (`insets`, overridable per size class); authored padding, including 0, still wins. A button's icon and caption are now placed by the shared engine, so the browser and the ESP32 use the same inset, alignment and line breaks, and left-aligned buttons keep their inset.
+- Screens can read an axis directly as `machine.axis_slots.<letter>.axis`; generated screens use it, which makes them smaller.
+
+- Themes can define `size_classes`: the first one matching the screen size overrides spacing and radius tokens, remaps text roles and can switch to short labels. Layout `gap` and `padding` accept theme spacing token names, and text and button nodes accept `short_text`.
+- Two themes: `retro` (grey faces with two-pixel raised bevels, buttons that sink when pressed, sunken white fields and lists, navy accent, square corners) and `roobot` (a recent Android-style light look: tonal fills, fully rounded buttons and fields, panels rounded to at least 16 px). Both are selectable in the browser and desktop theme pickers and apply to every interface set.
+- Two more themes: `roobot-dark` (the dark version of roobot) and `botify` (the default Vuetify 3 look: its palette, 4 px corners and elevation shadows on buttons and filled panels; buttons rise while pressed and lie flat when disabled). Both are selectable in the browser and desktop theme pickers.
+- Themes can give primitives and component parts drop shadows (`shadows: [{x, y, blur, spread, color}]`, CSS `box-shadow` meaning, up to 4), including per state. The browser draws them as CSS shadows and the ESP32 with LVGL shadows; redraws cover the shadow area.
+- Themes can style screen primitives (`primitives.<kind>`), draw bevel rings (`edges`), restyle parts while pressed, focused or disabled (`states`), and set a corner policy for everything (`corners: {mode: authored | square | rounded, radius, controls: <px> | pill}`). A theme that declares `primitives` is a complete look: layered over an interface set's theme, its component styles replace the set's instead of merging. The browser and ESP32 painters draw the rings; the compiled screen-pack compiler ABI is now 4.
 - Screens can declare `requires`, an expression over the machine profile and capabilities. While it is false or unknown the engine shows one shared placeholder ("This screen is outside the current interface.", with Discovery and Available tools buttons) instead of the screen, and restores the screen when it becomes true. The generator uses it for gated screens (75 generated files), replacing per-screen placeholder roots; parametric and axis screens keep their own. Screen pack format is now 4.
 - Screens can name an `icon`, and `title_bind` and `icon_bind` expressions for titles and icons that depend on parameters or live values. Frames read them as `page.title` and `page.icon`, next to `page.id`, `page.path`, `page.depth`, `page.can_back`, `page.is_root` and `page.embedded`. A node's `asset` can be bound. The package `frame` is now loaded and composed with each screen in the shared engine (native and Wasm); compiled screen packs use format version 3.
 - `examples/interface-sets/frame_pass.py` can move a set's repeated page header and footer into one frame (`SMOOTHIE_FRAMES=1 python3 generate.py`); it is off by default because measured savings on the example sets are negative (`docs/research/frame-migration-savings.md`).

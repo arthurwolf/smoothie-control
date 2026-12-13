@@ -30,6 +30,7 @@ struct BoardProfile {
     Presence touch = Presence::unknown, sd = Presence::unknown, audio = Presence::unknown;
     size_t flash_bytes = 0, psram_bytes = 0;
     int width = 360, height = 360;
+    double pixels_per_mm = 0; // From the panel's resolution and nominal diagonal; 0 when unknown.
     int navigation_button = -1; // Readable BOOT button, never hardware RESET.
     int select_button = -1; // Readable PWR key; does not own the power-control output. kPmicKey: AXP2101 power key, read over I2C.
     static constexpr int kPmicKey = -2;

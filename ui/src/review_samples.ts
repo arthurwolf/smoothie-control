@@ -39,6 +39,11 @@ export function createReviewSample(display: DisplayPreset, mode: 'connected' | '
         [id, measure(id === 'bed' ? 60 : 205, target.unit)]));
     const outputs = Object.fromEntries(config.outputs.map(output => [output.id,
         measure(output.kind === 'heater' ? 55 : output.unit === 'normalized' ? 0.65 : Math.round(output.max * 0.65), output.kind === 'heater' ? '%' : output.unit)]));
+    // The three-device sample leaves its last fan and switch unreported, so previews show the unknown state.
+    if (config.id === 'devices-three') for (const kind of ['fan', 'switch'] as const) {
+        const last = config.outputs.filter(output => output.kind === kind).at(-1);
+        if (last) delete outputs[last.id];
+    }
     const fans = config.outputs.filter(output => output.kind === 'fan').map(output =>
         ({ id: output.id, percent: measure(65, '%'), rpm: measure(1600, 'rpm') }));
     const jobState = /(?:^|\/)(?:run-(?:cnc|printer|laser|plotter|lathe)|running|cancel-confirm|babystep)\.yaml$/.test(screen?.path ?? '')

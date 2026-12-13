@@ -1,3 +1,4 @@
+#include <functional>
 #include "internal.hpp"
 #include <fstream>
 #include <iostream>
@@ -70,6 +71,8 @@ Result<JsonValue> run_case(const Object& fixture,const std::string& root) {
  }
  if(op=="number"){NodeDefinition node;node.id="number";node.kind=PrimitiveKind::number_input;node.widget.edit().min=-10;node.widget.edit().max=10;node.widget.edit().step=0.5;auto value=commit_number(input,node);return value.ok?Result<JsonValue>::success(value.value):Result<JsonValue>::failure(value.error);}
  if(op=="screen"){auto value=decode_screen(bytes(input),limits);return value.ok?Result<JsonValue>::success(value.value.id):Result<JsonValue>::failure(value.error);}
+ if(op=="screen_nodes"){auto value=decode_screen(bytes(input),limits);if(!value.ok)return Result<JsonValue>::failure(value.error);std::string out;
+  std::function<void(const NodeDefinition&)> walk=[&](const NodeDefinition& node){if(node.id.rfind("row_",0)==0)out+=node.id+"="+node.text.value_or("")+" ";for(const auto& child:node.children)walk(child);};walk(value.value.root);return Result<JsonValue>::success(out);}
  if(op=="theme"){auto value=decode_theme(bytes(read_file(root+"/"+input)),limits,input);return value.ok?Result<JsonValue>::success(value.value.id):Result<JsonValue>::failure(value.error);}
  if(op=="settings_flow")return run_settings_flow(input,root);
  if(op=="sha256")return Result<JsonValue>::success(sha256(bytes(input)));

@@ -112,11 +112,11 @@ bool idle_tick(const Model& model,const RuntimeConfig& config){
 /** The theme tokens `screen` draws with: the base theme, then the package themes its definition names. */
 std::shared_ptr<const ThemeTokens> resolved_theme_of(const RuntimeConfig& config,const ScreenSession& screen,std::map<std::string,std::shared_ptr<const ThemeTokens>>& memo){
  const bool shareable=!screen.plugin_session_id;
- const std::string key=screen.interface_id+'\n'+(screen.definition->theme?*screen.definition->theme:std::string());
+ const std::string key=screen.interface_id+'\n'+(screen.definition->theme?*screen.definition->theme:std::string())+'\n'+std::to_string(config.viewport.width)+'x'+std::to_string(config.viewport.height)+(config.viewport.shape==Viewport::Shape::round?'r':'s')+std::to_string(config.viewport.density)+'/'+std::to_string(config.viewport.pixels_per_mm);
  if(shareable){auto found=memo.find(key);if(found!=memo.end())return found->second;}
  ThemeResolutionConfig theme_config;theme_config.base=config.theme;theme_config.limits=config.limits;if(screen.theme_chain)theme_config.parents=*screen.theme_chain;
  if(screen.definition->theme&&screen.theme_chain){auto t=screen.theme_chain->find(*screen.definition->theme);if(t!=screen.theme_chain->end())theme_config.package_theme=t->second;}
- auto resolved=std::make_shared<const ThemeTokens>(resolve_theme(theme_config).tokens);
+ auto resolved=std::make_shared<const ThemeTokens>(apply_size_class(resolve_theme(theme_config).tokens,config.viewport));
  if(shareable){if(memo.size()>=4)memo.clear();memo[key]=resolved;}
  return resolved;
 }
@@ -143,9 +143,9 @@ public:
   for(auto& edit:screen.text_edits){edit.second.composition.clear();edit.second.is_composing=false;}
  }
  /** True when the screen has no `requires`, or the expression is known and true against the live machine facts. */
- bool requires_met(const ScreenSession& s,const ScreenDefinition& d){if(!d.requires)return true;auto parsed=parse_binding(*d.requires,config_.limits);if(!parsed.ok)return false;BindingSnapshot snapshot{s.state,m_.session,m_.machine,config_.capabilities};auto value=evaluate_binding(parsed.value,snapshot,config_.limits);const auto* flag=std::get_if<bool>(&value.value.data);return value.known&&flag&&*flag;}
+ bool requires_met(const ScreenSession& s,const ScreenDefinition& d){if(!d.requires_)return true;auto parsed=parse_binding(*d.requires_,config_.limits);if(!parsed.ok)return false;BindingSnapshot snapshot{s.state,m_.session,m_.machine,config_.capabilities};auto value=evaluate_binding(parsed.value,snapshot,config_.limits);const auto* flag=std::get_if<bool>(&value.value.data);return value.known&&flag&&*flag;}
  /** Swap the capability placeholder in or out of one screen; true when its definition changed. */
- bool apply_requires(ScreenSession& s){const auto real=s.authored?s.authored:s.definition;if(!real->requires)return false;const bool met=requires_met(s,*real);if(met&&s.authored){s.definition=s.authored;s.authored.reset();s.cache={};s.scene.reset();return true;}if(!met&&!s.authored){s.authored=s.definition;s.definition=capability_placeholder_screen();s.cache={};s.scene.reset();return true;}return false;}
+ bool apply_requires(ScreenSession& s){const auto real=s.authored?s.authored:s.definition;if(!real->requires_)return false;const bool met=requires_met(s,*real);if(met&&s.authored){s.definition=s.authored;s.authored.reset();s.cache={};s.scene.reset();return true;}if(!met&&!s.authored){s.authored=s.definition;s.definition=capability_placeholder_screen();s.cache={};s.scene.reset();return true;}return false;}
  void sync_connection_recovery() {
   auto* active=current();
   if(!active||m_.shutdown)return;
@@ -708,7 +708,7 @@ public:
   if(m_.connection_recovery)reset_pointer_state(*m_.connection_recovery);
   for(auto& s:m_.stack){
    s.input.capture.reset();s.input.pressed_id.reset();s.input.repeat_gate.reset();
-   if(geometry_changed)s.reveal_id=s.input.focus_id;
+   if(geometry_changed){s.reveal_id=s.input.focus_id;s.resolved_theme.reset();}
    for(auto& kv:s.text_edits){kv.second.composition.clear();kv.second.is_composing=false;}
   }
   mark(Invalidation::scene);

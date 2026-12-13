@@ -17,7 +17,7 @@ function input(driver: Driver, event: InputEvent) {
  return driver.send({ kind: "input", event: { ...event, timestamp: driver.now + 1 } });
 }
 
-it("sends a fan preset to the selected mapped output", async () => {
+it("offers the fan list when several fans are mapped", async () => {
  const driver = new Driver({ registry: COMPONENT_REGISTRY });
  try {
   driver.send({ kind: "machine_snapshot", snapshot: {
@@ -27,26 +27,12 @@ it("sends a fan preset to the selected mapped output", async () => {
     extruder: true, heated_bed: false, spindle: false, probe: false, fan: true,
     hotend_output: "", bed_output: "", fan_output: "fan", spindle_output: "",
     hotend_unit: "", bed_unit: "", fan_unit: "pwm", spindle_unit: "",
-    fan_outputs: ["fan", "fan2", "fan3"].map(id => ({ id, unit: "pwm" })),
+    devices: ["fan", "fan2", "fan3"].map(id => ({ kind: "fan", id, label: id, unit: "pwm", role: "", controllable: true })), tool_count: 1, unmapped_count: 0,
    },
   } });
   const tune = frame(await load(driver, driver.send({ kind: "start", entry_screen: "tune.yaml", interface_id: "marlin" })));
-  const list = tune.nodes.find(node => node.id === "tune_fans");
-  if (!list) throw new Error("Missing cooling fan selection");
-  expect(list.list_items?.map(item => item.text)).toEqual(["fan", "fan2", "fan3"]);
-  const event = { timestamp: 0, repeat: false };
-  input(driver, { ...event, kind: "focus", node_id: list.id, source: "platform" });
-  input(driver, { ...event, kind: "select_item", node_id: list.id, item_key: "1", source: "keyboard" });
-  const fan = frame(await load(driver, input(driver, { ...event, kind: "activate", source: "button" })));
-  expect(fan.nodes.some(node => node.text === "Cooling fan · fan2")).toBe(true);
-  const off = fan.nodes.find(node => node.text === "Off");
-  if (!off) throw new Error("Missing fan Off control");
-  expect(off.interaction.enabled).toBe(true);
-  input(driver, { ...event, kind: "focus", node_id: off.id, source: "platform" });
-  const requested = input(driver, { ...event, kind: "activate", source: "button" });
-  expect(requested.filter(effect => effect.kind === "machine_request").map(effect => effect.intent)).toEqual([
-   { kind: "set_output", output_id: "fan2", unit: "pwm", value: 0 },
-  ]);
+  // Each row's own command is covered by 096-multi-hardware-screens; here: the way into the list.
+  expect(tune.nodes.some(node => node.id === "tune_fans_link")).toBe(true);
  } finally {
   driver.runtime.dispose();
  }

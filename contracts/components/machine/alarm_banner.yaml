@@ -327,7 +327,7 @@ expand:
         - {kind: rounded_rect, when: "{{variant}} == 'outlined'", if: "=(({{severity}}) ?? 'alarm') == 'info'", x: 1.5, y: 1.5, width: "=max(0, w - 3)", height: "=max(0, h - 3)", radius: 9, fill: none, stroke: "part:info", stroke_width: 3}
     - kind: container
       part: content
-      layout: {direction: column, gap: 6, padding: 10, shrink: 0}
+      layout: {direction: column, gap: 6, padding: roomy, shrink: 0}
       bindings:
         visible: >-
           ({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') ||
@@ -390,7 +390,7 @@ expand:
         - kind: container
           part: panel
           if: "{{show_details}} == true"
-          layout: {direction: column, gap: 4, padding: 8}
+          layout: {direction: column, gap: 4, padding: medium}
           bindings:
             visible: "{{state.expanded}}"
           children:
@@ -485,7 +485,7 @@ expand:
       part: quiet
       if: "{{always_visible}} == true"
       text: No active alarms
-      layout: {padding: 8}
+      layout: {padding: medium}
       bindings:
         visible: >-
           !(({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') ||

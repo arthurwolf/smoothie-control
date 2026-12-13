@@ -37,7 +37,7 @@ class ScreenBudget {
  }
 public:
  explicit ScreenBudget(const Limits& limits):limits_(limits),remaining_(limits.max_document_bytes){}
- Result<void> screen(const ScreenDefinition& s){bool valid=text(s.schema_version)&&text(s.id)&&text(s.title)&&text(s.icon)&&text(s.title_bind)&&text(s.icon_bind)&&text(s.requires)&&text(s.theme)&&text(s.initial_focus)&&mapping(s.state_defaults)&&mapping(s.session_defaults)&&mapping(s.extensions)&&actions(s.on_enter)&&actions(s.on_leave)&&triggers(s.on_change)&&s.variants.size()<=limits_.max_sequence_items&&node(s.root,0);
+ Result<void> screen(const ScreenDefinition& s){bool valid=text(s.schema_version)&&text(s.id)&&text(s.title)&&text(s.icon)&&text(s.title_bind)&&text(s.icon_bind)&&text(s.requires_)&&text(s.theme)&&text(s.initial_focus)&&mapping(s.state_defaults)&&mapping(s.session_defaults)&&mapping(s.extensions)&&actions(s.on_enter)&&actions(s.on_leave)&&triggers(s.on_change)&&s.variants.size()<=limits_.max_sequence_items&&node(s.root,0);
   if(valid)valid=s.parameters.size()<=16;
   if(valid)for(const auto& [name,parameter]:s.parameters){
    if(!text(name)||!text(parameter.default_value)||parameter.values.size()>32){valid=false;break;}
@@ -67,6 +67,7 @@ Result<void> preflight_theme(const ThemeTokens& t,const Limits& limits){
  EnvelopeBudget budget(limits);bool valid=budget.charge(256)&&budget.text(t.schema_version)&&budget.text(t.id)&&(!t.extends||budget.text(*t.extends))&&budget.text(t.focus.color)&&budget.text(t.states.busy_label)&&budget.text(t.states.error_label);
  valid=valid&&budget.map(t.colors,[&](const std::string& value){return budget.text(value);})&&budget.map(t.text,[&](const TextToken&){return budget.charge(96);});
  for(const auto* values:{&t.spacing,&t.radii,&t.borders,&t.sizing})valid=valid&&budget.map(*values,[&](double){return budget.charge(16);});
+ valid=valid&&budget.map(t.primitives,[&](const ThemePartStyle& style){return budget.charge(128+64*(style.states.size()+(style.edges?style.edges->size():0)+(style.shadows?style.shadows->size():0)+(style.text_shadows?style.text_shadows->size():0)+(style.brackets?1:0)));})&&budget.charge(64)&&(!t.backdrop||budget.charge(64+32*(t.backdrop->stops.size()+t.backdrop->shapes.size())));
  return envelope_result(valid);
 }
 Result<void> preflight_machine(const MachineSnapshot& s,const Limits& limits){

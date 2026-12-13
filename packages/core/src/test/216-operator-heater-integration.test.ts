@@ -11,7 +11,9 @@ const layouts = [
  ["tune.yaml", "Temperatures", 172, 640, "rect", true],
 ] as const;
 const families = ["cnc", "laser", "lathe", "marlin", "plotter", "printer", "prusa", "smoothie-glcd", "universal", "universal-large", "universal-small"] as const;
-const cases = families.flatMap(family => layouts.map(layout => [family, ...layout] as const));
+// universal-large carries no layouts for narrow displays (size classes are pruned per set).
+const cases = families.flatMap(family => layouts.filter(layout => family !== "universal-large" || layout[2] !== 172)
+ .map(layout => [family, ...layout] as const));
 
 it.each(cases)("%s opens mapped bed presets from %s at %s (%i × %i, %s, extruder %p)", async (family, entry, label, width, height, shape, extruder) => {
  const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "two_button", viewport: { ...config().viewport, width, height, shape } });

@@ -8,6 +8,7 @@ Layout written under --out (plan section 3.1):
   data/screens/compiled/<target>/...     <- SCPK packs of every source YAML for every board target, plus
                                             compiled/FORMAT (tools/screens-compile.ts; needs bun; --no-packs omits)
   data/fonts/montserrat-<N>.bin          <- generate_sd_fonts.py output (--fonts)
+  i18n/<name>.yaml                       <- examples/i18n (language catalogues)
   data/system/                           <- repository data/system/ when present (device compiler files)
 config.yaml is not staged: the device keeps its own.
 
@@ -349,6 +350,10 @@ def main():
     except (ValueError, OSError) as error:
         sys.exit(str(error))
     print(json.dumps({"type": "artifact", "library": SHARED_FOLDER, "files": files, "bytes": size}))
+    # Language catalogues (test data today); the card's i18n/selected file names the one in use.
+    (args.out / "i18n").mkdir()
+    for catalogue in sorted((ROOT / "examples/i18n").glob("*.test.yaml")):
+        (args.out / "i18n" / catalogue.name.replace(".test", "")).write_bytes(catalogue.read_bytes())
     fonts = args.out / "data/fonts"
     fonts.mkdir(parents=True)
     for font, data in zip(font_files, validated_fonts):

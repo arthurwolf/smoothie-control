@@ -31,9 +31,10 @@ struct TextLayoutKey {
     std::size_t visible = 0; // shared path: lines that fit the box height; 0 for a legacy measurement
     uint8_t wrap = 0;
     bool ellipsis = false;
+    int32_t tracking = 0; // theme letter spacing in px
     bool operator<(const TextLayoutKey &o) const {
-        return std::tie(face, spacing, box_width, max_lines, visible, wrap, ellipsis, text) <
-               std::tie(o.face, o.spacing, o.box_width, o.max_lines, o.visible, o.wrap, o.ellipsis, o.text);
+        return std::tie(face, spacing, box_width, max_lines, visible, wrap, ellipsis, tracking, text) <
+               std::tie(o.face, o.spacing, o.box_width, o.max_lines, o.visible, o.wrap, o.ellipsis, o.tracking, o.text);
     }
 };
 class TextLayoutCache {

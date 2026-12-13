@@ -821,6 +821,7 @@ Status Application::initialize() try {
     // The exact-chord round layout needs the full 360 px circle; the old 53 px insets only emulated the inscribed safe square.
     runtime_config.viewport.safe_insets = {0, 0, 0, 0};
     runtime_config.viewport.density = configuration_.density;
+    runtime_config.viewport.pixels_per_mm = board_.profile().pixels_per_mm;
     // The panel never changes size, shape or density at runtime, so variants made for other displays are not kept in RAM.
     runtime_config.prune_unreachable_variants = true;
 #if CONFIG_SC_SCREEN_AI_KILO_DIRECT
@@ -863,6 +864,19 @@ Status Application::initialize() try {
         debug_stage("theme_decode_end");
         if(!decoded.ok)return {decoded.error.code,decoded.error.message};
         runtime_config.theme=std::move(decoded.value);
+    }
+    // Language: the SD file i18n/selected names a catalogue i18n/<name>.yaml; without it screens stay English.
+    Bytes selected;
+    if(files_ && files_->read(ContentPath{ContentRoot::sd,"i18n/selected"},64,selected).ok()){
+        std::string name(selected.begin(),selected.end());
+        while(!name.empty()&&std::isspace(static_cast<unsigned char>(name.back())))name.pop_back();
+        const auto path="i18n/"+name+".yaml";
+        Bytes catalogue;
+        if(name.find('/')==std::string::npos && files_->read(ContentPath{ContentRoot::sd,path},262144,catalogue).ok()){
+            auto decoded=decode_locale(catalogue,limits,path);
+            if(decoded.ok)runtime_config.locale=std::make_shared<const Locale>(std::move(decoded.value));
+            else diagnostic(decoded.error,"locale");
+        } else diagnostic(sc_error("locale_missing","No catalogue "+path+"; showing English"),"locale");
     }
     base_theme_ = runtime_config.theme;
     active_theme_id_ = base_theme_.id;

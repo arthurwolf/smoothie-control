@@ -16,6 +16,10 @@ const machineNames: Record<string, string> = {
     'corexy-printer': 'CoreXY printer',
     'pcb-mill': 'PCB mill',
     'paste-dispenser': 'Paste dispenser',
+    'devices-none': 'No fans, switches or heaters',
+    'devices-one': 'One of each',
+    'devices-three': 'Three of each',
+    'devices-many': 'Many of each',
 };
 
 export interface ReviewConfig {
@@ -79,9 +83,11 @@ function makeConfig(id: string, label: string, text: string): ReviewConfig {
     for (const [key, value] of sections.get('temperature control') ?? []) {
         if (!key.endsWith('.enable') || value !== 'true') continue;
         const id = key.slice(0, -7);
-        if (!/^hotend\d*$|^bed$/.test(id)) continue;
-        outputs.push({ id, kind: 'heater', unit: 'celsius', min: 0, max: id === 'bed' ? 120 : 300,
-            write: { on_code: id === 'bed' ? 'M140' : 'M104', parameter: 'S' } });
+        if (!/^hotend\d*$|^bed$|^chamber$/.test(id)) continue;
+        const tool = /^hotend(\d*)$/.exec(id);
+        outputs.push({ id, kind: 'heater', unit: 'celsius', min: 0, max: id === 'bed' ? 120 : id === 'chamber' ? 80 : 300,
+            ...(tool && toolCount > 1 ? { tool: Number(tool[1] || 0) } : {}),
+            write: { on_code: id === 'bed' ? 'M140' : id === 'chamber' ? 'M141' : 'M104', parameter: 'S' } });
     }
     const switches = sections.get('switch');
     for (const [key, value] of switches ?? []) {
@@ -95,10 +101,12 @@ function makeConfig(id: string, label: string, text: string): ReviewConfig {
             const suffix = subcode > 0 ? '.' + subcode : '';
             outputs.push({ id, kind: 'fan', unit: digital ? 'bool' : 'pwm', min: 0, max: digital ? 1 : 255,
                 write: { on_code: (on ?? 'M106') + suffix, off_code: (off ?? 'M107') + suffix, parameter: 'S' } });
-        } else if (on === 'M3') {
+        } else if (on && /^M3(\.\d+)?$/.test(on)) {
             const normalized = sections.get('ui')?.get('spindle_unit') === 'normalized';
             outputs.push({ id, kind: 'spindle', unit: normalized ? 'normalized' : 'rpm', min: 0, max: normalized ? 1 : 24000,
-                write: { on_code: on, off_code: off ?? 'M5', parameter: 'S' } });
+                write: { on_code: on, off_code: off ?? 'M5' + on.slice(2), parameter: 'S' } });
+        } else if (on && off && on !== off) {
+            outputs.push({ id, kind: 'switch', unit: 'switch', min: 0, max: 1, write: { on_code: on, off_code: off, parameter: 'S' } });
         }
     }
     const profile = parse_interface_profile(text, {

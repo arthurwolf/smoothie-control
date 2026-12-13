@@ -43,9 +43,9 @@ Result<void> validate_config(const MachineConfig& config){
  std::set<std::string> mapped;for(const auto& axis:p.axis_map){auto unit=p.units.find(axis.first);if(!identity(axis.first,64)||!((axis.first[0]>='A'&&axis.first[0]<='Z')||(axis.first[0]>='a'&&axis.first[0]<='z'))||axis.second.size()!=1||std::string("XYZABC").find(axis.second)==std::string::npos||!mapped.insert(axis.second).second||unit==p.units.end()||(unit->second!="mm"&&unit->second!="degree"))return Result<void>::failure(error("invalid_profile","Invalid axis identity, mapping or dimension"));}
  for(const auto& cap:p.capabilities)if(cap.first.size()>128)return Result<void>::failure(error("invalid_profile","Capability name exceeds bound"));
  if(p.output_map.size()>resource.max_outputs)return Result<void>::failure(error("invalid_profile","Output map exceeds bound"));
- std::set<std::string> output_ids,output_codes;
+ std::set<std::string> output_ids;std::set<std::pair<std::string,std::int64_t>> output_codes;
  for(const auto& output:p.output_map){const auto dialect=output_dialect(p,output);auto unit=p.units.find(output.id);
-  if(!identity(output.id,64)||!((output.id[0]>='A'&&output.id[0]<='Z')||(output.id[0]>='a'&&output.id[0]<='z'))||!output_ids.insert(output.id).second||!output_codes.insert(output.write.on_code).second||unit==p.units.end()||unit->second!=output.unit||!dialect||!std::isfinite(output.min)||!std::isfinite(output.max)||output.min<0||output.min>output.max||output.max>dialect->ceiling)return Result<void>::failure(error("invalid_profile","Output mapping, unit or explicit range invalid"));
+  if(!identity(output.id,64)||!((output.id[0]>='A'&&output.id[0]<='Z')||(output.id[0]>='a'&&output.id[0]<='z'))||!output_ids.insert(output.id).second||!output_codes.insert({output.write.on_code,output.tool?std::int64_t(*output.tool):-1}).second||unit==p.units.end()||unit->second!=output.unit||!dialect||!std::isfinite(output.min)||!std::isfinite(output.max)||output.min<0||output.min>output.max||output.max>dialect->ceiling)return Result<void>::failure(error("invalid_profile","Output mapping, unit or explicit range invalid"));
  }
  for(const auto& limit:p.override_limits){
   if(limit.first!="feed"&&limit.first!="speed"&&limit.first!="flow")return Result<void>::failure(error("invalid_profile","Override limits name feed, speed or flow only"));

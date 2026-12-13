@@ -173,4 +173,11 @@ inline std::uint8_t combined_alpha(const std::optional<Rgba> &color, std::uint8_
     return color ? std::uint8_t(unsigned(opacity) * color->a / 255) : opacity;
 }
 
+// Opacity a node paints with. The engine already folds the theme's disabled opacity into `style.opacity`, so painters
+// must not dim a disabled node a second time.
+inline std::uint8_t node_opacity(const RenderNode &node) {
+    const double value = node.style.opacity.value_or(1.0);
+    return std::uint8_t(255 * (value < 0 ? 0.0 : value > 1 ? 1.0 : value));
+}
+
 } // namespace smoothie_control::platform::palette

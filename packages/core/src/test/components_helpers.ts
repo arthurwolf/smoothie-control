@@ -25,8 +25,8 @@ export const registry_issues: readonly Issue[] = [...LOADED.issues, ...CHECKED.i
 /** The runtime projection the engine consumes, built in memory so it never depends on generated files being fresh (the engine validates it on first use). */
 export const registry: ComponentRegistry = { schema_version: "0.1", components: runtime_components(build_bundle(entries)) } as unknown as ComponentRegistry;
 
-/** The four shipped themes, decoded from themes/*.yaml. */
-export const THEME_NAMES = ["light", "material-dark", "cyberpunk-dark", "blueprint-dark"] as const;
+/** The six shipped themes, decoded from themes/*.yaml. */
+export const THEME_NAMES = ["light", "material-dark", "cyberpunk-dark", "blueprint-dark", "retro", "roobot", "roobot-dark", "botify", "verre", "vector-defense"] as const;
 export const themes: Readonly<Record<string, ThemeTokens>> = Object.fromEntries(await Promise.all(THEME_NAMES.map(async name =>
  [name, required(decode_theme(new Uint8Array(await Bun.file(new URL(`themes/${name}.yaml`, ROOT)).arrayBuffer()), DEFAULT_LIMITS))] as const)));
 

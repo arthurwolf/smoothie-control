@@ -155,8 +155,8 @@ export class TelemetryStore {
       if (modes.length !== 1) return false;
       this.length_mode = modes[0] === 'G20' ? 'in' : 'mm';
       this.length_mode_at = now_ms;
-      const offsets = tokens.filter(token=>/^G5[4-9]$/.test(token));
-      if (offsets.length === 1) this.set_extra('work_offset',Number(offsets[0]!.slice(1))-53,'index',now_ms);
+      const offsets = tokens.filter(token=>/^G(?:5[4-9]|59\.[1-3])$/.test(token));
+      if (offsets.length === 1) this.set_extra('work_offset',(offsets[0]!.includes('.') ? 6+Number(offsets[0]!.slice(4)) : Number(offsets[0]!.slice(1))-53),'index',now_ms);
       else if (offsets.length > 1 || !this.host_keys.has('work_offset')) {
         delete this.extras.work_offset;
         this.host_keys.delete('work_offset');

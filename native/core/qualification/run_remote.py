@@ -43,7 +43,7 @@ report("running",10,"Snapshotting shared runtime qualification inputs - step 1 o
 snapshot = out / "source"
 snapshot.mkdir()
 trees = ["contracts", "packages/contracts", "packages/core", "native/core", "themes", "examples/change-triggers",
-         "examples/component-lab", "examples/shared-screens", "examples/interface-sets", "demos/3d-printer"]
+         "examples/component-lab", "examples/shared-screens", "examples/interface-sets", "examples/i18n", "demos/3d-printer"]
 if args.build_wasm:
     trees = ["contracts/native/include", "native/core", "native/wasm"]
 files = [] if args.build_wasm else ["package.json", "tsconfig.json", "tools/screen-compiler/targets.txt", "packages/plugins/src/abi/abi.ts"]

@@ -110,7 +110,7 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
       if (!words.length || intent.feed_rate <= 0 || feed.value === '0') return failure('out_of_range','Absolute move is below command precision');
       text = `$J -r ${words.join(' ')} F${feed.value}`; break;
     }
-    case 'set_output': return serialize_output(config, intent, spec.meaning);
+    case 'set_output': return serialize_output(config, snapshot, intent, spec.meaning);
     case 'job_list':
       if (config.profile.firmware_generation === 'v2' && config.profile.capabilities['protocol.grbl_mode'] !== false) return failure('unsupported_operation', 'M20 listing requires an explicitly non-GRBL profile');
       text = 'M20'; break;
@@ -172,9 +172,9 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
       if (!idle_without_file(snapshot)) return failure('busy','Tool select requires a current observed Idle state without an active file');
       text = `T${intent.tool}`; break;
     case 'set_work_offset': {
-      if (!Number.isInteger(intent.index) || intent.index < 1 || intent.index > 6) return failure('out_of_range','Work offset index must be an integer 1..6 (G54..G59)');
+      if (!Number.isInteger(intent.index) || intent.index < 1 || intent.index > 9) return failure('out_of_range','Work offset index must be an integer 1..9 (G54..G59.3)');
       if (!idle_without_file(snapshot)) return failure('busy','Work offset requires a current observed Idle state without an active file');
-      if (intent.zero_axes === undefined) { text = `G${53+intent.index}`; break; }
+      if (intent.zero_axes === undefined) { text = intent.index <= 6 ? `G${53+intent.index}` : `G59.${intent.index-6}`; break; }
       if (!intent.zero_axes.length || intent.zero_axes.length > 3 || new Set(intent.zero_axes).size !== intent.zero_axes.length) return failure('invalid_axis','Zeroing requires one to three unique configured axes');
       const letters: string[] = [];
       for (const axis of intent.zero_axes) { const letter = config.profile.axis_map[axis]; if (!letter || !/^[XYZ]$/.test(letter)) return failure('invalid_axis','Zeroing supports configured X, Y or Z axes'); letters.push(`${letter}0`); }
@@ -196,12 +196,18 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
 }
 
 /** Only canonical host-provided mappings select a fixed evidenced encoding, never authored command templates. */
-function serialize_output(config: MachineConfig, intent: Extract<MachineIntent,{kind:'set_output'}>, meaning: string): Result<readonly WireCommand[]> {
+function serialize_output(config: MachineConfig, snapshot: MachineSnapshot, intent: Extract<MachineIntent,{kind:'set_output'}>, meaning: string): Result<readonly WireCommand[]> {
   const mapping = config.profile.output_map?.find(output=>output.id === intent.output_id);
   if (!mapping) return failure('unsupported_operation','No host output mapping for this identity');
   const dialect = output_dialect(config.profile,mapping);
   if (!dialect) return failure('unsupported_operation','Output encoding is not evidenced for this generation/module');
   if (intent.unit !== mapping.unit) return failure('invalid_unit','Output unit differs from host mapping');
+  if (mapping.kind === 'heater' && mapping.tool !== undefined && !(snapshot.tool?.validity === 'known' && snapshot.tool.value === mapping.tool))
+    return failure('busy','This hotend can be set only while its tool is selected');
+  if (mapping.kind === 'switch') {
+    if (intent.value !== 0 && intent.value !== 1) return failure('out_of_range','A switch takes 0 or 1');
+    return {ok:true,value:[{text:`${intent.value ? mapping.write.on_code : mapping.write.off_code}\n`,response_kind:'set_output',mutating:true,meaning}]};
+  }
   if (!Number.isFinite(intent.value) || intent.value < mapping.min || intent.value > mapping.max) return failure('out_of_range','Output outside configured range');
   const value = format_decimal(intent.value*dialect.scale); if (!value.ok) return value;
   const text = intent.value === 0 && mapping.write.off_code ? `${mapping.write.off_code}\n` : `${mapping.write.on_code} S${value.value}\n`;

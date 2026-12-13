@@ -1,3 +1,4 @@
+import { COMPONENT_REGISTRY } from '@smoothie-control/contracts';
 import { expect, it } from 'bun:test';
 import { DEFAULT_LIMITS, type ScreenDefinition } from '@smoothie-control/contracts';
 import { decode_screen } from '@smoothie-control/core';
@@ -15,13 +16,13 @@ const definition = output.screen;
 
 it('fits the demo Wi-Fi screen reached from printer settings on the long-bar panel', async () => {
  const yaml = await Bun.file('demos/3d-printer/wifi.yaml').text();
- const decoded = decode_screen(new TextEncoder().encode(yaml), DEFAULT_LIMITS, 'wifi.yaml');
+ const decoded = decode_screen(new TextEncoder().encode(yaml), DEFAULT_LIMITS, 'wifi.yaml', {registry:COMPONENT_REGISTRY});
  expect(decoded.ok).toBe(true);
  if (!decoded.ok) throw new Error('Demo Wi-Fi screen did not decode');
  const parsed = Bun.spawnSync(['python3', '-c', 'import json,yaml; print(json.dumps(yaml.safe_load(open("demos/3d-printer/wifi.yaml"))))']);
  if (parsed.exitCode !== 0) throw new Error(new TextDecoder().decode(parsed.stderr));
  const demo = JSON.parse(new TextDecoder().decode(parsed.stdout)) as ScreenDefinition;
- const driver = new Driver({viewport:{...config().viewport,width:172,height:640,orientation:'portrait'}});
+ const driver = new Driver({registry:COMPONENT_REGISTRY,viewport:{...config().viewport,width:172,height:640,orientation:'portrait'}});
  let rendered = frame(driver.load(demo));
  const ids = ['wifi_enabled','wifi_scan','wifi_ssid','wifi_password','wifi_connect','wifi_disconnect','wifi_test','wifi_forget'];
  let bottom = 0;
@@ -40,7 +41,8 @@ it('fits the demo Wi-Fi screen reached from printer settings on the long-bar pan
  });
  const remaining = new Set([...ids, ...footer_ids]);
  for (let step = 0; step < 40 && remaining.size; step++) {
-  const focused = rendered.nodes.find(node => node.interaction.focused);
+  const hit = rendered.nodes.find(node => node.interaction.focused);
+  const focused = hit && { ...hit, id: hit.id.replace(/\.hit$/, '') };
   if (focused && remaining.has(focused.id)) {
    expect(focused.clip.width).toBeGreaterThan(0);
    expect(focused.clip.height).toBeGreaterThan(0);
@@ -52,7 +54,7 @@ it('fits the demo Wi-Fi screen reached from printer settings on the long-bar pan
  }
  expect([...remaining]).toEqual([]);
  driver.runtime.dispose();
- const wider = new Driver({viewport:{...config().viewport,width:360,height:640,orientation:'portrait'}});
+ const wider = new Driver({registry:COMPONENT_REGISTRY,viewport:{...config().viewport,width:360,height:640,orientation:'portrait'}});
  const wideFrame = frame(wider.load(demo));
  const enabled = wideFrame.nodes.find(node => node.id === 'wifi_enabled');
  const scan = wideFrame.nodes.find(node => node.id === 'wifi_scan');
@@ -67,18 +69,19 @@ it('fits the demo Wi-Fi screen reached from printer settings on the long-bar pan
 it('ships the authored Wi-Fi screen and decodes it within production limits', async () => {
  const saved = await Bun.file('examples/shared-screens/device-v1/responsive/wifi.yaml').text();
  expect(saved).toBe(output.yaml);
- expect(decode_screen(new TextEncoder().encode(saved), DEFAULT_LIMITS, 'shared/device-v1/responsive/wifi.yaml').ok).toBe(true);
+ expect(decode_screen(new TextEncoder().encode(saved), DEFAULT_LIMITS, 'shared/device-v1/responsive/wifi.yaml', {registry:COMPONENT_REGISTRY}).ok).toBe(true);
 });
 
 it('reveals shared Wi-Fi controls on the smallest round display', () => {
- const driver = new Driver({ viewport: { ...config().viewport, width: 160, height: 160, shape: 'round', orientation: 'portrait' } });
+ const driver = new Driver({registry:COMPONENT_REGISTRY, viewport: { ...config().viewport, width: 160, height: 160, shape: 'round', orientation: 'portrait' } });
  let rendered = frame(driver.load(definition));
  const ids = ['wifi_enabled', 'wifi_scan', 'wifi_ssid', 'wifi_password', 'wifi_connect', 'wifi_disconnect', 'wifi_test', 'wifi_forget', 'shared_back'];
  const remaining = new Set(ids.filter(id => rendered.nodes.some(node => node.id === id && node.interaction.enabled)));
  expect(remaining.has('wifi_scan')).toBe(true);
  expect(remaining.has('shared_back')).toBe(true);
  for (let step = 0; step < 60 && remaining.size; step++) {
-  const focused = rendered.nodes.find(node => remaining.has(node.id) && node.interaction.focused);
+  const found = rendered.nodes.find(node => node.interaction.focused && remaining.has(node.id.replace(/\.hit$/, "")));
+  const focused = found && { ...found, id: found.id.replace(/\.hit$/, "") };
   if (focused && focused.clip.width >= focused.bounds.width - 1 && focused.clip.height >= focused.bounds.height - 1) remaining.delete(focused.id);
   rendered = frame(driver.send({kind:'input',event:{kind:'focus_next',source:'button',timestamp:driver.now+1,repeat:false}}));
  }
@@ -92,12 +95,13 @@ it('reveals every shared display setting and Back across the small round boundar
  if (parsed.exitCode !== 0) throw new Error(new TextDecoder().decode(parsed.stderr));
  const display = JSON.parse(new TextDecoder().decode(parsed.stdout)) as ScreenDefinition;
  for (const size of [160, 200, 201, 240]) {
-  const driver = new Driver({ viewport: { ...config().viewport, width: size, height: size, shape: 'round', orientation: 'portrait' } });
+  const driver = new Driver({registry:COMPONENT_REGISTRY, viewport: { ...config().viewport, width: size, height: size, shape: 'round', orientation: 'portrait' } });
   try {
   let rendered = frame(driver.load(display));
   const remaining = new Set(['brightness', 'screen_timeout', 'sound_enabled', 'shared_back']);
   for (let step = 0; step < 40 && remaining.size; step++) {
-   const focused = rendered.nodes.find(node => remaining.has(node.id) && node.interaction.focused);
+   const found = rendered.nodes.find(node => node.interaction.focused && remaining.has(node.id.replace(/\.hit$/, "")));
+  const focused = found && { ...found, id: found.id.replace(/\.hit$/, "") };
    if (focused && focused.clip.width >= focused.bounds.width - 1 && focused.clip.height >= focused.bounds.height - 1) remaining.delete(focused.id);
    rendered = frame(driver.send({kind:'input',event:{kind:'focus_next',source:'button',timestamp:driver.now+1,repeat:false}}));
   }
@@ -109,7 +113,7 @@ it('reveals every shared display setting and Back across the small round boundar
 });
 
 it('returns from shared Wi-Fi to its caller on the smallest round display', () => {
- const driver = new Driver({ viewport: { ...config().viewport, width: 160, height: 160, shape: 'round', orientation: 'portrait' } });
+ const driver = new Driver({registry:COMPONENT_REGISTRY, viewport: { ...config().viewport, width: 160, height: 160, shape: 'round', orientation: 'portrait' } });
  driver.load(screen('caller', [{id:'caller_action',kind:'button',text:'Settings',a11y:{label:'Settings'}}]));
  const caller = frame(driver.send({kind:'input',event:{kind:'focus_next',source:'button',timestamp:driver.now+1,repeat:false}}));
  expect(caller.nodes.some(node => node.id === 'caller_action' && node.interaction.focused)).toBe(true);
@@ -125,7 +129,7 @@ it('returns from shared Wi-Fi to its caller on the smallest round display', () =
 });
 
 it('returns from shared Wi-Fi by touch on the smallest round display', () => {
- const driver = new Driver({ viewport: { ...config().viewport, width: 160, height: 160, shape: 'round', orientation: 'portrait' } });
+ const driver = new Driver({registry:COMPONENT_REGISTRY, viewport: { ...config().viewport, width: 160, height: 160, shape: 'round', orientation: 'portrait' } });
  driver.load(screen('caller', [{id:'caller_action',kind:'button',text:'Settings',a11y:{label:'Settings'}}]));
  driver.send({kind:'input',event:{kind:'focus_next',source:'button',timestamp:driver.now+1,repeat:false}});
  const rendered = frame(driver.load(definition));
@@ -140,7 +144,7 @@ it('returns from shared Wi-Fi by touch on the smallest round display', () => {
 });
 
 it('keeps Wi-Fi connection outcomes visible on the smallest round display', () => {
- const driver = new Driver({ viewport: { ...config().viewport, width: 160, height: 160, shape: 'round', orientation: 'portrait' } });
+ const driver = new Driver({registry:COMPONENT_REGISTRY, viewport: { ...config().viewport, width: 160, height: 160, shape: 'round', orientation: 'portrait' } });
  driver.load(definition);
  for (const [state, expected] of [['connecting','Connecting...'], ['failed','Connection failed'], ['no_credentials','No network chosen'], ['disconnected','Disconnected'], ['connected','Connected']] as const) {
   const rendered = frame(driver.send({kind:'host_root_changed',root:'network',value:{state}}));
@@ -156,7 +160,7 @@ it('keeps Wi-Fi connection outcomes visible on the smallest round display', () =
 });
 
 it('gives the long-bar Wi-Fi controls readable width without overlapping', () => {
- const driver = new Driver({viewport:{...config().viewport,width:172,height:640,orientation:'portrait'}});
+ const driver = new Driver({registry:COMPONENT_REGISTRY,viewport:{...config().viewport,width:172,height:640,orientation:'portrait'}});
  const rendered = frame(driver.load(definition));
  const controls = ['wifi_enabled','wifi_scan','wifi_ssid','wifi_password','wifi_connect','wifi_disconnect','wifi_test','wifi_forget'].map(id => {
   const node = rendered.nodes.find(item => item.id === id);
@@ -174,7 +178,7 @@ it('gives the long-bar Wi-Fi controls readable width without overlapping', () =>
 });
 
 it('keeps paired Wi-Fi controls side by side when there is sufficient width', () => {
- const driver = new Driver({viewport:{...config().viewport,width:360,height:640,orientation:'portrait'}});
+ const driver = new Driver({registry:COMPONENT_REGISTRY,viewport:{...config().viewport,width:360,height:640,orientation:'portrait'}});
  const rendered = frame(driver.load(definition));
  const enabled = rendered.nodes.find(node => node.id === 'wifi_enabled');
  const scan = rendered.nodes.find(node => node.id === 'wifi_scan');
@@ -187,11 +191,12 @@ it('keeps paired Wi-Fi controls side by side when there is sufficient width', ()
 });
 
 it('reveals each Wi-Fi control and Back when focus moves through the narrow screen', () => {
- const driver = new Driver({viewport:{...config().viewport,width:172,height:640,orientation:'portrait'}});
+ const driver = new Driver({registry:COMPONENT_REGISTRY,viewport:{...config().viewport,width:172,height:640,orientation:'portrait'}});
  let rendered = frame(driver.load(definition));
  const remaining = new Set(['wifi_ssid','wifi_password','wifi_enabled','wifi_scan','wifi_connect','wifi_disconnect','wifi_test','wifi_forget','shared_back']);
  for (let step = 0; step < 40 && remaining.size; step++) {
-  const focused = rendered.nodes.find(node => node.interaction.focused);
+  const hit = rendered.nodes.find(node => node.interaction.focused);
+  const focused = hit && { ...hit, id: hit.id.replace(/\.hit$/, '') };
   if (focused && remaining.has(focused.id)) {
    expect(focused.clip.width).toBeGreaterThan(0);
    expect(focused.clip.height).toBeGreaterThan(0);
@@ -211,21 +216,23 @@ it('distinguishes radio telemetry from the requested Wi-Fi action', async () => 
   const driver = new Driver();
   const caption = (effects: ReturnType<Driver['send']>, id: string) =>
    frame(effects).nodes.find(node => node.id === id)?.text;
+  const switched = (effects: ReturnType<Driver['send']>) =>
+   (frame(effects).nodes.find(node => node.id === 'wifi_enabled') as {value?: unknown} | undefined)?.value;
   try {
    const start = driver.send({kind:'start',entry_screen:'wifi.yaml',interface_id:'wifi-test'});
    const read = start.find(effect => effect.kind === 'read_content');
    if (!read) throw new Error('Wi-Fi content request missing');
    const initial = driver.send({kind:'content_loaded',key:read.key,path:read.path,bytes:yaml});
    expect(caption(initial, 'wifi_state_text')).toBe('Status unknown');
-   expect(caption(initial, 'wifi_enabled')).toBe('Turn Wi-Fi off');
+   expect(switched(initial)).toBe(true);
    const off = driver.send({kind:'host_root_changed',root:'network',value:{state:'off'}});
    expect(caption(off, 'wifi_state_text')).toBe('Radio off');
-   expect(caption(off, 'wifi_enabled')).toBe('Turn Wi-Fi off');
+   expect(switched(off)).toBe(true);
    const disabled = driver.send({kind:'host_root_changed',root:'settings',value:{wifi:{enabled:false}}});
-   expect(caption(disabled, 'wifi_enabled')).toBe('Turn Wi-Fi on');
+   expect(switched(disabled)).toBe(false);
    const connected = driver.send({kind:'host_root_changed',root:'network',value:{state:'connected'}});
    expect(caption(connected, 'wifi_state_text')).toBe('Connected');
-   expect(caption(connected, 'wifi_enabled')).toBe('Turn Wi-Fi on');
+   expect(switched(connected)).toBe(false);
   } finally {
    driver.runtime.dispose();
   }

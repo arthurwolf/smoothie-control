@@ -92,6 +92,8 @@ JsonValue node_json(const RenderNode& n){
  if(n.interactive)o["interactive"]=true;
  if(n.decoration)o["decoration"]=true;
  if(n.content_inset_right>0)o["content_inset_right"]=n.content_inset_right;
+ if(n.label_box)o["label_box"]=Object{{"x",n.label_box->x},{"y",n.label_box->y},{"width",n.label_box->width},{"height",n.label_box->height}};
+ if(n.icon_box)o["icon_box"]=Object{{"x",n.icon_box->x},{"y",n.icon_box->y},{"width",n.icon_box->width},{"height",n.icon_box->height}};
  return o;}
 JsonValue viewport_json(const Viewport& v){Object output{{"width",v.width},{"height",v.height},{"scale",v.scale},{"shape",std::string(v.shape==Viewport::Shape::round?"round":"rect")},{"density",v.density},{"orientation",std::string(v.orientation==Viewport::Orientation::landscape?"landscape":"portrait")},{"safe_insets",Object{{"top",v.safe_insets.top},{"right",v.safe_insets.right},{"bottom",v.safe_insets.bottom},{"left",v.safe_insets.left}}}};if(v.round_layout==Viewport::RoundLayout::safe_square)output["round_layout"]=Object{{"kind",std::string("safe_square")}};if(v.round_layout==Viewport::RoundLayout::fractal)output["round_layout"]=Object{{"kind",std::string("fractal")},{"depth",double(v.round_depth)}};return output;}
 JsonValue frame_json(const RenderFrame& f){

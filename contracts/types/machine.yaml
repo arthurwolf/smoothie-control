@@ -35,6 +35,16 @@ types:
     fields:
       - "id:string"
       - "unit:string"
+  - name: DeviceEntry
+    doc: "One host-mapped device a screen can list. controllable is false when no evidenced encoding exists."
+    fields:
+      - "kind:string"
+      - "id:string"
+      - "label:string"
+      - "unit:string"
+      - "role:string"
+      - "tool?:u32"
+      - "controllable:bool=false"
   - name: MachineInterfaceProfile
     doc: "Presentation discovery is independent from configured command authority."
     fields:
@@ -59,6 +69,9 @@ types:
       - "fan_unit:string"
       - "fan_outputs?:FanOutput[]@cpp(std::optional<std::vector<FanOutput>>)@ts(readonly {readonly id:string;readonly unit:string}[])"
       - "spindle_unit:string"
+      - "devices?:DeviceEntry[]@cpp(std::optional<std::vector<DeviceEntry>>)@ts(readonly {readonly kind:string;readonly id:string;readonly label:string;readonly unit:string;readonly role:string;readonly tool?:number;readonly controllable:boolean}[])"
+      - "tool_count:u32=0"
+      - "unmapped_count:u32=0"
   - name: interface_profile_json
     only: cpp
     cpp: |-
@@ -69,6 +82,12 @@ types:
         for(const auto& fan:*p.fan_outputs) fans.emplace_back(JsonValue::Object{{"id",fan.id},{"unit",fan.unit}});
         profile["fan_outputs"]=std::move(fans);
        }
+       if(p.devices){
+        JsonValue::Array devices;
+        for(const auto& d:*p.devices){JsonValue::Object item{{"kind",d.kind},{"id",d.id},{"label",d.label},{"unit",d.unit},{"role",d.role},{"controllable",d.controllable}};if(d.tool)item["tool"]=double(*d.tool);devices.emplace_back(std::move(item));}
+        profile["devices"]=std::move(devices);
+       }
+       profile["tool_count"]=double(p.tool_count);profile["unmapped_count"]=double(p.unmapped_count);
        return profile;
       }
   - name: MachineJobListing
@@ -187,7 +206,10 @@ types:
   - name: OutputMapping
     fields:
       - "id:string"
-      - "kind:enum Kind(spindle|heater|fan)=spindle"
+      - "kind:enum Kind(spindle|heater|fan|switch|laser)=spindle"
+      - "label?:string"
+      - "role?:string"
+      - "tool?:u32"
       - "unit:string"
       - "min:f64=0"
       - "max:f64=0"

@@ -23,6 +23,16 @@ inline MachineInterfaceProfile parse_interface_profile(const std::string& text,c
  MachineInterfaceProfile result;result.source=source;if(malformed){result.status="error";return result;}result.status=values.empty()?"unknown":"ready";result.source=source;
  const auto enabled=[](const std::string& v){const auto l=config_lower(v);return l=="true"||l=="1"||l=="yes"||l=="on";};
  const auto lookup=[&](const std::string& key){auto it=values.find(key);return it==values.end()?std::string{}:it->second;};
+  // Configured on/off modules, keyed by the M-code that turns each one on.
+ struct Module{std::string on;bool wired;};std::vector<Module> modules;std::size_t extruders=0;
+ std::set<std::string> as_switch;for(const auto& output:profile.output_map)if(output.kind==OutputMapping::Kind::switch_)as_switch.insert(output.write.on_code);
+ for(const auto& pair:values){
+  const auto parts=split(pair.first,'.');if(parts.size()!=3||parts[2]!="enable"||!enabled(pair.second))continue;
+  if(parts[0]=="extruder")++extruders;
+  if(parts[0]!="switch")continue;
+  auto on=lookup("switch."+parts[1]+".input_on_command");on=on.substr(0,on.find_first_of(" \t"));for(auto& c:on)c=char(std::toupper(static_cast<unsigned char>(c)));
+  modules.push_back({on,config_lower(lookup("switch."+parts[1]+".output_pin"))!="nc"});
+ }
  for(const auto& pair:values){
   if(!enabled(pair.second))continue;
   const auto parts=split(pair.first,'.');
@@ -33,7 +43,7 @@ inline MachineInterfaceProfile parse_interface_profile(const std::string& text,c
   if(parts.size()==3&&parts[0]=="temperature_control"&&parts[2]=="enable")result.heated_bed=result.heated_bed||parts[1]=="bed"||parts[1]=="heated_bed"||config_lower(lookup("temperature_control."+parts[1]+".designator"))=="b";
   if(parts.size()==3&&parts[0]=="switch"&&parts[2]=="enable"){
    bool fan_name=parts[1]=="fan";if(starts(parts[1],"fan")&&parts[1].size()>3){fan_name=true;for(std::size_t i=3;i<parts[1].size();++i)fan_name=fan_name&&parts[1][i]>='0'&&parts[1][i]<='9';}
-   const auto on=config_lower(lookup("switch."+parts[1]+".input_on_command"));const auto code=on.substr(0,on.find_first_of(" \t"));result.spindle=result.spindle||code=="m3"||code=="m03";
+   const auto on=config_lower(lookup("switch."+parts[1]+".input_on_command"));const auto code=on.substr(0,on.find_first_of(" \t"));result.spindle=result.spindle||((code=="m3"||code=="m03")&&!as_switch.count("M3"));
    result.fan=result.fan||fan_name||config_lower(lookup("switch."+parts[1]+".input_on_command"))=="m106";
   }
  }
@@ -54,6 +64,20 @@ inline MachineInterfaceProfile parse_interface_profile(const std::string& text,c
   }
   if(output.kind==OutputMapping::Kind::spindle&&result.spindle_output.empty()){result.spindle_output=output.id;result.spindle_unit=output.unit;}
  }
+ // A mapping is listed unless every configured module on its M-code is on pin nc.
+ std::vector<DeviceEntry> devices;std::set<std::string> mapped_codes;std::size_t hotends=0;
+ for(const auto& output:profile.output_map){
+  const auto& code=output.write.on_code;mapped_codes.insert(code);
+  bool found=false,wired=false;for(const auto& module:modules)if(module.on==code){found=true;wired=wired||module.wired;}
+  if(found&&!wired)continue;
+  const char* const kinds[]={"spindle","heater","fan","switch","laser"};std::string kind=kinds[static_cast<std::size_t>(output.kind)];
+  std::string role=output.role.value_or("");
+  if(output.kind==OutputMapping::Kind::heater){if(!output.role)role=code=="M140"?"bed":code=="M141"?"chamber":"hotend";if(role=="hotend"){kind="hotend";++hotends;}}
+  devices.push_back({kind,output.id,output.label.value_or(output.id),output.unit,role,output.tool,output_dialect(profile,output).has_value()});
+ }
+ if(!devices.empty())result.devices=std::move(devices);
+ result.tool_count=std::uint32_t(std::min<std::size_t>(32,std::max(extruders,hotends)));
+ for(const auto& module:modules)if(module.wired&&!mapped_codes.count(module.on))++result.unmapped_count;
  return result;
 }
 }

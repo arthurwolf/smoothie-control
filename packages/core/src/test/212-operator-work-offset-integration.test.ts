@@ -14,7 +14,7 @@ const cases = families.flatMap(family => [[family, 300, 200], [family, 319, 160]
 
 /** Match the six coordinate-system controls without depending on generated node IDs. */
 function choices(rendered: RenderFrame) {
- return rendered.nodes.filter(node => /^G5[4-9]$/u.test(node.a11y.label ?? ""));
+ return rendered.nodes.filter(node => /^G5(?:[4-8]|9(?:\.[123])?)(?:, current)?$/u.test(node.a11y.label ?? ""));
 }
 
 it.each([
@@ -124,10 +124,11 @@ it.each(cases)("%s at %i × %i shows the active frame and gates coordinate syste
   const rendered = frame(loaded);
   expect(rendered.nodes.some(node => node.text === "Active system: G54")).toBe(true);
   const controls = choices(rendered);
-  expect(controls.map(node => node.a11y.label)).toEqual(["G54", "G55", "G56", "G57", "G58", "G59"]);
-  expect(new Set(controls.map(node => node.bounds.y)).size).toBe(1);
+  expect(controls.map(node => node.a11y.label?.replace(", current", ""))).toEqual(["G54", "G55", "G56", "G57", "G58", "G59", "G59.1", "G59.2", "G59.3"]);
+  expect([2, 3]).toContain(new Set(controls.map(node => node.bounds.y)).size);
+  expect(Math.min(...controls.map(node => node.bounds.width))).toBeGreaterThanOrEqual(40);
   expect(controls.every(node => node.bounds.height > 0 && node.clip.height === node.bounds.height)).toBe(true);
-  expect(controls[0]?.interaction.enabled).toBe(false);
+  expect(controls[0]?.a11y.label).toBe("G54, current");
   const next = controls[5];
   if (!next) throw new Error("Expected the G59 action");
   expect(next.interaction.enabled).toBe(true);
@@ -144,7 +145,7 @@ it.each(cases)("%s at %i × %i shows the active frame and gates coordinate syste
   if (!request) throw new Error("Missing coordinate-system request");
   const pending = frame(activation);
   expect(pending.nodes.some(node => node.text === "Request pending.")).toBe(true);
-  expect(choices(pending).every(node => !node.interaction.enabled)).toBe(true);
+  expect(choices(pending).filter(node => !node.a11y.label?.endsWith(", current")).every(node => !node.interaction.enabled)).toBe(true);
   const acknowledged = frame(driver.send({
    kind: "machine_completed", key: request.key, delivery_state: "acknowledged",
    result: { ok: true, value: null },
@@ -155,7 +156,7 @@ it.each(cases)("%s at %i × %i shows the active frame and gates coordinate syste
    ...snapshot, session_id: 2, connection_state: "disconnected", machine_state: "unknown",
   } }));
   expect(disconnected.nodes.some(node => node.text === "Active system: Unavailable")).toBe(true);
-  expect(choices(disconnected).every(node => !node.interaction.enabled)).toBe(true);
+  expect(choices(disconnected).filter(node => !node.a11y.label?.endsWith(", current")).every(node => !node.interaction.enabled)).toBe(true);
  } finally {
   driver.runtime.dispose();
  }

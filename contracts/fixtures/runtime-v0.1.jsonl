@@ -98,6 +98,12 @@
 {"id":"theme-material-dark","op":"theme","input":"themes/material-dark.yaml","want":"material-dark"}
 {"id":"theme-cyberpunk-dark","op":"theme","input":"themes/cyberpunk-dark.yaml","want":"cyberpunk-dark"}
 {"id":"theme-blueprint-dark","op":"theme","input":"themes/blueprint-dark.yaml","want":"blueprint-dark"}
+{"id":"theme-retro","op":"theme","input":"themes/retro.yaml","want":"retro"}
+{"id":"theme-roobot","op":"theme","input":"themes/roobot.yaml","want":"roobot"}
+{"id":"theme-roobot-dark","op":"theme","input":"themes/roobot-dark.yaml","want":"roobot-dark"}
+{"id":"theme-botify","op":"theme","input":"themes/botify.yaml","want":"botify"}
+{"id":"theme-verre","op":"theme","input":"themes/verre.yaml","want":"verre"}
+{"id":"theme-vector-defense","op":"theme","input":"themes/vector-defense.yaml","want":"vector-defense"}
 {"id":"sha256-empty","op":"sha256","input":"","want":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
 {"id":"sha256-abc","op":"sha256","input":"abc","want":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}
 {"id":"binding-fn-ternary-true","op":"binding","input":"true ? 1 : 2","want":1}
@@ -260,3 +266,6 @@
 {"id":"screen-reject-node-id-newline","op":"screen","input":"schema_version: \"0.1\"\nid: fixture\nroot:\n  id: |\n    root\n  kind: container\n","error":"invalid"}
 {"id":"screen-folded-expression","op":"screen","input":"schema_version: \"0.1\"\nid: fixture\nroot:\n  id: root\n  kind: container\n  enabled_when: >-\n    machine.connection_state == \"connected\" &&\n    machine.capabilities.set_output == true\n","want":"fixture"}
 {"id":"screen-literal-expression-newlines","op":"screen","input":"schema_version: \"0.1\"\nid: fixture\nroot:\n  id: root\n  kind: container\n  enabled_when: |\n    machine.connection_state == \"connected\"\n      && machine.capabilities.set_output == true\n","want":"fixture"}
+{"id":"repeat-expansion-1","op":"screen_nodes","input":"schema_version: \"0.1\"\nid: fixture\nstate_defaults: {fans: [{id: fan0}]}\nroot:\n  id: root\n  kind: container\n  layout: {direction: column}\n  children:\n    - id: row\n      kind: text\n      text: \"n $index\"\n      repeat: {items: screen.fans, max: 1}\n","want":"row_0=n 0 "}
+{"id":"repeat-expansion-3","op":"screen_nodes","input":"schema_version: \"0.1\"\nid: fixture\nstate_defaults: {fans: [{id: fan0}, {id: fan1}, {id: fan2}]}\nroot:\n  id: root\n  kind: container\n  layout: {direction: column}\n  children:\n    - id: row\n      kind: text\n      text: \"n $index\"\n      repeat: {items: screen.fans, max: 3}\n","want":"row_0=n 0 row_1=n 1 row_2=n 2 "}
+{"id":"repeat-expansion-32","op":"screen_nodes","input":"schema_version: \"0.1\"\nid: fixture\nstate_defaults: {fans: [{id: fan0}, {id: fan1}, {id: fan2}, {id: fan3}, {id: fan4}, {id: fan5}, {id: fan6}, {id: fan7}, {id: fan8}, {id: fan9}, {id: fan10}, {id: fan11}, {id: fan12}, {id: fan13}, {id: fan14}, {id: fan15}, {id: fan16}, {id: fan17}, {id: fan18}, {id: fan19}, {id: fan20}, {id: fan21}, {id: fan22}, {id: fan23}, {id: fan24}, {id: fan25}, {id: fan26}, {id: fan27}, {id: fan28}, {id: fan29}, {id: fan30}, {id: fan31}]}\nroot:\n  id: root\n  kind: container\n  layout: {direction: column}\n  children:\n    - id: row\n      kind: text\n      text: \"n $index\"\n      repeat: {items: screen.fans, max: 32}\n","want":"row_0=n 0 row_1=n 1 row_2=n 2 row_3=n 3 row_4=n 4 row_5=n 5 row_6=n 6 row_7=n 7 row_8=n 8 row_9=n 9 row_10=n 10 row_11=n 11 row_12=n 12 row_13=n 13 row_14=n 14 row_15=n 15 row_16=n 16 row_17=n 17 row_18=n 18 row_19=n 19 row_20=n 20 row_21=n 21 row_22=n 22 row_23=n 23 row_24=n 24 row_25=n 25 row_26=n 26 row_27=n 27 row_28=n 28 row_29=n 29 row_30=n 30 row_31=n 31 "}

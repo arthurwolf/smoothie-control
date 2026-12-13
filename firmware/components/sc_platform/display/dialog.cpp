@@ -317,6 +317,7 @@ void Renderer::recovery(const std::string &text, std::vector<std::pair<std::stri
     shell.viewport.width = board_.profile().width;
     shell.viewport.height = board_.profile().height;
     shell.viewport.shape = board_.profile().round_panel ? Viewport::Shape::round : Viewport::Shape::rect;
+    shell.viewport.pixels_per_mm = board_.profile().pixels_per_mm;
     RenderNode n;
     n.id = "platform_recovery";
     n.kind = PrimitiveKind::text;
@@ -371,6 +372,7 @@ void Renderer::recovery_list(std::vector<std::string> labels, std::function<void
     shell.viewport.width = profile.width;
     shell.viewport.height = profile.height;
     shell.viewport.shape = profile.round_panel ? Viewport::Shape::round : Viewport::Shape::rect;
+    shell.viewport.pixels_per_mm = profile.pixels_per_mm;
     const auto geometry = recovery_list_geometry(profile.width, profile.height, profile.round_panel);
     const auto count = labels.size();
     if (!stage_frame(std::move(shell)).ok())

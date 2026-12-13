@@ -64,6 +64,10 @@ types:
       - "margin?:Insets@cpp(Insets)@ts(number|Insets) // Wave 6 (components-v0.1 section 10): outer spacing around the node and a width / height ratio."
       - "aspect_ratio?:f64"
       - "gap?:f64=0"
+      - "cpp:gap_token:string // Theme spacing token authored in place of a number; resolved into gap at layout."
+      - "cpp:padding_set:bool=false // padding was authored (also an explicit 0): the theme default does not apply."
+      - "cpp:margin_token:string // Theme spacing token authored in place of margin; applies to all four sides."
+      - "cpp:padding_token:string // Theme spacing token authored in place of padding; applies to all four sides."
       - "align?:enum Align(start|center|end|stretch)=stretch"
       - "justify?:enum Justify(start|center|end|space_between)=start"
       - "wrap?:bool=false // Greedy child lines; distinct from node text wrap. See flex-wrap-v0.1.md."
@@ -82,10 +86,52 @@ types:
     cpp: |-
       /** Pixel count or theme token name (components-v0.1 section 5). */
       struct PartLength {bool is_token=false;double value=0;std::string token;bool operator==(const PartLength& o)const{return is_token==o.is_token&&value==o.value&&token==o.token;}};
+  - name: EdgeRing
+    doc: "One ring of a bevelled box edge, drawn inside the border box from the outside in (theme part style `edges`). Light top-left and dark bottom-right sides look raised; swapped they look sunken."
+    fields:
+      - "top_left:string // Top and left sides: a theme color token or #rrggbb[aa] (resolved to hex in a RenderNode)."
+      - "bottom_right:string // Bottom and right sides, same forms."
+      - "width?:f64=1 // Ring thickness in pixels."
+  - name: BoxShadow
+    doc: "One drop shadow under a painted box (theme part style `shadows`), drawn like CSS `box-shadow`: the box outline moved by x/y, grown by spread and blurred over `blur` pixels. Several shadows stack, first on top."
+    fields:
+      - "x?:f64=0 // Horizontal offset in pixels, -32..32."
+      - "y?:f64=0 // Vertical offset in pixels, -32..32."
+      - "blur?:f64=0 // Blur radius in pixels (CSS meaning), 0..64."
+      - "spread?:f64=0 // Grows (or, negative, shrinks) the shadow outline in pixels, -32..32."
+      - "color:string // A theme color token or #rrggbb[aa] (resolved to hex in a RenderNode)."
+  - name: CornerBrackets
+    doc: "HUD-style corner marks of a painted box (theme part style `brackets`): an L of `size` px legs and `width` px thickness at the top-left and bottom-right corners, `inset` px inside the box."
+    fields:
+      - "size?:f64=0 // Length of each leg in pixels, 0..64; 0 draws nothing (removes inherited brackets)."
+      - "width?:f64=1 // Leg thickness in pixels, 0.5..8."
+      - "inset?:f64=0 // Distance from the box edges in pixels, 0..32."
+      - "color:string // A theme color token or #rrggbb[aa] (resolved to hex in a RenderNode)."
+  - name: BackdropShape
+    doc: "One soft disc of a screen backdrop. Positions and sizes are fractions of the viewport so one theme fits every display."
+    fields:
+      - "x:f64 // Centre, fraction of the viewport width, -0.5..1.5."
+      - "y:f64 // Centre, fraction of the viewport height, -0.5..1.5."
+      - "radius:f64 // Fraction of the larger viewport side, 0..2."
+      - "color:string // #rrggbb[aa] or a theme color token."
+      - "softness?:f64=0 // 0 is a crisp disc, 1 fades from the centre to nothing at the radius."
+  - name: BackdropGrid
+    doc: "A square grid of thin lines over a screen backdrop."
+    fields:
+      - "size:f64 // Cell size in pixels, 8..512."
+      - "color:string // #rrggbb[aa] or a theme color token."
+      - "width?:f64=1 // Line width in pixels, 0.5..4."
+  - name: ThemeBackdrop
+    doc: "What is behind a screen instead of the flat `background` color (theme `backdrop`): a linear gradient, then soft discs, then a grid. While a theme has one, containers and lists authored with the `background` token paint nothing, so the backdrop shows."
+    fields:
+      - "angle?:f64=180 // CSS gradient angle in degrees: 180 runs top to bottom."
+      - "stops?:string[] // 0 or 2..8 evenly spaced gradient colors (#rrggbb[aa] or tokens); empty keeps the flat background."
+      - "shapes?:BackdropShape[] // At most 8, painted in order."
+      - "grid?:BackdropGrid"
   - name: PartStyle
     only: cpp
     cpp: |-
-      struct PartStyle {std::optional<std::string> background,foreground,border_color,text_role;std::optional<PartLength> border_width,radius;std::optional<double> opacity;};
+      struct PartStyle {std::optional<std::string> background,foreground,border_color,text_role;std::optional<PartLength> border_width,radius;std::optional<double> opacity;/** Bevel rings; nullopt inherits, an empty list removes them. */std::optional<std::vector<EdgeRing>> edges;/** Drop shadows; nullopt inherits, an empty list removes them. */std::optional<std::vector<BoxShadow>> shadows;/** Blur radius in px of what is behind a translucent box (CSS backdrop-filter). */std::optional<double> backdrop_blur;/** Shadows or glow under the text; nullopt inherits, an empty list removes them. */std::optional<std::vector<BoxShadow>> text_shadows;/** HUD corner marks; nullopt inherits, size 0 removes them. */std::optional<CornerBrackets> brackets;};
   - name: Inset
     cpp: |-
       /** Absolute-position inset: pixels or percent of the parent (components-v0.1 section 7). */
@@ -100,6 +146,11 @@ types:
       - "border_width?:f64"
       - "radius?:f64"
       - "opacity?:f64"
+      - "edges?:EdgeRing[] // Bevel rings from the theme (never authored in a screen); colors are resolved hex in a RenderNode. Empty = none."
+      - "shadows?:BoxShadow[] // Drop shadows from the theme (never authored in a screen); colors are resolved hex in a RenderNode. Empty = none."
+      - "backdrop_blur?:f64 // From the theme: blur in px of what is behind a translucent box. Hosts without blur ignore it."
+      - "text_shadows?:BoxShadow[] // From the theme: shadows or glow of the node's text (spread unused). Empty = none."
+      - "brackets?:CornerBrackets // From the theme: corner marks, color resolved to hex."
   - name: A11y
     fields:
       - "label?:string"
@@ -285,6 +336,7 @@ types:
       - "on_change?:ChangeTrigger[]"
       - "children?:NodeDefinition[]"
       - "text?:string"
+      - "short_text?:string // Used instead of text while the active theme size class sets short_labels."
       - "asset?:path"
       - "cpp:text_wrap:string@cpp(std::optional<std::string>) // Text layout (section 10.2): wrap is normalized to none/word/char; absent keeps the legacy single measurement."
       - "overflow?:string@ts(\"clip\"|\"ellipsis\")"
@@ -335,7 +387,9 @@ types:
       - "shape?:Viewport::Shape@ts(\"rect\"|\"round\")"
       - "spacing?:map<f64>"
       - "radii?:map<f64>"
+      - "insets?:map<f64>"
       - "text_roles?:map<string> // Role remap: role name to the role used instead."
+      - "short_labels?:bool=false"
   - name: ScreenParameter
     fields:
       - "values:string[]"
@@ -367,14 +421,22 @@ types:
       - "ts:animate?:json@ts(AnimateDefinition)"
   - name: TextToken
     only: cpp
-    cpp: "struct TextToken {double size=16,weight=400,line_height=1.25;};"
+    cpp: "struct TextToken {double size=16,weight=400,line_height=1.25;/** Extra space between letters, in em. */double letter_spacing=0;/** Captions are measured and painted in capitals; the content and accessibility labels are unchanged. */bool uppercase=false;/** Fixed-width font where the host has one. */bool mono=false;};"
+  - name: ThemeCorners
+    doc: "Theme-wide corner policy, applied after every other style layer (authored node styles included). `authored` keeps each node's own radius; `square` removes every radius; `rounded` gives every painted box at least `radius` and every control `controls` (or a pill when `pill_controls`). A radius never exceeds half the shorter side."
+    fields:
+      - "mode:enum Mode(authored|square|rounded)=authored"
+      - "radius?:f64=0 // rounded: minimum radius of every node that paints a background, border or edge."
+      - "controls?:f64=0 // rounded: radius of buttons, toggles, inputs, selects and lists; 0 means `radius`."
+      - "pill_controls?:bool=false // rounded: controls get half their shorter side (written `controls: pill`)."
+      - "fields?:f64=0 // rounded: radius of text and number inputs when it differs from the other controls; 0 means the same."
   - name: ThemeTokens
     cpp: |-
-      struct ThemeTokens {std::string schema_version="0.1",id;std::optional<ContentPath> extends;std::map<std::string,std::string> colors;std::map<std::string,TextToken> text;std::map<std::string,double> spacing,radii,borders,sizing;struct Focus{std::string color;double width=2;}focus;struct States{double disabled_opacity=0.5;std::string busy_label="Busy",error_label="Error";}states;struct Sound{bool enabled=false;double volume=0.5;}sound;std::map<std::string,std::map<std::string,ThemePartStyle>> components;std::map<std::string,std::vector<std::string>> ramps;std::vector<ThemeSizeClass> size_classes;};
+      struct ThemeTokens {std::string schema_version="0.1",id;std::optional<ContentPath> extends;std::map<std::string,std::string> colors;std::map<std::string,TextToken> text;std::map<std::string,double> spacing,radii,borders,sizing,insets;struct Focus{std::string color;double width=2;}focus;struct States{double disabled_opacity=0.5;std::string busy_label="Busy",error_label="Error";}states;struct Sound{bool enabled=false;double volume=0.5;}sound;std::map<std::string,std::map<std::string,ThemePartStyle>> components;std::map<std::string,std::vector<std::string>> ramps;std::vector<ThemeSizeClass> size_classes;/** Set on a resolved theme by the matching size class. */bool short_labels=false;/** Theme styles of screen primitives (button, container, text_input, ...), below authored node styles. */std::map<std::string,ThemePartStyle> primitives;ThemeCorners corners;std::optional<ThemeBackdrop> backdrop;};
     ts: |-
-      export interface ThemeTokens {readonly schema_version:"0.1";readonly id:string;readonly extends?:ContentPath;readonly colors:Readonly<Record<string,string>>;readonly text:Readonly<Record<string,{readonly size:number;readonly weight:number;readonly line_height:number}>>;readonly spacing:Readonly<Record<string,number>>;readonly radii:Readonly<Record<string,number>>;readonly borders:Readonly<Record<string,number>>;readonly focus:{readonly color:string;readonly width:number};readonly states:{readonly disabled_opacity:number;readonly busy_label:string;readonly error_label:string};readonly sound:{readonly enabled:boolean;readonly volume:number};readonly sizing?:Readonly<Record<string,number>>;readonly components?:Readonly<Record<string,Readonly<Record<string,ThemePartStyle>>>>;readonly ramps?:Readonly<Record<string,readonly string[]>>;readonly size_classes?:readonly ThemeSizeClass[]}
+      export interface ThemeTokens {readonly schema_version:"0.1";readonly id:string;readonly extends?:ContentPath;readonly colors:Readonly<Record<string,string>>;readonly text:Readonly<Record<string,{readonly size:number;readonly weight:number;readonly line_height:number;readonly letter_spacing?:number;readonly uppercase?:boolean;readonly mono?:boolean}>>;readonly spacing:Readonly<Record<string,number>>;readonly radii:Readonly<Record<string,number>>;readonly borders:Readonly<Record<string,number>>;readonly focus:{readonly color:string;readonly width:number};readonly states:{readonly disabled_opacity:number;readonly busy_label:string;readonly error_label:string};readonly sound:{readonly enabled:boolean;readonly volume:number};readonly sizing?:Readonly<Record<string,number>>;readonly insets?:Readonly<Record<string,number>>;readonly components?:Readonly<Record<string,Readonly<Record<string,ThemePartStyle>>>>;readonly ramps?:Readonly<Record<string,readonly string[]>>;readonly size_classes?:readonly ThemeSizeClass[];readonly primitives?:Readonly<Record<string,ThemePartStyle>>;readonly corners?:ThemeCorners;readonly backdrop?:ThemeBackdrop}
   - name: ThemePartStyle
-    cpp: "struct ThemePartStyle : PartStyle {std::map<std::string,PartStyle> variants;};"
+    cpp: "struct ThemePartStyle : PartStyle {std::map<std::string,PartStyle> variants;/** Interaction overrides: pressed, focused, disabled (applied in that order of precedence, pressed last). */std::map<std::string,PartStyle> states;};"
     ts: |-
       /** Theme/registry style of one component part. Colors are tokens or #rrggbb[aa]; border_width/radius are pixels or theme token names. */
-      export interface ThemePartStyle { readonly background?:string; readonly foreground?:string; readonly border_color?:string; readonly border_width?:number|string; readonly radius?:number|string; readonly text_role?:string; readonly opacity?:number; readonly variants?:Readonly<Record<string,Omit<ThemePartStyle,"variants">>> }
+      export interface ThemePartStyle { readonly background?:string; readonly foreground?:string; readonly border_color?:string; readonly border_width?:number|string; readonly radius?:number|string; readonly text_role?:string; readonly opacity?:number; readonly edges?:readonly EdgeRing[]; readonly shadows?:readonly BoxShadow[]; readonly backdrop_blur?:number; readonly text_shadows?:readonly BoxShadow[]; readonly brackets?:CornerBrackets; readonly variants?:Readonly<Record<string,Omit<ThemePartStyle,"variants"|"states">>>; readonly states?:Readonly<Partial<Record<"pressed"|"focused"|"disabled",Omit<ThemePartStyle,"variants"|"states">>>> }

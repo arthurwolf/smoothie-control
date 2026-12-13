@@ -24,14 +24,21 @@ std::map<std::string,bool> effective_capabilities(const MachineProfile& profile)
   auto mode=profile.capabilities.find("protocol.grbl_mode");if(profile.firmware_generation==MachineProfile::Generation::v2&&(mode==profile.capabilities.end()||mode->second))result["job.list"]=false;
  }return result;
 }
+static bool switch_code(const std::string& code){
+ const auto dot=code.find('.');const auto number=code.substr(1,dot==std::string::npos?std::string::npos:dot-1);
+ const auto digits=[](const std::string& v,std::size_t max){return !v.empty()&&v.size()<=max&&v.find_first_not_of("0123456789")==std::string::npos;};
+ return !code.empty()&&code[0]=='M'&&digits(number,4)&&(dot==std::string::npos||digits(code.substr(dot+1),3));
+}
 std::optional<OutputDialect> output_dialect(const MachineProfile& profile,const OutputMapping& mapping){
  using K=OutputMapping::Kind;const auto& write=mapping.write;
  if(write.parameter!="S")return {};
+ // An on/off module: two distinct bare M-codes, no setpoint is ever appended (S1 on a PWM switch would be nearly off).
+ if(mapping.kind==K::switch_)return mapping.unit=="switch"&&write.off_code&&*write.off_code!=write.on_code&&switch_code(write.on_code)&&switch_code(*write.off_code)?std::optional<OutputDialect>(OutputDialect{1,1}):std::nullopt;
  if(mapping.kind==K::spindle&&write.on_code=="M3"&&write.off_code&&*write.off_code=="M5"){
   if(mapping.unit=="rpm"&&profile.firmware_generation!=MachineProfile::Generation::v2)return OutputDialect{1,1000000};
   if(mapping.unit=="normalized")return OutputDialect{100,1}; // configured Switch HWPWM consumes percentage
  }
- if(mapping.kind==K::heater&&(write.on_code=="M104"||write.on_code=="M140")&&!write.off_code&&mapping.unit=="celsius")return OutputDialect{1,1000};
+ if(mapping.kind==K::heater&&(write.on_code=="M104"||write.on_code=="M140"||write.on_code=="M141")&&!write.off_code&&mapping.unit=="celsius")return OutputDialect{1,1000};
  if(mapping.kind==K::fan&&write.off_code&&mapping.unit=="pwm"){
   if(write.on_code=="M106"&&*write.off_code=="M107")return OutputDialect{1,255};
   // Smoothieware Switch dispatches by the matching G-code subcode for on and off.
@@ -47,7 +54,7 @@ std::optional<OutputDialect> output_dialect(const MachineProfile& profile,const 
 }
 MachineModels machine_models(const MachineProfile& profile){
  MachineModels models;for(const auto& axis:profile.axis_map){auto unit=profile.units.find(axis.first);models.axes.push_back({axis.first,axis.second,unit==profile.units.end()?"":unit->second});}
- for(const auto& output:profile.output_map){auto kind=output.kind==OutputMapping::Kind::spindle?"spindle":output.kind==OutputMapping::Kind::heater?"heater":"fan";models.outputs.push_back({output.id,kind,output.unit,false,resolve_profile(profile).ok&&capability(profile,"set_output")&&output_dialect(profile,output).has_value(),output.min,output.max});}
+ for(const auto& output:profile.output_map){const char* const kinds[]={"spindle","heater","fan","switch","laser"};const std::string kind=kinds[static_cast<std::size_t>(output.kind)];models.outputs.push_back({output.id,kind,output.unit,false,resolve_profile(profile).ok&&capability(profile,"set_output")&&output_dialect(profile,output).has_value(),output.min,output.max});}
  return models;
 }
 JsonValue configuration_result(const MachineConfig& config,const MachineSnapshot& snapshot,const std::optional<std::string>& reported_firmware_version){

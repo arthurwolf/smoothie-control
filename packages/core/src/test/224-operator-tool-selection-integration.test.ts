@@ -113,8 +113,8 @@ it.each(cases)("%s tool selection at %i × %i with %s display and %s input", asy
   expect(opening_detail.some(effect => effect.kind === "machine_request")).toBe(false);
   const detail_content = opening_detail.find(effect => effect.kind === "read_content");
   if (!detail_content) throw new Error("Missing tool detail screen request");
-  expect(detail_content.path).toBe("tool-detail.yaml");
-  const detail_url = new URL(`../../../../examples/interface-sets/${family}/tool-detail.yaml`, import.meta.url);
+  expect(["tool-detail.yaml", "shared/machine-v1/motion/tool-detail.yaml"]).toContain(detail_content.path);
+  const detail_url = new URL(detail_content.path.startsWith("shared/") ? `../../../../examples/shared-screens/${detail_content.path.slice(7)}` : `../../../../examples/interface-sets/${family}/tool-detail.yaml`, import.meta.url);
   const detail_bytes = new Uint8Array(await Bun.file(detail_url).arrayBuffer());
   const detail = frame(driver.send({
    kind: "content_loaded", key: detail_content.key, path: detail_content.path, bytes: detail_bytes,

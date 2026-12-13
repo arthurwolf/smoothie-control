@@ -321,13 +321,14 @@ Result<HostConfiguration> decode_host_configuration(const Bytes &bytes) {
         }
         if (auto value = field(*m, "output_map")) {
             auto array = std::get_if<JsonValue::Array>(&value->data);
-            if (!array || array->size() > 16)
+            if (!array || array->size() > 64)
                 return bad({"configuration_invalid", "machine.output_map"});
             for (const auto &item : *array) {
                 auto o = object(&item);
                 if (!o)
                     return bad({"configuration_invalid", "output mapping"});
-                s = keys(*o, {"id", "kind", "unit", "min", "max", "on_code", "off_code", "parameter", "readable"});
+                s = keys(*o, {"id", "kind", "unit", "min", "max", "on_code", "off_code", "parameter", "readable",
+                              "label", "role", "tool"});
                 if (!s.ok())
                     return bad(s);
                 OutputMapping output;
@@ -344,8 +345,27 @@ Result<HostConfiguration> decode_host_configuration(const Bytes &bytes) {
                     output.kind = OutputMapping::Kind::heater;
                 else if (output_kind == "fan")
                     output.kind = OutputMapping::Kind::fan;
+                else if (output_kind == "switch")
+                    output.kind = OutputMapping::Kind::switch_;
+                else if (output_kind == "laser")
+                    output.kind = OutputMapping::Kind::laser;
                 else
                     return bad({"configuration_invalid", "output kind"});
+                for (auto pair : {std::pair{"label", &output.label}, std::pair{"role", &output.role}}) {
+                    std::string value_text;
+                    s = text(*o, pair.first, value_text, 48);
+                    if (!s.ok())
+                        return bad(s);
+                    if (!value_text.empty())
+                        *pair.second = value_text;
+                }
+                if (field(*o, "tool")) {
+                    double tool = 0;
+                    s = number(*o, "tool", tool, 0, 31, true);
+                    if (!s.ok() || tool != double(std::uint32_t(tool)))
+                        return bad({"configuration_invalid", "output tool"});
+                    output.tool = std::uint32_t(tool);
+                }
                 s = text(*o, "unit", output.unit, 16, true);
                 if (!s.ok())
                     return bad(s);

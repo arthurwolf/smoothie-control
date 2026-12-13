@@ -26,17 +26,20 @@ export function effective_capabilities(profile: MachineProfile): Readonly<Record
 }
 
 export interface AxisModel { readonly id:string;readonly wire_axis:string;readonly unit:string;readonly position_coordinates:'work'|'actuator';readonly homing_observation:'query.homing';readonly limits:{readonly min:number|null;readonly max:number|null;readonly max_feed_rate:number|null} }
-export interface OutputModel { readonly id:string;readonly kind:'spindle'|'heater'|'fan';readonly unit:string;readonly readable:boolean;readonly writable:boolean;readonly min:number;readonly max:number }
+export interface OutputModel { readonly id:string;readonly kind:'spindle'|'heater'|'fan'|'switch'|'laser';readonly unit:string;readonly readable:boolean;readonly writable:boolean;readonly min:number;readonly max:number }
 export interface MachineModels { readonly axes:readonly AxisModel[];readonly outputs:readonly OutputModel[] }
+const SWITCH_CODE = /^M[0-9]{1,4}(?:\.[0-9]{1,3})?$/;
 /** Module-specific encodings; this whitelist is not proof that a module exists on a deployed board. */
 export function output_dialect(profile: MachineProfile, mapping: NonNullable<MachineProfile['output_map']>[number]): {scale:number;ceiling:number} | undefined {
   const code = mapping.write.on_code, off = mapping.write.off_code;
+  // An on/off module: two distinct bare M-codes, no setpoint is ever appended (S1 on a PWM switch would be nearly off).
+  if (mapping.kind === 'switch') return mapping.write.parameter === 'S' && mapping.unit === 'switch' && off !== undefined && off !== code && SWITCH_CODE.test(code) && SWITCH_CODE.test(off) ? {scale:1,ceiling:1} : undefined;
   if (mapping.write.parameter !== 'S') return undefined;
   if (mapping.kind === 'spindle' && code === 'M3' && off === 'M5') {
     if (mapping.unit === 'rpm' && profile.firmware_generation !== 'v2') return {scale:1,ceiling:1000000};
     if (mapping.unit === 'normalized') return {scale:100,ceiling:1}; // configured Switch HWPWM consumes percentage
   }
-  if (mapping.kind === 'heater' && (code === 'M104' || code === 'M140') && off === undefined && mapping.unit === 'celsius') return {scale:1,ceiling:1000};
+  if (mapping.kind === 'heater' && (code === 'M104' || code === 'M140' || code === 'M141') && off === undefined && mapping.unit === 'celsius') return {scale:1,ceiling:1000};
   if (mapping.kind === 'fan' && mapping.unit === 'pwm') {
     if (code === 'M106' && off === 'M107') return {scale:1,ceiling:255};
     const selector = /^M106\.([1-9][0-9]{0,2})$/.exec(code)?.[1];

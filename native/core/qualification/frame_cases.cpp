@@ -21,8 +21,8 @@ int run_frame_cases(){
  {auto r=decode_screen(text(base+"icon: 5\n"+kBody),Limits{});check(!r.ok,"non_text_icon_rejected");}
  // `requires` (screen-simplification plan Task 16): parsed like a binding, cannot read `page`.
  {auto r=decode_screen(text(base+"requires: machine.interface_profile.status == \"ready\" && machine.interface_profile.fan == true\n"+kBody),Limits{});
-  check(r.ok&&r.value.requires&&r.value.requires->find("fan")!=std::string::npos,"requires_decodes");}
- {auto r=decode_screen(text(base+kBody),Limits{});check(r.ok&&!r.value.requires,"requires_absent_is_empty");}
+  check(r.ok&&r.value.requires_&&r.value.requires_->find("fan")!=std::string::npos,"requires_decodes");}
+ {auto r=decode_screen(text(base+kBody),Limits{});check(r.ok&&!r.value.requires_,"requires_absent_is_empty");}
  {auto r=decode_screen(text(base+"requires: page.title == \"x\"\n"+kBody),Limits{});check(!r.ok,"requires_cannot_read_page");}
  {auto r=decode_screen(text(base+"requires: 5\n"+kBody),Limits{});check(!r.ok,"non_text_requires_rejected");}
  // Composition (plan Task 3): the screen root replaces the outlet; compatible root pairs become variants.

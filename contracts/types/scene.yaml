@@ -19,11 +19,12 @@ types:
       - "shape:enum Shape(rect|round)=rect"
       - "safe_insets:Insets"
       - "density:f64=1"
+      - "pixels_per_mm?:f64=0 // Physical pixel density of the display; 0 when unknown (browser windows)."
       - "orientation:enum Orientation(portrait|landscape)=portrait"
       - "round_layout?:enum RoundLayout(chord|safe_square|fractal)=chord@ts(RoundLayout)"
       - "cpp:round_depth:u8=1"
   - name: RenderNode
-    cpp_members: "int text_rotation=0;bool icon_stack=false;"
+    cpp_members: "int text_rotation=0;bool icon_stack=false;/** Theme or authored padding of a control, used to derive label_box and icon_box. */Insets inset;"
     fields:
       - "ts:text_rotation?:i32@ts(-90|0|90)"
       - "ts:icon_stack?:bool"
@@ -31,6 +32,9 @@ types:
       - "kind:PrimitiveKind=PrimitiveKind::container"
       - "bounds:Rect"
       - "clip:Rect"
+      - "label_box?:Rect // Controls only: where the caption or typed value is painted (and where its lines break); absent when no padding and no icon apply."
+      - "icon_box?:Rect // Buttons with an icon: where the icon is painted."
+      - "shadow_clip?:Rect // Present only when style.shadows is not empty: where the shadows may paint: their reach, limited like CSS overflow: visible by the nearest scrolling container, list or the screen (not every ancestor box), since `clip` stops at the node's own box."
       - "style:NodeStyle"
       - "text?:string"
       - "value?:json"

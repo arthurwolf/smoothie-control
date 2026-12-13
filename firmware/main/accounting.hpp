@@ -171,6 +171,9 @@ inline size_t theme(const ThemeTokens &t) {
 }
 inline size_t snapshot(const MachineSnapshot &s) {
     size_t n = sizeof(s) + text(s.machine_state) + text(s.job.state) + text(s.interface_profile.status) + text(s.interface_profile.source) + text(s.interface_profile.hotend_output) + text(s.interface_profile.bed_output) + text(s.interface_profile.fan_output) + text(s.interface_profile.spindle_output) + text(s.interface_profile.hotend_unit) + text(s.interface_profile.bed_unit) + text(s.interface_profile.fan_unit) + text(s.interface_profile.spindle_unit);
+    if (s.interface_profile.devices)
+        for (const auto &d : *s.interface_profile.devices)
+            n += sizeof(d) + text(d.kind) + text(d.id) + text(d.label) + text(d.unit) + text(d.role);
     if (s.interface_profile.fan_outputs)
         for (const auto &fan : *s.interface_profile.fan_outputs)
             n = sum(n, sizeof(FanOutput) + text(fan.id) + text(fan.unit));

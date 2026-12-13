@@ -560,7 +560,19 @@ void long_modal_prompts_use_available_height() {
     CHECK(review.description.height == review.row_height);
 }
 
+static void test_node_opacity_is_not_dimmed_twice() {
+    RenderNode node;
+    CHECK(palette::node_opacity(node) == 255);
+    // The engine delivers a disabled node with the theme's disabled opacity already applied.
+    node.interaction.enabled = false;
+    node.style.opacity = 0.55;
+    CHECK(palette::node_opacity(node) == std::uint8_t(255 * 0.55));
+    node.style.opacity = 7;
+    CHECK(palette::node_opacity(node) == 255);
+}
+
 int main() {
+    test_node_opacity_is_not_dimmed_twice();
     runtime_dialog_input_and_choices_fit_supported_panels();
     long_modal_prompts_use_available_height();
     screen_edit_dialog_fits_and_hit_tests_the_drawn_rows();

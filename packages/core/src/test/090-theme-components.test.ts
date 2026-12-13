@@ -56,7 +56,8 @@ describe("shipped themes: tokens, ramps and component overrides", () => {
    distinct(["accent", "success", "warning", "info", "error", "heat_hot", "heat_cold", "outline"]);
   });
   it(`should keep every ramp stop of ${name} visible against its surface and its stops distinct`, () => {
-   const surface = parse(theme.colors.surface as string) as Rgba;
+   // A glass theme has a translucent surface: judge the ramp on it as it shows over the page color.
+   const surface = solid(theme.colors.surface as string, parse(theme.colors.background as string) as Rgba) as Rgba;
    for (const [ramp, stops] of Object.entries(theme.ramps ?? {})) {
     stops.forEach((stop, index) => {
      expect(contrast(parse(stop) as Rgba, surface), `${name} ramps.${ramp}[${index}] ${stop} on surface`).toBeGreaterThanOrEqual(1.5);

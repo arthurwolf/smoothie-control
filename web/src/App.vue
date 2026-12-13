@@ -37,6 +37,7 @@ import { ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vu
 import { make_application, read_theme } from './application';
 import { IconSettings, IconMaximize, IconFocus2, IconCircle, IconSquare, IconPlayerPlay, IconPlugConnected, IconX, IconLayersIntersect, IconChevronLeft, IconChevronRight, IconSquaresDiagonal } from '@tabler/icons-vue';
 import { DISPLAY_PRESETS, DEFAULT_DISPLAY } from './display_presets';
+import { THEMES } from './desktop/themes';
 import { ROUND_LAYOUTS, DEFAULT_ROUND_LAYOUT } from './round_layouts';
 import { printer_demo_source } from './demo_package';
 import type { BrowserSettings } from '@smoothie-control/browser-platform';
@@ -62,7 +63,7 @@ const initial_round=new URL(window.location.href).searchParams.get('round');
 const round_id=ref(ROUND_LAYOUTS.some(option=>option.id===initial_round)?initial_round!:DEFAULT_ROUND_LAYOUT.id);const round_option=computed(()=>ROUND_LAYOUTS.find(option=>option.id===round_id.value)??DEFAULT_ROUND_LAYOUT);const show_floats=ref(new URL(window.location.href).searchParams.get('floats')==='1');
 function step_round(delta:number):void{const index=ROUND_LAYOUTS.findIndex(option=>option.id===round_id.value);round_id.value=ROUND_LAYOUTS[(index+delta+ROUND_LAYOUTS.length)%ROUND_LAYOUTS.length]!.id;}
 const display_id=ref(DISPLAY_PRESETS.some(preset=>preset.id===initial_display)?initial_display!:DEFAULT_DISPLAY.id);const base_display=computed(()=>DISPLAY_PRESETS.find(preset=>preset.id===display_id.value)??DEFAULT_DISPLAY);const display=computed(()=>base_display.value.shape==='round'?{...base_display.value,round_layout:round_option.value.layout}:base_display.value);const fit=ref(new URL(window.location.href).searchParams.get('zoom')!=='actual');const setup_open=ref(false);
-const themes:readonly {id:BrowserSettings['theme'];label:string}[]=[{id:'light',label:'Light'},{id:'material-dark',label:'Material'},{id:'cyberpunk-dark',label:'Cyberpunk'},{id:'blueprint-dark',label:'Blueprint'}];
+const themes=THEMES;
 const groups=[...new Set(DISPLAY_PRESETS.map(preset=>preset.group))];
 watch([display_id,fit,round_id,show_floats],()=>{const url=new URL(window.location.href);url.searchParams.set('display',display_id.value);if(base_display.value.shape==='round')url.searchParams.set('round',round_id.value);else url.searchParams.delete('round');if(show_floats.value)url.searchParams.set('floats','1');else url.searchParams.delete('floats');if(fit.value)url.searchParams.delete('zoom');else url.searchParams.set('zoom','actual');window.history.replaceState(null,'',url);});
 async function load_demo():Promise<void>{if(!shell.application)return;const source=printer_demo_source();if(!source.ok){shell.error=source.error.message;return;}await shell.perform(()=>shell.application!.select_package({kind:'source',source:source.value}),'Printer demo ready');}

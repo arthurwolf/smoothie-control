@@ -71,6 +71,7 @@ struct TextPlan {
     enum class Mode : uint8_t { none, legacy, runs };
     Mode mode = Mode::none;
     Align align = Align::start;
+    int32_t tracking = 0;  // letter spacing in px
     bool authored = false; // legacy: the node named its alignment (LVGL LEFT instead of AUTO)
     // Legacy: the label area, already centred vertically. Runs: the box the lines are placed in.
     lv_area_t box{};
@@ -142,7 +143,8 @@ class Renderer final : public MeasurementPort {
     static bool same_text_styles(const TextStyles &a, const TextStyles &b) {
         return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](const auto &x, const auto &y) {
             return x.first == y.first && x.second.size == y.second.size && x.second.weight == y.second.weight &&
-                   x.second.line_height == y.second.line_height;
+                   x.second.line_height == y.second.line_height &&
+                   x.second.letter_spacing == y.second.letter_spacing && x.second.uppercase == y.second.uppercase;
         });
     }
     RenderFrame frame_;
@@ -239,6 +241,7 @@ class Renderer final : public MeasurementPort {
     bool plan_current() const;
     NodePlan plan_node(const RenderNode &, const std::string &theme_id);
     DrawPlan plan_draw(const RenderNode &, const DrawPrimitive &, const std::string &theme_id) const;
+    void paint_shadows(lv_layer_t *, const RenderNode &, const NodePlan &, const lv_area_t &strip);
     void paint_node(lv_layer_t *, const RenderNode &, const NodePlan &);
     void paint_extended_draw(lv_layer_t *,const RenderNode &,const DrawPrimitive &,lv_color_t,lv_opa_t);
     void paint_canvas_text(lv_layer_t *, const DrawPrimitive &, const DrawPlan &, lv_color_t, lv_opa_t);
@@ -249,6 +252,10 @@ class Renderer final : public MeasurementPort {
     palette::Chrome chrome() const { return palette::chrome(theme_palette()); }
     const lv_font_t *font(const std::string &, const std::string &) const;
     int32_t line_spacing(const std::string &, const std::string &) const;
+    const TextToken *text_token(const std::string &role, const std::string &theme) const;
+    int32_t tracking(const std::string &, const std::string &) const;
+    bool uppercase(const std::string &, const std::string &) const;
+    void paint_backdrop(lv_layer_t *);
 
   public:
     Renderer(Board &b, AssetCache &a, Diagnostics &d) : board_(b), assets_(a), diagnostics_(d) {}

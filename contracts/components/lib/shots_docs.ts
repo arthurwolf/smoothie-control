@@ -9,7 +9,7 @@ const MANUAL = new URL("../../../docs/ui-manual/", import.meta.url).pathname;
 export const SHOT_DIR = `${MANUAL}shots/`;
 export const SHOT_IMAGE_DIR = `${MANUAL}assets/component-shots/`;
 
-export const SHOT_THEMES = ["light", "cyberpunk-dark", "blueprint-dark", "material-dark"] as const;
+export const SHOT_THEMES = ["light", "cyberpunk-dark", "blueprint-dark", "material-dark", "retro", "roobot", "roobot-dark", "botify", "verre", "vector-defense"] as const;
 
 /** One interaction applied after the screen loaded and before the picture is taken. */
 export type ShotStep =

@@ -24,6 +24,7 @@ mapping. They do not configure real Smoothieware commands.
 | CO₂ laser cutter | XYZA, laser modulation, air assist, extraction and probe |
 | Vinyl cutter | XY blade carriage and blade-lift output |
 | Pen plotter | XY pen carriage and pen-lift output |
+| No / one / three / many devices | 0, 1, 3 and 20 fans, switched outputs and hotends, to check that screens adapt |
 | Paste dispenser | Extrusion without heaters; XYZ and probing |
 
 Reference for option names and module layouts

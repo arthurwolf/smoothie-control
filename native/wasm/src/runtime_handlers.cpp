@@ -220,6 +220,16 @@ void register_runtime_handlers(HandlerTable& table) {
             }
         }
         if (const auto initial = number_member(config_json, "initial_session_id")) config.initial_session_id = U32(*initial);
+        if (const auto* locale = member(config_json, "locale"); locale && std::holds_alternative<Object>(locale->data)) {
+            auto decoded = std::make_shared<Locale>();
+            decoded->rtl = string_member(*locale, "direction", "ltr") == "rtl";
+            if (const auto* strings = member(*locale, "strings"); strings && std::holds_alternative<Object>(strings->data)) {
+                for (const auto& [source, translated] : std::get<Object>(strings->data)) {
+                    if (const auto* text = std::get_if<std::string>(&translated.data)) decoded->strings[source] = *text;
+                }
+            }
+            config.locale = std::move(decoded);
+        }
         const auto controls = string_member(config_json, "controls", "none");
         for (std::size_t i = 0; i < std::size(kControlSchemes); ++i) {
             if (controls == kControlSchemes[i]) config.controls = ControlScheme(i);

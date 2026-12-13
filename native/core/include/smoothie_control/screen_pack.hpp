@@ -23,7 +23,7 @@
 namespace smoothie_control {
 inline constexpr std::uint16_t kPackFormatVersion = 5;
 /** Bump on any change to body semantics: the field lists in screen_pack.cpp mirror contracts.hpp declaration order. */
-inline constexpr std::uint32_t kCompilerAbi = 3;
+inline constexpr std::uint32_t kCompilerAbi = 5;  // 5: theme backdrop, brackets, text shadows, backdrop blur, text letter spacing/case (2026-12-11)
 inline constexpr char kAdaptivePackTarget[] = "adaptive";
 enum class PackKind : std::uint8_t { screen = 1, theme = 2, library = 5 };   // 3, 4 reserved (metadata stays YAML)
 struct PackStamp { std::uint64_t size = 0; std::int64_t mtime = 0; std::array<std::uint8_t, 32> sha256{}; };

@@ -46,6 +46,25 @@ JsonValue style_json(const NodeStyle& style) {
     put_optional(out, "radius", style.radius);
     put_optional(out, "text_role", style.text_role);
     put_optional(out, "opacity", style.opacity);
+    if (!style.edges.empty()) {
+        Array rings;
+        for (const auto& ring : style.edges) rings.push_back(Object{{"top_left", ring.top_left}, {"bottom_right", ring.bottom_right}, {"width", ring.width}});
+        out["edges"] = std::move(rings);
+    }
+    put_optional(out, "backdrop_blur", style.backdrop_blur);
+    if (style.brackets) out["brackets"] = Object{{"size", style.brackets->size}, {"width", style.brackets->width}, {"inset", style.brackets->inset}, {"color", style.brackets->color}};
+    if (!style.text_shadows.empty()) {
+        Array shadows;
+        for (const auto& shadow : style.text_shadows)
+            shadows.push_back(Object{{"x", shadow.x}, {"y", shadow.y}, {"blur", shadow.blur}, {"spread", shadow.spread}, {"color", shadow.color}});
+        out["text_shadows"] = std::move(shadows);
+    }
+    if (!style.shadows.empty()) {
+        Array shadows;
+        for (const auto& shadow : style.shadows)
+            shadows.push_back(Object{{"x", shadow.x}, {"y", shadow.y}, {"blur", shadow.blur}, {"spread", shadow.spread}, {"color", shadow.color}});
+        out["shadows"] = std::move(shadows);
+    }
     return out;
 }
 
@@ -117,6 +136,9 @@ JsonValue render_node_json(const RenderNode& node) {
     put_optional(a11y, "role", node.a11y.role);
     Object out{{"id", node.id}, {"kind", enum_name(node.kind, kPrimitiveKinds)}, {"bounds", rect_json(node.bounds)}, {"clip", rect_json(node.clip)},
                {"style", style_json(node.style)}, {"interaction", std::move(interaction)}, {"a11y", std::move(a11y)}};
+    if (node.label_box) out["label_box"] = rect_json(*node.label_box);
+    if (node.icon_box) out["icon_box"] = rect_json(*node.icon_box);
+    if (node.shadow_clip) out["shadow_clip"] = rect_json(*node.shadow_clip);
     put_optional(out, "text", node.text);
     if (node.value) out["value"] = *node.value;
     if (node.asset) out["asset"] = Object{{"interface_id", node.asset->interface_id}, {"path", node.asset->path}};
@@ -310,6 +332,20 @@ MachineSnapshot machine_snapshot_value(const JsonValue& value) {
             for (const auto& fan : *fans) outputs.push_back({string_member(fan, "id"), string_member(fan, "unit")});
             profile.fan_outputs = std::move(outputs);
         }
+        if (const auto* devices = array_of(member(*p, "devices"))) {
+            std::vector<DeviceEntry> entries;
+            entries.reserve(devices->size());
+            for (const auto& d : *devices) {
+                DeviceEntry entry{string_member(d, "kind"), string_member(d, "id"), string_member(d, "label"), string_member(d, "unit"), string_member(d, "role"), {}, bool_member(d, "controllable")};
+                if (const auto* tool = member(d, "tool"))
+                    if (const auto* number = std::get_if<double>(&tool->data)) entry.tool = static_cast<std::uint32_t>(*number);
+                entries.push_back(std::move(entry));
+            }
+            profile.devices = std::move(entries);
+        }
+        for (const auto& [key, count] : {std::pair<const char*, std::uint32_t*>{"tool_count", &profile.tool_count}, {"unmapped_count", &profile.unmapped_count}})
+            if (const auto* raw = member(*p, key))
+                if (const auto* number = std::get_if<double>(&raw->data)) *count = static_cast<std::uint32_t>(*number);
     }
     if (const auto* listing = member(value, "job_listing")) {
         MachineJobListing out;
@@ -520,6 +556,7 @@ Result<Viewport> viewport_value(const JsonValue& value) {
     viewport.height = number_or(value, "height", 0);
     viewport.scale = number_or(value, "scale", 1);
     viewport.density = number_or(value, "density", 1);
+    viewport.pixels_per_mm = number_or(value, "pixels_per_mm", 0);
     viewport.shape = string_member(value, "shape") == "round" ? Viewport::Shape::round : Viewport::Shape::rect;
     viewport.orientation = string_member(value, "orientation") == "landscape" ? Viewport::Orientation::landscape : Viewport::Orientation::portrait;
     if (const auto* insets = member(value, "safe_insets")) {
@@ -544,6 +581,7 @@ JsonValue viewport_json(const Viewport& viewport) {
     Object out{{"width", viewport.width}, {"height", viewport.height}, {"scale", viewport.scale}, {"shape", viewport.shape == Viewport::Shape::round ? "round" : "rect"},
                {"safe_insets", insets_json(viewport.safe_insets)}, {"density", viewport.density},
                {"orientation", viewport.orientation == Viewport::Orientation::landscape ? "landscape" : "portrait"}};
+    if (viewport.pixels_per_mm > 0) out["pixels_per_mm"] = viewport.pixels_per_mm;
     if (viewport.round_layout == Viewport::RoundLayout::safe_square) out["round_layout"] = Object{{"kind", "safe_square"}};
     if (viewport.round_layout == Viewport::RoundLayout::fractal) out["round_layout"] = Object{{"kind", "fractal"}, {"depth", double(viewport.round_depth)}};
     return out;

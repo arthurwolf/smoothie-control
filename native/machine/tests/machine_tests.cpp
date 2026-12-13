@@ -208,6 +208,35 @@ void machine_roles(){
  check(!roles("[ui]\nmachine_type = lathe\n").cnc,"A declared lathe is not offered milling");
  check(roles("[ui]\nmachine_type = lathe,cnc\n").cnc,"A declared lathe and mill keeps milling");
 }
+void machine_devices(){
+ MachineProfile profile{};
+ const auto add=[&](const char* id,OutputMapping::Kind kind,const char* code){OutputMapping o{};o.id=id;o.kind=kind;o.write.on_code=code;o.unit=kind==OutputMapping::Kind::heater?"celsius":"pwm";o.max=255;profile.output_map.push_back(o);};
+ profile.capabilities["set_output"]=true;
+ add("t0",OutputMapping::Kind::heater,"M104");add("t1",OutputMapping::Kind::heater,"M104");add("bed",OutputMapping::Kind::heater,"M140");add("f0",OutputMapping::Kind::fan,"M106");add("f1",OutputMapping::Kind::fan,"M106.1");
+ profile.output_map[0].tool=0;profile.output_map[1].tool=1;
+ const auto found=machine_detail::parse_interface_profile("extruder.a.enable true\nextruder.b.enable true\n",profile,"test");
+ std::string listed;if(found.devices)for(const auto& d:*found.devices)listed+=d.kind+":"+d.id+" ";
+ check(listed=="hotend:t0 hotend:t1 heater:bed fan:f0 fan:f1 ","Device list differs from the TypeScript one");
+ check(found.tool_count==2,"Two extruders are two tools");
+ const auto listed_for=[&](const std::string& text){const auto r=machine_detail::parse_interface_profile(text,profile,"test");std::string out;if(r.devices)for(const auto& d:*r.devices)out+=d.kind+":"+d.id+" ";return std::make_pair(out,r);};
+ const auto module=[](const std::string& name,const std::string& code,const std::string& pin="2.4"){return "switch."+name+".enable true\nswitch."+name+".input_on_command "+code+"\nswitch."+name+".output_pin "+pin+"\n";};
+ const auto mapped=[&](const char* id,OutputMapping::Kind kind,const char* on,const char* off){add(id,kind,on);profile.output_map.back().write.off_code=off;if(kind==OutputMapping::Kind::switch_){profile.output_map.back().unit="switch";profile.output_map.back().max=1;}};
+ // Bed, chamber and three fans.
+ profile.output_map.clear();add("bed",OutputMapping::Kind::heater,"M140");add("chamber",OutputMapping::Kind::heater,"M141");add("f0",OutputMapping::Kind::fan,"M106");add("f1",OutputMapping::Kind::fan,"M106.1");add("f2",OutputMapping::Kind::fan,"M106.2");
+ check(listed_for("").first=="heater:bed heater:chamber fan:f0 fan:f1 fan:f2 ","Bed, chamber and three fans");
+ // Light and coolant switches.
+ profile.output_map.clear();mapped("light",OutputMapping::Kind::switch_,"M355","M356");mapped("coolant",OutputMapping::Kind::switch_,"M8","M9");
+ check(listed_for(module("light","M355")+module("coolant","M8")).first=="switch:light switch:coolant ","Light and coolant switches");
+ // Two spindles.
+ profile.output_map.clear();mapped("s0",OutputMapping::Kind::spindle,"M3","M5");mapped("s1",OutputMapping::Kind::spindle,"M3.1","M5.1");
+ check(listed_for(module("spindle0","M3")+module("spindle1","M3.1")).first=="spindle:s0 spindle:s1 ","Two spindles");
+ // Unmapped modules are counted; a fan wired to nc is not listed.
+ profile.output_map.clear();mapped("f0",OutputMapping::Kind::fan,"M106","M107");
+ {const auto r=listed_for(module("light","M355")+module("misc","M42")+module("fan","M106","nc")).second;check(!r.devices&&r.unmapped_count==2,"Unmapped counted, nc fan not listed");}
+ // M3 is a spindle unless a switch is mapped on it.
+ profile.output_map.clear();check(listed_for(module("misc","M3")).second.spindle,"M3 module is a spindle");
+ mapped("mist",OutputMapping::Kind::switch_,"M3","M5");check(!listed_for(module("misc","M3")).second.spindle,"Mapped switch on M3 is not a spindle");
+}
 void greeting(){
  {Harness h;auto channel=h.open();h.send(2,intent(MachineIntent::Kind::query,"temperature"));
   check(completions(h.data(channel,"Welcome to Smoothie\n")).empty(),"greeting completed query");
@@ -362,4 +391,4 @@ void trace(){
 }
 void intent_parity_tests();
 void telemetry_parity_tests();
-int main(int argc,char** argv){try{if(argc==2&&std::string(argv[1])=="--trace"){trace();return 0;}protocol();machine_roles();greeting();lifecycle();operations();coordinated_move();linear_jog();rotary_jog();disconnect_cancellation();intent_parity_tests();telemetry_parity_tests();std::cout<<"{\"type\":\"summary\",\"suite\":\"machine-cpp17\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";return 0;}catch(const std::exception& e){std::cerr<<"machine regression failed: "<<e.what()<<"\n";return 1;}}
+int main(int argc,char** argv){try{if(argc==2&&std::string(argv[1])=="--trace"){trace();return 0;}protocol();machine_roles();machine_devices();greeting();lifecycle();operations();coordinated_move();linear_jog();rotary_jog();disconnect_cancellation();intent_parity_tests();telemetry_parity_tests();std::cout<<"{\"type\":\"summary\",\"suite\":\"machine-cpp17\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";return 0;}catch(const std::exception& e){std::cerr<<"machine regression failed: "<<e.what()<<"\n";return 1;}}

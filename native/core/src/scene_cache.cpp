@@ -1,4 +1,5 @@
 #include "scene_cache.hpp"
+#include "draw.hpp"
 
 #include <algorithm>
 #include <utility>
@@ -178,6 +179,7 @@ Result<ProducedScene> build_full(ScreenSession& screen, const SceneEnvironment& 
     geometry->content_count = record.content_count;
     geometry->hidden = std::move(record.hidden);
     geometry->draw_sites = std::move(record.draw_sites);
+    geometry->style_sites = std::move(record.style_sites);
     geometry->scroll_metrics = std::move(record.scroll_metrics);
     geometry->focus_order = focus_order(scene.frame, *scene.definitions);
     geometry->diagnostics = scene.diagnostics;
@@ -222,6 +224,19 @@ std::optional<ProducedScene> restamp_scene(ScreenSession& screen, const SceneEnv
         flags.pressed = pressed;
         flags.busy = busy;
         touched.push_back(index);
+    }
+
+    // Theme styles that follow pressed/focused are resolved again from the base style the layout pass kept.
+    for (const StyleSite& site : geometry.style_sites) {
+        RenderNode& node = frame.nodes[site.index];
+        if (!std::binary_search(touched.begin(), touched.end(), site.index)) continue;
+        const auto authored = screen.definitions->find(node.id);
+        if (authored == screen.definitions->end()) return std::nullopt;
+        node.style = site.base;
+        finish_node_style(node.style, *authored->second, *screen.resolved_theme,
+                          StyleStates{node.interaction.pressed, node.interaction.focused, !node.interaction.enabled}, node.bounds,
+                          site.chosen_background);
+        place_shadow_clip(node, site.parent_clip);
     }
 
     // Drawings that read their node's flags are evaluated again, but only when those flags changed

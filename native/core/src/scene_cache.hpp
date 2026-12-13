@@ -101,12 +101,21 @@ struct DrawStamp {
     bool operator==(const DrawStamp& other) const { return focused == other.focused && pressed == other.pressed && busy == other.busy; }
 };
 
+/** A node whose theme style depends on pressed or focused: its style before states, edges and corners were applied. */
+struct StyleSite {
+    std::size_t index;   // position among the content nodes
+    NodeStyle base;
+    bool chosen_background;  // the screen or theme chose the fill (see finish_node_style)
+    Rect parent_clip;        // the overflow limit the node was placed in: a state that changes its shadows needs it for shadow_clip
+};
+
 /** Filled by the layout pass for the scene cache. */
 struct SceneRecord {
     std::size_t content_count = 0;       // nodes before the decoration layer
     std::vector<HiddenSides> hidden;     // per content node, for scroll-more indicators
     std::vector<DrawSite> draw_sites;
     std::vector<DrawStamp> draw_stamps;  // parallel to draw_sites
+    std::vector<StyleSite> style_sites;
     ScrollMetricsMap scroll_metrics;     // window and extent per scroll container, for focus reveal
 };
 
@@ -115,6 +124,7 @@ struct SceneGeometry {
     std::size_t content_count = 0;
     std::vector<HiddenSides> hidden;
     std::vector<DrawSite> draw_sites;
+    std::vector<StyleSite> style_sites;
     std::vector<std::string> focus_order;  // identical for the content nodes of every restamp
     std::vector<ScError> diagnostics;      // measurement and drawing diagnostics, already capped
     ScrollMetricsMap scroll_metrics;       // window and extent per scroll container, for focus reveal

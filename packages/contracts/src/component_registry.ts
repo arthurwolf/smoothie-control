@@ -4,7 +4,7 @@
 import type {ComponentRegistry} from "./components.ts";
 
 /** sha256 of the canonical full registry (contracts/components/registry.json). Identical in the C++ bundle. */
-export const COMPONENT_REGISTRY_SHA256 = "1531a8de310ac6f87713e5231eedf79517a25d5699ab7a9e6eba261406c8d561";
+export const COMPONENT_REGISTRY_SHA256 = "283be2ad57adee78ebee22aedfe466b0e53039207d31755854e24708a030ddf8";
 /** The registry injected into the core: schema version, sorted kinds, hash and the runtime projection of every kind. */
 export const COMPONENT_REGISTRY: ComponentRegistry = {
  "schema_version": "0.1",
@@ -163,7 +163,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
   "z_control",
   "z_offset_control"
  ],
- "sha256": "1531a8de310ac6f87713e5231eedf79517a25d5699ab7a9e6eba261406c8d561",
+ "sha256": "283be2ad57adee78ebee22aedfe466b0e53039207d31755854e24708a030ddf8",
  "components": {
   "accordion": {
    "a11y": {
@@ -927,7 +927,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
         "layout": {
          "direction": "column",
          "gap": 4,
-         "padding": 8
+         "padding": "medium"
         },
         "part": "panel"
        },
@@ -1126,7 +1126,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
       "layout": {
        "direction": "column",
        "gap": 6,
-       "padding": 10,
+       "padding": "roomy",
        "shrink": 0
       },
       "part": "content"
@@ -1138,7 +1138,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
       "if": "{{always_visible}} == true",
       "kind": "text",
       "layout": {
-       "padding": 8
+       "padding": "medium"
       },
       "part": "quiet",
       "text": "No active alarms"
@@ -2033,7 +2033,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "direction": "row",
        "gap": 8,
        "min_height": "{{size_px}}",
-       "padding": 10,
+       "padding": "roomy",
        "shrink": 0
       },
       "part": "field"
@@ -2202,7 +2202,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
                "direction": "row",
                "gap": 8,
                "min_height": "{{size_px}}",
-               "padding": 10,
+               "padding": "roomy",
                "shrink": 0
               },
               "part": "row"
@@ -2236,7 +2236,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "gap": 4,
          "max_width": 360,
          "min_height": 0,
-         "padding": 8,
+         "padding": "medium",
          "shrink": 1,
          "width": {
           "percent": 80
@@ -3277,7 +3277,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "stretch",
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -4407,7 +4407,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "stretch",
      "direction": "{{orientation_direction}}",
      "gap": "{{orientation_gap}}",
-     "padding": 6,
+     "padding": "snug",
      "shrink": 0
     },
     "part": "root"
@@ -4874,7 +4874,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "stretch",
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -6594,7 +6594,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "height": {
         "percent": "{{size_px}}"
        },
-       "padding": 10,
+       "padding": "roomy",
        "shrink": 0
       },
       "part": "panel"
@@ -9023,7 +9023,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "direction": "row",
        "gap": 8,
        "min_height": "{{size_px}}",
-       "padding": 10,
+       "padding": "roomy",
        "shrink": 0
       },
       "part": "field"
@@ -9192,7 +9192,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
                "direction": "row",
                "gap": 8,
                "min_height": "{{size_px}}",
-               "padding": 10,
+               "padding": "roomy",
                "shrink": 0
               },
               "part": "row"
@@ -9226,7 +9226,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "gap": 4,
          "max_width": 360,
          "min_height": 0,
-         "padding": 8,
+         "padding": "medium",
          "shrink": 1,
          "width": {
           "percent": 80
@@ -9628,7 +9628,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "direction": "column",
        "height": "{{height}}",
        "overflow": "scroll",
-       "padding": 6,
+       "padding": "snug",
        "shrink": 0
       },
       "part": "view"
@@ -9682,7 +9682,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -9926,7 +9926,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
                "direction": "row",
                "gap": 8,
                "min_height": "{{size_px}}",
-               "padding": 10,
+               "padding": "roomy",
                "shrink": 0
               },
               "part": "row"
@@ -9960,7 +9960,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "gap": 4,
          "max_width": 360,
          "min_height": 0,
-         "padding": 8,
+         "padding": "medium",
          "shrink": 1,
          "width": {
           "percent": 80
@@ -10468,7 +10468,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -12668,7 +12668,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 4,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -12875,7 +12875,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "direction": "column",
        "gap": 8,
        "max_width": "{{size_px}}",
-       "padding": 10,
+       "padding": "roomy",
        "shrink": 0,
        "width": {
         "percent": "{{size_pct}}"
@@ -13165,7 +13165,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
                "direction": "row",
                "gap": 8,
                "min_height": "{{size_px}}",
-               "padding": 10,
+               "padding": "roomy",
                "shrink": 0
               },
               "part": "row"
@@ -13199,7 +13199,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "gap": 4,
          "max_width": 360,
          "min_height": 0,
-         "padding": 8,
+         "padding": "medium",
          "shrink": 1,
          "width": {
           "percent": 80
@@ -13807,7 +13807,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "gap": 8,
      "grow": 1,
      "justify": "center",
-     "padding": 12
+     "padding": "wide"
     },
     "part": "root"
    },
@@ -14145,7 +14145,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -14436,7 +14436,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -15066,7 +15066,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -15549,7 +15549,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "stretch",
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -15767,7 +15767,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "stretch",
      "direction": "column",
      "gap": "{{gap_px}}",
-     "padding": 8
+     "padding": "medium"
     },
     "part": "root"
    },
@@ -16168,7 +16168,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -16649,7 +16649,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "stretch",
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -17531,7 +17531,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -18012,7 +18012,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "direction": "column",
      "gap": 4,
      "min_height": "{{size_px}}",
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -19925,7 +19925,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -20177,7 +20177,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 4,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -20739,7 +20739,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "stretch",
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -21268,7 +21268,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "stretch",
      "direction": "row",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -22233,7 +22233,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "align": "center",
        "direction": "row",
        "min_height": "{{size_px}}",
-       "padding": 8,
+       "padding": "medium",
        "shrink": 0
       },
       "part": "display"
@@ -23985,7 +23985,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -24589,7 +24589,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -24844,7 +24844,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 4,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -25597,7 +25597,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -26416,7 +26416,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
            "direction": "row",
            "gap": 8,
            "min_height": "{{size_px}}",
-           "padding": 10,
+           "padding": "roomy",
            "shrink": 0
           },
           "part": "row"
@@ -26439,7 +26439,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "max_height": "{{list_height_px_max}}",
        "min_height": 0,
        "overflow": "scroll",
-       "padding": 4,
+       "padding": "small",
        "shrink": 1
       },
       "part": "list"
@@ -27518,7 +27518,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -27963,7 +27963,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
                "direction": "row",
                "gap": 8,
                "min_height": "{{size_px}}",
-               "padding": 10,
+               "padding": "roomy",
                "shrink": 0
               },
               "part": "row"
@@ -27997,7 +27997,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "gap": 4,
          "max_width": 360,
          "min_height": 0,
-         "padding": 8,
+         "padding": "medium",
          "shrink": 1,
          "width": {
           "percent": 80
@@ -28781,7 +28781,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
           "layout": {
            "align": "center",
            "direction": "row",
-           "padding": 6,
+           "padding": "snug",
            "shrink": 0
           },
           "part": "chip"
@@ -28858,7 +28858,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "direction": "row",
        "gap": 8,
        "min_height": "{{size_px}}",
-       "padding": 10,
+       "padding": "roomy",
        "shrink": 0
       },
       "part": "field"
@@ -29091,7 +29091,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "gap": 4,
          "max_width": 360,
          "min_height": 0,
-         "padding": 8,
+         "padding": "medium",
          "shrink": 1,
          "width": {
           "percent": 80
@@ -29754,7 +29754,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 4,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -29874,7 +29874,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "direction": "row",
        "justify": "end",
        "min_height": "{{size_px}}",
-       "padding": 8,
+       "padding": "medium",
        "shrink": 0
       },
       "part": "display"
@@ -31588,7 +31588,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "direction": "row",
        "gap": 8,
        "min_height": "{{size_px}}",
-       "padding": 10,
+       "padding": "roomy",
        "shrink": 0
       },
       "part": "field"
@@ -31665,7 +31665,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "direction": "column",
          "max_width": 420,
          "min_height": 0,
-         "padding": 4,
+         "padding": "small",
          "shrink": 1,
          "width": {
           "percent": 90
@@ -32648,7 +32648,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "direction": "row",
        "justify": "center",
        "min_height": "{{size_px}}",
-       "padding": 8,
+       "padding": "medium",
        "shrink": 0
       },
       "part": "display"
@@ -33790,7 +33790,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 4,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -34027,7 +34027,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 4,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -34257,7 +34257,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 4,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -36676,7 +36676,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 4,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -36839,7 +36839,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "direction": "row",
        "gap": 8,
        "min_height": "{{size_px}}",
-       "padding": 6,
+       "padding": "snug",
        "shrink": 0
       },
       "part": "field"
@@ -37522,7 +37522,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "direction": "row",
        "gap": 8,
        "min_height": "{{size_px}}",
-       "padding": 10,
+       "padding": "roomy",
        "shrink": 0
       },
       "part": "field"
@@ -37661,7 +37661,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
                "direction": "row",
                "gap": 8,
                "min_height": "{{size_px}}",
-               "padding": 10,
+               "padding": "roomy",
                "shrink": 0
               },
               "part": "row"
@@ -37695,7 +37695,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "gap": 4,
          "max_width": 360,
          "min_height": 0,
-         "padding": 8,
+         "padding": "medium",
          "shrink": 1,
          "width": {
           "percent": 80
@@ -38141,7 +38141,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "gap": 8,
        "max_width": "{{size_px}}",
        "min_height": 0,
-       "padding": 12,
+       "padding": "wide",
        "shrink": 1,
        "width": {
         "percent": "{{size_pct}}"
@@ -40760,7 +40760,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "stretch",
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -41355,7 +41355,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -45014,7 +45014,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "align": "center",
          "direction": "row",
          "gap": 4,
-         "padding": 6,
+         "padding": "snug",
          "shrink": 0
         },
         "part": "chip1"
@@ -45082,7 +45082,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "align": "center",
          "direction": "row",
          "gap": 4,
-         "padding": 6,
+         "padding": "snug",
          "shrink": 0
         },
         "part": "chip2"
@@ -45150,7 +45150,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "align": "center",
          "direction": "row",
          "gap": 4,
-         "padding": 6,
+         "padding": "snug",
          "shrink": 0
         },
         "part": "chip3"
@@ -45218,7 +45218,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "align": "center",
          "direction": "row",
          "gap": 4,
-         "padding": 6,
+         "padding": "snug",
          "shrink": 0
         },
         "part": "chip4"
@@ -45286,7 +45286,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "align": "center",
          "direction": "row",
          "gap": 4,
-         "padding": 6,
+         "padding": "snug",
          "shrink": 0
         },
         "part": "chip5"
@@ -45354,7 +45354,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "align": "center",
          "direction": "row",
          "gap": 4,
-         "padding": 6,
+         "padding": "snug",
          "shrink": 0
         },
         "part": "chip6"
@@ -45520,7 +45520,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "align": "center",
        "direction": "row",
        "min_height": "{{size_px}}",
-       "padding": 6,
+       "padding": "snug",
        "shrink": 0
       },
       "part": "field"
@@ -46108,7 +46108,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "stretch",
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -46931,7 +46931,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "align": "stretch",
        "direction": "column",
        "min_height": "{{rows_px}}",
-       "padding": 6,
+       "padding": "snug",
        "shrink": 0
       },
       "part": "field"
@@ -47596,7 +47596,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "center",
      "direction": "column",
      "gap": 2,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -49024,7 +49024,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -49611,7 +49611,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -50589,7 +50589,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 4,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -51423,7 +51423,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "layout": {
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -51924,7 +51924,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "center",
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -52502,7 +52502,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "stretch",
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"
@@ -53027,7 +53027,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "align": "stretch",
      "direction": "column",
      "gap": 6,
-     "padding": 8,
+     "padding": "medium",
      "shrink": 0
     },
     "part": "root"

@@ -91,6 +91,72 @@ std::map<std::string,Glyph> hint_targets(const std::vector<RenderNode>& nodes,co
  return out;}
 }
 /** Reserve room for hints on controls that paint a caption or editable value. */
+std::optional<double> spacing_token(const ThemeTokens& theme,const std::string& name){
+ auto own=theme.spacing.find(name);if(own!=theme.spacing.end())return own->second;
+ // Standard sizes, so shared components lay out the same under a theme that does not define them.
+ static const std::map<std::string,double> standard{{"none",0},{"small",4},{"snug",6},{"medium",8},{"roomy",10},{"wide",12},{"large",16},{"extra",24}};
+ auto found=standard.find(name);if(found==standard.end())return std::nullopt;return found->second;
+}
+void apply_default_padding(NodeDefinition& node,const ThemeTokens& theme){
+ auto& p=node.layout.padding;
+ if(node.layout.padding_set||!node.layout.padding_token.empty()||p.top!=0||p.right!=0||p.bottom!=0||p.left!=0)return;
+ const char* kind=node.kind==PrimitiveKind::button?"button":node.kind==PrimitiveKind::toggle?"toggle":node.kind==PrimitiveKind::text_input?"text_input":node.kind==PrimitiveKind::number_input?"number_input":node.kind==PrimitiveKind::list?"list":nullptr;
+ if(!kind||node.text_rotation)return;
+ auto value=[&](const char* axis){auto i=theme.insets.find(std::string(kind)+axis);return i==theme.insets.end()?0.0:i->second;};
+ const double x=value("_x"),y=value("_y");p={y,x,y,x};}
+std::pair<double,double> button_icon_size(const ThemeTokens& theme,const std::string& role){
+ auto token=theme.text.find(role);if(token==theme.text.end())token=theme.text.find("body");
+ const double em=token==theme.text.end()?16:token->second.size;
+ return {std::floor(std::min(24.0,em*1.25)),std::floor(std::max(4.0,em*.4))};}
+void apply_content_boxes(RenderNode& n,const ThemeTokens& theme,const std::function<Result<TextMetrics>(const std::string&,const std::string&)>& measure){
+ n.label_box.reset();n.icon_box.reset();
+ const bool button=n.kind==PrimitiveKind::button;
+ if(n.decoration||n.text_rotation||!(button||n.kind==PrimitiveKind::toggle||n.kind==PrimitiveKind::text_input||n.kind==PrimitiveKind::number_input||n.kind==PrimitiveKind::list))return;
+ const bool icon=button&&n.asset;
+ const auto& in=n.inset;
+ if(!icon&&in.top==0&&in.right==0&&in.bottom==0&&in.left==0)return;
+ const std::string role=n.style.text_role.value_or("body");
+ const std::string text=n.text.value_or("");
+ double text_width=0,line_height=0;
+ if(!text.empty()){auto metric=measure(text,role);if(metric.ok&&std::isfinite(metric.value.width)&&std::isfinite(metric.value.height)){text_width=std::ceil(metric.value.width);line_height=std::ceil(metric.value.height);}}
+ const auto size=button_icon_size(theme,role);
+ const double width=std::max(0.0,n.bounds.width-n.content_inset_right);
+ // The padding yields where the box is too small for one line of content: it never takes room the caption needs.
+ const double wanted=text_width+(icon?size.first+(text.empty()?0:size.second):0);
+ const double spare_x=std::max(0.0,width-wanted),spare_y=std::max(0.0,n.bounds.height-line_height);
+ const double wanted_x=in.left+in.right,wanted_y=in.top+in.bottom;
+ const double scale_x=wanted_x>spare_x?spare_x/wanted_x:1,scale_y=wanted_y>spare_y?spare_y/wanted_y:1;
+ const double left=std::floor(in.left*scale_x),top=std::floor(in.top*scale_y);
+ Rect box{n.bounds.x+left,n.bounds.y+top,std::max(0.0,width-left-std::floor(in.right*scale_x)),std::max(0.0,n.bounds.height-top-std::floor(in.bottom*scale_y))};
+ if(!icon){n.label_box=box;return;}
+ double side=std::max(1.0,std::min(size.first,std::min(box.width,box.height)));
+ const bool start=n.text_align&&*n.text_align=="start",end=n.text_align&&*n.text_align=="end";
+ const auto offset=[&](double used){const double free=std::max(0.0,box.width-used);return start?0:end?free:std::floor(free/2);};
+ if(text.empty()){n.icon_box=Rect{box.x+offset(side),box.y+std::floor((box.height-side)/2),side,side};n.label_box=Rect{box.x,box.y,0,box.height};return;}
+ double gap=size.second;
+ // A centred button tall enough for the icon above one line of caption stacks them, so neighbours in a row stay alike whether or not a caption would fit beside its icon.
+ bool stacked=n.icon_stack||(!start&&!end&&box.height>=line_height+size.first+8+2*std::max(in.top,in.bottom));
+ if(!stacked&&side+gap+text_width>box.width){
+  const double available=box.width-text_width-gap;
+  if(available>=12)side=std::min(side,available);
+  else if(box.height-line_height-2>=12){stacked=true;side=std::min(side,box.height-line_height-2);}
+  else side=std::min(side,std::max(8.0,std::floor(box.width/3)));
+ }
+ if(stacked){
+  gap=2;side=std::max(1.0,std::min(side,box.height-line_height-gap));
+  // Icon and caption form one group centred in the box. A caption on one line takes only its own height, so the painter's centring inside the label box keeps the group centred; one that wraps or is cut takes the rest.
+  const double caption=text_width<=box.width?line_height:std::max(line_height,box.height-side-gap);
+  const double y=box.y+std::floor(std::max(0.0,box.height-side-gap-caption)/2);
+  n.icon_box=Rect{box.x+std::floor((box.width-side)/2),y,side,side};
+  // A caption that fits is placed exactly, so the painter's own text alignment cannot move it off the icon's centre line; one that wraps takes the full width.
+  const double label=text_width<=box.width?text_width:box.width;
+  n.label_box=Rect{box.x+offset(label),y+side+gap,label,std::min(caption,std::max(0.0,box.y+box.height-y-side-gap))};
+  return;
+ }
+ const double label=std::max(0.0,std::min(text_width,box.width-side-gap));
+ const double x=box.x+offset(side+gap+label);
+ n.icon_box=Rect{x,box.y+std::floor((box.height-side)/2),side,side};
+ n.label_box=Rect{x+side+gap,box.y,label,box.height};}
 void apply_hint_gutter(std::vector<RenderNode>& nodes,ControlScheme controls,
                        const std::function<bool(const RenderNode&,double)>& caption_fits){
  if(controls==ControlScheme::none)return;

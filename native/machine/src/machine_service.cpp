@@ -222,6 +222,11 @@ void PortableMachineService::drain(){
    finish_operation(reply.result?std::move(*reply.result):failed("malformed_response","Missing matched result"),op->delivery);
    if(retire_console){fault(error("console_channel_retired","Privileged console rejected; input-mode reconciliation and reconnect required"));return;}continue;
   }
+  // No firmware query reports an output back: the accepted command is the only evidence of its state.
+  if(command->response_kind=="set_output"&&op->parent&&op->parent->intent.kind==MachineIntent::Kind::set_output){
+   const auto& sent=op->parent->intent;auto found=telemetry_.snapshot.outputs.try_emplace(sent.output_id).first;
+   found->second.value=sent.value;found->second.unit=sent.unit;found->second.observed_at=now_;found->second.validity=Measurement::Validity::known;dirty_=true;
+  }
   op->accepted_commands++;if(op->preempted&&op->index+1<op->commands.size()){finish_operation(failed("canceled","Unsent compound tail preempted by software stop"),op->delivery);continue;}if(op->index+1<op->commands.size()&&!op->cancelled){op->index++;op->wire_key.reset();op->delivery=DeliveryState::not_sent;continue;}
   if(op->parent){const auto& intent=op->parent->intent;using K=MachineIntent::Kind;
    if(intent.kind==K::job_select){

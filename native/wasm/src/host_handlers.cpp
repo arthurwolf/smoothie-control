@@ -159,6 +159,16 @@ void register_host_handlers(HandlerTable& table) {
         return result_json(decode_theme(bytes ? bytes_value(*bytes) : Bytes{}, limits, string_member(args, "path")),
                            [](const ThemeTokens& tokens) { return detail::theme_json(tokens); });
     });
+    table.add("decode_locale", [](const JsonValue& args) {
+        const Limits limits = member(args, "limits") ? limits_value(*member(args, "limits")) : Limits{};
+        const auto* bytes = member(args, "bytes");
+        return result_json(decode_locale(bytes ? bytes_value(*bytes) : Bytes{}, limits, string_member(args, "path")),
+                           [](const Locale& locale) {
+                               Object strings;
+                               for (const auto& [source, translated] : locale.strings) strings[source] = translated;
+                               return JsonValue(Object{{"direction", locale.rtl ? "rtl" : "ltr"}, {"strings", std::move(strings)}});
+                           });
+    });
     // args: {base, package_theme?, user_override?, parents?: {path: tokens}, limits}; returns {tokens, diagnostics}.
     table.add("resolve_theme", [](const JsonValue& args) {
         ThemeResolutionConfig config;

@@ -146,7 +146,7 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
         "A lifecycle action issued an absolute move without operator activation");
 
   std::string bad=screen;
-  bad.replace(bad.find("\"offset\":3"),std::string("\"offset\":3").size(),"\"offset\":7");
+  bad.replace(bad.find("\"offset\":3"),std::string("\"offset\":3").size(),"\"offset\":10");
   driver.load(bad,"invalid-absolute.yaml");
   const auto rejected=driver.input(InputEvent::Kind::activate);
   check(find_effect<Diagnostic>(rejected)&&!find_effect<MachineRequestEffect>(rejected),

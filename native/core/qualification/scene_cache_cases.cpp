@@ -189,6 +189,10 @@ std::vector<Scenario> scenarios() {
         {"rect-blueprint-two-button", rectangular(160, 120), "blueprint-dark.yaml", ControlScheme::two_button},
         {"round-chord-cyberpunk-cross", round_display(240, Viewport::RoundLayout::chord), "cyberpunk-dark.yaml", ControlScheme::cross},
         {"round-safe-square-light-encoder", round_display(240, Viewport::RoundLayout::safe_square), "light.yaml", ControlScheme::encoder},
+        {"rect-retro-encoder", rectangular(320, 240), "retro.yaml", ControlScheme::encoder},
+        {"round-chord-roobot-none", round_display(240, Viewport::RoundLayout::chord), "roobot.yaml", ControlScheme::none},
+        {"rect-roobot-dark-encoder", rectangular(320, 240), "roobot-dark.yaml", ControlScheme::encoder},
+        {"rect-botify-none", rectangular(320, 240), "botify.yaml", ControlScheme::none},
     };
 }
 
@@ -367,6 +371,21 @@ std::string node_difference(const RenderNode &a, const RenderNode &b) {
     if (x.border_width != y.border_width) return "style.border_width";
     if (x.radius != y.radius) return "style.radius";
     if (x.opacity != y.opacity) return "style.opacity";
+    if (x.edges.size() != y.edges.size()) return "style.edges";
+    for (std::size_t i = 0; i < x.edges.size(); ++i)
+        if (x.edges[i].top_left != y.edges[i].top_left || x.edges[i].bottom_right != y.edges[i].bottom_right || x.edges[i].width != y.edges[i].width)
+            return "style.edges";
+    if (x.shadows.size() != y.shadows.size()) return "style.shadows";
+    for (std::size_t i = 0; i < x.shadows.size(); ++i) {
+        const BoxShadow &p = x.shadows[i], &q = y.shadows[i];
+        if (p.x != q.x || p.y != q.y || p.blur != q.blur || p.spread != q.spread || p.color != q.color) return "style.shadows";
+    }
+    if (x.backdrop_blur != y.backdrop_blur) return "style.backdrop_blur";
+    if (x.text_shadows.size() != y.text_shadows.size()) return "style.text_shadows";
+    for (std::size_t i = 0; i < x.text_shadows.size(); ++i)
+        if (x.text_shadows[i].color != y.text_shadows[i].color || x.text_shadows[i].blur != y.text_shadows[i].blur || x.text_shadows[i].x != y.text_shadows[i].x || x.text_shadows[i].y != y.text_shadows[i].y) return "style.text_shadows";
+    if (bool(x.brackets) != bool(y.brackets) || (x.brackets && (x.brackets->color != y.brackets->color || x.brackets->size != y.brackets->size || x.brackets->width != y.brackets->width || x.brackets->inset != y.brackets->inset))) return "style.brackets";
+    if (bool(a.shadow_clip) != bool(b.shadow_clip) || (a.shadow_clip && !same_rect_value(*a.shadow_clip, *b.shadow_clip))) return "shadow_clip";
     if (a.text != b.text) return "text";
     if (a.value != b.value) return "value";
     if (bool(a.asset) != bool(b.asset) || (a.asset && (a.asset->path != b.asset->path || a.asset->interface_id != b.asset->interface_id)))
@@ -401,6 +420,7 @@ std::string node_difference(const RenderNode &a, const RenderNode &b) {
         return "text layout";
     if (a.interactive != b.interactive) return "interactive";
     if (a.decoration != b.decoration) return "decoration";
+    if (a.label_box.has_value() != b.label_box.has_value() || a.icon_box.has_value() != b.icon_box.has_value()) return "content_boxes";
     if (a.content_inset_right != b.content_inset_right) return "content_inset_right";
     return {};
 }
@@ -697,6 +717,75 @@ int run_scene_cache_cases(const std::string &root) {
         check(counter.layout_passes() == 0, passes_message(counter, "pointer_down + pointer_up"));
     });
 
+    test("a theme pressed state restyles the pressed button without a layout pass", [&] {
+        const Scenario retro{"rect-retro-press", rectangular(320, 240), "retro.yaml", ControlScheme::none};
+        auto host = cached_host(retro);
+        host->start("dashboard.yaml");
+        const RenderNode *button = nullptr;
+        for (const RenderNode &node : host->frame()->nodes)
+            if (node.kind == PrimitiveKind::button && node.style.edges.size() == 2) { button = &node; break; }
+        check(button != nullptr, "retro theme gave no button its two bevel rings");
+        if (!button) return;
+        const std::string id = button->id;
+        const EdgeRing raised = button->style.edges.front();
+        check(raised.top_left == "#ffffff" && raised.bottom_right == "#000000", "outer ring is not raised: " + raised.top_left + " / " + raised.bottom_right);
+        check(!button->style.radius || *button->style.radius == 0, "square corner policy left a radius");
+        const double x = button->bounds.x + button->bounds.width / 2, y = button->bounds.y + button->bounds.height / 2;
+        const PassCounter counter;
+        const auto down = host->pointer(InputEvent::Kind::pointer_down, x, y);
+        const RenderNode *pressed = find_node(rendered(down), id);
+        check(pressed && pressed->interaction.pressed, "pressed flag not stamped");
+        check(pressed && pressed->style.edges.size() == 2 && pressed->style.edges.front().top_left == "#000000" &&
+                  pressed->style.edges.front().bottom_right == "#ffffff",
+              "pressed button did not sink");
+        check(counter.layout_passes() == 0, passes_message(counter, "pointer_down"));
+        const auto up = host->pointer(InputEvent::Kind::pointer_up, x, y);
+        const RenderNode *released = find_node(*host->frame(), id);
+        check(released && !released->interaction.pressed && released->style.edges.front().top_left == "#ffffff", "released button did not rise again");
+        (void)up;
+    });
+
+    test("a theme pressed state changes a button's drop shadow and redraws the shadow area", [&] {
+        const Scenario botify{"rect-botify-press", rectangular(320, 240), "botify.yaml", ControlScheme::none};
+        auto host = cached_host(botify);
+        host->start("dashboard.yaml");
+        const RenderNode *button = nullptr;
+        for (const RenderNode &node : host->frame()->nodes)
+            if (node.kind == PrimitiveKind::button && node.style.shadows.size() == 3) { button = &node; break; }
+        check(button != nullptr, "botify theme gave no button its three elevation shadows");
+        if (!button) return;
+        const std::string id = button->id;
+        const auto contains = [](const Rect &outer, const Rect &inner) {
+            return outer.x <= inner.x && outer.y <= inner.y && outer.x + outer.width >= inner.x + inner.width &&
+                   outer.y + outer.height >= inner.y + inner.height;
+        };
+        check(button->shadow_clip.has_value(), "shadowed button has no shadow clip");
+        if (button->shadow_clip) {
+            check(button->shadow_clip->y + button->shadow_clip->height > button->bounds.y + button->bounds.height, "shadow clip does not reach below the button");
+            check(contains(Rect{0, 0, 320, 240}, *button->shadow_clip), "shadow clip escaped the display");
+        }
+        const double rest_y = button->style.shadows[1].y;
+        const double x = button->bounds.x + button->bounds.width / 2, y = button->bounds.y + button->bounds.height / 2;
+        const PassCounter counter;
+        const auto down = host->pointer(InputEvent::Kind::pointer_down, x, y);
+        const RenderFrame &frame = rendered(down);
+        const RenderNode *pressed = find_node(frame, id);
+        check(pressed && pressed->interaction.pressed, "pressed flag not stamped");
+        check(pressed && pressed->style.shadows.size() == 3 && pressed->style.shadows[1].y > rest_y,
+              "pressed button did not rise to a deeper shadow");
+        check(counter.layout_passes() == 0, passes_message(counter, "pointer_down"));
+        if (pressed && pressed->shadow_clip) {
+            bool covered = false;
+            for (const Rect &region : frame.dirty_regions)
+                if (contains(region, *pressed->shadow_clip)) covered = true;
+            check(covered, "no dirty region covers the pressed button's shadow area");
+        }
+        const auto up = host->pointer(InputEvent::Kind::pointer_up, x, y);
+        const RenderNode *released = find_node(*host->frame(), id);
+        check(released && released->style.shadows.size() == 3 && released->style.shadows[1].y == rest_y, "released button did not settle back");
+        (void)up;
+    });
+
     test("a canvas drawing that reads component.focused is redrawn on a focus change only", [&] {
         auto host = cached_host(first_scenario());
         host->start("dashboard.yaml");
@@ -822,7 +911,7 @@ int run_scene_cache_cases(const std::string &root) {
             Twin twin(root, scenario, library);
             const PassCounter counter;
             twin.start("dashboard.yaml");
-            const std::vector<std::string> themes = {"light.yaml", "material-dark.yaml", "cyberpunk-dark.yaml", "blueprint-dark.yaml"};
+            const std::vector<std::string> themes = {"light.yaml", "material-dark.yaml", "cyberpunk-dark.yaml", "blueprint-dark.yaml", "retro.yaml", "roobot.yaml", "roobot-dark.yaml", "botify.yaml"};
             const std::vector<std::string> tappable = {"first", "second", "gauge", "files", "open", "panel", "home"};
             const ControlScheme schemes[] = {ControlScheme::none, ControlScheme::encoder, ControlScheme::cross, ControlScheme::two_button};
             Sequence random(0x5eed0000ULL + std::hash<std::string>{}(scenario.name) % 1000);

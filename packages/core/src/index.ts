@@ -6,7 +6,7 @@ export { create_runtime, render_screen_edit_preview } from "./engine/runtime_ope
 export { decode_interface_metadata, decode_package_metadata, normalize_content_path, read_restricted_yaml } from "./engine/content_operations.ts";
 export { decode_screen, decode_screen_value, type DecodeOptions } from "./engine/screen_operations.ts";
 export {
-    compile_screen_edit_preview, customize_screen_yaml, decode_theme, default_gesture_bindings, DEFAULT_ROUND_LAYOUT, effective_gesture_bindings,
+    compile_screen_edit_preview, customize_screen_yaml, decode_locale, decode_theme, default_gesture_bindings, DEFAULT_ROUND_LAYOUT, effective_gesture_bindings,
     effective_round_layout, GESTURE_ACTION_CATALOGUE, gesture_action_label, INTERFACE_SELECTOR_PATH, PressRecognizer, resolve_theme, round_geometry,
     select_root, valid_interface_settings, validate_favorite_configuration, validate_gesture_action, validate_gesture_configuration,
     identify_screen_parameters, type ScreenParameterIdentity, type RoundGeometry, type VariantSnapshot,

@@ -145,8 +145,9 @@ describe('babystep z offset tool and work offset',()=>{
   it('should select a work coordinate system or zero axes',()=>{
     const c = xyz();
     expect(text(c,{kind:'set_work_offset',index:1})).toBe('G54\n'); expect(text(c,{kind:'set_work_offset',index:6})).toBe('G59\n');
+    expect(text(c,{kind:'set_work_offset',index:7})).toBe('G59.1\n'); expect(text(c,{kind:'set_work_offset',index:9})).toBe('G59.3\n');
     expect(text(c,{kind:'set_work_offset',index:2,zero_axes:['x','y']})).toBe('G10 L20 P2 X0 Y0\n');
-    for (const index of [0,7,1.5]) expect(text(c,{kind:'set_work_offset',index})).toBe('out_of_range');
+    for (const index of [0,10,1.5]) expect(text(c,{kind:'set_work_offset',index})).toBe('out_of_range');
     expect(text(c,{kind:'set_work_offset',index:1,zero_axes:[]})).toBe('invalid_axis');
     expect(text(c,{kind:'set_work_offset',index:1,zero_axes:['x','x']})).toBe('invalid_axis');
     expect(text(c,{kind:'set_work_offset',index:1,zero_axes:['q']})).toBe('invalid_axis');

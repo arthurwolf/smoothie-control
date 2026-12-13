@@ -26,6 +26,6 @@ export const supported_operations: readonly OperationSpec[] = Object.freeze([
   {kind:'set_babystep',capability:'babystep',mutating:true,evidence:'Robot G43.2 incremental tool offset plus move, documented as the babystep mechanism (Robot.cpp:575-592)',meaning:'Offset step accepted; no physical position proof'},
   {kind:'set_z_offset',capability:'z_offset',mutating:true,evidence:'Endstops M206 home offset (Endstops.cpp:1149); effective at next homing, not persisted without M500',meaning:'Home offset accepted; takes effect at the next homing cycle'},
   {kind:'set_tool',capability:'tool',mutating:true,evidence:'ToolManager T<n> tool select',meaning:'Tool select accepted; no tool-presence proof'},
-  {kind:'set_work_offset',capability:'work_offset',mutating:true,evidence:'Robot G54-G59 select and G10 L20 P<n> zero (Robot.cpp:529,613)',meaning:'Work coordinate system command accepted; no position proof'},
+  {kind:'set_work_offset',capability:'work_offset',mutating:true,evidence:'Robot G54-G59.3 select and G10 L20 P<n> zero (Robot.cpp:529,613)',meaning:'Work coordinate system command accepted; no position proof'},
   {kind:'console_command',capability:'console',mutating:true,evidence:'Serial console/shell single-line dispatcher',meaning:'Privileged command handler replied; command conservatively mutating'},
 ]);

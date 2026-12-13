@@ -21,6 +21,9 @@ types:
     cpp: |-
       /** Counters of the decoded-screen cache; `entries` and `source_bytes` are current occupancy, the rest are monotonic. */
       struct DefinitionCacheStats {std::uint64_t hits=0,misses=0,inserts=0,evictions=0;std::size_t entries=0,source_bytes=0;};
+  - name: Locale
+    only: cpp
+    cpp: "/** A translation catalogue: source (English) string to translated string; a missing key stays English. */ struct Locale {bool rtl=false;std::map<std::string,std::string> strings;};"
   - name: RuntimeConfig
     fields:
       - "limits:Limits"
@@ -32,6 +35,8 @@ types:
       - "registry?:json=nullptr@cpp(const ComponentRegistry*)@ts(ComponentRegistry) // Library component registry (components-v0.1). Omitted = empty registry."
       - "controls?:ControlScheme=ControlScheme::none // Control scheme for key hints (controls-and-indicators-v0.1). Omitted = `none`."
       - "cpp:definition_cache:DefinitionCacheLimits"
+      - "cpp:locale:json=nullptr@cpp(std::shared_ptr<const Locale>)"
+      - "ts:locale?:json@ts({readonly direction?:\"ltr\"|\"rtl\";readonly strings:Readonly<Record<string,string>>})"
       - "cpp:prune_unreachable_variants:bool=false // For hosts whose viewport never changes (the ESP32 panels): screen variants whose size, shape or density conditions exclude `viewport` are validated, then kept with an empty root, saving their memory. A ViewportChanged that alters width, height, shape or density is then refused, because the loaded definitions no longer hold those variants. Off by default."
   - name: CoreStart
     only: cpp

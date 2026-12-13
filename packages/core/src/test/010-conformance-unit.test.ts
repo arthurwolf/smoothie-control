@@ -4,6 +4,7 @@ import { describe, expect, it } from "bun:test";
 import { DEFAULT_LIMITS, success, type JsonValue, type Result } from "@smoothie-control/contracts";
 import { decode_screen, decode_theme, normalize_content_path, read_restricted_yaml } from "../index.ts";
 import { decode_package_metadata } from "../engine/content_operations.ts";
+import { render_nodes } from "./components_helpers.ts";
 import { run_settings_flow } from "./settings_flow.ts";
 
 interface Fixture {id:string;op:string;input:string;want?:JsonValue;error?:string}
@@ -16,6 +17,14 @@ async function execute(fixture:Fixture):Promise<Result<JsonValue>> {
     case "yaml": return read_restricted_yaml(encode(fixture.input), DEFAULT_LIMITS, fixture.id);
     case "path": return normalize_content_path(fixture.input);
     case "screen": {const screen=decode_screen(encode(fixture.input),DEFAULT_LIMITS,fixture.id);return screen.ok?success(screen.value.id):screen;}
+    case "screen_nodes": {
+      // The decoder hands hosts the source tree; the copies exist in the engine, so read them from a rendered frame.
+      const screen=read_restricted_yaml(encode(fixture.input),DEFAULT_LIMITS,fixture.id);
+      if(!screen.ok)return screen;
+      const source=screen.value as unknown as {root:{children:never[]};state_defaults:Record<string,unknown>};
+      const nodes=render_nodes(source.root.children,{state_defaults:source.state_defaults}).frame.nodes;
+      return success(nodes.filter(node=>node.id.startsWith("row_")).map(node=>`${node.id}=${node.text??""} `).join(""));
+    }
     case "theme": {const theme=decode_theme(new Uint8Array(await Bun.file(new URL(fixture.input,root)).arrayBuffer()),DEFAULT_LIMITS,fixture.input);return theme.ok?success(theme.value.id):theme;}
     case "settings_flow": return run_settings_flow(fixture.input);
     case "package_metadata": {const m=decode_package_metadata(encode(fixture.input),DEFAULT_LIMITS);return m.ok?success(`${m.value.package_id}|${m.value.entry_screen}|${m.value.plugins.length}|${m.value.warnings.length}`):m;}

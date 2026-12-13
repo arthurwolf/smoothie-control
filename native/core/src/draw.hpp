@@ -44,6 +44,25 @@ std::string with_alpha(const std::string& color,double alpha);
 PartStyle part_style(const ComponentOrigin* origin,const ThemeTokens& theme,const std::string* part=nullptr);
 NodeStyle node_style_for_part(const ComponentOrigin& origin,const ThemeTokens& theme);
 std::optional<std::string> part_color(const ComponentOrigin* origin,const ThemeTokens& theme,const std::string& reference);
+// Theme layers of screen nodes (theme `primitives`, part `states`, `edges` and `corners`; part_style.cpp).
+/** The theme style of a node: its library part when that part sets edges or states, else `primitives.<kind>`; nullptr when none. */
+const ThemePartStyle* theme_layer(const NodeDefinition& node,const ThemeTokens& theme);
+/** Fills the fields a node did not author from its theme primitive style (library nodes already carry their part style). */
+void apply_theme_primitive(NodeStyle& style,const NodeDefinition& node,const ThemeTokens& theme);
+/** True when the theme restyles this node while pressed or focused, so a restamp must resolve its style again. */
+bool has_interaction_style(const NodeDefinition& node,const ThemeTokens& theme);
+/** Interaction flags that select theme `states`. */
+struct StyleStates {bool pressed=false,focused=false,disabled=false;};
+/** Final step of node styling: theme state overrides, edge and shadow colors resolved to hex and the theme corner policy. `chosen_background`:
+ the screen or the theme chose the background (the layout default fill does not count); rings, shadows and rounding need a chosen fill or a border. */
+void finish_node_style(NodeStyle& style,const NodeDefinition& node,const ThemeTokens& theme,const StyleStates& states,const Rect& bounds,bool chosen_background);
+/** The box every shadow of a node box can darken (offset, spread and blur, CSS meaning); `bounds` itself when there is none. */
+Rect shadow_reach(const Rect& bounds,const std::vector<BoxShadow>& shadows);
+/** Sets `node.shadow_clip` from its shadows and the overflow limit it was placed in (`parent_clip`: the nearest scrolling
+ *  container, list or screen, not every ancestor box); clears it when the node has no shadows. */
+void place_shadow_clip(RenderNode& node,const Rect& parent_clip);
+/** What a node can paint: its bounds, plus its shadow area. Damage of a changed node covers this, so a shadow never lingers. */
+Rect paint_area(const RenderNode& node);
 // Draw evaluation (draw_eval.cpp, components-v0.1 sections 3 and 4).
 enum class FitMode {meet,slice,stretch,none};
 FitMode parse_fit(const std::string& text);

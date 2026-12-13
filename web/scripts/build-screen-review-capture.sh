@@ -9,10 +9,11 @@ cd "$work_root"
 export PATH="/home/arthur/.bun/bin:$PATH" BUN_INSTALL_CACHE_DIR="$work_root/.bun-cache"
 bun install --ignore-scripts --frozen-lockfile
 if ! cmp -s packages/core/generated/engine.source-sha256 <(bash native/wasm/source_hash.sh); then
-    sdk=/data/emsdk
-    if [[ ! -r "$sdk/emsdk_env.sh" ]]; then
-        sdk="$work_root/emsdk"
-        mkdir "$sdk"
+    sdk=${SMOOTHIE_EMSDK:-/data/emsdk}
+    # A local build names a kept SDK folder; the compiler's presence shows an earlier install finished.
+    if [[ ! -x "$sdk/upstream/emscripten/em++" ]]; then
+        [[ -n "${SMOOTHIE_EMSDK:-}" ]] || sdk="$work_root/emsdk"
+        mkdir -p "$sdk"
         curl --fail --silent --show-error --location \
             https://codeload.github.com/emscripten-core/emsdk/tar.gz/refs/tags/7.0.0 \
             --output "$work_root/emsdk-release.tar.gz"

@@ -155,6 +155,25 @@ JsonValue part_style_json(const PartStyle& style) {
     if (style.border_width) out["border_width"] = part_length_json(*style.border_width);
     if (style.radius) out["radius"] = part_length_json(*style.radius);
     if (style.opacity) out["opacity"] = *style.opacity;
+    if (style.edges) {
+        Array rings;
+        for (const auto& ring : *style.edges) rings.push_back(Object{{"top_left", ring.top_left}, {"bottom_right", ring.bottom_right}, {"width", ring.width}});
+        out["edges"] = std::move(rings);
+    }
+    if (style.backdrop_blur) out["backdrop_blur"] = *style.backdrop_blur;
+    if (style.brackets) out["brackets"] = Object{{"size", style.brackets->size}, {"width", style.brackets->width}, {"inset", style.brackets->inset}, {"color", style.brackets->color}};
+    if (style.text_shadows) {
+        Array shadows;
+        for (const auto& shadow : *style.text_shadows)
+            shadows.push_back(Object{{"x", shadow.x}, {"y", shadow.y}, {"blur", shadow.blur}, {"spread", shadow.spread}, {"color", shadow.color}});
+        out["text_shadows"] = std::move(shadows);
+    }
+    if (style.shadows) {
+        Array shadows;
+        for (const auto& shadow : *style.shadows)
+            shadows.push_back(Object{{"x", shadow.x}, {"y", shadow.y}, {"blur", shadow.blur}, {"spread", shadow.spread}, {"color", shadow.color}});
+        out["shadows"] = std::move(shadows);
+    }
     return out;
 }
 

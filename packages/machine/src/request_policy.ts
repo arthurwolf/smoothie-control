@@ -26,7 +26,7 @@ export function validate_request(request: MachineRequest): Result<void> {
   if (intent.kind === 'move_absolute_xy') {
     const target = intent.absolute_target;
     if (!target || !Number.isInteger(target.session_id) || target.session_id < 1 || target.session_id > 0xffffffff ||
-        !Number.isInteger(target.work_offset) || target.work_offset < 1 || target.work_offset > 6 ||
+        !Number.isInteger(target.work_offset) || target.work_offset < 1 || target.work_offset > 9 ||
         ![target.x, target.y, target.origin_x, target.origin_y, intent.feed_rate].every(Number.isFinite) || intent.feed_rate <= 0)
       return failure('malformed_request','Invalid absolute XY target, coordinate context or feed rate');
   }

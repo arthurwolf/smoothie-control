@@ -358,6 +358,9 @@ class PortableMachineService implements MachineService {
         continue;
       }
       if (command.response_kind === 'job_list') { this.telemetry.update({job_listing:operation.response.export_listing()}); this.dirty = true; }
+      // No firmware query reports an output back: the accepted command is the only evidence of its state.
+      const sent = command.response_kind === 'set_output' && operation.parent?.intent.kind === 'set_output' ? operation.parent.intent : undefined;
+      if (sent) { this.telemetry.update({outputs:{...this.telemetry.snapshot.outputs,[sent.output_id]:{value:sent.value,unit:sent.unit,observed_at:this.now_ms,validity:'known'}}}); this.dirty = true; }
       operation.accepted_commands++;
       if (operation.preempted && operation.index + 1 < operation.commands.length) { this.finish_operation(failure('canceled','Unsent compound tail preempted by software stop'),operation.delivery); continue; }
       if (operation.index + 1 < operation.commands.length && !operation.cancelled) {

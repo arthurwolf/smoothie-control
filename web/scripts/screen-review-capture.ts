@@ -2,7 +2,7 @@ import {
     COMPONENT_REGISTRY, COMPONENT_REGISTRY_SHA256, DEFAULT_LIMITS,
     type ControlScheme, type CoreEffect, type InputEvent, type MachineSnapshot, type RenderFrame, type ScError, type ThemeTokens, type Viewport,
 } from "@smoothie-control/contracts";
-import { create_runtime, decode_theme } from "@smoothie-control/core";
+import { create_runtime, decode_theme, resolve_theme } from "@smoothie-control/core";
 import { build_screen_ai_preview } from "../../packages/browser-platform/src/content/screen_ai_preview";
 import { AssetCache } from "../../packages/browser-platform/src/render/asset_cache";
 import { SceneRenderer } from "../../packages/browser-platform/src/render/scene_renderer";
@@ -13,6 +13,8 @@ export interface CaptureRequest {
     readonly path: string;
     readonly source: string;
     readonly theme: string;
+    /** The interface set's own theme; when present `theme` is layered over it as the user's choice, as the app does. */
+    readonly package_theme?: string;
     readonly parameters: Readonly<Record<string, string>>;
     readonly viewport: Viewport;
     readonly controls: ControlScheme;
@@ -28,6 +30,8 @@ export interface CaptureRequest {
         readonly delta: number;
         readonly stop_at_text: readonly string[];
     };
+    /** Holds a pointer down on the centre of a node (no release), to show its pressed look. */
+    readonly press_replay?: { readonly node_id: string };
 }
 
 const surface = document.querySelector<HTMLElement>("#review-scene");
@@ -52,7 +56,7 @@ function unwrap<T>(result: { ok: true; value: T } | { ok: false; error: ScError 
 function replay_input(request: CaptureRequest, measurement: TextMeasurement, theme: ThemeTokens): RenderFrame {
     const replay = request.focus_replay;
     const scroll = request.scroll_replay;
-    if (replay && Object.keys(request.parameters).length) throw Error("Focus replay needs a direct authored screen");
+    if ((replay || request.press_replay) && Object.keys(request.parameters).length) throw Error("Focus and press replay need a direct authored screen");
     const runtime = unwrap(create_runtime({
         viewport: request.viewport, theme, controls: request.controls,
         limits: DEFAULT_LIMITS, capabilities: {}, registry: COMPONENT_REGISTRY,
@@ -97,6 +101,18 @@ function replay_input(request: CaptureRequest, measurement: TextMeasurement, the
             }
             throw Error("Scroll replay did not reveal " + scroll.stop_at_text.join(", "));
         }
+        if (request.press_replay) {
+            const loaded = load(started, request.path, request.source, 2);
+            const frame = loaded.find(effect => effect.kind === "render")?.frame;
+            const node = frame?.nodes.find(candidate => candidate.id === request.press_replay!.node_id);
+            if (!node) throw Error("Press replay node is unavailable: " + request.press_replay.node_id);
+            const pressed = input({ kind: "pointer_down", source: "touch", repeat: false, timestamp: 3, id: 1,
+                x: node.bounds.x + node.bounds.width / 2, y: node.bounds.y + node.bounds.height / 2 } as InputEvent)
+                .find(effect => effect.kind === "render");
+            if (!pressed || !pressed.frame.nodes.find(candidate => candidate.id === node.id)?.interaction.pressed)
+                throw Error("Press replay did not press " + node.id);
+            return pressed.frame;
+        }
         if (!replay) throw Error("Missing focus replay request");
         load(started, request.path, request.source, 2);
         const input_options = { source: replay.source, repeat: false } as const;
@@ -114,7 +130,13 @@ async function capture(request: CaptureRequest): Promise<RenderFrame> {
     cleanup();
     const diagnostics: ScError[] = [];
     const report = (error: ScError) => diagnostics.push(error);
-    const theme = unwrap(decode_theme(bytes.encode(request.theme), DEFAULT_LIMITS));
+    const chosen = unwrap(decode_theme(bytes.encode(request.theme), DEFAULT_LIMITS));
+    const theme = request.package_theme === undefined ? chosen : (() => {
+        const resolved = resolve_theme({ base: chosen, package_theme: unwrap(decode_theme(bytes.encode(request.package_theme), DEFAULT_LIMITS)),
+            user_override: chosen, limits: DEFAULT_LIMITS });
+        if (resolved.diagnostics.length) throw Error(resolved.diagnostics.map(error => error.message).join("; "));
+        return resolved.tokens;
+    })();
     document.documentElement.dataset.theme = theme.id;
     const assets = new AssetCache({
         generation: () => 0,
@@ -140,7 +162,7 @@ async function capture(request: CaptureRequest): Promise<RenderFrame> {
                 read_local: path => read_content(path, DEFAULT_LIMITS.max_document_bytes),
             },
         });
-        const measure_frame = async () => request.focus_replay || request.scroll_replay
+        const measure_frame = async () => request.focus_replay || request.scroll_replay || request.press_replay
             ? replay_input(request, measurement, theme)
             : unwrap(await preview()).frame;
         const first = await measure_frame();

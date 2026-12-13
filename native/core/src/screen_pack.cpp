@@ -48,8 +48,14 @@ SC_FIELDS(Insets, top, right, bottom, left)
 SC_FIELDS(Inset, is_percent, value)
 SC_FIELDS(LayoutDefinition, direction, width, height, basis, grow, shrink, min_width, min_height, shrink_explicit, max_width, max_height,
           min_width_percent, max_width_percent, min_height_percent, max_height_percent, padding, margin, aspect_ratio, gap, align, justify,
-          wrap, overflow, outer_circle, focus_order, position, top, right, bottom, left, z, overlay)
-SC_FIELDS(NodeStyle, foreground, background, border_color, text_role, border_width, radius, opacity)
+          wrap, overflow, outer_circle, focus_order, position, top, right, bottom, left, z, overlay, gap_token, padding_token, padding_set, margin_token)
+SC_FIELDS(EdgeRing, top_left, bottom_right, width)
+SC_FIELDS(BoxShadow, x, y, blur, spread, color)
+SC_FIELDS(CornerBrackets, size, width, inset, color)
+SC_FIELDS(BackdropShape, x, y, radius, color, softness)
+SC_FIELDS(BackdropGrid, size, color, width)
+SC_FIELDS(ThemeBackdrop, angle, stops, shapes, grid)
+SC_FIELDS(NodeStyle, foreground, background, border_color, text_role, border_width, radius, opacity, edges, shadows, backdrop_blur, text_shadows, brackets)
 SC_FIELDS(A11y, label, description, disabled_reason, role)
 SC_FIELDS(GestureAction, kind, levels, path, macro_id, reorder_id, reorder_operation, value, values)
 SC_FIELDS(Tone, frequency_hz, duration_ms)
@@ -68,28 +74,30 @@ SC_FIELDS(Action, kind, gesture, target, mode, scope, key, plugin_id, entry, dia
           value_expr, expressions, condition, delay_ms, repeat, then, arguments)
 SC_FIELDS(ChangeTrigger, id, watch, initial, then)
 SC_FIELDS(PartLength, is_token, value, token)
-SC_FIELDS(PartStyle, background, foreground, border_color, text_role, border_width, radius, opacity)
+SC_FIELDS(PartStyle, background, foreground, border_color, text_role, border_width, radius, opacity, edges, shadows, backdrop_blur, text_shadows, brackets)
 SC_FIELDS(ComponentOrigin, kind, part, variant, parts)
 SC_FIELDS(ListItem, key, text, value)
 SC_FIELDS(NodeWidget, outlet, placeholder, value, min, max, step, max_length, secret, charset, animate_fps, items, window_start, window_size,
           selected_key, draw, view_box, fit, extensions)
-SC_FIELDS(NodeDefinition, id, kind, layout, style, visible_when, enabled_when, a11y, bindings, events, on_change, children, text, asset,
+SC_FIELDS(NodeDefinition, id, kind, layout, style, visible_when, enabled_when, a11y, bindings, events, on_change, children, text, short_text, asset,
           text_wrap, overflow, text_align, max_lines, component, widget, text_rotation, icon_stack)
 SC_FIELDS(ScreenVariant, priority, min_width, max_width, min_height, max_height, density, shape, root, when)
 SC_FIELDS(SourceLocation, path, byte_offset, source_line, source_column, end_byte_offset, end_line, end_column)
 SC_FIELDS(ScreenParameter, values, default_value)
-SC_FIELDS(ScreenDefinition, schema_version, id, root, title, title_bind, icon, icon_bind, requires, theme, frame, variants, initial_focus, state_defaults, session_defaults, animate_fps,
+SC_FIELDS(ScreenDefinition, schema_version, id, root, title, title_bind, icon, icon_bind, requires_, theme, frame, variants, initial_focus, state_defaults, session_defaults, animate_fps,
           on_enter, on_leave, on_change, extensions, source_locations, parameters)
-SC_FIELDS(TextToken, size, weight, line_height)
+SC_FIELDS(TextToken, size, weight, line_height, letter_spacing, uppercase, mono)
 SC_FIELDS(ThemeTokens::Focus, color, width)
 SC_FIELDS(ThemeTokens::States, disabled_opacity, busy_label, error_label)
 SC_FIELDS(ThemeTokens::Sound, enabled, volume)
-SC_FIELDS(ThemeSizeClass, min_width, max_width, min_height, max_height, density, shape, spacing, radii, text_roles)
-SC_FIELDS(ThemeTokens, schema_version, id, extends, colors, text, spacing, radii, borders, sizing, focus, states, sound, components, ramps, size_classes)
+SC_FIELDS(ThemeSizeClass, min_width, max_width, min_height, max_height, density, shape, spacing, radii, text_roles, short_labels, insets)
+SC_FIELDS(ThemeCorners, mode, radius, controls, pill_controls, fields)
+SC_FIELDS(ThemeTokens, schema_version, id, extends, colors, text, spacing, radii, borders, sizing, focus, states, sound, components, ramps, size_classes, short_labels,
+          primitives, corners, backdrop, insets)
 #undef SC_FIELDS
 // ThemePartStyle adds `variants` to PartStyle; structured bindings cannot span a base and a derived class.
-[[maybe_unused]] auto fields(ThemePartStyle& v) { return std::tuple_cat(fields(static_cast<PartStyle&>(v)), std::tie(v.variants)); }
-[[maybe_unused]] auto fields(const ThemePartStyle& v) { return std::tuple_cat(fields(static_cast<const PartStyle&>(v)), std::tie(v.variants)); }
+[[maybe_unused]] auto fields(ThemePartStyle& v) { return std::tuple_cat(fields(static_cast<PartStyle&>(v)), std::tie(v.variants, v.states)); }
+[[maybe_unused]] auto fields(const ThemePartStyle& v) { return std::tuple_cat(fields(static_cast<const PartStyle&>(v)), std::tie(v.variants, v.states)); }
 
 /** Number of values of each enum; a decoded value at or above it is corruption. Missing enums do not compile. */
 template <class E> struct enum_size;
@@ -109,6 +117,7 @@ SC_ENUM(GestureAction::Kind, screen_context_menu)
 SC_ENUM(GestureAction::ReorderOperation, cancel)
 SC_ENUM(MachineIntent::Kind, move_absolute_xy)
 SC_ENUM(DialogInput::Kind, number)
+SC_ENUM(ThemeCorners::Mode, rounded)
 #undef SC_ENUM
 
 // ---- Type traits ----

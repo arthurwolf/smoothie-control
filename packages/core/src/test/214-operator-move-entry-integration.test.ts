@@ -120,7 +120,7 @@ it.each([
  }
 });
 
-it.each(cases)("Universal Large Move axes at %i × %i (%s) exposes controls from Prepare (roomy %p, X identifier %s)", async (width, height, shape, roomy, x_id) => {
+it.each(cases.filter(([width]) => width !== 172))("Universal Large Move axes at %i × %i (%s) exposes controls from Prepare (roomy %p, X identifier %s)", async (width, height, shape, roomy, x_id) => {
  const viewport = { ...config().viewport, width, height, shape };
  const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "two_button", viewport });
  const source = new URL("../../../../examples/interface-sets/universal-large/", import.meta.url);

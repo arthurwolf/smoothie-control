@@ -77,4 +77,77 @@ std::optional<std::string> part_color(const ComponentOrigin* origin,const ThemeT
  PartStyle s=part_style(origin,theme,&name);const std::optional<std::string>& token=property=="background"?s.background:property=="foreground"?s.foreground:s.border_color;
  if(!token)return std::nullopt;
  return resolve_color(theme,*token);}
+
+namespace {
+const char* primitive_name(PrimitiveKind kind){
+ static const char* const names[]={"container","text","image","icon","button","value","progress","toggle","number_input","text_input","list","canvas","svg"};
+ const auto index=std::size_t(kind);return index<sizeof(names)/sizeof(names[0])?names[index]:"";}
+bool is_control(PrimitiveKind kind){return kind==PrimitiveKind::button||kind==PrimitiveKind::toggle||kind==PrimitiveKind::number_input||kind==PrimitiveKind::text_input;}
+/** Kinds that read as boxes; text, values, icons and drawings keep their corners under a rounded policy. */
+bool is_box(PrimitiveKind kind){return is_control(kind)||kind==PrimitiveKind::container||kind==PrimitiveKind::list||kind==PrimitiveKind::progress||kind==PrimitiveKind::image;}
+/** Copies every field `layer` sets over `style` (state overrides beat authored values: they are momentary feedback). */
+void overlay(NodeStyle& style,const PartStyle& layer,const ThemeTokens& theme){
+ if(layer.background)style.background=layer.background;if(layer.foreground)style.foreground=layer.foreground;if(layer.border_color)style.border_color=layer.border_color;if(layer.text_role)style.text_role=layer.text_role;
+ if(auto w=token_number(theme.borders,layer.border_width))style.border_width=w;if(auto r=token_number(theme.radii,layer.radius))style.radius=r;if(layer.opacity)style.opacity=layer.opacity;if(layer.edges)style.edges=*layer.edges;if(layer.shadows)style.shadows=*layer.shadows;if(layer.backdrop_blur)style.backdrop_blur=layer.backdrop_blur;if(layer.text_shadows)style.text_shadows=*layer.text_shadows;if(layer.brackets)style.brackets=layer.brackets;}
+bool transparent(const std::optional<std::string>& color){if(!color||color->empty())return true;auto c=parse_hex(*color);return c&&c->a==0;}
 }
+const ThemePartStyle* theme_layer(const NodeDefinition& node,const ThemeTokens& theme){
+ // A library part that sets its own edges or states uses them; any other node, library parts included, takes the
+ // theme's style for its primitive kind (a retro theme bevels every button without naming each component part).
+ if(node.component){auto k=theme.components.find(node.component->kind);if(k!=theme.components.end()){auto p=k->second.find(node.component->part);if(p!=k->second.end()&&(p->second.edges||p->second.shadows||p->second.backdrop_blur||p->second.text_shadows||p->second.brackets||!p->second.states.empty()))return &p->second;}}
+ auto i=theme.primitives.find(primitive_name(node.kind));return i==theme.primitives.end()?nullptr:&i->second;}
+void apply_theme_primitive(NodeStyle& style,const NodeDefinition& node,const ThemeTokens& theme){
+ if(node.component)return;
+ auto i=theme.primitives.find(primitive_name(node.kind));if(i==theme.primitives.end())return;const PartStyle& layer=i->second;
+ // Authored values win; the theme only fills what the screen left open.
+ if(!style.background&&layer.background)style.background=layer.background;if(!style.foreground&&layer.foreground)style.foreground=layer.foreground;
+ if(!style.border_color&&layer.border_color)style.border_color=layer.border_color;if(!style.text_role&&layer.text_role)style.text_role=layer.text_role;
+ if(!style.border_width)style.border_width=token_number(theme.borders,layer.border_width);if(!style.radius)style.radius=token_number(theme.radii,layer.radius);
+ if(!style.opacity&&layer.opacity)style.opacity=layer.opacity;if(style.edges.empty()&&layer.edges)style.edges=*layer.edges;if(style.shadows.empty()&&layer.shadows)style.shadows=*layer.shadows;
+ if(!style.backdrop_blur)style.backdrop_blur=layer.backdrop_blur;if(style.text_shadows.empty()&&layer.text_shadows)style.text_shadows=*layer.text_shadows;if(!style.brackets)style.brackets=layer.brackets;}
+bool has_interaction_style(const NodeDefinition& node,const ThemeTokens& theme){
+ const ThemePartStyle* layer=theme_layer(node,theme);return layer&&(layer->states.count("pressed")||layer->states.count("focused"));}
+void finish_node_style(NodeStyle& style,const NodeDefinition& node,const ThemeTokens& theme,const StyleStates& states,const Rect& bounds,bool chosen_background){
+ if(const ThemePartStyle* layer=theme_layer(node,theme)){
+  // Library nodes take their rings here (from their part or their primitive kind); a primitive got them in apply_theme_primitive.
+  if(node.component&&style.edges.empty()&&layer->edges)style.edges=*layer->edges;
+  if(node.component&&style.shadows.empty()&&layer->shadows)style.shadows=*layer->shadows;
+  if(node.component){if(!style.backdrop_blur)style.backdrop_blur=layer->backdrop_blur;if(style.text_shadows.empty()&&layer->text_shadows)style.text_shadows=*layer->text_shadows;if(!style.brackets)style.brackets=layer->brackets;}
+  for(auto pair:{std::pair<const char*,bool>{"disabled",states.disabled},{"focused",states.focused},{"pressed",states.pressed}}){if(!pair.second)continue;auto s=layer->states.find(pair.first);if(s!=layer->states.end()){overlay(style,s->second,theme);if(s->second.background)chosen_background=true;}}
+ }
+ // With a backdrop, a box filled with the page color is the page itself: it paints nothing so the backdrop shows.
+ if(theme.backdrop&&style.background&&(*style.background=="background"||resolve_color(theme,*style.background)==resolve_color(theme,"background"))&&(node.kind==PrimitiveKind::container||node.kind==PrimitiveKind::list))style.background=std::string("transparent");
+ for(auto* color:{&style.background,&style.foreground,&style.border_color})if(*color&&!(*color)->empty())**color=resolve_color(theme,**color);
+ const bool bordered=style.border_width.value_or(0)>0&&!transparent(style.border_color);
+ // Rings on a box whose fill nobody chose would frame plain layout rows and labels: such boxes stay flat.
+ const bool painted=(chosen_background&&!transparent(style.background))||bordered;
+ if(!painted){style.edges.clear();style.shadows.clear();style.brackets.reset();style.backdrop_blur.reset();}
+ if(style.brackets&&!(style.brackets->size>0))style.brackets.reset();
+ if(style.brackets)style.brackets->color=resolve_color(theme,style.brackets->color);
+ for(auto& shadow:style.text_shadows)shadow.color=resolve_color(theme,shadow.color);
+ for(auto& ring:style.edges){ring.top_left=resolve_color(theme,ring.top_left);ring.bottom_right=resolve_color(theme,ring.bottom_right);}
+ for(auto& shadow:style.shadows)shadow.color=resolve_color(theme,shadow.color);
+ const auto& corners=theme.corners;const double half=std::max(0.0,std::min(bounds.width,bounds.height)/2);
+ if(corners.mode==ThemeCorners::Mode::square){if(style.radius)style.radius=0.0;}
+ else if(corners.mode==ThemeCorners::Mode::rounded&&painted&&is_box(node.kind)){
+  double r=std::max(style.radius.value_or(0),corners.radius);
+  if(is_control(node.kind))r=corners.pill_controls?half:std::max(style.radius.value_or(0),corners.controls>0?corners.controls:corners.radius);
+  if(corners.fields>0&&(node.kind==PrimitiveKind::text_input||node.kind==PrimitiveKind::number_input))r=std::max(style.radius.value_or(0),corners.fields);
+  style.radius=std::min(r,half);}
+}
+Rect shadow_reach(const Rect& bounds,const std::vector<BoxShadow>& shadows){
+ if(shadows.empty())return bounds;
+ double left=bounds.x,top=bounds.y,right=bounds.x+bounds.width,bottom=bounds.y+bounds.height;
+ for(const auto& s:shadows){const double grow=s.spread+s.blur;if(bounds.width+2*s.spread<=0||bounds.height+2*s.spread<=0)continue;
+  left=std::min(left,bounds.x+s.x-grow);top=std::min(top,bounds.y+s.y-grow);right=std::max(right,bounds.x+bounds.width+s.x+grow);bottom=std::max(bottom,bounds.y+bounds.height+s.y+grow);}
+ return Rect{left,top,right-left,bottom-top};}
+void place_shadow_clip(RenderNode& node,const Rect& parent_clip){
+ if(node.style.shadows.empty()){node.shadow_clip.reset();return;}
+ node.shadow_clip=intersect(parent_clip,shadow_reach(node.bounds,node.style.shadows));}
+Rect paint_area(const RenderNode& node){
+ if(!node.shadow_clip)return node.bounds;const Rect& a=node.bounds;const Rect& b=*node.shadow_clip;
+ const double left=std::min(a.x,b.x),top=std::min(a.y,b.y);
+ return Rect{left,top,std::max(a.x+a.width,b.x+b.width)-left,std::max(a.y+a.height,b.y+b.height)-top};}
+
+}
+

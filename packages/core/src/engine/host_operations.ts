@@ -15,6 +15,11 @@ function required<T>(operation: string, result: Result<T>): T {
 }
 
 /** Decode one theme YAML document. */
+/** A translation catalogue as `RuntimeConfig.locale` takes it. */
+export function decode_locale(bytes: Bytes, limits: Limits, path = ""): Result<{ direction: "ltr" | "rtl"; strings: Record<string, string> }> {
+    return invoke_engine("decode_locale", { bytes, limits, path });
+}
+
 export function decode_theme(bytes: Bytes, limits: Limits, path = ""): Result<ThemeTokens> {
     return invoke_engine("decode_theme", { bytes, limits, path });
 }

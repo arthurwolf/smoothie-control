@@ -193,6 +193,13 @@ struct HiddenSides {
  Rect marker_clip{};
 };
 /** Key hints and scroll-more indicators appended after all content nodes; `hidden[i]` belongs to `nodes[i]` (controls-and-indicators-v0.1). */
+/** Theme `insets` as the default padding of buttons, inputs, toggles and lists; authored padding (even 0) wins. */
+void apply_default_padding(NodeDefinition& node,const ThemeTokens& theme);
+std::optional<double> spacing_token(const ThemeTokens& theme,const std::string& name);
+/** Icon side and icon-to-caption gap of a button in the given text role, in px. */
+std::pair<double,double> button_icon_size(const ThemeTokens& theme,const std::string& role);
+/** Sets label_box and icon_box of a control from its bounds, inset, key-hint gutter, icon and alignment. */
+void apply_content_boxes(RenderNode& node,const ThemeTokens& theme,const std::function<Result<TextMetrics>(const std::string&,const std::string&)>& measure);
 void apply_hint_gutter(std::vector<RenderNode>& nodes,ControlScheme controls,
                        const std::function<bool(const RenderNode&,double)>& caption_fits);
 std::vector<RenderNode> build_decorations(const std::vector<RenderNode>& nodes,const std::vector<HiddenSides>& hidden,const NodeDefinitions& definitions,ControlScheme controls,double now_ms,const std::optional<std::string>& focus_id,const std::vector<std::string>* precomputed_order=nullptr);

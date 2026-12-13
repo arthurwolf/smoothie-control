@@ -92,6 +92,7 @@ JsonValue checked_snapshot(const MachineSnapshot& value){
   if(auto found=value.status_work_axes.find(axis);found!=value.status_work_axes.end())slot["work"]=measurement(found->second);
   if(auto found=value.status_machine_axes.find(axis);found!=value.status_machine_axes.end())slot["machine"]=measurement(found->second);
   if(value.configured_axis_limits.count(axis))slot["limits"]=std::get<O>(std::get<O>(expected.data).at("configured_axis_limits").data).at(axis);
+  if(value.axes.count(axis))slot["axis"]=std::get<O>(std::get<O>(expected.data).at("axes").data).at(axis);
   if(!slot.empty()){slot["id"]=axis;slots[wire]=std::move(slot);}
  }
  if(!slots.empty())std::get<O>(expected_consumer.data)["axis_slots"]=std::move(slots);
@@ -112,6 +113,17 @@ JsonValue checked_snapshot(const MachineSnapshot& value){
  }
  std::get<O>(expected_consumer.data)["fan_choices"]=std::move(fan_choices);
  std::get<O>(expected_consumer.data)["fan_by_slot"]=std::move(fan_by_slot);
+ {// No scenario maps devices: every kind is an empty list, and only the tool buttons depend on the report.
+  O devices;
+  for(const char* kind:{"fan","switch","hotend","heater","spindle","laser"}){devices.emplace(kind,A{});devices.emplace(std::string(kind)+"_slot",O{});}
+  const auto& profile=value.interface_profile;
+  const bool counted=profile.status=="ready"&&(profile.extruder||(profile.printer&&!profile.cnc));
+  A tools;
+  for(std::uint32_t index=0;index<(counted?profile.tool_count:4u)&&index<32;++index)tools.emplace_back(O{{"id",std::to_string(index)},{"label","T"+std::to_string(index)},{"value",double(index)}});
+  devices.emplace("tools",double(profile.tool_count));devices.emplace("tool",std::move(tools));devices.emplace("unmapped_count",double(profile.unmapped_count));
+  std::get<O>(expected_consumer.data)["devices"]=std::move(devices);
+  std::get<O>(expected_consumer.data)["device"]=O{};
+ }
  if(value.job_listing){
   auto& listing=std::get<O>(std::get<O>(expected_consumer.data).at("job_listing").data);
   A items;

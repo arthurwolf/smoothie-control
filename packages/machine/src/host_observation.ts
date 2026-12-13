@@ -31,7 +31,7 @@ export function flatten_observation(input: HostObservation): Result<FlatObservat
   if (o.spindle_rpm !== undefined && !number('spindle.speed', o.spindle_rpm, 'rpm', 0, 1000000)) return bad('spindle_rpm');
   if (o.laser_power !== undefined && !number('laser.power', o.laser_power, 'percent', 0, 100)) return bad('laser_power');
   if (o.tool !== undefined && !number('tool', o.tool, 'tool', 0, 255, true)) return bad('tool');
-  if (o.work_offset !== undefined && !number('work_offset', o.work_offset, 'wcs', 1, 6, true)) return bad('work_offset');
+  if (o.work_offset !== undefined && !number('work_offset', o.work_offset, 'wcs', 1, 9, true)) return bad('work_offset');
   if (o.layer !== undefined && !number('job.layer', o.layer, 'layer', 0, 1000000, true)) return bad('layer');
   if (o.layer_count !== undefined && !number('job.layer_count', o.layer_count, 'layer', 0, 1000000, true)) return bad('layer_count');
   if (o.elapsed_s !== undefined && !number('job.elapsed_s', o.elapsed_s, 'second', 0, 8640000)) return bad('elapsed_s');

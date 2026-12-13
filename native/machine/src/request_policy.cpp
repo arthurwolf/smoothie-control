@@ -13,7 +13,7 @@ Result<void> validate_request(const MachineRequest& request){
  if((intent.kind==K::jog||intent.kind==K::set_babystep)&&intent.axis.size()>64)return Result<void>::failure(error("invalid_axis","Jog axis exceeds bound"));
  if(intent.kind==K::move_absolute_xy){
   const auto& target=intent.absolute_target;
-  if(!target||target->session_id==0||target->work_offset<1||target->work_offset>6||
+  if(!target||target->session_id==0||target->work_offset<1||target->work_offset>9||
      !std::isfinite(target->x)||!std::isfinite(target->y)||!std::isfinite(target->origin_x)||!std::isfinite(target->origin_y)||
      !std::isfinite(intent.feed_rate)||intent.feed_rate<=0)
    return Result<void>::failure(error("malformed_request","Invalid absolute XY target, coordinate context or feed rate"));
