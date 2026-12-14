@@ -21,7 +21,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "shared/icons/arrows-move.png"
+          asset: "shared/icons/home-move.png"
           layout:
             width: 24
             height: 24
@@ -41,7 +41,7 @@ root:
             shrink: 1
             min_width: 0
           style:
-            text_role: "compact_title"
+            text_role: "section"
             foreground: "foreground"
             background: "transparent"
           max_lines: 2
@@ -99,7 +99,7 @@ root:
                 grow: 1
                 basis: 0
               style:
-                text_role: "caption"
+                text_role: "compact_title"
                 foreground: "foreground"
                 background: "transparent"
               bindings:
@@ -114,7 +114,7 @@ root:
               kind: "button"
               text: "Home X"
               layout:
-                height: 48
+                height: 44
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -155,6 +155,10 @@ root:
             align: "center"
             gap: 6
             shrink: 0
+            basis: 44
+            min_height: 44
+            max_height: 96
+            grow: 1
           visible_when: >-
             (at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" :
             machine.configured_axes.X)) ?? null) != null
@@ -174,7 +178,7 @@ root:
                 grow: 1
                 basis: 0
               style:
-                text_role: "caption"
+                text_role: "compact_title"
                 foreground: "foreground"
                 background: "transparent"
               bindings:
@@ -189,7 +193,7 @@ root:
               kind: "button"
               text: "Home Y"
               layout:
-                height: 48
+                height: 44
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -230,6 +234,10 @@ root:
             align: "center"
             gap: 6
             shrink: 0
+            basis: 44
+            min_height: 44
+            max_height: 96
+            grow: 1
           visible_when: >-
             (at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" :
             machine.configured_axes.Y)) ?? null) != null &&
@@ -254,7 +262,7 @@ root:
                 grow: 1
                 basis: 0
               style:
-                text_role: "caption"
+                text_role: "compact_title"
                 foreground: "foreground"
                 background: "transparent"
               bindings:
@@ -269,7 +277,7 @@ root:
               kind: "button"
               text: "Home Z"
               layout:
-                height: 48
+                height: 44
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -310,6 +318,10 @@ root:
             align: "center"
             gap: 6
             shrink: 0
+            basis: 44
+            min_height: 44
+            max_height: 96
+            grow: 1
           visible_when: >-
             (at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
             machine.configured_axes.Z)) ?? null) != null
@@ -329,7 +341,7 @@ root:
                 grow: 1
                 basis: 0
               style:
-                text_role: "body"
+                text_role: "compact_title"
                 foreground: "foreground"
                 background: "transparent"
               bindings:
@@ -344,7 +356,7 @@ root:
               kind: "button"
               text: "Home A"
               layout:
-                height: 48
+                height: 44
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -385,6 +397,10 @@ root:
             align: "center"
             gap: 6
             shrink: 0
+            basis: 44
+            min_height: 44
+            max_height: 96
+            grow: 1
           visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
           id: "n16"
           style:
@@ -402,7 +418,7 @@ root:
                 grow: 1
                 basis: 0
               style:
-                text_role: "body"
+                text_role: "compact_title"
                 foreground: "foreground"
                 background: "transparent"
               bindings:
@@ -417,7 +433,7 @@ root:
               kind: "button"
               text: "Home B"
               layout:
-                height: 48
+                height: 44
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -458,6 +474,10 @@ root:
             align: "center"
             gap: 6
             shrink: 0
+            basis: 44
+            min_height: 44
+            max_height: 96
+            grow: 1
           visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
           id: "n19"
           style:
@@ -475,7 +495,7 @@ root:
                 grow: 1
                 basis: 0
               style:
-                text_role: "body"
+                text_role: "compact_title"
                 foreground: "foreground"
                 background: "transparent"
               bindings:
@@ -490,7 +510,7 @@ root:
               kind: "button"
               text: "Home C"
               layout:
-                height: 48
+                height: 44
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -531,12 +551,16 @@ root:
             align: "center"
             gap: 6
             shrink: 0
+            basis: 44
+            min_height: 44
+            max_height: 96
+            grow: 1
           visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
           id: "n22"
           style:
             background: "transparent"
       layout:
-        gap: 12
+        gap: 4
         grow: 1
         basis: 0
         overflow: "scroll"
@@ -655,7 +679,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/arrows-move.png"
+              asset: "shared/icons/home-move.png"
               layout:
                 width: 34
                 height: 34
@@ -733,7 +757,7 @@ variants:
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "medium_caption"
+                    text_role: "section"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
@@ -745,6 +769,7 @@ variants:
                       machine.configured_axes.X)) ?? "") == "known_unhomed" ? "X
                       unreferenced" : "X unknown"
                   id: "n8"
+                  text_align: "center"
                 -
                   kind: "button"
                   text: "Home X"
@@ -811,7 +836,7 @@ variants:
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "medium_caption"
+                    text_role: "section"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
@@ -823,6 +848,7 @@ variants:
                       machine.configured_axes.Y)) ?? "") == "known_unhomed" ? "Y
                       unreferenced" : "Y unknown"
                   id: "n11"
+                  text_align: "center"
                 -
                   kind: "button"
                   text: "Home Y"
@@ -894,7 +920,7 @@ variants:
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "medium_caption"
+                    text_role: "section"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
@@ -906,6 +932,7 @@ variants:
                       machine.configured_axes.Z)) ?? "") == "known_unhomed" ? "Z
                       unreferenced" : "Z unknown"
                   id: "n14"
+                  text_align: "center"
                 -
                   kind: "button"
                   text: "Home Z"
@@ -972,7 +999,7 @@ variants:
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "medium_body"
+                    text_role: "section"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
@@ -984,6 +1011,7 @@ variants:
                       machine.configured_axes.A)) ?? "") == "known_unhomed" ? "A
                       not referenced" : "A reference unknown"
                   id: "n17"
+                  text_align: "center"
                 -
                   kind: "button"
                   text: "Home A"
@@ -1048,7 +1076,7 @@ variants:
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "medium_body"
+                    text_role: "section"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
@@ -1060,6 +1088,7 @@ variants:
                       machine.configured_axes.B)) ?? "") == "known_unhomed" ? "B
                       not referenced" : "B reference unknown"
                   id: "n20"
+                  text_align: "center"
                 -
                   kind: "button"
                   text: "Home B"
@@ -1124,7 +1153,7 @@ variants:
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "medium_body"
+                    text_role: "section"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
@@ -1136,6 +1165,7 @@ variants:
                       machine.configured_axes.C)) ?? "") == "known_unhomed" ? "C
                       not referenced" : "C reference unknown"
                   id: "n23"
+                  text_align: "center"
                 -
                   kind: "button"
                   text: "Home C"
@@ -1366,8 +1396,8 @@ variants:
                   layout:
                     height: "auto"
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 22
                   style:
                     text_role: "caption"
                     foreground: "foreground"
@@ -1381,16 +1411,17 @@ variants:
                       machine.configured_axes.X)) ?? "") == "known_unhomed" ? "X
                       unreferenced" : "X unknown"
                   id: "n7"
+                  text_align: "center"
                 -
                   kind: "button"
                   text: "Home X"
                   layout:
-                    height: 28
+                    height: 44
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 44
                   style:
-                    text_role: "tiny_button"
+                    text_role: "button"
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
@@ -1427,10 +1458,12 @@ variants:
                   overflow: "ellipsis"
                   asset: "shared/icons/home-move.png"
               layout:
-                direction: "row"
-                align: "center"
-                gap: 6
+                direction: "column"
+                align: "stretch"
+                gap: 3
                 shrink: 0
+                basis: 74
+                min_height: 74
               visible_when: >-
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "x" : machine.configured_axes.X)) ?? null) != null
@@ -1447,8 +1480,8 @@ variants:
                   layout:
                     height: "auto"
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 22
                   style:
                     text_role: "caption"
                     foreground: "foreground"
@@ -1462,16 +1495,17 @@ variants:
                       machine.configured_axes.Y)) ?? "") == "known_unhomed" ? "Y
                       unreferenced" : "Y unknown"
                   id: "n10"
+                  text_align: "center"
                 -
                   kind: "button"
                   text: "Home Y"
                   layout:
-                    height: 28
+                    height: 44
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 44
                   style:
-                    text_role: "tiny_button"
+                    text_role: "button"
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
@@ -1508,10 +1542,12 @@ variants:
                   overflow: "ellipsis"
                   asset: "shared/icons/home-move.png"
               layout:
-                direction: "row"
-                align: "center"
-                gap: 6
+                direction: "column"
+                align: "stretch"
+                gap: 3
                 shrink: 0
+                basis: 74
+                min_height: 74
               visible_when: >-
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "y" : machine.configured_axes.Y)) ?? null) != null &&
@@ -1533,8 +1569,8 @@ variants:
                   layout:
                     height: "auto"
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 22
                   style:
                     text_role: "caption"
                     foreground: "foreground"
@@ -1548,16 +1584,17 @@ variants:
                       machine.configured_axes.Z)) ?? "") == "known_unhomed" ? "Z
                       unreferenced" : "Z unknown"
                   id: "n13"
+                  text_align: "center"
                 -
                   kind: "button"
                   text: "Home Z"
                   layout:
-                    height: 28
+                    height: 44
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 44
                   style:
-                    text_role: "tiny_button"
+                    text_role: "button"
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
@@ -1594,10 +1631,12 @@ variants:
                   overflow: "ellipsis"
                   asset: "shared/icons/home-move.png"
               layout:
-                direction: "row"
-                align: "center"
-                gap: 6
+                direction: "column"
+                align: "stretch"
+                gap: 3
                 shrink: 0
+                basis: 74
+                min_height: 74
               visible_when: >-
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "z" : machine.configured_axes.Z)) ?? null) != null
@@ -1614,8 +1653,8 @@ variants:
                   layout:
                     height: "auto"
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 22
                   style:
                     text_role: "caption"
                     foreground: "foreground"
@@ -1629,16 +1668,17 @@ variants:
                       machine.configured_axes.A)) ?? "") == "known_unhomed" ? "A
                       not referenced" : "A reference unknown"
                   id: "n16"
+                  text_align: "center"
                 -
                   kind: "button"
                   text: "Home A"
                   layout:
-                    height: 28
+                    height: 44
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 44
                   style:
-                    text_role: "tiny_button"
+                    text_role: "button"
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
@@ -1675,10 +1715,12 @@ variants:
                   overflow: "ellipsis"
                   asset: "shared/icons/home-move.png"
               layout:
-                direction: "row"
-                align: "center"
-                gap: 6
+                direction: "column"
+                align: "stretch"
+                gap: 3
                 shrink: 0
+                basis: 74
+                min_height: 74
               visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
               id: "n15"
               style:
@@ -1693,8 +1735,8 @@ variants:
                   layout:
                     height: "auto"
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 22
                   style:
                     text_role: "caption"
                     foreground: "foreground"
@@ -1708,16 +1750,17 @@ variants:
                       machine.configured_axes.B)) ?? "") == "known_unhomed" ? "B
                       not referenced" : "B reference unknown"
                   id: "n19"
+                  text_align: "center"
                 -
                   kind: "button"
                   text: "Home B"
                   layout:
-                    height: 28
+                    height: 44
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 44
                   style:
-                    text_role: "tiny_button"
+                    text_role: "button"
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
@@ -1754,10 +1797,12 @@ variants:
                   overflow: "ellipsis"
                   asset: "shared/icons/home-move.png"
               layout:
-                direction: "row"
-                align: "center"
-                gap: 6
+                direction: "column"
+                align: "stretch"
+                gap: 3
                 shrink: 0
+                basis: 74
+                min_height: 74
               visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
               id: "n18"
               style:
@@ -1772,8 +1817,8 @@ variants:
                   layout:
                     height: "auto"
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 22
                   style:
                     text_role: "caption"
                     foreground: "foreground"
@@ -1787,16 +1832,17 @@ variants:
                       machine.configured_axes.C)) ?? "") == "known_unhomed" ? "C
                       not referenced" : "C reference unknown"
                   id: "n22"
+                  text_align: "center"
                 -
                   kind: "button"
                   text: "Home C"
                   layout:
-                    height: 28
+                    height: 44
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 44
                   style:
-                    text_role: "tiny_button"
+                    text_role: "button"
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
@@ -1833,16 +1879,18 @@ variants:
                   overflow: "ellipsis"
                   asset: "shared/icons/home-move.png"
               layout:
-                direction: "row"
-                align: "center"
-                gap: 6
+                direction: "column"
+                align: "stretch"
+                gap: 3
                 shrink: 0
+                basis: 74
+                min_height: 74
               visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
               id: "n21"
               style:
                 background: "transparent"
           layout:
-            gap: 4
+            gap: 12
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -1856,7 +1904,7 @@ variants:
               kind: "button"
               text: "Back"
               layout:
-                height: 28
+                height: 44
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -1874,11 +1922,12 @@ variants:
               text_align: "center"
               id: "n27"
               asset: "shared/icons/arrow-left.png"
+              icon_stack: true
             -
               kind: "button"
               text: "Refresh"
               layout:
-                height: 28
+                height: 44
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -1905,11 +1954,12 @@ variants:
               text_align: "center"
               id: "n28"
               asset: "shared/icons/refresh.png"
+              icon_stack: true
             -
               kind: "button"
               text: "Stop"
               layout:
-                height: 28
+                height: 44
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -1929,11 +1979,12 @@ variants:
               text_align: "center"
               id: "n29"
               asset: "shared/icons/player-stop.png"
+              icon_stack: true
           layout:
             direction: "row"
-            gap: 6
+            gap: 3
             shrink: 0
-            height: 28
+            height: 44
           style:
             background: "transparent"
           id: "n26"
@@ -1962,7 +2013,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/arrows-move.png"
+              asset: "shared/icons/home-move.png"
               layout:
                 width: 12
                 height: 12
@@ -2618,7 +2669,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/arrows-move.png"
+              asset: "shared/icons/home-move.png"
               layout:
                 width: 12
                 height: 12
@@ -3947,7 +3998,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/arrows-move.png"
+              asset: "shared/icons/home-move.png"
               layout:
                 width: 12
                 height: 12
@@ -4616,5 +4667,5 @@ variants:
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

@@ -40,7 +40,7 @@ root:
             shrink: 1
             min_width: 0
           style:
-            text_role: "compact_title"
+            text_role: "section"
             foreground: "foreground"
             background: "transparent"
           max_lines: 2
@@ -78,7 +78,7 @@ root:
                 basis: 0
                 min_width: 0
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -94,7 +94,7 @@ root:
               visible_when: >-
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "x" : machine.configured_axes.X)) ?? null) != null
-              text_align: "start"
+              text_align: "center"
               asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
@@ -105,7 +105,7 @@ root:
                 basis: 0
                 min_width: 0
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -125,13 +125,13 @@ root:
                 machine.interface_profile.cnc == true ||
                 machine.interface_profile.laser == true ||
                 machine.interface_profile.plotter == true)
-              text_align: "start"
+              text_align: "center"
               asset: "shared/icons/arrows-move.png"
           style:
             background: "transparent"
           layout:
             direction: "row"
-            gap: 12
+            gap: 6
             shrink: 0
             basis: 46
             min_height: 46
@@ -159,7 +159,7 @@ root:
                 basis: 0
                 min_width: 0
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -175,7 +175,7 @@ root:
               visible_when: >-
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "z" : machine.configured_axes.Z)) ?? null) != null
-              text_align: "start"
+              text_align: "center"
               asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
@@ -186,7 +186,7 @@ root:
                 basis: 0
                 min_width: 0
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -202,13 +202,13 @@ root:
               visible_when: >-
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "a" : machine.configured_axes.A)) ?? null) != null
-              text_align: "start"
+              text_align: "center"
               asset: "shared/icons/arrows-move.png"
           style:
             background: "transparent"
           layout:
             direction: "row"
-            gap: 12
+            gap: 6
             shrink: 0
             basis: 46
             min_height: 46
@@ -232,7 +232,7 @@ root:
                 basis: 0
                 min_width: 0
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -248,7 +248,7 @@ root:
               visible_when: >-
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "b" : machine.configured_axes.B)) ?? null) != null
-              text_align: "start"
+              text_align: "center"
               asset: "shared/icons/arrows-move.png"
             -
               kind: "button"
@@ -259,7 +259,7 @@ root:
                 basis: 0
                 min_width: 0
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -275,13 +275,13 @@ root:
               visible_when: >-
                 (at(machine.axes, ((machine.configured_axes ?? null) == null ?
                 "c" : machine.configured_axes.C)) ?? null) != null
-              text_align: "start"
+              text_align: "center"
               asset: "shared/icons/arrows-move.png"
           style:
             background: "transparent"
           layout:
             direction: "row"
-            gap: 12
+            gap: 6
             shrink: 0
             basis: 46
             min_height: 46
@@ -318,6 +318,7 @@ root:
               id: "n13"
               text_align: "start"
               asset: "shared/icons/home-move.png"
+              icon_stack: false
             -
               kind: "button"
               text: "Work coordinates"
@@ -340,11 +341,12 @@ root:
               id: "n14"
               text_align: "start"
               asset: "shared/icons/target.png"
+              icon_stack: false
           style:
             background: "transparent"
           layout:
             direction: "row"
-            gap: 12
+            gap: 6
             shrink: 0
             basis: 46
             min_height: 46
@@ -376,6 +378,7 @@ root:
               id: "n15"
               text_align: "start"
               asset: "shared/icons/arrow-bar-to-down.png"
+              icon_stack: false
             -
               kind: "button"
               text: "Probe"
@@ -399,11 +402,12 @@ root:
               visible_when: "machine.interface_profile.probe == true"
               text_align: "start"
               asset: "shared/icons/arrow-bar-to-down.png"
+              icon_stack: false
           style:
             background: "transparent"
           layout:
             direction: "row"
-            gap: 12
+            gap: 6
             shrink: 0
             basis: 46
             min_height: 46
@@ -437,6 +441,7 @@ root:
               id: "n17"
               text_align: "start"
               asset: "shared/icons/ruler-2.png"
+              icon_stack: false
             -
               kind: "button"
               text: "Travel positioning"
@@ -461,18 +466,19 @@ root:
               id: "n18"
               text_align: "start"
               asset: "shared/icons/ruler-2.png"
+              icon_stack: false
           style:
             background: "transparent"
           layout:
             direction: "row"
-            gap: 12
+            gap: 6
             shrink: 0
             basis: 46
             min_height: 46
             max_height: 96
             grow: 1
       layout:
-        gap: 12
+        gap: 6
         grow: 1
         basis: 0
         overflow: "scroll"
@@ -1263,7 +1269,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 84
                 grow: 1
               id: "n5"
               style:
@@ -1370,7 +1376,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 84
                 grow: 1
               visible_when: >-
                 (((at(machine.axes, ((machine.configured_axes ?? null) == null ?
@@ -1389,10 +1395,10 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 84
                 grow: 1
               style:
-                text_role: "tiny_button"
+                text_role: "button"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -1415,10 +1421,10 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 84
                 grow: 1
               style:
-                text_role: "tiny_button"
+                text_role: "button"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -1441,10 +1447,10 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 84
                 grow: 1
               style:
-                text_role: "tiny_button"
+                text_role: "button"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -1467,10 +1473,10 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 84
                 grow: 1
               style:
-                text_role: "tiny_button"
+                text_role: "button"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -1494,10 +1500,10 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 84
                 grow: 1
               style:
-                text_role: "tiny_button"
+                text_role: "button"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -1522,10 +1528,10 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 84
                 grow: 1
               style:
-                text_role: "tiny_button"
+                text_role: "button"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2374,7 +2380,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2402,7 +2408,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2434,7 +2440,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2462,7 +2468,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2490,7 +2496,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2518,7 +2524,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2546,7 +2552,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2569,7 +2575,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2592,7 +2598,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2615,7 +2621,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2639,7 +2645,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2664,7 +2670,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2680,7 +2686,7 @@ variants:
               text_align: "start"
               asset: "shared/icons/ruler-2.png"
           layout:
-            gap: 12
+            gap: 6
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -2889,7 +2895,7 @@ variants:
                 shrink: 1
                 min_width: 0
               style:
-                text_role: "compact_title"
+                text_role: "section"
                 foreground: "foreground"
                 background: "transparent"
               max_lines: 2
@@ -3045,7 +3051,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -3073,7 +3079,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -3105,7 +3111,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -3133,7 +3139,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -3161,7 +3167,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -3189,7 +3195,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -3217,7 +3223,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -3240,7 +3246,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -3263,7 +3269,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -3286,7 +3292,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -3310,7 +3316,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -3335,7 +3341,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -3351,7 +3357,7 @@ variants:
               text_align: "start"
               asset: "shared/icons/ruler-2.png"
           layout:
-            gap: 12
+            gap: 6
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -4639,5 +4645,5 @@ variants:
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

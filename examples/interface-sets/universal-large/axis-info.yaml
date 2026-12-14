@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "shared/icons/arrows-move.png"
+          asset: "shared/icons/ruler-measure.png"
           layout:
             width: 24
             height: 24
@@ -40,7 +40,7 @@ root:
             shrink: 1
             min_width: 0
           style:
-            text_role: "section"
+            text_role: "compact_title"
             foreground: "foreground"
             background: "transparent"
           max_lines: 2
@@ -78,11 +78,14 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 0
+                    basis: 78
                   style:
                     text_role: "caption"
                     foreground: "muted"
                     background: "transparent"
                   id: "n8"
+                  text_align: "start"
                 -
                   kind: "text"
                   text: "—"
@@ -90,17 +93,22 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
-                    text_role: "section"
+                    text_role: "body"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.machine_state ?? \"—\")"
+                    text: "text(machine.machine_state ?? \"No reading\")"
                   id: "n9"
+                  text_align: "start"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -115,11 +123,14 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 0
+                    basis: 78
                   style:
                     text_role: "caption"
                     foreground: "muted"
                     background: "transparent"
                   id: "n11"
+                  text_align: "start"
                 -
                   kind: "text"
                   text: "—"
@@ -127,17 +138,22 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
-                    text_role: "section"
+                    text_role: "body"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.job.path ?? \"—\")"
+                    text: "text(machine.job.path ?? \"No reading\")"
                   id: "n12"
+                  text_align: "start"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -147,16 +163,19 @@ root:
               children:
                 -
                   kind: "text"
-                  text: "Progress"
+                  text: "Progress (%)"
                   wrap: "word"
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 0
+                    basis: 78
                   style:
                     text_role: "caption"
                     foreground: "muted"
                     background: "transparent"
                   id: "n14"
+                  text_align: "start"
                 -
                   kind: "text"
                   text: "—"
@@ -164,19 +183,25 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
-                    text_role: "mono"
+                    text_role: "body"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
                     text: >-
                       (machine.job.percent.validity ?? "unknown") == "known" ?
-                      text(machine.job.percent.value ?? "—") : "—"
+                      text(machine.job.percent.value ?? "No reading") : "No
+                      reading"
                   id: "n15"
+                  text_align: "start"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -184,7 +209,7 @@ root:
             -
               kind: "menu_link"
               text: "Job"
-              icon: "icons/player-play.png"
+              icon: "shared/icons/player-play.png"
               variant: "normal"
               events:
                 activate:
@@ -197,7 +222,7 @@ root:
             -
               kind: "menu_link"
               text: "Coordinates"
-              icon: "icons/focus-2.png"
+              icon: "shared/icons/focus-2.png"
               variant: "current"
               events:
                 activate:
@@ -210,7 +235,7 @@ root:
             -
               kind: "menu_link"
               text: "Motion"
-              icon: "icons/arrows-move.png"
+              icon: "shared/icons/arrows-move.png"
               variant: "normal"
               events:
                 activate:
@@ -223,7 +248,7 @@ root:
             -
               kind: "menu_link"
               text: "Settings"
-              icon: "icons/settings.png"
+              icon: "shared/icons/settings.png"
               variant: "normal"
               events:
                 activate:
@@ -294,6 +319,7 @@ root:
                         background: "transparent"
                       max_lines: 1
                       id: "n25"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -323,6 +349,7 @@ root:
                           "unit")) : "Unavailable"
                       max_lines: 1
                       id: "n26"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "Home unknown"
@@ -344,6 +371,7 @@ root:
                           ? "Not homed" : "Home unknown"
                       max_lines: 1
                       id: "n27"
+                      text_align: "center"
                   layout:
                     gap: 3
                     padding:
@@ -379,6 +407,7 @@ root:
                         background: "transparent"
                       max_lines: 1
                       id: "n29"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -408,6 +437,7 @@ root:
                           "unit")) : "Unavailable"
                       max_lines: 1
                       id: "n30"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "Home unknown"
@@ -429,6 +459,7 @@ root:
                           ? "Not homed" : "Home unknown"
                       max_lines: 1
                       id: "n31"
+                      text_align: "center"
                   layout:
                     gap: 3
                     padding:
@@ -469,6 +500,7 @@ root:
                         background: "transparent"
                       max_lines: 1
                       id: "n33"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -498,6 +530,7 @@ root:
                           "unit")) : "Unavailable"
                       max_lines: 1
                       id: "n34"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "Home unknown"
@@ -519,6 +552,7 @@ root:
                           ? "Not homed" : "Home unknown"
                       max_lines: 1
                       id: "n35"
+                      text_align: "center"
                   layout:
                     gap: 3
                     padding:
@@ -554,6 +588,7 @@ root:
                         background: "transparent"
                       max_lines: 1
                       id: "n37"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -583,6 +618,7 @@ root:
                           "unit")) : "Unavailable"
                       max_lines: 1
                       id: "n38"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "Home unknown"
@@ -604,6 +640,7 @@ root:
                           ? "Not homed" : "Home unknown"
                       max_lines: 1
                       id: "n39"
+                      text_align: "center"
                   layout:
                     gap: 3
                     padding:
@@ -637,6 +674,7 @@ root:
                         background: "transparent"
                       max_lines: 1
                       id: "n41"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -666,6 +704,7 @@ root:
                           "unit")) : "Unavailable"
                       max_lines: 1
                       id: "n42"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "Home unknown"
@@ -687,6 +726,7 @@ root:
                           ? "Not homed" : "Home unknown"
                       max_lines: 1
                       id: "n43"
+                      text_align: "center"
                   layout:
                     gap: 3
                     padding:
@@ -720,6 +760,7 @@ root:
                         background: "transparent"
                       max_lines: 1
                       id: "n45"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -749,6 +790,7 @@ root:
                           "unit")) : "Unavailable"
                       max_lines: 1
                       id: "n46"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "Home unknown"
@@ -770,6 +812,7 @@ root:
                           ? "Not homed" : "Home unknown"
                       max_lines: 1
                       id: "n47"
+                      text_align: "center"
                   layout:
                     gap: 3
                     padding:
@@ -791,10 +834,9 @@ root:
                 direction: "row"
                 wrap: true
                 gap: 6
-                grow: 1
-                basis: 0
                 min_height: 44
                 shrink: 0
+                grow: 1
               id: "n23"
               style:
                 background: "transparent"
@@ -825,7 +867,7 @@ root:
                   visible_when: >-
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "x" : machine.configured_axes.X)) ?? null) != null
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/eye.png"
                 -
                   kind: "button"
@@ -856,7 +898,7 @@ root:
                     machine.interface_profile.cnc == true ||
                     machine.interface_profile.laser == true ||
                     machine.interface_profile.plotter == true)
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/eye.png"
                 -
                   kind: "button"
@@ -882,7 +924,7 @@ root:
                   visible_when: >-
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "z" : machine.configured_axes.Z)) ?? null) != null
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/eye.png"
                 -
                   kind: "button"
@@ -913,7 +955,7 @@ root:
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "a" : machine.configured_axes.A)) ?? null) != null)
                   id: "n52"
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/eye.png"
                 -
                   kind: "button"
@@ -939,7 +981,7 @@ root:
                   visible_when: >-
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "b" : machine.configured_axes.B)) ?? null) != null
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/eye.png"
                 -
                   kind: "button"
@@ -965,7 +1007,7 @@ root:
                   visible_when: >-
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "c" : machine.configured_axes.C)) ?? null) != null
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/eye.png"
               layout:
                 direction: "row"
@@ -983,10 +1025,10 @@ root:
               text: "Refresh"
               layout:
                 shrink: 0
-                basis: 46
+                basis: 50
                 min_height: 46
                 max_height: 96
-                grow: 1
+                grow: 0
               style:
                 text_role: "button"
                 background: "raised"
@@ -1004,11 +1046,13 @@ root:
                       kind: "refresh_status"
               id: "n55"
               asset: "shared/icons/refresh.png"
+              icon_stack: false
           layout:
             gap: 8
             grow: 1
             basis: 0
             overflow: "scroll"
+            justify: "start"
           id: "n21"
           style:
             background: "transparent"
@@ -1095,7 +1139,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/arrows-move.png"
+              asset: "shared/icons/ruler-measure.png"
               layout:
                 width: 24
                 height: 24
@@ -1182,6 +1226,7 @@ variants:
                         background: "transparent"
                       max_lines: 1
                       id: "n9"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -1211,6 +1256,7 @@ variants:
                           "unit")) : "Unavailable"
                       max_lines: 1
                       id: "n10"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "Home unknown"
@@ -1232,13 +1278,10 @@ variants:
                           ? "Not homed" : "Home unknown"
                       max_lines: 1
                       id: "n11"
+                      text_align: "center"
                   layout:
                     gap: 3
-                    padding:
-                      top: 8
-                      right: 5
-                      bottom: 8
-                      left: 6
+                    padding: 3
                     shrink: 0
                     grow: 1
                     basis: 0
@@ -1267,6 +1310,7 @@ variants:
                         background: "transparent"
                       max_lines: 1
                       id: "n13"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -1296,6 +1340,7 @@ variants:
                           "unit")) : "Unavailable"
                       max_lines: 1
                       id: "n14"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "Home unknown"
@@ -1317,13 +1362,10 @@ variants:
                           ? "Not homed" : "Home unknown"
                       max_lines: 1
                       id: "n15"
+                      text_align: "center"
                   layout:
                     gap: 3
-                    padding:
-                      top: 8
-                      right: 5
-                      bottom: 8
-                      left: 6
+                    padding: 3
                     shrink: 0
                     grow: 1
                     basis: 0
@@ -1357,6 +1399,7 @@ variants:
                         background: "transparent"
                       max_lines: 1
                       id: "n17"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -1386,6 +1429,7 @@ variants:
                           "unit")) : "Unavailable"
                       max_lines: 1
                       id: "n18"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "Home unknown"
@@ -1407,13 +1451,10 @@ variants:
                           ? "Not homed" : "Home unknown"
                       max_lines: 1
                       id: "n19"
+                      text_align: "center"
                   layout:
                     gap: 3
-                    padding:
-                      top: 8
-                      right: 5
-                      bottom: 8
-                      left: 6
+                    padding: 3
                     shrink: 0
                     grow: 1
                     basis: 0
@@ -1442,6 +1483,7 @@ variants:
                         background: "transparent"
                       max_lines: 1
                       id: "n21"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -1471,6 +1513,7 @@ variants:
                           "unit")) : "Unavailable"
                       max_lines: 1
                       id: "n22"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "Home unknown"
@@ -1492,13 +1535,10 @@ variants:
                           ? "Not homed" : "Home unknown"
                       max_lines: 1
                       id: "n23"
+                      text_align: "center"
                   layout:
                     gap: 3
-                    padding:
-                      top: 8
-                      right: 5
-                      bottom: 8
-                      left: 6
+                    padding: 3
                     shrink: 0
                     grow: 1
                     basis: 0
@@ -1525,6 +1565,7 @@ variants:
                         background: "transparent"
                       max_lines: 1
                       id: "n25"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -1554,6 +1595,7 @@ variants:
                           "unit")) : "Unavailable"
                       max_lines: 1
                       id: "n26"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "Home unknown"
@@ -1575,13 +1617,10 @@ variants:
                           ? "Not homed" : "Home unknown"
                       max_lines: 1
                       id: "n27"
+                      text_align: "center"
                   layout:
                     gap: 3
-                    padding:
-                      top: 8
-                      right: 5
-                      bottom: 8
-                      left: 6
+                    padding: 3
                     shrink: 0
                     grow: 1
                     basis: 0
@@ -1608,6 +1647,7 @@ variants:
                         background: "transparent"
                       max_lines: 1
                       id: "n29"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -1637,6 +1677,7 @@ variants:
                           "unit")) : "Unavailable"
                       max_lines: 1
                       id: "n30"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "Home unknown"
@@ -1658,13 +1699,10 @@ variants:
                           ? "Not homed" : "Home unknown"
                       max_lines: 1
                       id: "n31"
+                      text_align: "center"
                   layout:
                     gap: 3
-                    padding:
-                      top: 8
-                      right: 5
-                      bottom: 8
-                      left: 6
+                    padding: 3
                     shrink: 0
                     grow: 1
                     basis: 0
@@ -1679,10 +1717,9 @@ variants:
                 direction: "row"
                 wrap: true
                 gap: 6
-                grow: 1
-                basis: 0
                 min_height: 44
                 shrink: 0
+                grow: 1
               id: "n7"
               style:
                 background: "transparent"
@@ -1713,7 +1750,7 @@ variants:
                   visible_when: >-
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "x" : machine.configured_axes.X)) ?? null) != null
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/eye.png"
                 -
                   kind: "button"
@@ -1744,7 +1781,7 @@ variants:
                     machine.interface_profile.cnc == true ||
                     machine.interface_profile.laser == true ||
                     machine.interface_profile.plotter == true)
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/eye.png"
                 -
                   kind: "button"
@@ -1770,7 +1807,7 @@ variants:
                   visible_when: >-
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "z" : machine.configured_axes.Z)) ?? null) != null
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/eye.png"
                 -
                   kind: "button"
@@ -1801,7 +1838,7 @@ variants:
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
                     null ? "a" : machine.configured_axes.A)) ?? null) != null)
                   id: "n36"
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/eye.png"
                 -
                   kind: "button"
@@ -1827,7 +1864,7 @@ variants:
                   visible_when: >-
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "b" : machine.configured_axes.B)) ?? null) != null
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/eye.png"
                 -
                   kind: "button"
@@ -1853,7 +1890,7 @@ variants:
                   visible_when: >-
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "c" : machine.configured_axes.C)) ?? null) != null
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/eye.png"
               layout:
                 direction: "row"
@@ -1871,10 +1908,10 @@ variants:
               text: "Refresh"
               layout:
                 shrink: 0
-                basis: 46
+                basis: 50
                 min_height: 46
                 max_height: 96
-                grow: 1
+                grow: 0
               style:
                 text_role: "button"
                 background: "raised"
@@ -1892,11 +1929,13 @@ variants:
                       kind: "refresh_status"
               id: "n39"
               asset: "shared/icons/refresh.png"
+              icon_stack: false
           layout:
             gap: 12
             grow: 1
             basis: 0
             overflow: "scroll"
+            justify: "start"
           style:
             background: "transparent"
           id: "n5"
@@ -1964,5 +2003,5 @@ variants:
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

@@ -18,7 +18,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "shared/icons/arrows-move.png"
+          asset: "shared/icons/ruler-2.png"
           layout:
             width: 24
             height: 24
@@ -66,72 +66,20 @@ root:
       kind: "container"
       children:
         -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "shared/icons/focus-2.png"
-              layout:
-                width: 24
-                height: 24
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Fine positioning"
-              visible_when: "(parameters.mode == \"fine\")"
-              id: "n7"
-            -
-              kind: "icon"
-              asset: "shared/icons/arrows-move.png"
-              layout:
-                width: 24
-                height: 24
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Travel positioning"
-              visible_when: "(parameters.mode == \"coarse\")"
-              id: "n8"
-            -
-              kind: "text"
-              text: "Fine positioning"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "section"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: "(parameters.mode == \"fine\") ? (\"Fine positioning\") : (\"Travel positioning\")"
-              id: "n9"
-            -
-              kind: "text"
-              text: "0.01 mm per step"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              bindings:
-                text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
-              id: "n10"
+          kind: "text"
+          text: "0.01 mm per step"
+          wrap: "word"
           layout:
-            gap: 6
-            padding: 8
+            height: "auto"
             shrink: 0
           style:
-            background: "surface"
-            radius: 12
+            text_role: "section"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step\")"
           id: "n6"
+          text_align: "center"
         -
           kind: "container"
           children:
@@ -165,8 +113,8 @@ root:
                   visible_when: >-
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "x" : machine.configured_axes.X)) ?? null) != null
-                  id: "n12"
-                  text_align: "start"
+                  id: "n8"
+                  text_align: "center"
                   asset: "shared/icons/arrows-diagonal.png"
                 -
                   kind: "button"
@@ -198,8 +146,8 @@ root:
                     machine.interface_profile.cnc == true ||
                     machine.interface_profile.laser == true ||
                     machine.interface_profile.plotter == true))
-                  id: "n13"
-                  text_align: "start"
+                  id: "n9"
+                  text_align: "center"
                   asset: "shared/icons/arrows-diagonal.png"
               style:
                 background: "transparent"
@@ -209,7 +157,7 @@ root:
                 shrink: 0
                 basis: 46
                 min_height: 46
-                max_height: 96
+                max_height: 168
                 grow: 1
               visible_when: >-
                 ((at(machine.axes, ((machine.configured_axes ?? null) == null ?
@@ -250,8 +198,8 @@ root:
                   visible_when: >-
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "z" : machine.configured_axes.Z)) ?? null) != null
-                  id: "n14"
-                  text_align: "start"
+                  id: "n10"
+                  text_align: "center"
                   asset: "shared/icons/arrows-diagonal.png"
                 -
                   kind: "button"
@@ -279,8 +227,8 @@ root:
                   visible_when: >-
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "b" : machine.configured_axes.B)) ?? null) != null
-                  id: "n16"
-                  text_align: "start"
+                  id: "n12"
+                  text_align: "center"
                   asset: "shared/icons/arrows-diagonal.png"
               style:
                 background: "transparent"
@@ -290,7 +238,7 @@ root:
                 shrink: 0
                 basis: 46
                 min_height: 46
-                max_height: 96
+                max_height: 168
                 grow: 1
               visible_when: >-
                 ((at(machine.axes, ((machine.configured_axes ?? null) == null ?
@@ -327,8 +275,8 @@ root:
                   visible_when: >-
                     (at(machine.axes, ((machine.configured_axes ?? null) == null
                     ? "c" : machine.configured_axes.C)) ?? null) != null
-                  id: "n17"
-                  text_align: "start"
+                  id: "n13"
+                  text_align: "center"
                   asset: "shared/icons/arrows-diagonal.png"
               style:
                 background: "transparent"
@@ -338,7 +286,7 @@ root:
                 shrink: 0
                 basis: 46
                 min_height: 46
-                max_height: 96
+                max_height: 168
                 grow: 1
               visible_when: >-
                 ((at(machine.axes, ((machine.configured_axes ?? null) == null ?
@@ -349,10 +297,10 @@ root:
             grow: 3
             basis: 154
             min_height: 154
-            max_height: 304
+            max_height: 520
           style:
             background: "transparent"
-          id: "n11"
+          id: "n7"
         -
           kind: "text"
           text: "No axes reported. Check controller status."
@@ -373,7 +321,8 @@ root:
             : machine.configured_axes.B)) ?? null) != null) ?? false) ||
             (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c"
             : machine.configured_axes.C)) ?? null) != null) ?? false))
-          id: "n18"
+          id: "n14"
+          text_align: "center"
       layout:
         gap: 12
         grow: 1
@@ -402,7 +351,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n20"
+          id: "n16"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -423,7 +372,7 @@ root:
                 kind: "navigate"
                 target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
-          id: "n21"
+          id: "n17"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -432,7 +381,7 @@ root:
         height: 40
       style:
         background: "transparent"
-      id: "n19"
+      id: "n15"
   layout:
     width:
       percent: 100
@@ -458,7 +407,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/arrows-move.png"
+              asset: "shared/icons/ruler-2.png"
               layout:
                 width: 24
                 height: 24
@@ -506,72 +455,20 @@ variants:
           kind: "container"
           children:
             -
-              kind: "container"
-              children:
-                -
-                  kind: "icon"
-                  asset: "shared/icons/focus-2.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Fine positioning"
-                  visible_when: "(parameters.mode == \"fine\")"
-                  id: "n7"
-                -
-                  kind: "icon"
-                  asset: "shared/icons/arrows-move.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Travel positioning"
-                  visible_when: "(parameters.mode == \"coarse\")"
-                  id: "n8"
-                -
-                  kind: "text"
-                  text: "Fine positioning"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "(parameters.mode == \"fine\") ? (\"Fine positioning\") : (\"Travel positioning\")"
-                  id: "n9"
-                -
-                  kind: "text"
-                  text: "0.01 mm per step"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                    background: "transparent"
-                  bindings:
-                    text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
-                  id: "n10"
+              kind: "text"
+              text: "0.01 mm per step"
+              wrap: "word"
               layout:
-                gap: 4
-                padding: 4
+                height: "auto"
                 shrink: 0
               style:
-                background: "surface"
-                radius: 12
+                text_role: "section"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step\")"
               id: "n6"
+              text_align: "center"
             -
               kind: "container"
               children:
@@ -606,11 +503,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "x" : machine.configured_axes.X)) ?? null) !=
                         null
-                      id: "n12"
+                      id: "n8"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -642,11 +539,11 @@ variants:
                         true || machine.interface_profile.cnc == true ||
                         machine.interface_profile.laser == true ||
                         machine.interface_profile.plotter == true))
-                      id: "n13"
+                      id: "n9"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -656,7 +553,7 @@ variants:
                     shrink: 0
                     basis: 34
                     min_height: 34
-                    max_height: 52
+                    max_height: 78
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -698,11 +595,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "z" : machine.configured_axes.Z)) ?? null) !=
                         null
-                      id: "n14"
+                      id: "n10"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -731,11 +628,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "b" : machine.configured_axes.B)) ?? null) !=
                         null
-                      id: "n16"
+                      id: "n12"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -745,7 +642,7 @@ variants:
                     shrink: 0
                     basis: 34
                     min_height: 34
-                    max_height: 52
+                    max_height: 78
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -783,11 +680,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "c" : machine.configured_axes.C)) ?? null) !=
                         null
-                      id: "n17"
+                      id: "n13"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -797,7 +694,7 @@ variants:
                     shrink: 0
                     basis: 34
                     min_height: 34
-                    max_height: 52
+                    max_height: 78
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -811,7 +708,7 @@ variants:
                 max_height: 164
               style:
                 background: "transparent"
-              id: "n11"
+              id: "n7"
             -
               kind: "text"
               text: "No axes reported. Check controller status."
@@ -833,7 +730,8 @@ variants:
                 false) || (((at(machine.axes, ((machine.configured_axes ?? null)
                 == null ? "c" : machine.configured_axes.C)) ?? null) != null) ??
                 false))
-              id: "n18"
+              id: "n14"
+              text_align: "center"
           layout:
             gap: 4
             grow: 1
@@ -862,7 +760,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n20"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -886,7 +784,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n21"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -898,7 +796,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n19"
+          id: "n15"
       layout:
         width:
           percent: 100
@@ -922,7 +820,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/arrows-move.png"
+              asset: "shared/icons/ruler-2.png"
               layout:
                 width: 34
                 height: 34
@@ -970,72 +868,20 @@ variants:
           kind: "container"
           children:
             -
-              kind: "container"
-              children:
-                -
-                  kind: "icon"
-                  asset: "shared/icons/focus-2.png"
-                  layout:
-                    width: 34
-                    height: 34
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Fine positioning"
-                  visible_when: "(parameters.mode == \"fine\")"
-                  id: "n7"
-                -
-                  kind: "icon"
-                  asset: "shared/icons/arrows-move.png"
-                  layout:
-                    width: 34
-                    height: 34
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Travel positioning"
-                  visible_when: "(parameters.mode == \"coarse\")"
-                  id: "n8"
-                -
-                  kind: "text"
-                  text: "Fine positioning"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "medium_section"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "(parameters.mode == \"fine\") ? (\"Fine positioning\") : (\"Travel positioning\")"
-                  id: "n9"
-                -
-                  kind: "text"
-                  text: "0.01 mm per step"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "medium_caption"
-                    foreground: "muted"
-                    background: "transparent"
-                  bindings:
-                    text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
-                  id: "n10"
+              kind: "text"
+              text: "0.01 mm per step"
+              wrap: "word"
               layout:
-                gap: 8
-                padding: 11
+                height: "auto"
                 shrink: 0
               style:
-                background: "surface"
-                radius: 17
+                text_role: "medium_section"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step\")"
               id: "n6"
+              text_align: "center"
             -
               kind: "container"
               children:
@@ -1070,8 +916,8 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "x" : machine.configured_axes.X)) ?? null) !=
                         null
-                      id: "n12"
-                      text_align: "start"
+                      id: "n8"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -1103,8 +949,8 @@ variants:
                         true || machine.interface_profile.cnc == true ||
                         machine.interface_profile.laser == true ||
                         machine.interface_profile.plotter == true))
-                      id: "n13"
-                      text_align: "start"
+                      id: "n9"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -1114,7 +960,7 @@ variants:
                     shrink: 0
                     basis: 64
                     min_height: 64
-                    max_height: 104
+                    max_height: 250
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -1156,8 +1002,8 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "z" : machine.configured_axes.Z)) ?? null) !=
                         null
-                      id: "n14"
-                      text_align: "start"
+                      id: "n10"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -1186,8 +1032,8 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "b" : machine.configured_axes.B)) ?? null) !=
                         null
-                      id: "n16"
-                      text_align: "start"
+                      id: "n12"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -1197,7 +1043,7 @@ variants:
                     shrink: 0
                     basis: 64
                     min_height: 64
-                    max_height: 104
+                    max_height: 250
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -1235,8 +1081,8 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "c" : machine.configured_axes.C)) ?? null) !=
                         null
-                      id: "n17"
-                      text_align: "start"
+                      id: "n13"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -1246,7 +1092,7 @@ variants:
                     shrink: 0
                     basis: 64
                     min_height: 64
-                    max_height: 104
+                    max_height: 250
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -1257,10 +1103,10 @@ variants:
                 grow: 3
                 basis: 214
                 min_height: 214
-                max_height: 334
+                max_height: 772
               style:
                 background: "transparent"
-              id: "n11"
+              id: "n7"
             -
               kind: "text"
               text: "No axes reported. Check controller status."
@@ -1282,7 +1128,8 @@ variants:
                 false) || (((at(machine.axes, ((machine.configured_axes ?? null)
                 == null ? "c" : machine.configured_axes.C)) ?? null) != null) ??
                 false))
-              id: "n18"
+              id: "n14"
+              text_align: "center"
           layout:
             gap: 17
             grow: 1
@@ -1311,7 +1158,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n20"
+              id: "n16"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -1332,7 +1179,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n21"
+              id: "n17"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -1341,7 +1188,7 @@ variants:
             height: 56
           style:
             background: "transparent"
-          id: "n19"
+          id: "n15"
       layout:
         width:
           percent: 100
@@ -1363,7 +1210,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/arrows-move.png"
+              asset: "shared/icons/ruler-2.png"
               layout:
                 width: 20
                 height: 20
@@ -1411,72 +1258,20 @@ variants:
           kind: "container"
           children:
             -
-              kind: "container"
-              children:
-                -
-                  kind: "icon"
-                  asset: "shared/icons/focus-2.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Fine positioning"
-                  visible_when: "(parameters.mode == \"fine\")"
-                  id: "n7"
-                -
-                  kind: "icon"
-                  asset: "shared/icons/arrows-move.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Travel positioning"
-                  visible_when: "(parameters.mode == \"coarse\")"
-                  id: "n8"
-                -
-                  kind: "text"
-                  text: "Fine positioning"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "(parameters.mode == \"fine\") ? (\"Fine positioning\") : (\"Travel positioning\")"
-                  id: "n9"
-                -
-                  kind: "text"
-                  text: "0.01 mm per step"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                    background: "transparent"
-                  bindings:
-                    text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
-                  id: "n10"
+              kind: "text"
+              text: "0.01 mm per step"
+              wrap: "word"
               layout:
-                gap: 6
-                padding: 8
+                height: "auto"
                 shrink: 0
               style:
-                background: "surface"
-                radius: 12
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step\")"
               id: "n6"
+              text_align: "center"
             -
               kind: "container"
               children:
@@ -1511,11 +1306,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "x" : machine.configured_axes.X)) ?? null) !=
                         null
-                      id: "n12"
+                      id: "n8"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -1547,11 +1342,11 @@ variants:
                         true || machine.interface_profile.cnc == true ||
                         machine.interface_profile.laser == true ||
                         machine.interface_profile.plotter == true))
-                      id: "n13"
+                      id: "n9"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -1561,7 +1356,7 @@ variants:
                     shrink: 0
                     basis: 28
                     min_height: 28
-                    max_height: 60
+                    max_height: 180
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -1603,11 +1398,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "z" : machine.configured_axes.Z)) ?? null) !=
                         null
-                      id: "n14"
+                      id: "n10"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -1636,11 +1431,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "b" : machine.configured_axes.B)) ?? null) !=
                         null
-                      id: "n16"
+                      id: "n12"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -1650,7 +1445,7 @@ variants:
                     shrink: 0
                     basis: 28
                     min_height: 28
-                    max_height: 60
+                    max_height: 180
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -1688,11 +1483,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "c" : machine.configured_axes.C)) ?? null) !=
                         null
-                      id: "n17"
+                      id: "n13"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -1702,7 +1497,7 @@ variants:
                     shrink: 0
                     basis: 28
                     min_height: 28
-                    max_height: 60
+                    max_height: 180
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -1713,10 +1508,10 @@ variants:
                 grow: 3
                 basis: 100
                 min_height: 100
-                max_height: 196
+                max_height: 556
               style:
                 background: "transparent"
-              id: "n11"
+              id: "n7"
             -
               kind: "text"
               text: "No axes reported. Check controller status."
@@ -1738,7 +1533,8 @@ variants:
                 false) || (((at(machine.axes, ((machine.configured_axes ?? null)
                 == null ? "c" : machine.configured_axes.C)) ?? null) != null) ??
                 false))
-              id: "n18"
+              id: "n14"
+              text_align: "center"
           layout:
             gap: 4
             grow: 1
@@ -1767,7 +1563,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n20"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1791,7 +1587,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n21"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1803,7 +1599,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n19"
+          id: "n15"
       layout:
         width:
           percent: 100
@@ -1825,7 +1621,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/arrows-move.png"
+              asset: "shared/icons/ruler-2.png"
               layout:
                 width: 12
                 height: 12
@@ -1870,72 +1666,20 @@ variants:
           kind: "container"
           children:
             -
-              kind: "container"
-              children:
-                -
-                  kind: "icon"
-                  asset: "shared/icons/focus-2.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Fine positioning"
-                  visible_when: "(parameters.mode == \"fine\")"
-                  id: "n6"
-                -
-                  kind: "icon"
-                  asset: "shared/icons/arrows-move.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Travel positioning"
-                  visible_when: "(parameters.mode == \"coarse\")"
-                  id: "n7"
-                -
-                  kind: "text"
-                  text: "Fine positioning"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "tiny_button"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "(parameters.mode == \"fine\") ? (\"Fine positioning\") : (\"Travel positioning\")"
-                  id: "n8"
-                -
-                  kind: "text"
-                  text: "0.01 mm per step"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "tiny_button"
-                    foreground: "muted"
-                    background: "transparent"
-                  bindings:
-                    text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
-                  id: "n9"
+              kind: "text"
+              text: "0.01 mm per step"
+              wrap: "word"
               layout:
-                gap: 6
-                padding: 8
+                height: "auto"
                 shrink: 0
               style:
-                background: "surface"
-                radius: 12
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step\")"
               id: "n5"
+              text_align: "center"
             -
               kind: "container"
               children:
@@ -1970,11 +1714,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "x" : machine.configured_axes.X)) ?? null) !=
                         null
-                      id: "n11"
+                      id: "n7"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -2006,11 +1750,11 @@ variants:
                         true || machine.interface_profile.cnc == true ||
                         machine.interface_profile.laser == true ||
                         machine.interface_profile.plotter == true))
-                      id: "n12"
+                      id: "n8"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -2020,7 +1764,7 @@ variants:
                     shrink: 0
                     basis: 18
                     min_height: 18
-                    max_height: 30
+                    max_height: 44
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -2062,11 +1806,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "z" : machine.configured_axes.Z)) ?? null) !=
                         null
-                      id: "n13"
+                      id: "n9"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -2095,11 +1839,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "b" : machine.configured_axes.B)) ?? null) !=
                         null
-                      id: "n15"
+                      id: "n11"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -2109,7 +1853,7 @@ variants:
                     shrink: 0
                     basis: 18
                     min_height: 18
-                    max_height: 30
+                    max_height: 44
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -2147,11 +1891,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "c" : machine.configured_axes.C)) ?? null) !=
                         null
-                      id: "n16"
+                      id: "n12"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -2161,7 +1905,7 @@ variants:
                     shrink: 0
                     basis: 18
                     min_height: 18
-                    max_height: 30
+                    max_height: 44
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -2175,7 +1919,7 @@ variants:
                 max_height: 106
               style:
                 background: "transparent"
-              id: "n10"
+              id: "n6"
             -
               kind: "text"
               text: "No axes reported. Check controller status."
@@ -2197,7 +1941,8 @@ variants:
                 false) || (((at(machine.axes, ((machine.configured_axes ?? null)
                 == null ? "c" : machine.configured_axes.C)) ?? null) != null) ??
                 false))
-              id: "n17"
+              id: "n13"
+              text_align: "center"
           layout:
             gap: 4
             grow: 1
@@ -2226,7 +1971,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n19"
+              id: "n15"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2249,7 +1994,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n20"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2260,7 +2005,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n18"
+          id: "n14"
       layout:
         width:
           percent: 100
@@ -2282,7 +2027,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/arrows-move.png"
+              asset: "shared/icons/ruler-2.png"
               layout:
                 width: 12
                 height: 12
@@ -2331,11 +2076,12 @@ variants:
                 shrink: 0
               style:
                 text_role: "caption"
-                foreground: "muted"
+                foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
-              id: "n10"
+                text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step\")"
+              id: "n6"
+              text_align: "center"
             -
               kind: "container"
               children:
@@ -2370,11 +2116,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "x" : machine.configured_axes.X)) ?? null) !=
                         null
-                      id: "n12"
+                      id: "n8"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -2406,11 +2152,11 @@ variants:
                         true || machine.interface_profile.cnc == true ||
                         machine.interface_profile.laser == true ||
                         machine.interface_profile.plotter == true))
-                      id: "n13"
+                      id: "n9"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -2462,11 +2208,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "z" : machine.configured_axes.Z)) ?? null) !=
                         null
-                      id: "n14"
+                      id: "n10"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -2495,11 +2241,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "b" : machine.configured_axes.B)) ?? null) !=
                         null
-                      id: "n16"
+                      id: "n12"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -2547,11 +2293,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "c" : machine.configured_axes.C)) ?? null) !=
                         null
-                      id: "n17"
+                      id: "n13"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -2575,7 +2321,7 @@ variants:
                 max_height: 136
               style:
                 background: "transparent"
-              id: "n11"
+              id: "n7"
             -
               kind: "text"
               text: "No axes reported. Check controller status."
@@ -2597,7 +2343,8 @@ variants:
                 false) || (((at(machine.axes, ((machine.configured_axes ?? null)
                 == null ? "c" : machine.configured_axes.C)) ?? null) != null) ??
                 false))
-              id: "n18"
+              id: "n14"
+              text_align: "center"
           layout:
             gap: 4
             grow: 1
@@ -2626,7 +2373,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n20"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               text_align: "center"
@@ -2649,7 +2396,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n21"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               text_align: "center"
@@ -2660,7 +2407,7 @@ variants:
             height: 22
           style:
             background: "transparent"
-          id: "n19"
+          id: "n15"
       layout:
         width:
           percent: 100
@@ -2691,7 +2438,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/arrows-move.png"
+              asset: "shared/icons/ruler-2.png"
               layout:
                 width: 12
                 height: 12
@@ -2732,72 +2479,20 @@ variants:
           kind: "container"
           children:
             -
-              kind: "container"
-              children:
-                -
-                  kind: "icon"
-                  asset: "shared/icons/focus-2.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Fine positioning"
-                  visible_when: "(parameters.mode == \"fine\")"
-                  id: "n7"
-                -
-                  kind: "icon"
-                  asset: "shared/icons/arrows-move.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Travel positioning"
-                  visible_when: "(parameters.mode == \"coarse\")"
-                  id: "n8"
-                -
-                  kind: "text"
-                  text: "Fine positioning"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "(parameters.mode == \"fine\") ? (\"Fine positioning\") : (\"Travel positioning\")"
-                  id: "n9"
-                -
-                  kind: "text"
-                  text: "0.01 mm per step"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                    background: "transparent"
-                  bindings:
-                    text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
-                  id: "n10"
+              kind: "text"
+              text: "0.01 mm per step"
+              wrap: "word"
               layout:
-                gap: 6
-                padding: 8
+                height: "auto"
                 shrink: 0
               style:
-                background: "surface"
-                radius: 12
+                text_role: "section"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step\")"
               id: "n6"
+              text_align: "center"
             -
               kind: "container"
               children:
@@ -2832,11 +2527,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "x" : machine.configured_axes.X)) ?? null) !=
                         null
-                      id: "n12"
+                      id: "n8"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -2868,11 +2563,11 @@ variants:
                         true || machine.interface_profile.cnc == true ||
                         machine.interface_profile.laser == true ||
                         machine.interface_profile.plotter == true))
-                      id: "n13"
+                      id: "n9"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -2882,7 +2577,7 @@ variants:
                     shrink: 0
                     basis: 32
                     min_height: 32
-                    max_height: 46
+                    max_height: 70
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -2924,11 +2619,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "z" : machine.configured_axes.Z)) ?? null) !=
                         null
-                      id: "n14"
+                      id: "n10"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -2957,11 +2652,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "b" : machine.configured_axes.B)) ?? null) !=
                         null
-                      id: "n16"
+                      id: "n12"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -2971,7 +2666,7 @@ variants:
                     shrink: 0
                     basis: 32
                     min_height: 32
-                    max_height: 46
+                    max_height: 70
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -3009,11 +2704,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "c" : machine.configured_axes.C)) ?? null) !=
                         null
-                      id: "n17"
+                      id: "n13"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -3023,7 +2718,7 @@ variants:
                     shrink: 0
                     basis: 32
                     min_height: 32
-                    max_height: 46
+                    max_height: 70
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -3034,10 +2729,10 @@ variants:
                 grow: 3
                 basis: 112
                 min_height: 112
-                max_height: 154
+                max_height: 208
               style:
                 background: "transparent"
-              id: "n11"
+              id: "n7"
             -
               kind: "text"
               text: "No axes reported. Check controller status."
@@ -3059,7 +2754,8 @@ variants:
                 false) || (((at(machine.axes, ((machine.configured_axes ?? null)
                 == null ? "c" : machine.configured_axes.C)) ?? null) != null) ??
                 false))
-              id: "n18"
+              id: "n14"
+              text_align: "center"
           layout:
             gap: 12
             grow: 1
@@ -3088,7 +2784,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n20"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -3112,7 +2808,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n21"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -3124,7 +2820,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n19"
+          id: "n15"
       layout:
         width:
           percent: 100
@@ -3150,7 +2846,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/arrows-move.png"
+              asset: "shared/icons/ruler-2.png"
               layout:
                 width: 18
                 height: 18
@@ -3191,72 +2887,20 @@ variants:
           kind: "container"
           children:
             -
-              kind: "container"
-              children:
-                -
-                  kind: "icon"
-                  asset: "shared/icons/focus-2.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Fine positioning"
-                  visible_when: "(parameters.mode == \"fine\")"
-                  id: "n7"
-                -
-                  kind: "icon"
-                  asset: "shared/icons/arrows-move.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Travel positioning"
-                  visible_when: "(parameters.mode == \"coarse\")"
-                  id: "n8"
-                -
-                  kind: "text"
-                  text: "Fine positioning"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                    background: "transparent"
-                  bindings:
-                    text: "(parameters.mode == \"fine\") ? (\"Fine positioning\") : (\"Travel positioning\")"
-                  id: "n9"
-                -
-                  kind: "text"
-                  text: "0.01 mm per step"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                    background: "transparent"
-                  bindings:
-                    text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step.\")"
-                  id: "n10"
+              kind: "text"
+              text: "0.01 mm per step"
+              wrap: "word"
               layout:
-                gap: 6
-                padding: 8
+                height: "auto"
                 shrink: 0
               style:
-                background: "surface"
-                radius: 12
+                text_role: "section"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: "(parameters.mode == \"fine\") ? (\"0.01 mm per step\") : (\"1 mm per step\")"
               id: "n6"
+              text_align: "center"
             -
               kind: "container"
               children:
@@ -3291,11 +2935,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "x" : machine.configured_axes.X)) ?? null) !=
                         null
-                      id: "n12"
+                      id: "n8"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -3327,11 +2971,11 @@ variants:
                         true || machine.interface_profile.cnc == true ||
                         machine.interface_profile.laser == true ||
                         machine.interface_profile.plotter == true))
-                      id: "n13"
+                      id: "n9"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -3341,7 +2985,7 @@ variants:
                     shrink: 0
                     basis: 30
                     min_height: 30
-                    max_height: 44
+                    max_height: 56
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -3383,11 +3027,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "z" : machine.configured_axes.Z)) ?? null) !=
                         null
-                      id: "n14"
+                      id: "n10"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                     -
                       kind: "button"
@@ -3416,11 +3060,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "b" : machine.configured_axes.B)) ?? null) !=
                         null
-                      id: "n16"
+                      id: "n12"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -3430,7 +3074,7 @@ variants:
                     shrink: 0
                     basis: 30
                     min_height: 30
-                    max_height: 44
+                    max_height: 56
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -3468,11 +3112,11 @@ variants:
                         (at(machine.axes, ((machine.configured_axes ?? null) ==
                         null ? "c" : machine.configured_axes.C)) ?? null) !=
                         null
-                      id: "n17"
+                      id: "n13"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      text_align: "start"
+                      text_align: "center"
                       asset: "shared/icons/arrows-diagonal.png"
                   style:
                     background: "transparent"
@@ -3482,7 +3126,7 @@ variants:
                     shrink: 0
                     basis: 30
                     min_height: 30
-                    max_height: 44
+                    max_height: 56
                     grow: 1
                   visible_when: >-
                     ((at(machine.axes, ((machine.configured_axes ?? null) ==
@@ -3496,7 +3140,7 @@ variants:
                 max_height: 148
               style:
                 background: "transparent"
-              id: "n11"
+              id: "n7"
             -
               kind: "text"
               text: "No axes reported. Check controller status."
@@ -3518,7 +3162,8 @@ variants:
                 false) || (((at(machine.axes, ((machine.configured_axes ?? null)
                 == null ? "c" : machine.configured_axes.C)) ?? null) != null) ??
                 false))
-              id: "n18"
+              id: "n14"
+              text_align: "center"
           layout:
             gap: 12
             grow: 1
@@ -3545,7 +3190,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n20"
+              id: "n16"
               asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
@@ -3567,7 +3212,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n21"
+              id: "n17"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -3577,7 +3222,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n19"
+          id: "n15"
       layout:
         direction: "row"
         width:
@@ -3598,5 +3243,5 @@ parameters:
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "shared/icons/settings.png"
+          asset: "shared/icons/stethoscope.png"
           layout:
             width: 24
             height: 24
@@ -79,6 +79,7 @@ root:
           bindings:
             text: "text(machine.machine_state ?? \"Unknown\")"
           id: "n6"
+          text_align: "center"
         -
           kind: "container"
           children:
@@ -112,7 +113,7 @@ root:
               text: "Connection"
               layout:
                 shrink: 0
-                grow: 1
+                grow: 1.2
                 basis: 0
               style:
                 text_role: "button"
@@ -254,11 +255,15 @@ root:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.sd_present ?? \"—\")"
+                text: "text(machine.sd_present ?? \"No reading\")"
               id: "n16"
           layout:
             gap: 3
-            padding: 10
+            padding:
+              top: 4
+              bottom: 4
+              left: 8
+              right: 8
             shrink: 0
           style:
             background: "surface"
@@ -291,11 +296,15 @@ root:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.network.ip ?? \"—\")"
+                text: "text(machine.network.ip ?? \"No reading\")"
               id: "n19"
           layout:
             gap: 3
-            padding: 10
+            padding:
+              top: 4
+              bottom: 4
+              left: 8
+              right: 8
             shrink: 0
           style:
             background: "surface"
@@ -328,11 +337,15 @@ root:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.probe ?? \"—\")"
+                text: "text(machine.probe ?? \"No reading\")"
               id: "n22"
           layout:
             gap: 3
-            padding: 10
+            padding:
+              top: 4
+              bottom: 4
+              left: 8
+              right: 8
             shrink: 0
           style:
             background: "surface"
@@ -375,7 +388,11 @@ root:
               id: "n25"
           layout:
             gap: 3
-            padding: 10
+            padding:
+              top: 4
+              bottom: 4
+              left: 8
+              right: 8
             shrink: 0
           style:
             background: "surface"
@@ -428,7 +445,7 @@ root:
           text_align: "start"
           asset: "shared/icons/search.png"
       layout:
-        gap: 12
+        gap: 7
         grow: 1
         basis: 0
         overflow: "scroll"
@@ -510,7 +527,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/settings.png"
+              asset: "shared/icons/stethoscope.png"
               layout:
                 width: 34
                 height: 34
@@ -569,6 +586,7 @@ variants:
               bindings:
                 text: "text(machine.machine_state ?? \"Unknown\")"
               id: "n6"
+              text_align: "center"
             -
               kind: "container"
               children:
@@ -744,11 +762,15 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.sd_present ?? \"—\")"
+                    text: "text(machine.sd_present ?? \"No reading\")"
                   id: "n16"
               layout:
-                gap: 4
-                padding: 14
+                gap: 3
+                padding:
+                  top: 4
+                  bottom: 4
+                  left: 8
+                  right: 8
                 shrink: 0
               style:
                 background: "surface"
@@ -781,11 +803,15 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.network.ip ?? \"—\")"
+                    text: "text(machine.network.ip ?? \"No reading\")"
                   id: "n19"
               layout:
-                gap: 4
-                padding: 14
+                gap: 3
+                padding:
+                  top: 4
+                  bottom: 4
+                  left: 8
+                  right: 8
                 shrink: 0
               style:
                 background: "surface"
@@ -818,11 +844,15 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.probe ?? \"—\")"
+                    text: "text(machine.probe ?? \"No reading\")"
                   id: "n22"
               layout:
-                gap: 4
-                padding: 14
+                gap: 3
+                padding:
+                  top: 4
+                  bottom: 4
+                  left: 8
+                  right: 8
                 shrink: 0
               style:
                 background: "surface"
@@ -864,8 +894,12 @@ variants:
                       "Unavailable"
                   id: "n25"
               layout:
-                gap: 4
-                padding: 14
+                gap: 3
+                padding:
+                  top: 4
+                  bottom: 4
+                  left: 8
+                  right: 8
                 shrink: 0
               style:
                 background: "surface"
@@ -918,7 +952,7 @@ variants:
               text_align: "start"
               asset: "shared/icons/search.png"
           layout:
-            gap: 17
+            gap: 7
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -1043,6 +1077,7 @@ variants:
               bindings:
                 text: "text(machine.machine_state ?? \"Unknown\")"
               id: "n6"
+              text_align: "center"
             -
               kind: "container"
               children:
@@ -1053,6 +1088,7 @@ variants:
                     shrink: 0
                     grow: 1
                     basis: 0
+                    min_height: 32
                   style:
                     text_role: "tiny_button"
                     background: "raised"
@@ -1074,6 +1110,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   asset: "shared/icons/refresh.png"
+                  icon_stack: false
                 -
                   kind: "button"
                   text: "Connection"
@@ -1081,6 +1118,7 @@ variants:
                     shrink: 0
                     grow: 1
                     basis: 0
+                    min_height: 32
                   style:
                     text_role: "tiny_button"
                     background: "surface"
@@ -1097,6 +1135,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   asset: "shared/icons/plug-connected.png"
+                  icon_stack: false
                 -
                   kind: "button"
                   text: "Alarms"
@@ -1104,6 +1143,7 @@ variants:
                     shrink: 0
                     grow: 1
                     basis: 0
+                    min_height: 32
                   style:
                     text_role: "tiny_button"
                     background: "surface"
@@ -1120,14 +1160,15 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   asset: "shared/icons/alert-triangle.png"
+                  icon_stack: false
               layout:
-                direction: "row"
-                gap: 6
+                direction: "column"
+                gap: 4
                 shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
-                grow: 1
+                basis: 104
+                min_height: 104
+                max_height: 104
+                grow: 0
               id: "n7"
               style:
                 background: "transparent"
@@ -1236,11 +1277,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.sd_present ?? \"—\")"
+                    text: "text(machine.sd_present ?? \"No reading\")"
                   id: "n16"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -1273,11 +1314,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.network.ip ?? \"—\")"
+                    text: "text(machine.network.ip ?? \"No reading\")"
                   id: "n19"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -1310,11 +1351,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.probe ?? \"—\")"
+                    text: "text(machine.probe ?? \"No reading\")"
                   id: "n22"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -1356,8 +1397,8 @@ variants:
                       "Unavailable"
                   id: "n25"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -1501,7 +1542,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/settings.png"
+              asset: "shared/icons/stethoscope.png"
               layout:
                 width: 12
                 height: 12
@@ -1557,6 +1598,7 @@ variants:
               bindings:
                 text: "text(machine.machine_state ?? \"Unknown\")"
               id: "n5"
+              text_align: "center"
             -
               kind: "container"
               children:
@@ -1592,7 +1634,7 @@ variants:
                   text: "Connection"
                   layout:
                     shrink: 0
-                    grow: 1
+                    grow: 1.2
                     basis: 0
                   style:
                     text_role: "tiny_button"
@@ -1635,7 +1677,7 @@ variants:
                   asset: "shared/icons/alert-triangle.png"
               layout:
                 direction: "row"
-                gap: 6
+                gap: 3
                 shrink: 0
                 basis: 18
                 min_height: 18
@@ -1749,11 +1791,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.sd_present ?? \"—\")"
+                    text: "text(machine.sd_present ?? \"No reading\")"
                   id: "n15"
               layout:
-                gap: 3
-                padding: 10
+                gap: 1
+                padding: 3
                 shrink: 0
               style:
                 background: "surface"
@@ -1786,11 +1828,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.network.ip ?? \"—\")"
+                    text: "text(machine.network.ip ?? \"No reading\")"
                   id: "n18"
               layout:
-                gap: 3
-                padding: 10
+                gap: 1
+                padding: 3
                 shrink: 0
               style:
                 background: "surface"
@@ -1823,11 +1865,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.probe ?? \"—\")"
+                    text: "text(machine.probe ?? \"No reading\")"
                   id: "n21"
               layout:
-                gap: 3
-                padding: 10
+                gap: 1
+                padding: 3
                 shrink: 0
               style:
                 background: "surface"
@@ -1869,8 +1911,8 @@ variants:
                       "Unavailable"
                   id: "n24"
               layout:
-                gap: 3
-                padding: 10
+                gap: 1
+                padding: 3
                 shrink: 0
               style:
                 background: "surface"
@@ -2013,7 +2055,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/settings.png"
+              asset: "shared/icons/stethoscope.png"
               layout:
                 width: 20
                 height: 20
@@ -2072,6 +2114,7 @@ variants:
               bindings:
                 text: "text(machine.machine_state ?? \"Unknown\")"
               id: "n6"
+              text_align: "center"
             -
               kind: "container"
               children:
@@ -2265,11 +2308,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.sd_present ?? \"—\")"
+                    text: "text(machine.sd_present ?? \"No reading\")"
                   id: "n16"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -2302,11 +2345,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.network.ip ?? \"—\")"
+                    text: "text(machine.network.ip ?? \"No reading\")"
                   id: "n19"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -2339,11 +2382,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.probe ?? \"—\")"
+                    text: "text(machine.probe ?? \"No reading\")"
                   id: "n22"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -2385,8 +2428,8 @@ variants:
                       "Unavailable"
                   id: "n25"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -2573,6 +2616,7 @@ variants:
               bindings:
                 text: "text(machine.machine_state ?? \"Unknown\")"
               id: "n6"
+              text_align: "center"
             -
               kind: "button"
               text: "Refresh"
@@ -2758,11 +2802,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.sd_present ?? \"—\")"
+                    text: "text(machine.sd_present ?? \"No reading\")"
                   id: "n16"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -2795,11 +2839,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.network.ip ?? \"—\")"
+                    text: "text(machine.network.ip ?? \"No reading\")"
                   id: "n19"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -2832,11 +2876,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.probe ?? \"—\")"
+                    text: "text(machine.probe ?? \"No reading\")"
                   id: "n22"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -2878,8 +2922,8 @@ variants:
                       "Unavailable"
                   id: "n25"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -3030,7 +3074,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/settings.png"
+              asset: "shared/icons/stethoscope.png"
               layout:
                 width: 12
                 height: 12
@@ -3084,6 +3128,7 @@ variants:
               bindings:
                 text: "text(machine.machine_state ?? \"Unknown\")"
               id: "n6"
+              text_align: "center"
             -
               kind: "container"
               children:
@@ -3095,7 +3140,7 @@ variants:
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "button"
+                    text_role: "tiny_button"
                     background: "raised"
                     foreground: "foreground"
                     radius: 8
@@ -3115,15 +3160,16 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   asset: "shared/icons/refresh.png"
+                  icon_stack: false
                 -
                   kind: "button"
                   text: "Connection"
                   layout:
                     shrink: 0
-                    grow: 1
+                    grow: 1.4
                     basis: 0
                   style:
-                    text_role: "button"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -3138,6 +3184,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   asset: "shared/icons/plug-connected.png"
+                  icon_stack: false
                 -
                   kind: "button"
                   text: "Alarms"
@@ -3146,7 +3193,7 @@ variants:
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "button"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -3161,9 +3208,10 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   asset: "shared/icons/alert-triangle.png"
+                  icon_stack: false
               layout:
                 direction: "row"
-                gap: 6
+                gap: 4
                 shrink: 0
                 basis: 32
                 min_height: 32
@@ -3277,11 +3325,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.sd_present ?? \"—\")"
+                    text: "text(machine.sd_present ?? \"No reading\")"
                   id: "n16"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -3314,11 +3362,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.network.ip ?? \"—\")"
+                    text: "text(machine.network.ip ?? \"No reading\")"
                   id: "n19"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -3351,11 +3399,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.probe ?? \"—\")"
+                    text: "text(machine.probe ?? \"No reading\")"
                   id: "n22"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -3397,8 +3445,8 @@ variants:
                       "Unavailable"
                   id: "n25"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -3457,7 +3505,7 @@ variants:
               text_align: "start"
               asset: "shared/icons/search.png"
           layout:
-            gap: 12
+            gap: 8
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -3546,7 +3594,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/settings.png"
+              asset: "shared/icons/stethoscope.png"
               layout:
                 width: 18
                 height: 18
@@ -3598,6 +3646,7 @@ variants:
               bindings:
                 text: "text(machine.machine_state ?? \"Unknown\")"
               id: "n6"
+              text_align: "center"
             -
               kind: "container"
               children:
@@ -3791,11 +3840,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.sd_present ?? \"—\")"
+                    text: "text(machine.sd_present ?? \"No reading\")"
                   id: "n16"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -3828,11 +3877,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.network.ip ?? \"—\")"
+                    text: "text(machine.network.ip ?? \"No reading\")"
                   id: "n19"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -3865,11 +3914,11 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.probe ?? \"—\")"
+                    text: "text(machine.probe ?? \"No reading\")"
                   id: "n22"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -3911,8 +3960,8 @@ variants:
                       "Unavailable"
                   id: "n25"
               layout:
-                gap: 3
-                padding: 10
+                gap: 2
+                padding: 5
                 shrink: 0
               style:
                 background: "surface"
@@ -4043,5 +4092,5 @@ variants:
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

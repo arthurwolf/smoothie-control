@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "shared/icons/tools.png"
+          asset: "shared/icons/rotate-clockwise.png"
           layout:
             width: 24
             height: 24
@@ -40,7 +40,7 @@ root:
             shrink: 1
             min_width: 0
           style:
-            text_role: "section"
+            text_role: "compact_title"
             foreground: "foreground"
             background: "transparent"
           max_lines: 2
@@ -141,11 +141,14 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 0
+                    basis: 78
                   style:
                     text_role: "caption"
                     foreground: "muted"
                     background: "transparent"
                   id: "n11"
+                  text_align: "start"
                 -
                   kind: "text"
                   text: "—"
@@ -153,17 +156,22 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
-                    text_role: "section"
+                    text_role: "body"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.machine_state ?? \"—\")"
+                    text: "text(machine.machine_state ?? \"No reading\")"
                   id: "n12"
+                  text_align: "start"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -178,11 +186,14 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 0
+                    basis: 78
                   style:
                     text_role: "caption"
                     foreground: "muted"
                     background: "transparent"
                   id: "n14"
+                  text_align: "start"
                 -
                   kind: "text"
                   text: "—"
@@ -190,17 +201,22 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
-                    text_role: "section"
+                    text_role: "body"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.job.path ?? \"—\")"
+                    text: "text(machine.job.path ?? \"No reading\")"
                   id: "n15"
+                  text_align: "start"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -210,16 +226,19 @@ root:
               children:
                 -
                   kind: "text"
-                  text: "Progress"
+                  text: "Progress (%)"
                   wrap: "word"
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 0
+                    basis: 78
                   style:
                     text_role: "caption"
                     foreground: "muted"
                     background: "transparent"
                   id: "n17"
+                  text_align: "start"
                 -
                   kind: "text"
                   text: "—"
@@ -227,19 +246,25 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
-                    text_role: "mono"
+                    text_role: "body"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
                     text: >-
                       (machine.job.percent.validity ?? "unknown") == "known" ?
-                      text(machine.job.percent.value ?? "—") : "—"
+                      text(machine.job.percent.value ?? "No reading") : "No
+                      reading"
                   id: "n18"
+                  text_align: "start"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -247,7 +272,7 @@ root:
             -
               kind: "menu_link"
               text: "Job"
-              icon: "icons/player-play.png"
+              icon: "shared/icons/player-play.png"
               variant: "current"
               events:
                 activate:
@@ -260,7 +285,7 @@ root:
             -
               kind: "menu_link"
               text: "Coordinates"
-              icon: "icons/focus-2.png"
+              icon: "shared/icons/focus-2.png"
               variant: "normal"
               events:
                 activate:
@@ -273,7 +298,7 @@ root:
             -
               kind: "menu_link"
               text: "Motion"
-              icon: "icons/arrows-move.png"
+              icon: "shared/icons/arrows-move.png"
               variant: "normal"
               events:
                 activate:
@@ -286,7 +311,7 @@ root:
             -
               kind: "menu_link"
               text: "Settings"
-              icon: "icons/settings.png"
+              icon: "shared/icons/settings.png"
               variant: "normal"
               events:
                 activate:
@@ -403,6 +428,8 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
                     text_role: "section"
                     foreground: "foreground"
@@ -411,12 +438,18 @@ root:
                     text: >-
                       text((at(machine.devices.spindle_slot, parameters.device
                       ?? "-1").id ?? machine.interface_profile.spindle_output)
-                      ?? "—")
+                      ?? "No reading")
                   id: "n30"
               layout:
-                gap: 3
-                padding: 10
+                gap: 12
+                padding:
+                  top: 4
+                  bottom: 4
+                  left: 8
+                  right: 8
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -852,7 +885,7 @@ root:
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n42"
           layout:
-            gap: 8
+            gap: 7
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -942,7 +975,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/tools.png"
+              asset: "shared/icons/rotate-clockwise.png"
               layout:
                 width: 24
                 height: 24
@@ -1148,11 +1181,15 @@ variants:
                     text: >-
                       text((at(machine.devices.spindle_slot, parameters.device
                       ?? "-1").id ?? machine.interface_profile.spindle_output)
-                      ?? "—")
+                      ?? "No reading")
                   id: "n14"
               layout:
                 gap: 3
-                padding: 10
+                padding:
+                  top: 4
+                  bottom: 4
+                  left: 8
+                  right: 8
                 shrink: 0
               style:
                 background: "surface"
@@ -1589,7 +1626,7 @@ variants:
                 (screen.output_setpoint_delivery ?? "") != "pending"
               id: "n26"
           layout:
-            gap: 12
+            gap: 7
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -1685,5 +1722,5 @@ requires: "machine.interface_profile.spindle == true"
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

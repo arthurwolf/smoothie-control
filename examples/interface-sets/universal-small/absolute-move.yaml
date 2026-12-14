@@ -29,7 +29,7 @@ root:
      text: "Absolute move"
      wrap: "word"
      layout: {"height":"auto","shrink":1,"min_width":0}
-     style: {"text_role":"compact_title","foreground":"foreground","background":"transparent"}
+     style: {"text_role":"section","foreground":"foreground","background":"transparent"}
      max_lines: 2
      overflow: "ellipsis"
      id: "n4"
@@ -87,6 +87,7 @@ root:
       machine.axis_slots.X.work.observed_at ==
       machine.axis_slots.Y.work.observed_at) ?? false : false
      id: "n6"
+     text_align: "center"
     -
      kind: "text"
      text: "XY position unavailable"
@@ -110,6 +111,7 @@ root:
       machine.axis_slots.X.work.observed_at ==
       machine.axis_slots.Y.work.observed_at) ?? false : false)
      id: "n7"
+     text_align: "center"
     -
      kind: "text"
      text: "Select a target on the map"
@@ -350,7 +352,7 @@ root:
         machine.axis_slots.Y.work.observed_at) ?? false : false
        id: "n12"
        asset: "shared/icons/keyboard.png"
-     layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
+     layout: {"direction":"row","gap":4,"shrink":0,"basis":40,"min_height":40,"max_height":44,"grow":1}
      id: "n10"
      style: {"background":"transparent"}
     -
@@ -815,7 +817,7 @@ root:
     -
      kind: "button"
      text: "Back"
-     layout: {"height":28,"shrink":0,"grow":1,"basis":0}
+     layout: {"height":40,"shrink":0,"grow":1,"basis":0}
      style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
      events: {"activate":[{"kind":"back"}]}
      id: "n18"
@@ -823,7 +825,7 @@ root:
     -
      kind: "button"
      text: "Go"
-     layout: {"height":28,"shrink":0,"grow":1,"basis":0}
+     layout: {"height":40,"shrink":0,"grow":1,"basis":0}
      style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
      a11y: {"label":"Move to selected XY target","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
      events: {"activate":[{"kind":"machine_request","intent":{"kind":"move_absolute_xy","absolute_target":{"x":{"expr":"screen.absolute_x"},"y":{"expr":"screen.absolute_y"},"session_id":{"expr":"screen.target_session"},"work_offset":{"expr":"screen.target_frame"},"origin_x":{"expr":"machine.axis_slots.X.machine.value - machine.axis_slots.X.work.value"},"origin_y":{"expr":"machine.axis_slots.Y.machine.value - machine.axis_slots.Y.work.value"}},"feed_rate":{"expr":"min(120, min(machine.axis_slots.X.limits.max_feed_rate ?? 120, machine.axis_slots.Y.limits.max_feed_rate ?? 120))"}},"if":"((((machine.axis_slots.X.limits.max ?? -1000000000) > (machine.axis_slots.X.limits.min ?? 1000000000) && (machine.axis_slots.Y.limits.max ?? -1000000000) > (machine.axis_slots.Y.limits.min ?? 1000000000)) ? ((machine.work_offset.validity == \"known\" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9) && (machine.axis_slots.X.work.validity == \"known\" && machine.axis_slots.X.work.unit == \"mm\" && machine.axis_slots.X.work.value >= machine.axis_slots.X.limits.min && machine.axis_slots.X.work.value <= machine.axis_slots.X.limits.max && machine.axis_slots.Y.work.validity == \"known\" && machine.axis_slots.Y.work.unit == \"mm\" && machine.axis_slots.Y.work.value >= machine.axis_slots.Y.limits.min && machine.axis_slots.Y.work.value <= machine.axis_slots.Y.limits.max) && machine.axis_slots.X.work.observed_at == machine.axis_slots.Y.work.observed_at) ?? false : false) ? ((screen.target_session ?? -1) == machine.session_id && (screen.target_frame ?? -1) == machine.work_offset.value && (screen.absolute_x ?? -1000000000) >= machine.axis_slots.X.limits.min && (screen.absolute_x ?? 1000000000) <= machine.axis_slots.X.limits.max && (screen.absolute_y ?? -1000000000) >= machine.axis_slots.Y.limits.min && (screen.absolute_y ?? 1000000000) <= machine.axis_slots.Y.limits.max) : false) && ((((machine.axis_slots.X.limits.max ?? -1000000000) > (machine.axis_slots.X.limits.min ?? 1000000000) && (machine.axis_slots.Y.limits.max ?? -1000000000) > (machine.axis_slots.Y.limits.min ?? 1000000000)) ? ((machine.work_offset.validity == \"known\" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9) && (machine.axis_slots.X.work.validity == \"known\" && machine.axis_slots.X.work.unit == \"mm\" && machine.axis_slots.X.work.value >= machine.axis_slots.X.limits.min && machine.axis_slots.X.work.value <= machine.axis_slots.X.limits.max && machine.axis_slots.Y.work.validity == \"known\" && machine.axis_slots.Y.work.unit == \"mm\" && machine.axis_slots.Y.work.value >= machine.axis_slots.Y.limits.min && machine.axis_slots.Y.work.value <= machine.axis_slots.Y.limits.max) && machine.axis_slots.X.work.observed_at == machine.axis_slots.Y.work.observed_at) ?? false : false) ? (machine.machine_state == \"Idle\" && (machine.timestamp ?? 0) > 0 && (machine.job.state ?? \"\") != \"running\" && (machine.job.state ?? \"\") != \"starting\" && (machine.job.state ?? \"\") != \"pause_requested\" && (machine.job.state ?? \"\") != \"resume_requested\" && (machine.job.state ?? \"\") != \"cancelling\" && (machine.job.state ?? \"\") != \"suspended\" && (machine.job.state ?? \"\") != \"paused\") && !((screen.absolute_delivery ?? \"\") == \"pending\") && machine.capabilities.move_absolute_xy == true && ((machine.axis_slots.X.machine.validity ?? \"\") == \"known\" && (machine.axis_slots.X.machine.unit ?? \"\") == \"mm\" && (machine.axis_slots.X.work.validity ?? \"\") == \"known\" && (machine.axis_slots.X.work.unit ?? \"\") == \"mm\" && (machine.axis_slots.X.machine.observed_at ?? -1) == (machine.axis_slots.X.work.observed_at ?? -2)) && machine.axis_slots.X.work.observed_at == machine.timestamp && ((machine.axis_slots.Y.machine.validity ?? \"\") == \"known\" && (machine.axis_slots.Y.machine.unit ?? \"\") == \"mm\" && (machine.axis_slots.Y.work.validity ?? \"\") == \"known\" && (machine.axis_slots.Y.work.unit ?? \"\") == \"mm\" && (machine.axis_slots.Y.machine.observed_at ?? -1) == (machine.axis_slots.Y.work.observed_at ?? -2)) && machine.axis_slots.Y.work.observed_at == machine.timestamp : false) && (screen.absolute_delivery ?? \"\") == \"\""},{"kind":"set_state","scope":"screen","key":"absolute_sent_sample","value":{"expr":"machine.timestamp"}},{"kind":"set_state","scope":"screen","key":"absolute_armed","value":{"expr":"false"}}]}
@@ -892,12 +894,12 @@ root:
     -
      kind: "button"
      text: "Stop"
-     layout: {"height":28,"shrink":0,"grow":1,"basis":0}
+     layout: {"height":40,"shrink":0,"grow":1,"basis":0}
      style: {"text_role":"label","background":"danger_surface","foreground":"error","radius":8}
      events: {"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]}
      id: "n20"
      asset: "shared/icons/player-stop.png"
-   layout: {"direction":"row","gap":2,"shrink":0,"height":28}
+   layout: {"direction":"row","gap":4,"shrink":0,"height":40}
    style: {"background":"transparent"}
    id: "n17"
  layout: {"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":{"top":3,"right":2,"bottom":16,"left":2}}
@@ -2182,6 +2184,7 @@ variants:
           machine.axis_slots.X.work.observed_at ==
           machine.axis_slots.Y.work.observed_at) ?? false : false
          id: "n8"
+         text_align: "center"
         -
          kind: "text"
          text: "XY position unavailable"
@@ -2206,6 +2209,7 @@ variants:
           machine.axis_slots.X.work.observed_at ==
           machine.axis_slots.Y.work.observed_at) ?? false : false)
          id: "n9"
+         text_align: "center"
         -
          kind: "text"
          text: "Select a target on the map"
@@ -3275,6 +3279,7 @@ variants:
             machine.axis_slots.X.work.observed_at ==
             machine.axis_slots.Y.work.observed_at) ?? false : false
            id: "n8"
+           text_align: "center"
           -
            kind: "text"
            text: "XY position unavailable"
@@ -3301,6 +3306,7 @@ variants:
             machine.axis_slots.X.work.observed_at ==
             machine.axis_slots.Y.work.observed_at) ?? false : false)
            id: "n9"
+           text_align: "center"
           -
            kind: "text"
            text: "Select a target on the map"
@@ -3838,5 +3844,5 @@ on_leave:
 extensions:
  smoothie-control:short-display-rail:
   home: "home.yaml"
-  icons: "icons/"
+  icons: "shared/icons/"
   machine_status: true

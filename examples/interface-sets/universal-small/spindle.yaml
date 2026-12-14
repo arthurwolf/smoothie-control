@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "shared/icons/tools.png"
+          asset: "shared/icons/rotate-clockwise.png"
           layout:
             width: 20
             height: 20
@@ -40,7 +40,7 @@ root:
             shrink: 1
             min_width: 0
           style:
-            text_role: "compact_title"
+            text_role: "section"
             foreground: "foreground"
             background: "transparent"
           max_lines: 2
@@ -223,11 +223,16 @@ root:
               bindings:
                 text: >-
                   text((at(machine.devices.spindle_slot, parameters.device ??
-                  "-1").id ?? machine.interface_profile.spindle_output) ?? "—")
+                  "-1").id ?? machine.interface_profile.spindle_output) ?? "No
+                  reading")
               id: "n14"
           layout:
             gap: 3
-            padding: 10
+            padding:
+              top: 4
+              bottom: 4
+              left: 8
+              right: 8
             shrink: 0
           style:
             background: "surface"
@@ -664,7 +669,7 @@ root:
             (screen.output_setpoint_delivery ?? "") != "pending"
           id: "n26"
       layout:
-        gap: 4
+        gap: 7
         grow: 1
         basis: 0
         overflow: "scroll"
@@ -747,7 +752,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/tools.png"
+              asset: "shared/icons/rotate-clockwise.png"
               layout:
                 width: 20
                 height: 20
@@ -951,6 +956,8 @@ variants:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
                     text_role: "caption"
                     foreground: "foreground"
@@ -959,12 +966,14 @@ variants:
                     text: >-
                       text((at(machine.devices.spindle_slot, parameters.device
                       ?? "-1").id ?? machine.interface_profile.spindle_output)
-                      ?? "—")
+                      ?? "No reading")
                   id: "n14"
               layout:
-                gap: 3
+                gap: 10
                 padding: 4
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -1518,7 +1527,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/tools.png"
+              asset: "shared/icons/rotate-clockwise.png"
               layout:
                 width: 20
                 height: 20
@@ -1730,7 +1739,7 @@ variants:
                     text: >-
                       text((at(machine.devices.spindle_slot, parameters.device
                       ?? "-1").id ?? machine.interface_profile.spindle_output)
-                      ?? "—")
+                      ?? "No reading")
                   id: "n14"
               layout:
                 gap: 3
@@ -2289,7 +2298,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/tools.png"
+              asset: "shared/icons/rotate-clockwise.png"
               layout:
                 width: 12
                 height: 12
@@ -2490,6 +2499,8 @@ variants:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
                     text_role: "tiny_button"
                     foreground: "foreground"
@@ -2498,12 +2509,14 @@ variants:
                     text: >-
                       text((at(machine.devices.spindle_slot, parameters.device
                       ?? "-1").id ?? machine.interface_profile.spindle_output)
-                      ?? "—")
+                      ?? "No reading")
                   id: "n13"
               layout:
-                gap: 3
-                padding: 10
+                gap: 8
+                padding: 4
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -3054,7 +3067,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/tools.png"
+              asset: "shared/icons/rotate-clockwise.png"
               layout:
                 width: 12
                 height: 12
@@ -3361,11 +3374,11 @@ variants:
                     text: >-
                       text((at(machine.devices.spindle_slot, parameters.device
                       ?? "-1").id ?? machine.interface_profile.spindle_output)
-                      ?? "—")
+                      ?? "No reading")
                   id: "n14"
               layout:
                 gap: 3
-                padding: 10
+                padding: 4
                 shrink: 0
               style:
                 background: "surface"
@@ -3929,7 +3942,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/tools.png"
+              asset: "shared/icons/rotate-clockwise.png"
               layout:
                 width: 18
                 height: 18
@@ -4131,6 +4144,8 @@ variants:
                       layout:
                         height: "auto"
                         shrink: 0
+                        grow: 1
+                        basis: 0
                       style:
                         text_role: "caption"
                         foreground: "foreground"
@@ -4139,12 +4154,15 @@ variants:
                         text: >-
                           text((at(machine.devices.spindle_slot,
                           parameters.device ?? "-1").id ??
-                          machine.interface_profile.spindle_output) ?? "—")
+                          machine.interface_profile.spindle_output) ?? "No
+                          reading")
                       id: "n14"
                   layout:
-                    gap: 3
-                    padding: 10
+                    gap: 10
+                    padding: 4
                     shrink: 0
+                    direction: "row"
+                    align: "center"
                   style:
                     background: "surface"
                     radius: 10
@@ -4740,5 +4758,5 @@ requires: "machine.interface_profile.spindle == true"
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

@@ -73,9 +73,9 @@ def neutral_root(title, body, compact=False):
             'layout': {'direction': 'column', 'width': {'percent': 100},
                        'height': {'percent': 100}, 'padding': 6 if compact else 12, 'gap': 6},
             'style': {'background': 'background'}, 'children': [
-                {'kind': 'text', 'id': 'shared_title', 'text': title,
+                {'kind': 'text', 'id': 'shared_title', 'text': title, 'text_align': 'center',
                  'layout': {'height': height, 'shrink': 0},
-                 'style': {'foreground': 'foreground', 'text_role': 'caption' if compact else 'section'}},
+                 'style': {'background': 'transparent', 'foreground': 'foreground', 'text_role': 'tiny_title' if compact else 'section'}},
                 body,
                 {'kind': 'button', 'id': 'shared_back', 'text': 'Back',
                  'layout': {'height': height, 'shrink': 0},

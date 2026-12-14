@@ -19,7 +19,7 @@ root:
    children:
     -
      kind: "icon"
-     asset: "shared/icons/arrows-move.png"
+     asset: "shared/icons/arrows-diagonal.png"
      layout:
       width: 24
       height: 24
@@ -106,6 +106,7 @@ root:
        (machine.timestamp ?? 0) <= 0 ? "Wait for controller status." : "This
        axis is unavailable in the current setup."
      id: "unavailable-reason"
+     text_align: "center"
     -
      kind: "button"
      text: "Machine status"
@@ -127,7 +128,7 @@ root:
         target: "status.yaml"
         mode: "push"
      id: "n7"
-     text_align: "start"
+     text_align: "center"
      asset: "shared/icons/activity.png"
    layout:
     gap: 12
@@ -211,7 +212,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "shared/icons/arrows-move.png"
+       asset: "shared/icons/arrows-diagonal.png"
        layout:
         width: 24
         height: 24
@@ -290,7 +291,7 @@ variants:
         height: "auto"
         shrink: 0
        style:
-        text_role: "caption"
+        text_role: "body"
         foreground: "foreground"
         background: "transparent"
        bindings:
@@ -468,10 +469,7 @@ variants:
           direction: "row"
           gap: 8
           shrink: 0
-          basis: 46
-          min_height: 46
-          max_height: 96
-          grow: 1
+          height: 64
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -589,10 +587,7 @@ variants:
           direction: "row"
           gap: 8
           shrink: 0
-          basis: 46
-          min_height: 46
-          max_height: 96
-          grow: 1
+          height: 64
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
@@ -710,10 +705,7 @@ variants:
           direction: "row"
           gap: 8
           shrink: 0
-          basis: 46
-          min_height: 46
-          max_height: 96
-          grow: 1
+          height: 64
          visible_when: >-
           ((parameters.axis == "b" && parameters.mode == "fine") ||
           (parameters.axis == "b" && parameters.mode == "coarse")) ||
@@ -831,10 +823,7 @@ variants:
           direction: "row"
           gap: 8
           shrink: 0
-          basis: 46
-          min_height: 46
-          max_height: 96
-          grow: 1
+          height: 64
          visible_when: >-
           ((parameters.axis == "x" && parameters.mode == "fine") ||
           (parameters.axis == "x" && parameters.mode == "coarse")) ||
@@ -952,10 +941,7 @@ variants:
           direction: "row"
           gap: 8
           shrink: 0
-          basis: 46
-          min_height: 46
-          max_height: 96
-          grow: 1
+          height: 64
          visible_when: >-
           ((parameters.axis == "z" && parameters.mode == "fine") ||
           (parameters.axis == "z" && parameters.mode == "coarse")) ||
@@ -1073,10 +1059,7 @@ variants:
           direction: "row"
           gap: 8
           shrink: 0
-          basis: 46
-          min_height: 46
-          max_height: 96
-          grow: 1
+          height: 64
          visible_when: >-
           ((parameters.axis == "b" && parameters.mode == "fine") ||
           (parameters.axis == "b" && parameters.mode == "coarse")) ||
@@ -1085,10 +1068,6 @@ variants:
        layout:
         gap: 8
         shrink: 0
-        grow: 6
-        basis: 316
-        min_height: 316
-        max_height: 616
        style:
         background: "transparent"
        visible_when: >-
@@ -1107,8 +1086,8 @@ variants:
         height: "auto"
         shrink: 0
        style:
-        text_role: "caption"
-        foreground: "muted"
+        text_role: "body"
+        foreground: "foreground"
         background: "transparent"
        bindings:
         text: >-
@@ -1159,8 +1138,8 @@ variants:
         height: "auto"
         shrink: 0
        style:
-        text_role: "caption"
-        foreground: "muted"
+        text_role: "body"
+        foreground: "foreground"
         background: "transparent"
        visible_when: >-
         parameters.axis != "x" && parameters.axis != "y" && parameters.axis !=
@@ -1493,7 +1472,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "shared/icons/arrows-move.png"
+       asset: "shared/icons/arrows-diagonal.png"
        layout:
         width: 24
         height: 24
@@ -1577,11 +1556,14 @@ variants:
            layout:
             height: "auto"
             shrink: 0
+            grow: 0
+            basis: 78
            style:
             text_role: "caption"
             foreground: "muted"
             background: "transparent"
            id: "n8"
+           text_align: "start"
           -
            kind: "text"
            text: "—"
@@ -1589,17 +1571,22 @@ variants:
            layout:
             height: "auto"
             shrink: 0
+            grow: 1
+            basis: 0
            style:
-            text_role: "section"
+            text_role: "body"
             foreground: "foreground"
             background: "transparent"
            bindings:
-            text: "text(machine.machine_state ?? \"—\")"
+            text: "text(machine.machine_state ?? \"No reading\")"
            id: "n9"
+           text_align: "start"
          layout:
-          gap: 3
-          padding: 10
+          gap: 6
+          padding: 6
           shrink: 0
+          direction: "row"
+          align: "center"
          style:
           background: "surface"
           radius: 10
@@ -1614,11 +1601,14 @@ variants:
            layout:
             height: "auto"
             shrink: 0
+            grow: 0
+            basis: 78
            style:
             text_role: "caption"
             foreground: "muted"
             background: "transparent"
            id: "n11"
+           text_align: "start"
           -
            kind: "text"
            text: "—"
@@ -1626,17 +1616,22 @@ variants:
            layout:
             height: "auto"
             shrink: 0
+            grow: 1
+            basis: 0
            style:
-            text_role: "section"
+            text_role: "body"
             foreground: "foreground"
             background: "transparent"
            bindings:
-            text: "text(machine.job.path ?? \"—\")"
+            text: "text(machine.job.path ?? \"No reading\")"
            id: "n12"
+           text_align: "start"
          layout:
-          gap: 3
-          padding: 10
+          gap: 6
+          padding: 6
           shrink: 0
+          direction: "row"
+          align: "center"
          style:
           background: "surface"
           radius: 10
@@ -1646,16 +1641,19 @@ variants:
          children:
           -
            kind: "text"
-           text: "Progress"
+           text: "Progress (%)"
            wrap: "word"
            layout:
             height: "auto"
             shrink: 0
+            grow: 0
+            basis: 78
            style:
             text_role: "caption"
             foreground: "muted"
             background: "transparent"
            id: "n14"
+           text_align: "start"
           -
            kind: "text"
            text: "—"
@@ -1663,19 +1661,24 @@ variants:
            layout:
             height: "auto"
             shrink: 0
+            grow: 1
+            basis: 0
            style:
-            text_role: "mono"
+            text_role: "body"
             foreground: "foreground"
             background: "transparent"
            bindings:
             text: >-
              (machine.job.percent.validity ?? "unknown") == "known" ?
-             text(machine.job.percent.value ?? "—") : "—"
+             text(machine.job.percent.value ?? "No reading") : "No reading"
            id: "n15"
+           text_align: "start"
          layout:
-          gap: 3
-          padding: 10
+          gap: 6
+          padding: 6
           shrink: 0
+          direction: "row"
+          align: "center"
          style:
           background: "surface"
           radius: 10
@@ -1683,7 +1686,7 @@ variants:
         -
          kind: "menu_link"
          text: "Job"
-         icon: "icons/player-play.png"
+         icon: "shared/icons/player-play.png"
          variant: "normal"
          events:
           activate:
@@ -1696,7 +1699,7 @@ variants:
         -
          kind: "menu_link"
          text: "Coordinates"
-         icon: "icons/focus-2.png"
+         icon: "shared/icons/focus-2.png"
          variant: "normal"
          events:
           activate:
@@ -1709,7 +1712,7 @@ variants:
         -
          kind: "menu_link"
          text: "Motion"
-         icon: "icons/arrows-move.png"
+         icon: "shared/icons/arrows-move.png"
          variant: "current"
          events:
           activate:
@@ -1722,7 +1725,7 @@ variants:
         -
          kind: "menu_link"
          text: "Settings"
-         icon: "icons/settings.png"
+         icon: "shared/icons/settings.png"
          variant: "normal"
          events:
           activate:
@@ -1759,7 +1762,7 @@ variants:
           height: "auto"
           shrink: 0
          style:
-          text_role: "caption"
+          text_role: "section"
           foreground: "foreground"
           background: "transparent"
          bindings:
@@ -1790,6 +1793,7 @@ variants:
            parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" :
            "C")))), "unit")) : "Position unavailable"
          id: "n22"
+         text_align: "center"
         -
          kind: "button"
          text: "Jog rotary axis"
@@ -1938,9 +1942,8 @@ variants:
             direction: "row"
             gap: 8
             shrink: 0
-            basis: 46
-            min_height: 46
-            max_height: 96
+            height: 88
+            basis: 0
             grow: 1
            visible_when: >-
             ((parameters.axis == "x" && parameters.mode == "fine") ||
@@ -2059,9 +2062,8 @@ variants:
             direction: "row"
             gap: 8
             shrink: 0
-            basis: 46
-            min_height: 46
-            max_height: 96
+            height: 88
+            basis: 0
             grow: 1
            visible_when: >-
             ((parameters.axis == "z" && parameters.mode == "fine") ||
@@ -2180,9 +2182,8 @@ variants:
             direction: "row"
             gap: 8
             shrink: 0
-            basis: 46
-            min_height: 46
-            max_height: 96
+            height: 88
+            basis: 0
             grow: 1
            visible_when: >-
             ((parameters.axis == "b" && parameters.mode == "fine") ||
@@ -2301,9 +2302,8 @@ variants:
             direction: "row"
             gap: 8
             shrink: 0
-            basis: 46
-            min_height: 46
-            max_height: 96
+            height: 88
+            basis: 0
             grow: 1
            visible_when: >-
             ((parameters.axis == "x" && parameters.mode == "fine") ||
@@ -2422,9 +2422,8 @@ variants:
             direction: "row"
             gap: 8
             shrink: 0
-            basis: 46
-            min_height: 46
-            max_height: 96
+            height: 88
+            basis: 0
             grow: 1
            visible_when: >-
             ((parameters.axis == "z" && parameters.mode == "fine") ||
@@ -2543,9 +2542,8 @@ variants:
             direction: "row"
             gap: 8
             shrink: 0
-            basis: 46
-            min_height: 46
-            max_height: 96
+            height: 88
+            basis: 0
             grow: 1
            visible_when: >-
             ((parameters.axis == "b" && parameters.mode == "fine") ||
@@ -2555,10 +2553,7 @@ variants:
          layout:
           gap: 8
           shrink: 0
-          grow: 6
-          basis: 316
-          min_height: 316
-          max_height: 616
+          direction: "row"
          style:
           background: "transparent"
          visible_when: >-
@@ -2577,8 +2572,8 @@ variants:
           height: "auto"
           shrink: 0
          style:
-          text_role: "caption"
-          foreground: "muted"
+          text_role: "body"
+          foreground: "foreground"
           background: "transparent"
          bindings:
           text: >-
@@ -2621,6 +2616,7 @@ variants:
           parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" : "C")))),
           "validity") == "known")) ?? false))
          id: "n37"
+         text_align: "center"
         -
          kind: "text"
          text: "Rotary axis. Jog in degree steps."
@@ -2629,8 +2625,8 @@ variants:
           height: "auto"
           shrink: 0
          style:
-          text_role: "caption"
-          foreground: "muted"
+          text_role: "body"
+          foreground: "foreground"
           background: "transparent"
          visible_when: >-
           parameters.axis != "x" && parameters.axis != "y" && parameters.axis !=
@@ -2946,5 +2942,5 @@ parameters:
 extensions:
  smoothie-control:short-display-rail:
   home: "home.yaml"
-  icons: "icons/"
+  icons: "shared/icons/"
   machine_status: true

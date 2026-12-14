@@ -20,7 +20,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "shared/icons/settings.png"
+          asset: "shared/icons/heartbeat.png"
           layout:
             width: 24
             height: 24
@@ -66,37 +66,50 @@ root:
       kind: "container"
       children:
         -
-          kind: "text"
-          text: "Machine status"
-          wrap: "word"
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Machine status"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "section"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: "text(machine.machine_state ?? \"Waiting for status\")"
+              id: "n7"
+              text_align: "center"
+            -
+              kind: "text"
+              text: "Alarm observations unavailable"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm observations
+                  unavailable" : (len(machine.alarm_messages) ?? -1) == 0 ? "No
+                  alarms reported" : concat("Reported alarms: ",
+                  text((len(machine.alarm_messages) ?? -1)))
+              id: "n8"
+              text_align: "center"
           layout:
-            height: "auto"
+            gap: 4
+            padding: 6
             shrink: 0
           style:
-            text_role: "caption"
-            foreground: "muted"
-            background: "transparent"
-          bindings:
-            text: "text(machine.machine_state ?? \"Waiting for status\")"
+            background: "surface"
+            radius: 12
           id: "n6"
-        -
-          kind: "text"
-          text: "Alarm observations unavailable"
-          wrap: "word"
-          layout:
-            height: "auto"
-            shrink: 0
-          style:
-            text_role: "caption"
-            foreground: "foreground"
-            background: "transparent"
-          bindings:
-            text: >-
-              (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm observations
-              unavailable" : (len(machine.alarm_messages) ?? -1) == 0 ? "No
-              alarms reported" : concat("Reported alarms: ",
-              text((len(machine.alarm_messages) ?? -1)))
-          id: "n7"
         -
           kind: "container"
           children:
@@ -108,7 +121,7 @@ root:
                 grow: 1
                 basis: 0
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -118,7 +131,7 @@ root:
                     kind: "navigate"
                     target: "shared/machine-v1/diagnostics/alarms.yaml"
                     mode: "push"
-              id: "n9"
+              id: "n10"
               text_align: "start"
               asset: "shared/icons/alert-triangle.png"
             -
@@ -129,7 +142,7 @@ root:
                 grow: 1
                 basis: 0
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -139,7 +152,7 @@ root:
                     kind: "navigate"
                     target: "connection.yaml"
                     mode: "push"
-              id: "n10"
+              id: "n11"
               text_align: "start"
               asset: "shared/icons/plug-connected.png"
           layout:
@@ -150,7 +163,7 @@ root:
             min_height: 46
             max_height: 96
             grow: 1
-          id: "n8"
+          id: "n9"
           style:
             background: "transparent"
         -
@@ -163,7 +176,7 @@ root:
             max_height: 96
             grow: 1
           style:
-            text_role: "button"
+            text_role: "compact_title"
             background: "surface"
             foreground: "foreground"
             radius: 8
@@ -173,7 +186,7 @@ root:
                 kind: "navigate"
                 target: "jobs.yaml"
                 mode: "push"
-          id: "n11"
+          id: "n12"
           text_align: "start"
           asset: "shared/icons/folder.png"
         -
@@ -186,7 +199,7 @@ root:
             max_height: 96
             grow: 1
           style:
-            text_role: "button"
+            text_role: "compact_title"
             background: "surface"
             foreground: "foreground"
             radius: 8
@@ -196,7 +209,7 @@ root:
                 kind: "navigate"
                 target: "shared/machine-v1/information/live-network.yaml"
                 mode: "push"
-          id: "n12"
+          id: "n13"
           text_align: "start"
           asset: "shared/icons/network.png"
         -
@@ -209,7 +222,7 @@ root:
             max_height: 96
             grow: 1
           style:
-            text_role: "button"
+            text_role: "compact_title"
             background: "surface"
             foreground: "foreground"
             radius: 8
@@ -219,11 +232,11 @@ root:
                 kind: "navigate"
                 target: "shared/machine-v1/information/overview.yaml"
                 mode: "push"
-          id: "n13"
+          id: "n14"
           text_align: "start"
           asset: "shared/icons/eye.png"
       layout:
-        gap: 12
+        gap: 5
         grow: 1
         basis: 0
         overflow: "scroll"
@@ -250,7 +263,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n15"
+          id: "n16"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -271,7 +284,7 @@ root:
                 kind: "navigate"
                 target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
-          id: "n16"
+          id: "n17"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -280,7 +293,7 @@ root:
         height: 40
       style:
         background: "transparent"
-      id: "n14"
+      id: "n15"
   layout:
     width:
       percent: 100
@@ -305,7 +318,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/settings.png"
+              asset: "shared/icons/heartbeat.png"
               layout:
                 width: 34
                 height: 34
@@ -351,37 +364,50 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
-              text: "Machine status"
-              wrap: "word"
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Machine status"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "medium_section"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: "text(machine.machine_state ?? \"Waiting for status\")"
+                  id: "n7"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Alarm observations unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "medium_caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm
+                      observations unavailable" : (len(machine.alarm_messages)
+                      ?? -1) == 0 ? "No alarms reported" : concat("Reported
+                      alarms: ", text((len(machine.alarm_messages) ?? -1)))
+                  id: "n8"
+                  text_align: "center"
               layout:
-                height: "auto"
+                gap: 8
+                padding: 11
                 shrink: 0
               style:
-                text_role: "medium_caption"
-                foreground: "muted"
-                background: "transparent"
-              bindings:
-                text: "text(machine.machine_state ?? \"Waiting for status\")"
+                background: "surface"
+                radius: 17
               id: "n6"
-            -
-              kind: "text"
-              text: "Alarm observations unavailable"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm observations
-                  unavailable" : (len(machine.alarm_messages) ?? -1) == 0 ? "No
-                  alarms reported" : concat("Reported alarms: ",
-                  text((len(machine.alarm_messages) ?? -1)))
-              id: "n7"
             -
               kind: "container"
               children:
@@ -403,8 +429,8 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/diagnostics/alarms.yaml"
                         mode: "push"
-                  id: "n9"
-                  text_align: "start"
+                  id: "n10"
+                  text_align: "center"
                   asset: "shared/icons/alert-triangle.png"
                 -
                   kind: "button"
@@ -424,18 +450,18 @@ variants:
                         kind: "navigate"
                         target: "connection.yaml"
                         mode: "push"
-                  id: "n10"
-                  text_align: "start"
+                  id: "n11"
+                  text_align: "center"
                   asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 8
                 shrink: 0
-                basis: 64
-                min_height: 64
+                basis: 56
+                min_height: 56
                 max_height: 104
                 grow: 1
-              id: "n8"
+              id: "n9"
               style:
                 background: "transparent"
             -
@@ -443,8 +469,8 @@ variants:
               text: "Machine SD"
               layout:
                 shrink: 0
-                basis: 64
-                min_height: 64
+                basis: 56
+                min_height: 56
                 max_height: 104
                 grow: 1
               style:
@@ -458,16 +484,16 @@ variants:
                     kind: "navigate"
                     target: "jobs.yaml"
                     mode: "push"
-              id: "n11"
-              text_align: "start"
+              id: "n12"
+              text_align: "center"
               asset: "shared/icons/folder.png"
             -
               kind: "button"
               text: "Network observations"
               layout:
                 shrink: 0
-                basis: 64
-                min_height: 64
+                basis: 56
+                min_height: 56
                 max_height: 104
                 grow: 1
               style:
@@ -481,16 +507,16 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/information/live-network.yaml"
                     mode: "push"
-              id: "n12"
-              text_align: "start"
+              id: "n13"
+              text_align: "center"
               asset: "shared/icons/network.png"
             -
               kind: "button"
               text: "All observations"
               layout:
                 shrink: 0
-                basis: 64
-                min_height: 64
+                basis: 56
+                min_height: 56
                 max_height: 104
                 grow: 1
               style:
@@ -504,11 +530,11 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/information/overview.yaml"
                     mode: "push"
-              id: "n13"
-              text_align: "start"
+              id: "n14"
+              text_align: "center"
               asset: "shared/icons/eye.png"
           layout:
-            gap: 17
+            gap: 8
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -535,7 +561,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n15"
+              id: "n16"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -556,7 +582,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n16"
+              id: "n17"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -565,7 +591,7 @@ variants:
             height: 56
           style:
             background: "transparent"
-          id: "n14"
+          id: "n15"
       layout:
         width:
           percent: 100
@@ -620,37 +646,364 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
-              text: "Machine status"
-              wrap: "word"
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Machine status"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: "text(machine.machine_state ?? \"Waiting for status\")"
+                  id: "n7"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Alarm observations unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm
+                      observations unavailable" : (len(machine.alarm_messages)
+                      ?? -1) == 0 ? "No alarms reported" : concat("Reported
+                      alarms: ", text((len(machine.alarm_messages) ?? -1)))
+                  id: "n8"
+                  text_align: "center"
               layout:
-                height: "auto"
+                gap: 6
+                padding: 8
                 shrink: 0
               style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              bindings:
-                text: "text(machine.machine_state ?? \"Waiting for status\")"
+                background: "surface"
+                radius: 12
               id: "n6"
             -
-              kind: "text"
-              text: "Alarm observations unavailable"
-              wrap: "word"
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/alarms.yaml"
+                        mode: "push"
+                  id: "n10"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "center"
+                  asset: "shared/icons/alert-triangle.png"
+                -
+                  kind: "button"
+                  text: "Connection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "connection.yaml"
+                        mode: "push"
+                  id: "n11"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "center"
+                  asset: "shared/icons/plug-connected.png"
               layout:
-                height: "auto"
+                direction: "column"
+                gap: 6
+                shrink: 0
+                basis: 126
+                min_height: 126
+                max_height: 202
+                grow: 2
+              id: "n9"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Machine SD"
+              layout:
+                shrink: 0
+                basis: 60
+                min_height: 60
+                max_height: 98
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "jobs.yaml"
+                    mode: "push"
+              id: "n12"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "center"
+              asset: "shared/icons/folder.png"
+            -
+              kind: "button"
+              text: "Network observations"
+              layout:
+                shrink: 0
+                basis: 60
+                min_height: 60
+                max_height: 98
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/information/live-network.yaml"
+                    mode: "push"
+              id: "n13"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "center"
+              asset: "shared/icons/network.png"
+              icon_stack: true
+            -
+              kind: "button"
+              text: "All observations"
+              layout:
+                shrink: 0
+                basis: 60
+                min_height: 60
+                max_height: 98
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/information/overview.yaml"
+                    mode: "push"
+              id: "n14"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "center"
+              asset: "shared/icons/eye.png"
+          layout:
+            gap: 6
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n16"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n17"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n15"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_height: 159
+    priority: 20
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/heartbeat.png"
+              layout:
+                width: 12
+                height: 12
                 shrink: 0
               style:
-                text_role: "caption"
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Machine health"
+              wrap: "word"
+              layout:
+                height: 12
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_button"
                 foreground: "foreground"
                 background: "transparent"
-              bindings:
-                text: >-
-                  (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm observations
-                  unavailable" : (len(machine.alarm_messages) ?? -1) == 0 ? "No
-                  alarms reported" : concat("Reported alarms: ",
-                  text((len(machine.alarm_messages) ?? -1)))
-              id: "n7"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n3"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: 12
+            shrink: 0
+            padding:
+              top: 0
+              right: 3
+              bottom: 0
+              left: 3
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Machine status"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: "text(machine.machine_state ?? \"Waiting for status\")"
+                  id: "n6"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Alarm observations unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm
+                      observations unavailable" : (len(machine.alarm_messages)
+                      ?? -1) == 0 ? "No alarms reported" : concat("Reported
+                      alarms: ", text((len(machine.alarm_messages) ?? -1)))
+                  id: "n7"
+                  text_align: "center"
+              layout:
+                gap: 2
+                padding: 4
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n5"
             -
               kind: "container"
               children:
@@ -706,9 +1059,9 @@ variants:
                 direction: "row"
                 gap: 6
                 shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
+                basis: 18
+                min_height: 18
+                max_height: 30
                 grow: 1
               id: "n8"
               style:
@@ -718,9 +1071,9 @@ variants:
               text: "Machine SD"
               layout:
                 shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
+                basis: 18
+                min_height: 18
+                max_height: 30
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -744,9 +1097,9 @@ variants:
               text: "Network observations"
               layout:
                 shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
+                basis: 18
+                min_height: 18
+                max_height: 30
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -770,9 +1123,9 @@ variants:
               text: "All observations"
               layout:
                 shrink: 0
-                basis: 28
-                min_height: 28
-                max_height: 60
+                basis: 18
+                min_height: 18
+                max_height: 30
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -786,306 +1139,6 @@ variants:
                     target: "shared/machine-v1/information/overview.yaml"
                     mode: "push"
               id: "n13"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "shared/icons/eye.png"
-          layout:
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n15"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "shared/icons/arrow-left.png"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "shared/machine-v1/common/stop.yaml"
-                    mode: "push"
-              id: "n16"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "shared/icons/player-stop.png"
-          layout:
-            direction: "row"
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n14"
-      layout:
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_height: 159
-    priority: 20
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "shared/icons/settings.png"
-              layout:
-                width: 12
-                height: 12
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              id: "n2-title-icon"
-            -
-              kind: "text"
-              text: "Machine health"
-              wrap: "word"
-              layout:
-                height: 12
-                shrink: 1
-                min_width: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            justify: "center"
-            gap: 6
-            height: 12
-            shrink: 0
-            padding:
-              top: 0
-              right: 3
-              bottom: 0
-              left: 3
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Machine status"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "muted"
-                background: "transparent"
-              bindings:
-                text: "text(machine.machine_state ?? \"Waiting for status\")"
-              id: "n5"
-            -
-              kind: "text"
-              text: "Alarm observations unavailable"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm observations
-                  unavailable" : (len(machine.alarm_messages) ?? -1) == 0 ? "No
-                  alarms reported" : concat("Reported alarms: ",
-                  text((len(machine.alarm_messages) ?? -1)))
-              id: "n6"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  text: "Alarms"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "shared/machine-v1/diagnostics/alarms.yaml"
-                        mode: "push"
-                  id: "n8"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "shared/icons/alert-triangle.png"
-                -
-                  kind: "button"
-                  text: "Connection"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "connection.yaml"
-                        mode: "push"
-                  id: "n9"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "shared/icons/plug-connected.png"
-              layout:
-                direction: "row"
-                gap: 6
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              id: "n7"
-              style:
-                background: "transparent"
-            -
-              kind: "button"
-              text: "Machine SD"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "jobs.yaml"
-                    mode: "push"
-              id: "n10"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "shared/icons/folder.png"
-            -
-              kind: "button"
-              text: "Network observations"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "shared/machine-v1/information/live-network.yaml"
-                    mode: "push"
-              id: "n11"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              text_align: "start"
-              asset: "shared/icons/network.png"
-            -
-              kind: "button"
-              text: "All observations"
-              layout:
-                shrink: 0
-                basis: 18
-                min_height: 18
-                max_height: 30
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "shared/machine-v1/information/overview.yaml"
-                    mode: "push"
-              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1119,7 +1172,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n14"
+              id: "n15"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1142,7 +1195,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n15"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1153,7 +1206,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n13"
+          id: "n14"
       layout:
         width:
           percent: 100
@@ -1176,7 +1229,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/settings.png"
+              asset: "shared/icons/heartbeat.png"
               layout:
                 width: 20
                 height: 20
@@ -1222,37 +1275,50 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
-              text: "Machine status"
-              wrap: "word"
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Machine status"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: "text(machine.machine_state ?? \"Waiting for status\")"
+                  id: "n7"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Alarm observations unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm
+                      observations unavailable" : (len(machine.alarm_messages)
+                      ?? -1) == 0 ? "No alarms reported" : concat("Reported
+                      alarms: ", text((len(machine.alarm_messages) ?? -1)))
+                  id: "n8"
+                  text_align: "center"
               layout:
-                height: "auto"
+                gap: 6
+                padding: 8
                 shrink: 0
               style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              bindings:
-                text: "text(machine.machine_state ?? \"Waiting for status\")"
+                background: "surface"
+                radius: 12
               id: "n6"
-            -
-              kind: "text"
-              text: "Alarm observations unavailable"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm observations
-                  unavailable" : (len(machine.alarm_messages) ?? -1) == 0 ? "No
-                  alarms reported" : concat("Reported alarms: ",
-                  text((len(machine.alarm_messages) ?? -1)))
-              id: "n7"
             -
               kind: "container"
               children:
@@ -1274,7 +1340,7 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/diagnostics/alarms.yaml"
                         mode: "push"
-                  id: "n9"
+                  id: "n10"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -1298,7 +1364,7 @@ variants:
                         kind: "navigate"
                         target: "connection.yaml"
                         mode: "push"
-                  id: "n10"
+                  id: "n11"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -1312,7 +1378,7 @@ variants:
                 min_height: 28
                 max_height: 52
                 grow: 1
-              id: "n8"
+              id: "n9"
               style:
                 background: "transparent"
             -
@@ -1335,7 +1401,7 @@ variants:
                     kind: "navigate"
                     target: "jobs.yaml"
                     mode: "push"
-              id: "n11"
+              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1361,7 +1427,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/information/live-network.yaml"
                     mode: "push"
-              id: "n12"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1387,7 +1453,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/information/overview.yaml"
                     mode: "push"
-              id: "n13"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1421,7 +1487,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n15"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1445,7 +1511,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n16"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1457,7 +1523,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n14"
+          id: "n15"
       layout:
         width:
           percent: 100
@@ -1479,7 +1545,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/settings.png"
+              asset: "shared/icons/heartbeat.png"
               layout:
                 width: 12
                 height: 12
@@ -1520,37 +1586,50 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
-              text: "Machine status"
-              wrap: "word"
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Machine status"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: "text(machine.machine_state ?? \"Waiting for status\")"
+                  id: "n7"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Alarm observations unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm
+                      observations unavailable" : (len(machine.alarm_messages)
+                      ?? -1) == 0 ? "No alarms reported" : concat("Reported
+                      alarms: ", text((len(machine.alarm_messages) ?? -1)))
+                  id: "n8"
+                  text_align: "center"
               layout:
-                height: "auto"
+                gap: 6
+                padding: 8
                 shrink: 0
               style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              bindings:
-                text: "text(machine.machine_state ?? \"Waiting for status\")"
+                background: "surface"
+                radius: 12
               id: "n6"
-            -
-              kind: "text"
-              text: "Alarm observations unavailable"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm observations
-                  unavailable" : (len(machine.alarm_messages) ?? -1) == 0 ? "No
-                  alarms reported" : concat("Reported alarms: ",
-                  text((len(machine.alarm_messages) ?? -1)))
-              id: "n7"
             -
               kind: "container"
               children:
@@ -1572,7 +1651,7 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/diagnostics/alarms.yaml"
                         mode: "push"
-                  id: "n9"
+                  id: "n10"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -1596,7 +1675,7 @@ variants:
                         kind: "navigate"
                         target: "connection.yaml"
                         mode: "push"
-                  id: "n10"
+                  id: "n11"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -1610,7 +1689,7 @@ variants:
                 min_height: 28
                 max_height: 40
                 grow: 1
-              id: "n8"
+              id: "n9"
               style:
                 background: "transparent"
             -
@@ -1633,7 +1712,7 @@ variants:
                     kind: "navigate"
                     target: "jobs.yaml"
                     mode: "push"
-              id: "n11"
+              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1659,7 +1738,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/information/live-network.yaml"
                     mode: "push"
-              id: "n12"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1685,7 +1764,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/information/overview.yaml"
                     mode: "push"
-              id: "n13"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1719,7 +1798,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n15"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               text_align: "center"
@@ -1742,7 +1821,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n16"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               text_align: "center"
@@ -1753,7 +1832,7 @@ variants:
             height: 22
           style:
             background: "transparent"
-          id: "n14"
+          id: "n15"
       layout:
         width:
           percent: 100
@@ -1784,7 +1863,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/settings.png"
+              asset: "shared/icons/heartbeat.png"
               layout:
                 width: 12
                 height: 12
@@ -1825,37 +1904,50 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
-              text: "Machine status"
-              wrap: "word"
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Machine status"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "section"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: "text(machine.machine_state ?? \"Waiting for status\")"
+                  id: "n7"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Alarm observations unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm
+                      observations unavailable" : (len(machine.alarm_messages)
+                      ?? -1) == 0 ? "No alarms reported" : concat("Reported
+                      alarms: ", text((len(machine.alarm_messages) ?? -1)))
+                  id: "n8"
+                  text_align: "center"
               layout:
-                height: "auto"
+                gap: 3
+                padding: 5
                 shrink: 0
               style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              bindings:
-                text: "text(machine.machine_state ?? \"Waiting for status\")"
+                background: "surface"
+                radius: 12
               id: "n6"
-            -
-              kind: "text"
-              text: "Alarm observations unavailable"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm observations
-                  unavailable" : (len(machine.alarm_messages) ?? -1) == 0 ? "No
-                  alarms reported" : concat("Reported alarms: ",
-                  text((len(machine.alarm_messages) ?? -1)))
-              id: "n7"
             -
               kind: "container"
               children:
@@ -1877,7 +1969,7 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/diagnostics/alarms.yaml"
                         mode: "push"
-                  id: "n9"
+                  id: "n10"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -1901,7 +1993,7 @@ variants:
                         kind: "navigate"
                         target: "connection.yaml"
                         mode: "push"
-                  id: "n10"
+                  id: "n11"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -1915,7 +2007,7 @@ variants:
                 min_height: 32
                 max_height: 48
                 grow: 1
-              id: "n8"
+              id: "n9"
               style:
                 background: "transparent"
             -
@@ -1938,7 +2030,7 @@ variants:
                     kind: "navigate"
                     target: "jobs.yaml"
                     mode: "push"
-              id: "n11"
+              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1964,7 +2056,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/information/live-network.yaml"
                     mode: "push"
-              id: "n12"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1990,14 +2082,14 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/information/overview.yaml"
                     mode: "push"
-              id: "n13"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
               asset: "shared/icons/eye.png"
           layout:
-            gap: 12
+            gap: 4
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -2024,7 +2116,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n15"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2048,7 +2140,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n16"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2060,7 +2152,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n14"
+          id: "n15"
       layout:
         width:
           percent: 100
@@ -2086,7 +2178,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/settings.png"
+              asset: "shared/icons/heartbeat.png"
               layout:
                 width: 18
                 height: 18
@@ -2125,37 +2217,50 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
-              text: "Machine status"
-              wrap: "word"
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Machine status"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: "text(machine.machine_state ?? \"Waiting for status\")"
+                  id: "n7"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Alarm observations unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm
+                      observations unavailable" : (len(machine.alarm_messages)
+                      ?? -1) == 0 ? "No alarms reported" : concat("Reported
+                      alarms: ", text((len(machine.alarm_messages) ?? -1)))
+                  id: "n8"
+                  text_align: "center"
               layout:
-                height: "auto"
+                gap: 2
+                padding: 4
                 shrink: 0
               style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              bindings:
-                text: "text(machine.machine_state ?? \"Waiting for status\")"
+                background: "surface"
+                radius: 12
               id: "n6"
-            -
-              kind: "text"
-              text: "Alarm observations unavailable"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm observations
-                  unavailable" : (len(machine.alarm_messages) ?? -1) == 0 ? "No
-                  alarms reported" : concat("Reported alarms: ",
-                  text((len(machine.alarm_messages) ?? -1)))
-              id: "n7"
             -
               kind: "container"
               children:
@@ -2177,7 +2282,7 @@ variants:
                         kind: "navigate"
                         target: "shared/machine-v1/diagnostics/alarms.yaml"
                         mode: "push"
-                  id: "n9"
+                  id: "n10"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -2201,7 +2306,7 @@ variants:
                         kind: "navigate"
                         target: "connection.yaml"
                         mode: "push"
-                  id: "n10"
+                  id: "n11"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
@@ -2215,7 +2320,7 @@ variants:
                 min_height: 28
                 max_height: 44
                 grow: 1
-              id: "n8"
+              id: "n9"
               style:
                 background: "transparent"
             -
@@ -2238,7 +2343,7 @@ variants:
                     kind: "navigate"
                     target: "jobs.yaml"
                     mode: "push"
-              id: "n11"
+              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2264,7 +2369,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/information/live-network.yaml"
                     mode: "push"
-              id: "n12"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2290,7 +2395,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/information/overview.yaml"
                     mode: "push"
-              id: "n13"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2322,7 +2427,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n15"
+              id: "n16"
               asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
@@ -2344,7 +2449,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n16"
+              id: "n17"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -2354,7 +2459,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n14"
+          id: "n15"
       layout:
         direction: "row"
         width:
@@ -2369,5 +2474,5 @@ variants:
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

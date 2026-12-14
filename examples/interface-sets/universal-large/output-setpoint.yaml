@@ -103,10 +103,11 @@ root:
        "unknown") != "ready" ? "Waiting for the machine profile." : "This
        control is unavailable for the current machine."
      id: "unavailable-reason"
+     text_align: "center"
     -
      kind: "button"
      text: "Available tools"
-     layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+     layout: {"shrink":0,"basis":46,"min_height":46,"max_height":2000,"grow":1}
      style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
      events: {"activate":[{"kind":"navigate","target":"extensions.yaml","mode":"push"}]}
      visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
@@ -116,7 +117,7 @@ root:
     -
      kind: "button"
      text: "Machine configuration"
-     layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+     layout: {"shrink":0,"basis":46,"min_height":46,"max_height":2000,"grow":1}
      style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
      events: {"activate":[{"kind":"navigate","target":"discovery.yaml","mode":"push"}]}
      visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
@@ -262,6 +263,7 @@ variants:
            max: 300
            step: 5
            visible_when: "(parameters.output == \"hotend\")"
+           style: {"text_role":"section"}
           -
            kind: "number_input"
            id: "operator_bed_value"
@@ -275,6 +277,7 @@ variants:
            max: 120
            step: 5
            visible_when: "(parameters.output == \"bed\")"
+           style: {"text_role":"section"}
           -
            kind: "number_input"
            id: "operator_fan_value"
@@ -288,6 +291,7 @@ variants:
            max: 255
            step: 16
            visible_when: "(parameters.output == \"fan\")"
+           style: {"text_role":"section"}
           -
            kind: "number_input"
            id: "operator_spindle_value"
@@ -301,6 +305,7 @@ variants:
            max: 24000
            step: 100
            visible_when: "(parameters.output == \"spindle\")"
+           style: {"text_role":"section"}
           -
            kind: "number_input"
            id: "operator_spindle_normalized_value"
@@ -314,6 +319,7 @@ variants:
            max: 1
            step: 0.05
            visible_when: "(parameters.output == \"spindle-normalized\")"
+           style: {"text_role":"section"}
          layout: {"direction":"row","align":"center","gap":6,"shrink":0}
          id: "n10"
          style: {"background":"transparent"}
@@ -969,7 +975,7 @@ variants:
        layout: {"gap":6,"padding":8,"shrink":0}
        style: {"background":"surface","radius":12}
        id: "n70"
-     layout: {"gap":12,"grow":1,"basis":0,"overflow":"scroll"}
+     layout: {"gap":6,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -1035,7 +1041,7 @@ variants:
        text: "Output setpoint"
        wrap: "word"
        layout: {"height":"auto","shrink":1,"min_width":0}
-       style: {"text_role":"section","foreground":"foreground","background":"transparent"}
+       style: {"text_role":"compact_title","foreground":"foreground","background":"transparent"}
        max_lines: 2
        overflow: "ellipsis"
        bindings:
@@ -1103,19 +1109,21 @@ variants:
            kind: "text"
            text: "State"
            wrap: "word"
-           layout: {"height":"auto","shrink":0}
+           layout: {"height":"auto","shrink":0,"grow":0,"basis":78}
            style: {"text_role":"caption","foreground":"muted","background":"transparent"}
            id: "n11"
+           text_align: "start"
           -
            kind: "text"
            text: "—"
            wrap: "word"
-           layout: {"height":"auto","shrink":0}
-           style: {"text_role":"section","foreground":"foreground","background":"transparent"}
+           layout: {"height":"auto","shrink":0,"grow":1,"basis":0}
+           style: {"text_role":"body","foreground":"foreground","background":"transparent"}
            bindings:
-            text: "text(machine.machine_state ?? \"—\")"
+            text: "text(machine.machine_state ?? \"No reading\")"
            id: "n12"
-         layout: {"gap":3,"padding":10,"shrink":0}
+           text_align: "start"
+         layout: {"gap":6,"padding":6,"shrink":0,"direction":"row","align":"center"}
          style: {"background":"surface","radius":10}
          id: "n10"
         -
@@ -1125,19 +1133,21 @@ variants:
            kind: "text"
            text: "Job"
            wrap: "word"
-           layout: {"height":"auto","shrink":0}
+           layout: {"height":"auto","shrink":0,"grow":0,"basis":78}
            style: {"text_role":"caption","foreground":"muted","background":"transparent"}
            id: "n14"
+           text_align: "start"
           -
            kind: "text"
            text: "—"
            wrap: "word"
-           layout: {"height":"auto","shrink":0}
-           style: {"text_role":"section","foreground":"foreground","background":"transparent"}
+           layout: {"height":"auto","shrink":0,"grow":1,"basis":0}
+           style: {"text_role":"body","foreground":"foreground","background":"transparent"}
            bindings:
-            text: "text(machine.job.path ?? \"—\")"
+            text: "text(machine.job.path ?? \"No reading\")"
            id: "n15"
-         layout: {"gap":3,"padding":10,"shrink":0}
+           text_align: "start"
+         layout: {"gap":6,"padding":6,"shrink":0,"direction":"row","align":"center"}
          style: {"background":"surface","radius":10}
          id: "n13"
         -
@@ -1145,29 +1155,31 @@ variants:
          children:
           -
            kind: "text"
-           text: "Progress"
+           text: "Progress (%)"
            wrap: "word"
-           layout: {"height":"auto","shrink":0}
+           layout: {"height":"auto","shrink":0,"grow":0,"basis":78}
            style: {"text_role":"caption","foreground":"muted","background":"transparent"}
            id: "n17"
+           text_align: "start"
           -
            kind: "text"
            text: "—"
            wrap: "word"
-           layout: {"height":"auto","shrink":0}
-           style: {"text_role":"mono","foreground":"foreground","background":"transparent"}
+           layout: {"height":"auto","shrink":0,"grow":1,"basis":0}
+           style: {"text_role":"body","foreground":"foreground","background":"transparent"}
            bindings:
             text: >-
              (machine.job.percent.validity ?? "unknown") == "known" ?
-             text(machine.job.percent.value ?? "—") : "—"
+             text(machine.job.percent.value ?? "No reading") : "No reading"
            id: "n18"
-         layout: {"gap":3,"padding":10,"shrink":0}
+           text_align: "start"
+         layout: {"gap":6,"padding":6,"shrink":0,"direction":"row","align":"center"}
          style: {"background":"surface","radius":10}
          id: "n16"
         -
          kind: "menu_link"
          text: "Job"
-         icon: "icons/player-play.png"
+         icon: "shared/icons/player-play.png"
          variant: "current"
          events: {"activate":[{"kind":"navigate","target":"job.yaml","mode":"push"}]}
          id: "n19"
@@ -1175,7 +1187,7 @@ variants:
         -
          kind: "menu_link"
          text: "Coordinates"
-         icon: "icons/focus-2.png"
+         icon: "shared/icons/focus-2.png"
          variant: "normal"
          events: {"activate":[{"kind":"navigate","target":"axis-info.yaml","mode":"push"}]}
          id: "n20"
@@ -1183,7 +1195,7 @@ variants:
         -
          kind: "menu_link"
          text: "Motion"
-         icon: "icons/arrows-move.png"
+         icon: "shared/icons/arrows-move.png"
          variant: "normal"
          events: {"activate":[{"kind":"navigate","target":"motion.yaml","mode":"push"}]}
          id: "n21"
@@ -1191,7 +1203,7 @@ variants:
         -
          kind: "menu_link"
          text: "Settings"
-         icon: "icons/settings.png"
+         icon: "shared/icons/settings.png"
          variant: "normal"
          events: {"activate":[{"kind":"navigate","target":"settings.yaml","mode":"push"}]}
          id: "n22"
@@ -1234,6 +1246,7 @@ variants:
              max: 300
              step: 5
              visible_when: "(parameters.output == \"hotend\")"
+             style: {"text_role":"section"}
             -
              kind: "number_input"
              id: "operator_bed_value"
@@ -1247,6 +1260,7 @@ variants:
              max: 120
              step: 5
              visible_when: "(parameters.output == \"bed\")"
+             style: {"text_role":"section"}
             -
              kind: "number_input"
              id: "operator_fan_value"
@@ -1260,6 +1274,7 @@ variants:
              max: 255
              step: 16
              visible_when: "(parameters.output == \"fan\")"
+             style: {"text_role":"section"}
             -
              kind: "number_input"
              id: "operator_spindle_value"
@@ -1273,6 +1288,7 @@ variants:
              max: 24000
              step: 100
              visible_when: "(parameters.output == \"spindle\")"
+             style: {"text_role":"section"}
             -
              kind: "number_input"
              id: "operator_spindle_normalized_value"
@@ -1286,6 +1302,7 @@ variants:
              max: 1
              step: 0.05
              visible_when: "(parameters.output == \"spindle-normalized\")"
+             style: {"text_role":"section"}
            layout: {"direction":"row","align":"center","gap":6,"shrink":0}
            id: "n26"
            style: {"background":"transparent"}
@@ -1860,7 +1877,7 @@ variants:
            kind: "text"
            text: "—"
            wrap: "word"
-           layout: {"height":"auto","shrink":0}
+           layout: {"height":"auto","shrink":0,"grow":1,"basis":0}
            style: {"text_role":"mono","foreground":"foreground","background":"transparent"}
            bindings:
             text: >-
@@ -1878,7 +1895,7 @@ variants:
              (concat(text(session.operator_spindle_normalized_value ?? "—"), "
              normalized")))
            id: "n81"
-         layout: {"gap":6,"padding":8,"shrink":0}
+         layout: {"gap":12,"padding":8,"shrink":0,"direction":"row","align":"center"}
          style: {"background":"surface","radius":12}
          id: "n79"
         -
@@ -1895,7 +1912,7 @@ variants:
            kind: "text"
            text: "—"
            wrap: "word"
-           layout: {"height":"auto","shrink":0}
+           layout: {"height":"auto","shrink":0,"grow":1,"basis":0}
            style: {"text_role":"section","foreground":"foreground","background":"transparent"}
            bindings:
             text: >-
@@ -1910,7 +1927,7 @@ variants:
              : (concat(text(machine.interface_profile.spindle_output ?? "—"),
              ""))
            id: "n85"
-         layout: {"gap":6,"padding":8,"shrink":0}
+         layout: {"gap":12,"padding":8,"shrink":0,"direction":"row","align":"center"}
          style: {"background":"surface","radius":12}
          id: "n83"
         -
@@ -1927,7 +1944,7 @@ variants:
            kind: "text"
            text: "—"
            wrap: "word"
-           layout: {"height":"auto","shrink":0}
+           layout: {"height":"auto","shrink":0,"grow":1,"basis":0}
            style: {"text_role":"section","foreground":"foreground","background":"transparent"}
            bindings:
             text: >-
@@ -1941,7 +1958,7 @@ variants:
              (concat(text(machine.interface_profile.spindle_unit ?? "—"), "")) :
              (concat(text(machine.interface_profile.spindle_unit ?? "—"), ""))
            id: "n88"
-         layout: {"gap":6,"padding":8,"shrink":0}
+         layout: {"gap":12,"padding":8,"shrink":0,"direction":"row","align":"center"}
          style: {"background":"surface","radius":12}
          id: "n86"
        layout: {"gap":8,"grow":1,"basis":0,"overflow":"scroll"}
@@ -1990,5 +2007,5 @@ parameters:
 extensions:
  smoothie-control:short-display-rail:
   home: "home.yaml"
-  icons: "icons/"
+  icons: "shared/icons/"
   machine_status: true

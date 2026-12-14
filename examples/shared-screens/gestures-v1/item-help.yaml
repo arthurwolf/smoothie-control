@@ -22,12 +22,14 @@ root:
         - id: item_help_title
           kind: text
           text: Item help
+          style: {text_role: section, background: transparent}
           bindings: {text: 'session.gesture_origin.label ?? "Item help"'}
           wrap: word
         - id: item_help_text
           kind: text
-          text: No help for this item.
-          bindings: {text: 'session.gesture_origin.help ?? "No help for this item."'}
+          text: No item selected.
+          style: {background: transparent}
+          bindings: {text: 'session.gesture_origin.help ?? "No item selected."'}
           wrap: word
           layout: {shrink: 0}
     - id: item_help_close
@@ -75,17 +77,19 @@ variants:
               wrap: word
               layout: {}
               style:
-                text_role: caption
+                text_role: tiny_title
+                background: transparent
             - id: item_help_text
               kind: text
-              text: No help for this item.
+              text: No item selected.
               bindings:
-                text: session.gesture_origin.help ?? "No help for this item."
+                text: session.gesture_origin.help ?? "No item selected."
               wrap: word
               layout:
                 shrink: 0
               style:
                 text_role: caption
+                background: transparent
         - id: item_help_close
           kind: button
           text: Back

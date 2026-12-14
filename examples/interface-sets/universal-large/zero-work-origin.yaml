@@ -19,7 +19,7 @@ root:
    children:
     -
      kind: "icon"
-     asset: "shared/icons/tools.png"
+     asset: "shared/icons/focus-centered.png"
      layout: {"width":24,"height":24,"shrink":0}
      style: {"foreground":"accent","background":"transparent"}
      bindings:
@@ -92,19 +92,21 @@ root:
          kind: "text"
          text: "State"
          wrap: "word"
-         layout: {"height":"auto","shrink":0}
+         layout: {"height":"auto","shrink":0,"grow":0,"basis":78}
          style: {"text_role":"caption","foreground":"muted","background":"transparent"}
          id: "n9"
+         text_align: "start"
         -
          kind: "text"
          text: "—"
          wrap: "word"
-         layout: {"height":"auto","shrink":0}
-         style: {"text_role":"section","foreground":"foreground","background":"transparent"}
+         layout: {"height":"auto","shrink":0,"grow":1,"basis":0}
+         style: {"text_role":"body","foreground":"foreground","background":"transparent"}
          bindings:
-          text: "text(machine.machine_state ?? \"—\")"
+          text: "text(machine.machine_state ?? \"No reading\")"
          id: "n10"
-       layout: {"gap":3,"padding":10,"shrink":0}
+         text_align: "start"
+       layout: {"gap":6,"padding":6,"shrink":0,"direction":"row","align":"center"}
        style: {"background":"surface","radius":10}
        id: "n8"
       -
@@ -114,19 +116,21 @@ root:
          kind: "text"
          text: "Job"
          wrap: "word"
-         layout: {"height":"auto","shrink":0}
+         layout: {"height":"auto","shrink":0,"grow":0,"basis":78}
          style: {"text_role":"caption","foreground":"muted","background":"transparent"}
          id: "n12"
+         text_align: "start"
         -
          kind: "text"
          text: "—"
          wrap: "word"
-         layout: {"height":"auto","shrink":0}
-         style: {"text_role":"section","foreground":"foreground","background":"transparent"}
+         layout: {"height":"auto","shrink":0,"grow":1,"basis":0}
+         style: {"text_role":"body","foreground":"foreground","background":"transparent"}
          bindings:
-          text: "text(machine.job.path ?? \"—\")"
+          text: "text(machine.job.path ?? \"No reading\")"
          id: "n13"
-       layout: {"gap":3,"padding":10,"shrink":0}
+         text_align: "start"
+       layout: {"gap":6,"padding":6,"shrink":0,"direction":"row","align":"center"}
        style: {"background":"surface","radius":10}
        id: "n11"
       -
@@ -134,29 +138,31 @@ root:
        children:
         -
          kind: "text"
-         text: "Progress"
+         text: "Progress (%)"
          wrap: "word"
-         layout: {"height":"auto","shrink":0}
+         layout: {"height":"auto","shrink":0,"grow":0,"basis":78}
          style: {"text_role":"caption","foreground":"muted","background":"transparent"}
          id: "n15"
+         text_align: "start"
         -
          kind: "text"
          text: "—"
          wrap: "word"
-         layout: {"height":"auto","shrink":0}
-         style: {"text_role":"mono","foreground":"foreground","background":"transparent"}
+         layout: {"height":"auto","shrink":0,"grow":1,"basis":0}
+         style: {"text_role":"body","foreground":"foreground","background":"transparent"}
          bindings:
           text: >-
            (machine.job.percent.validity ?? "unknown") == "known" ?
-           text(machine.job.percent.value ?? "—") : "—"
+           text(machine.job.percent.value ?? "No reading") : "No reading"
          id: "n16"
-       layout: {"gap":3,"padding":10,"shrink":0}
+         text_align: "start"
+       layout: {"gap":6,"padding":6,"shrink":0,"direction":"row","align":"center"}
        style: {"background":"surface","radius":10}
        id: "n14"
       -
        kind: "menu_link"
        text: "Job"
-       icon: "icons/player-play.png"
+       icon: "shared/icons/player-play.png"
        variant: "normal"
        events: {"activate":[{"kind":"navigate","target":"job.yaml","mode":"push"}]}
        id: "n17"
@@ -164,7 +170,7 @@ root:
       -
        kind: "menu_link"
        text: "Coordinates"
-       icon: "icons/focus-2.png"
+       icon: "shared/icons/focus-2.png"
        variant: "current"
        events: {"activate":[{"kind":"navigate","target":"axis-info.yaml","mode":"push"}]}
        id: "n18"
@@ -172,7 +178,7 @@ root:
       -
        kind: "menu_link"
        text: "Motion"
-       icon: "icons/arrows-move.png"
+       icon: "shared/icons/arrows-move.png"
        variant: "normal"
        events: {"activate":[{"kind":"navigate","target":"motion.yaml","mode":"push"}]}
        id: "n19"
@@ -180,7 +186,7 @@ root:
       -
        kind: "menu_link"
        text: "Settings"
-       icon: "icons/settings.png"
+       icon: "shared/icons/settings.png"
        variant: "normal"
        events: {"activate":[{"kind":"navigate","target":"settings.yaml","mode":"push"}]}
        id: "n20"
@@ -709,7 +715,7 @@ root:
            <= 6 ? concat("G", text(53 + machine.work_offset.value)) :
            concat("G59.", text(machine.work_offset.value - 6))) : "Unavailable"
          id: "n44"
-       layout: {"gap":6,"padding":8,"shrink":0}
+       layout: {"gap":10,"padding":8,"shrink":0,"direction":"row","align":"center","justify":"center"}
        style: {"background":"surface","radius":12}
        id: "n42"
       -
@@ -765,7 +771,7 @@ variants:
      children:
       -
        kind: "icon"
-       asset: "shared/icons/tools.png"
+       asset: "shared/icons/focus-centered.png"
        layout: {"width":24,"height":24,"shrink":0}
        style: {"foreground":"accent","background":"transparent"}
        bindings:
@@ -1341,7 +1347,7 @@ variants:
            <= 6 ? concat("G", text(53 + machine.work_offset.value)) :
            concat("G59.", text(machine.work_offset.value - 6))) : "Unavailable"
          id: "n28"
-       layout: {"gap":6,"padding":8,"shrink":0}
+       layout: {"gap":8,"padding":5,"shrink":0,"direction":"row","align":"center","justify":"center"}
        style: {"background":"surface","radius":12}
        id: "n26"
       -
@@ -1353,7 +1359,7 @@ variants:
        id: "n29"
        text_align: "start"
        asset: "shared/icons/grid-3x3.png"
-     layout: {"gap":12,"grow":1,"basis":0,"overflow":"scroll"}
+     layout: {"gap":6,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n6"
     -
@@ -1394,5 +1400,5 @@ parameters:
 extensions:
  smoothie-control:short-display-rail:
   home: "home.yaml"
-  icons: "icons/"
+  icons: "shared/icons/"
   machine_status: true

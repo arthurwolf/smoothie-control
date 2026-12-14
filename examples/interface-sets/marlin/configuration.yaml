@@ -64,97 +64,125 @@ root:
       kind: "container"
       children:
         -
-          kind: "button"
-          text: "Advanced settings"
+          kind: "container"
+          id: "prow1"
+          children:
+            -
+              kind: "button"
+              text: "Advanced settings"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "advanced.yaml"
+                    mode: "push"
+              id: "n6"
+              text_align: "center"
+              asset: "shared/icons/adjustments-alt.png"
+              icon_stack: true
+            -
+              kind: "button"
+              text: "Machine detection"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/discovery.yaml"
+                    mode: "push"
+              id: "n7"
+              text_align: "center"
+              asset: "shared/icons/search.png"
+              icon_stack: true
+          style:
+            background: "transparent"
           layout:
+            direction: "row"
+            gap: 12
             shrink: 0
-            basis: 46
-            min_height: 46
+            basis: 56
+            min_height: 56
             max_height: 2000
             grow: 1
-          style:
-            text_role: "button"
-            background: "surface"
-            foreground: "foreground"
-            radius: 8
-          events:
-            activate:
-              -
-                kind: "navigate"
-                target: "advanced.yaml"
-                mode: "push"
-          id: "n6"
-          text_align: "start"
-          asset: "shared/icons/adjustments-alt.png"
         -
-          kind: "button"
-          text: "Machine detection"
+          kind: "container"
+          id: "prow2"
+          children:
+            -
+              kind: "button"
+              text: "UI preferences"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/preferences.yaml"
+                    mode: "push"
+              id: "n8"
+              text_align: "center"
+              asset: "shared/icons/adjustments-alt.png"
+              icon_stack: true
+            -
+              kind: "button"
+              text: "More controls"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/extensions.yaml"
+                    mode: "push"
+              id: "n9"
+              text_align: "center"
+              asset: "shared/icons/apps.png"
+              icon_stack: true
+          style:
+            background: "transparent"
           layout:
+            direction: "row"
+            gap: 12
             shrink: 0
-            basis: 46
-            min_height: 46
+            basis: 56
+            min_height: 56
             max_height: 2000
             grow: 1
-          style:
-            text_role: "button"
-            background: "surface"
-            foreground: "foreground"
-            radius: 8
-          events:
-            activate:
-              -
-                kind: "navigate"
-                target: "shared/machine-v1/connection/discovery.yaml"
-                mode: "push"
-          id: "n7"
-          text_align: "start"
-          asset: "shared/icons/search.png"
-        -
-          kind: "button"
-          text: "UI preferences"
-          layout:
-            shrink: 0
-            basis: 46
-            min_height: 46
-            max_height: 2000
-            grow: 1
-          style:
-            text_role: "button"
-            background: "surface"
-            foreground: "foreground"
-            radius: 8
-          events:
-            activate:
-              -
-                kind: "navigate"
-                target: "shared/machine-v1/preferences.yaml"
-                mode: "push"
-          id: "n8"
-          text_align: "start"
-          asset: "shared/icons/palette.png"
-        -
-          kind: "button"
-          text: "More controls"
-          layout:
-            shrink: 0
-            basis: 46
-            min_height: 46
-            max_height: 2000
-            grow: 1
-          style:
-            text_role: "button"
-            background: "surface"
-            foreground: "foreground"
-            radius: 8
-          events:
-            activate:
-              -
-                kind: "navigate"
-                target: "shared/machine-v1/extensions.yaml"
-                mode: "push"
-          id: "n9"
-          text_align: "start"
-          asset: "shared/icons/apps.png"
       layout:
         gap: 12
         grow: 1
@@ -376,7 +404,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "shared/icons/palette.png"
+                  asset: "shared/icons/adjustments-alt.png"
                 -
                   kind: "button"
                   text: "More controls"
@@ -569,8 +597,9 @@ variants:
                         target: "advanced.yaml"
                         mode: "push"
                   id: "n6"
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/adjustments-alt.png"
+                  icon_stack: true
                 -
                   kind: "button"
                   text: "Machine detection"
@@ -591,8 +620,9 @@ variants:
                         target: "shared/machine-v1/connection/discovery.yaml"
                         mode: "push"
                   id: "n7"
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/search.png"
+                  icon_stack: true
               style:
                 background: "transparent"
               layout:
@@ -627,8 +657,9 @@ variants:
                         target: "shared/machine-v1/preferences.yaml"
                         mode: "push"
                   id: "n8"
-                  text_align: "start"
-                  asset: "shared/icons/palette.png"
+                  text_align: "center"
+                  asset: "shared/icons/adjustments-alt.png"
+                  icon_stack: true
                 -
                   kind: "button"
                   text: "More controls"
@@ -649,8 +680,9 @@ variants:
                         target: "shared/machine-v1/extensions.yaml"
                         mode: "push"
                   id: "n9"
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/apps.png"
+                  icon_stack: true
               style:
                 background: "transparent"
               layout:
@@ -725,7 +757,7 @@ variants:
           percent: 100
         height:
           percent: 100
-        gap: 4
+        gap: 10
         padding: 11
       style:
         background: "background"
@@ -859,7 +891,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/palette.png"
+              asset: "shared/icons/adjustments-alt.png"
             -
               kind: "button"
               text: "More controls"
@@ -1028,8 +1060,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              text_align: "start"
+              text_align: "center"
               asset: "shared/icons/adjustments-alt.png"
+              icon_stack: true
             -
               kind: "button"
               text: "Machine detection"
@@ -1054,8 +1087,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              text_align: "start"
+              text_align: "center"
               asset: "shared/icons/search.png"
+              icon_stack: true
             -
               kind: "button"
               text: "UI preferences"
@@ -1080,8 +1114,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              text_align: "start"
-              asset: "shared/icons/palette.png"
+              text_align: "center"
+              asset: "shared/icons/adjustments-alt.png"
+              icon_stack: true
             -
               kind: "button"
               text: "More controls"
@@ -1106,8 +1141,9 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              text_align: "start"
+              text_align: "center"
               asset: "shared/icons/apps.png"
+              icon_stack: true
           layout:
             gap: 4
             grow: 1
@@ -1208,7 +1244,7 @@ variants:
               text: "Configuration"
               wrap: "word"
               layout:
-                height: 12
+                height: 14
                 shrink: 1
                 min_width: 0
               style:
@@ -1223,7 +1259,7 @@ variants:
             align: "center"
             justify: "center"
             gap: 6
-            height: 12
+            height: 14
             shrink: 0
             padding:
               top: 0
@@ -1263,8 +1299,9 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/adjustments-alt.png"
+                  icon_stack: true
                 -
                   kind: "button"
                   text: "Machine detection"
@@ -1288,8 +1325,9 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/search.png"
+                  icon_stack: true
               style:
                 background: "transparent"
               layout:
@@ -1327,8 +1365,9 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  text_align: "start"
-                  asset: "shared/icons/palette.png"
+                  text_align: "center"
+                  asset: "shared/icons/adjustments-alt.png"
+                  icon_stack: true
                 -
                   kind: "button"
                   text: "More controls"
@@ -1352,8 +1391,9 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/apps.png"
+                  icon_stack: true
               style:
                 background: "transparent"
               layout:
@@ -1379,7 +1419,7 @@ variants:
               kind: "button"
               text: "Back"
               layout:
-                height: 18
+                height: 22
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -1400,7 +1440,7 @@ variants:
               kind: "button"
               text: "Stop"
               layout:
-                height: 18
+                height: 22
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -1423,7 +1463,7 @@ variants:
             direction: "row"
             gap: 6
             shrink: 0
-            height: 18
+            height: 22
           style:
             background: "transparent"
           id: "n9"
@@ -1432,7 +1472,7 @@ variants:
           percent: 100
         height:
           percent: 100
-        gap: 1
+        gap: 3
         padding: 1
       style:
         background: "background"
@@ -1582,7 +1622,7 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "start"
-                  asset: "shared/icons/palette.png"
+                  asset: "shared/icons/adjustments-alt.png"
                 -
                   kind: "button"
                   text: "More controls"
@@ -1691,5 +1731,5 @@ variants:
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

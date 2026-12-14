@@ -198,7 +198,7 @@ def enhance_family(family,title,pages,titles,parents,helpers,availability):
     ]
     job_progress['children'][1]['style']['text_role']='section'
     original_job=deepcopy(pages['job'])
-    pages['job']=[panel([label('Current job','caption'),label('No selected job','section','foreground','text(machine.job.path ?? "No selected job")'),label('Unknown','caption','accent','text(machine.job.state ?? "unknown")')]),grid([metric('Complete','machine.job.percent.value',' %'),metric('Elapsed','machine.job.elapsed_s.value',' s'),metric('Remaining','machine.job.remaining_s.value',' s')]),section('Running controls','Requests are confirmed by fresh controller observations.',original_job[5:]),link('Job recovery guide','job-recovery')]
+    pages['job']=[panel([label('Current job','caption'),label('No selected job','section','foreground','text(machine.job.path ?? "No selected job")'),label('Unknown','caption','accent','text(machine.job.state ?? "unknown")')]),grid([metric('Complete','machine.job.percent.value',' %'),metric('Elapsed','machine.job.elapsed_s.value',' s'),metric('Remaining','machine.job.remaining_s.value',' s')]),section('Running controls','Requests are confirmed by fresh controller observations.',original_job[5:]),link('Job recovery','job-recovery')]
     preparation_choices = [
         ('printer','print-preflight','Print preparation','Printing'),
         ('cnc','milling-preflight','Milling preparation','Milling / routing'),
@@ -301,7 +301,7 @@ def enhance_family(family,title,pages,titles,parents,helpers,availability):
     ]
     for key,name,links in specs:
         page(key,name,[link(caption,target) for caption,target in links],'preflight-center')
-    recovery_status=label('Job state unavailable','caption','foreground',
+    recovery_status=label('Job state unavailable','section','foreground',
       'machine.job.state == "paused" ? "Controller reports paused" : '
       'machine.job.state == "suspended" ? "Controller reports suspended" : '
       'machine.job.state == "running" ? "Controller reports running" : '
@@ -371,10 +371,10 @@ def enhance_family(family,title,pages,titles,parents,helpers,availability):
     health_links=[link('Alarms','alarms'),link('Connection','connection')]
     for item in health_links:
         item['layout'].update(grow=1,basis=0)
-    page('health-center','Machine health',[label('Machine status',bind=_dashboard_status()),alarm_summary,
+    page('health-center','Machine health',[panel([label('Machine status','section','foreground',_dashboard_status()),alarm_summary]),
         node('container',children=health_links,layout={'direction':'row','gap':6,'shrink':0}),
         link('Machine SD','sd-review'),link('Network observations','live-network'),link('All observations','observation-center')])
-    page('observation-center','Observed machine state',[link('Axis positions and reference','axis-info'),link('Thermal outputs','thermal-review',feature='extruder' if adaptive else None),link('Cooling','fan-review',feature='fan' if adaptive else None),link('Spindle','spindle-review',feature='spindle' if adaptive else None),link('Probe input','probe-review',feature='probe' if adaptive else None),link('Controller configuration','discovery')])
+    page('observation-center','Observed machine state',[link('Axis positions','axis-info'),link('Thermal outputs','thermal-review',feature='extruder' if adaptive else None),link('Cooling','fan-review',feature='fan' if adaptive else None),link('Spindle','spindle-review',feature='spindle' if adaptive else None),link('Probe input','probe-review',feature='probe' if adaptive else None),link('Controller config','discovery')])
     pages['prepare'][0:0]=preparation_entry('Guided preparation','Review the setup for the intended operation')
     pages['settings'].insert(0,link('Workspace guide','workspace-guide','Operating sequences, inspection and recovery'))
     pages['extensions'].insert(0,link('Task library','workspace-guide'))
@@ -666,8 +666,8 @@ def _functional_pages(family,pages,titles,parents,h):
         observations.append(observation_link)
     no_axes=label('No axes reported. Check controller status.')
     no_axes['visible_when']='!('+' || '.join(available_axes)+')'
-    add('fine-motion','Fine motion',[heading('Fine positioning','0.01 mm per step','focus-2'),grid(fine),no_axes],'motion')
-    add('coarse-motion','Coarse motion',[heading('Travel positioning','1 mm per step. Check the travel path.','arrows-move'),grid(coarse),no_axes],'motion')
+    add('fine-motion','Fine motion',[label('0.01 mm per step','section','foreground'),grid(fine),no_axes],'motion')
+    add('coarse-motion','Coarse motion',[label('1 mm per step','section','foreground'),grid(coarse),no_axes],'motion')
     pages['motion'].extend([link('Fine positioning','fine-motion'),link('Travel positioning','coarse-motion')])
     for observation_link in observations:observation_link['layout'].update(grow=1,basis=0)
     pages['axis-info'][2:2]=[node('container',children=observations,layout={'direction':'row','gap':6,'shrink':0})]
@@ -764,8 +764,10 @@ def _functional_pages(family,pages,titles,parents,h):
             pages[stem].insert(0,deepcopy(observation))
         if output=='hotend':
             pages['filament'].insert(0,deepcopy(observation))
+        symbol = {'hotend':'flame', 'bed':'bed', 'fan':'windmill'}.get(output, 'rotate-clockwise')
+        overview_link['asset'] = f'icons/{symbol}.png'
         output_links.append(overview_link)
-    add('output-editors','Mapped output controls',[heading('Outputs','Setpoints use the configured output identity and wire units.','tools')]+output_links,'peripherals')
+    add('output-editors','Mapped output controls',output_links,'peripherals')
     pages['peripherals'].insert(0,link('Precision output controls','output-editors'))
     # G54..G59 selection and focused zero requests use the existing offset contract.
     reported_system = metric('Reported active system','machine.work_offset.value')
@@ -802,7 +804,7 @@ def _functional_pages(family,pages,titles,parents,h):
               for label_text,axes in [('X / Y',['x','y']),('Z',['z']),('X / Z',['x','z'])]],
             link('Review coordinate observations',key)],key)
         offsets.append(link(name,key))
-    add('coordinate-systems','Work coordinate systems',[heading('Work origins','G54 through G59.3 · select, observe, deliberately zero','ruler-measure')]+offsets,'work-offset')
+    add('coordinate-systems','Work coordinate systems',offsets,'work-offset')
     inspect_systems=link('Inspect work systems','coordinate-systems')
     inspect_systems['id']='inspect-work-systems'
     pages['work-offset'].insert(4,inspect_systems)  # after the three coordinate rows
@@ -883,12 +885,11 @@ def _functional_pages(family,pages,titles,parents,h):
         card['children'][1]['bindings']['text'] = (
             f'{validity} == "stale" ? "Stale" : '
             f'{validity} == "known" && {reading}.value != null '
-            f'? concat(text({reading}.value), {json.dumps(unit)}) : "—"')
+            f'? concat(text({reading}.value), {json.dumps(unit)}) : "No reading"')
         timing_cards.append(card)
     add('live-job-time','Job timing',[
         grid(timing_cards[:2]),
         grid(timing_cards[2:]),
-        label('A dash means no current reading.'),
         req('Refresh observations','refresh_status'),
     ],'job')
     pages['diagnostics'][2:2]=[link('Inputs','live-inputs'),link('Power','live-power'),link('Network','live-network')]
@@ -982,7 +983,7 @@ def _job_states(family,pages,h):
         f'{refresh_delivery} == "uncertain" ? "Refresh incomplete. Check the machine." : '
         f'{refresh_delivery} == "acknowledged" ? "Job state still unconfirmed. Check the machine." : ')
     unknown=status_panel('Job state unknown','Refresh and check the machine.',
-                         [refresh_action],link('Recovery guidance','job-recovery'),
+                         [refresh_action],link('Job recovery','job-recovery'),
                          guidance_binding=refresh_guidance+'"Refresh and check the machine."')
     unknown['visible_when']='!('+known_job_state+') && machine.job.state != "complete"'
     completed_file=label('Completed file unavailable','caption','foreground',

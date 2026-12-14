@@ -100,25 +100,26 @@ root:
               "Waiting for the machine profile." : "This control is unavailable
               for the current machine."
           id: "unavailable-reason"
+          text_align: "center"
         -
           kind: "button"
           text: "Available tools"
-          layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+          layout: {"shrink":0,"basis":46,"min_height":46,"max_height":2000,"grow":1}
           style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
           events: {"activate":[{"kind":"navigate","target":"extensions.yaml","mode":"push"}]}
           visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
           id: "n10"
-          text_align: "start"
+          text_align: "center"
           asset: "shared/icons/apps.png"
         -
           kind: "button"
           text: "Machine configuration"
-          layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+          layout: {"shrink":0,"basis":46,"min_height":46,"max_height":2000,"grow":1}
           style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
           events: {"activate":[{"kind":"navigate","target":"discovery.yaml","mode":"push"}]}
           visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
           id: "n11"
-          text_align: "start"
+          text_align: "center"
           asset: "shared/icons/search.png"
       layout: {"gap":12,"grow":1,"basis":0,"overflow":"scroll"}
       style: {"background":"transparent"}
@@ -590,24 +591,24 @@ variants:
             -
               kind: "button"
               text: "Numeric setpoint"
-              layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+              layout: {"shrink":0,"basis":36,"min_height":36,"max_height":64,"grow":1}
               style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
               events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"hotend"}}]}
               visible_when: >-
                 (machine.interface_profile.extruder == true) &&
                 ((parameters.heater == "hotend"))
               id: "n30"
-              text_align: "start"
+              text_align: "center"
               asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Numeric setpoint"
-              layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+              layout: {"shrink":0,"basis":36,"min_height":36,"max_height":64,"grow":1}
               style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
               events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"bed"}}]}
               visible_when: "(machine.interface_profile.heated_bed == true) && ((parameters.heater == \"bed\"))"
               id: "n31"
-              text_align: "start"
+              text_align: "center"
               asset: "shared/icons/adjustments.png"
             -
               kind: "container"
@@ -630,14 +631,14 @@ variants:
                       (parameters.heater == "hotend") ?
                       (text((at(machine.devices.hotend_slot, parameters.device
                       ?? "-1").id ?? machine.interface_profile.hotend_output) ??
-                      "—")) : (text((at(machine.devices.heater_slot,
+                      "No reading")) : (text((at(machine.devices.heater_slot,
                       parameters.device ?? "-1").id ??
-                      machine.interface_profile.bed_output) ?? "—"))
+                      machine.interface_profile.bed_output) ?? "No reading"))
                   id: "n35"
               layout: {"gap":3,"padding":10,"shrink":0}
               style: {"background":"surface","radius":10}
               id: "n33"
-          layout: {"gap":12,"grow":1,"basis":0,"overflow":"scroll"}
+          layout: {"gap":6,"grow":1,"basis":0,"overflow":"scroll"}
           style: {"background":"transparent"}
           id: "n8"
         -
@@ -694,7 +695,7 @@ variants:
               text: "Heater presets"
               wrap: "word"
               layout: {"height":"auto","shrink":1,"min_width":0}
-              style: {"text_role":"section","foreground":"foreground","background":"transparent"}
+              style: {"text_role":"compact_title","foreground":"foreground","background":"transparent"}
               max_lines: 2
               overflow: "ellipsis"
               bindings:
@@ -761,19 +762,21 @@ variants:
                       kind: "text"
                       text: "State"
                       wrap: "word"
-                      layout: {"height":"auto","shrink":0}
+                      layout: {"height":"auto","shrink":0,"grow":0,"basis":78}
                       style: {"text_role":"caption","foreground":"muted","background":"transparent"}
                       id: "n11"
+                      text_align: "start"
                     -
                       kind: "text"
                       text: "—"
                       wrap: "word"
-                      layout: {"height":"auto","shrink":0}
-                      style: {"text_role":"section","foreground":"foreground","background":"transparent"}
+                      layout: {"height":"auto","shrink":0,"grow":1,"basis":0}
+                      style: {"text_role":"body","foreground":"foreground","background":"transparent"}
                       bindings:
-                        text: "text(machine.machine_state ?? \"—\")"
+                        text: "text(machine.machine_state ?? \"No reading\")"
                       id: "n12"
-                  layout: {"gap":3,"padding":10,"shrink":0}
+                      text_align: "start"
+                  layout: {"gap":6,"padding":6,"shrink":0,"direction":"row","align":"center"}
                   style: {"background":"surface","radius":10}
                   id: "n10"
                 -
@@ -783,19 +786,21 @@ variants:
                       kind: "text"
                       text: "Job"
                       wrap: "word"
-                      layout: {"height":"auto","shrink":0}
+                      layout: {"height":"auto","shrink":0,"grow":0,"basis":78}
                       style: {"text_role":"caption","foreground":"muted","background":"transparent"}
                       id: "n14"
+                      text_align: "start"
                     -
                       kind: "text"
                       text: "—"
                       wrap: "word"
-                      layout: {"height":"auto","shrink":0}
-                      style: {"text_role":"section","foreground":"foreground","background":"transparent"}
+                      layout: {"height":"auto","shrink":0,"grow":1,"basis":0}
+                      style: {"text_role":"body","foreground":"foreground","background":"transparent"}
                       bindings:
-                        text: "text(machine.job.path ?? \"—\")"
+                        text: "text(machine.job.path ?? \"No reading\")"
                       id: "n15"
-                  layout: {"gap":3,"padding":10,"shrink":0}
+                      text_align: "start"
+                  layout: {"gap":6,"padding":6,"shrink":0,"direction":"row","align":"center"}
                   style: {"background":"surface","radius":10}
                   id: "n13"
                 -
@@ -803,29 +808,32 @@ variants:
                   children:
                     -
                       kind: "text"
-                      text: "Progress"
+                      text: "Progress (%)"
                       wrap: "word"
-                      layout: {"height":"auto","shrink":0}
+                      layout: {"height":"auto","shrink":0,"grow":0,"basis":78}
                       style: {"text_role":"caption","foreground":"muted","background":"transparent"}
                       id: "n17"
+                      text_align: "start"
                     -
                       kind: "text"
                       text: "—"
                       wrap: "word"
-                      layout: {"height":"auto","shrink":0}
-                      style: {"text_role":"mono","foreground":"foreground","background":"transparent"}
+                      layout: {"height":"auto","shrink":0,"grow":1,"basis":0}
+                      style: {"text_role":"body","foreground":"foreground","background":"transparent"}
                       bindings:
                         text: >-
                           (machine.job.percent.validity ?? "unknown") == "known"
-                          ? text(machine.job.percent.value ?? "—") : "—"
+                          ? text(machine.job.percent.value ?? "No reading") :
+                          "No reading"
                       id: "n18"
-                  layout: {"gap":3,"padding":10,"shrink":0}
+                      text_align: "start"
+                  layout: {"gap":6,"padding":6,"shrink":0,"direction":"row","align":"center"}
                   style: {"background":"surface","radius":10}
                   id: "n16"
                 -
                   kind: "menu_link"
                   text: "Job"
-                  icon: "icons/player-play.png"
+                  icon: "shared/icons/player-play.png"
                   variant: "current"
                   events: {"activate":[{"kind":"navigate","target":"job.yaml","mode":"push"}]}
                   id: "n19"
@@ -833,7 +841,7 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Coordinates"
-                  icon: "icons/focus-2.png"
+                  icon: "shared/icons/focus-2.png"
                   variant: "normal"
                   events: {"activate":[{"kind":"navigate","target":"axis-info.yaml","mode":"push"}]}
                   id: "n20"
@@ -841,7 +849,7 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Motion"
-                  icon: "icons/arrows-move.png"
+                  icon: "shared/icons/arrows-move.png"
                   variant: "normal"
                   events: {"activate":[{"kind":"navigate","target":"motion.yaml","mode":"push"}]}
                   id: "n21"
@@ -849,7 +857,7 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Settings"
-                  icon: "icons/settings.png"
+                  icon: "shared/icons/settings.png"
                   variant: "normal"
                   events: {"activate":[{"kind":"navigate","target":"settings.yaml","mode":"push"}]}
                   id: "n22"
@@ -1237,7 +1245,7 @@ variants:
                     (machine.interface_profile.extruder == true) &&
                     ((parameters.heater == "hotend"))
                   id: "n46"
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/adjustments.png"
                 -
                   kind: "button"
@@ -1247,7 +1255,7 @@ variants:
                   events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"bed"}}]}
                   visible_when: "(machine.interface_profile.heated_bed == true) && ((parameters.heater == \"bed\"))"
                   id: "n47"
-                  text_align: "start"
+                  text_align: "center"
                   asset: "shared/icons/adjustments.png"
                 -
                   kind: "container"
@@ -1270,10 +1278,11 @@ variants:
                           (parameters.heater == "hotend") ?
                           (text((at(machine.devices.hotend_slot,
                           parameters.device ?? "-1").id ??
-                          machine.interface_profile.hotend_output) ?? "—")) :
-                          (text((at(machine.devices.heater_slot,
+                          machine.interface_profile.hotend_output) ?? "No
+                          reading")) : (text((at(machine.devices.heater_slot,
                           parameters.device ?? "-1").id ??
-                          machine.interface_profile.bed_output) ?? "—"))
+                          machine.interface_profile.bed_output) ?? "No
+                          reading"))
                       id: "n51"
                   layout: {"gap":3,"padding":10,"shrink":0}
                   style: {"background":"surface","radius":10}
@@ -1321,5 +1330,5 @@ parameters:
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

@@ -19,7 +19,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "shared/icons/player-play.png"
+          asset: "shared/icons/clock.png"
           layout:
             width: 24
             height: 24
@@ -88,6 +88,7 @@ root:
                       id: "n8"
                       max_lines: 1
                       overflow: "ellipsis"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -96,7 +97,7 @@ root:
                         height: "auto"
                         shrink: 0
                       style:
-                        text_role: "mono"
+                        text_role: "section"
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
@@ -105,10 +106,11 @@ root:
                           "stale" ? "Stale" : (machine.job.elapsed_s.validity ??
                           "unknown") == "known" && machine.job.elapsed_s.value
                           != null ? concat(text(machine.job.elapsed_s.value), "
-                          s") : "—"
+                          s") : "No reading"
                       id: "n9"
                       max_lines: 1
                       overflow: "ellipsis"
+                      text_align: "center"
                   layout:
                     gap: 6
                     padding: 8
@@ -138,6 +140,7 @@ root:
                       id: "n11"
                       max_lines: 1
                       overflow: "ellipsis"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -146,7 +149,7 @@ root:
                         height: "auto"
                         shrink: 0
                       style:
-                        text_role: "mono"
+                        text_role: "section"
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
@@ -156,10 +159,11 @@ root:
                           ?? "unknown") == "known" &&
                           machine.job.remaining_s.value != null ?
                           concat(text(machine.job.remaining_s.value), " s") :
-                          "—"
+                          "No reading"
                       id: "n12"
                       max_lines: 1
                       overflow: "ellipsis"
+                      text_align: "center"
                   layout:
                     gap: 6
                     padding: 8
@@ -179,16 +183,16 @@ root:
                 gap: 8
                 basis: 60
                 min_height: 60
-                max_height: 130
-                grow: 1
+                max_height: 440
+                grow: 2
                 shrink: 0
           layout:
             gap: 8
             shrink: 0
-            grow: 1
+            grow: 2
             basis: 60
             min_height: 60
-            max_height: 130
+            max_height: 440
           style:
             background: "transparent"
           id: "n6"
@@ -216,6 +220,7 @@ root:
                       id: "n15"
                       max_lines: 1
                       overflow: "ellipsis"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -224,7 +229,7 @@ root:
                         height: "auto"
                         shrink: 0
                       style:
-                        text_role: "mono"
+                        text_role: "body"
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
@@ -233,10 +238,11 @@ root:
                           "stale" ? "Stale" : (machine.job.progress.validity ??
                           "unknown") == "known" && machine.job.progress.value !=
                           null ? concat(text(machine.job.progress.value), "
-                          bytes") : "—"
+                          bytes") : "No reading"
                       id: "n16"
                       max_lines: 1
                       overflow: "ellipsis"
+                      text_align: "center"
                   layout:
                     gap: 6
                     padding: 8
@@ -266,6 +272,7 @@ root:
                       id: "n18"
                       max_lines: 1
                       overflow: "ellipsis"
+                      text_align: "center"
                     -
                       kind: "text"
                       text: "—"
@@ -274,7 +281,7 @@ root:
                         height: "auto"
                         shrink: 0
                       style:
-                        text_role: "mono"
+                        text_role: "body"
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
@@ -282,10 +289,12 @@ root:
                           (machine.job.total.validity ?? "unknown") == "stale" ?
                           "Stale" : (machine.job.total.validity ?? "unknown") ==
                           "known" && machine.job.total.value != null ?
-                          concat(text(machine.job.total.value), " bytes") : "—"
+                          concat(text(machine.job.total.value), " bytes") : "No
+                          reading"
                       id: "n19"
                       max_lines: 1
                       overflow: "ellipsis"
+                      text_align: "center"
                   layout:
                     gap: 6
                     padding: 8
@@ -305,7 +314,7 @@ root:
                 gap: 8
                 basis: 60
                 min_height: 60
-                max_height: 130
+                max_height: 280
                 grow: 1
                 shrink: 0
           layout:
@@ -314,7 +323,7 @@ root:
             grow: 1
             basis: 60
             min_height: 60
-            max_height: 130
+            max_height: 280
           style:
             background: "transparent"
           id: "n13"
@@ -342,7 +351,7 @@ root:
                 kind: "machine_request"
                 intent:
                   kind: "refresh_status"
-          id: "n21"
+          id: "n20"
           asset: "shared/icons/refresh.png"
       layout:
         gap: 12
@@ -372,7 +381,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n23"
+          id: "n22"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -393,7 +402,7 @@ root:
                 kind: "navigate"
                 target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
-          id: "n24"
+          id: "n23"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -402,7 +411,7 @@ root:
         height: 40
       style:
         background: "transparent"
-      id: "n22"
+      id: "n21"
   layout:
     width:
       percent: 100
@@ -428,10 +437,10 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/player-play.png"
+              asset: "shared/icons/clock.png"
               layout:
                 width: 24
-                height: 24
+                height: 20
                 shrink: 0
               style:
                 foreground: "accent"
@@ -448,7 +457,7 @@ variants:
                 shrink: 1
                 min_width: 0
               style:
-                text_role: "title"
+                text_role: "button"
                 foreground: "foreground"
                 background: "transparent"
               max_lines: 2
@@ -461,7 +470,7 @@ variants:
             gap: 4
             height: "auto"
             shrink: 0
-            min_height: 34
+            min_height: 26
             padding:
               top: 0
               right: 8
@@ -515,7 +524,7 @@ variants:
                               (machine.job.elapsed_s.validity ?? "unknown") ==
                               "known" && machine.job.elapsed_s.value != null ?
                               concat(text(machine.job.elapsed_s.value), " s") :
-                              "—"
+                              "No reading"
                           id: "n9"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -570,7 +579,7 @@ variants:
                               (machine.job.remaining_s.validity ?? "unknown") ==
                               "known" && machine.job.remaining_s.value != null ?
                               concat(text(machine.job.remaining_s.value), " s")
-                              : "—"
+                              : "No reading"
                           id: "n12"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -652,7 +661,7 @@ variants:
                               ?? "unknown") == "known" &&
                               machine.job.progress.value != null ?
                               concat(text(machine.job.progress.value), " bytes")
-                              : "—"
+                              : "No reading"
                           id: "n16"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -706,7 +715,7 @@ variants:
                               "stale" ? "Stale" : (machine.job.total.validity ??
                               "unknown") == "known" && machine.job.total.value
                               != null ? concat(text(machine.job.total.value), "
-                              bytes") : "—"
+                              bytes") : "No reading"
                           id: "n19"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -770,11 +779,12 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              id: "n21"
+              id: "n20"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               asset: "shared/icons/refresh.png"
+              icon_stack: false
           layout:
             gap: 4
             grow: 1
@@ -803,7 +813,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n23"
+              id: "n22"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -827,7 +837,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n23"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -839,7 +849,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n22"
+          id: "n21"
       layout:
         width:
           percent: 100
@@ -863,7 +873,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/player-play.png"
+              asset: "shared/icons/clock.png"
               layout:
                 width: 34
                 height: 34
@@ -932,6 +942,7 @@ variants:
                           id: "n8"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -940,7 +951,7 @@ variants:
                             height: "auto"
                             shrink: 0
                           style:
-                            text_role: "medium_mono"
+                            text_role: "section"
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
@@ -950,10 +961,11 @@ variants:
                               (machine.job.elapsed_s.validity ?? "unknown") ==
                               "known" && machine.job.elapsed_s.value != null ?
                               concat(text(machine.job.elapsed_s.value), " s") :
-                              "—"
+                              "No reading"
                           id: "n9"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                       layout:
                         gap: 8
                         padding: 11
@@ -983,6 +995,7 @@ variants:
                           id: "n11"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -991,7 +1004,7 @@ variants:
                             height: "auto"
                             shrink: 0
                           style:
-                            text_role: "medium_mono"
+                            text_role: "section"
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
@@ -1001,10 +1014,11 @@ variants:
                               (machine.job.remaining_s.validity ?? "unknown") ==
                               "known" && machine.job.remaining_s.value != null ?
                               concat(text(machine.job.remaining_s.value), " s")
-                              : "—"
+                              : "No reading"
                           id: "n12"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                       layout:
                         gap: 8
                         padding: 11
@@ -1024,16 +1038,16 @@ variants:
                     gap: 11
                     basis: 86
                     min_height: 86
-                    max_height: 150
-                    grow: 1
+                    max_height: 1280
+                    grow: 2
                     shrink: 0
               layout:
                 gap: 11
                 shrink: 0
-                grow: 1
+                grow: 2
                 basis: 86
                 min_height: 86
-                max_height: 150
+                max_height: 1280
               style:
                 background: "transparent"
               id: "n6"
@@ -1061,6 +1075,7 @@ variants:
                           id: "n15"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -1079,10 +1094,11 @@ variants:
                               ?? "unknown") == "known" &&
                               machine.job.progress.value != null ?
                               concat(text(machine.job.progress.value), " bytes")
-                              : "—"
+                              : "No reading"
                           id: "n16"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                       layout:
                         gap: 8
                         padding: 11
@@ -1112,6 +1128,7 @@ variants:
                           id: "n18"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -1129,10 +1146,11 @@ variants:
                               "stale" ? "Stale" : (machine.job.total.validity ??
                               "unknown") == "known" && machine.job.total.value
                               != null ? concat(text(machine.job.total.value), "
-                              bytes") : "—"
+                              bytes") : "No reading"
                           id: "n19"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                       layout:
                         gap: 8
                         padding: 11
@@ -1152,7 +1170,7 @@ variants:
                     gap: 11
                     basis: 86
                     min_height: 86
-                    max_height: 150
+                    max_height: 800
                     grow: 1
                     shrink: 0
               layout:
@@ -1161,7 +1179,7 @@ variants:
                 grow: 1
                 basis: 86
                 min_height: 86
-                max_height: 150
+                max_height: 800
               style:
                 background: "transparent"
               id: "n13"
@@ -1173,7 +1191,7 @@ variants:
                 basis: 64
                 min_height: 64
                 max_height: 104
-                grow: 1
+                grow: 0
               style:
                 text_role: "medium_button"
                 background: "raised"
@@ -1189,8 +1207,9 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              id: "n21"
+              id: "n20"
               asset: "shared/icons/refresh.png"
+              icon_stack: false
           layout:
             gap: 17
             grow: 1
@@ -1219,7 +1238,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n23"
+              id: "n22"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -1240,7 +1259,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n23"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -1249,7 +1268,7 @@ variants:
             height: 56
           style:
             background: "transparent"
-          id: "n22"
+          id: "n21"
       layout:
         width:
           percent: 100
@@ -1272,7 +1291,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/player-play.png"
+              asset: "shared/icons/clock.png"
               layout:
                 width: 20
                 height: 20
@@ -1336,6 +1355,7 @@ variants:
                           id: "n8"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -1344,7 +1364,7 @@ variants:
                             height: "auto"
                             shrink: 0
                           style:
-                            text_role: "caption"
+                            text_role: "body"
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
@@ -1354,10 +1374,11 @@ variants:
                               (machine.job.elapsed_s.validity ?? "unknown") ==
                               "known" && machine.job.elapsed_s.value != null ?
                               concat(text(machine.job.elapsed_s.value), " s") :
-                              "—"
+                              "No reading"
                           id: "n9"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                       layout:
                         gap: 0
                         padding:
@@ -1391,6 +1412,7 @@ variants:
                           id: "n11"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -1399,7 +1421,7 @@ variants:
                             height: "auto"
                             shrink: 0
                           style:
-                            text_role: "caption"
+                            text_role: "body"
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
@@ -1409,10 +1431,11 @@ variants:
                               (machine.job.remaining_s.validity ?? "unknown") ==
                               "known" && machine.job.remaining_s.value != null ?
                               concat(text(machine.job.remaining_s.value), " s")
-                              : "—"
+                              : "No reading"
                           id: "n12"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                       layout:
                         gap: 0
                         padding:
@@ -1436,16 +1459,16 @@ variants:
                     gap: 4
                     basis: 34
                     min_height: 34
-                    max_height: 56
-                    grow: 1
+                    max_height: 98
+                    grow: 2
                     shrink: 0
               layout:
                 gap: 4
                 shrink: 0
-                grow: 1
+                grow: 2
                 basis: 34
                 min_height: 34
-                max_height: 56
+                max_height: 98
               style:
                 background: "transparent"
               id: "n6"
@@ -1473,6 +1496,7 @@ variants:
                           id: "n15"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -1491,10 +1515,11 @@ variants:
                               ?? "unknown") == "known" &&
                               machine.job.progress.value != null ?
                               concat(text(machine.job.progress.value), " bytes")
-                              : "—"
+                              : "No reading"
                           id: "n16"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                       layout:
                         gap: 0
                         padding:
@@ -1528,6 +1553,7 @@ variants:
                           id: "n18"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -1545,10 +1571,11 @@ variants:
                               "stale" ? "Stale" : (machine.job.total.validity ??
                               "unknown") == "known" && machine.job.total.value
                               != null ? concat(text(machine.job.total.value), "
-                              bytes") : "—"
+                              bytes") : "No reading"
                           id: "n19"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                       layout:
                         gap: 0
                         padding:
@@ -1572,7 +1599,7 @@ variants:
                     gap: 4
                     basis: 34
                     min_height: 34
-                    max_height: 56
+                    max_height: 76
                     grow: 1
                     shrink: 0
               layout:
@@ -1581,7 +1608,7 @@ variants:
                 grow: 1
                 basis: 34
                 min_height: 34
-                max_height: 56
+                max_height: 76
               style:
                 background: "transparent"
               id: "n13"
@@ -1609,7 +1636,7 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              id: "n21"
+              id: "n20"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1642,7 +1669,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n23"
+              id: "n22"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1666,7 +1693,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n23"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1678,7 +1705,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n22"
+          id: "n21"
       layout:
         width:
           percent: 100
@@ -1756,6 +1783,7 @@ variants:
                           id: "n8"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -1764,7 +1792,7 @@ variants:
                             height: "auto"
                             shrink: 0
                           style:
-                            text_role: "caption"
+                            text_role: "section"
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
@@ -1774,10 +1802,11 @@ variants:
                               (machine.job.elapsed_s.validity ?? "unknown") ==
                               "known" && machine.job.elapsed_s.value != null ?
                               concat(text(machine.job.elapsed_s.value), " s") :
-                              "—"
+                              "No reading"
                           id: "n9"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                       layout:
                         gap: 0
                         padding:
@@ -1811,6 +1840,7 @@ variants:
                           id: "n11"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -1819,7 +1849,7 @@ variants:
                             height: "auto"
                             shrink: 0
                           style:
-                            text_role: "caption"
+                            text_role: "section"
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
@@ -1829,10 +1859,11 @@ variants:
                               (machine.job.remaining_s.validity ?? "unknown") ==
                               "known" && machine.job.remaining_s.value != null ?
                               concat(text(machine.job.remaining_s.value), " s")
-                              : "—"
+                              : "No reading"
                           id: "n12"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                       layout:
                         gap: 0
                         padding:
@@ -1852,20 +1883,20 @@ variants:
                   style:
                     background: "transparent"
                   layout:
-                    direction: "row"
-                    gap: 4
-                    basis: 34
-                    min_height: 34
-                    max_height: 72
-                    grow: 1
+                    direction: "column"
+                    gap: 6
+                    basis: 104
+                    min_height: 104
+                    max_height: 300
+                    grow: 2
                     shrink: 0
               layout:
                 gap: 4
                 shrink: 0
-                grow: 1
-                basis: 34
-                min_height: 34
-                max_height: 72
+                grow: 2
+                basis: 104
+                min_height: 104
+                max_height: 300
               style:
                 background: "transparent"
               id: "n6"
@@ -1893,6 +1924,7 @@ variants:
                           id: "n15"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -1901,7 +1933,7 @@ variants:
                             height: "auto"
                             shrink: 0
                           style:
-                            text_role: "caption"
+                            text_role: "body"
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
@@ -1911,10 +1943,11 @@ variants:
                               ?? "unknown") == "known" &&
                               machine.job.progress.value != null ?
                               concat(text(machine.job.progress.value), " bytes")
-                              : "—"
+                              : "No reading"
                           id: "n16"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                       layout:
                         gap: 0
                         padding:
@@ -1948,6 +1981,7 @@ variants:
                           id: "n18"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -1956,7 +1990,7 @@ variants:
                             height: "auto"
                             shrink: 0
                           style:
-                            text_role: "caption"
+                            text_role: "body"
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
@@ -1965,10 +1999,11 @@ variants:
                               "stale" ? "Stale" : (machine.job.total.validity ??
                               "unknown") == "known" && machine.job.total.value
                               != null ? concat(text(machine.job.total.value), "
-                              bytes") : "—"
+                              bytes") : "No reading"
                           id: "n19"
                           max_lines: 1
                           overflow: "ellipsis"
+                          text_align: "center"
                       layout:
                         gap: 0
                         padding:
@@ -1988,20 +2023,20 @@ variants:
                   style:
                     background: "transparent"
                   layout:
-                    direction: "row"
-                    gap: 4
-                    basis: 34
-                    min_height: 34
-                    max_height: 72
+                    direction: "column"
+                    gap: 6
+                    basis: 88
+                    min_height: 88
+                    max_height: 220
                     grow: 1
                     shrink: 0
               layout:
                 gap: 4
                 shrink: 0
                 grow: 1
-                basis: 34
-                min_height: 34
-                max_height: 72
+                basis: 88
+                min_height: 88
+                max_height: 220
               style:
                 background: "transparent"
               id: "n13"
@@ -2029,13 +2064,13 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              id: "n21"
+              id: "n20"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               asset: "shared/icons/refresh.png"
           layout:
-            gap: 4
+            gap: 6
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -2049,7 +2084,7 @@ variants:
               kind: "button"
               text: "Back"
               layout:
-                height: 28
+                height: 40
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -2062,7 +2097,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n23"
+              id: "n22"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2071,7 +2106,7 @@ variants:
               kind: "button"
               text: "Stop"
               layout:
-                height: 28
+                height: 40
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -2086,7 +2121,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n23"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2095,10 +2130,10 @@ variants:
             direction: "row"
             gap: 6
             shrink: 0
-            height: 28
+            height: 40
           style:
             background: "transparent"
-          id: "n22"
+          id: "n21"
       layout:
         width:
           percent: 100
@@ -2120,7 +2155,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/player-play.png"
+              asset: "shared/icons/clock.png"
               layout:
                 width: 12
                 height: 12
@@ -2204,7 +2239,7 @@ variants:
                               (machine.job.elapsed_s.validity ?? "unknown") ==
                               "known" && machine.job.elapsed_s.value != null ?
                               concat(text(machine.job.elapsed_s.value), " s") :
-                              "—"
+                              "No reading"
                           id: "n8"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2259,7 +2294,7 @@ variants:
                               (machine.job.remaining_s.validity ?? "unknown") ==
                               "known" && machine.job.remaining_s.value != null ?
                               concat(text(machine.job.remaining_s.value), " s")
-                              : "—"
+                              : "No reading"
                           id: "n11"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2341,7 +2376,7 @@ variants:
                               ?? "unknown") == "known" &&
                               machine.job.progress.value != null ?
                               concat(text(machine.job.progress.value), " bytes")
-                              : "—"
+                              : "No reading"
                           id: "n15"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2395,7 +2430,7 @@ variants:
                               "stale" ? "Stale" : (machine.job.total.validity ??
                               "unknown") == "known" && machine.job.total.value
                               != null ? concat(text(machine.job.total.value), "
-                              bytes") : "—"
+                              bytes") : "No reading"
                           id: "n18"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2459,7 +2494,7 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              id: "n20"
+              id: "n19"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2491,7 +2526,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n22"
+              id: "n21"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2514,7 +2549,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n23"
+              id: "n22"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2525,7 +2560,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n21"
+          id: "n20"
       layout:
         width:
           percent: 100
@@ -2551,7 +2586,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/player-play.png"
+              asset: "shared/icons/clock.png"
               layout:
                 width: 18
                 height: 18
@@ -2631,7 +2666,7 @@ variants:
                               (machine.job.elapsed_s.validity ?? "unknown") ==
                               "known" && machine.job.elapsed_s.value != null ?
                               concat(text(machine.job.elapsed_s.value), " s") :
-                              "—"
+                              "No reading"
                           id: "n9"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2686,7 +2721,7 @@ variants:
                               (machine.job.remaining_s.validity ?? "unknown") ==
                               "known" && machine.job.remaining_s.value != null ?
                               concat(text(machine.job.remaining_s.value), " s")
-                              : "—"
+                              : "No reading"
                           id: "n12"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2768,7 +2803,7 @@ variants:
                               ?? "unknown") == "known" &&
                               machine.job.progress.value != null ?
                               concat(text(machine.job.progress.value), " bytes")
-                              : "—"
+                              : "No reading"
                           id: "n16"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2822,7 +2857,7 @@ variants:
                               "stale" ? "Stale" : (machine.job.total.validity ??
                               "unknown") == "known" && machine.job.total.value
                               != null ? concat(text(machine.job.total.value), "
-                              bytes") : "—"
+                              bytes") : "No reading"
                           id: "n19"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2886,7 +2921,7 @@ variants:
                     kind: "machine_request"
                     intent:
                       kind: "refresh_status"
-              id: "n21"
+              id: "n20"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2917,7 +2952,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n23"
+              id: "n22"
               asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
@@ -2939,7 +2974,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n24"
+              id: "n23"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -2949,7 +2984,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n22"
+          id: "n21"
       layout:
         direction: "row"
         width:
@@ -2964,5 +2999,5 @@ variants:
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

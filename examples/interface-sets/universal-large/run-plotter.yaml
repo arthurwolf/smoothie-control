@@ -96,11 +96,14 @@ root:
          layout:
           height: "auto"
           shrink: 0
+          grow: 0
+          basis: 78
          style:
           text_role: "caption"
           foreground: "muted"
           background: "transparent"
          id: "n9"
+         text_align: "start"
         -
          kind: "text"
          text: "—"
@@ -108,17 +111,22 @@ root:
          layout:
           height: "auto"
           shrink: 0
+          grow: 1
+          basis: 0
          style:
-          text_role: "section"
+          text_role: "body"
           foreground: "foreground"
           background: "transparent"
          bindings:
-          text: "text(machine.machine_state ?? \"—\")"
+          text: "text(machine.machine_state ?? \"No reading\")"
          id: "n10"
+         text_align: "start"
        layout:
-        gap: 3
-        padding: 10
+        gap: 6
+        padding: 6
         shrink: 0
+        direction: "row"
+        align: "center"
        style:
         background: "surface"
         radius: 10
@@ -133,11 +141,14 @@ root:
          layout:
           height: "auto"
           shrink: 0
+          grow: 0
+          basis: 78
          style:
           text_role: "caption"
           foreground: "muted"
           background: "transparent"
          id: "n12"
+         text_align: "start"
         -
          kind: "text"
          text: "—"
@@ -145,17 +156,22 @@ root:
          layout:
           height: "auto"
           shrink: 0
+          grow: 1
+          basis: 0
          style:
-          text_role: "section"
+          text_role: "body"
           foreground: "foreground"
           background: "transparent"
          bindings:
-          text: "text(machine.job.path ?? \"—\")"
+          text: "text(machine.job.path ?? \"No reading\")"
          id: "n13"
+         text_align: "start"
        layout:
-        gap: 3
-        padding: 10
+        gap: 6
+        padding: 6
         shrink: 0
+        direction: "row"
+        align: "center"
        style:
         background: "surface"
         radius: 10
@@ -165,16 +181,19 @@ root:
        children:
         -
          kind: "text"
-         text: "Progress"
+         text: "Progress (%)"
          wrap: "word"
          layout:
           height: "auto"
           shrink: 0
+          grow: 0
+          basis: 78
          style:
           text_role: "caption"
           foreground: "muted"
           background: "transparent"
          id: "n15"
+         text_align: "start"
         -
          kind: "text"
          text: "—"
@@ -182,19 +201,24 @@ root:
          layout:
           height: "auto"
           shrink: 0
+          grow: 1
+          basis: 0
          style:
-          text_role: "mono"
+          text_role: "body"
           foreground: "foreground"
           background: "transparent"
          bindings:
           text: >-
            (machine.job.percent.validity ?? "unknown") == "known" ?
-           text(machine.job.percent.value ?? "—") : "—"
+           text(machine.job.percent.value ?? "No reading") : "No reading"
          id: "n16"
+         text_align: "start"
        layout:
-        gap: 3
-        padding: 10
+        gap: 6
+        padding: 6
         shrink: 0
+        direction: "row"
+        align: "center"
        style:
         background: "surface"
         radius: 10
@@ -202,7 +226,7 @@ root:
       -
        kind: "menu_link"
        text: "Job"
-       icon: "icons/player-play.png"
+       icon: "shared/icons/player-play.png"
        variant: "current"
        events:
         activate:
@@ -215,7 +239,7 @@ root:
       -
        kind: "menu_link"
        text: "Coordinates"
-       icon: "icons/focus-2.png"
+       icon: "shared/icons/focus-2.png"
        variant: "normal"
        events:
         activate:
@@ -228,7 +252,7 @@ root:
       -
        kind: "menu_link"
        text: "Motion"
-       icon: "icons/arrows-move.png"
+       icon: "shared/icons/arrows-move.png"
        variant: "normal"
        events:
         activate:
@@ -241,7 +265,7 @@ root:
       -
        kind: "menu_link"
        text: "Settings"
-       icon: "icons/settings.png"
+       icon: "shared/icons/settings.png"
        variant: "normal"
        events:
         activate:
@@ -618,7 +642,7 @@ root:
           background: "transparent"
         -
          kind: "button"
-         text: "Recovery guidance"
+         text: "Job recovery"
          layout:
           height: 48
           shrink: 0
@@ -708,7 +732,7 @@ root:
               height: "auto"
               shrink: 0
              style:
-              text_role: "mono"
+              text_role: "compact_title"
               foreground: "foreground"
               background: "transparent"
              bindings:
@@ -756,7 +780,7 @@ root:
               height: "auto"
               shrink: 0
              style:
-              text_role: "mono"
+              text_role: "compact_title"
               foreground: "foreground"
               background: "transparent"
              bindings:
@@ -804,7 +828,7 @@ root:
               height: "auto"
               shrink: 0
              style:
-              text_role: "mono"
+              text_role: "compact_title"
               foreground: "foreground"
               background: "transparent"
              bindings:
@@ -995,6 +1019,7 @@ root:
              id: "n74"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
             -
              kind: "text"
              text: "—"
@@ -1011,6 +1036,7 @@ root:
              id: "n75"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
            layout:
             gap: 6
             padding: 8
@@ -1040,6 +1066,7 @@ root:
              id: "n77"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
             -
              kind: "text"
              text: "—"
@@ -1048,7 +1075,7 @@ root:
               height: "auto"
               shrink: 0
              style:
-              text_role: "mono"
+              text_role: "compact_title"
               foreground: "foreground"
               background: "transparent"
              bindings:
@@ -1059,6 +1086,7 @@ root:
              id: "n78"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
            layout:
             gap: 6
             padding: 8
@@ -1140,6 +1168,7 @@ root:
              id: "n83"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
             -
              kind: "text"
              text: "—"
@@ -1156,13 +1185,13 @@ root:
              id: "n84"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
            layout:
-            gap: 6
-            padding: 8
+            gap: 3
+            padding: 6
             shrink: 0
             grow: 1
-            basis:
-             percent: 45
+            basis: 112
             min_width: 0
            style:
             background: "surface"
@@ -1185,6 +1214,7 @@ root:
              id: "n86"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
             -
              kind: "text"
              text: "—"
@@ -1206,13 +1236,13 @@ root:
              id: "n87"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
            layout:
-            gap: 6
-            padding: 8
+            gap: 3
+            padding: 6
             shrink: 0
             grow: 1
-            basis:
-             percent: 45
+            basis: 112
             min_width: 0
            style:
             background: "surface"
@@ -1238,6 +1268,7 @@ root:
              id: "n89"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
             -
              kind: "text"
              text: "—"
@@ -1259,13 +1290,13 @@ root:
              id: "n90"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
            layout:
-            gap: 6
-            padding: 8
+            gap: 3
+            padding: 6
             shrink: 0
             grow: 1
-            basis:
-             percent: 45
+            basis: 112
             min_width: 0
            style:
             background: "surface"
@@ -1296,6 +1327,7 @@ root:
              id: "n92"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
             -
              kind: "text"
              text: "—"
@@ -1317,13 +1349,13 @@ root:
              id: "n93"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
            layout:
-            gap: 6
-            padding: 8
+            gap: 3
+            padding: 6
             shrink: 0
             grow: 1
-            basis:
-             percent: 45
+            basis: 112
             min_width: 0
            style:
             background: "surface"
@@ -1347,6 +1379,7 @@ root:
              id: "n95"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
             -
              kind: "text"
              text: "—"
@@ -1368,13 +1401,13 @@ root:
              id: "n96"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
            layout:
-            gap: 6
-            padding: 8
+            gap: 3
+            padding: 6
             shrink: 0
             grow: 1
-            basis:
-             percent: 45
+            basis: 112
             min_width: 0
            style:
             background: "surface"
@@ -1398,6 +1431,7 @@ root:
              id: "n98"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
             -
              kind: "text"
              text: "—"
@@ -1419,13 +1453,13 @@ root:
              id: "n99"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
            layout:
-            gap: 6
-            padding: 8
+            gap: 3
+            padding: 6
             shrink: 0
             grow: 1
-            basis:
-             percent: 45
+            basis: 112
             min_width: 0
            style:
             background: "surface"
@@ -1581,7 +1615,7 @@ variants:
         shrink: 1
         min_width: 0
        style:
-        text_role: "compact_title"
+        text_role: "section"
         foreground: "foreground"
         background: "transparent"
        max_lines: 2
@@ -1974,7 +2008,7 @@ variants:
           background: "transparent"
         -
          kind: "button"
-         text: "Recovery guidance"
+         text: "Job recovery"
          layout:
           height: 48
           shrink: 0
@@ -2064,7 +2098,7 @@ variants:
               height: "auto"
               shrink: 0
              style:
-              text_role: "mono"
+              text_role: "compact_title"
               foreground: "foreground"
               background: "transparent"
              bindings:
@@ -2112,7 +2146,7 @@ variants:
               height: "auto"
               shrink: 0
              style:
-              text_role: "mono"
+              text_role: "compact_title"
               foreground: "foreground"
               background: "transparent"
              bindings:
@@ -2160,7 +2194,7 @@ variants:
               height: "auto"
               shrink: 0
              style:
-              text_role: "mono"
+              text_role: "compact_title"
               foreground: "foreground"
               background: "transparent"
              bindings:
@@ -2351,6 +2385,7 @@ variants:
              id: "n58"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
             -
              kind: "text"
              text: "—"
@@ -2367,6 +2402,7 @@ variants:
              id: "n59"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
            layout:
             gap: 6
             padding: 8
@@ -2396,6 +2432,7 @@ variants:
              id: "n61"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
             -
              kind: "text"
              text: "—"
@@ -2404,7 +2441,7 @@ variants:
               height: "auto"
               shrink: 0
              style:
-              text_role: "mono"
+              text_role: "compact_title"
               foreground: "foreground"
               background: "transparent"
              bindings:
@@ -2415,6 +2452,7 @@ variants:
              id: "n62"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
            layout:
             gap: 6
             padding: 8
@@ -2902,5 +2940,5 @@ requires: "machine.interface_profile.plotter == true"
 extensions:
  smoothie-control:short-display-rail:
   home: "home.yaml"
-  icons: "icons/"
+  icons: "shared/icons/"
   machine_status: true

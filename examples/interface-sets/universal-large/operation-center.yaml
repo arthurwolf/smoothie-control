@@ -76,11 +76,14 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 0
+                    basis: 78
                   style:
                     text_role: "caption"
                     foreground: "muted"
                     background: "transparent"
                   id: "n8"
+                  text_align: "start"
                 -
                   kind: "text"
                   text: "—"
@@ -88,17 +91,22 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
-                    text_role: "section"
+                    text_role: "body"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.machine_state ?? \"—\")"
+                    text: "text(machine.machine_state ?? \"No reading\")"
                   id: "n9"
+                  text_align: "start"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -113,11 +121,14 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 0
+                    basis: 78
                   style:
                     text_role: "caption"
                     foreground: "muted"
                     background: "transparent"
                   id: "n11"
+                  text_align: "start"
                 -
                   kind: "text"
                   text: "—"
@@ -125,17 +136,22 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
-                    text_role: "section"
+                    text_role: "body"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.job.path ?? \"—\")"
+                    text: "text(machine.job.path ?? \"No reading\")"
                   id: "n12"
+                  text_align: "start"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -145,16 +161,19 @@ root:
               children:
                 -
                   kind: "text"
-                  text: "Progress"
+                  text: "Progress (%)"
                   wrap: "word"
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 0
+                    basis: 78
                   style:
                     text_role: "caption"
                     foreground: "muted"
                     background: "transparent"
                   id: "n14"
+                  text_align: "start"
                 -
                   kind: "text"
                   text: "—"
@@ -162,19 +181,25 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
-                    text_role: "mono"
+                    text_role: "body"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
                     text: >-
                       (machine.job.percent.validity ?? "unknown") == "known" ?
-                      text(machine.job.percent.value ?? "—") : "—"
+                      text(machine.job.percent.value ?? "No reading") : "No
+                      reading"
                   id: "n15"
+                  text_align: "start"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -182,7 +207,7 @@ root:
             -
               kind: "menu_link"
               text: "Job"
-              icon: "icons/player-play.png"
+              icon: "shared/icons/player-play.png"
               variant: "normal"
               events:
                 activate:
@@ -195,7 +220,7 @@ root:
             -
               kind: "menu_link"
               text: "Coordinates"
-              icon: "icons/focus-2.png"
+              icon: "shared/icons/focus-2.png"
               variant: "normal"
               events:
                 activate:
@@ -208,7 +233,7 @@ root:
             -
               kind: "menu_link"
               text: "Motion"
-              icon: "icons/arrows-move.png"
+              icon: "shared/icons/arrows-move.png"
               variant: "normal"
               events:
                 activate:
@@ -221,7 +246,7 @@ root:
             -
               kind: "menu_link"
               text: "Settings"
-              icon: "icons/settings.png"
+              icon: "shared/icons/settings.png"
               variant: "current"
               events:
                 activate:
@@ -283,7 +308,7 @@ root:
                 shrink: 0
                 basis: 46
                 min_height: 46
-                max_height: 96
+                max_height: 144
                 grow: 1
               style:
                 text_role: "button"
@@ -313,7 +338,7 @@ root:
                 shrink: 0
                 basis: 46
                 min_height: 46
-                max_height: 96
+                max_height: 144
                 grow: 1
               style:
                 text_role: "button"
@@ -340,7 +365,7 @@ root:
                 shrink: 0
                 basis: 46
                 min_height: 46
-                max_height: 96
+                max_height: 144
                 grow: 1
               style:
                 text_role: "button"
@@ -367,7 +392,7 @@ root:
                 shrink: 0
                 basis: 46
                 min_height: 46
-                max_height: 96
+                max_height: 144
                 grow: 1
               style:
                 text_role: "button"
@@ -394,7 +419,7 @@ root:
                 shrink: 0
                 basis: 46
                 min_height: 46
-                max_height: 96
+                max_height: 144
                 grow: 1
               style:
                 text_role: "button"
@@ -421,7 +446,7 @@ root:
                 shrink: 0
                 basis: 46
                 min_height: 46
-                max_height: 96
+                max_height: 144
                 grow: 1
               style:
                 text_role: "button"
@@ -535,8 +560,8 @@ variants:
               kind: "icon"
               asset: "shared/icons/category.png"
               layout:
-                width: 34
-                height: 34
+                width: 24
+                height: 24
                 shrink: 0
               style:
                 foreground: "accent"
@@ -553,7 +578,7 @@ variants:
                 shrink: 1
                 min_width: 0
               style:
-                text_role: "medium_compact_title"
+                text_role: "compact_title"
                 foreground: "foreground"
                 background: "transparent"
               max_lines: 2
@@ -563,10 +588,10 @@ variants:
             direction: "row"
             align: "center"
             justify: "center"
-            gap: 8
+            gap: 6
             height: "auto"
             shrink: 0
-            min_height: 48
+            min_height: 34
             padding:
               top: 0
               right: 8
@@ -591,11 +616,14 @@ variants:
                       layout:
                         height: "auto"
                         shrink: 0
+                        grow: 0
+                        basis: 78
                       style:
-                        text_role: "medium_caption"
+                        text_role: "caption"
                         foreground: "muted"
                         background: "transparent"
                       id: "n8"
+                      text_align: "start"
                     -
                       kind: "text"
                       text: "—"
@@ -603,17 +631,22 @@ variants:
                       layout:
                         height: "auto"
                         shrink: 0
+                        grow: 1
+                        basis: 0
                       style:
-                        text_role: "medium_section"
+                        text_role: "body"
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.machine_state ?? \"—\")"
+                        text: "text(machine.machine_state ?? \"No reading\")"
                       id: "n9"
+                      text_align: "start"
                   layout:
-                    gap: 4
-                    padding: 14
+                    gap: 6
+                    padding: 6
                     shrink: 0
+                    direction: "row"
+                    align: "center"
                   style:
                     background: "surface"
                     radius: 14
@@ -628,11 +661,14 @@ variants:
                       layout:
                         height: "auto"
                         shrink: 0
+                        grow: 0
+                        basis: 78
                       style:
-                        text_role: "medium_caption"
+                        text_role: "caption"
                         foreground: "muted"
                         background: "transparent"
                       id: "n11"
+                      text_align: "start"
                     -
                       kind: "text"
                       text: "—"
@@ -640,17 +676,22 @@ variants:
                       layout:
                         height: "auto"
                         shrink: 0
+                        grow: 1
+                        basis: 0
                       style:
-                        text_role: "medium_section"
+                        text_role: "body"
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.job.path ?? \"—\")"
+                        text: "text(machine.job.path ?? \"No reading\")"
                       id: "n12"
+                      text_align: "start"
                   layout:
-                    gap: 4
-                    padding: 14
+                    gap: 6
+                    padding: 6
                     shrink: 0
+                    direction: "row"
+                    align: "center"
                   style:
                     background: "surface"
                     radius: 14
@@ -660,16 +701,19 @@ variants:
                   children:
                     -
                       kind: "text"
-                      text: "Progress"
+                      text: "Progress (%)"
                       wrap: "word"
                       layout:
                         height: "auto"
                         shrink: 0
+                        grow: 0
+                        basis: 78
                       style:
-                        text_role: "medium_caption"
+                        text_role: "caption"
                         foreground: "muted"
                         background: "transparent"
                       id: "n14"
+                      text_align: "start"
                     -
                       kind: "text"
                       text: "—"
@@ -677,19 +721,25 @@ variants:
                       layout:
                         height: "auto"
                         shrink: 0
+                        grow: 1
+                        basis: 0
                       style:
-                        text_role: "medium_mono"
+                        text_role: "body"
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
                         text: >-
                           (machine.job.percent.validity ?? "unknown") == "known"
-                          ? text(machine.job.percent.value ?? "—") : "—"
+                          ? text(machine.job.percent.value ?? "No reading") :
+                          "No reading"
                       id: "n15"
+                      text_align: "start"
                   layout:
-                    gap: 4
-                    padding: 14
+                    gap: 6
+                    padding: 6
                     shrink: 0
+                    direction: "row"
+                    align: "center"
                   style:
                     background: "surface"
                     radius: 14
@@ -697,7 +747,7 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Job"
-                  icon: "icons/player-play.png"
+                  icon: "shared/icons/player-play.png"
                   variant: "normal"
                   events:
                     activate:
@@ -710,7 +760,7 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Coordinates"
-                  icon: "icons/focus-2.png"
+                  icon: "shared/icons/focus-2.png"
                   variant: "normal"
                   events:
                     activate:
@@ -723,7 +773,7 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Motion"
-                  icon: "icons/arrows-move.png"
+                  icon: "shared/icons/arrows-move.png"
                   variant: "normal"
                   events:
                     activate:
@@ -736,7 +786,7 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Settings"
-                  icon: "icons/settings.png"
+                  icon: "shared/icons/settings.png"
                   variant: "current"
                   events:
                     activate:
@@ -747,9 +797,9 @@ variants:
                   id: "n19"
                   layout: {}
               layout:
-                width: 364
+                width: 260
                 shrink: 0
-                gap: 8
+                gap: 6
                 overflow: "scroll"
               style:
                 background: "surface"
@@ -798,7 +848,7 @@ variants:
                     shrink: 0
                     basis: 64
                     min_height: 64
-                    max_height: 104
+                    max_height: 400
                     grow: 1
                   style:
                     text_role: "medium_button"
@@ -828,7 +878,7 @@ variants:
                     shrink: 0
                     basis: 64
                     min_height: 64
-                    max_height: 104
+                    max_height: 400
                     grow: 1
                   style:
                     text_role: "medium_button"
@@ -855,7 +905,7 @@ variants:
                     shrink: 0
                     basis: 64
                     min_height: 64
-                    max_height: 104
+                    max_height: 400
                     grow: 1
                   style:
                     text_role: "medium_button"
@@ -882,7 +932,7 @@ variants:
                     shrink: 0
                     basis: 64
                     min_height: 64
-                    max_height: 104
+                    max_height: 400
                     grow: 1
                   style:
                     text_role: "medium_button"
@@ -909,7 +959,7 @@ variants:
                     shrink: 0
                     basis: 64
                     min_height: 64
-                    max_height: 104
+                    max_height: 400
                     grow: 1
                   style:
                     text_role: "medium_button"
@@ -936,7 +986,7 @@ variants:
                     shrink: 0
                     basis: 64
                     min_height: 64
-                    max_height: 104
+                    max_height: 400
                     grow: 1
                   style:
                     text_role: "medium_button"
@@ -957,7 +1007,7 @@ variants:
                   text_align: "start"
                   asset: "shared/icons/clipboard-check.png"
               layout:
-                gap: 11
+                gap: 6
                 grow: 1
                 basis: 0
                 overflow: "scroll"
@@ -966,7 +1016,7 @@ variants:
                 background: "transparent"
           layout:
             direction: "row"
-            gap: 20
+            gap: 14
             grow: 1
             basis: 0
             overflow: "clip"
@@ -1029,8 +1079,8 @@ variants:
           percent: 100
         height:
           percent: 100
-        gap: 4
-        padding: 11
+        gap: 3
+        padding: 8
       style:
         background: "background"
       id: "n1"
@@ -1066,7 +1116,7 @@ variants:
                 shrink: 1
                 min_width: 0
               style:
-                text_role: "compact_title"
+                text_role: "section"
                 foreground: "foreground"
                 background: "transparent"
               max_lines: 2
@@ -1283,7 +1333,7 @@ variants:
               text_align: "start"
               asset: "shared/icons/clipboard-check.png"
           layout:
-            gap: 12
+            gap: 7
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -1354,5 +1404,5 @@ variants:
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

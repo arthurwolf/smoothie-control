@@ -19,7 +19,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "shared/icons/settings.png"
+          asset: "shared/icons/heartbeat.png"
           layout:
             width: 24
             height: 24
@@ -65,37 +65,50 @@ root:
       kind: "container"
       children:
         -
-          kind: "text"
-          text: "Machine status"
-          wrap: "word"
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Machine status"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "section"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: "text(machine.machine_state ?? \"Waiting for status\")"
+              id: "n7"
+              text_align: "center"
+            -
+              kind: "text"
+              text: "Alarm observations unavailable"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm observations
+                  unavailable" : (len(machine.alarm_messages) ?? -1) == 0 ? "No
+                  alarms reported" : concat("Reported alarms: ",
+                  text((len(machine.alarm_messages) ?? -1)))
+              id: "n8"
+              text_align: "center"
           layout:
-            height: "auto"
+            gap: 6
+            padding: 8
             shrink: 0
           style:
-            text_role: "caption"
-            foreground: "muted"
-            background: "transparent"
-          bindings:
-            text: "text(machine.machine_state ?? \"Waiting for status\")"
+            background: "surface"
+            radius: 12
           id: "n6"
-        -
-          kind: "text"
-          text: "Alarm observations unavailable"
-          wrap: "word"
-          layout:
-            height: "auto"
-            shrink: 0
-          style:
-            text_role: "caption"
-            foreground: "foreground"
-            background: "transparent"
-          bindings:
-            text: >-
-              (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm observations
-              unavailable" : (len(machine.alarm_messages) ?? -1) == 0 ? "No
-              alarms reported" : concat("Reported alarms: ",
-              text((len(machine.alarm_messages) ?? -1)))
-          id: "n7"
         -
           kind: "container"
           children:
@@ -107,7 +120,7 @@ root:
                 grow: 1
                 basis: 0
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -117,8 +130,8 @@ root:
                     kind: "navigate"
                     target: "alarms.yaml"
                     mode: "push"
-              id: "n9"
-              text_align: "start"
+              id: "n10"
+              text_align: "center"
               asset: "shared/icons/alert-triangle.png"
             -
               kind: "button"
@@ -128,7 +141,7 @@ root:
                 grow: 1
                 basis: 0
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -138,8 +151,8 @@ root:
                     kind: "navigate"
                     target: "connection.yaml"
                     mode: "push"
-              id: "n10"
-              text_align: "start"
+              id: "n11"
+              text_align: "center"
               asset: "shared/icons/plug-connected.png"
           layout:
             direction: "row"
@@ -149,7 +162,7 @@ root:
             min_height: 46
             max_height: 96
             grow: 1
-          id: "n8"
+          id: "n9"
           style:
             background: "transparent"
         -
@@ -162,7 +175,7 @@ root:
             max_height: 96
             grow: 1
           style:
-            text_role: "button"
+            text_role: "compact_title"
             background: "surface"
             foreground: "foreground"
             radius: 8
@@ -172,8 +185,8 @@ root:
                 kind: "navigate"
                 target: "jobs.yaml"
                 mode: "push"
-          id: "n11"
-          text_align: "start"
+          id: "n12"
+          text_align: "center"
           asset: "shared/icons/folder.png"
         -
           kind: "button"
@@ -185,7 +198,7 @@ root:
             max_height: 96
             grow: 1
           style:
-            text_role: "button"
+            text_role: "compact_title"
             background: "surface"
             foreground: "foreground"
             radius: 8
@@ -195,8 +208,8 @@ root:
                 kind: "navigate"
                 target: "live-network.yaml"
                 mode: "push"
-          id: "n12"
-          text_align: "start"
+          id: "n13"
+          text_align: "center"
           asset: "shared/icons/network.png"
         -
           kind: "button"
@@ -208,7 +221,7 @@ root:
             max_height: 96
             grow: 1
           style:
-            text_role: "button"
+            text_role: "compact_title"
             background: "surface"
             foreground: "foreground"
             radius: 8
@@ -218,11 +231,11 @@ root:
                 kind: "navigate"
                 target: "observation-center.yaml"
                 mode: "push"
-          id: "n13"
-          text_align: "start"
+          id: "n14"
+          text_align: "center"
           asset: "shared/icons/eye.png"
       layout:
-        gap: 12
+        gap: 8
         grow: 1
         basis: 0
         overflow: "scroll"
@@ -249,7 +262,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n15"
+          id: "n16"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -270,7 +283,7 @@ root:
                 kind: "navigate"
                 target: "stop.yaml"
                 mode: "push"
-          id: "n16"
+          id: "n17"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -279,7 +292,7 @@ root:
         height: 40
       style:
         background: "transparent"
-      id: "n14"
+      id: "n15"
   layout:
     width:
       percent: 100
@@ -303,7 +316,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/settings.png"
+              asset: "shared/icons/heartbeat.png"
               layout:
                 width: 24
                 height: 24
@@ -349,37 +362,50 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
-              text: "Machine status"
-              wrap: "word"
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Machine status"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "section"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: "text(machine.machine_state ?? \"Waiting for status\")"
+                  id: "n7"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Alarm observations unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm
+                      observations unavailable" : (len(machine.alarm_messages)
+                      ?? -1) == 0 ? "No alarms reported" : concat("Reported
+                      alarms: ", text((len(machine.alarm_messages) ?? -1)))
+                  id: "n8"
+                  text_align: "center"
               layout:
-                height: "auto"
+                gap: 6
+                padding: 8
                 shrink: 0
               style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              bindings:
-                text: "text(machine.machine_state ?? \"Waiting for status\")"
+                background: "surface"
+                radius: 12
               id: "n6"
-            -
-              kind: "text"
-              text: "Alarm observations unavailable"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-                background: "transparent"
-              bindings:
-                text: >-
-                  (len(machine.alarm_messages) ?? -1) < 0 ? "Alarm observations
-                  unavailable" : (len(machine.alarm_messages) ?? -1) == 0 ? "No
-                  alarms reported" : concat("Reported alarms: ",
-                  text((len(machine.alarm_messages) ?? -1)))
-              id: "n7"
             -
               kind: "container"
               children:
@@ -391,7 +417,7 @@ variants:
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "button"
+                    text_role: "compact_title"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -401,8 +427,8 @@ variants:
                         kind: "navigate"
                         target: "alarms.yaml"
                         mode: "push"
-                  id: "n9"
-                  text_align: "start"
+                  id: "n10"
+                  text_align: "center"
                   asset: "shared/icons/alert-triangle.png"
                 -
                   kind: "button"
@@ -412,7 +438,7 @@ variants:
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "button"
+                    text_role: "compact_title"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -422,8 +448,8 @@ variants:
                         kind: "navigate"
                         target: "connection.yaml"
                         mode: "push"
-                  id: "n10"
-                  text_align: "start"
+                  id: "n11"
+                  text_align: "center"
                   asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
@@ -433,7 +459,7 @@ variants:
                 min_height: 46
                 max_height: 96
                 grow: 1
-              id: "n8"
+              id: "n9"
               style:
                 background: "transparent"
             -
@@ -446,7 +472,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -456,8 +482,8 @@ variants:
                     kind: "navigate"
                     target: "jobs.yaml"
                     mode: "push"
-              id: "n11"
-              text_align: "start"
+              id: "n12"
+              text_align: "center"
               asset: "shared/icons/folder.png"
             -
               kind: "button"
@@ -469,7 +495,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -479,8 +505,8 @@ variants:
                     kind: "navigate"
                     target: "live-network.yaml"
                     mode: "push"
-              id: "n12"
-              text_align: "start"
+              id: "n13"
+              text_align: "center"
               asset: "shared/icons/network.png"
             -
               kind: "button"
@@ -492,7 +518,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -502,11 +528,11 @@ variants:
                     kind: "navigate"
                     target: "observation-center.yaml"
                     mode: "push"
-              id: "n13"
-              text_align: "start"
+              id: "n14"
+              text_align: "center"
               asset: "shared/icons/eye.png"
           layout:
-            gap: 12
+            gap: 8
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -533,7 +559,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n15"
+              id: "n16"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -554,7 +580,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n16"
+              id: "n17"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -563,7 +589,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n14"
+          id: "n15"
       layout:
         width:
           percent: 100
@@ -577,5 +603,5 @@ variants:
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

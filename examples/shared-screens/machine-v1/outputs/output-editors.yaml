@@ -65,49 +65,13 @@ root:
       kind: "container"
       children:
         -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "shared/icons/tools.png"
-              layout:
-                width: 24
-                height: 24
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Outputs"
-              id: "n7"
-            -
-              kind: "text"
-              text: "Outputs"
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "section"
-                foreground: "foreground"
-                background: "transparent"
-              id: "n8"
-          layout:
-            gap: 6
-            padding: 8
-            shrink: 0
-          style:
-            background: "surface"
-            radius: 12
-          id: "n6"
-        -
           kind: "button"
           text: "Hotend setpoint"
           layout:
             shrink: 0
             basis: 46
             min_height: 46
-            max_height: 96
+            max_height: 176
             grow: 1
           style:
             text_role: "button"
@@ -123,9 +87,9 @@ root:
                 arguments:
                   output: "hotend"
           visible_when: "machine.interface_profile.extruder == true"
-          id: "n10"
+          asset: "shared/icons/flame.png"
+          id: "n6"
           text_align: "start"
-          asset: "shared/icons/adjustments.png"
         -
           kind: "button"
           text: "Build plate setpoint"
@@ -133,7 +97,7 @@ root:
             shrink: 0
             basis: 46
             min_height: 46
-            max_height: 96
+            max_height: 176
             grow: 1
           style:
             text_role: "button"
@@ -149,9 +113,9 @@ root:
                 arguments:
                   output: "bed"
           visible_when: "machine.interface_profile.heated_bed == true"
-          id: "n11"
+          asset: "shared/icons/bed.png"
+          id: "n7"
           text_align: "start"
-          asset: "shared/icons/adjustments.png"
         -
           kind: "button"
           text: "Cooling PWM"
@@ -159,7 +123,7 @@ root:
             shrink: 0
             basis: 46
             min_height: 46
-            max_height: 96
+            max_height: 176
             grow: 1
           style:
             text_role: "button"
@@ -175,9 +139,9 @@ root:
                 arguments:
                   output: "fan"
           visible_when: "machine.interface_profile.fan == true"
-          id: "n12"
+          asset: "shared/icons/windmill.png"
+          id: "n8"
           text_align: "start"
-          asset: "shared/icons/adjustments.png"
         -
           kind: "button"
           text: "Spindle RPM"
@@ -185,7 +149,7 @@ root:
             shrink: 0
             basis: 46
             min_height: 46
-            max_height: 96
+            max_height: 176
             grow: 1
           style:
             text_role: "button"
@@ -208,9 +172,9 @@ root:
             machine.interface_profile.spindle_output) ==
             machine.interface_profile.spindle_output) &&
             (machine.interface_profile.spindle == true)
-          id: "n13"
+          asset: "shared/icons/rotate-clockwise.png"
+          id: "n9"
           text_align: "start"
-          asset: "shared/icons/adjustments.png"
         -
           kind: "button"
           text: "Spindle normalized"
@@ -218,7 +182,7 @@ root:
             shrink: 0
             basis: 46
             min_height: 46
-            max_height: 96
+            max_height: 176
             grow: 1
           style:
             text_role: "button"
@@ -241,9 +205,40 @@ root:
             machine.interface_profile.spindle_output) ==
             machine.interface_profile.spindle_output) &&
             (machine.interface_profile.spindle == true)
-          id: "n14"
+          asset: "shared/icons/rotate-clockwise.png"
+          id: "n10"
           text_align: "start"
-          asset: "shared/icons/adjustments.png"
+        -
+          kind: "text"
+          text: "No output setpoints available"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "body"
+            foreground: "foreground"
+            background: "transparent"
+          visible_when: >-
+            !(((machine.interface_profile.extruder == true) ?? false) ||
+            ((machine.interface_profile.heated_bed == true) ?? false) ||
+            ((machine.interface_profile.fan == true) ?? false) ||
+            (((machine.interface_profile.spindle == true &&
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.interface_profile.spindle_unit == "rpm" &&
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ==
+            machine.interface_profile.spindle_output) &&
+            (machine.interface_profile.spindle == true)) ?? false) ||
+            (((machine.interface_profile.spindle == true &&
+            (machine.interface_profile.spindle_output ?? "") != "" &&
+            machine.interface_profile.spindle_unit == "normalized" &&
+            (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+            machine.interface_profile.spindle_output) ==
+            machine.interface_profile.spindle_output) &&
+            (machine.interface_profile.spindle == true)) ?? false))
+          id: "n14"
+          text_align: "center"
       layout:
         gap: 12
         grow: 1
@@ -272,7 +267,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n16"
+          id: "n12"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -293,7 +288,7 @@ root:
                 kind: "navigate"
                 target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
-          id: "n17"
+          id: "n13"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -302,7 +297,7 @@ root:
         height: 40
       style:
         background: "transparent"
-      id: "n15"
+      id: "n11"
   layout:
     width:
       percent: 100
@@ -374,42 +369,6 @@ variants:
           kind: "container"
           children:
             -
-              kind: "container"
-              children:
-                -
-                  kind: "icon"
-                  asset: "shared/icons/tools.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Outputs"
-                  id: "n7"
-                -
-                  kind: "text"
-                  text: "Outputs"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                    background: "transparent"
-                  id: "n8"
-              layout:
-                gap: 4
-                padding: 4
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 12
-              id: "n6"
-            -
               kind: "button"
               text: "Hotend setpoint"
               layout:
@@ -432,12 +391,12 @@ variants:
                     arguments:
                       output: "hotend"
               visible_when: "machine.interface_profile.extruder == true"
-              id: "n10"
+              asset: "shared/icons/flame.png"
+              id: "n6"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Build plate setpoint"
@@ -461,12 +420,12 @@ variants:
                     arguments:
                       output: "bed"
               visible_when: "machine.interface_profile.heated_bed == true"
-              id: "n11"
+              asset: "shared/icons/bed.png"
+              id: "n7"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Cooling PWM"
@@ -490,12 +449,12 @@ variants:
                     arguments:
                       output: "fan"
               visible_when: "machine.interface_profile.fan == true"
-              id: "n12"
+              asset: "shared/icons/windmill.png"
+              id: "n8"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle RPM"
@@ -526,12 +485,12 @@ variants:
                 ?? machine.interface_profile.spindle_output) ==
                 machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
-              id: "n13"
+              asset: "shared/icons/rotate-clockwise.png"
+              id: "n9"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle normalized"
@@ -562,12 +521,43 @@ variants:
                 ?? machine.interface_profile.spindle_output) ==
                 machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
-              id: "n14"
+              asset: "shared/icons/rotate-clockwise.png"
+              id: "n10"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
+            -
+              kind: "text"
+              text: "No output setpoints available"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: >-
+                !(((machine.interface_profile.extruder == true) ?? false) ||
+                ((machine.interface_profile.heated_bed == true) ?? false) ||
+                ((machine.interface_profile.fan == true) ?? false) ||
+                (((machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
+                (machine.interface_profile.spindle == true)) ?? false) ||
+                (((machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
+                (machine.interface_profile.spindle == true)) ?? false))
+              id: "n14"
+              text_align: "center"
           layout:
             gap: 4
             grow: 1
@@ -596,7 +586,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -620,7 +610,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -632,7 +622,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n15"
+          id: "n11"
       layout:
         width:
           percent: 100
@@ -702,49 +692,13 @@ variants:
           kind: "container"
           children:
             -
-              kind: "container"
-              children:
-                -
-                  kind: "icon"
-                  asset: "shared/icons/tools.png"
-                  layout:
-                    width: 34
-                    height: 34
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Outputs"
-                  id: "n7"
-                -
-                  kind: "text"
-                  text: "Outputs"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "medium_section"
-                    foreground: "foreground"
-                    background: "transparent"
-                  id: "n8"
-              layout:
-                gap: 8
-                padding: 11
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 17
-              id: "n6"
-            -
               kind: "button"
               text: "Hotend setpoint"
               layout:
                 shrink: 0
                 basis: 64
                 min_height: 64
-                max_height: 104
+                max_height: 240
                 grow: 1
               style:
                 text_role: "medium_button"
@@ -760,9 +714,9 @@ variants:
                     arguments:
                       output: "hotend"
               visible_when: "machine.interface_profile.extruder == true"
-              id: "n10"
+              asset: "shared/icons/flame.png"
+              id: "n6"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Build plate setpoint"
@@ -770,7 +724,7 @@ variants:
                 shrink: 0
                 basis: 64
                 min_height: 64
-                max_height: 104
+                max_height: 240
                 grow: 1
               style:
                 text_role: "medium_button"
@@ -786,9 +740,9 @@ variants:
                     arguments:
                       output: "bed"
               visible_when: "machine.interface_profile.heated_bed == true"
-              id: "n11"
+              asset: "shared/icons/bed.png"
+              id: "n7"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Cooling PWM"
@@ -796,7 +750,7 @@ variants:
                 shrink: 0
                 basis: 64
                 min_height: 64
-                max_height: 104
+                max_height: 240
                 grow: 1
               style:
                 text_role: "medium_button"
@@ -812,9 +766,9 @@ variants:
                     arguments:
                       output: "fan"
               visible_when: "machine.interface_profile.fan == true"
-              id: "n12"
+              asset: "shared/icons/windmill.png"
+              id: "n8"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle RPM"
@@ -822,7 +776,7 @@ variants:
                 shrink: 0
                 basis: 64
                 min_height: 64
-                max_height: 104
+                max_height: 240
                 grow: 1
               style:
                 text_role: "medium_button"
@@ -845,9 +799,9 @@ variants:
                 ?? machine.interface_profile.spindle_output) ==
                 machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
-              id: "n13"
+              asset: "shared/icons/rotate-clockwise.png"
+              id: "n9"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle normalized"
@@ -855,7 +809,7 @@ variants:
                 shrink: 0
                 basis: 64
                 min_height: 64
-                max_height: 104
+                max_height: 240
                 grow: 1
               style:
                 text_role: "medium_button"
@@ -878,9 +832,40 @@ variants:
                 ?? machine.interface_profile.spindle_output) ==
                 machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
-              id: "n14"
+              asset: "shared/icons/rotate-clockwise.png"
+              id: "n10"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
+            -
+              kind: "text"
+              text: "No output setpoints available"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "medium_body"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: >-
+                !(((machine.interface_profile.extruder == true) ?? false) ||
+                ((machine.interface_profile.heated_bed == true) ?? false) ||
+                ((machine.interface_profile.fan == true) ?? false) ||
+                (((machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
+                (machine.interface_profile.spindle == true)) ?? false) ||
+                (((machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
+                (machine.interface_profile.spindle == true)) ?? false))
+              id: "n14"
+              text_align: "center"
           layout:
             gap: 17
             grow: 1
@@ -909,7 +894,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n12"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -930,7 +915,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n13"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -939,7 +924,7 @@ variants:
             height: 56
           style:
             background: "transparent"
-          id: "n15"
+          id: "n11"
       layout:
         width:
           percent: 100
@@ -996,49 +981,13 @@ variants:
           kind: "container"
           children:
             -
-              kind: "container"
-              children:
-                -
-                  kind: "icon"
-                  asset: "shared/icons/tools.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Outputs"
-                  id: "n7"
-                -
-                  kind: "text"
-                  text: "Outputs"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                    background: "transparent"
-                  id: "n8"
-              layout:
-                gap: 6
-                padding: 8
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 12
-              id: "n6"
-            -
               kind: "button"
               text: "Hotend setpoint"
               layout:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 144
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -1054,12 +1003,12 @@ variants:
                     arguments:
                       output: "hotend"
               visible_when: "machine.interface_profile.extruder == true"
-              id: "n10"
+              asset: "shared/icons/flame.png"
+              id: "n6"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Build plate setpoint"
@@ -1067,7 +1016,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 144
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -1083,12 +1032,12 @@ variants:
                     arguments:
                       output: "bed"
               visible_when: "machine.interface_profile.heated_bed == true"
-              id: "n11"
+              asset: "shared/icons/bed.png"
+              id: "n7"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Cooling PWM"
@@ -1096,7 +1045,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 144
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -1112,12 +1061,12 @@ variants:
                     arguments:
                       output: "fan"
               visible_when: "machine.interface_profile.fan == true"
-              id: "n12"
+              asset: "shared/icons/windmill.png"
+              id: "n8"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle RPM"
@@ -1125,7 +1074,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 144
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -1148,12 +1097,12 @@ variants:
                 ?? machine.interface_profile.spindle_output) ==
                 machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
-              id: "n13"
+              asset: "shared/icons/rotate-clockwise.png"
+              id: "n9"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle normalized"
@@ -1161,7 +1110,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 144
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -1184,14 +1133,45 @@ variants:
                 ?? machine.interface_profile.spindle_output) ==
                 machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
-              id: "n14"
+              asset: "shared/icons/rotate-clockwise.png"
+              id: "n10"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
+            -
+              kind: "text"
+              text: "No output setpoints available"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: >-
+                !(((machine.interface_profile.extruder == true) ?? false) ||
+                ((machine.interface_profile.heated_bed == true) ?? false) ||
+                ((machine.interface_profile.fan == true) ?? false) ||
+                (((machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
+                (machine.interface_profile.spindle == true)) ?? false) ||
+                (((machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
+                (machine.interface_profile.spindle == true)) ?? false))
+              id: "n14"
+              text_align: "center"
           layout:
-            gap: 4
+            gap: 8
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -1218,7 +1198,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1242,7 +1222,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1254,7 +1234,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n15"
+          id: "n11"
       layout:
         width:
           percent: 100
@@ -1319,42 +1299,6 @@ variants:
           kind: "container"
           children:
             -
-              kind: "container"
-              children:
-                -
-                  kind: "icon"
-                  asset: "shared/icons/tools.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Outputs"
-                  id: "n6"
-                -
-                  kind: "text"
-                  text: "Outputs"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "tiny_button"
-                    foreground: "foreground"
-                    background: "transparent"
-                  id: "n7"
-              layout:
-                gap: 6
-                padding: 8
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 12
-              id: "n5"
-            -
               kind: "button"
               text: "Hotend setpoint"
               layout:
@@ -1377,12 +1321,12 @@ variants:
                     arguments:
                       output: "hotend"
               visible_when: "machine.interface_profile.extruder == true"
-              id: "n9"
+              asset: "shared/icons/flame.png"
+              id: "n5"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Build plate setpoint"
@@ -1406,12 +1350,12 @@ variants:
                     arguments:
                       output: "bed"
               visible_when: "machine.interface_profile.heated_bed == true"
-              id: "n10"
+              asset: "shared/icons/bed.png"
+              id: "n6"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Cooling PWM"
@@ -1435,12 +1379,12 @@ variants:
                     arguments:
                       output: "fan"
               visible_when: "machine.interface_profile.fan == true"
-              id: "n11"
+              asset: "shared/icons/windmill.png"
+              id: "n7"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle RPM"
@@ -1471,12 +1415,12 @@ variants:
                 ?? machine.interface_profile.spindle_output) ==
                 machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
-              id: "n12"
+              asset: "shared/icons/rotate-clockwise.png"
+              id: "n8"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle normalized"
@@ -1507,12 +1451,43 @@ variants:
                 ?? machine.interface_profile.spindle_output) ==
                 machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
-              id: "n13"
+              asset: "shared/icons/rotate-clockwise.png"
+              id: "n9"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
+            -
+              kind: "text"
+              text: "No output setpoints available"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: >-
+                !(((machine.interface_profile.extruder == true) ?? false) ||
+                ((machine.interface_profile.heated_bed == true) ?? false) ||
+                ((machine.interface_profile.fan == true) ?? false) ||
+                (((machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
+                (machine.interface_profile.spindle == true)) ?? false) ||
+                (((machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
+                (machine.interface_profile.spindle == true)) ?? false))
+              id: "n13"
+              text_align: "center"
           layout:
             gap: 4
             grow: 1
@@ -1541,7 +1516,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n15"
+              id: "n11"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1564,7 +1539,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n16"
+              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1575,13 +1550,13 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n14"
+          id: "n10"
       layout:
         width:
           percent: 100
         height:
           percent: 100
-        gap: 1
+        gap: 3
         padding: 1
       style:
         background: "background"
@@ -1630,43 +1605,13 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
-              text: "No output setpoints are available."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              id: "unmapped-output-notice"
-              visible_when: >-
-                !(((machine.interface_profile.extruder == true) ?? false) ||
-                ((machine.interface_profile.heated_bed == true) ?? false) ||
-                ((machine.interface_profile.fan == true) ?? false) ||
-                (((machine.interface_profile.spindle == true &&
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "rpm" &&
-                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
-                ?? machine.interface_profile.spindle_output) ==
-                machine.interface_profile.spindle_output) &&
-                (machine.interface_profile.spindle == true)) ?? false) ||
-                (((machine.interface_profile.spindle == true &&
-                (machine.interface_profile.spindle_output ?? "") != "" &&
-                machine.interface_profile.spindle_unit == "normalized" &&
-                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
-                ?? machine.interface_profile.spindle_output) ==
-                machine.interface_profile.spindle_output) &&
-                (machine.interface_profile.spindle == true)) ?? false))
-            -
               kind: "button"
               text: "Hotend setpoint"
               layout:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 40
+                max_height: 52
                 grow: 1
               style:
                 text_role: "button"
@@ -1682,12 +1627,12 @@ variants:
                     arguments:
                       output: "hotend"
               visible_when: "machine.interface_profile.extruder == true"
-              id: "n10"
+              asset: "shared/icons/flame.png"
+              id: "n6"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Build plate setpoint"
@@ -1695,7 +1640,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 40
+                max_height: 52
                 grow: 1
               style:
                 text_role: "button"
@@ -1711,12 +1656,12 @@ variants:
                     arguments:
                       output: "bed"
               visible_when: "machine.interface_profile.heated_bed == true"
-              id: "n11"
+              asset: "shared/icons/bed.png"
+              id: "n7"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Cooling PWM"
@@ -1724,7 +1669,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 40
+                max_height: 52
                 grow: 1
               style:
                 text_role: "button"
@@ -1740,12 +1685,12 @@ variants:
                     arguments:
                       output: "fan"
               visible_when: "machine.interface_profile.fan == true"
-              id: "n12"
+              asset: "shared/icons/windmill.png"
+              id: "n8"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle RPM"
@@ -1753,7 +1698,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 40
+                max_height: 52
                 grow: 1
               style:
                 text_role: "button"
@@ -1776,12 +1721,12 @@ variants:
                 ?? machine.interface_profile.spindle_output) ==
                 machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
-              id: "n13"
+              asset: "shared/icons/rotate-clockwise.png"
+              id: "n9"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle normalized"
@@ -1789,7 +1734,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 40
+                max_height: 52
                 grow: 1
               style:
                 text_role: "button"
@@ -1812,12 +1757,43 @@ variants:
                 ?? machine.interface_profile.spindle_output) ==
                 machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
-              id: "n14"
+              asset: "shared/icons/rotate-clockwise.png"
+              id: "n10"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
+            -
+              kind: "text"
+              text: "No output setpoints available"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: >-
+                !(((machine.interface_profile.extruder == true) ?? false) ||
+                ((machine.interface_profile.heated_bed == true) ?? false) ||
+                ((machine.interface_profile.fan == true) ?? false) ||
+                (((machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
+                (machine.interface_profile.spindle == true)) ?? false) ||
+                (((machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
+                (machine.interface_profile.spindle == true)) ?? false))
+              id: "n14"
+              text_align: "center"
           layout:
             gap: 4
             grow: 1
@@ -1846,7 +1822,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n12"
               wrap: "none"
               max_lines: 1
             -
@@ -1868,7 +1844,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n13"
               wrap: "none"
               max_lines: 1
           layout:
@@ -1878,7 +1854,7 @@ variants:
             height: 32
           style:
             background: "transparent"
-          id: "n15"
+          id: "n11"
       layout:
         width:
           percent: 100
@@ -1947,42 +1923,6 @@ variants:
           kind: "container"
           children:
             -
-              kind: "container"
-              children:
-                -
-                  kind: "icon"
-                  asset: "shared/icons/tools.png"
-                  layout:
-                    width: 24
-                    height: 24
-                    shrink: 0
-                  style:
-                    foreground: "accent"
-                    background: "transparent"
-                  a11y:
-                    label: "Outputs"
-                  id: "n7"
-                -
-                  kind: "text"
-                  text: "Outputs"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                    background: "transparent"
-                  id: "n8"
-              layout:
-                gap: 6
-                padding: 8
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 12
-              id: "n6"
-            -
               kind: "button"
               text: "Hotend setpoint"
               layout:
@@ -2005,12 +1945,12 @@ variants:
                     arguments:
                       output: "hotend"
               visible_when: "machine.interface_profile.extruder == true"
-              id: "n10"
+              asset: "shared/icons/flame.png"
+              id: "n6"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Build plate setpoint"
@@ -2034,12 +1974,12 @@ variants:
                     arguments:
                       output: "bed"
               visible_when: "machine.interface_profile.heated_bed == true"
-              id: "n11"
+              asset: "shared/icons/bed.png"
+              id: "n7"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Cooling PWM"
@@ -2063,12 +2003,12 @@ variants:
                     arguments:
                       output: "fan"
               visible_when: "machine.interface_profile.fan == true"
-              id: "n12"
+              asset: "shared/icons/windmill.png"
+              id: "n8"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle RPM"
@@ -2099,12 +2039,12 @@ variants:
                 ?? machine.interface_profile.spindle_output) ==
                 machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
-              id: "n13"
+              asset: "shared/icons/rotate-clockwise.png"
+              id: "n9"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
             -
               kind: "button"
               text: "Spindle normalized"
@@ -2135,14 +2075,45 @@ variants:
                 ?? machine.interface_profile.spindle_output) ==
                 machine.interface_profile.spindle_output) &&
                 (machine.interface_profile.spindle == true)
-              id: "n14"
+              asset: "shared/icons/rotate-clockwise.png"
+              id: "n10"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/adjustments.png"
+            -
+              kind: "text"
+              text: "No output setpoints available"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: >-
+                !(((machine.interface_profile.extruder == true) ?? false) ||
+                ((machine.interface_profile.heated_bed == true) ?? false) ||
+                ((machine.interface_profile.fan == true) ?? false) ||
+                (((machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "rpm" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
+                (machine.interface_profile.spindle == true)) ?? false) ||
+                (((machine.interface_profile.spindle == true &&
+                (machine.interface_profile.spindle_output ?? "") != "" &&
+                machine.interface_profile.spindle_unit == "normalized" &&
+                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+                ?? machine.interface_profile.spindle_output) ==
+                machine.interface_profile.spindle_output) &&
+                (machine.interface_profile.spindle == true)) ?? false))
+              id: "n14"
+              text_align: "center"
           layout:
-            gap: 12
+            gap: 6
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -2167,7 +2138,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n12"
               asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
@@ -2189,7 +2160,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n13"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -2199,7 +2170,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n15"
+          id: "n11"
       layout:
         direction: "row"
         width:
@@ -2214,5 +2185,5 @@ variants:
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

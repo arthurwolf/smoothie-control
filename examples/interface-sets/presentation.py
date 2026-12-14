@@ -208,6 +208,15 @@ def _menu_columns(content, klass):
                            for child in children):
         return
     columns = next((count for above, count in _MENU_COLUMNS[klass] if len(_slots(children)) > above), 1)
+    # Four short destinations form two balanced rows on a panel. Keep long
+    # labels, commands and conditional alternatives in their authored order.
+    tiles = (klass == 'roomy' and len(children) == 4 and
+             all(_navigation(child) and child.get('asset') and 'visible_when' not in child
+                 and not child.get('bindings') and len(child.get('text', '')) <= 19 for child in children))
+    if tiles:
+        columns = 2
+        for child in children:
+            child.update(icon_stack=True, text_align='center')
     if columns == 1:
         return
     low = _HEIGHTS[klass][0]
@@ -298,6 +307,8 @@ def _readouts(root, klass, content=None):
             caption, value = tile['children']
             for line in (caption, value):
                 line.update(wrap='none', max_lines=1, overflow='ellipsis')
+            if klass == 'roomy' and columns <= 2 and value.get('style', {}).get('text_role') == 'mono':
+                value['style']['text_role'] = 'compact_title'
             if low:
                 tile_layout.update(padding={'top': 2, 'right': 6, 'bottom': 2, 'left': 6}, gap=0)
                 role = value.get('style', {}).get('text_role')
@@ -340,6 +351,16 @@ def _grow(layout, low, high):
 _fill = [False]
 
 
+def _is_observation_row(node):
+    children = node.get('children', [])
+    layout = node.get('layout', {})
+    return (layout.get('direction') == 'row' and not layout.get('wrap')
+            and len(children) == 2 and children[0].get('kind') == 'text'
+            and children[0].get('bindings', {}).get('text') and children[1].get('kind') == 'button'
+            and all(child.get('layout', {}).get('grow') for child in children)
+            and isinstance(children[1]['layout'].get('height'), (int, float)))
+
+
 def _share_height(content, klass):
     """Let the controls of a scrolling column share its free height."""
     layout = content.get('layout', {})
@@ -348,8 +369,11 @@ def _share_height(content, klass):
     low, high = _HEIGHTS[klass]
     placed = [child for child in content.get('children', [])
               if child.get('layout', {}).get('position') != 'absolute']
-    if placed and len(placed) <= 4 and all(
-            child.get('kind') == 'button' or _is_button_row(child) for child in placed):
+    # A short status line above controls should not strand them at the top.
+    # Preserve the measured text height and distribute only positive spare space.
+    control_count = sum(1 for child in placed if child.get('kind') == 'button' or _is_button_row(child))
+    text_count = sum(child.get('kind') == 'text' for child in placed)
+    if 0 < len(placed) <= 4 and control_count + text_count == len(placed) and (not text_count or control_count >= 2):
         high = 2000  # a short menu shares the whole page instead of leaving it blank
     if _fill[0]:
         if any(child.get('kind', 'container') == 'container' and child.get('children')
@@ -363,7 +387,14 @@ def _share_height(content, klass):
         if child_layout.get('position') == 'absolute' or child_layout.get('grow'):
             continue
         height = child_layout.get('height')
-        if child.get('kind') == 'button':
+        if klass == 'roomy' and _is_observation_row(child):
+            # Grow the touch surface with its row, leaving the paired reading centred.
+            reading, action = child['children']
+            _grow(child_layout, action['layout']['height'], high)
+            action['layout']['height'] = {'percent': 100}
+            if reading.get('style', {}).get('text_role') == 'caption':
+                reading['style']['text_role'] = 'body'
+        elif child.get('kind') == 'button':
             if isinstance(height, (int, float)):
                 _grow(child_layout, min(height, low), max(high, height))
         elif _is_button_row(child) or _is_control_row(child):
@@ -371,7 +402,10 @@ def _share_height(content, klass):
             heights = [h for h in heights if isinstance(h, (int, float))]
             tallest = max(heights + ([height] if isinstance(height, (int, float)) else []), default=None)
             if tallest is not None:
-                _grow(child_layout, min(tallest, low), max(high, tallest))
+                minimum = min(tallest, low)
+                if klass == 'roomy' and all(c.get('icon_stack') for c in child['children']):
+                    minimum = max(56, minimum)
+                _grow(child_layout, minimum, max(high, tallest))
                 child_layout['align'] = 'stretch'
                 for button in child['children']:
                     button.setdefault('layout', {}).pop('height', None)
@@ -561,7 +595,10 @@ def _header(header, klass):
             'bindings' not in title or 'concat(' in str(title['bindings'].get('text', ''))):
         # The top of a small circle (240 px uses the compact layout) is too narrow for a symbol beside a long title.
         header['children'] = [child for child in header['children'] if child.get('kind') != 'icon']
-    if klass == 'roomy' and title.get('style', {}).get('text_role') == 'title':
+    # A short static title can use the full section size without taking a second line.
+    role = title.get('style', {}).get('text_role')
+    short_title = role == 'compact_title' and 'bindings' not in title and len(title.get('text', '')) <= 18
+    if klass == 'roomy' and (role == 'title' or short_title):
         title['style']['text_role'] = 'section'
     if klass == 'workspace' and title.get('style', {}).get('text_role') == 'medium_title':
         title['style']['text_role'] = 'medium_section'
@@ -630,7 +667,160 @@ def polish_root(root, klass):
                         node.setdefault('style', {})['text_role'] = 'section'  # a large tile reads at a distance
 
 
-def _polish(screen, budget):
+# Keep display policy with the shared author, after grouping but inside the decode budget.
+_SHORT_LINKS = {'media-load', 'milling-preflight', 'print-preflight', 'drawing-preflight',
+                'turning-preflight', 'advanced', 'observation-center', 'info'}
+_TASK_LISTS = {'stock', 'media', 'coordinate-center', 'preflight-center', 'leveling',
+               'laser-setup', 'motion', 'turning', 'job-center', 'health-center'}
+_LIVE_PAGES = {'status', 'live-inputs', 'live-job-time', 'observe-axis', 'filament'}
+_PLAYBACK = {'run-cnc', 'run-laser', 'run-printer', 'run-lathe', 'job'}
+
+
+def _reading_grid(grid, key):
+    """Use the available tile, including when a fourth axis wraps onto its own row."""
+    for tile in _walk(grid):
+        if not _is_readout(tile):
+            continue
+        label, value = tile['children']
+        if key in ('live-inputs', 'live-job-time', 'filament', 'status'):
+            label['text_align'] = value['text_align'] = 'center'
+        if key == 'live-inputs' and value['style']['text_role'] == 'caption':
+            value['style']['text_role'] = 'label'
+        if key == 'live-job-time' and value['style']['text_role'] == 'compact_title':
+            value['style']['text_role'] = 'section'
+
+
+def _dense_cards(body, key):
+    """Recover space inside passive cards. Keep control minima and separate groups."""
+    if key in ('discovery', 'diagnostics', 'spindle'):
+        body['layout']['gap'] = 7
+    for node in _walk(body):
+        if _is_readout(node):
+            layout = node['layout']
+            layout['gap'] = 3
+            if isinstance(layout.get('padding'), int):
+                layout['padding'] = {'top': 4, 'bottom': 4, 'left': 8, 'right': 8}
+        elif key in _PLAYBACK and node.get('layout', {}).get('gap') == 8:
+            node['layout']['gap'] = 6
+
+
+def _task_layout(root, key, klass):
+    """Tune the working pane only. Keep the system rail and fixed exits stable."""
+    if klass not in ('roomy', 'compact', 'workspace'):
+        return
+    _, body, _ = _body(root)
+    if not body:
+        return
+    if body.get('layout', {}).get('direction') == 'row':
+        panes = [child for child in body.get('children', []) if child.get('layout', {}).get('overflow') == 'scroll']
+        if not panes:
+            return
+        body = panes[-1]
+    if body.get('layout', {}).get('overflow') != 'scroll':
+        return
+    children = body.get('children', [])
+    if klass == 'compact':
+        if key in _SHORT_LINKS | _TASK_LISTS:
+            for n in children:
+                if n.get('kind') == 'button' and len(n.get('text','')) <= 24:
+                    n['style']['text_role'] = 'button'
+                    if key in _SHORT_LINKS:
+                        n['text_align'] = 'center'
+        if key == 'live-inputs':
+            _reading_grid(body, key)
+        return
+    if key in _PLAYBACK | {'diagnostics', 'discovery', 'spindle', 'job-review'}:
+        _dense_cards(body, key)
+    if key in _LIVE_PAGES:
+        _reading_grid(body, key)
+    if key == 'custom':
+        # The disabled placeholder button is removed at serialization.
+        body['layout']['justify'] = 'center'
+        for line in children:
+            if line.get('kind') == 'text':
+                line['text_align'] = 'center'
+    if key in ('probe', 'connection', 'connection-review', 'console'):
+        # Keep state, prerequisites and their controls together on a sparse page.
+        body['layout']['justify'] = 'center'
+    if key == 'switches':
+        for row in _walk(body):
+            if row.get('id') == 'switch_row':
+                row['style'].update(background='surface', radius=8)
+                row['layout']['padding'] = 8
+                for item in row['children']:
+                    if item.get('id') == 'switch_name':
+                        item['layout'].pop('height', None)
+    if key == 'axis-info':
+        for row in children:
+            if row.get('layout', {}).get('wrap'):
+                # Wrapped children keep intrinsic heights even in a stretched row.
+                # Reserve the measured content only, then center the group as a unit.
+                row['layout'].pop('basis', None)
+                row['layout'].pop('grow', None)
+                body['layout']['justify'] = 'center'
+                for card in row.get('children', []):
+                    for line in card.get('children', []):
+                        if line.get('kind') == 'text':
+                            line['text_align'] = 'center'
+    if key == 'move-axis':
+        for grid in children:
+            rows = grid.get('children', [])
+            if rows and all(_is_button_row(r) and r.get('visible_when') for r in rows):
+                # The expanded variant can contain six rows but only two active directions.
+                # Let visible rows measure themselves instead of reserving six empty slots.
+                for field in ('basis', 'min_height', 'max_height', 'grow'):
+                    grid['layout'].pop(field, None)
+                for row in rows:
+                    row['layout'].update(height=64, shrink=0)
+                    for field in ('basis', 'min_height', 'max_height', 'grow'):
+                        row['layout'].pop(field, None)
+    for n in _walk(body):
+        kind = n.get('kind')
+        layout = n.get('layout', {})
+        style = n.get('style', {})
+        role = style.get('text_role')
+        if kind == 'button':
+            if key in _SHORT_LINKS and _navigation(n) and n.get('asset'):
+                n.update(text_align='center', icon_stack=True)
+            if key in _TASK_LISTS and _navigation(n) and len(n.get('text','')) <= 21 and role == 'button':
+                style['text_role'] = 'compact_title'
+            if key in ('override-overview', 'override-presets', 'preferences', 'jog-increment') and not n.get('asset'):
+                if role == 'button':
+                    style['text_role'] = 'section'
+            if key == 'jog-increment' and n.get('icon_stack'):
+                style['text_role'] = 'section'
+            if key in ('override-overview', 'override-presets', 'filament') and _navigation(n):
+                n['text_align'] = 'center'
+            if key == 'override-presets' and layout.get('height') == 48 and not n.get('asset'):
+                layout['height'] = 64
+            if key == 'jog-axis' and role == 'label':
+                style['text_role'] = 'button'
+        if kind == 'text':
+            if key in ('connection', 'connection-review', 'probe', 'console') and n in children[:1]:
+                style['text_role'] = 'section'
+            if key in ('babystep', 'override-overview') and n in children[:1]:
+                style['text_role'] = 'medium_section' if role == 'medium_body' else 'section'
+            if key in ('tool-detail', 'zero-confirm', 'work-offset', 'job-review', 'observe-axis',
+                       'move-axis', 'jog-axis') or key.startswith(('zero-g', 'coordinate-g')):
+                if role in ('caption', 'medium_caption') and n in children:
+                    style.update(text_role='medium_body' if role == 'medium_caption' else 'body',
+                                 foreground='foreground')
+            if key in ('preferences', 'override-presets') and role == 'caption' and n.get('text'):
+                style['text_role'] = 'body'
+        if key == 'homing' and layout.get('direction') == 'row' and len(n.get('children', [])) == 2:
+            reading, action = n['children']
+            if reading.get('kind') == 'text' and action.get('layout', {}).get('height') == {'percent': 100}:
+                # Percentage height was relative to the pane, overlapping adjacent rows.
+                # Use the measured minimum on both peers and center within the row.
+                action['layout']['height'] = layout.get('min_height', 48)
+                reading['style']['text_role'] = 'compact_title'
+    if key in ('zero-confirm', 'work-offset', 'jog-axis'):
+        for line in root['children'][1:-1]:
+            if line.get('kind') == 'text' and line.get('style', {}).get('text_role') == 'caption':
+                line['style']['text_role'] = 'body'
+
+
+def _polish(screen, budget, key):
     if _level[0] == 'full':
         add_workspace_twins(screen, budget)
         add_round_twins(screen, budget)
@@ -638,11 +828,13 @@ def _polish(screen, budget):
     _roomy_serves_round[0] = not any(layout_class(variant) == 'round_large' for variant in screen.get('variants', []))
     if 'root' in screen:
         polish_root(screen['root'], 'roomy')
+        _task_layout(screen['root'], key, 'roomy')
     for variant in screen.get('variants', []):
         polish_root(variant['root'], layout_class(variant))
+        _task_layout(variant['root'], key, layout_class(variant))
 
 
-def polish_screen(screen, budget=108000, dashboard=False, prune=None):
+def polish_screen(screen, budget=108000, dashboard=False, prune=None, key=''):
     """Apply the presentation rules to the default root and to every variant root.
 
     A document close to the engine's decode budget gets a leaner version of the
@@ -661,7 +853,7 @@ def polish_screen(screen, budget=108000, dashboard=False, prune=None):
     for level in ('full', 'lean', 'bare'):
         _level[0] = level
         candidate = deepcopy(original)
-        _polish(candidate, budget)
+        _polish(candidate, budget, key)
         # The budget is measured on what ships: the size-named sets drop the variants their displays cannot select.
         if document_cost(prune(deepcopy(candidate)) if prune else candidate) <= limit:
             break

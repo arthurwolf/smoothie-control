@@ -28,6 +28,7 @@ DESTINATION = {
     'zero-work-origin': 'focus-centered', 'zero-confirm': 'focus-centered', 'z-offset': 'arrow-bar-to-down',
     'babystep': 'arrows-vertical', 'leveling': 'layers-subtract', 'probe': 'arrow-bar-to-down',
     # tools and outputs
+    'fans': 'windmill', 'heaters': 'temperature', 'switches': 'toggle-left', 'spindles': 'rotate-clockwise',
     'tools': 'tools', 'tool-detail': 'tool', 'spindle': 'rotate-clockwise', 'fan': 'windmill',
     'temperature': 'temperature', 'hotend': 'flame', 'bed': 'bed', 'heater-presets': 'temperature-plus',
     'filament': 'line-dashed', 'output-editors': 'adjustments-horizontal', 'output-setpoint': 'adjustments',
@@ -46,7 +47,7 @@ DESTINATION = {
     'health-center': 'heartbeat', 'observation-center': 'eye', 'live-inputs': 'toggle-left',
     'live-power': 'bolt', 'live-network': 'network', 'console': 'terminal-2',
     'connection': 'plug-connected', 'connection-review': 'plug-connected', 'discovery': 'search',
-    'settings': 'settings', 'preferences': 'palette', 'machine-settings': 'settings-2',
+    'settings': 'settings', 'preferences': 'adjustments-alt', 'machine-settings': 'settings-2',
     'wifi': 'wifi', 'wifi-networks': 'wifi', 'ethernet': 'network', 'interfaces': 'layout-grid',
     'display-settings': 'brightness', 'controller-profile': 'cpu', 'raspberry-login': 'key',
 }

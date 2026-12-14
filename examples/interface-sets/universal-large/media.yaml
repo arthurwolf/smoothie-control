@@ -18,7 +18,7 @@ root:
       children:
         -
           kind: "icon"
-          asset: "shared/icons/vector-bezier.png"
+          asset: "shared/icons/file.png"
           layout:
             width: 24
             height: 24
@@ -38,7 +38,7 @@ root:
             shrink: 1
             min_width: 0
           style:
-            text_role: "section"
+            text_role: "compact_title"
             foreground: "foreground"
             background: "transparent"
           max_lines: 2
@@ -76,11 +76,14 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 0
+                    basis: 78
                   style:
                     text_role: "caption"
                     foreground: "muted"
                     background: "transparent"
                   id: "n8"
+                  text_align: "start"
                 -
                   kind: "text"
                   text: "—"
@@ -88,17 +91,22 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
-                    text_role: "section"
+                    text_role: "body"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.machine_state ?? \"—\")"
+                    text: "text(machine.machine_state ?? \"No reading\")"
                   id: "n9"
+                  text_align: "start"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -113,11 +121,14 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 0
+                    basis: 78
                   style:
                     text_role: "caption"
                     foreground: "muted"
                     background: "transparent"
                   id: "n11"
+                  text_align: "start"
                 -
                   kind: "text"
                   text: "—"
@@ -125,17 +136,22 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
-                    text_role: "section"
+                    text_role: "body"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.job.path ?? \"—\")"
+                    text: "text(machine.job.path ?? \"No reading\")"
                   id: "n12"
+                  text_align: "start"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -145,16 +161,19 @@ root:
               children:
                 -
                   kind: "text"
-                  text: "Progress"
+                  text: "Progress (%)"
                   wrap: "word"
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 0
+                    basis: 78
                   style:
                     text_role: "caption"
                     foreground: "muted"
                     background: "transparent"
                   id: "n14"
+                  text_align: "start"
                 -
                   kind: "text"
                   text: "—"
@@ -162,19 +181,25 @@ root:
                   layout:
                     height: "auto"
                     shrink: 0
+                    grow: 1
+                    basis: 0
                   style:
-                    text_role: "mono"
+                    text_role: "body"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
                     text: >-
                       (machine.job.percent.validity ?? "unknown") == "known" ?
-                      text(machine.job.percent.value ?? "—") : "—"
+                      text(machine.job.percent.value ?? "No reading") : "No
+                      reading"
                   id: "n15"
+                  text_align: "start"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -182,7 +207,7 @@ root:
             -
               kind: "menu_link"
               text: "Job"
-              icon: "icons/player-play.png"
+              icon: "shared/icons/player-play.png"
               variant: "current"
               events:
                 activate:
@@ -195,7 +220,7 @@ root:
             -
               kind: "menu_link"
               text: "Coordinates"
-              icon: "icons/focus-2.png"
+              icon: "shared/icons/focus-2.png"
               variant: "normal"
               events:
                 activate:
@@ -208,7 +233,7 @@ root:
             -
               kind: "menu_link"
               text: "Motion"
-              icon: "icons/arrows-move.png"
+              icon: "shared/icons/arrows-move.png"
               variant: "normal"
               events:
                 activate:
@@ -221,7 +246,7 @@ root:
             -
               kind: "menu_link"
               text: "Settings"
-              icon: "icons/settings.png"
+              icon: "shared/icons/settings.png"
               variant: "normal"
               events:
                 activate:
@@ -254,13 +279,13 @@ root:
               kind: "button"
               text: "Load sheet / roll"
               layout:
-                height: 48
+                height: 46
                 shrink: 0
                 grow: 1
-                min_height: 48
-                max_height: 64
+                min_height: 46
+                max_height: 150
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -278,13 +303,13 @@ root:
               kind: "button"
               text: "Pen setup"
               layout:
-                height: 48
+                height: 46
                 shrink: 0
                 grow: 1
-                min_height: 48
-                max_height: 64
+                min_height: 46
+                max_height: 150
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -302,13 +327,13 @@ root:
               kind: "button"
               text: "Drawing origin"
               layout:
-                height: 48
+                height: 46
                 shrink: 0
                 grow: 1
-                min_height: 48
-                max_height: 64
+                min_height: 46
+                max_height: 150
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -325,13 +350,13 @@ root:
               kind: "button"
               text: "Drawing speed"
               layout:
-                height: 48
+                height: 46
                 shrink: 0
                 grow: 1
-                min_height: 48
-                max_height: 64
+                min_height: 46
+                max_height: 150
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -350,13 +375,13 @@ root:
               kind: "button"
               text: "Choose plot"
               layout:
-                height: 48
+                height: 46
                 shrink: 0
                 grow: 1
-                min_height: 48
-                max_height: 64
+                min_height: 46
+                max_height: 150
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -370,7 +395,7 @@ root:
               text_align: "start"
               asset: "shared/icons/folder.png"
           layout:
-            gap: 8
+            gap: 5
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -461,10 +486,10 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/vector-bezier.png"
+              asset: "shared/icons/file.png"
               layout:
-                width: 34
-                height: 34
+                width: 24
+                height: 24
                 shrink: 0
               style:
                 foreground: "accent"
@@ -481,7 +506,7 @@ variants:
                 shrink: 1
                 min_width: 0
               style:
-                text_role: "medium_section"
+                text_role: "compact_title"
                 foreground: "foreground"
                 background: "transparent"
               max_lines: 2
@@ -491,10 +516,10 @@ variants:
             direction: "row"
             align: "center"
             justify: "center"
-            gap: 8
+            gap: 6
             height: "auto"
             shrink: 0
-            min_height: 48
+            min_height: 34
             padding:
               top: 0
               right: 8
@@ -519,11 +544,14 @@ variants:
                       layout:
                         height: "auto"
                         shrink: 0
+                        grow: 0
+                        basis: 78
                       style:
-                        text_role: "medium_caption"
+                        text_role: "caption"
                         foreground: "muted"
                         background: "transparent"
                       id: "n8"
+                      text_align: "start"
                     -
                       kind: "text"
                       text: "—"
@@ -531,17 +559,22 @@ variants:
                       layout:
                         height: "auto"
                         shrink: 0
+                        grow: 1
+                        basis: 0
                       style:
-                        text_role: "medium_section"
+                        text_role: "body"
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.machine_state ?? \"—\")"
+                        text: "text(machine.machine_state ?? \"No reading\")"
                       id: "n9"
+                      text_align: "start"
                   layout:
-                    gap: 4
-                    padding: 14
+                    gap: 6
+                    padding: 6
                     shrink: 0
+                    direction: "row"
+                    align: "center"
                   style:
                     background: "surface"
                     radius: 14
@@ -556,11 +589,14 @@ variants:
                       layout:
                         height: "auto"
                         shrink: 0
+                        grow: 0
+                        basis: 78
                       style:
-                        text_role: "medium_caption"
+                        text_role: "caption"
                         foreground: "muted"
                         background: "transparent"
                       id: "n11"
+                      text_align: "start"
                     -
                       kind: "text"
                       text: "—"
@@ -568,17 +604,22 @@ variants:
                       layout:
                         height: "auto"
                         shrink: 0
+                        grow: 1
+                        basis: 0
                       style:
-                        text_role: "medium_section"
+                        text_role: "body"
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.job.path ?? \"—\")"
+                        text: "text(machine.job.path ?? \"No reading\")"
                       id: "n12"
+                      text_align: "start"
                   layout:
-                    gap: 4
-                    padding: 14
+                    gap: 6
+                    padding: 6
                     shrink: 0
+                    direction: "row"
+                    align: "center"
                   style:
                     background: "surface"
                     radius: 14
@@ -588,16 +629,19 @@ variants:
                   children:
                     -
                       kind: "text"
-                      text: "Progress"
+                      text: "Progress (%)"
                       wrap: "word"
                       layout:
                         height: "auto"
                         shrink: 0
+                        grow: 0
+                        basis: 78
                       style:
-                        text_role: "medium_caption"
+                        text_role: "caption"
                         foreground: "muted"
                         background: "transparent"
                       id: "n14"
+                      text_align: "start"
                     -
                       kind: "text"
                       text: "—"
@@ -605,19 +649,25 @@ variants:
                       layout:
                         height: "auto"
                         shrink: 0
+                        grow: 1
+                        basis: 0
                       style:
-                        text_role: "medium_mono"
+                        text_role: "body"
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
                         text: >-
                           (machine.job.percent.validity ?? "unknown") == "known"
-                          ? text(machine.job.percent.value ?? "—") : "—"
+                          ? text(machine.job.percent.value ?? "No reading") :
+                          "No reading"
                       id: "n15"
+                      text_align: "start"
                   layout:
-                    gap: 4
-                    padding: 14
+                    gap: 6
+                    padding: 6
                     shrink: 0
+                    direction: "row"
+                    align: "center"
                   style:
                     background: "surface"
                     radius: 14
@@ -625,7 +675,7 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Job"
-                  icon: "icons/player-play.png"
+                  icon: "shared/icons/player-play.png"
                   variant: "current"
                   events:
                     activate:
@@ -638,7 +688,7 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Coordinates"
-                  icon: "icons/focus-2.png"
+                  icon: "shared/icons/focus-2.png"
                   variant: "normal"
                   events:
                     activate:
@@ -651,7 +701,7 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Motion"
-                  icon: "icons/arrows-move.png"
+                  icon: "shared/icons/arrows-move.png"
                   variant: "normal"
                   events:
                     activate:
@@ -664,7 +714,7 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Settings"
-                  icon: "icons/settings.png"
+                  icon: "shared/icons/settings.png"
                   variant: "normal"
                   events:
                     activate:
@@ -675,9 +725,9 @@ variants:
                   id: "n19"
                   layout: {}
               layout:
-                width: 364
+                width: 260
                 shrink: 0
-                gap: 8
+                gap: 6
                 overflow: "scroll"
               style:
                 background: "surface"
@@ -697,11 +747,11 @@ variants:
                   kind: "button"
                   text: "Load sheet / roll"
                   layout:
-                    height: 67
+                    height: 62
                     shrink: 0
                     grow: 1
-                    min_height: 67
-                    max_height: 90
+                    min_height: 62
+                    max_height: 420
                   style:
                     text_role: "medium_button"
                     background: "surface"
@@ -721,11 +771,11 @@ variants:
                   kind: "button"
                   text: "Pen setup"
                   layout:
-                    height: 67
+                    height: 62
                     shrink: 0
                     grow: 1
-                    min_height: 67
-                    max_height: 90
+                    min_height: 62
+                    max_height: 420
                   style:
                     text_role: "medium_button"
                     background: "surface"
@@ -745,11 +795,11 @@ variants:
                   kind: "button"
                   text: "Drawing origin"
                   layout:
-                    height: 67
+                    height: 62
                     shrink: 0
                     grow: 1
-                    min_height: 67
-                    max_height: 90
+                    min_height: 62
+                    max_height: 420
                   style:
                     text_role: "medium_button"
                     background: "surface"
@@ -768,11 +818,11 @@ variants:
                   kind: "button"
                   text: "Drawing speed"
                   layout:
-                    height: 67
+                    height: 62
                     shrink: 0
                     grow: 1
-                    min_height: 67
-                    max_height: 90
+                    min_height: 62
+                    max_height: 420
                   style:
                     text_role: "medium_button"
                     background: "surface"
@@ -793,11 +843,11 @@ variants:
                   kind: "button"
                   text: "Choose plot"
                   layout:
-                    height: 67
+                    height: 62
                     shrink: 0
                     grow: 1
-                    min_height: 67
-                    max_height: 90
+                    min_height: 62
+                    max_height: 420
                   style:
                     text_role: "medium_button"
                     background: "surface"
@@ -813,7 +863,7 @@ variants:
                   text_align: "start"
                   asset: "shared/icons/folder.png"
               layout:
-                gap: 11
+                gap: 6
                 grow: 1
                 basis: 0
                 overflow: "scroll"
@@ -822,7 +872,7 @@ variants:
                 background: "transparent"
           layout:
             direction: "row"
-            gap: 20
+            gap: 14
             grow: 1
             basis: 0
             overflow: "clip"
@@ -885,8 +935,8 @@ variants:
           percent: 100
         height:
           percent: 100
-        gap: 4
-        padding: 11
+        gap: 3
+        padding: 8
       style:
         background: "background"
       id: "n1"
@@ -902,7 +952,7 @@ variants:
           children:
             -
               kind: "icon"
-              asset: "shared/icons/vector-bezier.png"
+              asset: "shared/icons/file.png"
               layout:
                 width: 24
                 height: 24
@@ -951,13 +1001,13 @@ variants:
               kind: "button"
               text: "Load sheet / roll"
               layout:
-                height: 48
+                height: 46
                 shrink: 0
                 grow: 1
-                min_height: 48
-                max_height: 64
+                min_height: 46
+                max_height: 150
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -975,13 +1025,13 @@ variants:
               kind: "button"
               text: "Pen setup"
               layout:
-                height: 48
+                height: 46
                 shrink: 0
                 grow: 1
-                min_height: 48
-                max_height: 64
+                min_height: 46
+                max_height: 150
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -999,13 +1049,13 @@ variants:
               kind: "button"
               text: "Drawing origin"
               layout:
-                height: 48
+                height: 46
                 shrink: 0
                 grow: 1
-                min_height: 48
-                max_height: 64
+                min_height: 46
+                max_height: 150
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -1022,13 +1072,13 @@ variants:
               kind: "button"
               text: "Drawing speed"
               layout:
-                height: 48
+                height: 46
                 shrink: 0
                 grow: 1
-                min_height: 48
-                max_height: 64
+                min_height: 46
+                max_height: 150
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -1047,13 +1097,13 @@ variants:
               kind: "button"
               text: "Choose plot"
               layout:
-                height: 48
+                height: 46
                 shrink: 0
                 grow: 1
-                min_height: 48
-                max_height: 64
+                min_height: 46
+                max_height: 150
               style:
-                text_role: "button"
+                text_role: "compact_title"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -1067,7 +1117,7 @@ variants:
               text_align: "start"
               asset: "shared/icons/folder.png"
           layout:
-            gap: 12
+            gap: 5
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -1139,5 +1189,5 @@ requires: "machine.interface_profile.plotter == true"
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true

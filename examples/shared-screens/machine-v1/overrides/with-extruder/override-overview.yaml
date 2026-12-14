@@ -91,7 +91,7 @@ root:
      text: "Waiting for the machine profile."
      wrap: "word"
      layout: {"height":"auto","shrink":0}
-     style: {"text_role":"body","foreground":"foreground","background":"transparent"}
+     style: {"text_role":"section","foreground":"foreground","background":"transparent"}
      bindings:
       text: >-
        parameters.override == "speed" ? "Unavailable in this interface." :
@@ -100,29 +100,30 @@ root:
        "unknown") != "ready" ? "Waiting for the machine profile." : "This
        control is unavailable for the current machine."
      id: "unavailable-reason"
+     text_align: "center"
     -
      kind: "button"
      text: "Available tools"
-     layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+     layout: {"shrink":0,"basis":46,"min_height":46,"max_height":2000,"grow":1}
      style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
      events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
      visible_when: >-
       !(parameters.override != "speed" && ((machine.interface_profile.status ??
       "unknown") == "error"))
      id: "n10"
-     text_align: "start"
+     text_align: "center"
      asset: "shared/icons/apps.png"
     -
      kind: "button"
      text: "Machine configuration"
-     layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+     layout: {"shrink":0,"basis":46,"min_height":46,"max_height":2000,"grow":1}
      style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
      events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
      visible_when: >-
       parameters.override != "speed" && ((machine.interface_profile.status ??
       "unknown") == "error")
      id: "n11"
-     text_align: "start"
+     text_align: "center"
      asset: "shared/icons/search.png"
    layout: {"gap":12,"grow":1,"basis":0,"overflow":"scroll"}
    style: {"background":"transparent"}
@@ -234,7 +235,7 @@ variants:
        text: "Reported override unavailable"
        wrap: "word"
        layout: {"height":"auto","shrink":0}
-       style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+       style: {"text_role":"body","foreground":"foreground","background":"transparent"}
        bindings:
         text: >-
          (parameters.override == "feed") ? ((machine.overrides.feed.validity ==
@@ -246,14 +247,15 @@ variants:
          == "known") ? concat("Reported: ", text(machine.overrides.speed.value),
          "%") : "Reported override unavailable")
        id: "n9"
+       text_align: "center"
       -
        kind: "container"
        children:
         -
          kind: "button"
          text: "50%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":50}}]}
          enabled_when: >-
@@ -266,11 +268,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         text_align: "center"
         -
          kind: "button"
          text: "75%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":75}}]}
          enabled_when: >-
@@ -283,11 +286,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         text_align: "center"
         -
          kind: "button"
          text: "100%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":100}}]}
          enabled_when: >-
@@ -300,11 +304,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         text_align: "center"
         -
          kind: "button"
          text: "110%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":110}}]}
          enabled_when: >-
@@ -317,11 +322,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         text_align: "center"
         -
          kind: "button"
          text: "125%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":125}}]}
          enabled_when: >-
@@ -334,11 +340,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         text_align: "center"
         -
          kind: "button"
          text: "50%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":50}}]}
          enabled_when: >-
@@ -353,11 +360,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         text_align: "center"
         -
          kind: "button"
          text: "75%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":75}}]}
          enabled_when: >-
@@ -372,11 +380,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         text_align: "center"
         -
          kind: "button"
          text: "100%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":100}}]}
          enabled_when: >-
@@ -391,11 +400,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         text_align: "center"
         -
          kind: "button"
          text: "110%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":110}}]}
          enabled_when: >-
@@ -410,11 +420,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         text_align: "center"
         -
          kind: "button"
          text: "125%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":125}}]}
          enabled_when: >-
@@ -429,11 +440,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         text_align: "center"
         -
          kind: "button"
          text: "25%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":25}}]}
          enabled_when: >-
@@ -448,11 +460,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         text_align: "center"
         -
          kind: "button"
          text: "50%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":50}}]}
          enabled_when: >-
@@ -467,11 +480,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         text_align: "center"
         -
          kind: "button"
          text: "75%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":75}}]}
          enabled_when: >-
@@ -486,11 +500,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         text_align: "center"
         -
          kind: "button"
          text: "100%"
-         layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         layout: {"shrink":0,"grow":1,"basis":0,"min_height":32}
+         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":100}}]}
          enabled_when: >-
@@ -505,13 +520,14 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+         text_align: "center"
+       layout: {"direction":"column","gap":6,"shrink":0,"basis":220,"min_height":176,"max_height":2000,"grow":4}
        id: "n10"
        style: {"background":"transparent"}
       -
        kind: "button"
        text: "Precision adjustment"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+       layout: {"shrink":0,"basis":48,"min_height":40,"max_height":76,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/overrides/with-extruder/override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: "(parameters.override == \"feed\")"
@@ -519,12 +535,13 @@ variants:
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       text_align: "start"
+       text_align: "center"
        asset: "shared/icons/plus-minus.png"
+       icon_stack: true
       -
        kind: "button"
        text: "Precision adjustment"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+       layout: {"shrink":0,"basis":48,"min_height":40,"max_height":76,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/overrides/with-extruder/override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: >-
@@ -534,8 +551,9 @@ variants:
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       text_align: "start"
+       text_align: "center"
        asset: "shared/icons/plus-minus.png"
+       icon_stack: true
      layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
@@ -926,13 +944,13 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"row","gap":4,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+       layout: {"direction":"row","gap":4,"shrink":0,"basis":18,"min_height":18,"max_height":2000,"grow":1}
        id: "n10"
        style: {"background":"transparent"}
       -
        kind: "button"
        text: "Precision adjustment"
-       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/overrides/with-extruder/override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: "(parameters.override == \"feed\")"
@@ -945,7 +963,7 @@ variants:
       -
        kind: "button"
        text: "Precision adjustment"
-       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/overrides/with-extruder/override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: >-
@@ -1346,13 +1364,13 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
+       layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        id: "n10"
        style: {"background":"transparent"}
       -
        kind: "button"
        text: "Precision adjustment"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/overrides/with-extruder/override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: "(parameters.override == \"feed\")"
@@ -1365,7 +1383,7 @@ variants:
       -
        kind: "button"
        text: "Precision adjustment"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/overrides/with-extruder/override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: >-
@@ -1499,7 +1517,7 @@ variants:
        text: "Reported override unavailable"
        wrap: "word"
        layout: {"height":"auto","shrink":0}
-       style: {"text_role":"body","foreground":"foreground","background":"transparent"}
+       style: {"text_role":"section","foreground":"foreground","background":"transparent"}
        bindings:
         text: >-
          (parameters.override == "feed") ? ((machine.overrides.feed.validity ==
@@ -1518,7 +1536,7 @@ variants:
          kind: "button"
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":50}}]}
          enabled_when: >-
@@ -1532,7 +1550,7 @@ variants:
          kind: "button"
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":75}}]}
          enabled_when: >-
@@ -1546,7 +1564,7 @@ variants:
          kind: "button"
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":100}}]}
          enabled_when: >-
@@ -1560,7 +1578,7 @@ variants:
          kind: "button"
          text: "110%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":110}}]}
          enabled_when: >-
@@ -1574,7 +1592,7 @@ variants:
          kind: "button"
          text: "125%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":125}}]}
          enabled_when: >-
@@ -1588,7 +1606,7 @@ variants:
          kind: "button"
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":50}}]}
          enabled_when: >-
@@ -1604,7 +1622,7 @@ variants:
          kind: "button"
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":75}}]}
          enabled_when: >-
@@ -1620,7 +1638,7 @@ variants:
          kind: "button"
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":100}}]}
          enabled_when: >-
@@ -1636,7 +1654,7 @@ variants:
          kind: "button"
          text: "110%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":110}}]}
          enabled_when: >-
@@ -1652,7 +1670,7 @@ variants:
          kind: "button"
          text: "125%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":125}}]}
          enabled_when: >-
@@ -1668,7 +1686,7 @@ variants:
          kind: "button"
          text: "25%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":25}}]}
          enabled_when: >-
@@ -1684,7 +1702,7 @@ variants:
          kind: "button"
          text: "50%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":50}}]}
          enabled_when: >-
@@ -1700,7 +1718,7 @@ variants:
          kind: "button"
          text: "75%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":75}}]}
          enabled_when: >-
@@ -1716,7 +1734,7 @@ variants:
          kind: "button"
          text: "100%"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":100}}]}
          enabled_when: >-
@@ -1728,30 +1746,30 @@ variants:
           machine.overrides.speed.value == 100)
          visible_when: "parameters.override == \"speed\""
          id: "n24"
-       layout: {"direction":"row","gap":4,"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+       layout: {"direction":"row","gap":4,"shrink":0,"basis":46,"min_height":46,"max_height":2000,"grow":2}
        id: "n10"
        style: {"background":"transparent"}
       -
        kind: "button"
        text: "Precision adjustment"
-       layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+       layout: {"shrink":0,"basis":46,"min_height":46,"max_height":2000,"grow":1}
        style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/overrides/with-extruder/override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: "(parameters.override == \"feed\")"
        id: "n26"
-       text_align: "start"
+       text_align: "center"
        asset: "shared/icons/plus-minus.png"
       -
        kind: "button"
        text: "Precision adjustment"
-       layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+       layout: {"shrink":0,"basis":46,"min_height":46,"max_height":2000,"grow":1}
        style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/overrides/with-extruder/override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: >-
         (machine.interface_profile.extruder == true) && ((parameters.override ==
         "flow"))
        id: "n27"
-       text_align: "start"
+       text_align: "center"
        asset: "shared/icons/plus-minus.png"
      layout: {"gap":12,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
@@ -1871,10 +1889,11 @@ variants:
          "unknown") != "ready" ? "Waiting for the machine profile." : "This
          control is unavailable for the current machine."
        id: "unavailable-reason"
+       text_align: "center"
       -
        kind: "button"
        text: "Available tools"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
        visible_when: >-
@@ -1889,7 +1908,7 @@ variants:
       -
        kind: "button"
        text: "Machine configuration"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
        visible_when: >-
@@ -2025,10 +2044,11 @@ variants:
          "unknown") != "ready" ? "Waiting for the machine profile." : "This
          control is unavailable for the current machine."
        id: "unavailable-reason"
+       text_align: "center"
       -
        kind: "button"
        text: "Available tools"
-       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
        visible_when: >-
@@ -2043,7 +2063,7 @@ variants:
       -
        kind: "button"
        text: "Machine configuration"
-       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
        visible_when: >-
@@ -2168,10 +2188,11 @@ variants:
          read failed" : (machine.interface_profile.status ?? "unknown") !=
          "ready" ? "Profile loading" : "Not supported"
        id: "unavailable-reason"
+       text_align: "center"
       -
        kind: "button"
        text: "Tools"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        a11y: {"label":"Available tools"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
@@ -2186,7 +2207,7 @@ variants:
       -
        kind: "button"
        text: "Controller"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        a11y: {"label":"Controller configuration"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
@@ -2311,10 +2332,11 @@ variants:
          read failed" : (machine.interface_profile.status ?? "unknown") !=
          "ready" ? "Profile loading" : "Not supported"
        id: "unavailable-reason"
+       text_align: "center"
       -
        kind: "button"
        text: "Tools"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        a11y: {"label":"Available tools"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
@@ -2329,7 +2351,7 @@ variants:
       -
        kind: "button"
        text: "Controller"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        a11y: {"label":"Controller configuration"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
@@ -2454,10 +2476,11 @@ variants:
          read failed" : (machine.interface_profile.status ?? "unknown") !=
          "ready" ? "Profile loading" : "Not supported"
        id: "unavailable-reason"
+       text_align: "center"
       -
        kind: "button"
        text: "Available tools"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
        visible_when: >-
@@ -2471,7 +2494,7 @@ variants:
       -
        kind: "button"
        text: "Controller"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        a11y: {"label":"Controller configuration"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
@@ -2852,7 +2875,7 @@ variants:
          wrap: "none"
          max_lines: 1
          text_align: "center"
-       layout: {"direction":"row","gap":4,"shrink":0,"wrap":true}
+       layout: {"direction":"row","gap":4,"shrink":0,"wrap":true,"justify":"center"}
        id: "n10"
        style: {"background":"transparent"}
       -
@@ -3000,13 +3023,14 @@ variants:
          == "known") ? concat("Reported: ", text(machine.overrides.speed.value),
          "%") : "Reported override unavailable")
        id: "n9"
+       text_align: "center"
       -
        kind: "container"
        children:
         -
          kind: "button"
          text: "50%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":66,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":50}}]}
@@ -3023,7 +3047,7 @@ variants:
         -
          kind: "button"
          text: "75%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":66,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":75}}]}
@@ -3040,7 +3064,7 @@ variants:
         -
          kind: "button"
          text: "100%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":66,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":100}}]}
@@ -3057,7 +3081,7 @@ variants:
         -
          kind: "button"
          text: "110%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":66,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":110}}]}
@@ -3074,7 +3098,7 @@ variants:
         -
          kind: "button"
          text: "125%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":66,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"feed","percent":125}}]}
@@ -3091,7 +3115,7 @@ variants:
         -
          kind: "button"
          text: "50%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":66,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":50}}]}
@@ -3110,7 +3134,7 @@ variants:
         -
          kind: "button"
          text: "75%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":66,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":75}}]}
@@ -3129,7 +3153,7 @@ variants:
         -
          kind: "button"
          text: "100%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":66,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":100}}]}
@@ -3148,7 +3172,7 @@ variants:
         -
          kind: "button"
          text: "110%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":66,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":110}}]}
@@ -3167,7 +3191,7 @@ variants:
         -
          kind: "button"
          text: "125%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":66,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"flow","percent":125}}]}
@@ -3186,7 +3210,7 @@ variants:
         -
          kind: "button"
          text: "25%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":50,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":25}}]}
@@ -3205,7 +3229,7 @@ variants:
         -
          kind: "button"
          text: "50%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":50,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":50}}]}
@@ -3224,7 +3248,7 @@ variants:
         -
          kind: "button"
          text: "75%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":50,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":75}}]}
@@ -3243,7 +3267,7 @@ variants:
         -
          kind: "button"
          text: "100%"
-         layout: {"height":28,"shrink":0,"grow":0,"basis":44,"min_width":44}
+         layout: {"height":40,"shrink":0,"grow":0,"basis":50,"min_width":44}
          style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
          a11y: {"disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_override","target":"speed","percent":100}}]}
@@ -3259,7 +3283,7 @@ variants:
          wrap: "none"
          max_lines: 1
          text_align: "center"
-       layout: {"direction":"row","gap":4,"shrink":0,"wrap":true}
+       layout: {"direction":"row","gap":4,"shrink":0,"wrap":true,"justify":"center"}
        id: "n10"
        style: {"background":"transparent"}
       -
@@ -3273,7 +3297,7 @@ variants:
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       text_align: "start"
+       text_align: "center"
        asset: "shared/icons/plus-minus.png"
       -
        kind: "button"
@@ -3288,9 +3312,9 @@ variants:
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       text_align: "start"
+       text_align: "center"
        asset: "shared/icons/plus-minus.png"
-     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+     layout: {"gap":8,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -3692,13 +3716,13 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
-         layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+         layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
          id: "n10"
          style: {"background":"transparent"}
         -
          kind: "button"
          text: "Precision adjustment"
-         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
          events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/overrides/with-extruder/override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
          visible_when: "(parameters.override == \"feed\")"
@@ -3711,7 +3735,7 @@ variants:
         -
          kind: "button"
          text: "Precision adjustment"
-         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
          events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/overrides/with-extruder/override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
          visible_when: >-
@@ -3863,10 +3887,11 @@ variants:
            "unknown") != "ready" ? "Waiting for the machine profile." : "This
            control is unavailable for the current machine."
          id: "unavailable-reason"
+         text_align: "center"
         -
          kind: "button"
          text: "Available tools"
-         layout: {"shrink":0,"basis":30,"min_height":30,"max_height":48,"grow":1}
+         layout: {"shrink":0,"basis":30,"min_height":30,"max_height":2000,"grow":1}
          style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
          events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
          visible_when: >-
@@ -3881,7 +3906,7 @@ variants:
         -
          kind: "button"
          text: "Machine configuration"
-         layout: {"shrink":0,"basis":30,"min_height":30,"max_height":48,"grow":1}
+         layout: {"shrink":0,"basis":30,"min_height":30,"max_height":2000,"grow":1}
          style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
          events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
          visible_when: >-
@@ -3939,5 +3964,5 @@ parameters:
 extensions:
  smoothie-control:short-display-rail:
   home: "home.yaml"
-  icons: "icons/"
+  icons: "shared/icons/"
   machine_status: true

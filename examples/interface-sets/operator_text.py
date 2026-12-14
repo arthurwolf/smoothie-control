@@ -14,7 +14,6 @@ REMOVED = frozenset((
     'A dash means no current reading.',
     'A deliberate operating sequence',
     'A partial list can omit files. Refresh the list before choosing a file.',
-    'After an interruption',
     'Applies to movement pages for this session. Choose the interface, theme and input scheme in host settings.',
     'Available controls depend on the configured machine and controller.',
     'Care and inspection',
@@ -164,15 +163,15 @@ SHORTENED = {
     'Configure network transport and credentials in the host.':
         'Network is set in the host.',
     'No conversational cycle generator or spindle synchronization contract exists in the generic machine service.':
-        'Not supported.',
+        'Turning cycles unavailable',
     'Servo or switch mapping is installation-specific. No unverified pin, angle or M-code is guessed.':
-        'Not configured.',
+        'Pen lift not configured',
     'The machine interface does not expose a verified autofocus or non-firing boundary routine.':
-        'Not supported.',
+        'Autofocus and framing unavailable',
     'Manual firing requires a dedicated reviewed laser authority and output policy; this package deliberately has no firing command.':
-        'Not supported.',
+        'Test fire unavailable',
     'No vision or registration-cycle capability is configured.':
-        'Not configured.',
+        'Registration not configured',
     'Original GLCD custom commands depend on local configuration. Add reviewed typed actions instead of importing arbitrary command strings.':
         'No custom commands configured.',
 }

@@ -16,6 +16,7 @@ from design_system import compact_tool_selection_status
 from header_icons import restore_header_icons
 from icon_map import navigation_icon
 from long_bar import compact_screen_json, long_bar_variants
+from layout_refinements import refine_layout, align_workspace_rail
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from yaml_scalars import scalar_lines
@@ -184,8 +185,9 @@ def prune_foreign_sizes(screen, family):
 def use_shared_icons(value):
  """Point every `icons/<name>.png` asset at the one shared icon folder (`shared/icons/`)."""
  if isinstance(value,dict):
-  asset=value.get('asset')
-  if isinstance(asset,str) and asset.startswith('icons/'): value['asset']='shared/'+asset
+  for field in ('asset','icon'):
+   asset=value.get(field)
+   if isinstance(asset,str) and asset.startswith('icons/'): value[field]='shared/'+asset
   for child in value.values(): use_shared_icons(child)
  elif isinstance(value,list):
   for child in value: use_shared_icons(child)
@@ -195,6 +197,10 @@ def use_shared_icons(value):
 def screen_source(screen, header, family, key, long_bar_count):
  """Serialise one screen document within the source budget."""
  screen = prune_foreign_sizes(use_shared_icons(strip_engine_defaults(deepcopy(screen))), family)
+ refine_layout(screen, key)
+ if family == 'universal-large' and not FRAMES_ENABLED:
+  for variant in [screen, *screen.get('variants', [])]:
+   align_workspace_rail(variant['root'])
  # Compact indentation keeps the largest adaptive documents within the source limit.
  indentation=1 if key in ('output-setpoint','move-axis','coordinate-system') or (family=='universal-large' and key in ('home','zero-work-origin','override-overview',*PLAYBACK_ROUTES)) else 2
  compact_nodes=key in ('coordinate-system','zero-work-origin') or (key in ('heater-presets','output-setpoint') and family=='universal-large')
@@ -445,12 +451,12 @@ def input_field(key,label,initial='',numeric=False,min_value=0,max_value=100):
  return n
 def meter(label,expression,*,numeric=False):
  caption=text(label);caption['style'].update(text_role='caption',foreground='muted')
- binding='text('+expression+' ?? "—")'
+ binding='text('+expression+' ?? "No reading")'
  if expression in ('machine.job.percent.value','machine.job.elapsed_s.value','machine.job.remaining_s.value'):
   validity = expression.removesuffix('.value') + '.validity'
   if expression == 'machine.job.percent.value':
    validity = '(' + validity + ' ?? "unknown")'
-  binding = validity + ' == "known" ? ' + binding + ' : "—"'
+  binding = validity + ' == "known" ? ' + binding + ' : "No reading"'
  value=text('—',binding);value['style'].update(text_role='mono' if numeric else 'section',foreground='foreground')
  return node('container',children=[caption,value],layout={'direction':'column','gap':3,'padding':10,'shrink':0},style={'background':'surface','radius':10})
 
@@ -536,7 +542,7 @@ def author_family(family,title,structure,theme_name):
  def conditional(label,target,feature):return nav(label,target,feature if adaptive else None)
  def menu(key,label,items,parent='home'):
   page(key,label,[nav(a,b,c if adaptive else None) for a,b,c in items],parent)
- status=[meter('State','machine.machine_state'),meter('Job','machine.job.path'),meter('Progress','machine.job.percent.value',numeric=True)]
+ status=[meter('State','machine.machine_state'),meter('Job','machine.job.path'),meter('Progress (%)','machine.job.percent.value',numeric=True)]
  page('status','Status',status+[note('Check freshness and refresh observations before acting.'),req('Refresh status','refresh_status'),nav('Job controls','job'),nav('Alarms','alarms')])
  link_state='(machine.connection_state ?? "disconnected")'
  config_capability='at(machine.capabilities, "query.machine_config")'
@@ -555,7 +561,7 @@ def author_family(family,title,structure,theme_name):
    text('Reading machine profile',config_feedback),read_config,
    meter('Configuration source','machine.interface_profile.source'),
    note('Detected modules describe the SD configuration. The host profile controls command permissions.'),
- ]+[meter(x.replace('_',' ').title(),'machine.interface_profile.'+x) for x in [
+ ]+[meter('CNC' if x=='cnc' else x.replace('_',' ').title(),'machine.interface_profile.'+x) for x in [
    'printer','cnc','laser','plotter','lathe','extruder','heated_bed','spindle','probe','fan',
  ]]+[note('Multiple machine kinds can be present together. Unknown configuration keeps machine-specific shortcuts hidden.')])
  connection_status_expression=(
@@ -1122,13 +1128,13 @@ def author_family(family,title,structure,theme_name):
  for choice in jog_step_choices['children']:
   choice['layout'].update(grow=1,basis=0)
  page('preferences','Interface preferences',[
-  meter('Current jog step (mm)','session.jog_step',numeric=True),
-  note('Choose a jog step (mm)'),
+  meter('Current jog step (mm)','session.jog_step'),
+  note('Set step (mm)'),
   jog_step_choices,
   note('Applies to movement pages for this session. Choose the interface, theme and input scheme in host settings.'),
-  button('Test feedback tone',[{'kind':'play_sound','tone':{'frequency_hz':600,'duration_ms':70}}]),
+  {**button('Test feedback tone',[{'kind':'play_sound','tone':{'frequency_hz':600,'duration_ms':70}}]),'asset':'icons/volume.png'},
  ],'settings')
- config_readback=nav('Config readback','discovery')
+ config_readback=nav('Configuration','discovery')
  config_readback['a11y']['label']='Open machine configuration readback'
  page('machine-settings','Machine configuration',[
   note('Change settings through controller maintenance. Then read the configuration again.'),
@@ -1142,7 +1148,7 @@ def author_family(family,title,structure,theme_name):
  menu('laser-setup','Laser setup',[('Material and enclosure','laser-material',None),('Focus / Z','laser-focus',None),('Set origin','work-offset',None),('Feed override','feed',None),('Select file','jobs',None)])
  page('laser-material','Material / enclosure',[meter('Door observation','machine.door'),note('Check material suitability, extraction, cooling and enclosure interlocks. An unknown door observation is not a closed-door indication.')]+unavailable('Test fire / laser power','Manual firing requires a dedicated reviewed laser authority and output policy; this package deliberately has no firing command.'),'laser-setup')
  page('laser-focus','Focus setup',[nav('Jog focus Z','jog-z'),nav('Set Z work origin','zero-confirm')]+unavailable('Automatic focus / frame bounds','The machine interface does not expose a verified autofocus or non-firing boundary routine.'),'laser-setup')
- menu('turning','Turning setup',[('X / radial movement','jog-x',None),('Z / longitudinal movement','jog-z',None),('Workpiece origin','work-offset',None),('Tool selection','tools',None),('Spindle','spindle',None)])
+ menu('turning','Turning setup',[('X · Radial','jog-x',None),('Z · Longitudinal','jog-z',None),('Workpiece origin','work-offset',None),('Tool selection','tools',None),('Spindle','spindle',None)])
  # Family-specific root menus and legacy hierarchy, with all extensions reachable.
  if family=='marlin':
   menu('main','Main',[
@@ -1441,18 +1447,9 @@ def author_family(family,title,structure,theme_name):
            '(machine.capabilities.jog ?? false) == false ? "Jog unsupported" : '
            f'({positions} : "No position")')
    heading['bindings']['text']=f'concat(({parameters[key][1]}), " · ", ({jog_status}))'
-  section_icon='home' if key=='home' else 'folder'
-  if key.startswith(('job','run-','live-job')):section_icon='player-play'
-  elif key.startswith(('temperature','hotend','bed','thermal','setpoint-hotend','setpoint-bed')):section_icon='temperature-celsius'
-  elif key.startswith(('laser','enclosure','artwork')):section_icon='flame'
-  elif key in ('fan','fan-review'):section_icon='windmill'
-  elif key.startswith(('media','pen','drawing','plot-')):section_icon='vector-bezier'
-  elif key.startswith(('jog','motion','move-','observe-','axis','homing')):section_icon='arrows-move'
-  elif key.startswith(('tool','work','zero','stock','spindle','turn','chuck','insert','coordinate')):section_icon='tools'
-  elif key in ['settings','preferences','machine-settings','diagnostics','health-center','observation-center']:section_icon='settings'
-  elif key in ['connection','discovery','connection-review','network-review']:section_icon='plug-connected'
-  if section_icon=='folder' and navigation_icon(key)!='chevron-right':
-   section_icon=navigation_icon(key)  # a page shows the symbol its entry buttons carry
+  # Use the same task symbol on the entry control and its destination.
+  section_icon=navigation_icon(key)
+  if section_icon=='chevron-right':section_icon='folder'
   header_children=[]
   if key.startswith('override-'):
    for override,asset in (('feed','gauge'),('flow','droplet'),('speed','flame')):
@@ -1559,6 +1556,14 @@ def author_family(family,title,structure,theme_name):
      # and card surface together so hidden operations leave no empty shells.
      n['visible_when']=link_button['visible_when'] if not n.get('visible_when') else '('+n['visible_when']+') && ('+link_button['visible_when']+')'
   assign(root)
+  if key=='output-editors':
+   # Derive the empty state only after shared-profile gates have been assigned.
+   links=[item for item in children if item.get('kind')=='button']
+   if links and all('visible_when' in item for item in links):
+    empty=note('No output setpoints available')
+    empty['visible_when']='!('+' || '.join('((' + item['visible_when'] + ') ?? false)' for item in links)+')'
+    assign(empty)
+    children.append(empty)
   vertical_choices={
    'temperature':(60,{'Hotend','Heated bed'}),
    'filament':(52,{'Hotend controls','Flow adjustment'}),
@@ -1665,9 +1670,6 @@ def author_family(family,title,structure,theme_name):
    # Inset only the title row at tiny rounded corners; keep task body height.
    if key!='home':header['layout']['padding']={'top':0,'right':3,'bottom':0,'left':3}
    if key=='home' and family=='prusa':content['children'][1]['layout']['gap']=2
-   if key=='coordinate-systems':
-    intro=content['children'].pop(0)
-    content['children'].append(intro['children'][-1])
   if jog_workspace and short_jog:
    header['children'].remove(icon)
    heading['max_lines']=1
@@ -2372,13 +2374,8 @@ def author_family(family,title,structure,theme_name):
        controls[0],controls[1]=controls[1],controls[0]
       if key=='coordinate-systems':
        heading.update(text='Origins',a11y={'label':'Work coordinate systems'})
-       # Give the first coordinate choice the initial viewport on tiny round panels.
-       root['children'][1]['children'].pop(0)
       if key=='motion-step-menu':
        heading['bindings']['text']='parameters.mode == "fine" ? "Fine" : "Travel"'
-       # Put the step size before the axes without a second heading or icon.
-       body=root['children'][1]['children']
-       body[0]=body[0]['children'][-1]
      if key=='zero-work-origin':
       delivery,body=root['children'][1:3]
       for full,short in [('Request pending.','Pending'),('Request not sent.','Not sent'),
@@ -2611,16 +2608,8 @@ def author_family(family,title,structure,theme_name):
    heading_node=header['children'][-1]
    heading_node.update(text='Output setpoints',wrap='none',max_lines=1,a11y={'label':'Mapped output controls'})
    header['children']=[heading_node]
-   actions=body['children'][1:]
-   guidance=body['children'][0]['children'][-1]
-   guidance['text']='Setpoints use the configured output and units.'
-   guidance['style']['text_role']='caption'
-   visible=' || '.join('((' + action['visible_when'] + ') ?? false)' for action in actions)
-   empty=deepcopy(guidance)
-   empty.update(id='unmapped-output-notice',text='No output setpoints are available.',visible_when=f'!({visible})')
-   guidance['visible_when']=f'({visible})'
-   body['children']=[empty,*actions,guidance]
-   for action in actions:
+   for action in body['children']:
+    if action['kind']!='button':continue
     action['layout']['height']=38
     action['style']['text_role']='button'
    footer['layout']['height']=32
@@ -2825,6 +2814,10 @@ def author_family(family,title,structure,theme_name):
   if (family,key)!=('universal-large','live-power'):
    added_long_bar=long_bar_variants(screen)
    screen['variants'].extend(added_long_bar)
+  if key=='preferences':
+   # These four presets fit in one row on a full panel. Compact variants keep wrapping.
+   if structure not in ('compact','workspace'):
+    screen['root']['children'][1]['children'][2]['layout']['wrap']=False
   restore_header_icons(screen)
   compact_task_titles={
       **{name:round_preparation_titles[name] for name in ('stock','media-load','laser-material')},
@@ -2846,14 +2839,14 @@ def author_family(family,title,structure,theme_name):
    prune_absent_links(screen,{name+'.yaml' for name in pages if name in parameters or family_page_availability(family,name)!='false'})
   interface_text(screen)
   # Presentation is decided last, once every behaviour pass has finished with the tree.
-  polish_screen(screen,dashboard=key in ('home','override-adjust'),prune=lambda candidate:prune_foreign_sizes(candidate,family))
+  polish_screen(screen,key=key,dashboard=key in ('home','override-adjust'),prune=lambda candidate:prune_foreign_sizes(candidate,family))
   if SHARED_TASK_PILOT is not None:
    screen=SHARED_TASK_PILOT.relocate(family,key,screen,route_alias)
    destination=SHARED_TASK_PILOT.family_routes.get(family,{}).get(key)
    if destination:shared_layouts[destination]=(key,len(added_long_bar))
   if key=='home':
    screen.setdefault('extensions',{})['smoothie:requires-controller']=True
-  apply_short_display(screen,root=key=='home',machine_status=key not in ('home','status'))  # the home screen shows the machine state itself
+  apply_short_display(screen,icons='shared/icons/',root=key=='home',machine_status=key not in ('home','status'))  # the home screen shows the machine state itself
   if 'smoothie-control:route-alias' in screen.get('extensions',{}):
    generated=screen_source(screen,'# Generated by ../generate.py; edit the authoring source to preserve changes.\n',family,key,len(added_long_bar))
    family_files.stub(key+".yaml",generated,keep=True)
@@ -2899,7 +2892,7 @@ for icon in sorted(USED_ICONS):
   (SHARED_ICONS/(icon+'.png')).write_bytes((PROJECT/'assets/icons/tabler/png'/(icon+'.png')).read_bytes())
 if SHARED_TASK_PILOT is not None:
  for destination,screen in SHARED_TASK_PILOT.definitions():
-  apply_short_display(screen,machine_status=shared_layouts[destination][0] not in ('home','status'))  # the status screen shows the machine state itself
+  apply_short_display(screen,icons='shared/icons/',machine_status=shared_layouts[destination][0] not in ('home','status'))  # the status screen shows the machine state itself
   path=OUTPUT_PROJECT/'examples/shared-screens'/(destination.removeprefix('shared/')+'.yaml')
   path.parent.mkdir(parents=True,exist_ok=True)
   key,long_bar_count=shared_layouts[destination]

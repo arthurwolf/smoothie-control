@@ -97,25 +97,26 @@ root:
        "unknown") != "ready" ? "Waiting for the machine profile." : "This
        control is unavailable for the current machine."
      id: "unavailable-reason"
+     text_align: "center"
     -
      kind: "button"
      text: "Available tools"
-     layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+     layout: {"shrink":0,"basis":46,"min_height":46,"max_height":2000,"grow":1}
      style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
      events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
      visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
      id: "n10"
-     text_align: "start"
+     text_align: "center"
      asset: "shared/icons/apps.png"
     -
      kind: "button"
      text: "Machine configuration"
-     layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+     layout: {"shrink":0,"basis":46,"min_height":46,"max_height":2000,"grow":1}
      style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
      events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
      visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
      id: "n11"
-     text_align: "start"
+     text_align: "center"
      asset: "shared/icons/search.png"
    layout: {"gap":12,"grow":1,"basis":0,"overflow":"scroll"}
    style: {"background":"transparent"}
@@ -242,12 +243,13 @@ variants:
              id: "n11"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
             -
              kind: "text"
              text: "Unavailable"
              wrap: "none"
              layout: {"height":"auto","shrink":0}
-             style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+             style: {"text_role":"body","foreground":"foreground","background":"transparent"}
              bindings:
               text: >-
                (parameters.heater == "hotend") ?
@@ -278,7 +280,8 @@ variants:
              id: "n12"
              max_lines: 1
              overflow: "ellipsis"
-           layout: {"gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+             text_align: "center"
+           layout: {"gap":2,"padding":4,"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
            style: {"background":"surface","radius":12}
            id: "n10"
           -
@@ -293,12 +296,13 @@ variants:
              id: "n14"
              max_lines: 1
              overflow: "ellipsis"
+             text_align: "center"
             -
              kind: "text"
              text: "Unavailable"
              wrap: "none"
              layout: {"height":"auto","shrink":0}
-             style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+             style: {"text_role":"body","foreground":"foreground","background":"transparent"}
              bindings:
               text: >-
                (parameters.heater == "hotend") ?
@@ -329,12 +333,13 @@ variants:
              id: "n15"
              max_lines: 1
              overflow: "ellipsis"
-           layout: {"gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+             text_align: "center"
+           layout: {"gap":2,"padding":4,"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
            style: {"background":"surface","radius":12}
            id: "n13"
          style: {"background":"transparent"}
-         layout: {"direction":"row","gap":4,"basis":34,"min_height":34,"max_height":72,"grow":1,"shrink":0}
-       layout: {"gap":4,"shrink":0,"grow":1,"basis":34,"min_height":34,"max_height":72}
+         layout: {"direction":"column","gap":4,"basis":104,"min_height":104,"max_height":124,"grow":1,"shrink":0}
+       layout: {"gap":4,"shrink":0,"grow":1,"basis":104,"min_height":104,"max_height":124}
        style: {"background":"transparent"}
        id: "n9"
       -
@@ -465,7 +470,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+       layout: {"direction":"row","gap":4,"shrink":0,"basis":48,"min_height":48,"max_height":96,"grow":1}
        id: "n16"
        style: {"background":"transparent"}
       -
@@ -594,7 +599,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-       layout: {"direction":"row","gap":6,"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+       layout: {"direction":"row","gap":4,"shrink":0,"basis":48,"min_height":48,"max_height":96,"grow":1}
        id: "n23"
        style: {"background":"transparent"}
       -
@@ -608,7 +613,7 @@ variants:
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       text_align: "start"
+       text_align: "center"
        asset: "shared/icons/adjustments.png"
       -
        kind: "container"
@@ -630,9 +635,9 @@ variants:
           text: >-
            (parameters.heater == "hotend") ?
            (text((at(machine.devices.hotend_slot, parameters.device ?? "-1").id
-           ?? machine.interface_profile.hotend_output) ?? "—")) :
+           ?? machine.interface_profile.hotend_output) ?? "No reading")) :
            (text((at(machine.devices.heater_slot, parameters.device ?? "-1").id
-           ?? machine.interface_profile.bed_output) ?? "—"))
+           ?? machine.interface_profile.bed_output) ?? "No reading"))
          id: "n35"
        layout: {"gap":3,"padding":10,"shrink":0}
        style: {"background":"surface","radius":10}
@@ -805,7 +810,7 @@ variants:
              id: "n11"
              max_lines: 1
              overflow: "ellipsis"
-           layout: {"gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+           layout: {"gap":0,"padding":1,"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
            style: {"background":"surface","radius":12}
            id: "n9"
           -
@@ -856,12 +861,12 @@ variants:
              id: "n14"
              max_lines: 1
              overflow: "ellipsis"
-           layout: {"gap":0,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
+           layout: {"gap":0,"padding":1,"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"}
            style: {"background":"surface","radius":12}
            id: "n12"
          style: {"background":"transparent"}
-         layout: {"direction":"row","gap":4,"basis":26,"min_height":26,"max_height":32,"grow":1,"shrink":0}
-       layout: {"gap":4,"shrink":0,"grow":1,"basis":26,"min_height":26,"max_height":32}
+         layout: {"direction":"row","gap":4,"basis":30,"min_height":30,"max_height":32,"grow":1,"shrink":0}
+       layout: {"gap":4,"shrink":0,"grow":1,"basis":30,"min_height":30,"max_height":32}
        style: {"background":"transparent"}
        id: "n8"
       -
@@ -1155,14 +1160,14 @@ variants:
           text: >-
            (parameters.heater == "hotend") ?
            (text((at(machine.devices.hotend_slot, parameters.device ?? "-1").id
-           ?? machine.interface_profile.hotend_output) ?? "—")) :
+           ?? machine.interface_profile.hotend_output) ?? "No reading")) :
            (text((at(machine.devices.heater_slot, parameters.device ?? "-1").id
-           ?? machine.interface_profile.bed_output) ?? "—"))
+           ?? machine.interface_profile.bed_output) ?? "No reading"))
          id: "n34"
        layout: {"gap":3,"padding":10,"shrink":0}
        style: {"background":"surface","radius":10}
        id: "n32"
-     layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+     layout: {"gap":2,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n7"
     -
@@ -1678,9 +1683,9 @@ variants:
           text: >-
            (parameters.heater == "hotend") ?
            (text((at(machine.devices.hotend_slot, parameters.device ?? "-1").id
-           ?? machine.interface_profile.hotend_output) ?? "—")) :
+           ?? machine.interface_profile.hotend_output) ?? "No reading")) :
            (text((at(machine.devices.heater_slot, parameters.device ?? "-1").id
-           ?? machine.interface_profile.bed_output) ?? "—"))
+           ?? machine.interface_profile.bed_output) ?? "No reading"))
          id: "n34"
        layout: {"gap":3,"padding":10,"shrink":0}
        style: {"background":"surface","radius":10}
@@ -2144,12 +2149,12 @@ variants:
       -
        kind: "button"
        text: "Numeric setpoint"
-       layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
+       layout: {"shrink":0,"basis":36,"min_height":36,"max_height":64,"grow":1}
        style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/outputs/without-extruder/output-setpoint.yaml","mode":"push","arguments":{"output":"bed"}}]}
        visible_when: "(machine.interface_profile.heated_bed == true) && ((parameters.heater == \"bed\"))"
        id: "n31"
-       text_align: "start"
+       text_align: "center"
        asset: "shared/icons/adjustments.png"
       -
        kind: "container"
@@ -2171,14 +2176,14 @@ variants:
           text: >-
            (parameters.heater == "hotend") ?
            (text((at(machine.devices.hotend_slot, parameters.device ?? "-1").id
-           ?? machine.interface_profile.hotend_output) ?? "—")) :
+           ?? machine.interface_profile.hotend_output) ?? "No reading")) :
            (text((at(machine.devices.heater_slot, parameters.device ?? "-1").id
-           ?? machine.interface_profile.bed_output) ?? "—"))
+           ?? machine.interface_profile.bed_output) ?? "No reading"))
          id: "n35"
        layout: {"gap":3,"padding":10,"shrink":0}
        style: {"background":"surface","radius":10}
        id: "n33"
-     layout: {"gap":12,"grow":1,"basis":0,"overflow":"scroll"}
+     layout: {"gap":6,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n8"
     -
@@ -2296,10 +2301,11 @@ variants:
          "unknown") != "ready" ? "Waiting for the machine profile." : "This
          control is unavailable for the current machine."
        id: "unavailable-reason"
+       text_align: "center"
       -
        kind: "button"
        text: "Available tools"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
        visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
@@ -2307,12 +2313,12 @@ variants:
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       text_align: "start"
+       text_align: "center"
        asset: "shared/icons/apps.png"
       -
        kind: "button"
        text: "Machine configuration"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
        visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
@@ -2320,7 +2326,7 @@ variants:
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       text_align: "start"
+       text_align: "center"
        asset: "shared/icons/search.png"
      layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
@@ -2444,10 +2450,11 @@ variants:
          "unknown") != "ready" ? "Waiting for the machine profile." : "This
          control is unavailable for the current machine."
        id: "unavailable-reason"
+       text_align: "center"
       -
        kind: "button"
        text: "Available tools"
-       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
        visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
@@ -2455,12 +2462,12 @@ variants:
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       text_align: "start"
+       text_align: "center"
        asset: "shared/icons/apps.png"
       -
        kind: "button"
        text: "Machine configuration"
-       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
        visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
@@ -2468,7 +2475,7 @@ variants:
        wrap: "none"
        max_lines: 1
        overflow: "ellipsis"
-       text_align: "start"
+       text_align: "center"
        asset: "shared/icons/search.png"
      layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
@@ -2679,10 +2686,11 @@ variants:
          read failed" : (machine.interface_profile.status ?? "unknown") !=
          "ready" ? "Profile loading" : "Not supported"
        id: "unavailable-reason"
+       text_align: "center"
       -
        kind: "button"
        text: "Tools"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        a11y: {"label":"Available tools"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
@@ -2695,7 +2703,7 @@ variants:
       -
        kind: "button"
        text: "Controller"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        a11y: {"label":"Controller configuration"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
@@ -2914,10 +2922,11 @@ variants:
          read failed" : (machine.interface_profile.status ?? "unknown") !=
          "ready" ? "Profile loading" : "Not supported"
        id: "unavailable-reason"
+       text_align: "center"
       -
        kind: "button"
        text: "Tools"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        a11y: {"label":"Available tools"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
@@ -2930,7 +2939,7 @@ variants:
       -
        kind: "button"
        text: "Controller"
-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
        a11y: {"label":"Controller configuration"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
@@ -3501,9 +3510,9 @@ variants:
           text: >-
            (parameters.heater == "hotend") ?
            (text((at(machine.devices.hotend_slot, parameters.device ?? "-1").id
-           ?? machine.interface_profile.hotend_output) ?? "—")) :
+           ?? machine.interface_profile.hotend_output) ?? "No reading")) :
            (text((at(machine.devices.heater_slot, parameters.device ?? "-1").id
-           ?? machine.interface_profile.bed_output) ?? "—"))
+           ?? machine.interface_profile.bed_output) ?? "No reading"))
          id: "n35"
        layout: {"gap":3,"padding":10,"shrink":0}
        style: {"background":"surface","radius":10}
@@ -4040,9 +4049,10 @@ variants:
             text: >-
              (parameters.heater == "hotend") ?
              (text((at(machine.devices.hotend_slot, parameters.device ??
-             "-1").id ?? machine.interface_profile.hotend_output) ?? "—")) :
-             (text((at(machine.devices.heater_slot, parameters.device ??
-             "-1").id ?? machine.interface_profile.bed_output) ?? "—"))
+             "-1").id ?? machine.interface_profile.hotend_output) ?? "No
+             reading")) : (text((at(machine.devices.heater_slot,
+             parameters.device ?? "-1").id ??
+             machine.interface_profile.bed_output) ?? "No reading"))
            id: "n34"
          layout: {"gap":3,"padding":10,"shrink":0}
          style: {"background":"surface","radius":10}
@@ -4186,10 +4196,11 @@ variants:
            "unknown") != "ready" ? "Waiting for the machine profile." : "This
            control is unavailable for the current machine."
          id: "unavailable-reason"
+         text_align: "center"
         -
          kind: "button"
          text: "Available tools"
-         layout: {"shrink":0,"basis":30,"min_height":30,"max_height":48,"grow":1}
+         layout: {"shrink":0,"basis":30,"min_height":30,"max_height":2000,"grow":1}
          style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
          events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
          visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
@@ -4197,12 +4208,12 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         text_align: "start"
+         text_align: "center"
          asset: "shared/icons/apps.png"
         -
          kind: "button"
          text: "Machine configuration"
-         layout: {"shrink":0,"basis":30,"min_height":30,"max_height":48,"grow":1}
+         layout: {"shrink":0,"basis":30,"min_height":30,"max_height":2000,"grow":1}
          style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
          events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/connection/discovery.yaml","mode":"push"}]}
          visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
@@ -4210,7 +4221,7 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
-         text_align: "start"
+         text_align: "center"
          asset: "shared/icons/search.png"
        layout: {"gap":12,"grow":1,"basis":0,"overflow":"scroll"}
        style: {"background":"transparent"}
@@ -4260,5 +4271,5 @@ parameters:
 extensions:
  smoothie-control:short-display-rail:
   home: "home.yaml"
-  icons: "icons/"
+  icons: "shared/icons/"
   machine_status: true

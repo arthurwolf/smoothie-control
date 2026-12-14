@@ -166,7 +166,7 @@ root:
             shrink: 0
             basis: 28
             min_height: 28
-            max_height: 96
+            max_height: 2000
             grow: 1
           style:
             text_role: "label"
@@ -190,7 +190,7 @@ root:
             shrink: 0
             basis: 28
             min_height: 28
-            max_height: 96
+            max_height: 2000
             grow: 1
           style:
             text_role: "label"
@@ -439,7 +439,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 52
+                max_height: 2000
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -466,7 +466,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 52
+                max_height: 2000
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -728,7 +728,7 @@ variants:
                     height: "auto"
                     shrink: 0
                   style:
-                    text_role: "caption"
+                    text_role: "section"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
@@ -743,7 +743,7 @@ variants:
                       (at(machine.fan_by_slot, parameters.fan).id ??
                       (parameters.fan == "0" ?
                       machine.interface_profile.fan_output : ""))).value * 100 /
-                      255)), "%") : "Unavailable" ?? "—")
+                      255)), "%") : "Unavailable" ?? "No reading")
                   id: "n12"
               layout:
                 gap: 3
@@ -760,11 +760,12 @@ variants:
                   kind: "button"
                   text: "Off"
                   layout:
-                    height: 28
+                    height: 46
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 46
                     min_width: 48
+                    min_height: 46
                   style:
                     text_role: "tiny_button"
                     background: "raised"
@@ -809,11 +810,12 @@ variants:
                   kind: "button"
                   text: "25 %"
                   layout:
-                    height: 28
+                    height: 46
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 46
                     min_width: 48
+                    min_height: 46
                   style:
                     text_role: "tiny_button"
                     background: "raised"
@@ -857,11 +859,12 @@ variants:
                   kind: "button"
                   text: "50 %"
                   layout:
-                    height: 28
+                    height: 46
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 46
                     min_width: 48
+                    min_height: 46
                   style:
                     text_role: "tiny_button"
                     background: "raised"
@@ -905,11 +908,12 @@ variants:
                   kind: "button"
                   text: "75 %"
                   layout:
-                    height: 28
+                    height: 46
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 46
                     min_width: 48
+                    min_height: 46
                   style:
                     text_role: "tiny_button"
                     background: "raised"
@@ -953,11 +957,12 @@ variants:
                   kind: "button"
                   text: "100 %"
                   layout:
-                    height: 28
+                    height: 46
                     shrink: 0
-                    grow: 1
-                    basis: 0
+                    grow: 0
+                    basis: 46
                     min_width: 48
+                    min_height: 46
                   style:
                     text_role: "tiny_button"
                     background: "raised"
@@ -998,8 +1003,8 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
               layout:
-                direction: "row"
-                wrap: true
+                direction: "column"
+                wrap: false
                 gap: 6
                 shrink: 0
               id: "n13"
@@ -1035,7 +1040,8 @@ variants:
                     text: >-
                       text((at(machine.fan_by_slot, parameters.fan).id ??
                       (parameters.fan == "0" ?
-                      machine.interface_profile.fan_output : "")) ?? "—")
+                      machine.interface_profile.fan_output : "")) ?? "No
+                      reading")
                   id: "n22"
               layout:
                 gap: 3
@@ -1046,7 +1052,7 @@ variants:
                 radius: 10
               id: "n20"
           layout:
-            gap: 4
+            gap: 8
             grow: 1
             basis: 0
             overflow: "scroll"
@@ -1313,12 +1319,14 @@ variants:
                       (at(machine.fan_by_slot, parameters.fan).id ??
                       (parameters.fan == "0" ?
                       machine.interface_profile.fan_output : ""))).value * 100 /
-                      255)), "%") : "Unavailable" ?? "—")
+                      255)), "%") : "Unavailable" ?? "No reading")
                   id: "n11"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 3
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -1334,7 +1342,7 @@ variants:
                     shrink: 0
                     grow: 1
                     basis: 0
-                    min_width: 48
+                    min_width: 0
                   style:
                     text_role: "tiny_button"
                     background: "raised"
@@ -1382,7 +1390,7 @@ variants:
                     shrink: 0
                     grow: 1
                     basis: 0
-                    min_width: 48
+                    min_width: 0
                   style:
                     text_role: "tiny_button"
                     background: "raised"
@@ -1430,7 +1438,7 @@ variants:
                     shrink: 0
                     grow: 1
                     basis: 0
-                    min_width: 48
+                    min_width: 0
                   style:
                     text_role: "tiny_button"
                     background: "raised"
@@ -1478,7 +1486,7 @@ variants:
                     shrink: 0
                     grow: 1
                     basis: 0
-                    min_width: 48
+                    min_width: 0
                   style:
                     text_role: "tiny_button"
                     background: "raised"
@@ -1526,7 +1534,7 @@ variants:
                     shrink: 0
                     grow: 1
                     basis: 0
-                    min_width: 48
+                    min_width: 0
                   style:
                     text_role: "tiny_button"
                     background: "raised"
@@ -1569,7 +1577,7 @@ variants:
               layout:
                 direction: "row"
                 wrap: true
-                gap: 6
+                gap: 2
                 shrink: 0
               id: "n12"
               style:
@@ -1604,12 +1612,15 @@ variants:
                     text: >-
                       text((at(machine.fan_by_slot, parameters.fan).id ??
                       (parameters.fan == "0" ?
-                      machine.interface_profile.fan_output : "")) ?? "—")
+                      machine.interface_profile.fan_output : "")) ?? "No
+                      reading")
                   id: "n21"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 3
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -1870,7 +1881,7 @@ variants:
                     height: "auto"
                     shrink: 0
                   style:
-                    text_role: "caption"
+                    text_role: "section"
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
@@ -1885,12 +1896,14 @@ variants:
                       (at(machine.fan_by_slot, parameters.fan).id ??
                       (parameters.fan == "0" ?
                       machine.interface_profile.fan_output : ""))).value * 100 /
-                      255)), "%") : "Unavailable" ?? "—")
+                      255)), "%") : "Unavailable" ?? "No reading")
                   id: "n12"
               layout:
-                gap: 3
-                padding: 10
+                gap: 6
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -1902,7 +1915,7 @@ variants:
                   kind: "button"
                   text: "Off"
                   layout:
-                    height: 28
+                    height: 34
                     shrink: 0
                     grow: 1
                     basis: 0
@@ -1948,7 +1961,7 @@ variants:
                   kind: "button"
                   text: "25 %"
                   layout:
-                    height: 28
+                    height: 34
                     shrink: 0
                     grow: 1
                     basis: 0
@@ -1993,7 +2006,7 @@ variants:
                   kind: "button"
                   text: "50 %"
                   layout:
-                    height: 28
+                    height: 34
                     shrink: 0
                     grow: 1
                     basis: 0
@@ -2038,7 +2051,7 @@ variants:
                   kind: "button"
                   text: "75 %"
                   layout:
-                    height: 28
+                    height: 34
                     shrink: 0
                     grow: 1
                     basis: 0
@@ -2083,7 +2096,7 @@ variants:
                   kind: "button"
                   text: "100 %"
                   layout:
-                    height: 28
+                    height: 34
                     shrink: 0
                     grow: 1
                     basis: 0
@@ -2162,12 +2175,15 @@ variants:
                     text: >-
                       text((at(machine.fan_by_slot, parameters.fan).id ??
                       (parameters.fan == "0" ?
-                      machine.interface_profile.fan_output : "")) ?? "—")
+                      machine.interface_profile.fan_output : "")) ?? "No
+                      reading")
                   id: "n22"
               layout:
-                gap: 3
-                padding: 10
+                gap: 5
+                padding: 6
                 shrink: 0
+                direction: "row"
+                align: "center"
               style:
                 background: "surface"
                 radius: 10
@@ -2382,7 +2398,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 2000
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -2409,7 +2425,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 60
+                max_height: 2000
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -2655,7 +2671,7 @@ variants:
                 shrink: 0
                 basis: 18
                 min_height: 18
-                max_height: 30
+                max_height: 2000
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -2682,7 +2698,7 @@ variants:
                 shrink: 0
                 basis: 18
                 min_height: 18
-                max_height: 30
+                max_height: 2000
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -3015,7 +3031,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 40
+                max_height: 2000
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -3043,7 +3059,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 40
+                max_height: 2000
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -3381,7 +3397,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 40
+                max_height: 2000
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -3409,7 +3425,7 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 40
+                max_height: 2000
                 grow: 1
               style:
                 text_role: "tiny_button"
@@ -3786,7 +3802,7 @@ variants:
                       (at(machine.fan_by_slot, parameters.fan).id ??
                       (parameters.fan == "0" ?
                       machine.interface_profile.fan_output : ""))).value * 100 /
-                      255)), "%") : "Unavailable" ?? "—")
+                      255)), "%") : "Unavailable" ?? "No reading")
                   id: "n12"
               layout:
                 gap: 3
@@ -4078,7 +4094,8 @@ variants:
                     text: >-
                       text((at(machine.fan_by_slot, parameters.fan).id ??
                       (parameters.fan == "0" ?
-                      machine.interface_profile.fan_output : "")) ?? "—")
+                      machine.interface_profile.fan_output : "")) ?? "No
+                      reading")
                   id: "n22"
               layout:
                 gap: 3
@@ -4356,7 +4373,7 @@ variants:
                         height: "auto"
                         shrink: 0
                       style:
-                        text_role: "caption"
+                        text_role: "body"
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
@@ -4372,12 +4389,14 @@ variants:
                           (at(machine.fan_by_slot, parameters.fan).id ??
                           (parameters.fan == "0" ?
                           machine.interface_profile.fan_output : ""))).value *
-                          100 / 255)), "%") : "Unavailable" ?? "—")
+                          100 / 255)), "%") : "Unavailable" ?? "No reading")
                       id: "n12"
                   layout:
-                    gap: 3
-                    padding: 10
+                    gap: 8
+                    padding: 5
                     shrink: 0
+                    direction: "row"
+                    align: "center"
                   style:
                     background: "surface"
                     radius: 10
@@ -4389,7 +4408,7 @@ variants:
                       kind: "button"
                       text: "Off"
                       layout:
-                        height: 28
+                        height: 36
                         shrink: 0
                         grow: 1
                         basis: 0
@@ -4438,7 +4457,7 @@ variants:
                       kind: "button"
                       text: "25 %"
                       layout:
-                        height: 28
+                        height: 36
                         shrink: 0
                         grow: 1
                         basis: 0
@@ -4486,7 +4505,7 @@ variants:
                       kind: "button"
                       text: "50 %"
                       layout:
-                        height: 28
+                        height: 36
                         shrink: 0
                         grow: 1
                         basis: 0
@@ -4534,7 +4553,7 @@ variants:
                       kind: "button"
                       text: "75 %"
                       layout:
-                        height: 28
+                        height: 36
                         shrink: 0
                         grow: 1
                         basis: 0
@@ -4582,7 +4601,7 @@ variants:
                       kind: "button"
                       text: "100 %"
                       layout:
-                        height: 28
+                        height: 36
                         shrink: 0
                         grow: 1
                         basis: 0
@@ -4664,12 +4683,15 @@ variants:
                         text: >-
                           text((at(machine.fan_by_slot, parameters.fan).id ??
                           (parameters.fan == "0" ?
-                          machine.interface_profile.fan_output : "")) ?? "—")
+                          machine.interface_profile.fan_output : "")) ?? "No
+                          reading")
                       id: "n22"
                   layout:
-                    gap: 3
-                    padding: 10
+                    gap: 8
+                    padding: 5
                     shrink: 0
+                    direction: "row"
+                    align: "center"
                   style:
                     background: "surface"
                     radius: 10
@@ -4914,7 +4936,7 @@ variants:
                     shrink: 0
                     basis: 28
                     min_height: 28
-                    max_height: 44
+                    max_height: 2000
                     grow: 1
                   style:
                     text_role: "tiny_button"
@@ -4941,7 +4963,7 @@ variants:
                     shrink: 0
                     basis: 28
                     min_height: 28
-                    max_height: 44
+                    max_height: 2000
                     grow: 1
                   style:
                     text_role: "tiny_button"
@@ -5091,5 +5113,5 @@ parameters:
 extensions:
   smoothie-control:short-display-rail:
     home: "home.yaml"
-    icons: "icons/"
+    icons: "shared/icons/"
     machine_status: true
