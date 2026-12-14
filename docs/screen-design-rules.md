@@ -52,3 +52,92 @@ For a changed task route, also check whether an operator can find the first acti
 ## Current example and historical documentation
 
 `docs/adaptive-input.html#scrolling` (chapter 12) demonstrates the current scrolling policy for all six adaptive input types. Earlier chapters remain published history and may demonstrate superseded pagination. Use the current policy when authoring interfaces; do not copy pagination from a historical chapter.
+
+## Authoring from a real operator task
+
+1. Trace the entry button through aliases to the screen that paints the pixels. Record its arguments, machine profile, shared consumers, selected size root and exit. A file name can describe an old route. Inspect the live destination with a populated example before interpreting a blank preview.
+2. Follow the [project content rule](../CLAUDE.md#screens-are-an-interface-not-documentation-decided-2026-12-08). Put procedures and teaching in documentation. Keep controls, live values, short names, consequences and immediate reasons. Remove prose-only detours and route past a single-link page only after checking other profiles, arguments, guards, returns and any state the page owns.
+3. Name the task even on an unavailable view. “Job recovery” survives a missing job. “Unavailable” alone leaves the operator guessing. Avoid “screen” in names. Name the configured machine on Home. Pair a task-specific symbol with the same destination label at entry and arrival. A play triangle suggests starting a job, even when it opens a file picker.
+4. Put the decision above supporting detail. Show the relevant axes together first, progress beside its percentage, a large centred offset beside its unit, and edit and presets together for each distinct override. Distinguish an input from the page with a contrasting field. Keep passive text transparent or group a whole related set on one surface. Align equivalent controls on both axes with a visible gap and edge inset. Centre a stacked symbol and caption as one unit.
+5. Present a missing value at its point of use (“No reading”). A stale value, no mapping and unsupported operation have different meanings. Name the missing function (“Pen lift not configured”). Use the host’s live observation channel when available. Never invent automatic refresh, another axis, a combined command or a percentage range to satisfy a design sketch. Verify the controller contract, capability, limits, target identity, permission and outcome first.
+6. For repeated hardware, test zero, one, several and the largest supported configuration, including a mapped device with a missing reading. Check that the selected fan, heater, switch, tool or axis is still the target after navigation. An empty preview needs a valid sample or a specific explanation. Keep simulated values in review fixtures.
+
+## Fit the task to the panel
+
+- On a row use equal `grow: 1`, `basis: 0` and a usable minimum width for peers. On a column reserve header, status and footer first, then share remaining height. Stretch across the other axis on the parent. Inspect actual bounds after theme padding and physical sizing. A growing parent can still leave fixed-height children stranded at the top.
+- On a wide panel try two related groups side by side before adding scroll. On a short bar check the side rail and first actionable row. On a circle check the actual top and bottom chords. Keep a legible short title ahead of a decorative icon. On a compact rectangle keep the main action and exit readable. Preserve continuous scroll where content genuinely overflows.
+- Check every applicable size class, including the boundary either side of a variant change, with long translations, mirrored layout, light and dark themes, large signed values and missing data. Compare the same route, parameters, inputs, state, theme and dimensions. Verify the first action and return in the interactive renderer. A screenshot cannot prove a command succeeded.
+
+For generated families edit the authoring files beside [generate.py](../examples/interface-sets/generate.py). Inspect `design_system.py` for tasks, `operator_text.py` for copy filtering, `icon_map.py` for destinations and `presentation.py` for layout. Regenerate in isolation with `--output-root`, compare against a clean generation and preserve independent edits. Check all shared consumers, component icons as well as primitive assets, document limits and variant coverage. Keep layout computation in the shared engine. Review older examples against current rules, especially those showing instructional prose or paging.
+
+## What the 30 comparisons taught us
+
+Use the [rendered examples](panel-design-study.html) when deciding whether a shared change is appropriate.
+
+| Signal in the render | First change to try | Guard against |
+| --- | --- | --- |
+| The heading is an icon alone | Check copy filtering before changing layout. Job recovery lost its title because a phrase was both a heading and removed advice. | A short title disappearing in an alternate state |
+| The first useful choice sits below a second heading | Remove the repeated group introduction. Keep the actual increment on Fine motion. Compare the nine work systems in case 20. | Losing the first entry on small panels that used to remove the introduction themselves |
+| Four short independent links occupy tall strips | Try two equal rows on a roomy rectangle. Keep symbols and captions together. | Splitting conditional alternatives, actions with different consequences or labels that need the full row |
+| A brief status and two rows leave a blank band | Let the rows grow after text and exits have been measured. Pair each axis observation with the control for that axis. | Scaling captions or making the observation itself look actionable |
+| Distinct pages share a generic icon | Reuse the destination map. Give different devices distinct symbols. Check the compact title without the symbol. | Correct primitive assets but broken component icons or short-display rail prefixes |
+| A field or menu looks broken | Identify the missing observation, unavailable feature or absent selection locally. Compute the empty state from the final visibility conditions after machine filtering. | Fabricated data, hiding a valid zero or leaving an orphaned status line |
+
+For a shared change, compare the entry routes, ordered actions, arguments, enable conditions and variant selectors before and after generation. Count distinct destinations separately from aliases. Check a touch press and a focus move in the runtime as well as opening the screenshots. Record which screens received visual review and which were only checked automatically. Recheck the rendered result after regeneration.
+
+### Feedback and evidence
+
+As of 2026-12-14 03:34:38 Paris time the reviewer recorded 79 events across 45 entry paths. These include 37 notes, 30 bad verdicts, nine good verdicts and three deferrals. The [feedback evidence index](screen-repair.md#feedback-evidence-index) groups the full history by issue. Match notes to the actual visible route, version, viewport, fixture and screenshot. A good verdict can include a correction. A verdict alone gives no reason. Reproduce old issues before applying a change.
+
+The [operator workflow review](operator-workflow-review.html), [size study](plan/2026-12-07-all-size-screen-improvements-execution.md), [filename pass](plan/2026-12-08-screen-design-pass.md) and [simplification report](plan/2026-12-11-screen-simplification-report.md) explain the evolution of the designs. Use [the research guidance](research/small-screen-ui-guidance.md) for task ordering, visibility, recovery and evaluation. Current content, machine and scrolling rules take precedence over historical illustrations.
+
+## Repairing a family of screens
+
+Use the [repair guide and worked examples](screen-repair.md) to classify a defect, find a counterexample and test a change in isolation. For a small automated experiment use the [draft fixer](research/kilo-screen-fix/usage.md). Its suggestions cover a subset of the rules. A passing draft still needs independent inspection. Keep an untreated comparison group and count unchanged views, including those for which no rule applied.
+
+## Lessons from fifty operator views
+
+See the [50 saved changes and separate Kilo trial](research/screen-layout-trials.html). Each comparison holds the source route, arguments, state, theme, renderer and dimensions constant. In the first group the original is the checkout immediately before this pass. In the trial it is the saved checkout after this pass. Do not mix the two baselines.
+
+| Look for | First repair to try | Verify in the render |
+|---|---|---|
+| A large gap between positions and their matching buttons | Remove growth from the wrapping parent, measure the contents, then center the group. Stretch alone can leave a second empty row. | The position and the action share an axis column. Test with rotary axes hidden. |
+| A pane with only two visible jog directions still scrolls | Check for a basis computed from every possible row. Let only visible rows contribute height. | At both signs and each axis, compare the effective increment, units and availability. Keep access to the task below. |
+| A control looks clipped to its row | Compare its hit rectangle with the row bounds. A 100% child may measure against the entire pane. | The four Home controls must each fit one row. Check adjacent hits as well as paint. |
+| A row of readings is bisected at the scroll edge | Remove inner padding in the passive tiles before reducing gaps between independent actions. | Count newly complete readings. A newly visible caption without its value does not count. Keep gesture and focus reveal. |
+| The active frame, tool warning or job state looks like metadata | Give the immediate prerequisite body text and normal foreground contrast. | Preserve the consequence, target and unit. Avoid promoting all captions together. |
+| A short menu has two or three tall destinations | Center icon and name together. On shorter rows keep them inline and increase the distinguishing words first. | Compare the longest caption. Physical key badges are neither dropdowns nor confirmation icons. |
+| A single-axis or parameter screen has an unexpected layout | Inspect the chosen conditional root, including its arguments. A default-root edit may never paint. | A pixel-identical proposal is uncovered by this trial. Do not count it as a repair. |
+| A switch seems detached from its device name | Put the name and control on one surface. Align their centers before enlarging either one. | Check Off, toggle and label separately with missing, one and several readings. Never infer that a larger row enlarged the switch. |
+| A centered group seems to solve an empty screen | Verify that the empty state is intentional. Keep a single message centered, allow long populated lists to scroll from the start. | Never center content into unreachable negative scroll space. Check the first and last item. |
+| A light theme makes draft and current value hard to distinguish | Strengthen the reported value, pair the draft with its unit and separate review from presets. | Do not change the enabled or selected states to create contrast. |
+
+For a draft run reject lost previously visible labels, new control overlap and invalid documents locally. Send only different, viable renders to a vision model. Give it complete-target counts for both sizes and the rules specific to those candidates. Ask for the strongest usable choice and a concrete visual reason. Include an unchanged control. Treat a model choice as a proposed edit and preserve evidence for disagreements. Promote the rule only after comparing the actual generator result with its baseline. A repeated icon or font change can affect hundreds of files without solving a single navigation problem.
+
+## Rules from the December feedback review
+
+Apply these to every matching screen, including shared components, generated variants and demos. Check [the repair guide](screen-repair.md#feedback-evidence-index) for examples. The [grouped design prompt](research/kilo-screen-fix/grouped-prompt.txt) is the starting point for filename batches.
+
+### Make the first view useful
+
+- Name the task even when it is unavailable. Use a specific title icon, a short label such as “Info”, and a local reason for unavailability. Keep demo boilerplate and operating instructions out of the work area. Retain any essential simulation indicator in the surrounding shell.
+- Put the key value and the controls that use it before secondary readings or explanation. On Status and Axis positions, use spare space for larger axis letters, signed values and units. Show all configured primary axes together on entry, including on circles. Never invent Y on a two-axis machine.
+- Factor repeated context out of each cell. A centered “Work” heading over X, Y and Z saves a line per reading. Keep machine and work frames distinct, with enough context in accessible names. Keep the active system and the system being edited unambiguous. Keep “Progress” and its percentage on one line, value on the right in left-to-right layouts.
+- Format quantities for humans. Show 10,200 bytes as “10.2 kB”, 2,800,000 bytes as “2.8 MB” and 308 seconds as “5m 08s”. Use consistent units, zero-pad subordinate fields and test rounding at unit boundaries. Preserve the underlying values and exact counts where needed. Distinguish zero, stale and “No reading” in place. Remove legends that explain a dash.
+- Prefer live observations. For time-sensitive readings, request a configurable refresh interval with one second as the starting example. Use the supported observation channel and respect controller limits. File missing refresh support as a runtime requirement. Keep a working manual fallback until automatic updates and error states are verified.
+
+### Make controls recognizable and balanced
+
+- Leave a visible gap between the header and the first control, between neighboring actions and at panel edges. Inspect the painted surfaces, including on short bars. Where an action merges with its background, give it a visible themed border or distinct surface in normal and disabled states. A focus outline alone disappears when focus moves.
+- Give editable fields a distinct fill, persistent leading label and trailing edit symbol. For example, show “Path” before the filename and a pen inside the trailing edge. Reserve space for the text, cursor and key hints. A placeholder disappears while typing. The symbol must not suggest a separate button unless it is one.
+- Center a short standalone state such as Idle. Center an icon and caption together within tall actions, including a single fallback such as Available tools. Keep lists and longer text aligned for scanning. Preserve clearance for physical key badges.
+- Give equivalent jog steps, directions and presets equal shares of usable width and proportionate height. A helper link should not dwarf the main actions. Recover unused space for meaningful type and targets. Avoid giant strips and arbitrary caps that move the gap to the footer. Center compact groups when they fit and start overflowing groups at the top.
+- Group a parameter, its current value, Edit and Presets together. Keep Flow separate from Feed. Repeat per configured device, retaining identity through navigation. Validate percentage ranges against each controlled quantity. Combined operations such as zeroing all configured axes require explicit controller support and the same scope, permissions and confirmation as the individual operation.
+
+### Design the route and the size together
+
+- On micro and short landscape panels, minimize title height and try a right-hand rail for Back and persistent actions. Put X and Y above the absolute movement control so it can use the main area. On wide panels split related content into columns before accepting avoidable scrolling. Preserve continuous scroll and focus reveal when necessary.
+- Define shared rails once per layout. At a fixed viewport, switching Job, Motion and Settings must preserve rail width, edge, padding and button positions. Change selection without moving the shell. Compare consecutive frames with different titles, long values and selected styles. A single screenshot cannot establish stability.
+- After capability filtering, bypass a page whose only useful content is one safe navigation link. Carry its arguments through, skip the redundant history entry and make one Back return to the last meaningful screen. Test direct entry, cycles, focus restoration and transitions between zero, one and several choices. Never auto-activate a command, confirmation, input or page with necessary state or explanation. Center the remaining action if a meaningful fallback must stay.
+- Treat Universal Large as a large rectangular workspace. The feedback asks for sizes larger than 800 × 600. Audit both dimensions and the boundary, including 800 × 600 and 1024 × 600, before changing eligibility. The current generator uses 600 × 400. Track the mismatch across generator, catalogue, review matrix and package selection. Exclude unsupported sizes at the source and verify a valid alternative family. Do not repair a narrow workspace by squeezing its sidebar or deleting roots from unrelated families.
+- Review populated and empty states separately. Show a realistic active alarm as well as a clear panel, populated presets and power readings, a selected coordinate frame and appropriate device mappings. Use labeled synthetic fixtures only. Missing evidence calls for another fixture. A missing help topic, title or route requires checking the originating action and content selection.

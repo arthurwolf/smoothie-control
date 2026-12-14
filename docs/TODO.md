@@ -1,6 +1,32 @@
 # Panel research TODO (goal: panel research in docs/research/panel-research/)
 
-History: see TODO.archive.md, TODO.archive-part-5.md, TODO.archive-part-6.md
+History: see TODO.archive.md, TODO.archive-part-5.md, TODO.archive-part-6.md, TODO.archive-part-7.md
+
+## Button sizing comparison
+- [ ] In progress — measure grouped labels, render alternatives and verify the offline gallery.
+
+## Astra filename redesign
+- [x] Freeze all 96 filename groups and pilot one with Astra 6.3 low.
+- [x] Apply reviewed improvements through the generator and update the live gallery.
+- [x] Ilium monitor 577 completed all 96 filename batches with gpt-6.3-astra at low effort. Verified 837 entry files and 460 resolved screens. 2,337 of 2,930 declared layouts changed. All 460 decoded and matched regeneration. Browser comparisons covered 11,199 distinct cases, including additional small displays. 9,236 changed render trees. Physical hardware and live machine states were outside this pass.
+- [x] Checked the top 100 for distinct images, all 404 comparisons for pixel counts and regions, and the offline gallery at 390 and 1280 px. See [the screen design gallery](research/astra-screen-design.html) for the per-filename inventory. Unavailable number-input text alignment was excluded. The common workspace rail and portrait layout corrections were verified separately.
+
+## Review feedback synthesis
+- [x] Reconciled all 79 events and 45 distinct saved images with the live review catalogue.
+- [x] Updated the design and repair guides, grouped prompt, live review and choice prompts, and example bank.
+- [x] Verified exact coverage of all 79 events, three output examples, 15 recipe examples and seven passing tests.
+
+## Independent random screen comparison
+- [x] Freeze 30 distinct screen names from 342 eligible destinations using the user prompt as seed.
+- [x] Capture baseline and current renders without editing screens.
+- [x] Verified panel-random-check.html offline at 390 and 1280 px. 16 identical, 11 detail changes, 2 typography changes, 1 layout change.
+
+## Screen feedback and 30 rendered comparisons
+- [x] Reviewed 51 records on 30 paths, earlier design passes, research and user prompts. Updated authoring rules.
+- [x] Captured baselines and regenerated 11 machine families in isolation. Applied 506 changed documents including nine manifests. Left existing theme differences untouched. Updated the shared device author and six device pages, plus Item help.
+- [x] [30 comparisons](panel-design-study.html) verified offline at 1280 and 390 pixels. All 60 images opened at each width. All 30 pairs have different pixels at matching dimensions. Touch-down and encoder focus advance passed on each sample in the browser capture runtime.
+  - The 837 machine entries resolve to 388 local and 72 shared definitions through 449 aliases. All 460 definitions rendered at a representative size. The shared device and gesture set rendered 22 definitions at two sizes. The printer and plugin demos rendered 32 distinct definitions. These are browser smoke checks with synthetic data. Only the comparison sample received paired visual review.
+  - Isolated generator comparison covered 2,973 roots including shared library pages, with matching variant selectors, action order, enable conditions and resolved image paths. Empty output controls showed a message and exits at eight geometries. No physical panel, machine actuation, complete navigation, native build or exhaustive profile and theme matrix was tested.
 
 ## Power observations side controls (2026-12-06)
 - [ ] Verify rotated text on the ESP32 display.
@@ -238,20 +264,6 @@ See [implementation and qualification plan](plan/2026-11-22-pi-network-settings.
 - [ ] In progress: reconcile browser cold-source performance and the remaining compatibility checks.
   - The first physical edit diagnostic failed to compile because it accessed a string path as an object (receipt `6ab45fa2267d4476a71bf271cbdab3d3`). The corrected diagnostic and physical Save and Undo evidence are in the plan archive.
   - The restored 2.41-inch panel still has an uncleared workload registration. Ilium's public release command requires server-verified stop evidence, and the checked-out server only calls its clearance method from a test. Preserve the reservation until the server has a supported clearance route.
-  - Compiled edit previews now reject mismatched viewport geometry. The rebuilt WebAssembly passed 1,578 shared tests. The native qualification snapshot omitted the compiler's display target list (receipt `aa2f3eb814eb4a6ca15ab1c9455d098e`). A full rerun includes the list.
-  - The experimental browser build without the compact-document cache passed in receipt `8c81a251c4744264b36e42dc3db2dbae`. Across 30 alternating samples per arm, the cold medians for migrated fine movement and spindle setpoint changed from 36.1 to 35.0 ms and 26.8 to 29.3 ms. After seven intervening screen loads, the medians changed from 20.9 to 33.2 ms and 16.1 to 27.7 ms. Immediate revisits kept the same rendered nodes. The production cache stays enabled.
-  - The compiler's adaptive target keeps every authored viewport and density root. Browser built-ins already use a build-owned URL index, which can bind pack bytes to a trusted digest. Any live admission must verify that digest independently of the pack header, then match the effective screen source, component registry and package dependencies. Imported files and saved overrides continue through YAML unless a trusted matching pack exists.
-  - Adaptive compilation passed 5 CLI tests and the WebAssembly rebuild (receipt `d44f19c21e7a4236852013e13aec56bd`). The generated module's source and artifact digests matched before installation in the checkout. The focused native compiler passed all 11 cases, including the adaptive layout and route checks (receipt `538f345404334b2d98e7349c264af6b9`). The previous combined build passed the native runtime, 144 demo packs, 1,578 browser tests and the cross-language trace but omitted the TypeScript plugin ABI output from its snapshot (receipt `cfc3eb6514264a5fb265c96dd663788a`). The full retry includes all generated contract outputs.
-  - The targeted rerun checked 18 generated contract files and found zero stale files (receipt `2e6b97d56a874be68e5a945501d63d2e`). The complete native and WebAssembly rerun verified the same contract files, 676 component fixtures, 11 compiler cases, 144 demo packs, 1,578 shared browser tests and the cross-language trace (receipt `5a639a8620544308bf193bf766498885`).
-  - Headless Chromium loaded all 11 source packages through the normal picker in the retained qualification bundle, both with reloads and in one page. The same-page trace confirmed each change event, package fetch, successful activation, new screen instance and exact Home ID. The earlier 9-second harness deadline expired before the switched package completed. The rerun used a 30-second per-selection deadline and had no page or HTTP errors.
-  - Replayed a saved `open_screen` gesture for the legacy CNC `move-z-fine.yaml` in both matching browser engine/source pairs. Both rendered Z fine without a machine request and preserved replace behavior and root Back depth. The migrated route requested `move-axis.yaml` with exactly `axis=z` and `mode=fine`.
-  - All 11 interface families, the demo and shared screens compiled as 2,062 adaptive packs totaling 10,935,094 bytes (receipt `2cf0b9bb80304ee59d6fa9497cb04dcf`). An independent readback matched every pack's payload and source digest, 2,046 dependency digests and 6,809 link references against the checkout. The earlier round-only total was 6,452,926 bytes across 2,061 packs. The adaptive inventory also includes the newer shared Raspberry Pi login screen.
-  - Browser package re-import now preserves recorded base edits and exact-version records in its storage transaction. A changed base marks version edits stale, and an incompatible update stops before writing. New manual edits record the previous source revision in that same transaction. Older manual edits without revision records cannot be identified during re-import. The browser type check, production build and all 390 browser tests passed (receipt `c2d85494e43c4d189cd3798fab5b618e`).
-  - The first full browser run passed 389 tests, including the saved-edit cases. Its one failure was a missing firmware header in the remote snapshot, and dispatcher artifact collection also rejected a dependency symlink (receipt `11f1fabf7fc54f35939dbbe2b6295f4e`). The retry includes the header and isolates dependencies from the output archive.
-  - Mounted Chromium verification of the successful production bundle activated all 11 source families in one page through the normal picker. The separate printer-demo run visited all three movement variants and both filament guides without browser errors.
-  - On the rebuilt WebAssembly engine, 30 alternating fresh-runtime samples gave median cold times of 12.2 → 13.5 ms for Z observation, 8.3 → 26.1 ms for fine X movement, 10.2 → 23.7 ms for spindle setpoint and 9.0 → 9.0 ms for unchanged Home. The fine X template repeats axis comparisons for text that varies only by mode. Factoring those generated expressions is a candidate for reducing definition decoding cost while leaving the literal controller actions intact.
-  - An isolated generator run factored repeated text selectors by parameter across all 11 families. Fine movement dropped from 165,858 to 155,664 source bytes, and spindle setpoint dropped from 150,817 to 150,013. Thirty alternating cold runs with the same engine gave 30.64 → 28.76 ms median and 37.52 → 37.53 ms p95 for fine movement, and 24.13 → 23.57 ms median for spindle. The change stays out of the authoring tree because it leaves the baseline gap largely intact. The compiled edit-preview entry point rejects adaptive packs with its fixed-viewport gate as designed. Measuring adaptive packs during ordinary navigation requires a separate trusted admission path, including fallback when a saved edit changes the effective source.
-  - An isolated benchmark engine rendered the current adaptive packs and original fixed packs at the same 360-pixel round viewport (receipt `dcb3ec61479e4130a90cf0b37103c65a`). All eight route text comparisons matched. Across 30 alternating samples, adaptive median/p95 was 4.61/12.20 ms for fine movement and 2.22/5.62 ms for spindle. Original fixed packs measured 2.06/5.45 ms and 1.48/4.59 ms. These are pack decode and render timings through the preview call, including its WebAssembly boundary. They exclude browser storage, trusted admission, and navigation. Keep fixed edit-preview admission in production. For the live pilot, pass admitted definitions through normal candidate activation while retaining the effective YAML revision for caches, draft identity, and editor readback.
 
 ## Smoothie Control screen review and repair (2026-11-28)
 
@@ -287,24 +299,6 @@ The [execution plan](plan/2026-12-02-research-led-screen-improvement.md) and [co
 ## Screen simplification (plan `docs/plan/2026-12-09-screen-simplification.md`)
 
 - [ ] Engine round (Tasks 15, 16, 18-22) with one Wasm rebuild; then gates, Task 24 firmware check, Task 26 report.
-
-## Retro and roobot themes, theme corners (2026-12-10)
-
-- [x] Contracts: edge rings, part `states`, theme `primitives` and `corners`; regenerate types.
-- [x] Engine: decode/encode/pack/merge the new fields; state and corner resolution in layout and restamp; tests.
-- [x] Hosts: browser and ESP32 painters draw edge rings; theme pickers list retro and roobot. (ESP32-S3 target compiled on ni-vm 2026-12-10, not checked on a panel. Earlier: Browser verified by the 162 rendered screenshots; ESP32 painter edited but not compiled: ni-vm down since 2026-12-10 00:30 and no local ESP-IDF.)
-- [x] Themes `themes/retro.yaml` and `themes/roobot.yaml`; Wasm rebuild; native qualification and parity.
-- [x] Docs page `docs/theme-styles.html` with rendered screens in both styles; manual and changelog.
-
-## Theme shadows, roobot-dark and botify themes (2026-12-10)
-
-Request: "there should be a roobot-dark that is a dark version of roobot, also can you create one that's called "botify" that's based on the exact same look as the default look as "vuetify", with the same "shadow" effect" and "add the two new styles to the same html comparison file".
-
-- [x] Contracts: `BoxShadow` (x, y, blur, spread, color) on theme part styles and node styles; `RenderNode.shadow_clip` (parent clip ∩ shadow reach, since `clip` stops at the node box); regenerate types; theme schema and manual copy.
-- [x] Engine: parse/limit/merge shadows like edges (primitives, parts, states); painted boxes only; `shadow_clip` in place() and the pressed restamp; dirty regions cover the shadow; pack/encode/validation/wire fields; native and TS tests.
-- [x] Hosts: browser draws outer CSS box-shadows clipped by `shadow_clip` (done, unit-tested and rendered); ESP32 draws LVGL box shadows (width = 2 × blur) in `shadow_clip` and grows the node's paint extent. ESP32-S3 target compiled on ni-vm 2026-12-10 (after renaming the generated C++ member `requires` to `requires_`, a C++20 keyword); not checked on a panel.
-- [x] Themes `themes/roobot-dark.yaml` (Material 3 dark roobot) and `themes/botify.yaml` (Vuetify 3 default light: colours, 4 px corners, elevation shadows; text case cannot be themed); pickers, swatches, contrast tests (090 passes for all 8 themes).
-- [x] Wasm rebuild (final engine built through ni-build on ni-vm), bundle, add both themes to `docs/theme-styles.html`, qualification versus baseline, changelog and manual.
 
 ## Component-set gaps (2026-12-11)
 

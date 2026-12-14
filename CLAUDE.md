@@ -108,6 +108,8 @@ The screen YAML in this repository (`examples/interface-sets/`, `examples/shared
 
 ## Screen and interface design rules
 
+**All before/after HTML in this project** must show the percentage of changed pixels beside every pair, including unchanged, rejected and alternate-size comparisons. Compare decoded, equally sized original renders pixel by pixel at native resolution. Count a pixel once if any RGBA channel differs, divide by the total pixel count and mark zero explicitly as identical. Never round a nonzero change to zero or stretch mismatched images to compare them. On hover or keyboard focus over After, outline the changed regions with contrasting boxes that scale with the image. Provide a touch toggle, preserve enlargement and show no boxes for identical images. Verify tiny, large and zero changes offline. Reuse `docs/research/pixel_diff.py` for standard pairs.
+
 Use [docs/input-capabilities.md](docs/input-capabilities.md) when adding a control-specific instruction or shortcut. It documents the input settings and the effective capabilities available to screen bindings.
 
 Before designing or changing screens, interfaces or adaptive inputs, read [docs/screen-design-rules.md](docs/screen-design-rules.md). Overflowing lists scroll continuously; do not add previous/next-page navigation. The current adaptive-input examples are in chapter 12 of docs/adaptive-input.html.

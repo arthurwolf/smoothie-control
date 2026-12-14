@@ -81,8 +81,9 @@ export async function open_capture(project: string, bundle: string, executable_p
             page.once("crash", () => { crashed = true; });
             return {
                 available: () => !crashed && browser.isConnected() && !page.isClosed(),
-                async capture(item: MatrixCase) {
+                async capture(item: MatrixCase, draft?: { source: string; machine: MachineSnapshot; fixture: string }) {
                     const source = await read_case_source(project, item);
+                    if (draft) source.source = draft.source;
                     directory = source.package_directory;
                     const metadata_path = join(directory, "package.yaml");
                     const metadata_file = Bun.file(metadata_path);
@@ -95,7 +96,7 @@ export async function open_capture(project: string, bundle: string, executable_p
                     const request: CaptureRequest = {
                         path: shared ? "shared/" + source.resolved_route : source.resolved_route,
                         source: source.source, parameters: source.parameters,
-                        theme: await Bun.file(theme_path).text(), controls, machine,
+                        theme: await Bun.file(theme_path).text(), controls, machine: draft?.machine ?? machine,
                         viewport: { width, height, shape, orientation, density: 1, scale: 1,
                             safe_insets: { top: 0, right: 0, bottom: 0, left: 0 } },
                     };
@@ -116,7 +117,7 @@ export async function open_capture(project: string, bundle: string, executable_p
                     const context: ScreenReviewContext = {
                         case_id, interface: item.interface, requested_route: item.route, resolved_route: source.resolved_route,
                         title: item.title, viewport: { width, height, shape, density: 1, orientation },
-                        fixture, theme: frame.theme_tokens?.id ?? "material-dark", parameters: source.parameters,
+                        fixture: draft?.fixture ?? fixture, theme: frame.theme_tokens?.id ?? "material-dark", parameters: source.parameters,
                         control_scheme: controls, focused_node: frame.focus_id ?? null, hints: frame_hints(frame, controls),
                     };
                     const component_docs = source.component_kinds.flatMap(name => {
@@ -127,7 +128,7 @@ export async function open_capture(project: string, bundle: string, executable_p
                         context, source: source.source, alias_source: source.alias_source,
                         component_docs, available_doc_bytes: 12000,
                     });
-                    return { context, png, prompt, source: source.source, request_context, renderer_revision };
+                    return { ...(draft ? { frame } : {}), context, png, prompt, source: source.source, request_context, renderer_revision };
                 },
                 async close() {
                     try { await browser.close(); } finally { server.stop(true); }

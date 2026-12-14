@@ -6,6 +6,13 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 
 ### Added
 
+- Extended the Job recovery comparison with Astra 6.3 at low reasoning effort alongside Terra and Sol.
+- Added a four-column comparison of grouped and separate Job recovery reviews by Terra and Sol.
+- Added an offline comparison of single-file Luna and Terra drafts across panel sizes.
+- Screen comparisons now show the percentage of pixels changed and outline the changed regions on hover, keyboard focus or touch.
+
+- A draft-only screen layout experiment compares local renderings and lets a free Kilo vision model select a bounded change. Drafts stay under `/tmp`.
+
 - Layout `margin` can name a theme spacing size, like `padding` and `gap`; the screen schema accepts the names. New standard sizes `snug`, `roomy` and `wide`; library components use size names instead of fixed pixel paddings.
 - The browser follows the theme's sound setting and volume as the firmware does; shipped themes now allow sound, so the device's sound switch decides. Input error messages appear in the browser, and the theme's `error_label` is the ESP32's short form.
 - Displays with a known pixel density get a 7 mm minimum touch size (applied per screen only where nothing becomes hidden, pushed off or overlapping) and a touch in a gap goes to the nearest control; much denser panels (2.41-inch) also get larger text and padding. Browsers and unknown displays are unchanged.
@@ -15,6 +22,10 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 - Wi-Fi, Sound and Live data in the 3D-printer demo and the device screens are on/off switches.
 
 ### Fixed
+
+- Restored screen review previews for themes with control insets by rebuilding the review client with the current shared engine.
+
+- Job recovery keeps its title. Machine panels distinguish tasks with destination icons, name missing readings and unavailable functions, and use spare height for controls. Work coordinate choices fit in a grid on roomy panels. Shared settings have clearer headings, and large workspace menus and short-display rails load their icons from the shared folder.
 
 - Buttons with an icon above their caption are centred again: the icon and caption form one group centred in the button, a caption that fits is placed exactly under the icon, and centred buttons tall enough for icon-over-caption always stack, so neighbours in a row look alike (engine, shared by browser and firmware). Before/after review: `docs/component-set-gaps-review.html`.
 
@@ -45,6 +56,10 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 - `examples/interface-sets/frame_pass.py` can move a set's repeated page header and footer into one frame (`SMOOTHIE_FRAMES=1 python3 generate.py`); it is off by default because measured savings on the example sets are negative (`docs/research/frame-migration-savings.md`).
 
 ### Changed
+
+- Refined adaptive panel layouts across the example interfaces. Job recovery now uses full-width actions on tall narrow displays and centers labels under icons on larger tiles.
+
+- Machine panels now group readings with controls, use larger menu labels, fit more complete job values and size the Home buttons to their axis rows. The draft comparison tool also checks narrow layouts and compares more layout alternatives.
 
 - Example interface sets no longer write engine defaults, permanently disabled buttons or foreign size classes; identical screens and icons are shared under `examples/shared-screens/machine-v1/common/` and `icons/`; `universal-small` and `universal-large` keep only their own size classes. The example tree shrank from 62.0 MB to 38.4 MB (-38%) with 351 accepted render differences on 20 screens (disabled buttons removed).
 
