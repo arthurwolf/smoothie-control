@@ -21,14 +21,17 @@ export class TextMeasurement implements MeasurementPort {
   if(this.disposed||!this.context)return failure('measurement_unavailable','Canvas text measurement is unavailable.',false);
   if(!Number.isFinite(request.max_width)||request.max_width<0||request.text.length>16384)return failure('measurement_limit','Text measurement exceeded host limits.',false);
   if(!this.theme.text[request.text_role]&&!this.reported_roles.has(request.text_role)&&this.reported_roles.size<16){this.reported_roles.add(request.text_role);this.report({code:'text_role_fallback',message:'An unavailable text role uses the theme body style.',retryable:false});}
-  const style=this.theme.text[request.text_role]??this.theme.text.body??{size:16,weight:400,line_height:1.4};
-  const key=JSON.stringify([request.theme_id,this.scale,this.locale,request.generation,this.generation,request.text_role,request.text,request.max_width,request.wrap??null,request.max_lines??null,style.size,style.weight,style.line_height,style.letter_spacing??0,style.uppercase??false,style.mono??false]);const cached=this.cache.get(key);if(cached)return success(cached);
+  const token=this.theme.text[request.text_role]??this.theme.text.body??{size:16,weight:400,line_height:1.4};
+  const style=request.font_size?{...token,size:request.font_size}:token;
+  const key=JSON.stringify([request.theme_id,this.scale,this.locale,request.generation,this.generation,request.text_role,request.text,request.max_width,request.wrap??null,request.max_lines??null,request.font_size??0,style.size,style.weight,style.line_height,style.letter_spacing??0,style.uppercase??false,style.mono??false]);const cached=this.cache.get(key);if(cached)return success(cached);
   const context=this.context;
   // The renderer re-runs the same layout (`layout`) to paint exactly the lines counted here.
   const laid=this.layout(request.text,style,{max_width:request.max_width,...(request.wrap!==undefined?{wrap:request.wrap}:{}),...(request.max_lines!==undefined?{max_lines:request.max_lines}:{})});
   if(!laid)return failure('measurement_unavailable','Canvas text measurement is unavailable.',false);
   use_font(context,style);const font_metrics=context.measureText('Mg');const baseline=Number.isFinite(font_metrics.actualBoundingBoxAscent)?font_metrics.actualBoundingBoxAscent:style.size*0.8;
-  const line_height=style.size*style.line_height;
+  // Fitted controls need room for the whole face, even with tight theme leading.
+  const face_height=font_metrics.fontBoundingBoxAscent+font_metrics.fontBoundingBoxDescent;
+  const line_height=Math.max(style.size*style.line_height,request.font_size&&Number.isFinite(face_height)?face_height+2:0);
   // Round the intrinsic advance up to the engine's 1/64 px grid. Rounding it down during
   // layout would make an exact-fit word wrap again when the browser paints the assigned box.
   const width=Math.min(request.max_width,Math.ceil(laid.widest*64)/64);

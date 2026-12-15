@@ -32,7 +32,11 @@ bool TelemetryStore::stale(std::uint64_t now,bool force){
  }
  return changed;
 }
-void TelemetryStore::invalidate_motion(){
+void TelemetryStore::invalidate_motion(bool own_jog){
+ // Our own jog keeps the controller in a state that still accepts another jog; the next status poll corrects it.
+ const auto& job_state=snapshot.job.state;
+ if(own_jog&&(snapshot.machine_state=="Idle"||snapshot.machine_state=="Jog")&&job_state!="running"&&job_state!="starting"&&job_state!="pause_requested"&&job_state!="resume_requested"&&job_state!="cancelling"&&job_state!="suspended"&&job_state!="paused"){own_jog_active=true;snapshot.machine_state="Jog";return;}
+ own_jog_active=false;
  const auto invalidate=[](std::map<std::string,Measurement>& fields){for(auto& field:fields)if(field.second.validity==Validity::known)field.second.validity=Validity::stale;};
  snapshot.status_work_axes.clear();snapshot.status_machine_axes.clear();invalidate(snapshot.axes);invalidate(machine_axes);invalidate(homed);snapshot.machine_state="unknown";status_observed_at.reset();length_mode.reset();length_mode_at.reset();
 }
@@ -65,7 +69,10 @@ bool TelemetryStore::observe(const std::string& line,const std::string& kind,std
   if(config_.profile.firmware_generation==MachineProfile::Generation::v1&&line.substr(1,line.size()-2).find_first_of("<>")!=std::string::npos)return false;
   const auto payload=line.front()=='<'&&line.back()=='>'?std::string_view(line).substr(1,line.size()-2):std::string_view(line);
   const auto fields=split(payload,'|');if(fields.size()>service_limits(config_).max_fields||fields.empty())return false;const auto state_parts=split(fields[0],':');const std::set<std::string> valid{"Idle","Run","Hold","Home","Alarm","Sleep","Jog","Door","Check"};if(!valid.count(state_parts[0])||state_parts.size()>2)return false;if(state_parts.size()==2){if(state_parts[1].empty())return false;for(char c:state_parts[1])if(c<'0'||c>'9')return false;}
-  snapshot.machine_state=fields[0];snapshot.timestamp=now;status_observed_at=now;
+  // Smoothieware reports Run for every move, jogs included: while our own jog is in flight and no file job runs, that Run is a Jog; any other state ends it.
+  {const auto& js=snapshot.job.state;const bool file_job_busy=js=="running"||js=="starting"||js=="pause_requested"||js=="resume_requested"||js=="cancelling"||js=="suspended"||js=="paused";
+   snapshot.machine_state=(fields[0]=="Run"&&own_jog_active&&!file_job_busy)?std::string("Jog"):fields[0];if(fields[0]!="Run")own_jog_active=false;}
+  snapshot.timestamp=now;status_observed_at=now;
   // Retain both coordinate frames from this response only.
   snapshot.status_work_axes.clear();snapshot.status_machine_axes.clear();
   for(const auto& coordinate_kind:{"WPos:","MPos:"}){std::size_t count=0;std::string encoded;for(const auto& field:fields)if(starts(field,coordinate_kind)){count++;encoded=field;}if(count!=1)continue;auto values=split(std::string_view(encoded).substr(5),',');auto& axes=std::string(coordinate_kind)=="WPos:"?snapshot.axes:machine_axes;for(const auto& axis:config_.profile.axis_map){const auto offset=std::string("XYZABC").find(axis.second);if(offset>=values.size())continue;auto number=parse_decimal(values[offset]);if(number.ok){auto observed=coordinate(number.value,axis.first,axis.second,std::string(coordinate_kind)=="MPos:",now);axes[axis.first]=observed;auto& sample=std::string(coordinate_kind)=="WPos:"?snapshot.status_work_axes:snapshot.status_machine_axes;sample[axis.first]=observed;}}}
@@ -134,7 +141,7 @@ void TelemetryStore::set_extra(const std::string& key,double value,const std::st
 Measurement TelemetryStore::coordinate(double value,const std::string& id,const std::string& letter,bool machine,std::uint64_t now)const{
  const auto& unit=config_.profile.units.at(id);if(machine&&(letter=="A"||letter=="B"||letter=="C"))return known(value,unit,now);
  // Modal and position replies are separate reads; active jobs can change units between them.
- const auto state=split(snapshot.machine_state,':')[0];const bool moving=state=="Run"||state=="Hold"||state=="Home"||state=="Jog"||snapshot.job.state=="starting"||snapshot.job.state=="running"||snapshot.job.state=="resume_requested"||snapshot.job.state=="cancelling";
+ const auto state=split(snapshot.machine_state,':')[0];const bool moving=state=="Run"||state=="Hold"||state=="Home"||snapshot.job.state=="starting"||snapshot.job.state=="running"||snapshot.job.state=="resume_requested"||snapshot.job.state=="cancelling";
  if(moving||unit!="mm"||!length_mode||!length_mode_at||now-*length_mode_at>=config_.telemetry_policy.stale_after_ms){auto m=known(value,"controller_length",now);m.validity=Validity::unknown;return m;}
  return known(*length_mode=="in"?value*25.4:value,"mm",now);
 }

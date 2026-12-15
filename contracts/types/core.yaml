@@ -37,6 +37,7 @@ types:
       - "cpp:definition_cache:DefinitionCacheLimits"
       - "cpp:locale:json=nullptr@cpp(std::shared_ptr<const Locale>)"
       - "ts:locale?:json@ts({readonly direction?:\"ltr\"|\"rtl\";readonly strings:Readonly<Record<string,string>>})"
+      - "request_toasts?:bool=false // Hosts that paint translucent request notices (jogs, moves, setpoints) over every screen. Off keeps frames exactly as authored."
       - "cpp:prune_unreachable_variants:bool=false // For hosts whose viewport never changes (the ESP32 panels): screen variants whose size, shape or density conditions exclude `viewport` are validated, then kept with an empty root, saving their memory. A ViewportChanged that alters width, height, shape or density is then refused, because the loaded definitions no longer hold those variants. Off by default."
   - name: CoreStart
     only: cpp

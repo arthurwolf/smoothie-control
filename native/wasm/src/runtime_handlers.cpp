@@ -14,11 +14,11 @@
 // JavaScript exceptions are caught here: unwinding through C++ built with -fno-exceptions would corrupt the runtime.
 EM_JS(int, sc_host_measure_text,
       (int handle, const char* text, int text_length, const char* role, int role_length, double max_width, const char* theme, int theme_length,
-       double generation, int wrap, int max_lines, double* out),
+       double generation, int wrap, int max_lines, double font_size, double* out),
       {
           try {
               return Module.sc_host.measure_text(handle, UTF8ToString(text, text_length), UTF8ToString(role, role_length), max_width,
-                                                 UTF8ToString(theme, theme_length), generation, wrap, max_lines, out >> 3);
+                                                 UTF8ToString(theme, theme_length), generation, wrap, max_lines, out >> 3, font_size);
           } catch (error) {
               return 0;
           }
@@ -49,7 +49,7 @@ public:
         double out[5] = {0, 0, 0, NAN, NAN};
         const int max_lines = request.max_lines ? int(*request.max_lines) : -1;
         if (!sc_host_measure_text(handle, request.text.data(), int(request.text.size()), request.text_role.data(), int(request.text_role.size()), request.max_width,
-                                  request.theme_id.data(), int(request.theme_id.size()), double(request.generation), wrap_code(request.wrap), max_lines, out)) {
+                                  request.theme_id.data(), int(request.theme_id.size()), double(request.generation), wrap_code(request.wrap), max_lines, request.font_size, out)) {
             return Result<TextMetrics>::failure(sc_error("measurement_failed", "The host could not measure text"));
         }
         TextMetrics metrics{out[0], out[1], out[2]};
@@ -210,6 +210,7 @@ void register_runtime_handlers(HandlerTable& table) {
         auto viewport = viewport_value(viewport_json_value ? *viewport_json_value : JsonValue());
         if (!viewport.ok) return failure_json(viewport.error);
         config.viewport = viewport.value;
+        if (const auto* toasts = member(config_json, "request_toasts")) if (const auto* flag = std::get_if<bool>(&toasts->data)) config.request_toasts = *flag;
         const auto* theme = member(config_json, "theme");
         auto tokens = detail::validate_theme(theme ? *theme : JsonValue(), config.limits);
         if (!tokens.ok) return failure_json(tokens.error);

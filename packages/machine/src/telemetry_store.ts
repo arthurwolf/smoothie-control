@@ -9,6 +9,7 @@ export interface LabelField { value: string | boolean; observed_at: number; vali
 /** Field timestamps belong only to parsed observations, not transport receipts. */
 export class TelemetryStore {
   snapshot: MachineSnapshot;
+  own_jog_active = false;
   status_observed_at: number | undefined;
   private playback_idle_observed_at: number | undefined;
   paused_by_service = false;
@@ -32,7 +33,7 @@ export class TelemetryStore {
     if (config.profile.axis_limits) this.update({configured_axis_limits:structuredClone(config.profile.axis_limits)});
   }
   /** Detached snapshot state for atomic turn execution. */
-  copy(): TelemetryStore { const next = new TelemetryStore(this.config); next.snapshot = structuredClone(this.snapshot); next.status_observed_at = this.status_observed_at; next.playback_idle_observed_at = this.playback_idle_observed_at; next.paused_by_service = this.paused_by_service; next.machine_axes = structuredClone(this.machine_axes); next.homed = structuredClone(this.homed); next.endstops = structuredClone(this.endstops); next.temperature_targets = structuredClone(this.temperature_targets); next.length_mode = this.length_mode; next.length_mode_at = this.length_mode_at; next.job_total = this.job_total ? {...this.job_total} : undefined; next.extras = structuredClone(this.extras); next.labels = structuredClone(this.labels); next.host_keys = new Set(this.host_keys); return next; }
+  copy(): TelemetryStore { const next = new TelemetryStore(this.config); next.snapshot = structuredClone(this.snapshot); next.status_observed_at = this.status_observed_at; next.own_jog_active = this.own_jog_active; next.playback_idle_observed_at = this.playback_idle_observed_at; next.paused_by_service = this.paused_by_service; next.machine_axes = structuredClone(this.machine_axes); next.homed = structuredClone(this.homed); next.endstops = structuredClone(this.endstops); next.temperature_targets = structuredClone(this.temperature_targets); next.length_mode = this.length_mode; next.length_mode_at = this.length_mode_at; next.job_total = this.job_total ? {...this.job_total} : undefined; next.extras = structuredClone(this.extras); next.labels = structuredClone(this.labels); next.host_keys = new Set(this.host_keys); return next; }
   /** Replace only explicitly changed fields in a new coherent snapshot. */
   update(patch: Partial<MachineSnapshot>): void { this.snapshot = {...this.snapshot,...patch}; }
   /** Disposal drops retained observations; immutable configuration lives with the service object. */
@@ -134,8 +135,12 @@ export class TelemetryStore {
     return changed;
   }
   /** Attempted motion invalidates remembered positions even when its delivery later becomes uncertain. */
-  invalidate_motion(): void {
+  invalidate_motion(own_jog = false): void {
+    // Our own jog keeps the controller in a state that still accepts another jog: the next status poll corrects it (Idle when the motion ended, Alarm when it faulted).
+    const keep_jog = own_jog && (this.snapshot.machine_state === 'Idle' || this.snapshot.machine_state === 'Jog') && !['running','starting','pause_requested','resume_requested','cancelling','suspended','paused'].includes(this.snapshot.job.state);
     const invalidate = (fields: Readonly<Record<string,Measurement>>): Record<string,Measurement> => Object.fromEntries(Object.entries(fields).map(([id,field])=>[id,field.validity === 'known' ? {...field,validity:'stale' as const} : field]));
+    if (keep_jog) { this.own_jog_active = true; this.update({machine_state:'Jog'}); return; }
+    this.own_jog_active = false;
     this.update({axes:invalidate(this.snapshot.axes),status_work_axes:{},status_machine_axes:{},machine_state:'unknown'}); this.machine_axes = invalidate(this.machine_axes); this.homed = invalidate(this.homed);
     this.status_observed_at = undefined; this.length_mode = undefined; this.length_mode_at = undefined;
   }
@@ -181,7 +186,11 @@ export class TelemetryStore {
       this.status_observed_at = now_ms;
       const status_work_axes: Record<string,Measurement> = {};
       const status_machine_axes: Record<string,Measurement> = {};
-      this.update({machine_state:state,timestamp:now_ms,status_work_axes,status_machine_axes});
+      // Smoothieware reports Run for every move, jogs included: while our own jog is in flight and no file job runs, that Run is a Jog (screens keep accepting jogs); any other state ends it.
+      const file_job_busy = ['running','starting','pause_requested','resume_requested','cancelling','suspended','paused'].includes(this.snapshot.job.state);
+      const observed_state = state === 'Run' && this.own_jog_active && !file_job_busy ? 'Jog' : state;
+      if (state !== 'Run') this.own_jog_active = false;
+      this.update({machine_state:observed_state,timestamp:now_ms,status_work_axes,status_machine_axes});
       // Separate machine/work positions are never silently collapsed. Legacy axes = work positions.
       for (const coordinate of ['WPos','MPos']) {
         const encoded = fields.filter(field => field.startsWith(`${coordinate}:`));
@@ -333,7 +342,7 @@ export class TelemetryStore {
     const unit = this.config.profile.units[id] ?? '';
     if (machine && /^[ABC]$/.test(letter)) return {value,unit,observed_at:now_ms,validity:'known'};
     // A running file can change G20/G21 between the independent modal and position reads.
-    const is_moving = /^(Run|Hold|Home|Jog)(?::|$)/.test(this.snapshot.machine_state) || ['starting','running','resume_requested','cancelling'].includes(this.snapshot.job.state);
+    const is_moving = /^(Run|Hold|Home)(?::|$)/.test(this.snapshot.machine_state) || ['starting','running','resume_requested','cancelling'].includes(this.snapshot.job.state);
     if (is_moving || unit !== 'mm' || !this.length_mode || this.length_mode_at === undefined || now_ms-this.length_mode_at >= this.config.telemetry_policy.stale_after_ms) return {value,unit:'controller_length',observed_at:now_ms,validity:'unknown'};
     return {value:this.length_mode === 'in' ? value*25.4 : value,unit:'mm',observed_at:now_ms,validity:'known'};
   }

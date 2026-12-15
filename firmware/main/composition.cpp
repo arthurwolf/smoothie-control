@@ -718,6 +718,29 @@ Status Application::initialize() try {
         // `stages`: boot timeline, stage=milliseconds since reset (where a slow start spends its time).
         if (args.size() == 2 && args[1] == "stages") return "OK " + debug_stage_timeline();
         if (args.size() == 2 && args[1] == "netstat") return "OK " + network_tcp_diagnostics();
+        // `hostconfig show` / `hostconfig set HEX`: read or replace the NVS host configuration (the YAML bytes in
+        // hex); the document is fully validated by save_host_configuration and applies after `reboot`.
+        if (args.size() >= 2 && args[0] == "hostconfig") {
+            if (args.size() == 2 && args[1] == "show") {
+                Bytes current;
+                auto read = settings_.read("host_config", current);
+                if (!read.ok()) return "ERR " + read.code;
+                return "OK bytes=" + std::to_string(current.size()) + " text=" + std::string(current.begin(), current.end());
+            }
+            if (args.size() == 3 && args[1] == "set" && args[2].size() % 2 == 0 && args[2].size() <= 32768) {
+                Bytes document;
+                for (size_t i = 0; i < args[2].size(); i += 2) {
+                    const auto nibble = [](char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; };
+                    const int hi = nibble(args[2][i]), lo = nibble(args[2][i + 1]);
+                    if (hi < 0 || lo < 0) return std::string("ERR bad_hex");
+                    document.push_back(uint8_t(hi << 4 | lo));
+                }
+                auto saved = save_host_configuration(settings_, document, true);
+                return saved.ok() ? "OK saved=" + std::to_string(document.size()) + " reboot_to_apply"
+                                  : "ERR " + saved.code + " " + saved.message;
+            }
+            return std::string("ERR usage hostconfig show | hostconfig set HEX");
+        }
         if (args.size() == 2 && args[1] == "scan") {
             const auto line = renderer_.scan_stats_line();
             return line.empty() ? std::string("ERR unsupported") : "OK " + line;
@@ -779,6 +802,7 @@ Status Application::initialize() try {
 #endif
     RuntimeConfig runtime_config;
     runtime_config.registry = &generated_component_registry();
+    runtime_config.request_toasts = true;
     runtime_config.limits = limits;
     // Bounded by the board's PSRAM: the defaults of the core keep six decoded screens (about 1 MiB each here).
     runtime_config.definition_cache.max_entries = CONFIG_SC_DEFINITION_CACHE_ENTRIES;

@@ -25,7 +25,8 @@ std::optional<Problem> parse_shadows(const JsonValue& value,const std::string& w
   auto c=shadow->find("color");auto text=c==shadow->end()?nullptr:std::get_if<std::string>(&c->second.data);if(!text||!color_token(*text))return bad("color must be a color token or hex");s.color=*text;
   for(auto field:{std::tuple<const char*,double*,double,double>{"x",&s.x,-32,32},{"y",&s.y,-32,32},{"blur",&s.blur,0,64},{"spread",&s.spread,-32,32}}){
    auto i=shadow->find(std::get<0>(field));if(i==shadow->end())continue;auto n=std::get_if<double>(&i->second.data);
-   if(!n||!(*n>=std::get<2>(field)&&*n<=std::get<3>(field)))return bad(std::string(std::get<0>(field))+" must be "+(std::get<2>(field)<0?"-32..32":"0..64"));*std::get<1>(field)=*n;}
+   if(!n||!(*n>=std::get<2>(field)&&*n<=std::get<3>(field)))return bad(std::string(std::get<0>(field))+" must be "+(std::get<2>(field)<0?"-32..32":"0..64"));
+   *std::get<1>(field)=*n;}
   out.push_back(std::move(s));}
  return std::nullopt;}
 /** A number field of `object` within [low, high]; absent keeps `out`. Returns false when present and invalid. */

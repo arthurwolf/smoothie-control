@@ -58,7 +58,7 @@ private:
             const bool same_token = token.has_value() == other_token.has_value() &&
                                     (!token || (token->size == other_token->size && token->weight == other_token->weight &&
                                                 token->line_height == other_token->line_height));
-            return same_token && request.max_width == other.max_width && request.generation == other.generation &&
+            return same_token && request.font_size == other.font_size && request.max_width == other.max_width && request.generation == other.generation &&
                    request.max_lines == other.max_lines && request.wrap == other.wrap && request.text_role == other.text_role &&
                    request.theme_id == other.theme_id && request.text == other.text;
         }
@@ -69,6 +69,7 @@ private:
         const auto mix = [&hash](std::size_t value) { hash ^= value + 0x9e3779b97f4a7c15ULL + (hash << 6) + (hash >> 2); };
         mix(std::hash<std::string>{}(request.text_role));
         mix(std::hash<double>{}(request.max_width));
+        mix(std::hash<double>{}(request.font_size));
         mix(std::size_t(request.generation));
         mix(request.max_lines ? *request.max_lines + 1 : 0);
         mix(request.wrap ? std::hash<std::string>{}(*request.wrap) : 0);

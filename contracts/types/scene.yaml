@@ -33,6 +33,7 @@ types:
       - "bounds:Rect"
       - "clip:Rect"
       - "label_box?:Rect // Controls only: where the caption or typed value is painted (and where its lines break); absent when no padding and no icon apply."
+      - "font_size?:f64=0 // Button caption size in px after page fitting. Zero or absent uses the role."
       - "icon_box?:Rect // Buttons with an icon: where the icon is painted."
       - "shadow_clip?:Rect // Present only when style.shadows is not empty: where the shadows may paint: their reach, limited like CSS overflow: visible by the nearest scrolling container, list or the screen (not every ancestor box), since `clip` stops at the node's own box."
       - "style:NodeStyle"
@@ -82,6 +83,7 @@ types:
       - "generation:u64=0"
       - "wrap?:string@ts(\"none\"|\"word\"|\"char\") // none/word/char; absent for legacy (non-wrapping) text."
       - "max_lines?:size"
+      - "font_size?:f64=0 // Requested button caption size in px. Zero or absent uses the role."
   - name: TextMetrics
     fields:
       - "width:f64=0"

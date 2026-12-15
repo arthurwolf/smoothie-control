@@ -1,4 +1,5 @@
 #include "draw.hpp"
+#include "button_fit.hpp"
 #include "scene_cache.hpp"
 #include "text_memo.hpp"
 #include <smoothie_control/screen_pack.hpp>
@@ -149,7 +150,8 @@ struct Builder {
   auto optional=[&](std::optional<std::string>& text){if(text)apply(*text);};
   if((out.kind==PrimitiveKind::button||out.kind==PrimitiveKind::toggle)&&out.text&&strings.count(*out.text))source_labels[out.id]=*out.text;
   if(out.kind!=PrimitiveKind::text_input&&out.text)apply(*out.text);
-  if(out.widget->placeholder)apply(*out.widget.edit().placeholder);optional(out.a11y.label);optional(interaction.disabled_reason);optional(interaction.error_reason);
+  if(out.widget->placeholder)apply(*out.widget.edit().placeholder);
+  optional(out.a11y.label);optional(interaction.disabled_reason);optional(interaction.error_reason);
   if(out.kind==PrimitiveKind::list)for(auto& item:out.widget.edit().items)apply(item.text);
  }
 
@@ -173,6 +175,7 @@ struct Builder {
    const std::string mode=wrap_mode(n);const bool wrapped=mode=="word"||mode=="char";
    const double capped=wrapped?std::max(0.0,std::min(iw,max_px(n.layout,true,aw)-p.left-p.right)):iw;
    TextMeasureRequest request{n.text.value_or(n.widget->value&&!std::holds_alternative<std::nullptr_t>(n.widget->value->data)?scalar_text(*n.widget->value):""),n.style.text_role.value_or("body"),mode=="none"?16777216.0:capped,resolved_theme.id,generation,std::nullopt,std::nullopt};
+   if(n.kind==PrimitiveKind::button)request.font_size=button_fit::pixels(n.widget->extensions,"smoothie:font-size");
    if(!mode.empty())request.wrap=mode;
    if(n.max_lines)request.max_lines=n.max_lines;
    if(const auto source=source_labels.find(n.id);source!=source_labels.end()){
@@ -373,7 +376,7 @@ static Result<SceneResult> layout_scene(double target,ScreenSession& screen,cons
  const auto& resolved_theme=theme_override?*theme_override:config.theme;
  const auto selected=select_screen_variant(*screen.definition,config.viewport,snapshot,config.limits);
  const NodeDefinition* root=selected?&screen.definition->variants[selected-1].root:&screen.definition->root;const auto& vp=config.viewport;
- Builder builder{screen,config,resolved_theme,snapshot,generation,{},{},{},record,text_memo,{}};builder.target=target;builder.result.frame.revision=revision;builder.result.frame.viewport=vp;builder.result.frame.theme_tokens=(theme_override&&screen.resolved_theme.get()==theme_override)?screen.resolved_theme:std::make_shared<const ThemeTokens>(resolved_theme);builder.result.frame.screen_instance_id=screen.id;builder.result.frame.plugin_session_id=screen.plugin_session_id;builder.result.frame.focus_id=screen.input.focus_id;
+ Builder builder{screen,config,resolved_theme,snapshot,generation,{},{},{},record,text_memo,{},target,{}};builder.result.frame.revision=revision;builder.result.frame.viewport=vp;builder.result.frame.theme_tokens=(theme_override&&screen.resolved_theme.get()==theme_override)?screen.resolved_theme:std::make_shared<const ThemeTokens>(resolved_theme);builder.result.frame.screen_instance_id=screen.id;builder.result.frame.plugin_session_id=screen.plugin_session_id;builder.result.frame.focus_id=screen.input.focus_id;
  scene_profile.mark("scene_setup");auto resolved=builder.resolve(*root);scene_profile.mark("scene_resolve");
  if(resolved){
   // Every resolved node is placed once, so the node and hidden-side vectors never reallocate while placing.
@@ -392,16 +395,15 @@ static Result<SceneResult> layout_scene(double target,ScreenSession& screen,cons
    // the host's line-entry behavior. Check the static captions on buttons.
    if(node.kind!=PrimitiveKind::button||!node.text||node.text->empty())return true;
    const auto role=node.style.text_role.value_or("body");
-   const auto token=resolved_theme.text.find(role);
-   const auto body=resolved_theme.text.find("body");
-   const double em=token!=resolved_theme.text.end()?token->second.size:
-                   body!=resolved_theme.text.end()?body->second.size:16;
    // The same padding and icon the painters use.
-   const auto size=button_icon_size(resolved_theme,role);
+   auto size=button_icon_size(resolved_theme,role);
+   const auto& ext=builder.result.definitions.at(node.id)->widget->extensions;
+   const double explicit_icon=button_fit::pixels(ext,"smoothie:icon-size");
+   if(explicit_icon>0)size.first=explicit_icon;
    const double icon_width=node.asset&&!node.icon_stack?size.first+size.second:0;
    const double available=intersect(node.bounds,node.clip).width-gutter-node.inset.left-node.inset.right-icon_width;
    if(available<=0)return false;
-   TextMeasureRequest caption{*node.text,role,16777216.0,resolved_theme.id,generation,"none",std::nullopt};
+   TextMeasureRequest caption{*node.text,role,16777216.0,resolved_theme.id,generation,"none",std::nullopt,button_fit::pixels(ext,"smoothie:font-size")};
    const auto measure=[&](){
     return text_memo?text_memo->measure(*config.measurement_port,caption,resolved_theme):
                      config.measurement_port->measure_text(caption);
@@ -417,8 +419,8 @@ static Result<SceneResult> layout_scene(double target,ScreenSession& screen,cons
    return wrapped.ok&&std::isfinite(wrapped.value.height)&&wrapped.value.height<=height&&
           (!node.text_max_lines||(wrapped.value.lines&&*wrapped.value.lines<=double(*node.text_max_lines)));
   });
-  for(auto& node:builder.result.frame.nodes)apply_content_boxes(node,resolved_theme,[&](const std::string& text,const std::string& role){
-   TextMeasureRequest request{text,role,16777216.0,resolved_theme.id,generation,"none",std::nullopt};
+  button_fit::place(builder.result,*screen.definition,resolved_theme,[&](const std::string& text,const std::string& role,double size){
+   TextMeasureRequest request{text,role,16777216.0,resolved_theme.id,generation,"none",std::nullopt,size};
    return text_memo?text_memo->measure(*config.measurement_port,request,resolved_theme):config.measurement_port->measure_text(request);});
   if(record){record->content_count=builder.result.frame.nodes.size();record->hidden=builder.hidden;record->scroll_metrics=builder.scroll_metrics;}
   {auto decorations=build_decorations(builder.result.frame.nodes,builder.hidden,builder.result.definitions,config.controls,snapshot.time?snapshot.time->ms:0,screen.input.focus_id);for(auto& node:decorations)builder.result.frame.nodes.push_back(std::move(node));}}
@@ -436,7 +438,8 @@ bool no_worse(const RenderFrame& before,const RenderFrame& after,const ScrollMet
  std::map<std::string,const RenderNode*> next;for(const auto& n:after.nodes)next.emplace(n.id,&n);
  std::vector<std::pair<const RenderNode*,const RenderNode*>> controls;
  for(const auto& n:before.nodes){if(n.kind==PrimitiveKind::container)continue;auto found=next.find(n.id);if(found==next.end())return false;const RenderNode& now=*found->second;
-  if(fraction(now)<fraction(n)-0.01&&!reachable(now))return false;if(is_control(n))controls.push_back({&n,&now});}
+  if(fraction(now)<fraction(n)-0.01&&!reachable(now))return false;
+  if(is_control(n))controls.push_back({&n,&now});}
  for(std::size_t a=0;a<controls.size();a++)for(std::size_t b=a+1;b<controls.size();b++)if(overlaps(*controls[a].second,*controls[b].second)&&!overlaps(*controls[a].first,*controls[b].first))return false;
  return true;
 }
@@ -458,7 +461,8 @@ Result<SceneResult> build_scene(ScreenSession& screen,const RuntimeConfig& confi
  if(!config.locale||!config.locale->rtl)return build_left_to_right(screen,config,snapshot,revision,generation,busy,theme_override,record,text_memo);
  SceneRecord own;auto built=build_left_to_right(screen,config,snapshot,revision,generation,busy,theme_override,&own,text_memo);
  if(built.ok){mirror(built.value.frame,own);built.value.frame.dirty_regions={Rect{0,0,config.viewport.width,config.viewport.height}};}
- if(record)*record=std::move(own);return built;
+ if(record)*record=std::move(own);
+ return built;
 }
 static Result<SceneResult> build_left_to_right(ScreenSession& screen,const RuntimeConfig& config,const BindingSnapshot& snapshot,std::uint64_t revision,std::uint64_t generation,const std::set<std::string>& busy,const ThemeTokens* theme_override,SceneRecord* record,TextMeasureMemo* text_memo){
  const auto& theme=theme_override?*theme_override:config.theme;
@@ -468,7 +472,8 @@ static Result<SceneResult> build_left_to_right(ScreenSession& screen,const Runti
   SceneRecord second;auto grown=layout_scene(target,screen,config,snapshot,revision,generation,busy,theme_override,&second,text_memo);
   if(grown.ok&&no_worse(plain.value.frame,grown.value.frame,second.scroll_metrics)){if(record)*record=std::move(second);return grown;}
  }
- if(record)*record=std::move(first);return plain;
+ if(record)*record=std::move(first);
+ return plain;
 }
 }
 

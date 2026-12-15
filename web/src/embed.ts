@@ -1,5 +1,6 @@
 import type { BrowserApplication } from '@smoothie-control/browser-platform';
 import type { MachineIntent, MachineProfile, TransportConfig } from '@smoothie-control/contracts';
+import { start_snapshots } from './embed_snapshot';
 import { INTERFACE_SETS, interface_set_source } from './interface_sets';
 
 /** What a host page (for example the smoothie-bench workshop) asks for through the URL when it embeds this app. */
@@ -13,6 +14,8 @@ export interface EmbedConfig {
  readonly outputs: readonly string[];
  readonly allow_control: boolean;
  readonly allow_console: boolean;
+ /** The host shows this page on a 3D touch screen and wants bitmaps of it (`control.frame` messages). */
+ readonly snapshot: boolean;
 }
 /** The embed request in `href`, or undefined for the normal developer host. `?embed=1` switches the host chrome off. */
 export function embed_config(href: string = window.location.href): EmbedConfig | undefined {
@@ -30,7 +33,8 @@ export function embed_config(href: string = window.location.href): EmbedConfig |
   axes: (params.get('axes') ?? 'XYZ').toUpperCase().split('').filter(letter => 'XYZABC'.includes(letter)),
   outputs: (params.get('outputs') ?? '').split(',').filter(name => name in OUTPUTS),
   allow_control: params.get('control') !== '0',
-  allow_console: params.get('console') !== '0'
+  allow_console: params.get('console') !== '0',
+  snapshot: params.get('snapshot') === '1'
  };
 }
 const RETRY_MS = 2000;
@@ -61,6 +65,7 @@ function allowed_intents(config: EmbedConfig): MachineIntent['kind'][] {
 }
 /** Loads the requested interface set, connects to the endpoint and keeps reconnecting until the page closes. Returns the stop function. */
 export async function start_embed(application: BrowserApplication, config: EmbedConfig, connection_state: () => string | undefined): Promise<() => void> {
+ if (config.snapshot) start_snapshots();
  const family = INTERFACE_SETS.find(item => item.id === config.interface_id);
  if (family) {
   const source = await interface_set_source(family.id);

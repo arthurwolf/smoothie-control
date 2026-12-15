@@ -11,7 +11,23 @@ std::optional<double> animate_fps_of(const JsonValue* v,Fields& owner){if(!v)ret
 /** Timer key grammar `^[A-Za-z_][A-Za-z0-9_.]{0,63}$` (components-v0.1 section 10.1). */
 bool valid_timer_key(const std::string& key){if(key.empty()||key.size()>64)return false;auto letter=[](unsigned char c){return (c>='A'&&c<='Z')||(c>='a'&&c<='z')||c=='_';};if(!letter(static_cast<unsigned char>(key[0])))return false;for(std::size_t i=1;i<key.size();++i){unsigned char c=static_cast<unsigned char>(key[i]);if(!letter(c)&&!(c>='0'&&c<='9')&&c!='.')return false;}return true;}
 Result<void> allowed(const Object& o,const std::set<std::string>& keys){for(const auto& kv:o)if(!keys.count(kv.first))return Result<void>::failure(sc_error("unknown_field","Unknown field "+kv.first));return Result<void>::success();}
-Result<void> ext(const JsonValue* v){if(!v)return Result<void>::success();auto o=object(*v);if(!o)return Result<void>::failure(sc_error("invalid_content","Extensions must be mapping"));for(const auto& kv:*o)if(kv.first.find(':')==std::string::npos)return Result<void>::failure(sc_error("invalid_content","Extensions must be namespaced"));return Result<void>::success();}
+Result<void> ext(const JsonValue* v){
+ if(!v)return Result<void>::success();
+ auto o=object(*v);
+ if(!o)return Result<void>::failure(sc_error("invalid_content","Extensions must be mapping"));
+ for(const auto& kv:*o){
+  if(kv.first.find(':')==std::string::npos)return Result<void>::failure(sc_error("invalid_content","Extensions must be namespaced"));
+  if(kv.first=="smoothie:button-fit"){
+   auto mode=std::get_if<std::string>(&kv.second.data);
+   if(!mode||!one_of(*mode,{"page","fixed"}))return Result<void>::failure(sc_error("invalid_content","Expected page or fixed for smoothie:button-fit"));
+  }
+  if(kv.first=="smoothie:font-size"||kv.first=="smoothie:icon-size"){
+   auto size=std::get_if<double>(&kv.second.data);
+   if(!size||!(*size>=1&&*size<=512))return Result<void>::failure(sc_error("invalid_content","Expected 1..512 px for "+kv.first));
+  }
+ }
+ return Result<void>::success();
+}
 /** The min and max bounds (min_width, max_height, ...) take a number or {percent: 0..100} of the parent axis (section 10.3). */
 void bound_field(Fields& f,const char* key,bool is_max,double& plain_min,std::optional<double>& plain_max,std::optional<double>& percent){auto raw=f.get(key);if(!raw)return;if(auto o=object(*raw)){auto p=field(*o,"percent");if(o->size()!=1||!p||!std::holds_alternative<double>(p->data)||number(p)<0||number(p)>100){f.reject("invalid_content",std::string("Invalid ")+key);return;}percent=number(p);return;}double x=f.numeric(key,0,0);if(is_max)plain_max=x;else plain_min=x;}
 Result<Length> length(const JsonValue* v){if(!v)return Result<Length>::success({});if(auto n=std::get_if<double>(&v->data)){if(*n<0||*n>16777216)return Result<Length>::failure(sc_error("invalid_content","Invalid dimension"));return Result<Length>::success(Length::fixed(*n));}if(string(v)=="auto")return Result<Length>::success({});if(auto o=object(*v)){auto p=field(*o,"percent");if(o->size()==1&&p&&std::holds_alternative<double>(p->data)&&number(p)>=0&&number(p)<=100)return Result<Length>::success(Length::percent(number(p)));}return Result<Length>::failure(sc_error("invalid_content","Invalid length"));}

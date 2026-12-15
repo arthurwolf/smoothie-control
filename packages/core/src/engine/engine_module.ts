@@ -16,11 +16,11 @@ const WRAP_MODES: readonly (TextMeasureRequest["wrap"])[] = [undefined, "none", 
 const port_of = (handle: number): MeasurementPort | undefined => measurement_ports.get(handle) ?? pending_port;
 
 engine.sc_host = {
-    measure_text(handle, text, text_role, max_width, theme_id, generation, wrap, max_lines, out) {
+    measure_text(handle, text, text_role, max_width, theme_id, generation, wrap, max_lines, out, font_size) {
         const port = port_of(handle);
         if (!port) return 0;
         const wrap_mode = WRAP_MODES[wrap];
-        const request: TextMeasureRequest = { text, text_role, max_width, theme_id, generation, ...(wrap_mode ? { wrap: wrap_mode } : {}), ...(max_lines >= 0 ? { max_lines } : {}) };
+        const request: TextMeasureRequest = { text, text_role, max_width, theme_id, generation, ...(font_size > 0 ? { font_size } : {}), ...(wrap_mode ? { wrap: wrap_mode } : {}), ...(max_lines >= 0 ? { max_lines } : {}) };
         const measured = port.measure_text(request);
         if (!measured.ok) return 0;
         const heap = engine.HEAPF64;

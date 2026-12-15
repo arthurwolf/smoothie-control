@@ -136,6 +136,7 @@ JsonValue render_node_json(const RenderNode& node) {
     put_optional(a11y, "role", node.a11y.role);
     Object out{{"id", node.id}, {"kind", enum_name(node.kind, kPrimitiveKinds)}, {"bounds", rect_json(node.bounds)}, {"clip", rect_json(node.clip)},
                {"style", style_json(node.style)}, {"interaction", std::move(interaction)}, {"a11y", std::move(a11y)}};
+    if (node.font_size > 0) out["font_size"] = node.font_size;
     if (node.label_box) out["label_box"] = rect_json(*node.label_box);
     if (node.icon_box) out["icon_box"] = rect_json(*node.icon_box);
     if (node.shadow_clip) out["shadow_clip"] = rect_json(*node.shadow_clip);

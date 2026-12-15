@@ -36,6 +36,12 @@ if "$build/sc_cache_allocation_failure"; then
 else
   status=$?
 fi
+g++ "${flags[@]}" native/core/src/*.cpp native/core/qualification/motion_toast_cases.cpp -o "$build/sc_motion_toast_cases"
+if "$build/sc_motion_toast_cases"; then
+  echo 'Motion toast checks passed'
+else
+  status=$?
+fi
 /home/arthur/.bun/bin/bun --version
 if /home/arthur/.bun/bin/bun contracts/types/generate.ts --check; then
   echo 'Generated contract files match contracts/types'

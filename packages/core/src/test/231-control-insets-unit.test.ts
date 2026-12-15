@@ -30,9 +30,11 @@ describe("control insets", () => {
     // The 16 px line of text keeps its room; only the 2 px left over are padding.
     expect(a.label_box!.height).toBe(16);
   });
-  test("a left-aligned icon button keeps the inset and puts the caption after the icon", () => {
+  test("a left-aligned icon button preserves the theme minimum and reserves the proportional inset", () => {
     const a = render({ layout: { height: 60 }, text_align: "start", asset: "icons/stop.png" });
-    expect(a.icon_box!.x - a.bounds.x).toBe(12);
+    expect(a.icon_box!.x - a.bounds.x).toBe(Math.max(12, Math.ceil(a.bounds.width * .055)));
+    const fixed = render({ layout: { height: 60 }, text_align: "start", asset: "icons/stop.png", extensions: {"smoothie:button-fit":"fixed"} });
+    expect(fixed.icon_box!.x - fixed.bounds.x).toBe(12);
     expect(a.label_box!.x).toBeGreaterThan(a.icon_box!.x + a.icon_box!.width);
   });
   test("an icon above its caption is centred in the button as one group", () => {

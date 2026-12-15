@@ -59,10 +59,10 @@ public:
  std::map<std::string,Measurement> extras;std::map<std::string,LabelField> labels;std::set<std::string> host_keys;std::vector<std::string> fan_order;
  Result<void> host_observation(const JsonValue&,std::uint64_t);
  std::map<std::string,Measurement> machine_axes,homed,endstops,temperature_targets;std::optional<Measurement> job_total;std::optional<std::string> length_mode;std::optional<std::uint64_t> length_mode_at;
- MachineSnapshot snapshot;std::optional<std::uint64_t> status_observed_at, playback_idle_observed_at;bool paused_by_service=false;
+ MachineSnapshot snapshot;std::optional<std::uint64_t> status_observed_at, playback_idle_observed_at;bool paused_by_service=false;bool own_jog_active=false;
  explicit TelemetryStore(const MachineConfig&);
  bool stale(std::uint64_t now,bool force=false);
- void invalidate_motion();
+ void invalidate_motion(bool own_jog=false);
  void release_observations();
  bool observe(const std::string&,const std::string& kind,std::uint64_t now);
  JsonValue query_result(const std::string&) const;

@@ -54,9 +54,10 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
       if (rotary && config.profile.capabilities['jog.rotary'] !== true) return failure('unsupported_operation', 'Rotary jogging requires explicit profile support');
       if (rotary && (!reported_build || reported_build !== config.profile.firmware_version))
         return failure('firmware_identity_mismatch','Rotary jogging requires the configured build on the live transport');
-      if (snapshot.machine_state !== 'Idle' || ['running','starting','pause_requested','resume_requested','cancelling','suspended','paused'].includes(snapshot.job.state) || snapshot.timestamp === 0) return failure('busy', 'Jog requires a current observed Idle state');
+      if (snapshot.machine_state !== 'Idle' && snapshot.machine_state !== 'Jog' || ['running','starting','pause_requested','resume_requested','cancelling','suspended','paused'].includes(snapshot.job.state) || snapshot.timestamp === 0) return failure('busy', 'Jog requires a current observed Idle or Jog state');
       if (!Number.isFinite(intent.delta) || intent.delta === 0 || !Number.isFinite(intent.feed_rate) || intent.feed_rate <= 0) return failure('out_of_range', 'Jog requires finite nonzero delta and positive feed per minute');
       const range = config.profile.axis_limits?.[intent.axis];
+      if (snapshot.machine_state === 'Jog' && (range?.min !== undefined || range?.max !== undefined)) return failure('busy','A bounded axis accepts the next jog only after the previous motion ended');
       if (rotary && (range?.min === undefined || range.max === undefined || range.max_feed_rate === undefined))
         return failure('invalid_profile', 'Rotary jogging requires position and feed bounds');
       const delta = format_decimal(intent.delta); const feed = format_decimal(intent.feed_rate);

@@ -27,7 +27,8 @@ bool same_optional_shadows(const std::optional<std::vector<BoxShadow>>& a,const 
 bool same_optional_edges(const std::optional<std::vector<EdgeRing>>& a,const std::optional<std::vector<EdgeRing>>& b){return bool(a)==bool(b)&&(!a||same_edges(*a,*b));}
 bool same_brackets(const std::optional<CornerBrackets>& a,const std::optional<CornerBrackets>& b){return bool(a)==bool(b)&&(!a||(a->size==b->size&&a->width==b->width&&a->inset==b->inset&&a->color==b->color));}
 bool same_backdrop(const std::optional<ThemeBackdrop>& a,const std::optional<ThemeBackdrop>& b){
- if(bool(a)!=bool(b))return false;if(!a)return true;
+ if(bool(a)!=bool(b))return false;
+ if(!a)return true;
  if(a->angle!=b->angle||a->stops!=b->stops||a->shapes.size()!=b->shapes.size()||bool(a->grid)!=bool(b->grid))return false;
  for(std::size_t i=0;i<a->shapes.size();i++){const auto& x=a->shapes[i];const auto& y=b->shapes[i];if(x.x!=y.x||x.y!=y.y||x.radius!=y.radius||x.color!=y.color||x.softness!=y.softness)return false;}
  return !a->grid||(a->grid->size==b->grid->size&&a->grid->color==b->grid->color&&a->grid->width==b->grid->width);
@@ -53,7 +54,7 @@ bool same_viewport(const Viewport& a,const Viewport& b){return a.pixels_per_mm==
 namespace {
 bool same_rect(const Rect& a,const Rect& b){return a.x==b.x&&a.y==b.y&&a.width==b.width&&a.height==b.height;}
 bool same_node(const RenderNode& a,const RenderNode& b){
- if(a.id!=b.id||a.kind!=b.kind||!same_rect(a.bounds,b.bounds)||!same_rect(a.clip,b.clip)||bool(a.label_box)!=bool(b.label_box)||(a.label_box&&!same_rect(*a.label_box,*b.label_box))||bool(a.icon_box)!=bool(b.icon_box)||(a.icon_box&&!same_rect(*a.icon_box,*b.icon_box))||bool(a.shadow_clip)!=bool(b.shadow_clip)||(a.shadow_clip&&!same_rect(*a.shadow_clip,*b.shadow_clip))||a.text!=b.text||a.value!=b.value||a.list_keys!=b.list_keys||a.selected_key!=b.selected_key||a.min!=b.min||a.max!=b.max||a.step!=b.step||a.max_length!=b.max_length||a.placeholder!=b.placeholder||a.secret!=b.secret||a.charset!=b.charset)return false;
+ if(a.font_size!=b.font_size||a.id!=b.id||a.kind!=b.kind||!same_rect(a.bounds,b.bounds)||!same_rect(a.clip,b.clip)||bool(a.label_box)!=bool(b.label_box)||(a.label_box&&!same_rect(*a.label_box,*b.label_box))||bool(a.icon_box)!=bool(b.icon_box)||(a.icon_box&&!same_rect(*a.icon_box,*b.icon_box))||bool(a.shadow_clip)!=bool(b.shadow_clip)||(a.shadow_clip&&!same_rect(*a.shadow_clip,*b.shadow_clip))||a.text!=b.text||a.value!=b.value||a.list_keys!=b.list_keys||a.selected_key!=b.selected_key||a.min!=b.min||a.max!=b.max||a.step!=b.step||a.max_length!=b.max_length||a.placeholder!=b.placeholder||a.secret!=b.secret||a.charset!=b.charset)return false;
  const auto& x=a.style;const auto& y=b.style;
  if(x.foreground!=y.foreground||x.background!=y.background||x.border_color!=y.border_color||x.text_role!=y.text_role||x.border_width!=y.border_width||x.radius!=y.radius||x.opacity!=y.opacity||!same_edges(x.edges,y.edges)||!same_shadows(x.shadows,y.shadows)||x.backdrop_blur!=y.backdrop_blur||!same_shadows(x.text_shadows,y.text_shadows)||!same_brackets(x.brackets,y.brackets))return false;
  const auto& i=a.interaction;const auto& j=b.interaction;

@@ -36,9 +36,10 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
   if(rotary&&(support==config.profile.capabilities.end()||!support->second))return reject("unsupported_operation","Rotary jogging requires explicit profile support");
   if(rotary&&(!reported_build||reported_build->empty()||reported_build!=config.profile.firmware_version))
    return reject("firmware_identity_mismatch","Rotary jogging requires the configured build on the live transport");
-  if(snapshot.machine_state!="Idle"||(snapshot.job.state=="running"||snapshot.job.state=="starting"||snapshot.job.state=="pause_requested"||snapshot.job.state=="resume_requested"||snapshot.job.state=="cancelling"||snapshot.job.state=="suspended"||snapshot.job.state=="paused")||snapshot.timestamp==0)return reject("busy","Jog requires a current observed Idle state");
+  if((snapshot.machine_state!="Idle"&&snapshot.machine_state!="Jog")||(snapshot.job.state=="running"||snapshot.job.state=="starting"||snapshot.job.state=="pause_requested"||snapshot.job.state=="resume_requested"||snapshot.job.state=="cancelling"||snapshot.job.state=="suspended"||snapshot.job.state=="paused")||snapshot.timestamp==0)return reject("busy","Jog requires a current observed Idle or Jog state");
   if(!std::isfinite(intent.delta)||intent.delta==0||!std::isfinite(intent.feed_rate)||intent.feed_rate<=0)return reject("out_of_range","Jog requires finite nonzero delta and positive feed per minute");
   auto range=config.profile.axis_limits.find(intent.axis);
+  if(snapshot.machine_state=="Jog"&&range!=config.profile.axis_limits.end()&&(range->second.min||range->second.max))return reject("busy","A bounded axis accepts the next jog only after the previous motion ended");
   if(rotary&&(range==config.profile.axis_limits.end()||!range->second.min||!range->second.max||!range->second.max_feed_rate))
    return reject("invalid_profile","Rotary jogging requires position and feed bounds");
   auto delta=format_decimal(intent.delta),feed=format_decimal(intent.feed_rate);

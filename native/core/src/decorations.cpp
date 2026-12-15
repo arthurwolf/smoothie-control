@@ -108,7 +108,7 @@ std::pair<double,double> button_icon_size(const ThemeTokens& theme,const std::st
  auto token=theme.text.find(role);if(token==theme.text.end())token=theme.text.find("body");
  const double em=token==theme.text.end()?16:token->second.size;
  return {std::floor(std::min(24.0,em*1.25)),std::floor(std::max(4.0,em*.4))};}
-void apply_content_boxes(RenderNode& n,const ThemeTokens& theme,const std::function<Result<TextMetrics>(const std::string&,const std::string&)>& measure){
+void apply_content_boxes(RenderNode& n,const ThemeTokens& theme,const std::function<Result<TextMetrics>(const std::string&,const std::string&)>& measure,double explicit_icon){
  n.label_box.reset();n.icon_box.reset();
  const bool button=n.kind==PrimitiveKind::button;
  if(n.decoration||n.text_rotation||!(button||n.kind==PrimitiveKind::toggle||n.kind==PrimitiveKind::text_input||n.kind==PrimitiveKind::number_input||n.kind==PrimitiveKind::list))return;
@@ -119,7 +119,8 @@ void apply_content_boxes(RenderNode& n,const ThemeTokens& theme,const std::funct
  const std::string text=n.text.value_or("");
  double text_width=0,line_height=0;
  if(!text.empty()){auto metric=measure(text,role);if(metric.ok&&std::isfinite(metric.value.width)&&std::isfinite(metric.value.height)){text_width=std::ceil(metric.value.width);line_height=std::ceil(metric.value.height);}}
- const auto size=button_icon_size(theme,role);
+ auto size=button_icon_size(theme,role);
+ if(explicit_icon>0)size.first=explicit_icon;
  const double width=std::max(0.0,n.bounds.width-n.content_inset_right);
  // The padding yields where the box is too small for one line of content: it never takes room the caption needs.
  const double wanted=text_width+(icon?size.first+(text.empty()?0:size.second):0);
@@ -136,7 +137,7 @@ void apply_content_boxes(RenderNode& n,const ThemeTokens& theme,const std::funct
  double gap=size.second;
  // A centred button tall enough for the icon above one line of caption stacks them, so neighbours in a row stay alike whether or not a caption would fit beside its icon.
  bool stacked=n.icon_stack||(!start&&!end&&box.height>=line_height+size.first+8+2*std::max(in.top,in.bottom));
- if(!stacked&&side+gap+text_width>box.width){
+ if(!explicit_icon&&!stacked&&side+gap+text_width>box.width){
   const double available=box.width-text_width-gap;
   if(available>=12)side=std::min(side,available);
   else if(box.height-line_height-2>=12){stacked=true;side=std::min(side,box.height-line_height-2);}

@@ -11,7 +11,7 @@ export interface EngineModule {
 }
 /** Host imports. `out` is an index into HEAPF64 where results are written; return 1 on success, 0 on failure. */
 export interface EngineHost {
-    measure_text(handle: number, text: string, text_role: string, max_width: number, theme_id: string, generation: number, wrap: number, max_lines: number, out: number): number;
+    measure_text(handle: number, text: string, text_role: string, max_width: number, theme_id: string, generation: number, wrap: number, max_lines: number, out: number, font_size: number): number;
     measure_asset(handle: number, interface_id: string, path: string, out: number): number;
 }
 /** Instantiate the module; host imports (text measurement) are passed as module properties. */

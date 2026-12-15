@@ -250,10 +250,10 @@ class Renderer final : public MeasurementPort {
         return palette::Palette(frame_.theme_tokens ? &*frame_.theme_tokens : nullptr);
     }
     palette::Chrome chrome() const { return palette::chrome(theme_palette()); }
-    const lv_font_t *font(const std::string &, const std::string &) const;
-    int32_t line_spacing(const std::string &, const std::string &) const;
+    const lv_font_t *font(const std::string &, const std::string &, double size_px = 0) const;
+    int32_t line_spacing(const std::string &, const std::string &, double size_px = 0) const;
     const TextToken *text_token(const std::string &role, const std::string &theme) const;
-    int32_t tracking(const std::string &, const std::string &) const;
+    int32_t tracking(const std::string &, const std::string &, double size_px = 0) const;
     bool uppercase(const std::string &, const std::string &) const;
     void paint_backdrop(lv_layer_t *);
 

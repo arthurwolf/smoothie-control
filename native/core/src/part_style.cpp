@@ -87,8 +87,18 @@ bool is_control(PrimitiveKind kind){return kind==PrimitiveKind::button||kind==Pr
 bool is_box(PrimitiveKind kind){return is_control(kind)||kind==PrimitiveKind::container||kind==PrimitiveKind::list||kind==PrimitiveKind::progress||kind==PrimitiveKind::image;}
 /** Copies every field `layer` sets over `style` (state overrides beat authored values: they are momentary feedback). */
 void overlay(NodeStyle& style,const PartStyle& layer,const ThemeTokens& theme){
- if(layer.background)style.background=layer.background;if(layer.foreground)style.foreground=layer.foreground;if(layer.border_color)style.border_color=layer.border_color;if(layer.text_role)style.text_role=layer.text_role;
- if(auto w=token_number(theme.borders,layer.border_width))style.border_width=w;if(auto r=token_number(theme.radii,layer.radius))style.radius=r;if(layer.opacity)style.opacity=layer.opacity;if(layer.edges)style.edges=*layer.edges;if(layer.shadows)style.shadows=*layer.shadows;if(layer.backdrop_blur)style.backdrop_blur=layer.backdrop_blur;if(layer.text_shadows)style.text_shadows=*layer.text_shadows;if(layer.brackets)style.brackets=layer.brackets;}
+ if(layer.background)style.background=layer.background;
+ if(layer.foreground)style.foreground=layer.foreground;
+ if(layer.border_color)style.border_color=layer.border_color;
+ if(layer.text_role)style.text_role=layer.text_role;
+ if(auto w=token_number(theme.borders,layer.border_width))style.border_width=w;
+ if(auto r=token_number(theme.radii,layer.radius))style.radius=r;
+ if(layer.opacity)style.opacity=layer.opacity;
+ if(layer.edges)style.edges=*layer.edges;
+ if(layer.shadows)style.shadows=*layer.shadows;
+ if(layer.backdrop_blur)style.backdrop_blur=layer.backdrop_blur;
+ if(layer.text_shadows)style.text_shadows=*layer.text_shadows;
+ if(layer.brackets)style.brackets=layer.brackets;}
 bool transparent(const std::optional<std::string>& color){if(!color||color->empty())return true;auto c=parse_hex(*color);return c&&c->a==0;}
 }
 const ThemePartStyle* theme_layer(const NodeDefinition& node,const ThemeTokens& theme){
@@ -100,11 +110,18 @@ void apply_theme_primitive(NodeStyle& style,const NodeDefinition& node,const The
  if(node.component)return;
  auto i=theme.primitives.find(primitive_name(node.kind));if(i==theme.primitives.end())return;const PartStyle& layer=i->second;
  // Authored values win; the theme only fills what the screen left open.
- if(!style.background&&layer.background)style.background=layer.background;if(!style.foreground&&layer.foreground)style.foreground=layer.foreground;
- if(!style.border_color&&layer.border_color)style.border_color=layer.border_color;if(!style.text_role&&layer.text_role)style.text_role=layer.text_role;
- if(!style.border_width)style.border_width=token_number(theme.borders,layer.border_width);if(!style.radius)style.radius=token_number(theme.radii,layer.radius);
- if(!style.opacity&&layer.opacity)style.opacity=layer.opacity;if(style.edges.empty()&&layer.edges)style.edges=*layer.edges;if(style.shadows.empty()&&layer.shadows)style.shadows=*layer.shadows;
- if(!style.backdrop_blur)style.backdrop_blur=layer.backdrop_blur;if(style.text_shadows.empty()&&layer.text_shadows)style.text_shadows=*layer.text_shadows;if(!style.brackets)style.brackets=layer.brackets;}
+ if(!style.background&&layer.background)style.background=layer.background;
+ if(!style.foreground&&layer.foreground)style.foreground=layer.foreground;
+ if(!style.border_color&&layer.border_color)style.border_color=layer.border_color;
+ if(!style.text_role&&layer.text_role)style.text_role=layer.text_role;
+ if(!style.border_width)style.border_width=token_number(theme.borders,layer.border_width);
+ if(!style.radius)style.radius=token_number(theme.radii,layer.radius);
+ if(!style.opacity&&layer.opacity)style.opacity=layer.opacity;
+ if(style.edges.empty()&&layer.edges)style.edges=*layer.edges;
+ if(style.shadows.empty()&&layer.shadows)style.shadows=*layer.shadows;
+ if(!style.backdrop_blur)style.backdrop_blur=layer.backdrop_blur;
+ if(style.text_shadows.empty()&&layer.text_shadows)style.text_shadows=*layer.text_shadows;
+ if(!style.brackets)style.brackets=layer.brackets;}
 bool has_interaction_style(const NodeDefinition& node,const ThemeTokens& theme){
  const ThemePartStyle* layer=theme_layer(node,theme);return layer&&(layer->states.count("pressed")||layer->states.count("focused"));}
 void finish_node_style(NodeStyle& style,const NodeDefinition& node,const ThemeTokens& theme,const StyleStates& states,const Rect& bounds,bool chosen_background){
@@ -145,7 +162,8 @@ void place_shadow_clip(RenderNode& node,const Rect& parent_clip){
  if(node.style.shadows.empty()){node.shadow_clip.reset();return;}
  node.shadow_clip=intersect(parent_clip,shadow_reach(node.bounds,node.style.shadows));}
 Rect paint_area(const RenderNode& node){
- if(!node.shadow_clip)return node.bounds;const Rect& a=node.bounds;const Rect& b=*node.shadow_clip;
+ if(!node.shadow_clip)return node.bounds;
+ const Rect& a=node.bounds;const Rect& b=*node.shadow_clip;
  const double left=std::min(a.x,b.x),top=std::min(a.y,b.y);
  return Rect{left,top,std::max(a.x+a.width,b.x+b.width)-left,std::max(a.y+a.height,b.y+b.height)-top};}
 

@@ -1063,15 +1063,15 @@ void Renderer::plan_frame() {
 NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
     NodePlan plan;
     const std::string role = n.style.text_role.value_or("body");
-    auto face = font(role, theme_id);
-    auto spacing = line_spacing(role, theme_id);
+    auto face = font(role, theme_id, n.font_size);
+    auto spacing = line_spacing(role, theme_id, n.font_size);
     plan.face = face;
     plan.spacing = spacing;
     plan.text = value_text(n);
     if (n.kind == PrimitiveKind::button && n.interaction.busy)
         plan.text = frame_.theme_tokens ? frame_.theme_tokens->states.busy_label : "Busy";
     plan.colors = resolve_colors(n, theme_palette());
-    const int32_t letter_space = tracking(role, theme_id);
+    const int32_t letter_space = tracking(role, theme_id, n.font_size);
     if (uppercase(role, theme_id) && (n.kind == PrimitiveKind::text || n.kind == PrimitiveKind::value ||
                                       n.kind == PrimitiveKind::button || n.kind == PrimitiveKind::toggle))
         plan.text = upper(std::move(plan.text));
@@ -1185,7 +1185,7 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
         plan.extent = dirty_bands::merged(plan.extent, box_of(area(*n.shadow_clip)));
     return plan;
 }
-const lv_font_t *Renderer::font(const std::string &role, const std::string &theme) const {
+const lv_font_t *Renderer::font(const std::string &role, const std::string &theme, double size_px) const {
     double size = 14;
     auto tokens = font_themes_.find(theme);
     if (tokens != font_themes_.end()) {
@@ -1197,7 +1197,7 @@ const lv_font_t *Renderer::font(const std::string &role, const std::string &them
     }
     // Faces are LVGL binary fonts loaded from the SD card (sd_fonts); they keep the generated
     // Montserrat 4-bit coverage and kerning. Select the nearest size; measurement uses the same face.
-    return sd_fonts::face(size);
+    return sd_fonts::face(size_px > 0 ? size_px : size);
 }
 const TextToken *Renderer::text_token(const std::string &role, const std::string &theme) const {
     auto tokens = font_themes_.find(theme);
@@ -1209,15 +1209,15 @@ const TextToken *Renderer::text_token(const std::string &role, const std::string
     return style == tokens->second.end() ? nullptr : &style->second;
 }
 // Letter spacing is authored in em of the role's size; the face is the nearest one, so use its px size.
-int32_t Renderer::tracking(const std::string &role, const std::string &theme) const {
+int32_t Renderer::tracking(const std::string &role, const std::string &theme, double size_px) const {
     const auto *token = text_token(role, theme);
-    return token ? int32_t(std::lround(std::clamp(token->letter_spacing * token->size, -8.0, 32.0))) : 0;
+    return token ? int32_t(std::lround(std::clamp(token->letter_spacing * (size_px > 0 ? size_px : token->size), -8.0, 32.0))) : 0;
 }
 bool Renderer::uppercase(const std::string &role, const std::string &theme) const {
     const auto *token = text_token(role, theme);
     return token && token->uppercase;
 }
-int32_t Renderer::line_spacing(const std::string &role, const std::string &theme) const {
+int32_t Renderer::line_spacing(const std::string &role, const std::string &theme, double size_px) const {
     double ratio = 1;
     auto tokens = font_themes_.find(theme);
     if (tokens != font_themes_.end()) {
@@ -1229,21 +1229,21 @@ int32_t Renderer::line_spacing(const std::string &role, const std::string &theme
     }
     if (!std::isfinite(ratio))
         ratio = 1;
-    return int32_t(std::round(font(role, theme)->line_height * (std::clamp(ratio, 0.5, 4.0) - 1)));
+    return int32_t(std::round(font(role, theme, size_px)->line_height * (std::clamp(ratio, 0.5, 4.0) - 1)));
 }
 // Section 10.2 / 10.13. `wrap` or `max_lines` present: the shared breaker (text_layout.hpp), the same code
 // paint_node runs, so the measured line count is the painted one. Otherwise LVGL's own measurement, as before.
 Result<TextMetrics> Renderer::measure_text(const TextMeasureRequest &request) {
     if (request.text.size() > 16384 || !std::isfinite(request.max_width) || request.max_width < 0)
         return Result<TextMetrics>::failure(sc_error("resource_limit", "Text measurement bound"));
-    const auto face = font(request.text_role, request.theme_id);
+    const auto face = font(request.text_role, request.theme_id, request.font_size);
     TextSpec spec;
     spec.shared = request.wrap || request.max_lines;
     spec.options.wrap = wrap_of(request.wrap);
     spec.options.max_lines = lines_of(request.max_lines);
-    spec.tracking = tracking(request.text_role, request.theme_id);
+    spec.tracking = tracking(request.text_role, request.theme_id, request.font_size);
     const auto text = uppercase(request.text_role, request.theme_id) ? upper(request.text) : request.text;
-    const auto metrics = measure_block(text, spec, face, line_spacing(request.text_role, request.theme_id),
+    const auto metrics = measure_block(text, spec, face, line_spacing(request.text_role, request.theme_id, request.font_size),
                                        request.max_width);
     return Result<TextMetrics>::success({metrics.width, metrics.height, double(face->line_height - face->base_line),
                                          spec.shared ? std::optional<double>(metrics.lines) : std::nullopt,

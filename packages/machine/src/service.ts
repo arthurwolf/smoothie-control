@@ -276,7 +276,7 @@ class PortableMachineService implements MachineService {
     // As soon as bytes leave this service the absence of a receipt is uncertain delivery.
     operation.delivery = 'outcome_unknown'; operation.response = new ResponseAssembler(command.response_kind,service_limits(this.config).max_response,service_limits(this.config).max_entries);
     if (operation.parent) {
-      if (['home','jog','move_absolute_xy','job_start','job_resume','job_cancel','stop','console_command','set_babystep','set_work_offset'].includes(operation.parent.intent.kind)) { this.telemetry.invalidate_motion(); this.dirty = true; }
+      if (['home','jog','move_absolute_xy','job_start','job_resume','job_cancel','stop','console_command','set_babystep','set_work_offset'].includes(operation.parent.intent.kind)) { this.telemetry.invalidate_motion(operation.parent.intent.kind === 'jog'); this.dirty = true; }
       const state = {job_start:'starting',job_pause:'pause_requested',job_resume:'resume_requested',job_cancel:'cancelling'}[operation.parent.intent.kind as 'job_start'|'job_pause'|'job_resume'|'job_cancel'];
       if (state) { this.telemetry.update({job:{...this.telemetry.snapshot.job,state}}); this.dirty = true; }
     }
