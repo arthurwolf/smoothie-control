@@ -80,6 +80,7 @@ root:
           events: {activate: [{kind: set_setting, key: program_library.scan_media, value: true}]}
         - id: mounted_programs_import
           kind: button
+          extensions: {"smoothie:font-size": 16}
           text: Import
           text_align: center
           enabled_when: >-
@@ -87,7 +88,7 @@ root:
             (at(live.program_media.listed_keys, screen.draft_mounted_programs_entries ?? "") ?? false) &&
             (live.program_media_import.type ?? "") != "pending"
           layout: {height: 40, width: 0, min_width: 50, grow: 1}
-          style: {background: raised, foreground: foreground, radius: 8, text_role: caption}
+          style: {background: raised, foreground: foreground, radius: 8, text_role: button}
           events: {activate: [{kind: set_setting, key: program_library.import_media, value_expr: screen.draft_mounted_programs_entries}]}
         - id: mounted_programs_back
           kind: button
@@ -97,4 +98,5 @@ root:
           style: {background: raised, foreground: foreground, radius: 8, text_role: caption}
           events: {activate: [{kind: back}]}
 extensions:
+  smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}

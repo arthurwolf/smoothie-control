@@ -16,6 +16,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from yaml_scalars import folded_lines, scalar_lines
 from short_display import apply_short_display
+from button_sizes import apply_button_sizes
 
 PREFIX = 'shared/device-v1/responsive/'
 FAMILIES = ['demo', 'universal', 'printer', 'cnc', 'laser', 'plotter', 'lathe',
@@ -24,6 +25,8 @@ FAMILIES = ['demo', 'universal', 'printer', 'cnc', 'laser', 'plotter', 'lathe',
 
 def encode(value, indent=0):
     """Use the same restricted block YAML subset as the machine authoring tool; long text becomes a folded `>-` block."""
+    if indent == 0 and isinstance(value, dict) and "root" in value:
+        apply_button_sizes(value)
     pad = ' ' * indent
     if isinstance(value, dict):
         lines = []

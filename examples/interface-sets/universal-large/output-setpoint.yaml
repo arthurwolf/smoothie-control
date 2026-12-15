@@ -108,7 +108,7 @@ root:
      kind: "button"
      text: "Available tools"
      layout: {"shrink":0,"basis":46,"min_height":46,"max_height":2000,"grow":1}
-     style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
+     style: {"text_role":"medium_button","background":"surface","foreground":"foreground","radius":8}
      events: {"activate":[{"kind":"navigate","target":"extensions.yaml","mode":"push"}]}
      visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
      id: "n10"
@@ -330,10 +330,12 @@ variants:
            kind: "button"
            text: "−5"
            layout: {"height":48,"shrink":0,"grow":1,"basis":{"percent":45}}
-           style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+           style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
            events: {"activate":[{"kind":"set_state","scope":"session","key":"operator_hotend_value","value":{"expr":"max(0, (session.operator_hotend_value ?? 0) - 5)"}}]}
            visible_when: "(parameters.output == \"hotend\")"
            id: "n18"
+           extensions:
+            smoothie:font-size: 20
           -
            kind: "button"
            text: "−5"
@@ -370,10 +372,12 @@ variants:
            kind: "button"
            text: "+5"
            layout: {"height":48,"shrink":0,"grow":1,"basis":{"percent":45}}
-           style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+           style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
            events: {"activate":[{"kind":"set_state","scope":"session","key":"operator_hotend_value","value":{"expr":"min(300, (session.operator_hotend_value ?? 0) + 5)"}}]}
            visible_when: "(parameters.output == \"hotend\")"
            id: "n23"
+           extensions:
+            smoothie:font-size: 20
           -
            kind: "button"
            text: "+5"
@@ -425,7 +429,7 @@ variants:
            kind: "button"
            text: "Apply"
            layout: {"height":48,"shrink":0,"grow":1,"basis":{"percent":45}}
-           style: {"text_role":"button","background":"accent","foreground":"on_accent","radius":8}
+           style: {"text_role":"section","background":"accent","foreground":"on_accent","radius":8}
            a11y: {"label":"Apply committed setpoint","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":{"expr":"session.operator_hotend_value"},"unit":"celsius"}}]}
            enabled_when: >-
@@ -522,7 +526,7 @@ variants:
            kind: "button"
            text: "Off"
            layout: {"height":48,"shrink":0,"grow":1,"basis":{"percent":45}}
-           style: {"text_role":"button","background":"raised","foreground":"foreground","radius":8}
+           style: {"text_role":"section","background":"raised","foreground":"foreground","radius":8}
            a11y: {"label":"Request output off","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"set_output","output_id":{"expr":"machine.interface_profile.hotend_output"},"value":0,"unit":"celsius"}}]}
            enabled_when: >-
@@ -2005,6 +2009,7 @@ parameters:
    - "spindle-normalized"
   default: "hotend"
 extensions:
+ smoothie:button-fit: "page"
  smoothie-control:short-display-rail:
   home: "home.yaml"
   icons: "shared/icons/"

@@ -46,7 +46,18 @@ root:
       kind: "container"
       children:
         - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-23"}
-        - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-24"}
+        -
+          kind: "button"
+          asset: "icons/home.png"
+          text: "Home"
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+          a11y: {label: "Home"}
+          events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+          id: "standard-24"
+          extensions:
+            smoothie:font-size: 18
+            smoothie:icon-size: 25
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
       style: {background: "transparent"}
       id: "standard-21"
@@ -98,12 +109,78 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Preheat material", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "preheat.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Preheat material"}, asset: "icons/flame.png", id: "wide-26"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Temperature", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "wide-27"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Move axes", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-28"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Home axes", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Home axes"}, asset: "icons/home.png", id: "wide-29"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Filament", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Filament"}, asset: "icons/stack-2.png", id: "wide-30"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Bed leveling", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, asset: "icons/border-all.png", id: "wide-31"}
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Preheat material"
+                      layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "preheat.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Preheat material"}
+                      asset: "icons/flame.png"
+                      id: "wide-26"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Temperature"
+                      layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Temperature"}
+                      asset: "icons/thermometer.png"
+                      id: "wide-27"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Move axes"
+                      layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Move axes"}
+                      asset: "icons/arrows-move.png"
+                      id: "wide-28"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Home axes"
+                      layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Home axes"}
+                      asset: "icons/home.png"
+                      id: "wide-29"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Filament"
+                      layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Filament"}
+                      asset: "icons/stack-2.png"
+                      id: "wide-30"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Bed leveling"
+                      layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Bed leveling"}
+                      asset: "icons/border-all.png"
+                      id: "wide-31"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
                   layout: {direction: "row", wrap: true, gap: 12, height: 240, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
@@ -114,7 +191,18 @@ variants:
               kind: "container"
               children:
                 - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-35"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-35"
+                  extensions:
+                    smoothie:font-size: 18
+                    smoothie:icon-size: 25
               layout: {direction: "row", height: 44, gap: 8, shrink: 0}
               style: {background: "transparent"}
               id: "wide-32"
@@ -170,34 +258,76 @@ variants:
                   children:
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Preheat material"
                       layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
                       events: {activate: [{kind: "navigate", target: "preheat.yaml", mode: "push", arguments: {return_path: "history"}}]}
                       a11y: {label: "Preheat material"}
                       asset: "icons/flame.png"
                       id: "wide-26"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Temperature"
                       layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
                       events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}
                       a11y: {label: "Temperature"}
                       asset: "icons/thermometer.png"
                       id: "wide-27"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Move axes", layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-28"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Home axes", layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Home axes"}, asset: "icons/home.png", id: "wide-29"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Filament", layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Filament"}, asset: "icons/stack-2.png", id: "wide-30"}
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
+                      text: "Move axes"
+                      layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Move axes"}
+                      asset: "icons/arrows-move.png"
+                      id: "wide-28"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
+                      text: "Home axes"
+                      layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Home axes"}
+                      asset: "icons/home.png"
+                      id: "wide-29"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
+                      text: "Filament"
+                      layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Filament"}
+                      asset: "icons/stack-2.png"
+                      id: "wide-30"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Bed leveling"
                       layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
                       events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}
                       a11y: {label: "Bed leveling"}
                       asset: "icons/border-all.png"
                       id: "wide-31"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                   layout: {direction: "row", wrap: true, gap: 16.8, height: 336.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
@@ -208,7 +338,18 @@ variants:
               kind: "container"
               children:
                 - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-35"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}
+                  style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_button"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-35"
+                  extensions:
+                    smoothie:font-size: 25
+                    smoothie:icon-size: 35
               layout: {direction: "row", height: 61.6, gap: 11.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-32"
@@ -264,26 +405,76 @@ variants:
                   children:
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
                       text: "Preheat material"
                       layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
                       events: {activate: [{kind: "navigate", target: "preheat.yaml", mode: "push", arguments: {return_path: "history"}}]}
                       a11y: {label: "Preheat material"}
                       asset: "icons/flame.png"
                       id: "wide-26"
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
                       text: "Temperature"
                       layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
                       events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}
                       a11y: {label: "Temperature"}
                       asset: "icons/thermometer.png"
                       id: "wide-27"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Move axes", layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-28"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Home axes", layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Home axes"}, asset: "icons/home.png", id: "wide-29"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Filament", layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Filament"}, asset: "icons/stack-2.png", id: "wide-30"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Bed leveling", layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, asset: "icons/border-all.png", id: "wide-31"}
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
+                      text: "Move axes"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Move axes"}
+                      asset: "icons/arrows-move.png"
+                      id: "wide-28"
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
+                      text: "Home axes"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Home axes"}
+                      asset: "icons/home.png"
+                      id: "wide-29"
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
+                      text: "Filament"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Filament"}
+                      asset: "icons/stack-2.png"
+                      id: "wide-30"
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
+                      text: "Bed leveling"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Bed leveling"}
+                      asset: "icons/border-all.png"
+                      id: "wide-31"
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
                   layout: {direction: "row", wrap: true, gap: 21.6, height: 432.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
@@ -294,7 +485,18 @@ variants:
               kind: "container"
               children:
                 - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-35"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}
+                  style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-35"
+                  extensions:
+                    smoothie:font-size: 29
+                    smoothie:icon-size: 42
               layout: {direction: "row", height: 79.2, gap: 14.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-32"
@@ -380,7 +582,18 @@ variants:
               kind: "container"
               children:
                 - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-35"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}
+                  style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-35"
+                  extensions:
+                    smoothie:font-size: 35
+                    smoothie:icon-size: 47
               layout: {direction: "row", height: 110.0, gap: 20.0, shrink: 0}
               style: {background: "transparent"}
               id: "wide-32"
@@ -412,12 +625,78 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Preheat material", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "preheat.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Preheat material"}, asset: "icons/flame.png", id: "compact-14"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Temperature", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "compact-15"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Move axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-16"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Home axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Home axes"}, asset: "icons/home.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Filament", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Filament"}, asset: "icons/stack-2.png", id: "compact-18"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Bed leveling", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, asset: "icons/border-all.png", id: "compact-19"}
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+              text: "Preheat material"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "preheat.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Preheat material"}
+              asset: "icons/flame.png"
+              id: "compact-14"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+              text: "Temperature"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Temperature"}
+              asset: "icons/thermometer.png"
+              id: "compact-15"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+              text: "Move axes"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Move axes"}
+              asset: "icons/arrows-move.png"
+              id: "compact-16"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+              text: "Home axes"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Home axes"}
+              asset: "icons/home.png"
+              id: "compact-17"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+              text: "Filament"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Filament"}
+              asset: "icons/stack-2.png"
+              id: "compact-18"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+              text: "Bed leveling"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Bed leveling"}
+              asset: "icons/border-all.png"
+              id: "compact-19"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -425,7 +704,18 @@ variants:
           kind: "container"
           children:
             - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-21"}
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22"}
+            -
+              kind: "button"
+              asset: "icons/home.png"
+              text: "Home"
+              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+              a11y: {label: "Home"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+              id: "compact-22"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-20"
@@ -496,12 +786,78 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Preheat material", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "preheat.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Preheat material"}, asset: "icons/flame.png", id: "compact-14"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Temperature", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Temperature"}, asset: "icons/thermometer.png", id: "compact-15"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Move axes", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-16"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Home axes", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Home axes"}, asset: "icons/home.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Filament", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Filament"}, asset: "icons/stack-2.png", id: "compact-18"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Bed leveling", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, asset: "icons/border-all.png", id: "compact-19"}
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Preheat material"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "preheat.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Preheat material"}
+              asset: "icons/flame.png"
+              id: "compact-14"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Temperature"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "temperature.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Temperature"}
+              asset: "icons/thermometer.png"
+              id: "compact-15"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Move axes"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Move axes"}
+              asset: "icons/arrows-move.png"
+              id: "compact-16"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Home axes"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Home axes"}
+              asset: "icons/home.png"
+              id: "compact-17"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Filament"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Filament"}
+              asset: "icons/stack-2.png"
+              id: "compact-18"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Bed leveling"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Bed leveling"}
+              asset: "icons/border-all.png"
+              id: "compact-19"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -509,7 +865,18 @@ variants:
           kind: "container"
           children:
             - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-21"}
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22"}
+            -
+              kind: "button"
+              asset: "icons/home.png"
+              text: "Home"
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Home"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+              id: "compact-22"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-20"
@@ -560,4 +927,5 @@ variants:
       style: {background: "background"}
       id: "n1"
 extensions:
+  smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}

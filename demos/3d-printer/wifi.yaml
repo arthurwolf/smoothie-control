@@ -317,7 +317,18 @@ variants:
                   kind: "container"
                   children:
                     - {kind: "switch", id: "wifi_enabled", label: "Wi-Fi", bindings: {value: "settings.wifi.enabled ?? true"}, layout: {min_height: 52, shrink: 0, grow: 1, basis: 0}, events: {change: [{kind: "set_setting", key: "wifi.enabled", value: {expr: "!(settings.wifi.enabled ?? true)"}}]}}
-                    - {kind: "button", asset: "icons/scan.png", text: "Scan", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Scan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}, id: "wifi_scan"}
+                    -
+                      kind: "button"
+                      asset: "icons/scan.png"
+                      text: "Scan"
+                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "section"}
+                      a11y: {label: "Scan"}
+                      events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}
+                      id: "wifi_scan"
+                      extensions:
+                        smoothie:font-size: 21
+                        smoothie:icon-size: 30
                   layout: {direction: "row", align: "start", gap: 12, shrink: 0}
                   style: {background: "transparent"}
                   id: "wifi_action_row"
@@ -355,16 +366,60 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "button", asset: "icons/wifi.png", text: "Connect", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Connect"}, events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}, id: "wifi_connect"}
-                    - {kind: "button", asset: "icons/wifi.png", text: "Disconnect", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Disconnect"}, events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}, id: "wifi_disconnect"}
+                    -
+                      kind: "button"
+                      asset: "icons/wifi.png"
+                      text: "Connect"
+                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "section"}
+                      a11y: {label: "Connect"}
+                      events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}
+                      id: "wifi_connect"
+                      extensions:
+                        smoothie:font-size: 21
+                        smoothie:icon-size: 30
+                    -
+                      kind: "button"
+                      asset: "icons/wifi.png"
+                      text: "Disconnect"
+                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "section"}
+                      a11y: {label: "Disconnect"}
+                      events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}
+                      id: "wifi_disconnect"
+                      extensions:
+                        smoothie:font-size: 21
+                        smoothie:icon-size: 30
                   layout: {direction: "row", align: "start", gap: 12, shrink: 0}
                   style: {background: "transparent"}
                   id: "wifi_connection_row"
                 -
                   kind: "container"
                   children:
-                    - {kind: "button", asset: "icons/wifi.png", text: "Test Wi-Fi", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Test Wi-Fi"}, events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}, id: "wifi_test"}
-                    - {kind: "button", asset: "icons/wifi.png", text: "Forget", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Forget"}, events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}, id: "wifi_forget"}
+                    -
+                      kind: "button"
+                      asset: "icons/wifi.png"
+                      text: "Test Wi-Fi"
+                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "section"}
+                      a11y: {label: "Test Wi-Fi"}
+                      events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}
+                      id: "wifi_test"
+                      extensions:
+                        smoothie:font-size: 21
+                        smoothie:icon-size: 30
+                    -
+                      kind: "button"
+                      asset: "icons/wifi.png"
+                      text: "Forget"
+                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "section"}
+                      a11y: {label: "Forget"}
+                      events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
+                      id: "wifi_forget"
+                      extensions:
+                        smoothie:font-size: 21
+                        smoothie:icon-size: 30
                   layout: {direction: "row", align: "start", gap: 12, shrink: 0}
                   style: {background: "transparent"}
                   id: "wifi_test_row"
@@ -471,7 +526,18 @@ variants:
                   a11y: {label: "Back"}
                   events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
                   id: "wide-27"
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-28"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-28"
+                  extensions:
+                    smoothie:font-size: 18
+                    smoothie:icon-size: 25
               layout: {direction: "row", height: 44, gap: 8, shrink: 0}
               style: {background: "transparent"}
               id: "wide-25"
@@ -999,7 +1065,18 @@ variants:
               kind: "container"
               children:
                 - {kind: "switch", id: "wifi_enabled", label: "Wi-Fi", bindings: {value: "settings.wifi.enabled ?? true"}, layout: {min_height: 28, shrink: 0, grow: 1, basis: 0}, events: {change: [{kind: "set_setting", key: "wifi.enabled", value: {expr: "!(settings.wifi.enabled ?? true)"}}]}}
-                - {kind: "button", asset: "icons/scan.png", text: "Scan", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Scan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}, id: "wifi_scan"}
+                -
+                  kind: "button"
+                  asset: "icons/scan.png"
+                  text: "Scan"
+                  layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+                  a11y: {label: "Scan"}
+                  events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}
+                  id: "wifi_scan"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
               layout: {direction: "row", align: "start", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_action_row"
@@ -1037,16 +1114,60 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "button", asset: "icons/wifi.png", text: "Connect", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Connect"}, events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}, id: "wifi_connect"}
-                - {kind: "button", asset: "icons/wifi.png", text: "Disconnect", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Disconnect"}, events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}, id: "wifi_disconnect"}
+                -
+                  kind: "button"
+                  asset: "icons/wifi.png"
+                  text: "Connect"
+                  layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+                  a11y: {label: "Connect"}
+                  events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}
+                  id: "wifi_connect"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+                -
+                  kind: "button"
+                  asset: "icons/wifi.png"
+                  text: "Disconnect"
+                  layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+                  a11y: {label: "Disconnect"}
+                  events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}
+                  id: "wifi_disconnect"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
               layout: {direction: "row", align: "start", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_connection_row"
             -
               kind: "container"
               children:
-                - {kind: "button", asset: "icons/wifi.png", text: "Test Wi-Fi", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Test Wi-Fi"}, events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}, id: "wifi_test"}
-                - {kind: "button", asset: "icons/wifi.png", text: "Forget", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Forget"}, events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}, id: "wifi_forget"}
+                -
+                  kind: "button"
+                  asset: "icons/wifi.png"
+                  text: "Test Wi-Fi"
+                  layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+                  a11y: {label: "Test Wi-Fi"}
+                  events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}
+                  id: "wifi_test"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+                -
+                  kind: "button"
+                  asset: "icons/wifi.png"
+                  text: "Forget"
+                  layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+                  a11y: {label: "Forget"}
+                  events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
+                  id: "wifi_forget"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
               layout: {direction: "row", align: "start", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_test_row"
@@ -1152,7 +1273,18 @@ variants:
               a11y: {label: "Back"}
               events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
               id: "compact-15"
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16"}
+            -
+              kind: "button"
+              asset: "icons/home.png"
+              text: "Home"
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Home"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+              id: "compact-16"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-14"
@@ -1365,4 +1497,5 @@ variants:
       id: "n1"
 parameters: {return_path: {values: ["menu", "history"], default: "menu"}}
 extensions:
+  smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}

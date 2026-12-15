@@ -1,11 +1,12 @@
-"""Opt packaged screens into the shared layout for the 480 × 220 display."""
+"""Shared page-wide button sizing and the 480 × 220 navigation rail."""
 
 EXTENSION = 'smoothie-control:short-display-rail'
 
 
 def apply_short_display(screen, *, home='home.yaml', icons='icons/', machine_status=True, root=False):
-    """Reuse the active authored root without duplicating it in the document."""
+    """Keep authored fitting overrides and reuse the root on short displays."""
     extensions = screen.setdefault('extensions', {})
+    extensions.setdefault('smoothie:button-fit', 'page')
     if 'smoothie-control:route-alias' not in extensions:
         extensions[EXTENSION] = dict(home=home, icons=icons, machine_status=machine_status)
         if root:

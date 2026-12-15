@@ -451,6 +451,9 @@ root:
           (true) && at(machine.capabilities, "job.pause") == true &&
           machine.job.state == "running"
          asset: "shared/icons/player-pause.png"
+         extensions:
+          smoothie:font-size: 16
+          smoothie:icon-size: 23
         -
          kind: "button"
          text: "Resume"
@@ -463,6 +466,9 @@ root:
           machine.job.state == "paused" && (machine.job.path ?? "") != ""
          id: "n55"
          asset: "shared/icons/player-play.png"
+         extensions:
+          smoothie:font-size: 16
+          smoothie:icon-size: 23
        layout: {"direction":"row","wrap":true,"gap":6,"shrink":0}
        style: {"background":"transparent"}
        id: "n53"
@@ -540,6 +546,9 @@ root:
        id: "n63"
        text_align: "start"
        asset: "shared/icons/plus-minus.png"
+       extensions:
+        smoothie:font-size: 16
+        smoothie:icon-size: 23
       -
        kind: "button"
        text: "Cancel…"
@@ -548,6 +557,9 @@ root:
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/cancel-confirm.yaml","mode":"push"}]}
        id: "n64"
        asset: "shared/icons/circle-x.png"
+       extensions:
+        smoothie:font-size: 16
+        smoothie:icon-size: 23
       -
        kind: "container"
        children:
@@ -784,6 +796,9 @@ root:
        id: "n88"
        text_align: "start"
        asset: "shared/icons/restore.png"
+       extensions:
+        smoothie:font-size: 16
+        smoothie:icon-size: 23
      layout: {"gap":4,"shrink":0}
      visible_when: >-
       ((machine.timestamp ?? 0) > 0) && machine.job.state != "unknown" &&
@@ -1280,7 +1295,7 @@ variants:
            kind: "button"
            text: "Pause"
            layout: {"height":36,"shrink":0,"grow":1,"basis":{"percent":45}}
-           style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+           style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
            a11y: {"disabled_reason":"Pause requires a running job and controller pause support."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"job_pause"}}]}
            id: "operator_pause"
@@ -1295,7 +1310,7 @@ variants:
            kind: "button"
            text: "Resume"
            layout: {"height":36,"shrink":0,"grow":1,"basis":{"percent":45}}
-           style: {"text_role":"tiny_button","background":"accent","foreground":"on_accent","radius":8}
+           style: {"text_role":"label","background":"accent","foreground":"on_accent","radius":8}
            a11y: {"disabled_reason":"Resume requires a paused job with a reported file and controller resume support."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"job_resume"}}]}
            enabled_when: >-
@@ -1374,7 +1389,7 @@ variants:
          kind: "button"
          text: "Adjust laser scale"
          layout: {"height":36,"shrink":0}
-         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+         style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
          events: {"activate":[{"kind":"navigate","target":"override-adjust.yaml","mode":"push","arguments":{"override":"speed"}}]}
          id: "n63"
          wrap: "none"
@@ -1386,7 +1401,7 @@ variants:
          kind: "button"
          text: "Cancel…"
          layout: {"height":36,"shrink":0}
-         style: {"text_role":"tiny_button","background":"danger_surface","foreground":"error","radius":8}
+         style: {"text_role":"label","background":"danger_surface","foreground":"error","radius":8}
          events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/cancel-confirm.yaml","mode":"push"}]}
          id: "n64"
          wrap: "none"
@@ -1624,7 +1639,7 @@ variants:
          kind: "button"
          text: "Recovery guide"
          layout: {"height":36,"shrink":0}
-         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+         style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
          events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/jobs/recovery.yaml","mode":"push"}]}
          id: "n88"
          wrap: "none"
@@ -2992,6 +3007,9 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
            asset: "shared/icons/player-pause.png"
+           extensions:
+            smoothie:font-size: 11
+            smoothie:icon-size: 14
           -
            kind: "button"
            text: "Resume"
@@ -3007,6 +3025,9 @@ variants:
            max_lines: 1
            overflow: "ellipsis"
            asset: "shared/icons/player-play.png"
+           extensions:
+            smoothie:font-size: 11
+            smoothie:icon-size: 14
          layout: {"direction":"row","wrap":true,"gap":8,"shrink":0}
          style: {"background":"transparent"}
          id: "n53"
@@ -3083,6 +3104,9 @@ variants:
          overflow: "ellipsis"
          text_align: "start"
          asset: "shared/icons/plus-minus.png"
+         extensions:
+          smoothie:font-size: 11
+          smoothie:icon-size: 14
         -
          kind: "button"
          text: "Cancel…"
@@ -3094,6 +3118,9 @@ variants:
          max_lines: 1
          overflow: "ellipsis"
          asset: "shared/icons/circle-x.png"
+         extensions:
+          smoothie:font-size: 11
+          smoothie:icon-size: 14
         -
          kind: "container"
          children:
@@ -3333,6 +3360,9 @@ variants:
          overflow: "ellipsis"
          text_align: "start"
          asset: "shared/icons/restore.png"
+         extensions:
+          smoothie:font-size: 11
+          smoothie:icon-size: 14
        layout: {"gap":4,"shrink":0}
        visible_when: >-
         ((machine.timestamp ?? 0) > 0) && machine.job.state != "unknown" &&
@@ -4245,6 +4275,7 @@ state_defaults:
  playback_delivery: {}
  status_refresh_delivery: ""
 extensions:
+ smoothie:button-fit: "page"
  smoothie-control:short-display-rail:
   home: "home.yaml"
   icons: "shared/icons/"

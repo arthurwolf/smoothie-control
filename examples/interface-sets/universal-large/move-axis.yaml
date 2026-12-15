@@ -117,7 +117,7 @@ root:
       max_height: 96
       grow: 1
      style:
-      text_role: "button"
+      text_role: "section"
       background: "surface"
       foreground: "foreground"
       radius: 8
@@ -394,7 +394,7 @@ variants:
                  machine.configured_axes.X)).max_feed_rate ?? (parameters.mode
                  == "fine" ? 60 : 300)) * 1000000) / 1000000)
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -445,7 +445,7 @@ variants:
                  machine.configured_axes.Y)).max_feed_rate ?? (parameters.mode
                  == "fine" ? 60 : 300)) * 1000000) / 1000000)
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -512,7 +512,7 @@ variants:
                  machine.configured_axes.Z)).max_feed_rate ?? (parameters.mode
                  == "fine" ? 30 : 60)) * 1000000) / 1000000)
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -563,7 +563,7 @@ variants:
                  machine.configured_axes.A)).max_feed_rate ?? (parameters.mode
                  == "fine" ? 60 : 300)) * 1000000) / 1000000)
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -630,7 +630,7 @@ variants:
                  machine.configured_axes.B)).max_feed_rate ?? (parameters.mode
                  == "fine" ? 60 : 300)) * 1000000) / 1000000)
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -681,7 +681,7 @@ variants:
                  machine.configured_axes.C)).max_feed_rate ?? (parameters.mode
                  == "fine" ? 60 : 300)) * 1000000) / 1000000)
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -748,7 +748,7 @@ variants:
                  machine.configured_axes.X)).max_feed_rate ?? (parameters.mode
                  == "fine" ? 60 : 300)) * 1000000) / 1000000)
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -799,7 +799,7 @@ variants:
                  machine.configured_axes.Y)).max_feed_rate ?? (parameters.mode
                  == "fine" ? 60 : 300)) * 1000000) / 1000000)
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -866,7 +866,7 @@ variants:
                  machine.configured_axes.Z)).max_feed_rate ?? (parameters.mode
                  == "fine" ? 30 : 60)) * 1000000) / 1000000)
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -917,7 +917,7 @@ variants:
                  machine.configured_axes.A)).max_feed_rate ?? (parameters.mode
                  == "fine" ? 60 : 300)) * 1000000) / 1000000)
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -984,7 +984,7 @@ variants:
                  machine.configured_axes.B)).max_feed_rate ?? (parameters.mode
                  == "fine" ? 60 : 300)) * 1000000) / 1000000)
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -1035,7 +1035,7 @@ variants:
                  machine.configured_axes.C)).max_feed_rate ?? (parameters.mode
                  == "fine" ? 60 : 300)) * 1000000) / 1000000)
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -1112,7 +1112,7 @@ variants:
         parameters.axis : at(machine.configured_axes, (parameters.axis == "x" ?
         "X" : parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z" :
         parameters.axis == "a" ? "A" : parameters.axis == "b" ? "B" : "C")))),
-        "unit") ?? "") == "degree") && (!(((machine.machine_state == "Idle" &&
+        "unit") ?? "") == "degree") && (!((((machine.machine_state == "Idle" || machine.machine_state == "Jog") &&
         (machine.timestamp ?? 0) > 0 && (machine.job.state ?? "") != "running"
         && (machine.job.state ?? "") != "starting" && (machine.job.state ?? "")
         != "pause_requested" && (machine.job.state ?? "") != "resume_requested"
@@ -1343,7 +1343,7 @@ variants:
         max_height: 96
         grow: 1
        style:
-        text_role: "button"
+        text_role: "compact_title"
         background: "surface"
         foreground: "foreground"
         radius: 8
@@ -1867,7 +1867,7 @@ variants:
                    machine.configured_axes.X)).max_feed_rate ?? (parameters.mode
                    == "fine" ? 60 : 300)) * 1000000) / 1000000)
              enabled_when: >-
-              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
               && (machine.job.state ?? "") != "running" && (machine.job.state ??
               "") != "starting" && (machine.job.state ?? "") !=
               "pause_requested" && (machine.job.state ?? "") !=
@@ -1918,7 +1918,7 @@ variants:
                    machine.configured_axes.Y)).max_feed_rate ?? (parameters.mode
                    == "fine" ? 60 : 300)) * 1000000) / 1000000)
              enabled_when: >-
-              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
               && (machine.job.state ?? "") != "running" && (machine.job.state ??
               "") != "starting" && (machine.job.state ?? "") !=
               "pause_requested" && (machine.job.state ?? "") !=
@@ -1987,7 +1987,7 @@ variants:
                    machine.configured_axes.Z)).max_feed_rate ?? (parameters.mode
                    == "fine" ? 30 : 60)) * 1000000) / 1000000)
              enabled_when: >-
-              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
               && (machine.job.state ?? "") != "running" && (machine.job.state ??
               "") != "starting" && (machine.job.state ?? "") !=
               "pause_requested" && (machine.job.state ?? "") !=
@@ -2038,7 +2038,7 @@ variants:
                    machine.configured_axes.A)).max_feed_rate ?? (parameters.mode
                    == "fine" ? 60 : 300)) * 1000000) / 1000000)
              enabled_when: >-
-              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
               && (machine.job.state ?? "") != "running" && (machine.job.state ??
               "") != "starting" && (machine.job.state ?? "") !=
               "pause_requested" && (machine.job.state ?? "") !=
@@ -2107,7 +2107,7 @@ variants:
                    machine.configured_axes.B)).max_feed_rate ?? (parameters.mode
                    == "fine" ? 60 : 300)) * 1000000) / 1000000)
              enabled_when: >-
-              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
               && (machine.job.state ?? "") != "running" && (machine.job.state ??
               "") != "starting" && (machine.job.state ?? "") !=
               "pause_requested" && (machine.job.state ?? "") !=
@@ -2158,7 +2158,7 @@ variants:
                    machine.configured_axes.C)).max_feed_rate ?? (parameters.mode
                    == "fine" ? 60 : 300)) * 1000000) / 1000000)
              enabled_when: >-
-              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
               && (machine.job.state ?? "") != "running" && (machine.job.state ??
               "") != "starting" && (machine.job.state ?? "") !=
               "pause_requested" && (machine.job.state ?? "") !=
@@ -2227,7 +2227,7 @@ variants:
                    machine.configured_axes.X)).max_feed_rate ?? (parameters.mode
                    == "fine" ? 60 : 300)) * 1000000) / 1000000)
              enabled_when: >-
-              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
               && (machine.job.state ?? "") != "running" && (machine.job.state ??
               "") != "starting" && (machine.job.state ?? "") !=
               "pause_requested" && (machine.job.state ?? "") !=
@@ -2278,7 +2278,7 @@ variants:
                    machine.configured_axes.Y)).max_feed_rate ?? (parameters.mode
                    == "fine" ? 60 : 300)) * 1000000) / 1000000)
              enabled_when: >-
-              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
               && (machine.job.state ?? "") != "running" && (machine.job.state ??
               "") != "starting" && (machine.job.state ?? "") !=
               "pause_requested" && (machine.job.state ?? "") !=
@@ -2347,7 +2347,7 @@ variants:
                    machine.configured_axes.Z)).max_feed_rate ?? (parameters.mode
                    == "fine" ? 30 : 60)) * 1000000) / 1000000)
              enabled_when: >-
-              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
               && (machine.job.state ?? "") != "running" && (machine.job.state ??
               "") != "starting" && (machine.job.state ?? "") !=
               "pause_requested" && (machine.job.state ?? "") !=
@@ -2398,7 +2398,7 @@ variants:
                    machine.configured_axes.A)).max_feed_rate ?? (parameters.mode
                    == "fine" ? 60 : 300)) * 1000000) / 1000000)
              enabled_when: >-
-              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
               && (machine.job.state ?? "") != "running" && (machine.job.state ??
               "") != "starting" && (machine.job.state ?? "") !=
               "pause_requested" && (machine.job.state ?? "") !=
@@ -2467,7 +2467,7 @@ variants:
                    machine.configured_axes.B)).max_feed_rate ?? (parameters.mode
                    == "fine" ? 60 : 300)) * 1000000) / 1000000)
              enabled_when: >-
-              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
               && (machine.job.state ?? "") != "running" && (machine.job.state ??
               "") != "starting" && (machine.job.state ?? "") !=
               "pause_requested" && (machine.job.state ?? "") !=
@@ -2518,7 +2518,7 @@ variants:
                    machine.configured_axes.C)).max_feed_rate ?? (parameters.mode
                    == "fine" ? 60 : 300)) * 1000000) / 1000000)
              enabled_when: >-
-              (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
               && (machine.job.state ?? "") != "running" && (machine.job.state ??
               "") != "starting" && (machine.job.state ?? "") !=
               "pause_requested" && (machine.job.state ?? "") !=
@@ -2940,6 +2940,7 @@ parameters:
    - "coarse"
   default: "fine"
 extensions:
+ smoothie:button-fit: "page"
  smoothie-control:short-display-rail:
   home: "home.yaml"
   icons: "shared/icons/"

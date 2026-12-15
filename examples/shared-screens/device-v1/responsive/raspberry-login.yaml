@@ -54,11 +54,12 @@ root:
                 key: pi_login.password
                 value_expr: "screen.draft_login_password"
         - kind: button
+          extensions: {"smoothie:font-size": 18}
           id: disable_login
           text: Disable password login
           enabled_when: "(network.login.enabled ?? false) && !(network.login.applying ?? false)"
           layout: {height: 46, shrink: 0}
-          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          style: {text_role: compact_title, background: raised, foreground: foreground, radius: 8}
           a11y: {label: Disable password login}
           events: {activate: [{kind: set_setting, key: pi_login.disable, value: true}]}
         - kind: text
@@ -108,4 +109,5 @@ variants:
           a11y: {label: Back}
           events: {activate: [{kind: back}]}
 extensions:
+  smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}

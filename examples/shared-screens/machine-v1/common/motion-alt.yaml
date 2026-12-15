@@ -96,6 +96,9 @@ root:
                 "x" : machine.configured_axes.X)) ?? null) != null
               text_align: "center"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
             -
               kind: "button"
               text: "Jog Y"
@@ -128,6 +131,9 @@ root:
                 machine.interface_profile.plotter == true)
               text_align: "center"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
           style:
             background: "transparent"
           layout:
@@ -179,6 +185,9 @@ root:
                 "z" : machine.configured_axes.Z)) ?? null) != null
               text_align: "center"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
             -
               kind: "button"
               text: "Jog A"
@@ -206,6 +215,9 @@ root:
                 "a" : machine.configured_axes.A)) ?? null) != null
               text_align: "center"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
           style:
             background: "transparent"
           layout:
@@ -1265,6 +1277,9 @@ variants:
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrows-move.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
                 -
                   kind: "button"
                   text: "Y"
@@ -1301,6 +1316,9 @@ variants:
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrows-move.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
                 -
                   kind: "button"
                   text: "Z"
@@ -1332,6 +1350,9 @@ variants:
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrows-move.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
               layout:
                 direction: "row"
                 gap: 4
@@ -1377,6 +1398,9 @@ variants:
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrows-move.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
                 -
                   kind: "button"
                   text: "B"
@@ -1704,6 +1728,9 @@ variants:
               text_align: "center"
               id: "n22"
               asset: "shared/icons/map-pin.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
             -
               kind: "button"
               text: "Stop"
@@ -2419,7 +2446,7 @@ variants:
                     machine.axis_slots.X.axis.validity == "known") &&
                     (machine.axis_slots.Y.axis.unit == "mm" &&
                     machine.axis_slots.Y.axis.validity == "known")) &&
-                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0)
                     > 0 && (machine.job.state ?? "") != "running" &&
                     (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
@@ -2451,7 +2478,7 @@ variants:
                     null ? "z" : machine.configured_axes.Z)) ?? null) != null)
                     && (machine.axis_slots.Z.axis.unit == "mm" &&
                     machine.axis_slots.Z.axis.validity == "known")) &&
-                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0)
                     > 0 && (machine.job.state ?? "") != "running" &&
                     (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
@@ -2480,7 +2507,7 @@ variants:
                 "z" : machine.configured_axes.Z)) ?? null) != null) &&
                 (machine.axis_slots.Z.axis.unit == "mm" &&
                 machine.axis_slots.Z.axis.validity == "known"))) &&
-                (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+                ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
                 && (machine.job.state ?? "") != "running" && (machine.job.state
                 ?? "") != "starting" && (machine.job.state ?? "") !=
                 "pause_requested" && (machine.job.state ?? "") !=
@@ -2506,7 +2533,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "compact_title"
+                text_role: "section"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2524,6 +2551,9 @@ variants:
                 "x" : machine.configured_axes.X)) ?? null) != null
               text_align: "start"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 20
+                smoothie:icon-size: 29
             -
               kind: "button"
               text: "Jog Y"
@@ -2534,7 +2564,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "compact_title"
+                text_role: "section"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2557,6 +2587,9 @@ variants:
                 machine.interface_profile.plotter == true)
               text_align: "start"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 20
+                smoothie:icon-size: 29
             -
               kind: "button"
               text: "Jog Z"
@@ -2567,7 +2600,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "compact_title"
+                text_role: "section"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2585,6 +2618,9 @@ variants:
                 "z" : machine.configured_axes.Z)) ?? null) != null
               text_align: "start"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 20
+                smoothie:icon-size: 29
             -
               kind: "button"
               text: "Jog A"
@@ -2595,7 +2631,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "compact_title"
+                text_role: "section"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2613,6 +2649,9 @@ variants:
                 "a" : machine.configured_axes.A)) ?? null) != null
               text_align: "start"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 20
+                smoothie:icon-size: 29
             -
               kind: "button"
               text: "Jog B"
@@ -2679,7 +2718,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "compact_title"
+                text_role: "section"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2693,6 +2732,9 @@ variants:
               visible_when: "machine.interface_profile.extruder == true"
               text_align: "start"
               asset: "shared/icons/line-dashed.png"
+              extensions:
+                smoothie:font-size: 20
+                smoothie:icon-size: 29
             -
               kind: "button"
               text: "Home axes"
@@ -2703,7 +2745,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "compact_title"
+                text_role: "section"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2716,6 +2758,9 @@ variants:
               id: "n18"
               text_align: "start"
               asset: "shared/icons/home-move.png"
+              extensions:
+                smoothie:font-size: 20
+                smoothie:icon-size: 29
             -
               kind: "button"
               text: "Work coordinates"
@@ -2726,7 +2771,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "compact_title"
+                text_role: "section"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2739,6 +2784,9 @@ variants:
               id: "n19"
               text_align: "start"
               asset: "shared/icons/target.png"
+              extensions:
+                smoothie:font-size: 20
+                smoothie:icon-size: 29
             -
               kind: "button"
               text: "Z offset"
@@ -2749,7 +2797,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "compact_title"
+                text_role: "section"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2762,6 +2810,9 @@ variants:
               id: "n20"
               text_align: "start"
               asset: "shared/icons/arrow-bar-to-down.png"
+              extensions:
+                smoothie:font-size: 20
+                smoothie:icon-size: 29
             -
               kind: "button"
               text: "Probe"
@@ -2772,7 +2823,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "compact_title"
+                text_role: "section"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2786,6 +2837,9 @@ variants:
               visible_when: "machine.interface_profile.probe == true"
               text_align: "start"
               asset: "shared/icons/arrow-bar-to-down.png"
+              extensions:
+                smoothie:font-size: 20
+                smoothie:icon-size: 29
             -
               kind: "button"
               text: "Fine positioning"
@@ -2796,7 +2850,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "compact_title"
+                text_role: "section"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2811,6 +2865,9 @@ variants:
               id: "n22"
               text_align: "start"
               asset: "shared/icons/ruler-2.png"
+              extensions:
+                smoothie:font-size: 20
+                smoothie:icon-size: 29
             -
               kind: "button"
               text: "Travel positioning"
@@ -2821,7 +2878,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "compact_title"
+                text_role: "section"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2836,6 +2893,9 @@ variants:
               id: "n23"
               text_align: "start"
               asset: "shared/icons/ruler-2.png"
+              extensions:
+                smoothie:font-size: 20
+                smoothie:icon-size: 29
           layout:
             gap: 6
             grow: 1
@@ -2878,7 +2938,7 @@ variants:
                 grow: 1
                 basis: 0
               style:
-                text_role: "caption"
+                text_role: "button"
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
@@ -2917,7 +2977,7 @@ variants:
                           "x"
                       entry: "exact"
               enabled_when: >-
-                (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+                ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
                 && (machine.job.state ?? "") != "running" && (machine.job.state
                 ?? "") != "starting" && (machine.job.state ?? "") !=
                 "pause_requested" && (machine.job.state ?? "") !=
@@ -2947,6 +3007,9 @@ variants:
               text_align: "center"
               id: "n26"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 16
+                smoothie:icon-size: 23
             -
               kind: "button"
               text: "Move to"
@@ -2956,7 +3019,7 @@ variants:
                 grow: 1
                 basis: 0
               style:
-                text_role: "caption"
+                text_role: "button"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -2973,6 +3036,9 @@ variants:
               text_align: "center"
               id: "n27"
               asset: "shared/icons/map-pin.png"
+              extensions:
+                smoothie:font-size: 16
+                smoothie:icon-size: 23
             -
               kind: "button"
               text: "Stop"
@@ -3119,7 +3185,7 @@ variants:
                     machine.axis_slots.X.axis.validity == "known") &&
                     (machine.axis_slots.Y.axis.unit == "mm" &&
                     machine.axis_slots.Y.axis.validity == "known")) &&
-                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0)
                     > 0 && (machine.job.state ?? "") != "running" &&
                     (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
@@ -3151,7 +3217,7 @@ variants:
                     null ? "z" : machine.configured_axes.Z)) ?? null) != null)
                     && (machine.axis_slots.Z.axis.unit == "mm" &&
                     machine.axis_slots.Z.axis.validity == "known")) &&
-                    (machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                    ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0)
                     > 0 && (machine.job.state ?? "") != "running" &&
                     (machine.job.state ?? "") != "starting" &&
                     (machine.job.state ?? "") != "pause_requested" &&
@@ -3180,7 +3246,7 @@ variants:
                 "z" : machine.configured_axes.Z)) ?? null) != null) &&
                 (machine.axis_slots.Z.axis.unit == "mm" &&
                 machine.axis_slots.Z.axis.validity == "known"))) &&
-                (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+                ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
                 && (machine.job.state ?? "") != "running" && (machine.job.state
                 ?? "") != "starting" && (machine.job.state ?? "") !=
                 "pause_requested" && (machine.job.state ?? "") !=
@@ -3224,6 +3290,9 @@ variants:
                 "x" : machine.configured_axes.X)) ?? null) != null
               text_align: "start"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
             -
               kind: "button"
               text: "Jog Y"
@@ -3257,6 +3326,9 @@ variants:
                 machine.interface_profile.plotter == true)
               text_align: "start"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
             -
               kind: "button"
               text: "Jog Z"
@@ -3285,6 +3357,9 @@ variants:
                 "z" : machine.configured_axes.Z)) ?? null) != null
               text_align: "start"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
             -
               kind: "button"
               text: "Jog A"
@@ -3313,6 +3388,9 @@ variants:
                 "a" : machine.configured_axes.A)) ?? null) != null
               text_align: "start"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
             -
               kind: "button"
               text: "Jog B"
@@ -3393,6 +3471,9 @@ variants:
               visible_when: "machine.interface_profile.extruder == true"
               text_align: "start"
               asset: "shared/icons/line-dashed.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
             -
               kind: "button"
               text: "Home axes"
@@ -3416,6 +3497,9 @@ variants:
               id: "n18"
               text_align: "start"
               asset: "shared/icons/home-move.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
             -
               kind: "button"
               text: "Work coordinates"
@@ -3439,6 +3523,9 @@ variants:
               id: "n19"
               text_align: "start"
               asset: "shared/icons/target.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
             -
               kind: "button"
               text: "Z offset"
@@ -3462,6 +3549,9 @@ variants:
               id: "n20"
               text_align: "start"
               asset: "shared/icons/arrow-bar-to-down.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
             -
               kind: "button"
               text: "Probe"
@@ -3486,6 +3576,9 @@ variants:
               visible_when: "machine.interface_profile.probe == true"
               text_align: "start"
               asset: "shared/icons/arrow-bar-to-down.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
             -
               kind: "button"
               text: "Fine positioning"
@@ -3511,6 +3604,9 @@ variants:
               id: "n22"
               text_align: "start"
               asset: "shared/icons/ruler-2.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
             -
               kind: "button"
               text: "Travel positioning"
@@ -3536,6 +3632,9 @@ variants:
               id: "n23"
               text_align: "start"
               asset: "shared/icons/ruler-2.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
           layout:
             gap: 6
             grow: 1
@@ -3578,7 +3677,7 @@ variants:
                 grow: 1
                 basis: 0
               style:
-                text_role: "caption"
+                text_role: "button"
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
@@ -3617,7 +3716,7 @@ variants:
                           "x"
                       entry: "exact"
               enabled_when: >-
-                (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+                ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0
                 && (machine.job.state ?? "") != "running" && (machine.job.state
                 ?? "") != "starting" && (machine.job.state ?? "") !=
                 "pause_requested" && (machine.job.state ?? "") !=
@@ -3647,6 +3746,9 @@ variants:
               text_align: "center"
               id: "n26"
               asset: "shared/icons/arrows-move.png"
+              extensions:
+                smoothie:font-size: 17
+                smoothie:icon-size: 16
             -
               kind: "button"
               text: "Move to"
@@ -3656,7 +3758,7 @@ variants:
                 grow: 1
                 basis: 0
               style:
-                text_role: "caption"
+                text_role: "button"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -3673,6 +3775,9 @@ variants:
               text_align: "center"
               id: "n27"
               asset: "shared/icons/map-pin.png"
+              extensions:
+                smoothie:font-size: 17
+                smoothie:icon-size: 16
             -
               kind: "button"
               text: "Stop"
@@ -3804,6 +3909,9 @@ variants:
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrows-move.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
                 -
                   kind: "button"
                   text: "Y"
@@ -3840,6 +3948,9 @@ variants:
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrows-move.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
                 -
                   kind: "button"
                   text: "Z"
@@ -3871,6 +3982,9 @@ variants:
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrows-move.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
               layout:
                 direction: "row"
                 gap: 4
@@ -3916,6 +4030,9 @@ variants:
                   overflow: "ellipsis"
                   text_align: "start"
                   asset: "shared/icons/arrows-move.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
                 -
                   kind: "button"
                   text: "B"
@@ -4023,6 +4140,9 @@ variants:
               overflow: "ellipsis"
               text_align: "start"
               asset: "shared/icons/line-dashed.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
             -
               kind: "button"
               text: "Home axes"
@@ -4049,6 +4169,9 @@ variants:
               overflow: "ellipsis"
               text_align: "start"
               asset: "shared/icons/home-move.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
             -
               kind: "button"
               text: "Work coordinates"
@@ -4075,6 +4198,9 @@ variants:
               overflow: "ellipsis"
               text_align: "start"
               asset: "shared/icons/target.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
             -
               kind: "button"
               text: "Z offset"
@@ -4101,6 +4227,9 @@ variants:
               overflow: "ellipsis"
               text_align: "start"
               asset: "shared/icons/arrow-bar-to-down.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
             -
               kind: "button"
               text: "Probe"
@@ -4128,6 +4257,9 @@ variants:
               overflow: "ellipsis"
               text_align: "start"
               asset: "shared/icons/arrow-bar-to-down.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
             -
               kind: "button"
               text: "Fine positioning"
@@ -4156,6 +4288,9 @@ variants:
               overflow: "ellipsis"
               text_align: "start"
               asset: "shared/icons/ruler-2.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
             -
               kind: "button"
               text: "Travel positioning"
@@ -4184,6 +4319,9 @@ variants:
               overflow: "ellipsis"
               text_align: "start"
               asset: "shared/icons/ruler-2.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
           layout:
             gap: 4
             grow: 1
@@ -4243,6 +4381,9 @@ variants:
               text_align: "center"
               id: "n22"
               asset: "shared/icons/map-pin.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
             -
               kind: "button"
               text: "Stop"
@@ -4881,6 +5022,7 @@ variants:
         background: "background"
       id: "n1"
 extensions:
+  smoothie:button-fit: "page"
   smoothie-control:short-display-rail:
     home: "home.yaml"
     icons: "shared/icons/"

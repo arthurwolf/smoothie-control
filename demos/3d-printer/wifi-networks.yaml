@@ -25,7 +25,19 @@ root:
     -
       kind: "container"
       children:
-        - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan", enabled_when: "!(network.scanning ?? false)"}
+        -
+          kind: "button"
+          asset: "icons/scan.png"
+          text: "Rescan"
+          layout: {height: 44, shrink: 0}
+          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+          a11y: {label: "Rescan"}
+          events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}
+          id: "networks_rescan"
+          enabled_when: "!(network.scanning ?? false)"
+          extensions:
+            smoothie:font-size: 18
+            smoothie:icon-size: 25
         - {kind: "text", id: "networks_header", text: "Scanning for networks…", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, visible_when: "(network.scanning ?? false)"}
         - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\", \".\")"}, visible_when: "!(network.scanning ?? false) && ((network.scan_error ?? \"\") != \"\")", wrap: "word"}
         -
@@ -508,7 +520,19 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan", enabled_when: "!(network.scanning ?? false)"}
+                -
+                  kind: "button"
+                  asset: "icons/scan.png"
+                  text: "Rescan"
+                  layout: {height: 44, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+                  a11y: {label: "Rescan"}
+                  events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}
+                  id: "networks_rescan"
+                  enabled_when: "!(network.scanning ?? false)"
+                  extensions:
+                    smoothie:font-size: 18
+                    smoothie:icon-size: 25
                 - {kind: "text", id: "networks_header", text: "Scanning for networks…", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, visible_when: "(network.scanning ?? false)"}
                 - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\", \".\")"}, visible_when: "!(network.scanning ?? false) && ((network.scan_error ?? \"\") != \"\")", wrap: "word"}
                 -
@@ -968,7 +992,18 @@ variants:
               children:
                 - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-26"}
                 - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "back"}]}, id: "wide-27"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-28"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-28"
+                  extensions:
+                    smoothie:font-size: 18
+                    smoothie:icon-size: 25
               layout: {direction: "row", height: 44, gap: 8, shrink: 0}
               style: {background: "transparent"}
               id: "wide-25"
@@ -1000,7 +1035,19 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 32, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan", enabled_when: "!(network.scanning ?? false)"}
+            -
+              kind: "button"
+              asset: "icons/scan.png"
+              text: "Rescan"
+              layout: {height: 32, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+              a11y: {label: "Rescan"}
+              events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}
+              id: "networks_rescan"
+              enabled_when: "!(network.scanning ?? false)"
+              extensions:
+                smoothie:font-size: 14
+                smoothie:icon-size: 18
             - {kind: "text", id: "networks_header", text: "Scanning for networks…", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, visible_when: "(network.scanning ?? false)"}
             - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\", \".\")"}, visible_when: "!(network.scanning ?? false) && ((network.scan_error ?? \"\") != \"\")", wrap: "word"}
             -
@@ -1443,7 +1490,18 @@ variants:
           kind: "container"
           children:
             - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "back"}]}, id: "compact-15"}
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16"}
+            -
+              kind: "button"
+              asset: "icons/home.png"
+              text: "Home"
+              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+              a11y: {label: "Home"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+              id: "compact-16"
+              extensions:
+                smoothie:font-size: 14
+                smoothie:icon-size: 18
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-14"
@@ -1944,7 +2002,19 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 28, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan", enabled_when: "!(network.scanning ?? false)"}
+            -
+              kind: "button"
+              asset: "icons/scan.png"
+              text: "Rescan"
+              layout: {height: 28, shrink: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Rescan"}
+              events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}
+              id: "networks_rescan"
+              enabled_when: "!(network.scanning ?? false)"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
             - {kind: "text", id: "networks_header", text: "Scanning for networks…", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, visible_when: "(network.scanning ?? false)"}
             - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\", \".\")"}, visible_when: "!(network.scanning ?? false) && ((network.scan_error ?? \"\") != \"\")", wrap: "word"}
             -
@@ -2363,7 +2433,18 @@ variants:
           kind: "container"
           children:
             - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Back"}, events: {activate: [{kind: "back"}]}, id: "compact-15"}
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16"}
+            -
+              kind: "button"
+              asset: "icons/home.png"
+              text: "Home"
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Home"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+              id: "compact-16"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-14"
@@ -2804,4 +2885,5 @@ variants:
       style: {background: "background"}
       id: "n1"
 extensions:
+  smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}

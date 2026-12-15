@@ -87,7 +87,18 @@ root:
       kind: "container"
       children:
         - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-28"}
-        - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-29"}
+        -
+          kind: "button"
+          asset: "icons/home.png"
+          text: "Home"
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+          a11y: {label: "Home"}
+          events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+          id: "standard-29"
+          extensions:
+            smoothie:font-size: 18
+            smoothie:icon-size: 25
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
       style: {background: "transparent"}
       id: "standard-26"
@@ -155,29 +166,112 @@ variants:
                       asset: "icons/adjustments-horizontal.png"
                       text: "Choose interface"
                       layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
-                      style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
                       a11y: {label: "Choose interface"}
                       events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/interfaces.yaml", mode: "push"}]}
                       id: "wide-26"
-                    - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Special presses", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, a11y: {label: "Special presses"}, events: {activate: [{kind: "navigate", target: "shared/gestures-v1/settings.yaml", mode: "push"}]}, id: "wide-27"}
+                      extensions:
+                        smoothie:font-size: 25
+                        smoothie:icon-size: 29
+                    -
+                      kind: "button"
+                      asset: "icons/adjustments-horizontal.png"
+                      text: "Special presses"
+                      layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      a11y: {label: "Special presses"}
+                      events: {activate: [{kind: "navigate", target: "shared/gestures-v1/settings.yaml", mode: "push"}]}
+                      id: "wide-27"
+                      extensions:
+                        smoothie:font-size: 25
+                        smoothie:icon-size: 29
                     -
                       kind: "button"
                       asset: "icons/adjustments-horizontal.png"
                       text: "Input capabilities"
                       layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
-                      style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
                       a11y: {label: "Input capabilities"}
                       events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/input-capabilities.yaml", mode: "push"}]}
                       id: "wide-28"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Bed leveling", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, asset: "icons/border-all.png", id: "wide-29"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Motion settings", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "motion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Motion settings"}, asset: "icons/route.png", id: "wide-30"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Extrusion settings", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "extrusion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Extrusion settings"}, asset: "icons/droplet.png", id: "wide-31"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Wi-Fi", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Wi-Fi"}, asset: "icons/wifi.png", id: "wide-32"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Display", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "display-settings.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Display"}, asset: "icons/sun.png", id: "wide-33"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Live data", layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "live-iss.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live data"}, asset: "icons/satellite.png", id: "wide-34"}
+                      extensions:
+                        smoothie:font-size: 25
+                        smoothie:icon-size: 29
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Bed leveling"
+                      layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Bed leveling"}
+                      asset: "icons/border-all.png"
+                      id: "wide-29"
+                      extensions:
+                        smoothie:font-size: 25
+                        smoothie:icon-size: 29
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Motion settings"
+                      layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "motion.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Motion settings"}
+                      asset: "icons/route.png"
+                      id: "wide-30"
+                      extensions:
+                        smoothie:font-size: 25
+                        smoothie:icon-size: 29
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Extrusion settings"
+                      layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "extrusion.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Extrusion settings"}
+                      asset: "icons/droplet.png"
+                      id: "wide-31"
+                      extensions:
+                        smoothie:font-size: 25
+                        smoothie:icon-size: 29
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Wi-Fi"
+                      layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Wi-Fi"}
+                      asset: "icons/wifi.png"
+                      id: "wide-32"
+                      extensions:
+                        smoothie:font-size: 25
+                        smoothie:icon-size: 29
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Display"
+                      layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "display-settings.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Display"}
+                      asset: "icons/sun.png"
+                      id: "wide-33"
+                      extensions:
+                        smoothie:font-size: 25
+                        smoothie:icon-size: 29
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Live data"
+                      layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "live-iss.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Live data"}
+                      asset: "icons/satellite.png"
+                      id: "wide-34"
+                      extensions:
+                        smoothie:font-size: 25
+                        smoothie:icon-size: 29
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
                       text: "Reset demo session"
                       layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
                       events:
@@ -194,6 +288,9 @@ variants:
                       a11y: {label: "Reset demo session"}
                       asset: "icons/cube-3d-sphere.png"
                       id: "wide-36"
+                      extensions:
+                        smoothie:font-size: 25
+                        smoothie:icon-size: 29
                   layout: {direction: "row", wrap: true, gap: 12, height: 492, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
@@ -204,7 +301,18 @@ variants:
               kind: "container"
               children:
                 - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-39"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-40"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-40"
+                  extensions:
+                    smoothie:font-size: 18
+                    smoothie:icon-size: 25
               layout: {direction: "row", height: 44, gap: 8, shrink: 0}
               style: {background: "transparent"}
               id: "wide-37"
@@ -283,53 +391,112 @@ variants:
                       asset: "icons/adjustments-horizontal.png"
                       text: "Choose interface"
                       layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       a11y: {label: "Choose interface"}
                       events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/interfaces.yaml", mode: "push"}]}
                       id: "wide-26"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
                       asset: "icons/adjustments-horizontal.png"
                       text: "Special presses"
                       layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       a11y: {label: "Special presses"}
                       events: {activate: [{kind: "navigate", target: "shared/gestures-v1/settings.yaml", mode: "push"}]}
                       id: "wide-27"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
                       asset: "icons/adjustments-horizontal.png"
                       text: "Input capabilities"
                       layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       a11y: {label: "Input capabilities"}
                       events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/input-capabilities.yaml", mode: "push"}]}
                       id: "wide-28"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Bed leveling"
                       layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
                       events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}
                       a11y: {label: "Bed leveling"}
                       asset: "icons/border-all.png"
                       id: "wide-29"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Motion settings", layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "motion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Motion settings"}, asset: "icons/route.png", id: "wide-30"}
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
+                      text: "Motion settings"
+                      layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "motion.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Motion settings"}
+                      asset: "icons/route.png"
+                      id: "wide-30"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Extrusion settings"
                       layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
                       events: {activate: [{kind: "navigate", target: "extrusion.yaml", mode: "push", arguments: {return_path: "history"}}]}
                       a11y: {label: "Extrusion settings"}
                       asset: "icons/droplet.png"
                       id: "wide-31"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Wi-Fi", layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Wi-Fi"}, asset: "icons/wifi.png", id: "wide-32"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Display", layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "display-settings.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Display"}, asset: "icons/sun.png", id: "wide-33"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Live data", layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "live-iss.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live data"}, asset: "icons/satellite.png", id: "wide-34"}
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
+                      text: "Wi-Fi"
+                      layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Wi-Fi"}
+                      asset: "icons/wifi.png"
+                      id: "wide-32"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
+                      text: "Display"
+                      layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "display-settings.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Display"}
+                      asset: "icons/sun.png"
+                      id: "wide-33"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
+                      text: "Live data"
+                      layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "live-iss.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Live data"}
+                      asset: "icons/satellite.png"
+                      id: "wide-34"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Reset demo session"
                       layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
                       events:
@@ -346,6 +513,9 @@ variants:
                       a11y: {label: "Reset demo session"}
                       asset: "icons/cube-3d-sphere.png"
                       id: "wide-36"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                   layout: {direction: "row", wrap: true, gap: 16.8, height: 688.8, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
@@ -356,7 +526,18 @@ variants:
               kind: "container"
               children:
                 - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-39"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-40"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}
+                  style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_button"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-40"
+                  extensions:
+                    smoothie:font-size: 25
+                    smoothie:icon-size: 35
               layout: {direction: "row", height: 61.6, gap: 11.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-37"
@@ -435,37 +616,112 @@ variants:
                       asset: "icons/adjustments-horizontal.png"
                       text: "Choose interface"
                       layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
                       a11y: {label: "Choose interface"}
                       events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/interfaces.yaml", mode: "push"}]}
                       id: "wide-26"
-                    - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Special presses", layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}, style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, a11y: {label: "Special presses"}, events: {activate: [{kind: "navigate", target: "shared/gestures-v1/settings.yaml", mode: "push"}]}, id: "wide-27"}
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
+                    -
+                      kind: "button"
+                      asset: "icons/adjustments-horizontal.png"
+                      text: "Special presses"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
+                      a11y: {label: "Special presses"}
+                      events: {activate: [{kind: "navigate", target: "shared/gestures-v1/settings.yaml", mode: "push"}]}
+                      id: "wide-27"
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
                     -
                       kind: "button"
                       asset: "icons/adjustments-horizontal.png"
                       text: "Input capabilities"
                       layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
                       a11y: {label: "Input capabilities"}
                       events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/input-capabilities.yaml", mode: "push"}]}
                       id: "wide-28"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Bed leveling", layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, asset: "icons/border-all.png", id: "wide-29"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Motion settings", layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "motion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Motion settings"}, asset: "icons/route.png", id: "wide-30"}
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
+                      text: "Bed leveling"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Bed leveling"}
+                      asset: "icons/border-all.png"
+                      id: "wide-29"
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
+                      text: "Motion settings"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "motion.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Motion settings"}
+                      asset: "icons/route.png"
+                      id: "wide-30"
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
                       text: "Extrusion settings"
                       layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
                       events: {activate: [{kind: "navigate", target: "extrusion.yaml", mode: "push", arguments: {return_path: "history"}}]}
                       a11y: {label: "Extrusion settings"}
                       asset: "icons/droplet.png"
                       id: "wide-31"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Wi-Fi", layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Wi-Fi"}, asset: "icons/wifi.png", id: "wide-32"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Display", layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "display-settings.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Display"}, asset: "icons/sun.png", id: "wide-33"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Live data", layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "live-iss.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live data"}, asset: "icons/satellite.png", id: "wide-34"}
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
+                      text: "Wi-Fi"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Wi-Fi"}
+                      asset: "icons/wifi.png"
+                      id: "wide-32"
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
+                      text: "Display"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "display-settings.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Display"}
+                      asset: "icons/sun.png"
+                      id: "wide-33"
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
+                      text: "Live data"
+                      layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
+                      events: {activate: [{kind: "navigate", target: "live-iss.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Live data"}
+                      asset: "icons/satellite.png"
+                      id: "wide-34"
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
                       text: "Reset demo session"
                       layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
                       events:
@@ -482,6 +738,9 @@ variants:
                       a11y: {label: "Reset demo session"}
                       asset: "icons/cube-3d-sphere.png"
                       id: "wide-36"
+                      extensions:
+                        smoothie:font-size: 32
+                        smoothie:icon-size: 47
                   layout: {direction: "row", wrap: true, gap: 21.6, height: 885.6, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
@@ -492,7 +751,18 @@ variants:
               kind: "container"
               children:
                 - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-39"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-40"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}
+                  style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-40"
+                  extensions:
+                    smoothie:font-size: 29
+                    smoothie:icon-size: 42
               layout: {direction: "row", height: 79.2, gap: 14.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-37"
@@ -628,7 +898,18 @@ variants:
               kind: "container"
               children:
                 - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-39"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-40"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}
+                  style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-40"
+                  extensions:
+                    smoothie:font-size: 35
+                    smoothie:icon-size: 47
               layout: {direction: "row", height: 110.0, gap: 20.0, shrink: 0}
               style: {background: "transparent"}
               id: "wide-37"
@@ -671,18 +952,18 @@ variants:
               events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/raspberry-login.yaml", mode: "push"}]}
               id: "raspberry-login-settings"
               visible_when: "capabilities.target_pi ?? false"
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Choose interface", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, a11y: {label: "Choose interface"}, events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/interfaces.yaml", mode: "push"}]}, id: "compact-14"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Special presses", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, a11y: {label: "Special presses"}, events: {activate: [{kind: "navigate", target: "shared/gestures-v1/settings.yaml", mode: "push"}]}, id: "compact-15"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Input capabilities", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, a11y: {label: "Input capabilities"}, events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/input-capabilities.yaml", mode: "push"}]}, id: "compact-16"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Bed leveling", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, asset: "icons/border-all.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Motion settings", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "motion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Motion settings"}, asset: "icons/route.png", id: "compact-18"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Extrusion settings", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "extrusion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Extrusion settings"}, asset: "icons/droplet.png", id: "compact-19"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Wi-Fi", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Wi-Fi"}, asset: "icons/wifi.png", id: "compact-20"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Display", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "display-settings.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Display"}, asset: "icons/sun.png", id: "compact-21"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Live data", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "live-iss.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live data"}, asset: "icons/satellite.png", id: "compact-22"}
+            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Choose interface", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, a11y: {label: "Choose interface"}, events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/interfaces.yaml", mode: "push"}]}, id: "compact-14"}
+            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Special presses", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, a11y: {label: "Special presses"}, events: {activate: [{kind: "navigate", target: "shared/gestures-v1/settings.yaml", mode: "push"}]}, id: "compact-15"}
+            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Input capabilities", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, a11y: {label: "Input capabilities"}, events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/input-capabilities.yaml", mode: "push"}]}, id: "compact-16"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Bed leveling", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, asset: "icons/border-all.png", id: "compact-17"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Motion settings", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "motion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Motion settings"}, asset: "icons/route.png", id: "compact-18"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Extrusion settings", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "extrusion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Extrusion settings"}, asset: "icons/droplet.png", id: "compact-19"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Wi-Fi", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Wi-Fi"}, asset: "icons/wifi.png", id: "compact-20"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Display", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "display-settings.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Display"}, asset: "icons/sun.png", id: "compact-21"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Live data", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "live-iss.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live data"}, asset: "icons/satellite.png", id: "compact-22"}
             -
               kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
               text: "Reset demo session"
               layout: {height: 44, shrink: 0}
               events:
@@ -706,7 +987,7 @@ variants:
           kind: "container"
           children:
             - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-26"}
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-27"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-27"}
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-25"
@@ -821,15 +1102,114 @@ variants:
               events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/raspberry-login.yaml", mode: "push"}]}
               id: "raspberry-login-settings"
               visible_when: "capabilities.target_pi ?? false"
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Choose interface", layout: {height: 32, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, a11y: {label: "Choose interface"}, events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/interfaces.yaml", mode: "push"}]}, id: "compact-14"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Special presses", layout: {height: 32, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, a11y: {label: "Special presses"}, events: {activate: [{kind: "navigate", target: "shared/gestures-v1/settings.yaml", mode: "push"}]}, id: "compact-15"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Input capabilities", layout: {height: 32, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, a11y: {label: "Input capabilities"}, events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/input-capabilities.yaml", mode: "push"}]}, id: "compact-16"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Bed leveling", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, asset: "icons/border-all.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Motion settings", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "motion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Motion settings"}, asset: "icons/route.png", id: "compact-18"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Extrusion settings", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "extrusion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Extrusion settings"}, asset: "icons/droplet.png", id: "compact-19"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Wi-Fi", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Wi-Fi"}, asset: "icons/wifi.png", id: "compact-20"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Display", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "display-settings.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Display"}, asset: "icons/sun.png", id: "compact-21"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Live data", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "live-iss.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live data"}, asset: "icons/satellite.png", id: "compact-22"}
+            -
+              kind: "button"
+              asset: "icons/adjustments-horizontal.png"
+              text: "Choose interface"
+              layout: {height: 32, shrink: 0}
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              a11y: {label: "Choose interface"}
+              events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/interfaces.yaml", mode: "push"}]}
+              id: "compact-14"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              asset: "icons/adjustments-horizontal.png"
+              text: "Special presses"
+              layout: {height: 32, shrink: 0}
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              a11y: {label: "Special presses"}
+              events: {activate: [{kind: "navigate", target: "shared/gestures-v1/settings.yaml", mode: "push"}]}
+              id: "compact-15"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              asset: "icons/adjustments-horizontal.png"
+              text: "Input capabilities"
+              layout: {height: 32, shrink: 0}
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              a11y: {label: "Input capabilities"}
+              events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/input-capabilities.yaml", mode: "push"}]}
+              id: "compact-16"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Bed leveling"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Bed leveling"}
+              asset: "icons/border-all.png"
+              id: "compact-17"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Motion settings"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "motion.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Motion settings"}
+              asset: "icons/route.png"
+              id: "compact-18"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Extrusion settings"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "extrusion.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Extrusion settings"}
+              asset: "icons/droplet.png"
+              id: "compact-19"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Wi-Fi"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Wi-Fi"}
+              asset: "icons/wifi.png"
+              id: "compact-20"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Display"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "display-settings.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Display"}
+              asset: "icons/sun.png"
+              id: "compact-21"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Live data"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "live-iss.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Live data"}
+              asset: "icons/satellite.png"
+              id: "compact-22"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
@@ -849,6 +1229,9 @@ variants:
               a11y: {label: "Reset demo session"}
               asset: "icons/cube-3d-sphere.png"
               id: "compact-24"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -856,7 +1239,18 @@ variants:
           kind: "container"
           children:
             - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-26"}
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-27"}
+            -
+              kind: "button"
+              asset: "icons/home.png"
+              text: "Home"
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Home"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+              id: "compact-27"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-25"
@@ -940,4 +1334,5 @@ variants:
       style: {background: "background"}
       id: "n1"
 extensions:
+  smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}

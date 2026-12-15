@@ -776,7 +776,7 @@ variants:
                     max_height: 2000
                     grow: 1
                   style:
-                    text_role: "medium_button"
+                    text_role: "metric"
                     background: "surface"
                     foreground: "foreground"
                     radius: 11
@@ -790,6 +790,9 @@ variants:
                   visible_when: "(len(machine.devices.hotend) ?? 0) > 1 || (len(machine.devices.heater) ?? 0) > 1"
                   text_align: "center"
                   asset: "shared/icons/temperature.png"
+                  extensions:
+                    smoothie:font-size: 32
+                    smoothie:icon-size: 65
               layout:
                 gap: 11
                 grow: 1
@@ -993,7 +996,7 @@ variants:
                 max_height: 2000
                 grow: 1
               style:
-                text_role: "button"
+                text_role: "medium_button"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -1080,6 +1083,7 @@ requires: >-
   (machine.interface_profile.extruder == true ||
   machine.interface_profile.heated_bed == true)
 extensions:
+  smoothie:button-fit: "page"
   smoothie-control:short-display-rail:
     home: "home.yaml"
     icons: "shared/icons/"

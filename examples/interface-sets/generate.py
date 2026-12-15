@@ -31,6 +31,7 @@ from position_help import position_freshness_callout
 from section_menu import marked_choice, section_divider, section_menu_links
 from shared_tasks import SharedTaskPilot
 from short_display import apply_short_display
+from button_sizes import apply_button_sizes
 from presentation import USED_ICONS, polish_screen
 
 ROOT = Path(__file__).resolve().parent
@@ -201,6 +202,7 @@ def screen_source(screen, header, family, key, long_bar_count):
  if family == 'universal-large' and not FRAMES_ENABLED:
   for variant in [screen, *screen.get('variants', [])]:
    align_workspace_rail(variant['root'])
+ apply_button_sizes(screen)
  # Compact indentation keeps the largest adaptive documents within the source limit.
  indentation=1 if key in ('output-setpoint','move-axis','coordinate-system') or (family=='universal-large' and key in ('home','zero-work-origin','override-overview',*PLAYBACK_ROUTES)) else 2
  compact_nodes=key in ('coordinate-system','zero-work-origin') or (key in ('heater-presets','output-setpoint') and family=='universal-large')
@@ -340,9 +342,10 @@ def req(label,kind,**fields):
  return button(label,[{'kind':'machine_request','intent':{'kind':kind,**fields}}],'true')
 ACTIVE_JOB_STATES=('running','starting','pause_requested','resume_requested','cancelling','suspended','paused')
 NO_ACTIVE_JOB=' && '.join(f'(machine.job.state ?? "") != "{state}"' for state in ACTIVE_JOB_STATES)
-IDLE_WITHOUT_JOB=('machine.machine_state == "Idle" && '
+IDLE_WITHOUT_JOB=('(machine.machine_state == "Idle" || machine.machine_state == "Jog") && '
                   '(machine.timestamp ?? 0) > 0 && '+NO_ACTIVE_JOB)
-JOG_READY=IDLE_WITHOUT_JOB+' && machine.capabilities.jog == true'
+# A jog may follow another jog while the controller still reports Jog, so moves can accumulate.
+JOG_READY=IDLE_WITHOUT_JOB.replace('machine.machine_state == "Idle"','(machine.machine_state == "Idle" || machine.machine_state == "Jog")',1)+' && machine.capabilities.jog == true'
 
 def configured_axis(axis):
  if axis is None:

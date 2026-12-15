@@ -65,7 +65,7 @@ root:
      kind: "button"
      text: "Manual movement"
      layout: {"shrink":0,"basis":46,"min_height":46,"max_height":96,"grow":1}
-     style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
+     style: {"text_role":"section","background":"surface","foreground":"foreground","radius":8}
      events: {"activate":[{"kind":"navigate","target":"motion.yaml","mode":"push"}]}
      id: "n7"
      text_align: "center"
@@ -447,7 +447,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)"},"delta":{"expr":"screen.precise_delta_x"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -525,7 +525,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"},"delta":{"expr":"screen.precise_delta_y"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -603,7 +603,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"},"delta":{"expr":"screen.precise_delta_z"},"feed_rate":{"expr":"min((60), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)).max_feed_rate ?? (60)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -698,7 +698,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -820,7 +820,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -942,7 +942,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -1424,7 +1424,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)"},"delta":{"expr":"screen.precise_delta_x"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -1502,7 +1502,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"},"delta":{"expr":"screen.precise_delta_y"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -1580,7 +1580,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"},"delta":{"expr":"screen.precise_delta_z"},"feed_rate":{"expr":"min((60), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)).max_feed_rate ?? (60)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -1675,7 +1675,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -1797,7 +1797,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -1919,7 +1919,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -2381,7 +2381,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)"},"delta":{"expr":"screen.precise_delta_x"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -2453,7 +2453,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"},"delta":{"expr":"screen.precise_delta_y"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -2525,7 +2525,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"},"delta":{"expr":"screen.precise_delta_z"},"feed_rate":{"expr":"min((60), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)).max_feed_rate ?? (60)) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -2614,7 +2614,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -2730,7 +2730,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -2846,7 +2846,7 @@ variants:
          a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
          events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
          enabled_when: >-
-          (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+          ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
           (machine.job.state ?? "") != "running" && (machine.job.state ?? "") !=
           "starting" && (machine.job.state ?? "") != "pause_requested" &&
           (machine.job.state ?? "") != "resume_requested" && (machine.job.state
@@ -3011,7 +3011,7 @@ variants:
        kind: "button"
        text: "Manual movement"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"motion.yaml","mode":"push"}]}
        id: "n7"
        wrap: "none"
@@ -3019,6 +3019,9 @@ variants:
        overflow: "ellipsis"
        text_align: "center"
        asset: "shared/icons/arrows-move.png"
+       extensions:
+        smoothie:font-size: 16
+        smoothie:icon-size: 23
      layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n5"
@@ -3112,6 +3115,9 @@ variants:
        overflow: "ellipsis"
        text_align: "center"
        asset: "shared/icons/arrows-move.png"
+       extensions:
+        smoothie:font-size: 11
+        smoothie:icon-size: 16
      layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
      style: {"background":"transparent"}
      id: "n4"
@@ -3535,7 +3541,7 @@ variants:
            a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)"},"delta":{"expr":"screen.precise_delta_x"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -3615,7 +3621,7 @@ variants:
            a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)"},"delta":{"expr":"screen.precise_delta_y"},"feed_rate":{"expr":"min((300), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)).max_feed_rate ?? (300)) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -3695,7 +3701,7 @@ variants:
            a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"},"delta":{"expr":"screen.precise_delta_z"},"feed_rate":{"expr":"min((60), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)).max_feed_rate ?? (60)) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -3792,7 +3798,7 @@ variants:
            a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)"},"delta":{"expr":"screen.precise_delta_a"},"feed_rate":{"expr":"min((((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).max_feed_rate ?? (((machine.axis_slots.A.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -3916,7 +3922,7 @@ variants:
            a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)"},"delta":{"expr":"screen.precise_delta_b"},"feed_rate":{"expr":"min((((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).max_feed_rate ?? (((machine.axis_slots.B.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -4040,7 +4046,7 @@ variants:
            a11y: {"disabled_reason":"Requires an idle controller and a current position in supported units."}
            events: {"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)"},"delta":{"expr":"screen.precise_delta_c"},"feed_rate":{"expr":"min((((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300))), floor((at(machine.configured_axis_limits, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).max_feed_rate ?? (((machine.axis_slots.C.axis.unit == \"degree\") ? 60 : (300)))) * 1000000) / 1000000)"}}}]}
            enabled_when: >-
-            (machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0 &&
+            ((machine.machine_state == "Idle" || machine.machine_state == "Jog") && (machine.timestamp ?? 0) > 0 &&
             (machine.job.state ?? "") != "running" && (machine.job.state ?? "")
             != "starting" && (machine.job.state ?? "") != "pause_requested" &&
             (machine.job.state ?? "") != "resume_requested" &&
@@ -4272,6 +4278,7 @@ parameters:
    - "exact"
   default: "steps"
 extensions:
+ smoothie:button-fit: "page"
  smoothie-control:short-display-rail:
   home: "home.yaml"
   icons: "shared/icons/"

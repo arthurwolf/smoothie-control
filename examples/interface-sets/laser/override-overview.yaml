@@ -104,7 +104,7 @@ root:
      kind: "button"
      text: "Available tools"
      layout: {"shrink":0,"basis":46,"min_height":46,"max_height":2000,"grow":1}
-     style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
+     style: {"text_role":"medium_button","background":"surface","foreground":"foreground","radius":8}
      events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
      visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
      id: "n10"
@@ -523,7 +523,7 @@ variants:
        kind: "button"
        text: "Precision adjustment"
        layout: {"shrink":0,"basis":48,"min_height":40,"max_height":76,"grow":1}
-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"override-adjust.yaml","mode":"push","arguments":{"override":{"expr":"parameters.override"}}}]}
        visible_when: "(parameters.override == \"feed\") || (parameters.override == \"speed\")"
        id: "n26"
@@ -1826,7 +1826,7 @@ variants:
        kind: "button"
        text: "Available tools"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       style: {"text_role":"compact_title","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
        visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
        id: "n10"
@@ -1976,7 +1976,7 @@ variants:
        kind: "button"
        text: "Available tools"
        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":2000,"grow":1}
-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
        visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
        id: "n10"
@@ -2114,7 +2114,7 @@ variants:
        kind: "button"
        text: "Tools"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
        a11y: {"label":"Available tools"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
        visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
@@ -2252,7 +2252,7 @@ variants:
        kind: "button"
        text: "Tools"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
        a11y: {"label":"Available tools"}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
        visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
@@ -2390,7 +2390,7 @@ variants:
        kind: "button"
        text: "Available tools"
        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+       style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
        events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/extensions.yaml","mode":"push"}]}
        visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
        wrap: "none"
@@ -3350,6 +3350,8 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
+           extensions:
+            smoothie:font-size: 11
           -
            kind: "button"
            text: "75%"
@@ -3367,6 +3369,8 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
+           extensions:
+            smoothie:font-size: 11
           -
            kind: "button"
            text: "100%"
@@ -3384,6 +3388,8 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
+           extensions:
+            smoothie:font-size: 11
           -
            kind: "button"
            text: "110%"
@@ -3401,6 +3407,8 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
+           extensions:
+            smoothie:font-size: 11
           -
            kind: "button"
            text: "125%"
@@ -3418,6 +3426,8 @@ variants:
            wrap: "none"
            max_lines: 1
            overflow: "ellipsis"
+           extensions:
+            smoothie:font-size: 11
           -
            kind: "button"
            text: "50%"
@@ -3814,6 +3824,7 @@ parameters:
    - "speed"
   default: "feed"
 extensions:
+ smoothie:button-fit: "page"
  smoothie-control:short-display-rail:
   home: "home.yaml"
   icons: "shared/icons/"

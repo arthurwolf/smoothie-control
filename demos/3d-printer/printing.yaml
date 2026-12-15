@@ -62,7 +62,18 @@ root:
       kind: "container"
       children:
         - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-22"}
-        - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-23"}
+        -
+          kind: "button"
+          asset: "icons/home.png"
+          text: "Home"
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+          a11y: {label: "Home"}
+          events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+          id: "standard-23"
+          extensions:
+            smoothie:font-size: 18
+            smoothie:icon-size: 25
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
       style: {background: "transparent"}
       id: "standard-20"
@@ -119,25 +130,64 @@ variants:
                   children:
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
                       text: "Pause"
                       layout: {height: 60, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated print paused"}, {kind: "navigate", target: "paused.yaml", mode: "replace"}]}
                       a11y: {label: "Pause"}
                       asset: "icons/player-pause.png"
                       id: "wide-28"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Tune", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Tune"}, asset: "icons/adjustments-horizontal.png", id: "wide-29"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Stop…", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "printing"}}]}, a11y: {label: "Stop…"}, asset: "icons/alert-triangle.png", id: "wide-30"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Advance to 50%", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "set_state", scope: "session", key: "progress", value: 50}]}, a11y: {label: "Advance to 50%"}, asset: "icons/progress.png", id: "wide-26"}
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Tune"
+                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Tune"}
+                      asset: "icons/adjustments-horizontal.png"
+                      id: "wide-29"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Stop…"
+                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "printing"}}]}
+                      a11y: {label: "Stop…"}
+                      asset: "icons/alert-triangle.png"
+                      id: "wide-30"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Advance to 50%"
+                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "set_state", scope: "session", key: "progress", value: 50}]}
+                      a11y: {label: "Advance to 50%"}
+                      asset: "icons/progress.png"
+                      id: "wide-26"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
                       text: "Finish demo print"
                       layout: {height: 60, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "progress", value: 100}, {kind: "set_state", scope: "session", key: "status", value: "Simulated print complete"}, {kind: "navigate", target: "complete.yaml", mode: "replace"}]}
                       a11y: {label: "Finish demo print"}
                       asset: "icons/check.png"
                       id: "wide-27"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
                   layout: {direction: "row", wrap: true, gap: 12, height: 204, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
@@ -148,7 +198,18 @@ variants:
               kind: "container"
               children:
                 - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-33"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-34"
+                  extensions:
+                    smoothie:font-size: 18
+                    smoothie:icon-size: 25
               layout: {direction: "row", height: 44, gap: 8, shrink: 0}
               style: {background: "transparent"}
               id: "wide-31"
@@ -207,25 +268,64 @@ variants:
                   children:
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Pause"
                       layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated print paused"}, {kind: "navigate", target: "paused.yaml", mode: "replace"}]}
                       a11y: {label: "Pause"}
                       asset: "icons/player-pause.png"
                       id: "wide-28"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Tune", layout: {height: 84.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Tune"}, asset: "icons/adjustments-horizontal.png", id: "wide-29"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Stop…", layout: {height: 84.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "printing"}}]}, a11y: {label: "Stop…"}, asset: "icons/alert-triangle.png", id: "wide-30"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Advance to 50%", layout: {height: 84.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "set_state", scope: "session", key: "progress", value: 50}]}, a11y: {label: "Advance to 50%"}, asset: "icons/progress.png", id: "wide-26"}
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
+                      text: "Tune"
+                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Tune"}
+                      asset: "icons/adjustments-horizontal.png"
+                      id: "wide-29"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
+                      text: "Stop…"
+                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "printing"}}]}
+                      a11y: {label: "Stop…"}
+                      asset: "icons/alert-triangle.png"
+                      id: "wide-30"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
+                      text: "Advance to 50%"
+                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "set_state", scope: "session", key: "progress", value: 50}]}
+                      a11y: {label: "Advance to 50%"}
+                      asset: "icons/progress.png"
+                      id: "wide-26"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Finish demo print"
                       layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "progress", value: 100}, {kind: "set_state", scope: "session", key: "status", value: "Simulated print complete"}, {kind: "navigate", target: "complete.yaml", mode: "replace"}]}
                       a11y: {label: "Finish demo print"}
                       asset: "icons/check.png"
                       id: "wide-27"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                   layout: {direction: "row", wrap: true, gap: 16.8, height: 285.6, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
@@ -236,7 +336,18 @@ variants:
               kind: "container"
               children:
                 - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-33"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}
+                  style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_button"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-34"
+                  extensions:
+                    smoothie:font-size: 25
+                    smoothie:icon-size: 35
               layout: {direction: "row", height: 61.6, gap: 11.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-31"
@@ -302,9 +413,45 @@ variants:
                       a11y: {label: "Pause"}
                       asset: "icons/player-pause.png"
                       id: "wide-28"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Tune", layout: {height: 108.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Tune"}, asset: "icons/adjustments-horizontal.png", id: "wide-29"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Stop…", layout: {height: 108.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "printing"}}]}, a11y: {label: "Stop…"}, asset: "icons/alert-triangle.png", id: "wide-30"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Advance to 50%", layout: {height: 108.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "set_state", scope: "session", key: "progress", value: 50}]}, a11y: {label: "Advance to 50%"}, asset: "icons/progress.png", id: "wide-26"}
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      text: "Tune"
+                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "push", arguments: {return_path: "history"}}]}
+                      a11y: {label: "Tune"}
+                      asset: "icons/adjustments-horizontal.png"
+                      id: "wide-29"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      text: "Stop…"
+                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "printing"}}]}
+                      a11y: {label: "Stop…"}
+                      asset: "icons/alert-triangle.png"
+                      id: "wide-30"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      text: "Advance to 50%"
+                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "set_state", scope: "session", key: "progress", value: 50}]}
+                      a11y: {label: "Advance to 50%"}
+                      asset: "icons/progress.png"
+                      id: "wide-26"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
@@ -314,6 +461,9 @@ variants:
                       a11y: {label: "Finish demo print"}
                       asset: "icons/check.png"
                       id: "wide-27"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                   layout: {direction: "row", wrap: true, gap: 21.6, height: 367.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
@@ -324,7 +474,18 @@ variants:
               kind: "container"
               children:
                 - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-33"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}
+                  style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-34"
+                  extensions:
+                    smoothie:font-size: 29
+                    smoothie:icon-size: 42
               layout: {direction: "row", height: 79.2, gap: 14.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-31"
@@ -412,7 +573,18 @@ variants:
               kind: "container"
               children:
                 - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-33"}
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}
+                  style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-34"
+                  extensions:
+                    smoothie:font-size: 35
+                    smoothie:icon-size: 47
               layout: {direction: "row", height: 110.0, gap: 20.0, shrink: 0}
               style: {background: "transparent"}
               id: "wide-31"
@@ -448,24 +620,67 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Pause", layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 64}, events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated print paused"}, {kind: "navigate", target: "paused.yaml", mode: "replace"}]}, a11y: {label: "Pause"}, id: "compact-16"}
-                - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Stop…", layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 64}, events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "printing"}}]}, a11y: {label: "Stop…"}, id: "compact-18"}
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+                  text: "Pause"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 64}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated print paused"}, {kind: "navigate", target: "paused.yaml", mode: "replace"}]}
+                  a11y: {label: "Pause"}
+                  id: "compact-16"
+                  extensions:
+                    smoothie:font-size: 18
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+                  text: "Stop…"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 64}
+                  events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "printing"}}]}
+                  a11y: {label: "Stop…"}
+                  id: "compact-18"
+                  extensions:
+                    smoothie:font-size: 18
               layout: {direction: "row", wrap: true, gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "demo_printing_primary_actions"
             - {kind: "text", text: "Progress (%)", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "unit(session.progress ?? 0,\"% complete\",0)"}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-1b43ce500ce6a797"}
             - {kind: "progress", value: 0, min: 0, max: 100, bindings: {value: "session.progress ?? 0"}, layout: {height: 8, shrink: 0}, a11y: {label: "Print progress"}, style: {background: "raised", foreground: "accent", radius: 4}, id: "binding-81093af475f8fb50"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Advance to 50%", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "progress", value: 50}]}, a11y: {label: "Advance to 50%"}, asset: "icons/progress.png", id: "compact-14"}
             -
               kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+              text: "Advance to 50%"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "set_state", scope: "session", key: "progress", value: 50}]}
+              a11y: {label: "Advance to 50%"}
+              asset: "icons/progress.png"
+              id: "compact-14"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
               text: "Finish demo print"
               layout: {height: 44, shrink: 0}
               events: {activate: [{kind: "set_state", scope: "session", key: "progress", value: 100}, {kind: "set_state", scope: "session", key: "status", value: "Simulated print complete"}, {kind: "navigate", target: "complete.yaml", mode: "replace"}]}
               a11y: {label: "Finish demo print"}
               asset: "icons/check.png"
               id: "compact-15"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Tune", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Tune"}, asset: "icons/adjustments-horizontal.png", id: "compact-17"}
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+              text: "Tune"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Tune"}
+              asset: "icons/adjustments-horizontal.png"
+              id: "compact-17"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -473,7 +688,18 @@ variants:
           kind: "container"
           children:
             - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20"}
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-21"}
+            -
+              kind: "button"
+              asset: "icons/home.png"
+              text: "Home"
+              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+              a11y: {label: "Home"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+              id: "compact-21"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-19"
@@ -581,12 +807,34 @@ variants:
                   events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated print paused"}, {kind: "navigate", target: "paused.yaml", mode: "replace"}]}
                   a11y: {label: "Pause"}
                   id: "compact-16"
-                - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Stop…", layout: {height: 32, shrink: 0, grow: 1, basis: 0, min_width: 64}, events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "printing"}}]}, a11y: {label: "Stop…"}, id: "compact-18"}
+                  extensions:
+                    smoothie:font-size: 11
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+                  text: "Stop…"
+                  layout: {height: 32, shrink: 0, grow: 1, basis: 0, min_width: 64}
+                  events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "printing"}}]}
+                  a11y: {label: "Stop…"}
+                  id: "compact-18"
+                  extensions:
+                    smoothie:font-size: 11
               layout: {direction: "row", wrap: true, gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "demo_printing_primary_actions"
             - {kind: "progress", value: 0, min: 0, max: 100, bindings: {value: "session.progress ?? 0"}, layout: {height: 8, shrink: 0}, a11y: {label: "Print progress"}, style: {background: "raised", foreground: "accent", radius: 4}, id: "binding-81093af475f8fb50"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Advance to 50%", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "progress", value: 50}]}, a11y: {label: "Advance to 50%"}, asset: "icons/progress.png", id: "compact-14"}
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Advance to 50%"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "set_state", scope: "session", key: "progress", value: 50}]}
+              a11y: {label: "Advance to 50%"}
+              asset: "icons/progress.png"
+              id: "compact-14"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
@@ -596,7 +844,21 @@ variants:
               a11y: {label: "Finish demo print"}
               asset: "icons/check.png"
               id: "compact-15"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Tune", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Tune"}, asset: "icons/adjustments-horizontal.png", id: "compact-17"}
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Tune"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Tune"}
+              asset: "icons/adjustments-horizontal.png"
+              id: "compact-17"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -604,7 +866,18 @@ variants:
           kind: "container"
           children:
             - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20"}
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-21"}
+            -
+              kind: "button"
+              asset: "icons/home.png"
+              text: "Home"
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Home"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+              id: "compact-21"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-19"
@@ -754,4 +1027,5 @@ variants:
       style: {background: "background"}
       id: "n1"
 extensions:
+  smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}

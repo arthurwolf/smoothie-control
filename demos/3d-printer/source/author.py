@@ -9,6 +9,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'examples'))
 from yaml_scalars import can_fold, scalar_lines
 from short_display import apply_short_display
+from button_sizes import apply_button_sizes
 from parametric_nodes import arguments_condition, guard_node, merge_body, route_alias, select_value
 ROOT=Path(__file__).resolve().parent.parent
 CONTENT=json.loads((ROOT/'source/content.json').read_text())
@@ -1324,6 +1325,7 @@ for name,screen in CONTENT.items():
    document.setdefault('parameters',{})['return_path']={'values':['menu','history','presets'] if name=='temperature' else ['menu','history','custom'] if name=='preheat' else ['menu','history','corner'] if name=='mesh' else ['menu','history'],'default':'menu'}
  interface_text(document)
  apply_short_display(document, machine_status=False)
+ apply_button_sizes(document)
  data=('\n'.join(yaml(document,compact=name in HOST_SCREENS and COMPACT_YAML_FOR_HOST_SCREENS or name not in HOST_SCREENS and COMPACT_YAML_FOR_EXISTING_SCREENS))+'\n').encode();path=name+'.yaml';(ROOT/path).write_bytes(data);written.append(path)
 # Package-contained raster assets keep offline/SD loading independent of the
 # authoring repository. The folder itself is the inventory (no manifest list).

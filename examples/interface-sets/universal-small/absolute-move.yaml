@@ -330,7 +330,7 @@ root:
        kind: "button"
        text: "XY"
        layout: {"shrink":0,"grow":1,"basis":0}
-       style: {"text_role":"label","background":"raised","foreground":"foreground","radius":8}
+       style: {"text_role":"compact_title","background":"raised","foreground":"foreground","radius":8}
        a11y: {"label":"Edit target coordinates","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
        events: {"activate":[{"kind":"set_state","scope":"screen","key":"edit_target","value":{"expr":"!(screen.edit_target ?? false)"}}]}
        enabled_when: >-
@@ -352,6 +352,9 @@ root:
         machine.axis_slots.Y.work.observed_at) ?? false : false
        id: "n12"
        asset: "shared/icons/keyboard.png"
+       extensions:
+        smoothie:font-size: 18
+        smoothie:icon-size: 25
      layout: {"direction":"row","gap":4,"shrink":0,"basis":40,"min_height":40,"max_height":44,"grow":1}
      id: "n10"
      style: {"background":"transparent"}
@@ -1340,7 +1343,7 @@ variants:
          kind: "button"
          text: "XY"
          layout: {"shrink":0,"grow":1,"basis":0}
-         style: {"text_role":"tiny_button","background":"raised","foreground":"foreground","radius":8}
+         style: {"text_role":"caption","background":"raised","foreground":"foreground","radius":8}
          a11y: {"label":"Edit target coordinates","disabled_reason":"Requires the appropriate observed state, connection, capability and host authorization."}
          events: {"activate":[{"kind":"set_state","scope":"screen","key":"edit_target","value":{"expr":"!(screen.edit_target ?? false)"}}]}
          enabled_when: >-
@@ -1364,6 +1367,8 @@ variants:
          wrap: "none"
          max_lines: 1
          overflow: "ellipsis"
+         extensions:
+          smoothie:font-size: 13
        layout: {"direction":"row","gap":4,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
        id: "n6"
        style: {"background":"transparent"}
@@ -2623,6 +2628,9 @@ variants:
        max_lines: 1
        overflow: "ellipsis"
        asset: "shared/icons/keyboard.png"
+       extensions:
+        smoothie:font-size: 11
+        smoothie:icon-size: 14
       -
        kind: "button"
        text: "Go"
@@ -3842,6 +3850,7 @@ on_leave:
    expr: "\"uncertain\""
   if: "(screen.absolute_delivery ?? \"\") == \"pending\""
 extensions:
+ smoothie:button-fit: "page"
  smoothie-control:short-display-rail:
   home: "home.yaml"
   icons: "shared/icons/"

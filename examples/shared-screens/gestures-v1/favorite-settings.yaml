@@ -7,6 +7,7 @@ schema_version: "0.1"
 id: favorite_settings
 title: Edit favorites
 extensions:
+  smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}
   smoothie:navigation: {utility: true}
 root:
@@ -120,24 +121,32 @@ root:
             submit: [{kind: set_setting, key: favorites.kind, value_expr: screen.draft_favorite_settings_kind}]
         - id: favorite_settings_add
           kind: button
+          style: {text_role: compact_title}
+          extensions: {"smoothie:font-size": 19}
           text: Add favorite
           layout: {height: 48, shrink: 0}
           enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false)'
           events: {activate: [{kind: set_setting, key: favorites.add, value: true}]}
         - id: favorite_settings_up
           kind: button
+          style: {text_role: compact_title}
+          extensions: {"smoothie:font-size": 19}
           text: Move up
           layout: {height: 48, shrink: 0}
           enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false) && (settings.favorites.selected_id ?? "") != ""'
           events: {activate: [{kind: set_setting, key: favorites.up, value: true}]}
         - id: favorite_settings_down
           kind: button
+          style: {text_role: compact_title}
+          extensions: {"smoothie:font-size": 19}
           text: Move down
           layout: {height: 48, shrink: 0}
           enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false) && (settings.favorites.selected_id ?? "") != ""'
           events: {activate: [{kind: set_setting, key: favorites.down, value: true}]}
         - id: favorite_settings_remove
           kind: button
+          style: {text_role: compact_title}
+          extensions: {"smoothie:font-size": 19}
           text: Remove favorite
           layout: {height: 48, shrink: 0}
           enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false) && (settings.favorites.selected_id ?? "") != ""'

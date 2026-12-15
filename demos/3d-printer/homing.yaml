@@ -84,7 +84,18 @@ root:
           a11y: {label: "Back"}
           events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
           id: "standard-24"
-        - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-25"}
+        -
+          kind: "button"
+          asset: "icons/home.png"
+          text: "Home"
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+          a11y: {label: "Home"}
+          events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+          id: "standard-25"
+          extensions:
+            smoothie:font-size: 18
+            smoothie:icon-size: 25
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
       style: {background: "transparent"}
       id: "standard-22"
@@ -138,41 +149,64 @@ variants:
                   children:
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
                       text: "Home all axes"
                       layout: {height: 60, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
                       a11y: {label: "Home all axes"}
                       asset: "icons/home.png"
                       id: "wide-28"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
                       text: "Home X"
                       layout: {height: 60, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}
                       a11y: {label: "Home X"}
                       asset: "icons/home.png"
                       id: "wide-29"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
                       text: "Home Y"
                       layout: {height: 60, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}
                       a11y: {label: "Home Y"}
                       asset: "icons/home.png"
                       id: "wide-30"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
                       text: "Home Z"
                       layout: {height: 60, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}
                       a11y: {label: "Home Z"}
                       asset: "icons/home.png"
                       id: "wide-31"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Move axes", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-32"}
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+                      text: "Move axes"
+                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}
+                      a11y: {label: "Move axes"}
+                      asset: "icons/arrows-move.png"
+                      id: "wide-32"
+                      extensions:
+                        smoothie:font-size: 23
+                        smoothie:icon-size: 34
                   layout: {direction: "row", wrap: true, gap: 12, height: 204, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-27"
@@ -191,7 +225,18 @@ variants:
                   a11y: {label: "Back"}
                   events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
                   id: "wide-35"
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-36"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-36"
+                  extensions:
+                    smoothie:font-size: 18
+                    smoothie:icon-size: 25
               layout: {direction: "row", height: 44, gap: 8, shrink: 0}
               style: {background: "transparent"}
               id: "wide-33"
@@ -247,41 +292,64 @@ variants:
                   children:
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Home all axes"
                       layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
                       a11y: {label: "Home all axes"}
                       asset: "icons/home.png"
                       id: "wide-28"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Home X"
                       layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}
                       a11y: {label: "Home X"}
                       asset: "icons/home.png"
                       id: "wide-29"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Home Y"
                       layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}
                       a11y: {label: "Home Y"}
                       asset: "icons/home.png"
                       id: "wide-30"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Home Z"
                       layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}
                       a11y: {label: "Home Z"}
                       asset: "icons/home.png"
                       id: "wide-31"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Move axes", layout: {height: 84.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-32"}
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
+                      text: "Move axes"
+                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}
+                      a11y: {label: "Move axes"}
+                      asset: "icons/arrows-move.png"
+                      id: "wide-32"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                   layout: {direction: "row", wrap: true, gap: 16.8, height: 285.6, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-27"
@@ -300,7 +368,18 @@ variants:
                   a11y: {label: "Back"}
                   events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
                   id: "wide-35"
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-36"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}
+                  style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_button"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-36"
+                  extensions:
+                    smoothie:font-size: 25
+                    smoothie:icon-size: 35
               layout: {direction: "row", height: 61.6, gap: 11.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-33"
@@ -363,6 +442,9 @@ variants:
                       a11y: {label: "Home all axes"}
                       asset: "icons/home.png"
                       id: "wide-28"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
@@ -372,6 +454,9 @@ variants:
                       a11y: {label: "Home X"}
                       asset: "icons/home.png"
                       id: "wide-29"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
@@ -381,6 +466,9 @@ variants:
                       a11y: {label: "Home Y"}
                       asset: "icons/home.png"
                       id: "wide-30"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
@@ -390,7 +478,21 @@ variants:
                       a11y: {label: "Home Z"}
                       asset: "icons/home.png"
                       id: "wide-31"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Move axes", layout: {height: 108.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-32"}
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
+                    -
+                      kind: "button"
+                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                      text: "Move axes"
+                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
+                      events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}
+                      a11y: {label: "Move axes"}
+                      asset: "icons/arrows-move.png"
+                      id: "wide-32"
+                      extensions:
+                        smoothie:font-size: 29
+                        smoothie:icon-size: 42
                   layout: {direction: "row", wrap: true, gap: 21.6, height: 367.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-27"
@@ -409,7 +511,18 @@ variants:
                   a11y: {label: "Back"}
                   events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
                   id: "wide-35"
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-36"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}
+                  style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-36"
+                  extensions:
+                    smoothie:font-size: 29
+                    smoothie:icon-size: 42
               layout: {direction: "row", height: 79.2, gap: 14.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-33"
@@ -518,7 +631,18 @@ variants:
                   a11y: {label: "Back"}
                   events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
                   id: "wide-35"
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-36"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}
+                  style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-36"
+                  extensions:
+                    smoothie:font-size: 35
+                    smoothie:icon-size: 47
               layout: {direction: "row", height: 110.0, gap: 20.0, shrink: 0}
               style: {background: "transparent"}
               id: "wide-33"
@@ -552,17 +676,64 @@ variants:
           children:
             -
               kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
               text: "Home all axes"
               layout: {height: 44, shrink: 0}
               events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
               a11y: {label: "Home all axes"}
               asset: "icons/home.png"
               id: "compact-16"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Home X", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}, a11y: {label: "Home X"}, asset: "icons/home.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Home Y", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}, a11y: {label: "Home Y"}, asset: "icons/home.png", id: "compact-18"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Home Z", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}, a11y: {label: "Home Z"}, asset: "icons/home.png", id: "compact-19"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Move axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-20"}
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+              text: "Home X"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}
+              a11y: {label: "Home X"}
+              asset: "icons/home.png"
+              id: "compact-17"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+              text: "Home Y"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}
+              a11y: {label: "Home Y"}
+              asset: "icons/home.png"
+              id: "compact-18"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+              text: "Home Z"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}
+              a11y: {label: "Home Z"}
+              asset: "icons/home.png"
+              id: "compact-19"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
+              text: "Move axes"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}
+              a11y: {label: "Move axes"}
+              asset: "icons/arrows-move.png"
+              id: "compact-20"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -578,7 +749,18 @@ variants:
               a11y: {label: "Back"}
               events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
               id: "compact-22"
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-23"}
+            -
+              kind: "button"
+              asset: "icons/home.png"
+              text: "Home"
+              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+              a11y: {label: "Home"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+              id: "compact-23"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 25
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-21"
@@ -673,10 +855,57 @@ variants:
               a11y: {label: "Home all axes"}
               asset: "icons/home.png"
               id: "compact-16"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Home X", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}, a11y: {label: "Home X"}, asset: "icons/home.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Home Y", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}, a11y: {label: "Home Y"}, asset: "icons/home.png", id: "compact-18"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Home Z", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}, a11y: {label: "Home Z"}, asset: "icons/home.png", id: "compact-19"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Move axes", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-20"}
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Home X"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}
+              a11y: {label: "Home X"}
+              asset: "icons/home.png"
+              id: "compact-17"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Home Y"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}
+              a11y: {label: "Home Y"}
+              asset: "icons/home.png"
+              id: "compact-18"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Home Z"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}
+              a11y: {label: "Home Z"}
+              asset: "icons/home.png"
+              id: "compact-19"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+              text: "Move axes"
+              layout: {height: 32, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}
+              a11y: {label: "Move axes"}
+              asset: "icons/arrows-move.png"
+              id: "compact-20"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -692,7 +921,18 @@ variants:
               a11y: {label: "Back"}
               events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
               id: "compact-22"
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-23"}
+            -
+              kind: "button"
+              asset: "icons/home.png"
+              text: "Home"
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Home"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+              id: "compact-23"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-21"
@@ -759,4 +999,5 @@ variants:
       id: "n1"
 parameters: {return_path: {values: ["menu", "history"], default: "menu"}}
 extensions:
+  smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}
