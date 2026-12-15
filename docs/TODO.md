@@ -2,14 +2,10 @@
 
 History: see TODO.archive.md, TODO.archive-part-5.md, TODO.archive-part-6.md, TODO.archive-part-7.md
 
-## Button sizing comparison
-- [ ] In progress — measure grouped labels, render alternatives and verify the offline gallery.
-
-## Astra filename redesign
-- [x] Freeze all 96 filename groups and pilot one with Astra 6.3 low.
-- [x] Apply reviewed improvements through the generator and update the live gallery.
-- [x] Ilium monitor 577 completed all 96 filename batches with gpt-6.3-astra at low effort. Verified 837 entry files and 460 resolved screens. 2,337 of 2,930 declared layouts changed. All 460 decoded and matched regeneration. Browser comparisons covered 11,199 distinct cases, including additional small displays. 9,236 changed render trees. Physical hardware and live machine states were outside this pass.
-- [x] Checked the top 100 for distinct images, all 404 comparisons for pixel counts and regions, and the offline gallery at 390 and 1280 px. See [the screen design gallery](research/astra-screen-design.html) for the per-filename inventory. Unavailable number-input text alignment was excluded. The common workspace rail and portrait layout corrections were verified separately.
+## Adaptive button sizing
+- [x] Included plain buttons. Measured 3,268 non-alias roots at two sizes with simulated text metrics. Authored 4,450 control updates in 365 files. Checked all 982 active files (3,722 roots), 56 tests and the deployed review by navigating to Feed % at 319 × 320 (22 px buttons, 20 px input). Engine build ef7dfb1943ca47cfadfa3b512a8243da, review build ec97d04afc3e4af9b69bdc4b73eafc21.
+- [x] Inventory screen sources, implement the shared fallback and fixed overrides.
+- [x] Applied page sizing to 982 active screen files and the generator. Documented in screen-design-rules.md. Decoded 3,722 roots. Passed 55 focused tests, 14,960 simulated geometry checks (40,401 fitted buttons across 12,490 cases), 16 browser comparisons and 24 ESP32-S3 emulator tests. No physical panel test.
 
 ## Review feedback synthesis
 - [x] Reconciled all 79 events and 45 distinct saved images with the live review catalogue.

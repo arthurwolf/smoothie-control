@@ -66,3 +66,22 @@ Request: "there should be a roobot-dark that is a dark version of roobot, also c
 - [x] Tested ten draft cases at two sizes via the paid-proxy Kilo gateway and local filters. [Findings](research/kilo-screen-fix/usage.md) include a missed small-panel improvement.
 - [x] Verified selected YAML, 982 unchanged example files, four tests and the offline comparison at 390 and 1280 px. No production edits or hardware tests.
 
+
+## Archived 2026-12-14
+
+## Changelog
+- [x] Inventory history and compare fragment conventions.
+- [x] Migrate entries and release tooling.
+- [x] Verified 1,402 original bullets, links and a 24-fragment release rehearsal.
+
+## Button sizing comparison
+- [x] Compared five button sizing rules on 16 screens. Verified 96 images offline at 390 and 1440 px, change boxes, keyboard zoom and votes. See [button sizing](research/button-sizing.html).
+- [x] Verified per-cell ratings, saved picks, ties and CSV exports at both widths.
+- [x] Verified 16 exact reference matches, scale ratings and JSON copy fallback.
+
+## Astra filename redesign
+- [x] Freeze all 96 filename groups and pilot one with Astra 6.3 low.
+- [x] Apply reviewed improvements through the generator and update the live gallery.
+- [x] Ilium monitor 577 completed all 96 filename batches with gpt-6.3-astra at low effort. Verified 837 entry files and 460 resolved screens. 2,337 of 2,930 declared layouts changed. All 460 decoded and matched regeneration. Browser comparisons covered 11,199 distinct cases, including additional small displays. 9,236 changed render trees. Physical hardware and live machine states were outside this pass.
+- [x] Checked the top 100 for distinct images, all 404 comparisons for pixel counts and regions, and the offline gallery at 390 and 1280 px. See [the screen design gallery](research/astra-screen-design.html) for the per-filename inventory. Unavailable number-input text alignment was excluded. The common workspace rail and portrait layout corrections were verified separately.
+
