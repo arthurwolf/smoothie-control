@@ -1,0 +1,49 @@
+### Added
+- Raspberry Pi can request selection of a reviewed program imported from a pinned Smoothieware V1 controller’s USB media.
+- The Raspberry Pi desktop image includes a Return to Smoothie Control application launcher.
+- Raspberry Pi console command `smoothie-panel-diagnostics` reports the installed panel build digest, service states, storage capacity and device presence without including raw logs or settings.
+- The Raspberry Pi program library explains that starting playback is a separate step after controller selection.
+- Raspberry Pi program transfer shows the controller file path for verification and recovery.
+- Raspberry Pi rechecks the controller's installation identity before staging and publishing a program.
+- Raspberry Pi ties the transfer confirmation to the reviewed program's checksum and byte count.
+- Raspberry Pi adds a separate Select on controller action after verified publication.
+- Raspberry Pi program review can send a reviewed program to a verified Smoothieware V2 network controller.
+- Raspberry Pi controller setup can save and verify a provisioned Smoothieware V2 network installation ID.
+- Raspberry Pi program review reports a whole-file digest and byte count even when endpoint analysis is partial.
+- The Raspberry Pi image mounts FAT and exFAT partitions from USB storage read-only for the program picker.
+- Raspberry Pi controller setup offers an explicit job Pause opt-in for a saved Smoothieware V1 USB profile.
+- Raspberry Pi active-job screens show elapsed and estimated remaining time when Smoothieware reports those values.
+- Job and software stop controls require the corresponding controller capability. Resume requires a known file paused by the controller.
+- Controller file listings scroll continuously. Highlighting a file lets the operator review the path before requesting selection.
+- The Raspberry Pi program importer can list candidate programs on mounted media. The panel can browse the list and import a selected file.
+- Raspberry Pi Connection screens identify verified controller links as read-only.
+- Raspberry Pi controller setup shows the latest request result and warns when the outcome is unknown. It also explains why a saved profile could not be loaded.
+- Raspberry Pi controller profiles can opt in to Smoothieware homing and endstop observations for configured axes. Axis observation screens show minimum and maximum switches separately.
+- Raspberry Pi controller profiles can declare the axes used for live work and machine position observations.
+- Raspberry Pi controller setup includes Connect and Disconnect controls for the active profile. Disconnect suppresses automatic retry until the operator reconnects.
+- Raspberry Pi mill, printer, and laser interfaces include a controller setup form that saves and applies a validated connection profile.
+- The Raspberry Pi local program library includes a Review action for selected files, with programmed endpoint ranges or the first unsupported line.
+- Raspberry Pi includes a console command to review declared units and absolute linear endpoints in a local program, including supported modal continuations, and verify the reviewed bytes against the import digest.
+- Raspberry Pi program import can verify a SHA-256 checksum from the sending computer before publishing the file.
+- Raspberry Pi mode and the emulated Pi now support a physical keyboard and mouse: arrow keys act as the "arrow keys" control scheme, Enter or Space activates, Delete and Escape go back once (pressing the screen's own Back button when it has no history), Home goes home, Alt+Left is history back, Tab and Shift+Tab move focus, + and - adjust, Page Up and Page Down scroll, the Menu key opens the screen context menu, and typing enters text in text and number fields (US layout, French AZERTY with `SC_KEYBOARD_LAYOUT=fr`). The mouse wheel scrolls the list under the pointer and the right button opens the context menu.
+- The Raspberry Pi emulator starts with virtual Ethernet for outbound networking. Use `--offline` to boot without a network adapter.
+- The Raspberry Pi emulator launcher defaults to the networking image and keeps settings across launches. Use `--ephemeral` for a fresh session.
+- Raspberry Pi Settings includes password login for the `smoothie` account. Set a password to enable console and SSH login, or disable it from the same screen.
+- Raspberry Pi Wi-Fi settings scan and connect through NetworkManager, with simulated networks in QEMU. Ethernet settings let the Pi use wired DHCP or share its upstream connection with a wired device.
+- The Raspberry Pi app can load an explicit read-only Smoothieware connection from its service environment and display controller observations. The controller connection runs off the display thread.
+- A Raspberry Pi controller profile can persist in `/data/state/machine.yaml`. A Smoothieware V1 read-only connection can also list controller-side files.
+- Raspberry Pi serial profiles can require a specific USB serial number before starting a controller session.
+- Raspberry Pi read-only controller connections retry after link loss. Expired readings lose their numeric display value until fresh readings arrive.
+- Raspberry Pi controller profile loading rejects symlinks and special files without waiting for input, including if the profile is replaced while the app starts.
+- Raspberry Pi serial connections leave the port available for a later retry when another process owns the cooperative lock or serial configuration fails.
+- Switching Raspberry Pi interfaces drops controller requests still queued by the previous interface and asks the machine service to cancel work it already received.
+- Raspberry Pi machine screens can distinguish a rejected controller profile from a missing profile. Requests return the configuration error when the profile was rejected.
+- The Raspberry Pi image includes a local program library and a console command to stage externally prepared G-code without replacing existing programs.
+- The Raspberry Pi mill, printer, and laser interfaces can open a scrollable list of programs staged on the Pi and refresh it after an import.
+- The Raspberry Pi mill, printer and laser interfaces link to the local program library from their job screens.
+- The Raspberry Pi mill, printer and laser Connection screens show the result of Smoothieware firmware verification and display the reported version when verified.
+- The Raspberry Pi Connection screens show where the app reads its controller profile at startup.
+- The Raspberry Pi program importer reports when a complete copy exists but its directory entry could not be confirmed durable.
+- Raspberry Pi password login supports SFTP uploads for staging programs from a computer.
+- Raspberry Pi emulator script (`distribution/pi-qemu/run.sh`): opens a QEMU window running the Pi image's own aarch64 userland (systemd, boot gate, Smoothie Control service) with a virtual GPU and a touch tablet, so the interface can be clicked as on a Pi. `--test DIR` boots headless, screenshots, clicks Print and checks the screen changed. Fixed along the way: the DRM backend now signals buffer changes (needed by virtio-gpu), and the evdev backend now ignores zero-range axes (virtio tablets).
+- Raspberry Pi image recipe (`distribution/pi-image`): rootless assembly of a flashable image with a read-only root, writable data partition, Smoothie Control as the boot default, a desktop service that conflicts with it, and switch commands. Built but not booted on hardware.

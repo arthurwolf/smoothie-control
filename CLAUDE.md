@@ -1,5 +1,7 @@
 # Smoothie Control — agent brief
 
+User-visible changes go in `changelog.d/<branch-or-topic>.md`. Only releases edit `CHANGELOG.md`.
+
 Terms for targets, platforms, devices, distributions and viewport keys: see `documentation/targets.md` (glossary and generated support table).
 
 ## USB-only unattended recovery of the ESP32-S3

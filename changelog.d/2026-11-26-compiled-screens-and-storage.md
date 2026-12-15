@@ -1,9 +1,4 @@
-# Unreleased changelog history, part 2
-
-## Archived 2026-11-26
-
 ### Added
-
 - Compiled-screen services for the firmware: a set of already-verified screens kept up to date as files change, a compile queue running the screen compiler on the device, a pack loader that checks file stamps and hashes before recompiling, and a background checker with quick and deep passes in small time slices. Built-in "Compiling..." and "Compile error" system screens; the embedded demo also ships precompiled packs for the board's target. New Kconfig options `SC_BACKGROUND_DEEP_PERIOD_S` and `SC_BACKGROUND_SLICE_BYTES`.
 - `sc-compile`, a native screen compiler for developers (`tools/screen-compiler`): it compiles every screen YAML under `src/` into SCPK v1 packs at `compiled/<target>/...` for each board target (`--all-board-targets`, `--target`, `--only`), writes `compiled/FORMAT`, reports JSON lines with `--jsonl` and exits with 2 when a screen has a diagnostic, giving its line and column.
 - Web console on the CrowPanel 5.0: Monaco editor (pinned jsDelivr copy, textarea fallback offline) with syntax colouring for the file editor and the Config tab; file viewer with image, video, audio, PDF, font and hex views and an "Open as web page" link for HTML; download / copy path / open raw for every file; file filter, sort, rename, new file, breadcrumbs, multi-select download, light/dark theme; screenshot download, copy and auto-refresh.
@@ -11,7 +6,6 @@
 - `netstat` console command lists the lwIP TCP connections the board holds (state, windows, unacked/unsent data, retransmissions), with a man page and the board ARP table (arpN=IP/MAC); it showed that the board retransmitted replies the PC never received.
 - `stages` console command lists the boot stages with milliseconds since reset (`stages --machine` for programs), with a man page; it showed that the firmware itself finishes starting in about 1 s.
 - `man`, `man -l`, `man -k`/`apropos` read plain-text pages from `/data/man/NAME.txt` on the card; 41 pages are in `data/man/` in the repository (copy the folder to the card's `/data/man`).
-
 - Fractal round layout in the C++ engine: rows flow around corner squares packed into the circle, `round_depth` 1–4 levels deep, now on the ESP32 as well as in the browser, with parity fixtures.
 - Debug command `scan` (also `scan` in the web terminal): RGB scan-out counters (vsyncs, frames, long frames, longest frame period, framebuffer flips) on the CrowPanel 5.0.
 - CrowPanel 5-inch web console redesign: Lucide icons (ISC licence), status header (Wi-Fi, uptime, free RAM, card space), tree Files tab with file-type icons, drag a file or folder onto another folder to copy it on the card with a progress card (new `fs cp SRC DST OFFSET LEN` slice command), Config tab loads on opening, a real terminal in the Console tab (inline prompt, history, Tab completion, `cd`/`pwd`/`clear`, colours), one-request-at-a-time queue with timeouts and an automatic "board offline, reconnecting" banner.
@@ -24,7 +18,6 @@
 - Restricted YAML block strings accept an explicit indentation indicator (`|2`, `>2-`, `>-2`) in the TypeScript and native readers, with identical shared conformance cases.
 
 ### Changed
-
 - CrowPanel 5-inch: Wi-Fi power save (modem sleep) is switched off, because the panel is mains-powered. Ping times drop from 40-150 ms (median about 70 ms) to a median of 4.4 ms.
 - Interfaces are plain folders on the SD card or interface flash: `data/screens/src/<folder>/` holds `package.yaml` (metadata only, no file list or hashes), `interface.yaml` and the screens, and `data/screens/src/shared/` holds the shared library. Screens are read by path, so a screen edited by hand (or over USB/Wi-Fi) loads without updating any manifest. The selected interface is stored as `v2:<root>:<folder>` (for example `v2:sd:cnc`); choosing a new interface restarts the panel, and if its first screen fails to show the previous choice is restored and the chooser opens. The built-in demo remains the last fallback. Old `interfaces/` and `revisions/` cards need migrating (compiled-screens plan, Task 1.9).
 - The SD file shell (`fs` console commands, `sd_shell_client.py`, the Wi-Fi web console Files tab), font uploads and `config.yaml` saves now write through the single content writer: a file written with `fs put` appears only after `fs close` (or the next command), never half-written, and out-of-order chunks are refused with `ERR offset`; `fs rm` on a folder answers `ERR is_directory`. Failed or aborted font uploads no longer leave staging files on the card.
@@ -34,7 +27,7 @@
 - The shared engine (C++ core, its WebAssembly build and the TypeScript wrapper) no longer contains the package-activation coordinator or the `package.yaml` file-inventory decoder; `decode_package_metadata` reads package metadata. Package-wide reference checks (missing navigation targets or assets across a whole package) are not performed until the screen compiler arrives; each screen is still validated when it opens. The package schema no longer requires a `files:` list.
 - The firmware embeds the component library as a compact binary registry and decodes each component kind only when a screen first uses it, instead of carrying the library as JSON text: the round panel's firmware image is about 449 KB smaller.
 - On-panel screen customization (remembered increment steps, reordering) edits the screen file in place and keeps the previous version beside it as `<screen>.yaml.bak`, instead of publishing a new package revision.
-- The browser, desktop app and editor now lay out and run screens with the C++ engine compiled to WebAssembly (`native/wasm`, about 779 KB, 344 KB gzipped (778,939 bytes)) instead of a separate TypeScript engine; `@smoothie-control/core` keeps its public API as a thin wrapper. One engine source now serves the ESP32 and the browser ([engine page](documentation/engine.md)).
+- The browser, desktop app and editor now lay out and run screens with the C++ engine compiled to WebAssembly (`native/wasm`, about 779 KB, 344 KB gzipped (778,939 bytes)) instead of a separate TypeScript engine; `@smoothie-control/core` keeps its public API as a thin wrapper. One engine source now serves the ESP32 and the browser ([engine page](../documentation/engine.md)).
 - Engine errors in the browser now use the native codes and wording (for example `invalid_path` or `unknown_field` instead of `invalid_content`); a failed text measurement commits the screen with a `measurement_failed` diagnostic.
 - Removed the TypeScript layout engine (the content, layout, render, runtime, state, input, components and packages folders of `packages/core/src`) and the TypeScript-versus-C++ differential tests.
 - Screen loading uses much less RAM on the device. Screens are decoded one node at a time from the YAML bytes, so neither the parsed document tree nor a line table or a text copy is held. Decoded screens no longer keep per-value source locations (error messages still give the exact line and column, by re-reading the file when a screen is invalid). The cache's compact copy of a screen is also built and read one node at a time. Nodes that set no input, list, drawing or animation fields keep those fields out of line (`NodeDefinition::widget`). On the ESP32 panels, screen variants whose size, shape or density conditions can never match the fixed panel are still validated but no longer kept in memory (`RuntimeConfig::prune_unreachable_variants`; with it on, a `ViewportChanged` that alters size, shape or density is refused).
@@ -112,10 +105,8 @@
 - Block strings record their full source extent (first to last line), so error locations and byte-offset edits cover the whole value.
 
 ### Fixed
-
 - Web console freeze: abandoned requests (browser timeout, closed tab, `curl -m`) were still executed by the single web-server task, so a few seconds of impatient clients froze the API for 45 s, and a steady stream froze it for 14 minutes (reproduced). The board now drops a request whose client has gone before running it, and the page waits 60 s and never retries on its own. The same flood now recovers in about 7 s.
 - Web console screenshot was upside down since the progressive painter was added: it assumed bottom-up rows while the board sends a top-down BMP. The BMP header is now honoured (both row orders, 16/24/32 bit).
-
 - Folded (`>`) YAML block strings no longer double the newline at a blank line: one blank line is now one newline and n blank lines are n newlines, as in the YAML specification; leading blank lines, more-indented lines and keep-chomped trailing blank lines follow the specification in both the TypeScript and native readers.
 - Console `--machine` works for every command: `free`, `uptime`, `help`, `man`, `apropos`, `dir`, `crc`/`cksum` and the optional `fs` prefix were sent to the board as typed and rejected as unsupported; they now answer in the compact machine format (`free --machine` gives `OK int8_free=... int8_min=... int8_largest=... ext8_free=...`).
 - CrowPanel Advance 5.0: the screen glitched again after the Wi-Fi memory work of 2026-11-19. Wi-Fi code had been moved from IRAM to flash (`CONFIG_ESP_WIFI_IRAM_OPT=n`, `CONFIG_ESP_WIFI_RX_IRAM_OPT=n`), so every radio burst fetched code through the flash cache that the RGB scan-out DMA also uses to read the PSRAM framebuffer. Both options are back on; the internal RAM they need comes from a smaller main task stack (96 KiB to 68 KiB; measured peak use 46 KiB) instead. Free internal RAM rose from 15 KiB to 24 KiB. The cause is inferred from the change history, not proven on the panel: the new `scan` counters only see frame-timing stalls and read 0 before and after.
@@ -124,7 +115,6 @@
 - Rescue application updates reconcile a lost data acknowledgement once through read-only status, continuing only at the exact committed offset with the original boot selection and held upload state; uncertain writes are never replayed.
 - Wi-Fi discards a signal-strength reading if the connection drops or changes while the driver is reading it; host race regressions pass, while physical verification remains pending.
 - Round-display rescue updates accept a verified image that fits the selected inactive slot, with distinct limits for the two provisioned slots; device-side validation remains authoritative.
-
 - Report repeated immediate Wi-Fi connection failures instead of remaining indefinitely in the connecting state.
 - Include scan failures in Wi-Fi serial status so they can be distinguished from an empty result.
 - Experimental serial font uploads now report the staging identity after a lost reply or rejected write, so a retained partial file can be identified. Host client tests pass; device integration and card recovery remain unverified.

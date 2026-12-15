@@ -1,0 +1,11 @@
+### Added
+- Screen design rules and the authoring manual now cover small-panel task flow, touch and physical input, machine-state feedback and recovery.
+- Public guide to screen files, compiled packs, errors and compiling on a computer (`documentation/screen-files-and-compilation.md`), linked from the README.
+- ESP32-S3 can generate AI screen edits using Kilo Gateway directly over TLS.
+- The screen compiler builds as a WebAssembly module (`native/compiler-wasm/build.sh`, output `data/system/screen-compiler-v1.wasm`) that produces the same packs as `sc-compile`. On ESP32-S3 firmware built with `CONFIG_SC_SCREEN_COMPILER_WASM`, the panel compiles and customizes screens with this module from the SD card. The firmware checks the module's SHA-256 before running it, and a missing or different module reports `compiler_missing`. The option is off by default: on the round panel the module took about 9 s to load and crashed the panel on the largest demo screen, so released firmware keeps the built-in compiler.
+- `storage status` reports the compiler backend (`compiler=wasm` or `native`), the module's load and compile times, its memory, and free PSRAM (`psram_free`, `psram_min_free`). `compile PATH` logs its wall time, and `compile_last_ms` and `compile_max_ms` report it.
+- `bun run screens:compile` compiles screen packs on a PC with the same files and output as `sc-compile`, without a native build.
+- Browser: saving a screen edit of an interface opened from an SD folder now writes the YAML back to the folder with its compiled packs, and shows compile errors. The folder picker asks for write access.
+- Authored screen links can pass arguments computed from the originating screen, including forwarding the selected axis into movement controls. Invalid arguments leave the current screen active.
+- Configurable screen editing with AI on browser and ESP32-S3, with isolated previews, per-version overrides, and revision-checked Apply and Undo. Browser review highlights YAML additions and removals. Generation includes the display dimensions and shape.
+- Authored screens can declare named string parameters with fixed choices and defaults. Navigation can supply argument values, and Back restores the previous screen instance with its original values.
