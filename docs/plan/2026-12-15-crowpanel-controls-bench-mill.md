@@ -24,3 +24,10 @@ Goal: the physical 5-inch CrowPanel Advance 5.0 (ESP32-S3) runs the latest smoot
 
 ## Done
 Panel reboots unattended, reconnects to Wi-Fi and the bench, and a real touch or injected jog on the panel changes the simulated mill's position in smoothie-bench, with screenshots and API readback as evidence. Unverified stages are marked as such.
+
+## Progress log
+- 2026-12-15: Reservation of `esp32-s3-5inch` owned. The 5-inch is NOT on USB (the two USB Espressif boards are the bar and the round screen); it is alive on Wi-Fi at 192.168.0.96 (TP-Link_F1B8, credentials already in `/config.yaml`), reached through its web console `POST /api/cmd` (fs put/crc/ota). Debug UART is the 1a86 USB serial adapter.
+- Target changed to `board10` "Generic desktop 3-axis mill (item_57)" (running, 127.0.0.1 ports http 19320 / ws 19321) instead of stopped `board0`. To avoid restarting a running bench board, a socat forwarder exposes it on the wired LAN address only: `192.168.0.81:19421 -> 127.0.0.1:19321` (ws), `19420 -> 19320` (http). Verified: a WebSocket to `ws://192.168.0.81:19421/command` answers `M114` with `X:50 Y:0 Z:0`. Endpoint for the panel: `ws://192.168.0.81:19421/command` (packages/machine requires path `/command`).
+- Host config (machine settings) lives only in NVS `host_config` and had no panel-side writer. Added console commands `hostconfig show` and `hostconfig set HEX` in `firmware/main/composition.cpp` (validated by `save_host_configuration`).
+- Build: `remote_validate.py target --confirmed-board-profile elecrow-crowpanel-advance-50 --extra-config CONFIG_SC_MACHINE_ENABLED=y`, scratch `/media/arthur/tmp/smoothie-control-crowpanel-bench/`.
+- SD content staged from a scratch copy (the in-progress `examples/interface-sets/layout-refinements` has no manifest and breaks the stager); uploading cnc + shared + data/system only, no packs.

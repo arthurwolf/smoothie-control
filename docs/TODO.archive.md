@@ -189,3 +189,43 @@ Completed panel taxonomy, task-use and qualification entries moved verbatim from
 - [x] Independently qualify all six uncertain Mazak T32B records against two retained primary manuals: three supported functional retentions, three destination-content holds. Regenerated coverage/HTML; four Bun tests/47 assertions, offline verification and audit freshness pass, nine numerical sections and five authored workload inputs exact. PARAM/PARAMETER alias and all native destination identities remain unverified;126 global functional uncertainties remain.
 
 Continuation: [TODO.archive-part-2.md](TODO.archive-part-2.md).
+
+## Archived 2026-12-18
+### Shift notes repairs
+- [x] Screens, navigation, shell, engine and demo changes for all 242 notes; 942 of 942 documents compile.
+- [x] Timed review, illustrated chapter and offline check (35 walks, 186 frames, 47 observations).
+- [x] Look at the final pictures of the last notes.
+- [x] Run every local test on the final files (3,122 pass; the other 4 only run on the build server, where they pass).
+- [x] Native engine tests, machine tests and screen compiler comparison on the build server (all pass, 2026-12-17).
+- [x] Repair notes 82, 109 and 156, which had been left unchanged (panel settings footer, job timing, live Z in portrait).
+- [x] Look at every changed page at every size on the final screens (2,917 page views in 171 groups, including the printer demo; no caption cut), then repeat the tests on the final files (3,144 pass; the other 4 only run on the build server; SD packaging passes).
+- [x] Universal (small panels) absolute move at 172×640: Stop was hidden because a layout refinement kept the wrapping footer at 40 px; the refinement no longer fixes the height (pictures at 4 sizes × 5 machine kinds show Back and Stop; full local tests rerun: 3,144 pass, the other 4 only run on the build server; SD packaging passes)
+
+## Archived 2026-12-19
+## Component comparisons
+- [x] Map 146 items to two screens each.
+- [x] Render comparisons.
+- [x] Verify offline gallery at 1440 and 390 px, all 584 images loaded.
+
+## Component selection
+- [x] Classify registry dependencies and add selection controls.
+- [x] Verify grouping, selection and offline images at 390 and 1440 px.
+
+## Component archive
+- [x] Move 39 definitions and adapt active dependencies.
+- [x] Verified both compilers, 527 fixtures generated, 39 rejected and 114 accepted.
+- [x] Checked 39 gallery tags and 584 images offline at both widths.
+
+## Archived 2026-12-20
+## Screen controls
+- [x] Research saved in research/panel-controls.md (18:19–18:50).
+- [x] Audited 982 active screens and 8 manual examples. Updated 121 generated and 6 direct files.
+- [x] 982 compiled, 174 tests passed. Layout findings in research/panel-controls.md.
+
+
+## Archived 2026-12-20
+## Panel change gallery
+- [x] Recover paired sources.
+- [x] Render 50 ranked and 50 sampled changes.
+- [x] Offline at 390 and 1440 px, 400 images, 200 changed pairs.
+

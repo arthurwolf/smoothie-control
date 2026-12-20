@@ -120,7 +120,7 @@ try {
   await shot(page, 'wifi-state-5a-failed-wrong-password.png', 'Wi-Fi: failed, secured network without a password', vp, 'Simulated: a secured network needs a password of 8 or more characters; the reason is shown under the status.');
   // An open network connects.
   await tap(page, 'Scan'); await wait_panel(page, 'Guest'); await tap(page, 'Guest');
-  check('connected + internet online', await wait_panel(page, 'Internet: online', 15000));
+  check('connected + internet online', await wait_panel(page, 'Internet · online', 15000));
   await shot(page, 'wifi-state-3-connected-online.png', 'Wi-Fi: connected, internet online', vp, 'Simulated state connected with internet online (invented SSID, IP and signal). Network "Guest" is an open simulated network.');
   await full(page, 'preview-overview-connected.png', 'Browser preview overview: panel plus the PREVIEW-ONLY simulation controls', 'desktop 1280x1400', 'Whole page: the simulation panel states what is simulated.');
   // Internet offline.
@@ -132,7 +132,7 @@ try {
   check('failed state', await wait_panel(page, 'Failed', 15000) || (await panel_text(page)).toLowerCase().includes('fail'));
   await shot(page, 'wifi-state-5-failed.png', 'Wi-Fi: connection failed', vp, 'Forced with the simulation control "Connection fails".');
   await page.locator('.host-preview-override label', { hasText: 'Normal' }).click();
-  await wait_panel(page, 'Internet: online', 15000);
+  await wait_panel(page, 'Internet · online', 15000);
   // Off.
   await tap(page, 'Wi-Fi: on'); check('wifi off state', await wait_panel(page, 'Wi-Fi: off', 5000));
   await sleep(300);
@@ -175,7 +175,7 @@ try {
   check('live screen needs internet when Wi-Fi has nothing chosen', await wait_panel(page, 'Needs internet'));
   await shot(page, 'live-iss-needs-internet.png', 'Live: ISS without internet', vp, 'No network chosen, so the screen shows its needs-internet state.');
   await tap(page, 'Back'); await tap(page, 'Wi-Fi'); await tap(page, 'Scan'); await wait_panel(page, 'Guest'); await tap(page, 'Guest');
-  await wait_panel(page, 'Internet: online', 15000);
+  await wait_panel(page, 'Internet · online', 15000);
   await tap(page, 'Back'); await tap(page, 'Live data');
   const has_data = await wait_panel(page, 'Latitude: ', 20000) && !(await panel_text(page)).includes('Latitude: -');
   const live_dd = await page.locator('.host-preview-state div', { hasText: 'Live data' }).locator('dd').innerText();

@@ -85,3 +85,48 @@ Request: "there should be a roobot-dark that is a dark version of roobot, also c
 - [x] Ilium monitor 577 completed all 96 filename batches with gpt-6.3-astra at low effort. Verified 837 entry files and 460 resolved screens. 2,337 of 2,930 declared layouts changed. All 460 decoded and matched regeneration. Browser comparisons covered 11,199 distinct cases, including additional small displays. 9,236 changed render trees. Physical hardware and live machine states were outside this pass.
 - [x] Checked the top 100 for distinct images, all 404 comparisons for pixel counts and regions, and the offline gallery at 390 and 1280 px. See [the screen design gallery](research/astra-screen-design.html) for the per-filename inventory. Unavailable number-input text alignment was excluded. The common workspace rail and portrait layout corrections were verified separately.
 
+## Archived 2026-12-16
+
+## Panel walkthrough 2026-12-16
+- [x] Exercise operator routes in isolation
+- [x] Publish illustrated recommendations
+- [x] Verify offline and mobile (1220 and 390 px, 55 walks, 195 notes, 412 captures in research/shift-notes.html)
+
+## Jog accumulation and request toast (goal from smoothie-bench jogging session)
+- [x] Root cause of the vanishing jog wheel: stale status polling plus a jog marking the machine state unknown; fixed in the machine service (TypeScript and C++).
+- [x] Jogs accumulate: Run reported for our own jog is Jog; jog screens, generator and jog components accept Jog.
+- [x] Translucent request toast in the C++ engine (opt-in `request_toasts`, 70 % transparent, click-through, far corner, fades when Idle).
+- [x] Machine tests (TypeScript 156 pass; C++ 336 checks, trace and parity pass) and browser check against a mock controller on the 800x480 panel.
+- [x] Re-run native qualification and Wasm after the final component change, then ask the user to try it in smoothie-bench.
+
+
+## Archived 2026-12-16
+
+## Wheel layout
+- [x] Axis readouts for all motion wheels
+- [x] Reviewed 21 generated wheel layouts (source only)
+
+## Adaptive button sizing
+- [x] Included plain buttons. Measured 3,268 non-alias roots at two sizes with simulated text metrics. Authored 4,450 control updates in 365 files. Checked all 982 active files (3,722 roots), 56 tests and the deployed review by navigating to Feed % at 319 × 320 (22 px buttons, 20 px input). Engine build ef7dfb1943ca47cfadfa3b512a8243da, review build ec97d04afc3e4af9b69bdc4b73eafc21.
+- [x] Inventory screen sources, implement the shared fallback and fixed overrides.
+- [x] Applied page sizing to 982 active screen files and the generator. Documented in screen-design-rules.md. Decoded 3,722 roots. Passed 55 focused tests, 14,960 simulated geometry checks (40,401 fitted buttons across 12,490 cases), 16 browser comparisons and 24 ESP32-S3 emulator tests. No physical panel test.
+
+## Review feedback synthesis
+- [x] Reconciled all 79 events and 45 distinct saved images with the live review catalogue.
+- [x] Updated the design and repair guides, grouped prompt, live review and choice prompts, and example bank.
+- [x] Verified exact coverage of all 79 events, three output examples, 15 recipe examples and seven passing tests.
+
+## Archived 2026-12-16
+
+### Independent random screen comparison
+- [x] Freeze 30 distinct screen names from 342 eligible destinations using the user prompt as seed.
+- [x] Capture baseline and current renders without editing screens.
+- [x] Verified panel-random-check.html offline at 390 and 1280 px. 16 identical, 11 detail changes, 2 typography changes, 1 layout change.
+
+### Screen feedback and 30 rendered comparisons
+- [x] Reviewed 51 records on 30 paths, earlier design passes, research and user prompts. Updated authoring rules.
+- [x] Captured baselines and regenerated 11 machine families in isolation. Applied 506 changed documents including nine manifests. Left existing theme differences untouched. Updated the shared device author and six device pages, plus Item help.
+- [x] [30 comparisons](panel-design-study.html) verified offline at 1280 and 390 pixels. All 60 images opened at each width. All 30 pairs have different pixels at matching dimensions. Touch-down and encoder focus advance passed on each sample in the browser capture runtime.
+  - The 837 machine entries resolve to 388 local and 72 shared definitions through 449 aliases. All 460 definitions rendered at a representative size. The shared device and gesture set rendered 22 definitions at two sizes. The printer and plugin demos rendered 32 distinct definitions. These are browser smoke checks with synthetic data. Only the comparison sample received paired visual review.
+  - Isolated generator comparison covered 2,973 roots including shared library pages, with matching variant selectors, action order, enable conditions and resolved image paths. Empty output controls showed a message and exits at eight geometries. No physical panel, machine actuation, complete navigation, native build or exhaustive profile and theme matrix was tested.
+

@@ -25,6 +25,13 @@ bypass package validation, file limits, case checks or plugin permissions.
 Missing or incompatible shared content fails candidate activation while keeping
 the active interface usable. Existing standalone packages remain supported.
 
+Panel pages (`shared/device-v1`, `shared/gestures-v1`) are offered by every
+interface, so they link to machine pages by local name only: `stop.yaml`,
+`connection.yaml`, `discovery.yaml`. Every interface set and demo therefore has
+its own `stop.yaml` (a short forwarding page is enough). A link from a panel page
+to `shared/machine-v1/...` fails in each interface that does not list that page
+in its `required_content`. `firmware/tools/audit_sd_links.py` reports such links.
+
 Common screens inherit the calling package's theme unless explicitly overridden.
 Normal navigation pushes the shared screen onto the same stack, so Back returns
 to the caller. Explicit interface selection is a separate host operation: it
